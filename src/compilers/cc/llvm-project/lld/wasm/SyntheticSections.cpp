@@ -263,20 +263,7 @@ void ImportSection::writeBody() {
     import.Module = ctx.arg.memoryImport->first;
     import.Field = ctx.arg.memoryImport->second;
     import.Kind = WASM_EXTERNAL_MEMORY;
-    import.Memory.Flags = 0;
-    import.Memory.Minimum = out.memorySec->numMemoryPages;
-    if (out.memorySec->maxMemoryPages != 0 || ctx.arg.sharedMemory) {
-      import.Memory.Flags |= WASM_LIMITS_FLAG_HAS_MAX;
-      import.Memory.Maximum = out.memorySec->maxMemoryPages;
-    }
-    if (ctx.arg.sharedMemory)
-      import.Memory.Flags |= WASM_LIMITS_FLAG_IS_SHARED;
-    if (is64)
-      import.Memory.Flags |= WASM_LIMITS_FLAG_IS_64;
-    if (ctx.arg.pageSize != WasmDefaultPageSize) {
-      import.Memory.Flags |= WASM_LIMITS_FLAG_HAS_PAGE_SIZE;
-      import.Memory.PageSize = ctx.arg.pageSize;
-    }
+    import.Memory = out.memorySec->primaryLimits();
     imports.push_back(import);
   }
 
@@ -402,26 +389,30 @@ void TableSection::assignIndexes() {
     t->assignIndex(tableNumber++);
 }
 
-void MemorySection::writeBody() {
-  raw_ostream &os = bodyOutputStream;
-
-  bool hasMax = maxMemoryPages != 0 || ctx.arg.sharedMemory;
-  writeUleb128(os, 1, "memory count");
-  unsigned flags = 0;
-  if (hasMax)
-    flags |= WASM_LIMITS_FLAG_HAS_MAX;
+WasmLimits MemorySection::primaryLimits() const {
+  WasmLimits limits{};
+  limits.Minimum = numMemoryPages;
+  limits.Maximum = maxMemoryPages;
+  limits.PageSize = ctx.arg.pageSize;
+  limits.AdmBits = ctx.arg.memoryAdmBits;
+  if (maxMemoryPages != 0 || ctx.arg.sharedMemory)
+    limits.Flags |= WASM_LIMITS_FLAG_HAS_MAX;
   if (ctx.arg.sharedMemory)
-    flags |= WASM_LIMITS_FLAG_IS_SHARED;
+    limits.Flags |= WASM_LIMITS_FLAG_IS_SHARED;
   if (ctx.arg.is64.value_or(false))
-    flags |= WASM_LIMITS_FLAG_IS_64;
+    limits.Flags |= WASM_LIMITS_FLAG_IS_64;
   if (ctx.arg.pageSize != WasmDefaultPageSize)
-    flags |= WASM_LIMITS_FLAG_HAS_PAGE_SIZE;
-  writeUleb128(os, flags, "memory limits flags");
-  writeUleb128(os, numMemoryPages, "initial pages");
-  if (hasMax)
-    writeUleb128(os, maxMemoryPages, "max pages");
-  if (ctx.arg.pageSize != WasmDefaultPageSize)
-    writeUleb128(os, llvm::Log2_64(ctx.arg.pageSize), "page size");
+    limits.Flags |= WASM_LIMITS_FLAG_HAS_PAGE_SIZE;
+  if (limits.AdmBits)
+    limits.Flags |= WASM_LIMITS_FLAG_HAS_ADM;
+  if (ctx.arg.memtagMemory)
+    limits.Flags |= WASM_LIMITS_FLAG_HAS_MEMTAG;
+  return limits;
+}
+
+void MemorySection::writeBody() {
+  writeUleb128(bodyOutputStream, 1, "memory count");
+  writeLimits(bodyOutputStream, primaryLimits());
 }
 
 void TagSection::writeBody() {

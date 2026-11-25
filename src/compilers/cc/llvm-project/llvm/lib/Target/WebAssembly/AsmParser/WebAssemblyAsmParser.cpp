@@ -34,6 +34,7 @@
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Support/Compiler.h"
 #include "llvm/Support/SourceMgr.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 
 using namespace llvm;
 
@@ -537,31 +538,29 @@ public:
                         InstName.contains("prefetch"));
     auto IsAtomic = InstName.contains("atomic.");
     if (IsLoadStore || IsAtomic) {
-      // Parse load/store operands of the form: offset:p2align=align
-      if (IsLoadStore && isNext(AsmToken::Colon)) {
-        auto Id = expectIdent();
-        if (Id != "p2align")
-          return error("Expected p2align, instead got: " + Id);
+      if (InstName.contains("_lane") && Operands.size() == 4)
+        return false;
+      auto Tok = Lexer.getTok();
+      uint32_t Align = UINT32_MAX; // Resolve natural alignment after matching.
+      std::optional<uint32_t> Memory;
+      while (isNext(AsmToken::Colon)) {
+        StringRef Field = expectIdent();
         if (expect(AsmToken::Equal, "="))
           return true;
-        if (!Lexer.is(AsmToken::Integer))
-          return error("Expected integer constant");
-        parseSingleInteger(false, Operands);
-      } else {
-        // v128.{load,store}{8,16,32,64}_lane has both a memarg and a lane
-        // index. We need to avoid parsing an extra alignment operand for the
-        // lane index.
-        auto IsLoadStoreLane = InstName.contains("_lane");
-        if (IsLoadStoreLane && Operands.size() == 4)
-          return false;
-        // Alignment not specified (or atomics, must use default alignment).
-        // We can't just call WebAssembly::GetDefaultP2Align since we don't have
-        // an opcode until after the assembly matcher, so set a default to fix
-        // up later.
-        auto Tok = Lexer.getTok();
-        Operands.push_back(std::make_unique<WebAssemblyOperand>(
-            Tok.getLoc(), Tok.getEndLoc(), WebAssemblyOperand::IntOp{-1}));
+        if (Lexer.isNot(AsmToken::Integer))
+          return error("expected unsigned integer in memarg");
+        uint64_t Value = Lexer.getTok().getIntVal();
+        if (Field == "p2align" && Align == UINT32_MAX && Value < 32)
+          Align = Value;
+        else if (Field == "memory" && !Memory && Value <= UINT32_MAX)
+          Memory = Value;
+        else
+          return error("invalid or duplicate memarg field: " + Field);
+        Parser.Lex();
       }
+      uint64_t Memarg = WebAssembly::makeMemarg(Align, Memory.value_or(0));
+      Operands.push_back(std::make_unique<WebAssemblyOperand>(
+          Tok.getLoc(), Tok.getEndLoc(), WebAssemblyOperand::IntOp{int64_t(Memarg)}));
     }
     return false;
   }
@@ -1256,21 +1255,30 @@ public:
       // Fix unknown p2align operands.
       const MCInstrDesc &Desc = MII.get(Inst.getOpcode());
       auto Align = WebAssembly::GetDefaultP2AlignAny(Inst.getOpcode());
+      unsigned MemoryIndex = 0;
       if (Align != -1U) {
         unsigned I = 0;
         // It's operand 0 for regular memory ops and 1 for atomics.
         for (unsigned E = Desc.getNumOperands(); I < E; ++I) {
           if (Desc.operands()[I].OperandType == WebAssembly::OPERAND_P2ALIGN) {
             auto &Op = Inst.getOperand(I);
-            if (Op.getImm() == -1) {
-              Op.setImm(Align);
-            }
+            MemoryIndex = WebAssembly::getMemargMemoryIndex(Op.getImm());
+            if (WebAssembly::getMemargP2Align(Op.getImm()) == UINT32_MAX)
+              Op.setImm(WebAssembly::makeMemarg(Align, MemoryIndex));
             break;
           }
         }
         assert(I < 2 && "Default p2align set but operand not found");
+      } else if (!Operands.empty()) {
+        StringRef Name = static_cast<WebAssemblyOperand &>(*Operands[0]).Tok.Tok;
+        if (Name.starts_with("memtag.") || Name == "memory.size" ||
+            Name == "memory.grow" || Name == "memory.copy" || Name == "memory.fill")
+          MemoryIndex = static_cast<unsigned>(Inst.getOperand(0).getImm());
+        else if (Name == "memory.init")
+          MemoryIndex = static_cast<unsigned>(Inst.getOperand(1).getImm());
       }
-      if (Is64) {
+      unsigned Width = wasm::getFixedMemoryWidth(MemoryIndex, Is64 ? 64 : 32);
+      if (Width == 64 || (!Width && Is64)) {
         // Upgrade 32-bit loads/stores to 64-bit. These mostly differ by having
         // an offset64 arg instead of offset32, but to the assembler matcher
         // they're both immediates so don't get selected for.

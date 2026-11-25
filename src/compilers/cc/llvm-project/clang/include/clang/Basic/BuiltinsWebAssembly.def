@@ -19,7 +19,7 @@
 #   define TARGET_BUILTIN(ID, TYPE, ATTRS, FEATURE) BUILTIN(ID, TYPE, ATTRS)
 #endif
 #ifndef WASM_MEMTAG_BUILTIN
-#  define WASM_MEMTAG_BUILTIN(ID, TYPE, ATTRS) BUILTIN(ID, TYPE, ATTRS)
+#  define WASM_MEMTAG_BUILTIN(ID, TYPE, ATTRS) TARGET_BUILTIN(ID, TYPE, ATTRS, "memtag")
 #endif
 
 // Query the current memory size, and increase the current memory size.

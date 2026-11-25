@@ -294,27 +294,76 @@ static Error readInitExpr(wasm::WasmInitExpr &Expr,
   return Error::success();
 }
 
-static wasm::WasmLimits readLimits(WasmObjectFile::ReadContext &Ctx) {
-  wasm::WasmLimits Result;
-  Result.Flags = readVaruint32(Ctx);
-  Result.Minimum = readVaruint64(Ctx);
-  if (Result.Flags & wasm::WASM_LIMITS_FLAG_HAS_MAX)
-    Result.Maximum = readVaruint64(Ctx);
-  if (Result.Flags & wasm::WASM_LIMITS_FLAG_HAS_PAGE_SIZE) {
-    uint32_t PageSizeLog2 = readVaruint32(Ctx);
-    if (PageSizeLog2 >= 32)
-      report_fatal_error("log2(wasm page size) too large");
-    Result.PageSize = 1 << PageSizeLog2;
+// Limits are also present on secondary memories and their imports. Keep their
+// individual address geometry independent of the primary pointer ABI.
+static Expected<wasm::WasmLimits> readLimits(WasmObjectFile::ReadContext &Ctx,
+                                             bool IsMemory) {
+  auto Invalid = [](StringRef Reason) {
+    return make_error<GenericBinaryError>(Reason, object_error::parse_failed);
+  };
+  auto ReadUnsigned = [&](uint64_t &Value, unsigned MaxLength) {
+    unsigned Count;
+    const char *Err = nullptr;
+    Value = decodeULEB128(Ctx.Ptr, &Count, Ctx.End, &Err);
+    if (Err || Count > MaxLength)
+      return false;
+    Ctx.Ptr += Count;
+    return true;
+  };
+  wasm::WasmLimits Result{};
+  if (Ctx.Ptr == Ctx.End)
+    return Invalid("missing Wasm limits flags");
+  Result.Flags = *Ctx.Ptr++;
+  const unsigned TableFlags = wasm::WASM_LIMITS_FLAG_HAS_MAX |
+                              wasm::WASM_LIMITS_FLAG_IS_64;
+  const unsigned MemoryFlags = TableFlags | wasm::WASM_LIMITS_FLAG_IS_SHARED |
+                               wasm::WASM_LIMITS_FLAG_HAS_PAGE_SIZE |
+                               wasm::WASM_LIMITS_FLAG_HAS_ADM |
+                               wasm::WASM_LIMITS_FLAG_HAS_MEMTAG;
+  if (Result.Flags & ~(IsMemory ? MemoryFlags : TableFlags))
+    return Invalid("invalid flags in Wasm limits");
+  const unsigned Width = Result.Flags & wasm::WASM_LIMITS_FLAG_IS_64 ? 64 : 32;
+  if (Result.Flags & wasm::WASM_LIMITS_FLAG_HAS_ADM) {
+    if (Ctx.Ptr == Ctx.End)
+      return Invalid("missing WasmADM ignored-bit count");
+    Result.AdmBits = *Ctx.Ptr++;
   }
+  const bool Tagged = Result.Flags & wasm::WASM_LIMITS_FLAG_HAS_MEMTAG;
+  if (Result.AdmBits >= Width || (Tagged && Result.AdmBits < 4))
+    return Invalid("invalid WasmADM memory type");
+  const bool HasMax = Result.Flags & wasm::WASM_LIMITS_FLAG_HAS_MAX;
+  if (!HasMax && (Result.Flags & wasm::WASM_LIMITS_FLAG_IS_SHARED))
+    return Invalid("shared memory requires a maximum");
+  if (!ReadUnsigned(Result.Minimum, 10) ||
+      (HasMax && !ReadUnsigned(Result.Maximum, 10)))
+    return Invalid("invalid Wasm limits encoding");
+  uint64_t PageShift = 16;
+  if (Result.Flags & wasm::WASM_LIMITS_FLAG_HAS_PAGE_SIZE) {
+    if (!ReadUnsigned(PageShift, 5) || (PageShift != 0 && PageShift != 16))
+      return Invalid("invalid Wasm memory page size");
+    Result.PageSize = 1U << PageShift;
+  }
+  unsigned AddressBits = Width - Result.AdmBits;
+  if (Tagged && Width == 64)
+    AddressBits = std::min(AddressBits, 48U);
+  uint64_t Maximum = Width == 64 ? UINT64_MAX : UINT32_MAX;
+  if (IsMemory && AddressBits < PageShift)
+    Maximum = 0;
+  else if (IsMemory && AddressBits - PageShift < 64)
+    Maximum = std::min(Maximum, UINT64_C(1) << (AddressBits - PageShift));
+  if (Result.Minimum > Maximum ||
+      (HasMax && (Result.Maximum < Result.Minimum || Result.Maximum > Maximum)))
+    return Invalid("Wasm limits exceed the address domain");
   return Result;
 }
 
-static wasm::WasmTableType readTableType(WasmObjectFile::ReadContext &Ctx) {
-  wasm::WasmTableType TableType;
+static Expected<wasm::WasmTableType>
+readTableType(WasmObjectFile::ReadContext &Ctx) {
   auto ElemType = parseValType(Ctx, readVaruint32(Ctx));
-  TableType.ElemType = ElemType;
-  TableType.Limits = readLimits(Ctx);
-  return TableType;
+  auto Limits = readLimits(Ctx, false);
+  if (!Limits)
+    return Limits.takeError();
+  return wasm::WasmTableType{ElemType, *Limits};
 }
 
 static Error readSection(WasmSection &Section, WasmObjectFile::ReadContext &Ctx,
@@ -1292,13 +1341,20 @@ Error WasmObjectFile::parseImport(ReadContext &Ctx, wasm::WasmImport &Im) {
     Im.Global.Type = readUint8(Ctx);
     Im.Global.Mutable = readVaruint1(Ctx);
     break;
-  case wasm::WASM_EXTERNAL_MEMORY:
-    Im.Memory = readLimits(Ctx);
-    if (Im.Memory.Flags & wasm::WASM_LIMITS_FLAG_IS_64)
-      HasMemory64 = true;
+  case wasm::WASM_EXTERNAL_MEMORY: {
+    auto Limits = readLimits(Ctx, true);
+    if (!Limits)
+      return Limits.takeError();
+    Im.Memory = *Limits;
+    if (NumImportedMemories++ == 0)
+      HasMemory64 = Im.Memory.Flags & wasm::WASM_LIMITS_FLAG_IS_64;
     break;
+  }
   case wasm::WASM_EXTERNAL_TABLE: {
-    Im.Table = readTableType(Ctx);
+    auto Type = readTableType(Ctx);
+    if (!Type)
+      return Type.takeError();
+    Im.Table = *Type;
     NumImportedTables++;
     auto ElemType = Im.Table.ElemType;
     if (ElemType != wasm::ValType::FUNCREF &&
@@ -1390,7 +1446,10 @@ Error WasmObjectFile::parseTableSection(ReadContext &Ctx) {
   Tables.reserve(Count);
   while (Count--) {
     wasm::WasmTable T;
-    T.Type = readTableType(Ctx);
+    auto Type = readTableType(Ctx);
+    if (!Type)
+      return Type.takeError();
+    T.Type = *Type;
     T.Index = NumImportedTables + Tables.size();
     Tables.push_back(T);
     auto ElemType = Tables.back().Type.ElemType;
@@ -1412,10 +1471,12 @@ Error WasmObjectFile::parseMemorySection(ReadContext &Ctx) {
   uint32_t Count = readVaruint32(Ctx);
   Memories.reserve(Count);
   while (Count--) {
-    auto Limits = readLimits(Ctx);
-    if (Limits.Flags & wasm::WASM_LIMITS_FLAG_IS_64)
-      HasMemory64 = true;
-    Memories.push_back(Limits);
+    auto Limits = readLimits(Ctx, true);
+    if (!Limits)
+      return Limits.takeError();
+    if (!NumImportedMemories && Memories.empty())
+      HasMemory64 = Limits->Flags & wasm::WASM_LIMITS_FLAG_IS_64;
+    Memories.push_back(*Limits);
   }
   if (Ctx.Ptr != Ctx.End)
     return make_error<GenericBinaryError>("memory section ended prematurely",

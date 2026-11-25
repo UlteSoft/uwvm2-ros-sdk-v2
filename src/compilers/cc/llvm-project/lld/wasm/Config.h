@@ -96,6 +96,8 @@ struct Config {
   uint64_t globalBase;
   uint64_t initialHeap;
   uint64_t initialMemory;
+  uint8_t memoryAdmBits = 0;
+  bool memtagMemory = false;
   uint64_t maxMemory;
   bool noGrowableMemory;
   // The table offset at which to place function addresses.  We reserve zero

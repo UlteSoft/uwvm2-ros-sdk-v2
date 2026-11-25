@@ -46,9 +46,10 @@ struct FileHeader {
 
 struct Limits {
   LimitFlags Flags;
-  yaml::Hex32 Minimum;
-  yaml::Hex32 Maximum;
+  yaml::Hex64 Minimum;
+  yaml::Hex64 Maximum;
   yaml::Hex32 PageSize;
+  uint8_t AdmBits = 0;
 };
 
 struct Table {

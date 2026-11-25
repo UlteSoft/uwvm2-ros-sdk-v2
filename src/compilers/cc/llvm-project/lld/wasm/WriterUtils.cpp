@@ -198,6 +198,8 @@ void writeInitExprMVP(raw_ostream &os, const WasmInitExprMVP &initExpr) {
 
 void writeLimits(raw_ostream &os, const WasmLimits &limits) {
   writeU8(os, limits.Flags, "limits flags");
+  if (limits.Flags & WASM_LIMITS_FLAG_HAS_ADM)
+    writeU8(os, limits.AdmBits, "ignored high address bits");
   writeUleb128(os, limits.Minimum, "limits min");
   if (limits.Flags & WASM_LIMITS_FLAG_HAS_MAX)
     writeUleb128(os, limits.Maximum, "limits max");

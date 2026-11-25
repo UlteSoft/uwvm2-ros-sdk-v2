@@ -117,7 +117,11 @@ void wasm::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   ArgStringList CmdArgs;
   // Let LLD decide against the final live symbol set, including archive and
   // LTO inputs. A relocatable object has no thread arena or lifetime yet.
+  if (const auto *A = Args.getLastArg(options::OPT_mwasm_adm_bits_EQ))
+    CmdArgs.push_back(Args.MakeArgString(Twine("--memory-adm-bits=") + A->getValue()));
   if (ToolChain.getSanitizerArgs(Args).hasMemTag()) {
+    if (!Args.hasArg(options::OPT_r))
+      CmdArgs.push_back("--memtag-memory");
     CmdArgs.push_back("--require-managed-tls");
     const auto &Triple = ToolChain.getTriple();
     if (Triple.isOSWASI() && !TargetBuildsComponents(Triple) &&

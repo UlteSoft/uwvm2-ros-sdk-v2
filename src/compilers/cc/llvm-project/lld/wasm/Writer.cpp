@@ -496,19 +496,31 @@ void Writer::layoutMemory() {
     ctx.sym.heapBase->setVA(memoryPtr);
   }
 
-  uint64_t maxMemorySetting = 1ULL << 32;
-  if (ctx.arg.is64.value_or(false)) {
-    // TODO: Update once we decide on a reasonable limit here:
-    // https://github.com/WebAssembly/memory64/issues/33
-    maxMemorySetting = 1ULL << 34;
+  unsigned width = ctx.arg.is64.value_or(false) ? 64 : 32;
+  if (ctx.arg.memoryAdmBits >= width) {
+    error("ADM must leave at least one usable address bit");
+    return;
+  }
+  unsigned usable = width - ctx.arg.memoryAdmBits;
+  if (ctx.arg.memtagMemory && width == 64)
+    usable = std::min(usable, 48U);
+  // LLD accepts explicit byte counts representable as uint64_t. An absent
+  // memory64 maximum is emitted without a limit.
+  uint64_t maxMemorySetting =
+      usable == 64 ? UINT64_MAX : UINT64_C(1) << usable;
+  if (memoryPtr > maxMemorySetting) {
+    error("static data and stack exceed the linear address domain");
+    return;
   }
 
   if (ctx.arg.initialHeap != 0) {
     checkPageAligned("initial heap", ctx.arg.initialHeap);
     uint64_t maxInitialHeap = maxMemorySetting - memoryPtr;
-    if (ctx.arg.initialHeap > maxInitialHeap)
+    if (ctx.arg.initialHeap > maxInitialHeap) {
       error("initial heap too large, cannot be greater than " +
             Twine(maxInitialHeap));
+      return;
+    }
     memoryPtr += ctx.arg.initialHeap;
   }
 
@@ -522,6 +534,10 @@ void Writer::layoutMemory() {
     memoryPtr = ctx.arg.initialMemory;
   }
 
+  if (memoryPtr > alignDown(maxMemorySetting, ctx.arg.pageSize)) {
+    error("page-aligned initial memory exceeds the linear address domain");
+    return;
+  }
   memoryPtr = alignTo(memoryPtr, ctx.arg.pageSize);
 
   out.memorySec->numMemoryPages = memoryPtr / ctx.arg.pageSize;

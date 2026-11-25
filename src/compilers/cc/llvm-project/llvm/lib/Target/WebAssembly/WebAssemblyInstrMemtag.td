@@ -73,6 +73,10 @@ defm MEMTAG_SUB_A#B: I<(outs rc:$diff), (ins i32imm:$tableidx, rc:$minuendptr, r
                     "memtag.sub\t$tableidx",
                     0xff26, is64>;
 
+def : Pat<(int_wasm_memtag_sub_typed (i32 timm:$idx), rc:$lhs, rc:$rhs),
+          (!cast<NI>("MEMTAG_SUB_A" # B) $idx, $lhs, $rhs)>,
+      Requires<[HasMemtag, HasMultiMemory]>;
+
 let mayLoad = 1 in
 defm MEMTAG_LOAD_A#B: I<(outs rc:$taggedptr), (ins i32imm:$tableidx, rc:$src),
                     (outs), (ins i32imm:$tableidx),

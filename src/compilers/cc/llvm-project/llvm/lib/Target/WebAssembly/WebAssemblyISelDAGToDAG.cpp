@@ -532,6 +532,8 @@ bool WebAssemblyDAGToDAGISel::SelectAddrOperands(MVT AddrType,
                                                  unsigned ConstOpc, SDValue N,
                                                  SDValue &Offset,
                                                  SDValue &Addr) {
+  if (N.getValueType() != AddrType)
+    return false;
   SDLoc DL(N);
 
   // Fold target global addresses into the offset.

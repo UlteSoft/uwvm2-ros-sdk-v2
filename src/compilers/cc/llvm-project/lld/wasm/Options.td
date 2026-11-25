@@ -240,6 +240,10 @@ def initial_heap: JJ<"initial-heap=">,
 def page_size: JJ<"page-size=">,
   HelpText<"The Wasm page size (Defaults to 65536)">;
 
+def memory_adm_bits: JJ<"memory-adm-bits=">,
+  HelpText<"Ignore this many high bits of the primary memory address">;
+def memtag_memory: FF<"memtag-memory">,
+  HelpText<"Use four ADM bits of the primary memory for WasmMTE">;
 def initial_memory: JJ<"initial-memory=">,
   HelpText<"Initial size of the linear memory">;
 

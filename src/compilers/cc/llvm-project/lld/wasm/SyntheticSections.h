@@ -213,6 +213,7 @@ public:
   bool isNeeded() const override { return !ctx.arg.memoryImport.has_value(); }
   void writeBody() override;
 
+  llvm::wasm::WasmLimits primaryLimits() const;
   uint64_t numMemoryPages = 0;
   uint64_t maxMemoryPages = 0;
 };

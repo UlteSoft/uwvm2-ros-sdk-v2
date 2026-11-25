@@ -233,11 +233,9 @@ def loadf16_any : PatFrags<(ops node:$addr), [
 
 multiclass LoadSplatFP16Pat<SDPatternOperator kind> {
   def : Pat<(v8f16 (int_wasm_splat_f16x8 (kind (AddrOps32 offset32_op:$offset, I32:$addr)))),
-            (LOAD16_SPLAT_A32 0, offset32_op:$offset, I32:$addr)>,
-        Requires<[HasAddr32]>;
+            (LOAD16_SPLAT_A32 0, offset32_op:$offset, I32:$addr)>;
   def : Pat<(v8f16 (int_wasm_splat_f16x8 (kind (AddrOps64 offset64_op:$offset, I64:$addr)))),
-            (LOAD16_SPLAT_A64 0, offset64_op:$offset, I64:$addr)>,
-        Requires<[HasAddr64]>;
+            (LOAD16_SPLAT_A64 0, offset64_op:$offset, I64:$addr)>;
 }
 
 defm : LoadSplatFP16Pat<loadf16_any>;
@@ -364,13 +362,11 @@ multiclass LoadLanePat<Vec vec, SDPatternOperator kind> {
 
   def : Pat<(vec.vt (kind (AddrOps32 offset32_op:$offset, I32:$addr),
               (vec.vt V128:$vec), (i32 vec.lane_idx:$idx))),
-            (load_lane_a32 0, $offset, imm:$idx, $addr, $vec)>,
-        Requires<[HasAddr32]>;
+            (load_lane_a32 0, $offset, imm:$idx, $addr, $vec)>;
 
   def : Pat<(vec.vt (kind (AddrOps64 offset64_op:$offset, I64:$addr),
               (vec.vt V128:$vec), (i32 vec.lane_idx:$idx))),
-            (load_lane_a64 0, $offset, imm:$idx, $addr, $vec)>,
-        Requires<[HasAddr64]>;
+            (load_lane_a64 0, $offset, imm:$idx, $addr, $vec)>;
 }
 
 def load8_lane :
@@ -446,13 +442,11 @@ multiclass StoreLanePat<Vec vec, SDPatternOperator kind> {
   def : Pat<(kind (AddrOps32 offset32_op:$offset, I32:$addr),
                   (vec.vt V128:$vec),
                   (i32 vec.lane_idx:$idx)),
-            (!cast<NI>("STORE_LANE_"#vec#"_A32") 0, $offset, imm:$idx, $addr, $vec)>,
-        Requires<[HasAddr32]>;
+            (!cast<NI>("STORE_LANE_"#vec#"_A32") 0, $offset, imm:$idx, $addr, $vec)>;
   def : Pat<(kind (AddrOps64 offset64_op:$offset, I64:$addr),
                   (vec.vt V128:$vec),
                   (i32 vec.lane_idx:$idx)),
-            (!cast<NI>("STORE_LANE_"#vec#"_A64") 0, $offset, imm:$idx, $addr, $vec)>,
-        Requires<[HasAddr64]>;
+            (!cast<NI>("STORE_LANE_"#vec#"_A64") 0, $offset, imm:$idx, $addr, $vec)>;
 }
 
 def store8_lane :
@@ -1670,11 +1664,9 @@ def extloadv2f32 : PatFrag<(ops node:$ptr), (extload node:$ptr)> {
 // Adapted from the body of LoadPatNoOffset
 // TODO: other addressing patterns
 def : Pat<(v2f64 (extloadv2f32 (i32 I32:$addr))),
-          (promote_low_F64x2 (LOAD_ZERO_64_A32 0, 0, I32:$addr))>,
-      Requires<[HasAddr32]>;
+          (promote_low_F64x2 (LOAD_ZERO_64_A32 0, 0, I32:$addr))>;
 def : Pat<(v2f64 (extloadv2f32 (i64 I64:$addr))),
-          (promote_low_F64x2 (LOAD_ZERO_64_A64 0, 0, I64:$addr))>,
-      Requires<[HasAddr64]>;
+          (promote_low_F64x2 (LOAD_ZERO_64_A64 0, 0, I64:$addr))>;
 
 //===----------------------------------------------------------------------===//
 // Saturating Rounding Q-Format Multiplication

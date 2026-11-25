@@ -2421,6 +2421,7 @@ void Clang::AddLanaiTargetArgs(const ArgList &Args,
 
 void Clang::AddWebAssemblyTargetArgs(const ArgList &Args,
                                      ArgStringList &CmdArgs) const {
+  Args.AddLastArg(CmdArgs, options::OPT_mwasm_adm_bits_EQ);
   // Default to "hidden" visibility.
   if (!Args.hasArg(options::OPT_fvisibility_EQ,
                    options::OPT_fvisibility_ms_compat))

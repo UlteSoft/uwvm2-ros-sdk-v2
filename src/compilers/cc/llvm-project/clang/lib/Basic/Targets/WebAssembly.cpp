@@ -33,8 +33,6 @@ static constexpr llvm::StringTable BuiltinStrings =
 static constexpr auto BuiltinInfos = Builtin::MakeInfos<NumBuiltins>({
 #define BUILTIN CLANG_BUILTIN_ENTRY
 #define TARGET_BUILTIN CLANG_TARGET_BUILTIN_ENTRY
-#define WASM_MEMTAG_BUILTIN(ID, TYPE, ATTRS)                                   \
-  CLANG_LANGBUILTIN_ENTRY(ID, TYPE, ATTRS, WASM_MEMTAG_LANG)
 #define LIBBUILTIN CLANG_LIBBUILTIN_ENTRY
 #include "clang/Basic/BuiltinsWebAssembly.def"
 });
@@ -63,6 +61,8 @@ bool WebAssemblyTargetInfo::hasFeature(StringRef Feature) const {
       .Case("extended-const", HasExtendedConst)
       .Case("fp16", HasFP16)
       .Case("gc", HasGC)
+      .Case("adm", HasAdm)
+      .Case("memtag", HasMemtag)
       .Case("multimemory", HasMultiMemory)
       .Case("multivalue", HasMultivalue)
       .Case("mutable-globals", HasMutableGlobals)
@@ -89,6 +89,10 @@ void WebAssemblyTargetInfo::fillValidCPUList(
 void WebAssemblyTargetInfo::getTargetDefines(const LangOptions &Opts,
                                              MacroBuilder &Builder) const {
   defineCPUMacros(Builder, "wasm", /*Tuning=*/false);
+  Builder.defineMacro("__wasm32_plain", "__attribute__((__address_space__(200)))");
+  Builder.defineMacro("__wasm64_plain", "__attribute__((__address_space__(201)))");
+  Builder.defineMacro("__wasm32_mte", "__attribute__((__address_space__(202)))");
+  Builder.defineMacro("__wasm64_mte", "__attribute__((__address_space__(203)))");
   if (HasAtomics)
     Builder.defineMacro("__wasm_atomics__");
   if (HasBulkMemory)
@@ -99,6 +103,11 @@ void WebAssemblyTargetInfo::getTargetDefines(const LangOptions &Opts,
     Builder.defineMacro("__wasm_exception_handling__");
   if (HasExtendedConst)
     Builder.defineMacro("__wasm_extended_const__");
+  if (HasAdm)
+    Builder.defineMacro("__wasm_adm__");
+  Builder.defineMacro("__wasm_adm_bits__", Twine(Opts.WasmAdmBits));
+  if (HasMemtag)
+    Builder.defineMacro("__wasm_memtag__");
   if (HasMultiMemory)
     Builder.defineMacro("__wasm_multimemory__");
   if (HasFP16)
@@ -170,13 +179,20 @@ void WebAssemblyTargetInfo::setFeatureEnabled(llvm::StringMap<bool> &Features,
     setSIMDLevel(Features, SIMD128, Enabled);
   else if (Name == "relaxed-simd")
     setSIMDLevel(Features, RelaxedSIMD, Enabled);
-  else
+  else {
     Features[Name] = Enabled;
+    if (Name == "adm" && !Enabled)
+      Features["memtag"] = false;
+  }
 }
 
 bool WebAssemblyTargetInfo::initFeatureMap(
     llvm::StringMap<bool> &Features, DiagnosticsEngine &Diags, StringRef CPU,
     const std::vector<std::string> &FeaturesVec) const {
+  // WROS exposes explicit tag instructions even in uninstrumented programs.
+  // TargetInfo applies explicit user feature switches after these defaults.
+  Features["adm"] = true;
+  Features["memtag"] = true;
   auto addGenericFeatures = [&]() {
     Features["bulk-memory"] = true;
     Features["bulk-memory-opt"] = true;
@@ -298,6 +314,14 @@ bool WebAssemblyTargetInfo::handleTargetFeatures(
     }
     if (Feature == "-gc") {
       HasGC = false;
+      continue;
+    }
+    if (Feature == "+adm" || Feature == "-adm") {
+      HasAdm = Feature.front() == '+';
+      continue;
+    }
+    if (Feature == "+memtag" || Feature == "-memtag") {
+      HasMemtag = Feature.front() == '+';
       continue;
     }
     if (Feature == "+multimemory") {
@@ -423,6 +447,17 @@ WebAssemblyTargetInfo::getTargetBuiltins() const {
 void WebAssemblyTargetInfo::adjust(DiagnosticsEngine &Diags, LangOptions &Opts,
                                    const TargetInfo *Aux) {
   TargetInfo::adjust(Diags, Opts, Aux);
+  if (HasMemtag && !HasAdm)
+    Diags.Report(diag::err_opt_not_valid_with_opt) << "-mmte" << "-mno-adm";
+  if (Opts.WasmAdmBits >= PointerWidth || (Opts.WasmAdmBits && !HasAdm))
+    Diags.Report(diag::err_opt_not_valid_with_opt)
+        << "-mwasm-adm-bits" << "selected pointer width or ADM feature";
+  if (Opts.Sanitize.hasOneOf(SanitizerKind::MemTag) && Opts.WasmAdmBits < 4)
+    Diags.Report(diag::err_opt_not_valid_with_opt)
+        << "-fsanitize=memorytag" << "fewer than four primary-memory ADM bits";
+  if (!HasMemtag && Opts.Sanitize.hasOneOf(SanitizerKind::MemTag))
+    Diags.Report(diag::err_opt_not_valid_with_opt)
+        << "-fsanitize=memtag" << "-mno-memtag";
   // Turn off POSIXThreads and ThreadModel so that we don't predefine _REENTRANT
   // or __STDCPP_THREADS__ if we will eventually end up stripping atomics
   // because they are unsupported.

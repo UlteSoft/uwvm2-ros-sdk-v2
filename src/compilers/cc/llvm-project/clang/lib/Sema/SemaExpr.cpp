@@ -39,6 +39,7 @@
 #include "clang/Basic/SourceManager.h"
 #include "clang/Basic/Specifiers.h"
 #include "clang/Basic/TargetInfo.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 #include "clang/Basic/TypeTraits.h"
 #include "clang/Lex/LiteralSupport.h"
 #include "clang/Lex/Preprocessor.h"
@@ -11987,6 +11988,13 @@ QualType Sema::CheckSubtractionOperands(ExprResult &LHS, ExprResult &RHS,
       }
 
       if (CompLHSTy) *CompLHSTy = LHS.get()->getType();
+      if (Context.getTargetInfo().getTriple().isWasm()) {
+        unsigned AS =
+            Context.getTargetInfo().getTargetAddressSpace(lpointee.getAddressSpace());
+        if (llvm::wasm::isTypedMemoryAddressSpace(AS))
+          return Context.getIntTypeForBitwidth(
+              llvm::wasm::getTypedMemoryPointerWidth(AS), /*Signed=*/true);
+      }
       return Context.getPointerDiffType();
     }
   }

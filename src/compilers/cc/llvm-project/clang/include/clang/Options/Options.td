@@ -5867,6 +5867,17 @@ def mfp16 : Flag<["-"], "mfp16">, Group<m_wasm_Features_Group>;
 def mno_fp16 : Flag<["-"], "mno-fp16">, Group<m_wasm_Features_Group>;
 def mgc : Flag<["-"], "mgc">, Group<m_wasm_Features_Group>;
 def mno_gc : Flag<["-"], "mno-gc">, Group<m_wasm_Features_Group>;
+def madm : Flag<["-"], "madm">, Group<m_wasm_Features_Group>;
+def mno_adm : Flag<["-"], "mno-adm">, Group<m_wasm_Features_Group>;
+def mwasm_adm_bits_EQ : Joined<["-"], "mwasm-adm-bits=">,
+  Visibility<[ClangOption, CC1Option]>,
+  HelpText<"Number of ignored high bits in primary linear-memory addresses">,
+  MarshallingInfoInt<LangOpts<"WasmAdmBits">>;
+def mmemtag : Flag<["-"], "mmemtag">, Group<m_wasm_Features_Group>,
+  HelpText<"Enable explicit WebAssembly memory tagging instructions">;
+def mno_memtag : Flag<["-"], "mno-memtag">, Group<m_wasm_Features_Group>;
+def mmte : Flag<["-"], "mmte">, Alias<mmemtag>;
+def mno_mte : Flag<["-"], "mno-mte">, Alias<mno_memtag>;
 def mmultimemory : Flag<["-"], "mmultimemory">, Group<m_wasm_Features_Group>;
 def mno_multimemory : Flag<["-"], "mno-multimemory">, Group<m_wasm_Features_Group>;
 def mmultivalue : Flag<["-"], "mmultivalue">, Group<m_wasm_Features_Group>;

@@ -89,6 +89,7 @@ enum : unsigned {
   WASM_MEM_ORDER_RMW_ACQ_REL = 0x11,
 };
 const unsigned WASM_MEMARG_HAS_MEM_ORDER = 0x20;
+const unsigned WASM_MEMARG_HAS_MEMORY_INDEX = 0x40;
 
 // Kinds of externals (for imports and exports).
 enum : unsigned {
@@ -169,6 +170,8 @@ enum : unsigned {
   WASM_LIMITS_FLAG_IS_SHARED = 0x2,
   WASM_LIMITS_FLAG_IS_64 = 0x4,
   WASM_LIMITS_FLAG_HAS_PAGE_SIZE = 0x8,
+  WASM_LIMITS_FLAG_HAS_ADM = 0x10,
+  WASM_LIMITS_FLAG_HAS_MEMTAG = 0x20,
 };
 
 enum : unsigned {
@@ -336,6 +339,7 @@ struct WasmLimits {
   uint64_t Minimum;
   uint64_t Maximum;
   uint32_t PageSize;
+  uint8_t AdmBits; // Valid when HAS_ADM is present.
 };
 
 struct WasmTableType {
@@ -552,6 +556,7 @@ inline bool operator!=(const WasmGlobalType &LHS, const WasmGlobalType &RHS) {
 
 inline bool operator==(const WasmLimits &LHS, const WasmLimits &RHS) {
   return LHS.Flags == RHS.Flags && LHS.Minimum == RHS.Minimum &&
+         (!(LHS.Flags & WASM_LIMITS_FLAG_HAS_ADM) || LHS.AdmBits == RHS.AdmBits) &&
          (LHS.Flags & WASM_LIMITS_FLAG_HAS_MAX ? LHS.Maximum == RHS.Maximum
                                                : true) &&
          (LHS.Flags & WASM_LIMITS_FLAG_HAS_PAGE_SIZE

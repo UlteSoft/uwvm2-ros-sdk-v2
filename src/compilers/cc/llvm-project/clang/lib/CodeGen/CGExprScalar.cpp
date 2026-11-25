@@ -48,6 +48,7 @@
 #include "llvm/IR/Intrinsics.h"
 #include "llvm/IR/IntrinsicsPowerPC.h"
 #include "llvm/IR/IntrinsicsWebAssembly.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 #include "llvm/IR/MatrixBuilder.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Support/TypeSize.h"
@@ -4604,6 +4605,7 @@ llvm::Value *CodeGenFunction::EmitPointerArithmetic(
           getContext().getAsVariableArrayType(elementType)) {
     // The element count here is the total number of non-VLA elements.
     llvm::Value *numElements = getVLASize(vla).NumElts;
+    numElements = Builder.CreateZExtOrTrunc(numElements, index->getType());
 
     // Effectively, the multiply by the VLA size is part of the GEP.
     // GEP indexes are signed, and scaling an index isn't permitted to
@@ -4986,7 +4988,16 @@ Value *ScalarExprEmitter::EmitSub(const BinOpInfo &op) {
   // WasmMTE linear-memory pointers carry tags above their address bits.
   // Function pointers index a table even when their LLVM address space is 0.
   Value *diffInChars;
-  if (CGF.SanOpts.hasOneOf(SanitizerKind::MemTag) &&
+  auto *DiffTy = ConvertType(expr->getType());
+  unsigned AS = op.LHS->getType()->getPointerAddressSpace();
+  if (CGF.CGM.getTriple().isWasm() && llvm::wasm::isTaggedMemoryAddressSpace(AS)) {
+    Value *lhs = Builder.CreatePtrToInt(op.LHS, DiffTy);
+    Value *rhs = Builder.CreatePtrToInt(op.RHS, DiffTy);
+    diffInChars = Builder.CreateCall(
+        CGF.CGM.getIntrinsic(llvm::Intrinsic::wasm_memtag_sub_typed, DiffTy),
+        {Builder.getInt32(llvm::wasm::getTypedMemoryIndex(AS)), lhs, rhs},
+        "sub.ptr.sub");
+  } else if (CGF.SanOpts.hasOneOf(SanitizerKind::MemTag) &&
       CGF.CGM.getTriple().isWasm() &&
       !CGF.ShouldSkipSanitizerInstrumentation() &&
       op.LHS->getType()->getPointerAddressSpace() == 0 &&
@@ -4999,9 +5010,9 @@ Value *ScalarExprEmitter::EmitSub(const BinOpInfo &op) {
                                      "sub.ptr.sub");
   } else {
     Value *LHS =
-        Builder.CreatePtrToInt(op.LHS, CGF.PtrDiffTy, "sub.ptr.lhs.cast");
+        Builder.CreatePtrToInt(op.LHS, DiffTy, "sub.ptr.lhs.cast");
     Value *RHS =
-        Builder.CreatePtrToInt(op.RHS, CGF.PtrDiffTy, "sub.ptr.rhs.cast");
+        Builder.CreatePtrToInt(op.RHS, DiffTy, "sub.ptr.rhs.cast");
     diffInChars = Builder.CreateSub(LHS, RHS, "sub.ptr.sub");
   }
 
@@ -5012,12 +5023,13 @@ Value *ScalarExprEmitter::EmitSub(const BinOpInfo &op) {
         = CGF.getContext().getAsVariableArrayType(elementType)) {
     auto VlaSize = CGF.getVLASize(vla);
     elementType = VlaSize.Type;
-    divisor = VlaSize.NumElts;
+    divisor = Builder.CreateZExtOrTrunc(VlaSize.NumElts, DiffTy);
 
     // Scale the number of non-VLA elements by the non-VLA element size.
     CharUnits eltSize = CGF.getContext().getTypeSizeInChars(elementType);
     if (!eltSize.isOne())
-      divisor = CGF.Builder.CreateNUWMul(CGF.CGM.getSize(eltSize), divisor);
+      divisor = Builder.CreateNUWMul(
+          llvm::ConstantInt::get(DiffTy, eltSize.getQuantity()), divisor);
 
   // For everything elese, we can just compute it, safe in the
   // assumption that Sema won't let anything through that we can't
@@ -5035,7 +5047,7 @@ Value *ScalarExprEmitter::EmitSub(const BinOpInfo &op) {
     if (elementSize.isOne())
       return diffInChars;
 
-    divisor = CGF.CGM.getSize(elementSize);
+    divisor = llvm::ConstantInt::get(DiffTy, elementSize.getQuantity());
   }
 
   // Otherwise, do a full sdiv. This uses the "exact" form of sdiv, since

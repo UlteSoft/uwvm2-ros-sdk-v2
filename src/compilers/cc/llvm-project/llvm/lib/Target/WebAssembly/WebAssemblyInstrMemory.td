@@ -82,14 +82,12 @@ multiclass LoadPat<ValueType ty, SDPatternOperator kind, string Name> {
       def : Pat<(ty (kind (AddrOps32 offset32_op:$offset, I32:$addr))),
            (!cast<NI>(Name # "_A32") 0,
                                      offset32_op:$offset,
-                                     I32:$addr)>,
-                                     Requires<[HasAddr32]>;
+                                     I32:$addr)>;
 
       def : Pat<(ty (kind (AddrOps64 offset64_op:$offset, I64:$addr))),
            (!cast<NI>(Name # "_A64") 0,
                                      offset64_op:$offset,
-                                     I64:$addr)>,
-                                     Requires<[HasAddr64]>;
+                                     I64:$addr)>;
 }
 
 defm : LoadPat<i32, load, "LOAD_I32">;
@@ -151,14 +149,12 @@ multiclass StorePat<ValueType ty, SDPatternOperator kind, string Name> {
             (!cast<NI>(Name # "_A32") 0,
                                       offset32_op:$offset,
                                       I32:$addr,
-                                      ty:$val)>,
-            Requires<[HasAddr32]>;
+                                      ty:$val)>;
   def : Pat<(kind ty:$val, (AddrOps64 offset64_op:$offset, I64:$addr)),
             (!cast<NI>(Name # "_A64") 0,
                                       offset64_op:$offset,
                                       I64:$addr,
-                                      ty:$val)>,
-            Requires<[HasAddr64]>;
+                                      ty:$val)>;
 }
 
 defm : StorePat<i32, store, "STORE_I32">;

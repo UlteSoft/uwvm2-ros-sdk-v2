@@ -50,6 +50,7 @@ class WebAssemblySubtarget final : public WebAssemblyGenSubtargetInfo {
   bool HasGC = false;
   bool HasCooperativeMultithreading = false;
   bool HasLibcallThreadContext = false;
+  bool HasAdm = false;
   bool HasMemtag = false;
   bool HasMultiMemory = false;
   bool HasMultivalue = false;
@@ -119,6 +120,7 @@ public:
     return HasCooperativeMultithreading;
   }
   bool hasLibcallThreadContext() const { return HasLibcallThreadContext; }
+  bool hasAdm() const { return HasAdm; }
   bool hasMemtag() const { return HasMemtag; }
   bool hasMultiMemory() const { return HasMultiMemory; }
   bool hasMultivalue() const { return HasMultivalue; }

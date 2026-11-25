@@ -19,6 +19,9 @@
 #include "llvm/CodeGen/Passes.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/raw_ostream.h"
+#include "llvm/IR/DiagnosticInfo.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
+#include "WebAssemblySubtarget.h"
 using namespace llvm;
 
 #define DEBUG_TYPE "wasm-set-p2align-operands"
@@ -70,7 +73,27 @@ static void rewriteP2Align(MachineInstr &MI, unsigned OperandNo) {
   P2Align = std::min(P2Align,
                      uint64_t(WebAssembly::GetDefaultP2Align(MI.getOpcode())));
 
-  MI.getOperand(OperandNo).setImm(P2Align);
+  unsigned AS = (*MI.memoperands_begin())->getAddrSpace();
+  unsigned MemoryIndex = 0;
+  if (wasm::isTypedMemoryAddressSpace(AS)) {
+    const auto &ST = MI.getMF()->getSubtarget<WebAssemblySubtarget>();
+    bool Is64 = MI.getDesc().operands()[OperandNo + 1].OperandType ==
+                WebAssembly::OPERAND_OFFSET64;
+    const char *Error = nullptr;
+    if (!ST.hasMultiMemory())
+      Error = "access to a numbered linear memory requires multimemory";
+    else if (wasm::isTaggedMemoryAddressSpace(AS) && !ST.hasMemtag())
+      Error = "access through a WasmMTE pointer requires memtag";
+    else if (Is64 != (wasm::getTypedMemoryPointerWidth(AS) == 64))
+      Error = "address operand width differs from the selected linear memory";
+    if (Error) {
+      const auto &F = MI.getMF()->getFunction();
+      F.getContext().diagnose(DiagnosticInfoUnsupported(F, Error, MI.getDebugLoc()));
+      return;
+    }
+    MemoryIndex = wasm::getTypedMemoryIndex(AS);
+  }
+  MI.getOperand(OperandNo).setImm(WebAssembly::makeMemarg(P2Align, MemoryIndex));
 }
 
 bool WebAssemblySetP2AlignOperands::runOnMachineFunction(MachineFunction &MF) {
