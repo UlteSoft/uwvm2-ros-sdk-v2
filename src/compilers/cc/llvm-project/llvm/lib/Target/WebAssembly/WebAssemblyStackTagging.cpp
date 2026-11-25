@@ -169,6 +169,24 @@ static bool hasFrameLifetimes(Function &F, const memtag::StackInfo &Info,
   return true;
 }
 
+// Find the other edge of a void return reached immediately after a lifetime
+// end. Both predecessors must transfer directly to the return so a release on
+// either edge cannot be observed by a call, a load or a returned address.
+static UncondBrInst *getBypassReturnEdge(IntrinsicInst *End, Instruction *Exit) {
+  auto *Ret = dyn_cast<ReturnInst>(Exit);
+  auto *Finished = dyn_cast_or_null<UncondBrInst>(End->getNextNode());
+  if (!Ret || Ret->getReturnValue() || !Finished)
+    return nullptr;
+  BasicBlock *Join = Ret->getParent();
+  if (&Join->front() != Ret || Finished->getSuccessor() != Join ||
+      !Join->hasNPredecessors(2))
+    return nullptr;
+  for (BasicBlock *Pred : predecessors(Join))
+    if (Pred != End->getParent())
+      return dyn_cast<UncondBrInst>(Pred->getTerminator());
+  return nullptr;
+}
+
 static const inline Align kTagGranuleSize = Align(16);
 
 } // namespace
@@ -179,9 +197,11 @@ static const inline Align kTagGranuleSize = Align(16);
 // hoisted to a definitely dead region, materialize the arithmetic at its first
 // non-preparatory use. A loop-invariant address or integer representation
 // must observe the active generation when passed to the guest ABI.
-static void manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
-                         Type *IntPtrTy, uint64_t Size, ArrayRef<Instruction *> Exits,
-                         SmallVectorImpl<CallInst *> &Activations) {
+static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
+                                 Type *IntPtrTy, uint64_t Size,
+                                 ArrayRef<Instruction *> Exits,
+                                 SmallVectorImpl<CallInst *> &Activations,
+                                 bool SinglePrivateSlot) {
   AllocaInst *AI = Info.AI;
   Function *F = AI->getFunction();
   Module *M = F->getParent();
@@ -287,6 +307,17 @@ static void manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
     States[I] = StateBefore(I);
   for (auto *I : Info.LifetimeEnd)
     States[I] = StateBefore(I);
+
+  // Keep the live release at its source end. If the other return edge still
+  // holds the entry reservation, cancel it there. A single private slot has
+  // no other frame owner whose release might observe a different neighbor.
+  UncondBrInst *BypassRelease = nullptr;
+  if (SinglePrivateSlot && Exits.size() == 1 && Info.LifetimeEnd.size() == 1) {
+    auto *End = Info.LifetimeEnd.front();
+    auto *Other = getBypassReturnEdge(End, Exits.front());
+    if (Other && States.lookup(End) == Live && StateBefore(Other) == Dead)
+      BypassRelease = Other;
+  }
   for (auto *Start : Info.LifetimeStart) {
     IRBuilder<> B(Start);
     auto *Token = B.CreateLoad(Ptr, Current);
@@ -329,13 +360,14 @@ static void manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
     }
     auto *Token = B.CreateLoad(Ptr, Current);
     auto *Parent = Op(Intrinsic::wasm_memtag_release, B, Token);
-    B.CreateStore(Op(Intrinsic::wasm_memtag_reserve, B, Parent), Current);
-    B.CreateStore(ConstantInt::get(StateTy, 0), Active);
+    if (!BypassRelease) {
+      B.CreateStore(Op(Intrinsic::wasm_memtag_reserve, B, Parent), Current);
+      B.CreateStore(ConstantInt::get(StateTy, 0), Active);
+    }
   }
-  // General-case objects always hold exactly one pending or active token.
-  // Retire both states before every supported frame exit.
+  // Each path releases exactly one outstanding token before exiting.
   for (auto *Exit : Exits) {
-    IRBuilder<> B(Exit);
+    IRBuilder<> B(BypassRelease ? BypassRelease : Exit);
     Op(Intrinsic::wasm_memtag_release, B, B.CreateLoad(Ptr, Current));
   }
 
@@ -376,6 +408,7 @@ static void manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
     I->eraseFromParent();
   for (auto *I : Info.LifetimeEnd)
     I->eraseFromParent();
+  return BypassRelease != nullptr;
 }
 
 static void reportOwnerError(Instruction &I, const Twine &Message) {
@@ -573,6 +606,7 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
               : PrivateMemory.getValue();
   const bool FrameLifetimes =
       MayUsePrivateMemory && hasFrameLifetimes(Fn, SInfo, DT);
+  bool UsedPrivateMemory = FrameLifetimes;
 
   for (auto &I : AllocasToInstrument) {
     memtag::AllocaInfo &Info = I.second;
@@ -629,7 +663,12 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
       Start->eraseFromParent();
       End->eraseFromParent();
     } else {
-      manageOwnerLifetimes(Info, DT, IntPtrType, Size, SInfo.RetVec, Activations);
+      bool SinglePrivateSlot =
+          MayUsePrivateMemory && AllocasToInstrument.size() == 1 &&
+          AI->getAddressSpace() == WebAssembly::WASM_ADDRESS_SPACE_DEFAULT;
+      UsedPrivateMemory |= manageOwnerLifetimes(
+          Info, DT, IntPtrType, Size, SInfo.RetVec, Activations,
+          SinglePrivateSlot);
     }
   }
 
@@ -644,7 +683,6 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
       Marker->eraseFromParent();
   }
 
-  bool UsedPrivateMemory = FrameLifetimes;
   if (MayUsePrivateMemory) {
     for (CallInst *Activate : Activations) {
       // No instruction can observe the pending state, and the reserved pointer
