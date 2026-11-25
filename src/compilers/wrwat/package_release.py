@@ -66,7 +66,6 @@ def package_release(tool, host, root):
     if host != BUILD["GNU_X86_64"]:
         template["support_roots"][template["support_roots"].index(SOURCE_LOCK)] = lock_path.as_posix()
         template["support_map"][lock_path.as_posix()] = template["support_map"].pop(SOURCE_LOCK)
-        template["source_roots"].append(bootstrap["target_std"]["path"])
     scratch = root / ".tmp"
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch, prefix="wrwat-package-") as temporary:
@@ -82,7 +81,8 @@ def package_release(tool, host, root):
             package["required_hwcap"] = ["vfp", "vfpv3"]
         release = dict(wasm_tools_commit=upstream["upstream"]["commit"],
                        wasmparser_memtag_commit=upstream["reader_fork"]["commit"], rustc=rustc,
-                       wire=original["wire"], binary_bytes=package["bytes"], binary_sha256=package["sha256"],
+                       wire=original["wire"], memory_type_wire="adm-u8-tag4-v1",
+                       binary_bytes=package["bytes"], binary_sha256=package["sha256"],
                        host=host, executable="bin/wrwat", source_root="src/compilers/wrwat",
                        package=package["path"], compressed_sha256=package["compressed_sha256"],
                        compressed_bytes=package["compressed_bytes"], package_member="wrwat")

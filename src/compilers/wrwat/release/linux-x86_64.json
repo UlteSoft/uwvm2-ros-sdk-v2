@@ -3,13 +3,14 @@
   "wasmparser_memtag_commit": "5beb8556ee40e249cd5f26449784a79f4616ee5c",
   "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
   "wire": "ff-packed-u32-v1-linear1",
-  "binary_bytes": 3379368,
-  "binary_sha256": "f39cb97af211322990c0fcfbdb42a01b7113d3c7928fa45e9f9d0516f7b4986c",
+  "memory_type_wire": "adm-u8-tag4-v1",
+  "binary_bytes": 3395656,
+  "binary_sha256": "e3fe4e7e039c7882c3b22d62414692dcafbb57ba12c039c452ccb05acc65d421",
   "host": "linux-x86_64",
   "executable": "bin/wrwat",
   "source_root": "src/compilers/wrwat",
   "package": "bin/packages/linux-x86_64/wrwat/wrwat.tar.xz",
-  "compressed_sha256": "1cb9692aaf96f7c0fd6ff99f1b2b8b372e52b5d2e199c7d5127978191d7ba35d",
-  "compressed_bytes": 724380,
+  "compressed_sha256": "b781c512085a6bff7e86a0af34d4c4563763f6353f56928e58281cdb79f6554d",
+  "compressed_bytes": 726704,
   "package_member": "wrwat"
 }
