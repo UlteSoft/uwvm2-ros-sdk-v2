@@ -7,7 +7,10 @@
 //===----------------------------------------------------------------------===//
 #include "WebAssemblyStackTagging.h"
 #include "Utils/WasmAddressSpaces.h"
+#include "llvm/ADT/APInt.h"
+#include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/ADT/SmallPtrSet.h"
+#include "llvm/Analysis/LoopInfo.h"
 #include "llvm/BinaryFormat/Wasm.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Analysis/OptimizationRemarkEmitter.h"
@@ -31,6 +34,7 @@
 #include "llvm/Transforms/Utils/MemoryTaggingSupport.h"
 #include "llvm/Transforms/Utils/PromoteMemToReg.h"
 #include <limits>
+#include <optional>
 
 using namespace llvm;
 
@@ -188,6 +192,138 @@ static UncondBrInst *getBypassReturnEdge(IntrinsicInst *End, Instruction *Exit) 
 }
 
 static const inline Align kTagGranuleSize = Align(16);
+
+// Visit every use of the address or of one constant, in-bounds field address.
+// Any other derivation, publication or inspection must be rejected by Visit.
+static bool visitByValUses(Value &Base, const DataLayout &DL, uint64_t Size,
+                           function_ref<bool(Use &, uint64_t)> Visit) {
+  for (Use &U : Base.uses()) {
+    auto *GEP = dyn_cast<GetElementPtrInst>(U.getUser());
+    if (!GEP) {
+      if (!Visit(U, 0))
+        return false;
+      continue;
+    }
+    APInt Offset(DL.getIndexTypeSizeInBits(Base.getType()), 0);
+    if (!GEP->isInBounds() || !GEP->hasAllConstantIndices() ||
+        !GEP->accumulateConstantOffset(DL, Offset) ||
+        Offset.getLimitedValue() >= Size)
+      return false;
+    for (Use &FieldUse : GEP->uses())
+      if (!Visit(FieldUse, Offset.getZExtValue()))
+        return false;
+  }
+  return true;
+}
+
+// A byval operand supplies bytes for a separate call-duration copy. If the
+// caller constructs precisely the same record in each iteration and never
+// exposes its source address, materialize those bytes once in this frame.
+// The ordinary stack tagger claims and releases the new snapshot. The call
+// retains its byval attribute and ABI lowering still constructs its own copy.
+static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops) {
+  auto *Ty = dyn_cast<StructType>(AI.getAllocatedType());
+  const DataLayout &DL = AI.getDataLayout();
+  if (!Ty || AI.isArrayAllocation() || AI.isSwiftError() ||
+      AI.hasMetadataOtherThanDebugLoc() || !DL.isLittleEndian() ||
+      AI.getAddressSpace() != WebAssembly::WASM_ADDRESS_SPACE_DEFAULT ||
+      !Ty->getNumElements() ||
+      !llvm::all_of(Ty->elements(), [](Type *T) {
+        return T->isIntegerTy(8) || T->isIntegerTy(16) || T->isIntegerTy(32) ||
+               T->isIntegerTy(64);
+      }))
+    return false;
+  uint64_t Size = DL.getTypeAllocSize(Ty).getFixedValue();
+  if (Size > kTagGranuleSize.value())
+    return false;
+  const StructLayout *Layout = DL.getStructLayout(Ty);
+  auto FieldIndex = [&](uint64_t Offset, Type *T) -> std::optional<unsigned> {
+    unsigned Idx = Layout->getElementContainingOffset(Offset);
+    if (Layout->getElementOffset(Idx) != Offset || Ty->getElementType(Idx) != T)
+      return std::nullopt;
+    return Idx;
+  };
+
+  SmallVector<StoreInst *, 4> Stores(Ty->getNumElements(), nullptr);
+  LifetimeIntrinsic *Start = nullptr, *End = nullptr;
+  CallInst *Copy = nullptr;
+  Argument *Formal = nullptr;
+  if (!visitByValUses(AI, DL, Size, [&](Use &U, uint64_t Offset) {
+        if (auto *LI = dyn_cast<LifetimeIntrinsic>(U.getUser())) {
+          LifetimeIntrinsic *&Marker =
+              LI->getIntrinsicID() == Intrinsic::lifetime_start ? Start : End;
+          if (Marker || U.get() != &AI)
+            return false;
+          Marker = LI;
+          return true;
+        }
+        if (auto *S = dyn_cast<StoreInst>(U.getUser())) {
+          auto *C = dyn_cast<ConstantInt>(S->getValueOperand());
+          if (!C || !S->isSimple() || S->getPointerOperand() != U.get() ||
+              S->getMetadata(LLVMContext::MD_DIAssignID))
+            return false;
+          auto Idx = FieldIndex(Offset, C->getType());
+          if (!Idx || Stores[*Idx])
+            return false;
+          Stores[*Idx] = S;
+          return true;
+        }
+        auto *Call = dyn_cast<CallInst>(U.getUser());
+        if (!Call || Copy || U.get() != &AI || !Call->isArgOperand(&U) ||
+            Call->isTailCall() || Call->hasOperandBundles() ||
+            !Call->doesNotThrow() || Call->canReturnTwice())
+          return false;
+        Function *Callee = Call->getCalledFunction();
+        unsigned N = Call->getArgOperandNo(&U);
+        if (!Callee || Callee->isDeclaration() || Callee->isInterposable() ||
+            Call->getFunctionType() != Callee->getFunctionType() ||
+            N >= Callee->arg_size() ||
+            Call->getAttributes().getParamByValType(N) != Ty ||
+            Callee->getArg(N)->getParamByValType() != Ty)
+          return false;
+        Copy = Call;
+        Formal = Callee->getArg(N);
+        return true;
+      }))
+    return false;
+  if (!Start || !End || !Copy || !Loops.getLoopFor(Copy->getParent()) ||
+      Start->getParent() != Copy->getParent() ||
+      End->getParent() != Copy->getParent() || !Copy->comesBefore(End))
+    return false;
+
+  APInt Bytes(Size * 8, 0);
+  for (unsigned Idx = 0; Idx != Stores.size(); ++Idx) {
+    StoreInst *S = Stores[Idx];
+    if (!S || S->getParent() != Copy->getParent() || !Start->comesBefore(S) ||
+        !S->comesBefore(Copy))
+      return false;
+    Bytes.insertBits(cast<ConstantInt>(S->getValueOperand())->getValue(),
+                     Layout->getElementOffset(Idx).getFixedValue() * 8);
+  }
+  // Require the visible callee to consume only complete initialized fields.
+  // Correctness across ODR variants also follows from the unchanged byval ABI:
+  // the callee receives its own copy, and padding was originally indeterminate.
+  if (!visitByValUses(*Formal, DL, Size, [&](Use &U, uint64_t Offset) {
+        auto *L = dyn_cast<LoadInst>(U.getUser());
+        return L && L->isSimple() &&
+               FieldIndex(Offset, L->getType()).has_value();
+      }))
+    return false;
+
+  IRBuilder<> B(&AI);
+  auto *Snapshot = B.CreateAlloca(Ty, AI.getAddressSpace(), nullptr,
+                                  "memtag.byval.source");
+  Snapshot->setAlignment(AI.getAlign());
+  B.CreateAlignedStore(ConstantInt::get(AI.getContext(), Bytes), Snapshot,
+                       AI.getAlign());
+  for (StoreInst *S : Stores)
+    S->eraseFromParent();
+  Start->eraseFromParent();
+  End->eraseFromParent();
+  AI.replaceAllUsesWith(Snapshot);
+  AI.eraseFromParent();
+  return true;
+}
 
 } // namespace
 
@@ -569,6 +705,23 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
     } while (!Registers.empty());
   }
 
+  DominatorTree DT(Fn);
+  Module &M = *Fn.getParent();
+  auto *Sharing = M.getModuleFlag("wasm-feature-shared-mem");
+  auto *Prefix = mdconst::dyn_extract_or_null<ConstantInt>(Sharing);
+  const bool MayUsePrivateMemory =
+      Sharing ? Prefix && Prefix->equalsInt(wasm::WASM_FEATURE_PREFIX_DISALLOWED)
+              : PrivateMemory.getValue();
+  bool UsedPrivateMemory = false;
+  if (MayUsePrivateMemory && Fn.doesNotThrow() &&
+      !Fn.hasFnAttribute(Attribute::OptimizeNone)) {
+    LoopInfo Loops(DT);
+    if (!Loops.empty())
+      for (Instruction &I : make_early_inc_range(Fn.getEntryBlock()))
+        if (auto *AI = dyn_cast<AllocaInst>(&I))
+          UsedPrivateMemory |= materializeLoopByValSource(*AI, Loops);
+  }
+
   OptimizationRemarkEmitter &ORE =
       getAnalysis<OptimizationRemarkEmitterWrapperPass>().getORE();
 
@@ -585,7 +738,6 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
     return Return && !Return->unwindsToCaller();
   });
 
-  DominatorTree DT(Fn);
   auto &AllocasToInstrument = SInfo.AllocasToInstrument;
   if (AllocasToInstrument.empty()) {
     return true;
@@ -598,15 +750,9 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
   Type *Int32Type = Type::getInt32Ty(Ctx);
   Type *IntPtrType = iswasm32 ? Int32Type : Type::getInt64Ty(Ctx);
   SmallVector<CallInst *, 4> Activations;
-  Module &M = *Fn.getParent();
-  auto *Sharing = M.getModuleFlag("wasm-feature-shared-mem");
-  auto *Prefix = mdconst::dyn_extract_or_null<ConstantInt>(Sharing);
-  const bool MayUsePrivateMemory =
-      Sharing ? Prefix && Prefix->equalsInt(wasm::WASM_FEATURE_PREFIX_DISALLOWED)
-              : PrivateMemory.getValue();
   const bool FrameLifetimes =
       MayUsePrivateMemory && hasFrameLifetimes(Fn, SInfo, DT);
-  bool UsedPrivateMemory = FrameLifetimes;
+  UsedPrivateMemory |= FrameLifetimes;
 
   for (auto &I : AllocasToInstrument) {
     memtag::AllocaInfo &Info = I.second;
