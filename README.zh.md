@@ -14,7 +14,20 @@ export TMPDIR="$PWD/.tmp" TMP="$PWD/.tmp" TEMP="$PWD/.tmp"
 revision=$(git ls-remote --exit-code https://github.com/UlteSoft/uwvm2-ros-sdk-v2.git refs/heads/main | cut -f1)
 curl -fsSL --retry 3 "https://raw.githubusercontent.com/UlteSoft/uwvm2-ros-sdk-v2/$revision/install.py" -o install.py
 python3 -I -B install.py plan --commit "$revision" --platform generic --language c --prefix "$PWD/sdk"
-python3 -I -B install.py install --commit "$revision" --platform generic --language c --prefix "$PWD/sdk"
+python3 -I -B install.py install --commit "$revision" --platform generic --language c --prefix "$PWD/sdk" > selection.json
+```
+
+将已安装的 C 示例复制到自己的工程目录。示例包含公开的 scene 头文件并检查 ABI 版本。Xmake 构建该 Wasm，并分别用解释器和 LLVM AOT 运行。
+
+```sh
+export UWVM_ROS_SDK_ROOT="$(python3 -c 'import json; print(json.load(open("selection.json"))["directory"])')"
+export PATH="$UWVM_ROS_SDK_ROOT/bin:$PATH"
+export XMAKE_TMPDIR="$TMPDIR" XMAKE_GLOBALDIR="$TMPDIR/xmake-global" XMAKE_CONFIGDIR="$TMPDIR/xmake-config"
+cp -R "$UWVM_ROS_SDK_ROOT/examples/c" my-guest
+cd my-guest
+wrc main.c --reactor --export _start -o direct.wasm
+xmake build
+xmake test -j1
 ```
 
 采用逐内存 ADM 的版本在五种 Linux ABI 上提供 C、C++、Objective-C、Objective-C++ 和 WAT，Objective-C 系列使用 generic 平台。`--language rust --mode bindings --no-mte` 可安装配合外部编译器使用的 Rust 绑定。AssemblyScript 有界驱动、Go、TinyGo、打包的 Rust、Java、JavaScript、TypeScript、Python 与 Zig 工具链仍需迁移旧的编译器、运行时或指针表示。仓库保留其源码和平台绑定。
@@ -105,7 +118,7 @@ xmake build
 xmake test -j1
 ```
 
-选择 `--language c` 安装 C 头文件和 wrc，选择 `--language wat` 安装汇编器。审阅目录现已包含 wasm32 和 wasm64 的 WASIp1 库，配置为 Core 3.0、EH、WasmMTE、单线程。其他目标的源码进度和已验收组合按编译器分别记录。
+选择 `--language c` 安装 C 头文件和 wrc，选择 `--language wat` 安装汇编器。该历史版本曾为两种指针宽度提供单线程 WasmMTE 库。当前发行档位见 [C 系发行说明](document/zh/cfamily-release.md)。
 
 通用绑定位于 `include/u2rosv2/universal/<language>`。36 个专用平台的公共绑定在 `include/u2rosv2/platform/<platform>` 下，均有 C、C++、Rust、AssemblyScript、JavaScript、TypeScript 和 WAT 接口。ABB、Franka 和 Unitree 另有标准 Go 与 TinyGo 共用的 Go 模块。各平台实现的消息和字段见各自手册。选择 `generic` 可单独安装通用 ABI。C++ 的目录名为 `c++`，安装器语言 ID 为 `cpp`。[公共绑定](include/u2rosv2/) · [平台手册](platform/README.zh.md)
 

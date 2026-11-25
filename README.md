@@ -14,7 +14,20 @@ export TMPDIR="$PWD/.tmp" TMP="$PWD/.tmp" TEMP="$PWD/.tmp"
 revision=$(git ls-remote --exit-code https://github.com/UlteSoft/uwvm2-ros-sdk-v2.git refs/heads/main | cut -f1)
 curl -fsSL --retry 3 "https://raw.githubusercontent.com/UlteSoft/uwvm2-ros-sdk-v2/$revision/install.py" -o install.py
 python3 -I -B install.py plan --commit "$revision" --platform generic --language c --prefix "$PWD/sdk"
-python3 -I -B install.py install --commit "$revision" --platform generic --language c --prefix "$PWD/sdk"
+python3 -I -B install.py install --commit "$revision" --platform generic --language c --prefix "$PWD/sdk" > selection.json
+```
+
+Build the installed C example in your own project directory. It includes the public scene header and checks the ABI version. Xmake builds the guest again and runs it on both the interpreter and LLVM AOT.
+
+```sh
+export UWVM_ROS_SDK_ROOT="$(python3 -c 'import json; print(json.load(open("selection.json"))["directory"])')"
+export PATH="$UWVM_ROS_SDK_ROOT/bin:$PATH"
+export XMAKE_TMPDIR="$TMPDIR" XMAKE_GLOBALDIR="$TMPDIR/xmake-global" XMAKE_CONFIGDIR="$TMPDIR/xmake-config"
+cp -R "$UWVM_ROS_SDK_ROOT/examples/c" my-guest
+cd my-guest
+wrc main.c --reactor --export _start -o direct.wasm
+xmake build
+xmake test -j1
 ```
 
 The per-memory ADM release provides C, C++, Objective-C, Objective-C++ and WAT on five Linux ABIs. Objective-C selections use the generic platform. Rust bindings install with `--language rust --mode bindings --no-mte` for use with an external compiler. The AssemblyScript bounded driver, Go, TinyGo, bundled Rust, Java, JavaScript, TypeScript, Python and Zig toolchains await migration from their previous compiler, runtime or pointer representation. Their source and platform bindings remain available in the repository.
@@ -105,7 +118,7 @@ xmake build
 xmake test -j1
 ```
 
-Use `--language c` for the C headers and `wrc`. Use `--language wat` for the assembler. The source tree contains wasm32 and wasm64 WASIp1 libraries for the Core 3.0, EH, single-threaded WasmMTE configuration. Configuration support and runtime qualification depend on the selected compiler and target.
+Use `--language c` for the C headers and `wrc`. Use `--language wat` for the assembler. That historical revision shipped single-threaded WasmMTE libraries for both pointer widths. The current release profiles are listed in the [C-family release guide](document/en/cfamily-release.md).
 
 The common bindings live in `include/u2rosv2/universal/<language>`. All 36 dedicated platforms have C, C++, Rust, AssemblyScript, JavaScript, TypeScript and WAT interfaces under `include/u2rosv2/platform/<platform>`. ABB, Franka and Unitree also provide Go modules for both standard Go and TinyGo. Each platform guide lists the messages and fields its bindings cover. Select `generic` for the common ABI alone. The C++ directory is named `c++` and its installer ID is `cpp`. [Public bindings](include/u2rosv2/) · [Platform guides](platform/README.md)
 
