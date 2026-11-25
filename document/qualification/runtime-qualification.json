@@ -1,8 +1,8 @@
 {
   "status": "requalification-in-progress",
   "vm_repository": "https://github.com/UlteSoft/uwvm2-ros",
-  "vm_commit": "4fdfa467023db10e411e1d74aae60ffddceedf89",
-  "vm_tree": "ce904a42136c12568fa34472faa9e05a9bd6f96c",
+  "vm_commit": "22c0ba26c06b8f7dce59e4dab89bd577eb3ca136",
+  "vm_tree": "f929eb825f6954aded089e481400921c3c724771",
   "candidate_release_status": "awaiting-public-sdk-matrix",
   "candidate_sysroot_plan": "src/qualification/cfamily/profile_requests.py",
   "historical_runtime_records": [
@@ -1166,62 +1166,12 @@
     ]
   },
   "published_environment": {
-    "vm_commit": "4fdfa467023db10e411e1d74aae60ffddceedf89",
-    "vm_tree": "ce904a42136c12568fa34472faa9e05a9bd6f96c",
-    "vm_release_tag": "wros-vm-4fdfa467023d",
+    "vm_commit": "22c0ba26c06b8f7dce59e4dab89bd577eb3ca136",
+    "vm_tree": "f929eb825f6954aded089e481400921c3c724771",
+    "vm_release_tag": "wros-vm-22c0ba26c06b",
     "sdk_host_tool_lock": "src/host-tools/releases.json",
     "status": "awaiting-public-sdk-matrix",
-    "release_SHA256SUMS_sha256": "61d8f441e2d75f1cf8864b2c642ef257de736859e1fadd49447a5e4a545e59a9",
-    "release_package_checks": {
-      "hosts": [
-        "linux-x86_64",
-        "linux-i686",
-        "linux-aarch64",
-        "linux-arm",
-        "linux-armhf"
-      ],
-      "engines": [
-        "int",
-        "aot"
-      ],
-      "guest_executions": 60,
-      "result": "passed",
-      "inputs": [
-        "WASIp1 arithmetic",
-        "Core Wasm multi-memory copy",
-        "WasmADM memory64 access"
-      ],
-      "checks": [
-        "archive and extracted ELF SHA-256",
-        "host ABI",
-        "installed and relocated executable"
-      ],
-      "scope": "prebuilt VM archives before SDK installation",
-      "guest_sha256": {
-        "arithmetic": "02a69c858d28edcb36d8e8dbf09cb622cb3043e2e1451e7a7b9b6554bf722ec0",
-        "multi_memory": "ce59a7244ef5c865af16fb42108f9f62d5b747aa0a1dd39f42dcb2513a20b40b",
-        "adm": "fb0ebc6b877bccc341af92818c1b463c230332dac2c04f2be64df23521e6f711"
-      }
-    },
-    "cfamily_requests": {
-      "languages": [
-        "c",
-        "cpp",
-        "objc",
-        "objcpp"
-      ],
-      "primary_targets": [
-        "wasm32",
-        "wasm64",
-        "wasm64_adm16"
-      ],
-      "requests_per_language_per_host": 24,
-      "valid_profiles": 16,
-      "plain_profiles_compared_to_wasmtime": 8,
-      "adm_profiles_checked_against_application_oracles": 8,
-      "expected_plain_mte_rejections": 8,
-      "runner": "src/qualification/cfamily/profile_requests.py"
-    }
+    "release_SHA256SUMS_sha256": "df9ced0d77f293054ac8217a005f363ec352776aae403044fa664391616c4125"
   },
   "published_environment_history": {
     "d5524f35c565c60e4c2d92d9328afc8314c5803f": {
@@ -1270,6 +1220,64 @@
           "installed and relocated executable"
         ],
         "scope": "prebuilt VM archives before SDK installation"
+      },
+      "cfamily_requests": {
+        "languages": [
+          "c",
+          "cpp",
+          "objc",
+          "objcpp"
+        ],
+        "primary_targets": [
+          "wasm32",
+          "wasm64",
+          "wasm64_adm16"
+        ],
+        "requests_per_language_per_host": 24,
+        "valid_profiles": 16,
+        "plain_profiles_compared_to_wasmtime": 8,
+        "adm_profiles_checked_against_application_oracles": 8,
+        "expected_plain_mte_rejections": 8,
+        "runner": "src/qualification/cfamily/profile_requests.py"
+      }
+    },
+    "4fdfa467023db10e411e1d74aae60ffddceedf89": {
+      "vm_commit": "4fdfa467023db10e411e1d74aae60ffddceedf89",
+      "vm_tree": "ce904a42136c12568fa34472faa9e05a9bd6f96c",
+      "vm_release_tag": "wros-vm-4fdfa467023d",
+      "sdk_host_tool_lock": "src/host-tools/releases.json",
+      "status": "awaiting-public-sdk-matrix",
+      "release_SHA256SUMS_sha256": "61d8f441e2d75f1cf8864b2c642ef257de736859e1fadd49447a5e4a545e59a9",
+      "release_package_checks": {
+        "hosts": [
+          "linux-x86_64",
+          "linux-i686",
+          "linux-aarch64",
+          "linux-arm",
+          "linux-armhf"
+        ],
+        "engines": [
+          "int",
+          "aot"
+        ],
+        "guest_executions": 60,
+        "result": "passed",
+        "inputs": [
+          "WASIp1 arithmetic",
+          "Core Wasm multi-memory copy",
+          "WasmADM memory64 access"
+        ],
+        "checks": [
+          "archive and extracted ELF SHA-256",
+          "host ABI",
+          "installed and relocated executable"
+        ],
+        "scope": "prebuilt VM archives before SDK installation",
+        "guest_sha256": {
+          "arithmetic": "02a69c858d28edcb36d8e8dbf09cb622cb3043e2e1451e7a7b9b6554bf722ec0",
+          "multi_memory": "ce59a7244ef5c865af16fb42108f9f62d5b747aa0a1dd39f42dcb2513a20b40b",
+          "adm": "fb0ebc6b877bccc341af92818c1b463c230332dac2c04f2be64df23521e6f711"
+        }
       },
       "cfamily_requests": {
         "languages": [
