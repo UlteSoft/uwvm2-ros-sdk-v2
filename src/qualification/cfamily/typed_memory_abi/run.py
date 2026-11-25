@@ -190,7 +190,11 @@ def diagnostics(args, row, out, language, target):
     shutil.copyfile(HERE / "diagnostics.c", source)
     controls = {
         "WRONG_PRIMARY": ("-c", r"error: memory zero pointer must match the selected WebAssembly ABI"),
-        "DYNAMIC_INDEX": ("-c", r"error: expected a constant linear memory index in 0\.\.65535"),
+        "DYNAMIC_INDEX": (
+            "-c",
+            r"error: (?:expected a constant linear memory index in 0\.\.65535|"
+            r"argument to '__builtin_wasm_memory_size32' must be a constant integer)$",
+        ),
         "IMPLICIT_OWNER": ("-c", r"error: .*(?:address space|cannot initialize return object of type|cannot convert.*return)"),
         "MISSING_OWNER": ("--reactor", r"wasm-ld: error: no definition or import for linear memory 1"),
         "UNTAGGED_OWNER": ("--reactor", r"wasm-ld: error: memory 1 conflicts with its pointer or tag requirements"),
