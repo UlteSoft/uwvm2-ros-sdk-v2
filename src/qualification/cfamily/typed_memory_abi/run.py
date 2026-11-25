@@ -15,7 +15,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from optional_isa_suite import LANGUAGES
 from sysroot_suite import (add_vm_identity_options, capture, digest, installed_frontend,
-                           module_policy, owner_wat, release_inputs, release_targets, verified_vm)
+                           module_policy, objc_runtime_parameters, owner_wat, release_inputs,
+                           release_targets, verified_vm)
 
 FIELDS = ("small", "wide", "masked", "tagged")
 IMPORTED_FIELDS = ("wide", "small", "tagged", "masked")
@@ -127,17 +128,24 @@ def endpoint(args, row, out, language, target, source, role, bindings):
                            defined_memory_exports=defined, defined_function_exports=functions)
     memories = secondary(target)
     ordered = [primary(target)] + [memories[n] for n in (FIELDS if role == "left" else IMPORTED_FIELDS)]
-    require(imports == memory_imports(contracts) and receipt.get("memory_imports") == contracts and
+    require([i for i in imports if i["kind"] == 2] == memory_imports(contracts) and
+            receipt.get("memory_imports") == contracts and
             defined == (memories if role == "left" else {}) and
             layouts == [(m["width"], m["adm_bits"], m["tagged"], m["page_shift"]) for m in ordered],
             f"{role}: final memory indices, export types or provider receipts differ")
+    expected_runtime = [dict(module="wasi_snapshot_preview1", name=name, kind=0, params=params, results=["i32"])
+                        for name, params in objc_runtime_parameters(target, language).items()]
+    runtime = [i for i in imports if i["kind"] != 2]
+    require(len(runtime) == len(expected_runtime) and all(i in runtime for i in expected_runtime),
+            f"{role}: expected runtime imports {expected_runtime}, observed {runtime}")
     word = f"i{target.bits}"
     signatures = {"advance": (["i64", "i32"], ["i64"]), "pointer_rules": (["i64"], ["i32"]),
                   "grow_small": ([], ["i32"]), "grow_wide": ([], ["i64"]),
                   "native_pointer": (["i32"], [word]), "native_read": ([word], ["i32"])}
     require(all(functions.get(k) == v for k, v in signatures.items()), f"{role}: incorrect exported pointer carrier")
-    row["stages"][role].update(memory_imports=contracts, defined_memories=defined, functions=functions)
-    return wasm, functions
+    row["stages"][role].update(memory_imports=contracts, defined_memories=defined, functions=functions,
+                               wasip1_imports=runtime)
+    return wasm, functions, runtime
 
 
 def selected_entries(args, wasm, names):
@@ -155,7 +163,7 @@ def selected_entries(args, wasm, names):
 
 
 def execute(args, row, out, name, engine, target, libs, main, entry, *,
-            exit_code=0, diagnostic=None, reader_checks=None):
+            exit_code=0, diagnostic=None, reader_checks=None, wasip1_imports=()):
     label = name + "-" + engine
     cmd = [args.vm, "--runtime-" + engine, "--runtime-compile-threads", "0", "--debug-fault-action", "exit",
            "--log-color", "disable", "--runtime-memtag-mode", "sync", "--runtime-memtag-action", "crash"]
@@ -169,6 +177,13 @@ def execute(args, row, out, name, engine, target, libs, main, entry, *,
                 "runtime.memtag-checks", reader_checks]
     if engine == "aot":
         cmd += ["--runtime-llvm-jit-cache-path", "disable"]
+    if wasip1_imports:
+        # The uncontended exchange needs the linked lock interfaces and performs no host operations.
+        cmd += ["--warning-as-error", "all_host_denied_wasip1"]
+        for alias, imports in wasip1_imports:
+            cmd += ["--wasip1-single-create", alias, "--wasip1-single-enable", alias]
+            for item in imports:
+                cmd += ["--wasip1-single-interface", alias, item["name"], "deny"]
     for alias, path in libs.items():
         cmd += ["--wasm-preload-library", path, alias]
     result = capture([*cmd, "--wasm-set-start-func", str(entry), "--run", main], out, label, args.run_timeout)
@@ -235,12 +250,12 @@ def exchange(args, row, out, language, left, right):
     left_heap = heap(args, row, out, "heap-left", primary(left))
     right_heap = left_heap if same else heap(args, row, out, "heap-right", primary(right))
     right_alias = "app.heapl" if same else "app.heapr"
-    left_wasm, left_exports = endpoint(args, row, out, language, left, source, "left",
-                                       [(0, "app.heapl", "memory", left_heap, primary(left))])
+    left_wasm, left_exports, left_runtime = endpoint(
+        args, row, out, language, left, source, "left", [(0, "app.heapl", "memory", left_heap, primary(left))])
     bounds = [(0, right_alias, "memory", right_heap, primary(right))]
     for index, field in enumerate(IMPORTED_FIELDS, 1):
         bounds.append((index, "app.left", field, left_wasm, secondary(left)[field]))
-    right_wasm, right_exports = endpoint(args, row, out, language, right, source, "right", bounds)
+    right_wasm, right_exports, right_runtime = endpoint(args, row, out, language, right, source, "right", bounds)
     if same:
         signature_control(args, row, out, left, left_wasm)
         # Keep the field name but supply an owner with the wrong ignored-bit count.
@@ -276,17 +291,20 @@ def exchange(args, row, out, language, left, right):
     if args.build_only:
         return
     libs = {"app.heapl": left_heap, right_alias: right_heap, "app.left": left_wasm, "app.right": right_wasm}
+    endpoints = (("app.left", left_runtime), ("app.right", right_runtime))
+    wasip1 = [(alias, imports) for alias, imports in endpoints if imports]
     for engine in args.engines:
-        execute(args, row, out, "exchange", engine, right, libs, main, entries["_start"])
+        execute(args, row, out, "exchange", engine, right, libs, main, entries["_start"], wasip1_imports=wasip1)
         for entry in ("reject_metadata", "reject_narrow"):
             execute(args, row, out, entry, engine, right, libs, main, entries[entry],
-                    exit_code=120, diagnostic="uwvm: [crash] unreachable")
+                    exit_code=120, diagnostic="uwvm: [crash] unreachable", wasip1_imports=wasip1)
     if not same:
         # An identical i64 function carrier cannot establish primary memory compatibility.
         wrong = libs | {right_alias: left_heap}
         for engine in args.engines:
             execute(args, row, out, "reject-primary-layout", engine, right, wrong, main, entries["_start"],
-                    exit_code=127, diagnostic=f'imported memory "{right_alias}.memory" has a type mismatch.')
+                    exit_code=127, diagnostic=f'imported memory "{right_alias}.memory" has a type mismatch.',
+                    wasip1_imports=wasip1)
         return
     # Instantiate the already linked modules against independent, valid alternate owners.
     # Core subtyping accepts a higher minimum and a tighter maximum. The SDK binds exact bytes at build time.
@@ -296,7 +314,8 @@ def exchange(args, row, out, language, left, right):
         for engine in args.engines:
             execute(args, row, out, label, engine, right, libs | {right_alias: other}, main, entries["_start"],
                     exit_code=0 if accepted else 127,
-                    diagnostic=None if accepted else f'imported memory "{right_alias}.memory" has a type mismatch.')
+                    diagnostic=None if accepted else f'imported memory "{right_alias}.memory" has a type mismatch.',
+                    wasip1_imports=wasip1)
 
 
 def shared_struct(args, row, out, language, left, right):

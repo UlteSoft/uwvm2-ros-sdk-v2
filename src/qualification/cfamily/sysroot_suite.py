@@ -283,6 +283,19 @@ def module_policy(**settings):
     return flags
 
 
+def objc_runtime_parameters(target, language):
+    """Preview1 imports retained by GNUstep's lock paths. Each returns an i32 errno."""
+    if language not in ("objc", "objcpp"):
+        return {}
+    pointer = f"i{target.bits}"
+    suffix = "_wasm64" if target.bits == 64 else ""
+    parameters = {"clock_time_get" + suffix: ["i32", "i64", pointer]}
+    if target.threads:
+        parameters["poll_oneoff" + suffix] = [pointer] * 4
+        parameters["sched_yield" + suffix] = []
+    return parameters
+
+
 def runtime_args(vm, engine, target, imports, owner, wasm, *, case=None, thread_stack_mib=1, thread_storage_mib=16,
                  tag_checks=None, llvm_policy="fast-compile", wasi_permissions=None, thread_spawn=True):
     case = case or {}

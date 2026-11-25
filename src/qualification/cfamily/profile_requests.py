@@ -14,7 +14,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from optional_isa_suite import LANGUAGES, memory_owner
 from sysroot_suite import (SHARED_MEMORY_PAGES, add_vm_identity_options, capture, digest,
-                           installed_frontend, release_inputs, release_targets, runtime_args, verified_vm, vm_elf_host)
+                           installed_frontend, objc_runtime_parameters, release_inputs, release_targets,
+                           runtime_args, verified_vm, vm_elf_host)
 from wasmtime_reference.adapter import WASMTIME_COMMIT, WASMTIME_VERSION, require, run_host, wasi_options
 
 
@@ -25,12 +26,8 @@ def write(path, record):
 def check_fixture_imports(target, language, imports):
     pointer = f"i{target.bits}"
     suffix = "_wasm64" if target.bits == 64 else ""
-    expected = {"fd_write" + suffix: ["i32", pointer, pointer, pointer]}
-    if language in ("objc", "objcpp"):
-        expected["clock_time_get" + suffix] = ["i32", "i64", pointer]
-        if target.threads:
-            expected["poll_oneoff" + suffix] = [pointer] * 4
-            expected["sched_yield" + suffix] = []
+    expected = objc_runtime_parameters(target, language)
+    expected["fd_write" + suffix] = ["i32", pointer, pointer, pointer]
     for item in imports:
         if item["kind"] == 2:
             # Target.inspect_guest already required the exact env.memory for this profile.
