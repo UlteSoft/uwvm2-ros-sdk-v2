@@ -16,12 +16,12 @@
     "clang": {
       "format": "tar.xz",
       "member": "clang",
-      "compressed_bytes": 22902796,
-      "compressed_sha256": "ee19e929438095d025b498e71fa208a4263282287bd0a0a6ce20c0d53ee55d5e",
-      "bytes": 85748148,
-      "sha256": "b464c968e2a8547e255996912581422686e498e17839b4d0bb15d902d2045987",
+      "compressed_bytes": 22904608,
+      "compressed_sha256": "49574bbff39a2b4ea20574d439724426f6633a61bb81fb5709a227985b7cca44",
+      "bytes": 85748196,
+      "sha256": "78c4e46f060aa28103346dd68ab7fa1edc802a7103e3541fd863d80b63778f9b",
       "host": "linux-arm",
-      "path": "bin/packages/linux-arm/wrcc/clang-ee19e929438095d025b4.tar.xz"
+      "path": "bin/packages/linux-arm/wrcc/clang-49574bbff39a2b4ea205.tar.xz"
     },
     "llvm-ar": {
       "format": "tar.xz",
@@ -36,12 +36,12 @@
     "wasm-ld": {
       "format": "tar.xz",
       "member": "wasm-ld",
-      "compressed_bytes": 13286084,
-      "compressed_sha256": "1a8ee570865acda8bdf3af22d885883628ae119bfe215dc9d19e2793b4269642",
-      "bytes": 48372504,
-      "sha256": "2e8c5c782a72e099ea73856c46bcd5eae5209c8a634a930dde7e9d8e252f23f1",
+      "compressed_bytes": 13286484,
+      "compressed_sha256": "bc6c52d1a55fe207aef123316b96992b85a8a4d89465c6275f98d9e6f9cb03bf",
+      "bytes": 48372728,
+      "sha256": "2b3f99b6fe7f78f265208369a8e48460a66590170dbb1a1bcff014d17ccb0e2a",
       "host": "linux-arm",
-      "path": "bin/packages/linux-arm/wrcc/wasm-ld-1a8ee570865acda8bdf3.tar.xz"
+      "path": "bin/packages/linux-arm/wrcc/wasm-ld-bc6c52d1a55fe207aef1.tar.xz"
     }
   },
   "selections": {

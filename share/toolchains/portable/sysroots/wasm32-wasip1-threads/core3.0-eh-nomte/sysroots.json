@@ -1,6 +1,6 @@
 {
-  "build_identity": "7f7257e98478073b7b6adbddb4b104b147c85fa70377e3569c63ce9ef6d0080b",
-  "compiler_sha256": "d3350a17dc9476a429819a58fe6b4cff7dc8823f50e66f5aead7292ed715eea2",
+  "build_identity": "0e126835fded200dee49e24792a771ac74dd0babb4426c331bbb20a3893ffc4a",
+  "compiler_sha256": "144f34fe4334ace863e2229c59f94158f97d9d463761931315dc7c9aa973b43d",
   "compiler_version": "clang version 23.1.5\nTarget: wasm32-unknown-wasip1\nThread model: posix\nInstalledDir: /out/producer/bin\nBuild config: +assertions",
   "herbceptions_runtime": true,
   "mte": false,
@@ -43,7 +43,7 @@
       "url": "https://github.com/WebAssembly/wasi-libc.git"
     }
   },
-  "sources_sha256": "6cf5e4075c9993e9b1f8ac4bcf75a4eabbc24a422f61de9a952c3fa265ae18e2",
+  "sources_sha256": "ade23b847941fdcf610b95f2bf0f7088444ca0b247dd3a232ecba05374788496",
   "status": "built-awaiting-qualification",
   "targets": [
     {
@@ -2286,9 +2286,9 @@
         "output/eh/wasm32-wasip1-threads/lib/wasm32-wasip1-threads/libc++.a": "532b402c9a29f2090002e5b7b3ec0fb9dfa4ecbbf517f914c23e22e32342b3be",
         "output/eh/wasm32-wasip1-threads/lib/wasm32-wasip1-threads/libc++abi.a": "e51db5980b687b3d75881a212cbbd696892b17aab689f01ef80339b6e9cc187d",
         "output/eh/wasm32-wasip1-threads/lib/wasm32-wasip1-threads/libc++experimental.a": "a737c56fdf37efe9071f2274e1fe6441439f39267438d876ef9e8cb55e9cd18b",
-        "output/eh/wasm32-wasip1-threads/lib/wasm32-wasip1-threads/libc-printscan-long-double.a": "79281337d05d24570944d6a22578a8ac081f7f27a1959d797e55caf29ba16817",
-        "output/eh/wasm32-wasip1-threads/lib/wasm32-wasip1-threads/libc-printscan-no-floating-point.a": "86af3e2dc953eafbb97c3e51425910c594b4981c23090a92fce99e3cfdce88d5",
-        "output/eh/wasm32-wasip1-threads/lib/wasm32-wasip1-threads/libc.a": "2af34a358483fe79c4e8457cc6b885176505919e3d36df61e523eac6ba50ff9e",
+        "output/eh/wasm32-wasip1-threads/lib/wasm32-wasip1-threads/libc-printscan-long-double.a": "dd580e0e0dcc214679f6211ef0b7e0939c4951af31faf8eae8be18fc33207484",
+        "output/eh/wasm32-wasip1-threads/lib/wasm32-wasip1-threads/libc-printscan-no-floating-point.a": "a7080618cd3b538e213450d08a1db55d565ad8b736108671c9a62cbc7002672d",
+        "output/eh/wasm32-wasip1-threads/lib/wasm32-wasip1-threads/libc.a": "fe467c19fb29cca45ea23e6c0a943eadd385cb3c155cc0dc4d2b2106159e2b35",
         "output/eh/wasm32-wasip1-threads/lib/wasm32-wasip1-threads/libcrypt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
         "output/eh/wasm32-wasip1-threads/lib/wasm32-wasip1-threads/libdl.a": "2ba59f067ba772e09d26a77d69679004b4dd47c21b3d3f8222edcb398735bf07",
         "output/eh/wasm32-wasip1-threads/lib/wasm32-wasip1-threads/libherbceptions.a": "8e84e7df7a5738e4088dc1af938146ca4d6a639661c0020ebd8686cac5a8c809",
@@ -2368,13 +2368,13 @@
     }
   ],
   "tool_sha256": {
-    "clang": "d3350a17dc9476a429819a58fe6b4cff7dc8823f50e66f5aead7292ed715eea2",
-    "clang++": "d3350a17dc9476a429819a58fe6b4cff7dc8823f50e66f5aead7292ed715eea2",
+    "clang": "144f34fe4334ace863e2229c59f94158f97d9d463761931315dc7c9aa973b43d",
+    "clang++": "144f34fe4334ace863e2229c59f94158f97d9d463761931315dc7c9aa973b43d",
     "llvm-ar": "c9f2beb7afffb177f9e263b3de6cc61b88762015ad35a86376af73876cd326d7",
     "llvm-config": "45f80e0dbd4c858b49585caae9c546f1e1447cc1231946459761bfc0c2022223",
     "llvm-nm": "4896210b6ee0ea26f34fd7a45bbc104df83eca6ad540eda207b368a55d54dbd3",
     "llvm-ranlib": "c9f2beb7afffb177f9e263b3de6cc61b88762015ad35a86376af73876cd326d7",
-    "wasm-ld": "42b98b334a6f7d4e6a8c4da8816e19b1b10ab3453376fe6f018a8afe95a575f7"
+    "wasm-ld": "f5aa7e2758f9d66d1e27e81ec4fda4cf5a1aa53552482c048b999d471b28959f"
   },
   "wasm_version": "3.0"
 }
