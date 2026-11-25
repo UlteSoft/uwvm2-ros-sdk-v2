@@ -924,6 +924,14 @@ def package_plan(tree, platform_name, language, mode, *, tinygo_llvm=None, rust_
         roots = [root for root in roots if root != resources and not root.startswith(resources + "/")]
         roots.extend(cc_release_inputs(tree, cc_release, private=language in ("js", "typescript", "py", "java")))
     files = tree.files(roots)
+    if mode == "binary" and language in ("objc", "objcpp"):
+        # The archive receipts identify the source manifests from their build.
+        for name, project in (("compiler", "compilers"), ("runtime", "runtimes")):
+            snapshot = f"share/uwros/objc/sources/{name}.json"
+            if snapshot in files:
+                manifest = f"src/{project}/objc/upstream.json"
+                del files[manifest]
+                mappings[snapshot] = manifest
     if language in ("js", "typescript", "py", "java"):
         # The private C backend prepares only wasm32-wasip1/core3.0-eh-mte.
         other_configs = ("include/sysroot/c/config/nomte/", "include/sysroot/c++/config/threads/")

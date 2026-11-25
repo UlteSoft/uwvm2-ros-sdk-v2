@@ -324,15 +324,16 @@ _Static_assert(offsetof(struct start_args, tls_base) == sizeof(void *), "thread 
 static int32_t spawn_thread(struct start_args *args)
 {
 #ifdef __wasm64__
-	uintptr_t offset = (uintptr_t)args;
 #ifdef __WASM_MEMTAG__
-	offset = (uintptr_t)__builtin_wasm_memtag_untag(0, args);
+	uintptr_t offset = __builtin_wasm_memory_offset(args);
+#else
+	uintptr_t offset = (uintptr_t)args;
 #endif
 	if (offset > UINT32_MAX)
 		return -EAGAIN;
 	uint32_t arg = (uint32_t)offset;
 #ifdef __WASM_MEMTAG__
-	arg |= (uint32_t)((uintptr_t)args >> WASI_THREAD_START_TAG_SHIFT);
+	arg |= (uint32_t)__builtin_wasm_memtag_pointer_extract(args) & WASI_THREAD_START_TAG_MASK;
 #endif
 	return __wasi_thread_spawn(arg);
 #else
@@ -409,10 +410,7 @@ static struct managed_thread *allocate_managed_thread(
 	size_t alignment = __builtin_wasm_tls_align();
 	size_t tls_size = __builtin_wasm_tls_size();
 	size_t stack_size = attr->_a_stacksize & -(size_t)16;
-	size_t args_align = 16;
-#ifdef __wasm64__
-	args_align = WASI_THREAD_START_ALIGNMENT;
-#endif
+	const size_t args_align = WASI_THREAD_START_ALIGNMENT;
 	const size_t args_size = ROUND(sizeof(struct start_args));
 	size_t tsd_size, guard_size, size = ROUND(sizeof(struct managed_thread));
 	if (!alignment || !stack_size ||

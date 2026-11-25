@@ -80,17 +80,26 @@ def publish_runtime(sdk, profile, compiler, staged):
     library.mkdir(parents=True, exist_ok=True)
     marker.parent.mkdir(parents=True, exist_ok=True)
     record = receipt(sdk, profile, compiler, archive_dir=staged)
-    if (record["compiler_source_sha256"] != digest(HERE / "upstream.json")
-            or record["runtime_source_sha256"] != digest(RUNTIME / "upstream.json")):
-        raise ValueError("installed GNUstep source records differ from the sources used for this build")
+    sources = sdk / "share/uwros/objc/sources"
+    sources.mkdir(parents=True, exist_ok=True)
+    snapshots = staged / "sources"
+    snapshots.mkdir()
+    for name, project in (("compiler", HERE), ("runtime", RUNTIME)):
+        snapshot = snapshots / (name + ".json")
+        shutil.copyfile(project / "upstream.json", snapshot)
+        if digest(snapshot) != record[name + "_source_sha256"]:
+            raise ValueError("installed GNUstep source records differ from the sources used for this build")
     (staged / "runtime.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
     with runtime_lock(sdk, profile, exclusive=True):
+        for snapshot in snapshots.iterdir():
+            os.replace(snapshot, sources / snapshot.name)
         for name in ARCHIVES:
             os.replace(staged / name, library / name)
         os.replace(staged / "runtime.json", marker)
 
 
 def build_runtime(sdk, work, profile, jobs, cmake):
+    profile.require_source_abi()
     tools, sysroot = prepare(sdk, language="cpp", profile=profile)
     cc, selected = make_command(tools, [sysroot], profile, "c", ["-c"], verify=True)
     cxx, _ = make_command(tools, [sysroot], profile, "cpp", ["-c"])

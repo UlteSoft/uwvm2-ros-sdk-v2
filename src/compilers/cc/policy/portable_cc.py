@@ -140,11 +140,12 @@ def libraries(manifest):
         raise ValueError("unrecognized portable compiler distribution")
     if not isinstance(entries, dict) or not entries:
         raise ValueError("empty portable library catalog")
-    key_pattern = r"wasm(?:32|64)-wasip1(?:-threads)?"
+    key_pattern = r"wasm(?P<width>32|64)-wasip1(?:-threads)?"
     if manifest["format"] in ("wros-native-cc-v3", "wros-native-cc-v4"):
-        key_pattern += r"(?:/core[123]\.0-(?:noeh|eh)-(?:nomte|mte)(?:-adm16)?)?"
+        key_pattern += r"(?:/core[123]\.0-(?:noeh|eh)-(?:nomte|mte)(?:-adm(?P<adm>[1-9][0-9]?))?)?"
     for key, entry in entries.items():
-        if not re.fullmatch(key_pattern, key):
+        match = re.fullmatch(key_pattern, key)
+        if not match or int(match.groupdict().get("adm") or 0) >= int(match["width"]):
             raise ValueError("invalid sysroot catalog key " + key)
         fields = {"archive", "archive_sha256", "sysroots_sha256"}
         if "public_headers" in entry:

@@ -166,8 +166,9 @@ def release_tools(toolchain):
         published = "llvm-ar" if name == "llvm-ranlib" else name
         if published in release["programs"] and digest(executable) != release["programs"][published]:
             raise ValueError("supplied tool differs from the published executable: " + name)
-    receipt = package_directory(HERE.parents[2], "wasm32-wasip1") / "sysroots.json"
-    if digest(receipt) != libraries(release)["wasm32-wasip1"]["sysroots_sha256"]:
+    reference_key, reference_entry = next(iter(libraries(release).items()))
+    receipt = package_directory(HERE.parents[2], reference_key) / RECEIPT
+    if digest(receipt) != reference_entry["sysroots_sha256"]:
         raise ValueError("invalid reference receipt for the published Clang resource headers")
     reference, = json.loads(receipt.read_bytes())["targets"]
     prefix = reference["resource"] + "/include/"

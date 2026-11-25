@@ -4599,6 +4599,13 @@ static void* memtag_new_allocation(void* mem, size_t bytes, int zero) {
   return zero ? __builtin_wasm_memtag_claimz(0, mem, bytes)
               : __builtin_wasm_memtag_claim(0, mem, bytes);
 }
+
+static void memtag_check_allocation(unsigned whichfunc, void* mem) {
+  void* tagged = __builtin_wasm_memtag_load(0, mem);
+  /* ADM pointer equality compares offsets. Check the allocation's tag. */
+  if (__builtin_wasm_memtag_extract(0, mem) != __builtin_wasm_memtag_extract(0, tagged))
+    __dlmalloc_memtag_verbose_abort(whichfunc, mem, tagged);
+}
 #endif
 
 static void* dlmalloc_common_internal(size_t bytes, int flag) {
@@ -4787,10 +4794,7 @@ static void dlfree_internal(void* mem, int thread_backing) {
 
   if (mem != 0) {
 #if defined(__wasilibc_dlmalloc_enable_memtag)
-    void* taginmem = __builtin_wasm_memtag_load(0, mem);
-    if (taginmem != mem) {
-      __dlmalloc_memtag_verbose_abort(0, mem, taginmem);
-    }
+    memtag_check_allocation(0, mem);
 #endif
     mchunkptr p  = mem2chunk(mem);
 #if defined(__wasilibc_dlmalloc_enable_memtag)
@@ -5396,9 +5400,7 @@ static void* memtag_resize(void* oldmem, size_t bytes, int in_place) {
     return 0;
   }
 #endif
-  void* tagged = __builtin_wasm_memtag_load(0, oldmem);
-  if (tagged != oldmem)
-    __dlmalloc_memtag_verbose_abort(in_place ? 2 : 1, oldmem, tagged);
+  memtag_check_allocation(in_place ? 2 : 1, oldmem);
   mchunkptr p = mem2chunk(__builtin_wasm_memtag_untag(0, oldmem));
   if (PREACTION(gm))
     return 0;
@@ -5660,10 +5662,7 @@ int dlmallopt(int param_number, int value) {
 size_t dlmalloc_usable_size(void* mem) {
   if (mem != 0) {
 #if defined(__wasilibc_dlmalloc_enable_memtag)
-    void *taginmem = __builtin_wasm_memtag_load(0, mem);
-    if (mem != taginmem) {
-      __dlmalloc_memtag_verbose_abort(4, mem, taginmem);
-    }
+    memtag_check_allocation(4, mem);
     mem = __builtin_wasm_memtag_untag(0, mem);
 #endif
     mchunkptr p = mem2chunk(mem);
@@ -6031,10 +6030,7 @@ void* mspace_realloc(mspace msp, void* oldmem, size_t bytes) {
   else {
     void* oldmemtemp = oldmem;
 #if defined(__wasilibc_dlmalloc_enable_memtag)
-    void* oldmemtag = __builtin_wasm_memtag_load(0, oldmem);
-    if (oldmemtag != oldmem) {
-      __dlmalloc_memtag_verbose_abort(5, oldmem, oldmemtag);
-    }
+    memtag_check_allocation(5, oldmem);
     oldmem = __builtin_wasm_memtag_untag(0, oldmem);
 #endif
     size_t nb = request2size(bytes);
@@ -6077,10 +6073,7 @@ void* mspace_realloc_in_place(mspace msp, void* oldmem, size_t bytes) {
     else {
       void* oldmemtemp = oldmem;
 #if defined(__wasilibc_dlmalloc_enable_memtag)
-      void* oldmemtag = __builtin_wasm_memtag_load(0, oldmem);
-      if (oldmemtag != oldmem) {
-        __dlmalloc_memtag_verbose_abort(6, oldmem, oldmemtag);
-      }
+      memtag_check_allocation(6, oldmem);
       oldmem = __builtin_wasm_memtag_untag(0, oldmem);
 #endif
       size_t nb = request2size(bytes);

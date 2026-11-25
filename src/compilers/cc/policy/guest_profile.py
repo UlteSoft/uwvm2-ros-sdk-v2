@@ -66,6 +66,10 @@ class Profile:
         if self.threads and self.wasm_version == "1.0":
             raise ValueError("the WASIp1 thread startup requires Core 2.0 bulk memory; select --no-threads for Core 1.0")
 
+    def require_source_abi(self):
+        if self.mte and (self.adm_bits or 0) < 4:
+            raise ValueError("building an instrumented C-family sysroot requires at least four ADM bits")
+
     def llvm_feature_flags(self):
         """Stable LLVM feature selection, independent of pointer width and MTE.
 

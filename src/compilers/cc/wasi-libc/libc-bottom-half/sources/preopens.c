@@ -122,12 +122,15 @@ static void assert_invariants(void) {
     assert(pre->prefix != NULL);
     preopen_state_assert_open(&pre->state);
 #ifdef __wasm__
-    void *address = pre->prefix;
-#ifdef __WASM_MEMTAG__
     // Only the linear offset participates in this bounds comparison.
-    address = __builtin_wasm_memtag_untag(0, address);
+#if defined(__wasm_adm_bits__) && __wasm_adm_bits__ > 0
+    uintptr_t address = __builtin_wasm_memory_offset(pre->prefix);
+#elif defined(__WASM_MEMTAG__)
+    uintptr_t address = (uintptr_t)__builtin_wasm_memtag_untag(0, pre->prefix);
+#else
+    uintptr_t address = (uintptr_t)pre->prefix;
 #endif
-    assert((uintptr_t)address <
+    assert(address <
            (__uint128_t)__builtin_wasm_memory_size(0) * PAGESIZE);
 #endif
   }

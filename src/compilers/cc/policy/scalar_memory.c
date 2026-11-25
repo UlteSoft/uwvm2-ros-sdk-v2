@@ -5,7 +5,9 @@ typedef __UINTPTR_TYPE__ uintptr_t;
 
 static inline uintptr_t linear_address(const void *p)
 {
-#if __has_feature(memtag_heap)
+#if defined(__wasm_adm_bits__) && __wasm_adm_bits__ > 0
+    return __builtin_wasm_memory_offset(p);
+#elif __has_feature(memtag_heap)
     return (uintptr_t)__builtin_wasm_memtag_untag(0, (void *)p);
 #else
     return (uintptr_t)p;

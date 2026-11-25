@@ -30,6 +30,7 @@ def require_allocation_policy(assembly, policy, bits):
 
 def build(args, toolchain, work, source_sha256, provenance, prof):
     from rebuild import checked
+    prof.require_source_abi()
     work.mkdir(parents=True, exist_ok=True)
     llvm = HERE / "llvm-project"
     runtimes = llvm

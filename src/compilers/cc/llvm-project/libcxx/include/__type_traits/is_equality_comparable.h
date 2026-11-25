@@ -17,6 +17,7 @@
 #include <__type_traits/is_signed.h>
 #include <__type_traits/is_void.h>
 #include <__type_traits/remove_cv.h>
+#include <__type_traits/remove_pointer.h>
 #include <__type_traits/void_t.h>
 #include <__utility/declval.h>
 
@@ -76,6 +77,10 @@ inline const bool __is_trivially_equality_comparable_impl<_Tp*, _Up*> =
 
 template <class _Tp, class _Up>
 inline const bool __is_trivially_equality_comparable_v =
+#if __has_builtin(__builtin_wasm_memory_offset)
+    // An object pointer or a class containing one can compare equal with different ADM metadata.
+    !__is_class(_Tp) && !__is_union(_Tp) && (!__is_pointer(_Tp) || __is_function(__remove_pointer_t<_Tp>)) &&
+#endif
     __is_trivially_equality_comparable_impl<__remove_cv_t<_Tp>, __remove_cv_t<_Up> >;
 
 _LIBCPP_END_NAMESPACE_STD
