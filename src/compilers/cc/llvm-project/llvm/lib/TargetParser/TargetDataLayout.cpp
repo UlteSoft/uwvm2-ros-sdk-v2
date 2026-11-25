@@ -510,7 +510,7 @@ static std::string computeLanaiDataLayout() {
 
 static std::string computeWebAssemblyDataLayout(const Triple &TT) {
   std::string Layout = TT.isArch64Bit() ? "e-m:e-p:64:64" : "e-m:e-p:32:32";
-  Layout += "-p10:8:8-p20:8:8-p200:32:32-p201:64:64-p202:32:32-p203:64:64"
+  Layout += "-p10:8:8-p20:8:8-p65536..2162687:32:32-p3145728..7340031:64:64"
             "-i64:64-i128:128";
   if (TT.isOSEmscripten())
     Layout += "-f128:64";

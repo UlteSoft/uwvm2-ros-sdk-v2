@@ -428,6 +428,15 @@ def int_wasm_memtag_sub_typed :
                         [llvm_i32_ty, LLVMMatchType<0>, LLVMMatchType<0>],
                         [IntrNoMem, ImmArg<ArgIndex<0>>]>;
 
+foreach op = ["extract", "untag"] in
+  def int_wasm_memtag_#op#_typed :
+    DefaultAttrsIntrinsic<[llvm_anyint_ty], [llvm_i32_ty, LLVMMatchType<0>],
+                          [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_wasm_memtag_insert_typed :
+  DefaultAttrsIntrinsic<[llvm_anyint_ty],
+                        [llvm_i32_ty, LLVMMatchType<0>, LLVMMatchType<0>],
+                        [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+
 def int_wasm_memtag_load :
   DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_i32_ty, llvm_ptr_ty], [IntrReadMem]>;
 

@@ -34,6 +34,7 @@
 #include "llvm/IR/Function.h"
 #include "llvm/IR/GlobalVariable.h"
 #include "llvm/Support/SipHash.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 #include <optional>
 using namespace clang;
 using namespace CodeGen;
@@ -1257,6 +1258,16 @@ public:
       if (!C)
         return nullptr;
       llvm::Type *destTy = ConvertType(E->getType());
+      // Only an absolute representable offset can cross owners in a static
+      // initializer. Dynamic initialization goes through the checked cast.
+      if (CGM.getTriple().isWasm() && C->getType()->isPointerTy() &&
+          destTy->isPointerTy() && !C->isNullValue()) {
+        unsigned Src = C->getType()->getPointerAddressSpace();
+        unsigned Dst = destTy->getPointerAddressSpace();
+        if (Src != Dst && (llvm::wasm::isTypedMemoryAddressSpace(Src) ||
+                           llvm::wasm::isTypedMemoryAddressSpace(Dst)))
+          return nullptr;
+      }
       return CGM.performAddrSpaceCast(C, destTy);
     }
 

@@ -58,6 +58,60 @@
 using namespace clang;
 using namespace CodeGen;
 using llvm::Value;
+// Memory operations receive the full representation. Comparisons and
+// differences observe the low W-k address bits. All ignored bits are preserved
+// on the pointer itself, including the owner's dynamically placed tag.
+static unsigned wasmAdmBits(CodeGenFunction &CGF, unsigned AS) {
+  if (!CGF.CGM.getTriple().isWasm())
+    return 0;
+  return AS == 0 ? CGF.getLangOpts().WasmAdmBits
+         : llvm::wasm::isTypedMemoryAddressSpace(AS)
+             ? llvm::wasm::getTypedMemoryAdmBits(AS)
+             : 0;
+}
+
+llvm::Value *CodeGenFunction::performAddrSpaceCast(llvm::Value *Src,
+                                                   llvm::Type *DestTy) {
+  unsigned From = Src->getType()->getPointerAddressSpace();
+  unsigned To = DestTy->getPointerAddressSpace();
+  if (CGM.getTriple().isWasm() && From != To &&
+      (!From || llvm::wasm::isTypedMemoryAddressSpace(From)) &&
+      (!To || llvm::wasm::isTypedMemoryAddressSpace(To))) {
+    auto *SI = CGM.getDataLayout().getIntPtrType(getLLVMContext(), From);
+    auto *DI = CGM.getDataLayout().getIntPtrType(getLLVMContext(), To);
+    unsigned Allowed = std::min(SI->getBitWidth() - wasmAdmBits(*this, From),
+                                DI->getBitWidth() - wasmAdmBits(*this, To));
+    Value *Bits = Builder.CreatePtrToInt(Src, SI);
+    if (Allowed < SI->getBitWidth()) {
+      Value *Max = llvm::ConstantInt::get(
+          SI, llvm::APInt::getLowBitsSet(SI->getBitWidth(), Allowed));
+      auto *Trap = createBasicBlock("wasm.cast.trap");
+      auto *Done = createBasicBlock("wasm.cast.ok");
+      Builder.CreateCondBr(Builder.CreateICmpUGT(Bits, Max), Trap, Done);
+      EmitBlock(Trap);
+      EmitTrapCall(llvm::Intrinsic::trap);
+      Builder.CreateUnreachable();
+      EmitBlock(Done);
+    }
+    return Builder.CreateIntToPtr(Builder.CreateZExtOrTrunc(Bits, DI), DestTy);
+  }
+  return Builder.CreateAddrSpaceCast(
+      Src, DestTy, Src->hasName() ? Src->getName() + ".ascast" : "");
+}
+
+Value *CodeGenFunction::getWasmAddressValue(Value *Ptr, QualType Ty) {
+  if (!Ptr->getType()->isPointerTy() || Ty->isFunctionPointerType())
+    return Ptr;
+  unsigned AS = Ptr->getType()->getPointerAddressSpace();
+  unsigned K = wasmAdmBits(*this, AS);
+  if (!K)
+    return Ptr;
+  auto *IntTy = CGM.getDataLayout().getIntPtrType(getLLVMContext(), AS);
+  return Builder.CreateAnd(Builder.CreatePtrToInt(Ptr, IntTy),
+                           llvm::APInt::getLowBitsSet(IntTy->getBitWidth(),
+                                                      IntTy->getBitWidth() - K),
+                           "wasm.offset");
+}
 
 //===----------------------------------------------------------------------===//
 //                         Scalar Expression Emitter
@@ -466,7 +520,8 @@ public:
   Value *EmitPointerToBoolConversion(Value *V, QualType QT) {
     Value *Zero = CGF.CGM.getNullPointer(cast<llvm::PointerType>(V->getType()), QT);
 
-    return Builder.CreateICmpNE(V, Zero, "tobool");
+    return Builder.CreateICmpNE(CGF.getWasmAddressValue(V, QT),
+                                CGF.getWasmAddressValue(Zero, QT), "tobool");
   }
 
   Value *EmitIntToBoolConversion(Value *V) {
@@ -4985,36 +5040,16 @@ Value *ScalarExprEmitter::EmitSub(const BinOpInfo &op) {
   const BinaryOperator *expr = cast<BinaryOperator>(op.E);
   QualType elementType = expr->getLHS()->getType()->getPointeeType();
 
-  // WasmMTE linear-memory pointers carry tags above their address bits.
-  // Function pointers index a table even when their LLVM address space is 0.
-  Value *diffInChars;
   auto *DiffTy = ConvertType(expr->getType());
-  unsigned AS = op.LHS->getType()->getPointerAddressSpace();
-  if (CGF.CGM.getTriple().isWasm() && llvm::wasm::isTaggedMemoryAddressSpace(AS)) {
-    Value *lhs = Builder.CreatePtrToInt(op.LHS, DiffTy);
-    Value *rhs = Builder.CreatePtrToInt(op.RHS, DiffTy);
-    diffInChars = Builder.CreateCall(
-        CGF.CGM.getIntrinsic(llvm::Intrinsic::wasm_memtag_sub_typed, DiffTy),
-        {Builder.getInt32(llvm::wasm::getTypedMemoryIndex(AS)), lhs, rhs},
-        "sub.ptr.sub");
-  } else if (CGF.SanOpts.hasOneOf(SanitizerKind::MemTag) &&
-      CGF.CGM.getTriple().isWasm() &&
-      !CGF.ShouldSkipSanitizerInstrumentation() &&
-      op.LHS->getType()->getPointerAddressSpace() == 0 &&
-      op.RHS->getType()->getPointerAddressSpace() == 0 &&
-      !elementType->isFunctionType() &&
-      !expr->getRHS()->getType()->isFunctionPointerType()) {
-    llvm::Function *sub =
-        CGF.CGM.getIntrinsic(llvm::Intrinsic::wasm_memtag_sub, CGF.PtrDiffTy);
-    diffInChars = Builder.CreateCall(sub, {Builder.getInt32(0), op.LHS, op.RHS},
-                                     "sub.ptr.sub");
-  } else {
-    Value *LHS =
-        Builder.CreatePtrToInt(op.LHS, DiffTy, "sub.ptr.lhs.cast");
-    Value *RHS =
-        Builder.CreatePtrToInt(op.RHS, DiffTy, "sub.ptr.rhs.cast");
-    diffInChars = Builder.CreateSub(LHS, RHS, "sub.ptr.sub");
-  }
+  auto Offset = [&](Value *P, QualType T) {
+    Value *V = CGF.getWasmAddressValue(P, T);
+    return V->getType()->isPointerTy()
+               ? Builder.CreatePtrToInt(V, DiffTy)
+               : Builder.CreateIntCast(V, DiffTy, false);
+  };
+  Value *diffInChars = Builder.CreateSub(
+      Offset(op.LHS, expr->getLHS()->getType()),
+      Offset(op.RHS, expr->getRHS()->getType()), "sub.ptr.sub");
 
   llvm::Value *divisor = nullptr;
 
@@ -5383,7 +5418,8 @@ Value *ScalarExprEmitter::EmitCompare(const BinaryOperator *E,
           RHS = Builder.CreateStripInvariantGroup(RHS);
       }
 
-      Result = Builder.CreateICmp(UICmpOpc, LHS, RHS, "cmp");
+      Result = Builder.CreateICmp(UICmpOpc, CGF.getWasmAddressValue(LHS, LHSTy),
+                                  CGF.getWasmAddressValue(RHS, RHSTy), "cmp");
     }
 
     // If this is a vector comparison, sign extend the result to the appropriate
@@ -6449,6 +6485,19 @@ CodeGenFunction::EmitCheckedInBoundsGEP(llvm::Type *ElemTy, Value *Ptr,
                                         bool SignedIndices, bool IsSubtraction,
                                         SourceLocation Loc, const Twine &Name) {
   llvm::Type *PtrTy = Ptr->getType();
+
+  if (unsigned K = wasmAdmBits(*this, PtrTy->getPointerAddressSpace())) {
+    auto *IT = CGM.getDataLayout().getIntPtrType(
+        getLLVMContext(), PtrTy->getPointerAddressSpace());
+    auto Mask =
+        llvm::APInt::getLowBitsSet(IT->getBitWidth(), IT->getBitWidth() - K);
+    Value *Base = Builder.CreatePtrToInt(Ptr, IT);
+    Value *Next =
+        Builder.CreatePtrToInt(Builder.CreateGEP(ElemTy, Ptr, IdxList), IT);
+    Value *Bits = Builder.CreateOr(Builder.CreateAnd(Base, ~Mask),
+                                   Builder.CreateAnd(Next, Mask));
+    return Builder.CreateIntToPtr(Bits, PtrTy, Name);
+  }
 
   llvm::GEPNoWrapFlags NWFlags = llvm::GEPNoWrapFlags::inBounds();
   if (!SignedIndices && !IsSubtraction)

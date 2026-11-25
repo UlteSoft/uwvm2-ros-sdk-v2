@@ -1,5 +1,7 @@
 # C++ 工程
 
+[具名宽度指针、次级内存与导入](../cfamily-linear-memories.md)
+
 使用 `--language cpp` 安装，按照[安装指南](../install-xmake.md)设置 `UWVM_ROS_SDK_ROOT` 和 `WROS_VM`。原生驱动 `wrcc` 会查找已安装的 C++ 头文件和所选平台的公共头文件。复制 `examples/cpp` 后，可在工程目录编译 ABI 版本查询示例。
 
 ```sh

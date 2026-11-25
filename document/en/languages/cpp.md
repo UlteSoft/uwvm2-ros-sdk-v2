@@ -1,5 +1,7 @@
 # C++ guest projects
 
+[Typed pointers, secondary memories and imports](../cfamily-linear-memories.md)
+
 Install the C++ selection with `--language cpp`, then set `UWVM_ROS_SDK_ROOT` and `WROS_VM` as described in the [installation guide](../install-xmake.md). The native `wrcc` driver finds the installed C++ headers and the selected platform's public headers. The `examples/cpp` project checks the guest ABI version. Run the compiler from a copy of that directory.
 
 ```sh

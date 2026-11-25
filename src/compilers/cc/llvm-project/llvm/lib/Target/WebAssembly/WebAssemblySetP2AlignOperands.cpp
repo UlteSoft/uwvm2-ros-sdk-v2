@@ -82,8 +82,8 @@ static void rewriteP2Align(MachineInstr &MI, unsigned OperandNo) {
     const char *Error = nullptr;
     if (!ST.hasMultiMemory())
       Error = "access to a numbered linear memory requires multimemory";
-    else if (wasm::isTaggedMemoryAddressSpace(AS) && !ST.hasMemtag())
-      Error = "access through a WasmMTE pointer requires memtag";
+    else if (wasm::getTypedMemoryAdmBits(AS) && !ST.hasAdm())
+      Error = "access through a WasmADM pointer requires adm";
     else if (Is64 != (wasm::getTypedMemoryPointerWidth(AS) == 64))
       Error = "address operand width differs from the selected linear memory";
     if (Error) {

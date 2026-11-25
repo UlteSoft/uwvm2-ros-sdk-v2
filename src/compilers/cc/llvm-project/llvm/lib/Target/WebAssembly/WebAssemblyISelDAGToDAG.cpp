@@ -20,14 +20,17 @@
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/SelectionDAGISel.h"
 #include "llvm/CodeGen/WasmEHInfo.h"
+#include "llvm/IR/Constants.h"
 #include "llvm/IR/DiagnosticInfo.h"
 #include "llvm/IR/Function.h" // To access function attributes.
 #include "llvm/IR/IntrinsicsWebAssembly.h"
+#include "llvm/IR/Module.h"
 #include "llvm/MC/MCSymbolWasm.h"
 #include "llvm/Support/CodeGen.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/KnownBits.h"
 #include "llvm/Support/raw_ostream.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 
 using namespace llvm;
 
@@ -69,8 +72,10 @@ public:
                                     InlineAsm::ConstraintCode ConstraintID,
                                     std::vector<SDValue> &OutOps) override;
 
-  bool SelectAddrOperands32(SDValue Op, SDValue &Offset, SDValue &Addr);
-  bool SelectAddrOperands64(SDValue Op, SDValue &Offset, SDValue &Addr);
+  bool SelectAddrOperands32(SDNode *Root, SDValue Op, SDValue &Offset,
+                            SDValue &Addr);
+  bool SelectAddrOperands64(SDNode *Root, SDValue Op, SDValue &Offset,
+                            SDValue &Addr);
   bool SelectAtomicAddrOperands(SDNode *Op, SDValue N, SDValue &Offset,
                                 SDValue &Addr, SDValue &Order, bool Is64);
   bool SelectAtomicAddrOperands32(SDNode *Op, SDValue N, SDValue &Offset,
@@ -84,8 +89,8 @@ public:
 private:
   // add select functions here...
 
-  bool SelectAddrOperands(MVT AddrType, unsigned ConstOpc, SDValue Op,
-                          SDValue &Offset, SDValue &Addr);
+  bool SelectAddrOperands(SDNode *Root, MVT AddrType, unsigned ConstOpc,
+                          SDValue Op, SDValue &Offset, SDValue &Addr);
   bool SelectAddrAddOperands(MVT OffsetType, SDValue N, SDValue &Offset,
                              SDValue &Addr);
 };
@@ -528,13 +533,36 @@ bool WebAssemblyDAGToDAGISel::SelectAddrAddOperands(MVT OffsetType, SDValue N,
   return false;
 }
 
-bool WebAssemblyDAGToDAGISel::SelectAddrOperands(MVT AddrType,
+static MemSDNode *findMemSDNode(SDNode *N);
+
+bool WebAssemblyDAGToDAGISel::SelectAddrOperands(SDNode *Root, MVT AddrType,
                                                  unsigned ConstOpc, SDValue N,
                                                  SDValue &Offset,
                                                  SDValue &Addr) {
   if (N.getValueType() != AddrType)
     return false;
   SDLoc DL(N);
+
+  // Wasm masks and checks the dynamic base before adding a memarg offset.
+  // Folding a tagged constant address into the immediate would discard that
+  // distinction and can turn an otherwise valid load into an out-of-bounds one.
+  if (auto *Mem = findMemSDNode(Root)) {
+    unsigned AS = Mem->getAddressSpace();
+    bool Adm =
+        wasm::isTypedMemoryAddressSpace(AS) && wasm::getTypedMemoryAdmBits(AS);
+    if (!AS)
+      if (auto *K = mdconst::dyn_extract_or_null<ConstantInt>(
+              CurDAG->getMachineFunction()
+                  .getFunction()
+                  .getParent()
+                  ->getModuleFlag("wasm.abi.adm.bits")))
+        Adm = !K->isZero();
+    if (Adm) {
+      Offset = CurDAG->getTargetConstant(0, DL, AddrType);
+      Addr = N;
+      return true;
+    }
+  }
 
   // Fold target global addresses into the offset.
   if (!TM.isPositionIndependent()) {
@@ -590,14 +618,18 @@ bool WebAssemblyDAGToDAGISel::SelectAddrOperands(MVT AddrType,
   return true;
 }
 
-bool WebAssemblyDAGToDAGISel::SelectAddrOperands32(SDValue Op, SDValue &Offset,
+bool WebAssemblyDAGToDAGISel::SelectAddrOperands32(SDNode *Root, SDValue Op,
+                                                   SDValue &Offset,
                                                    SDValue &Addr) {
-  return SelectAddrOperands(MVT::i32, WebAssembly::CONST_I32, Op, Offset, Addr);
+  return SelectAddrOperands(Root, MVT::i32, WebAssembly::CONST_I32, Op, Offset,
+                            Addr);
 }
 
-bool WebAssemblyDAGToDAGISel::SelectAddrOperands64(SDValue Op, SDValue &Offset,
+bool WebAssemblyDAGToDAGISel::SelectAddrOperands64(SDNode *Root, SDValue Op,
+                                                   SDValue &Offset,
                                                    SDValue &Addr) {
-  return SelectAddrOperands(MVT::i64, WebAssembly::CONST_I64, Op, Offset, Addr);
+  return SelectAddrOperands(Root, MVT::i64, WebAssembly::CONST_I64, Op, Offset,
+                            Addr);
 }
 
 static MemSDNode *findMemSDNode(SDNode *N) {
@@ -632,8 +664,8 @@ bool WebAssemblyDAGToDAGISel::SelectAtomicAddrOperands(SDNode *Op, SDValue N,
   if (!MemNode)
     return false;
 
-  bool Match = Is64 ? SelectAddrOperands64(N, Offset, Addr)
-                    : SelectAddrOperands32(N, Offset, Addr);
+  bool Match = Is64 ? SelectAddrOperands64(Op, N, Offset, Addr)
+                    : SelectAddrOperands32(Op, N, Offset, Addr);
   if (!Match)
     return false;
 

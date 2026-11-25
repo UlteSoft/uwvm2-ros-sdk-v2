@@ -19,6 +19,8 @@
 #include "MCTargetDesc/WebAssemblyMCTypeUtilities.h"
 #include "MCTargetDesc/WebAssemblyTargetStreamer.h"
 #include "TargetInfo/WebAssemblyTargetInfo.h"
+#include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/DenseSet.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCExpr.h"
 #include "llvm/MC/MCInst.h"
@@ -295,6 +297,8 @@ class WebAssemblyAsmParser final : public MCTargetAsmParser {
   MCSymbol *LastFunctionLabel = nullptr;
 
   bool Is64;
+  DenseMap<unsigned, unsigned> MemoryWidths;
+  DenseSet<unsigned> TagUses;
 
   WebAssemblyAsmTypeCheck TC;
   // Don't type check if -no-type-check was set.
@@ -1005,6 +1009,64 @@ public:
         reinterpret_cast<WebAssemblyTargetStreamer &>(*Out.getTargetStreamer());
     auto &Ctx = Out.getContext();
 
+    StringRef Directive = DirectiveID.getString();
+    if (Directive == ".wasm_memory_type" ||
+        Directive == ".wasm_memory_define" ||
+        Directive == ".wasm_memory_import") {
+      wasm::MemoryContract R;
+      R.Kind = Directive == ".wasm_memory_type" ? wasm::MemoryContractKind::Use
+               : Directive == ".wasm_memory_define"
+                   ? wasm::MemoryContractKind::Define
+                   : wasm::MemoryContractKind::Import;
+      int64_t Index, Width, Adm, Flags;
+      auto NextInteger = [&](int64_t &N) {
+        return expect(AsmToken::Comma, ",") ||
+               Parser.parseAbsoluteExpression(N);
+      };
+      if (Parser.parseAbsoluteExpression(Index) || NextInteger(Width) ||
+          NextInteger(Adm) || NextInteger(Flags))
+        return ParseStatus::Failure;
+      if (Index < 0 || Index > wasm::MaxTypedMemoryIndex ||
+          (Width != 32 && Width != 64) || Adm < 0 || Adm > 255 || Flags < 0 ||
+          Flags > 3)
+        return error("invalid linear memory type");
+      R.Index = Index;
+      R.Width = Width;
+      R.AdmBits = Adm;
+      R.Flags = Flags;
+      std::string Module, Field;
+      if (!R.isUse()) {
+        int64_t Min, Max;
+        auto Name = [&](std::string &S) {
+          return expect(AsmToken::Comma, ",") || Parser.parseEscapedString(S);
+        };
+        if (NextInteger(Min) || NextInteger(Max) ||
+            (R.isImport() && Name(Module)) || Name(Field))
+          return ParseStatus::Failure;
+        R.Minimum = Min;
+        R.Maximum = Max;
+        R.Module = Module;
+        R.Field = Field;
+        if (isNext(AsmToken::Comma)) {
+          int64_t Page;
+          if (Parser.parseAbsoluteExpression(Page))
+            return ParseStatus::Failure;
+          if (Page != 0 && Page != 16)
+            return error("linear memory page shift must be 0 or 16");
+          R.PageShift = Page;
+        }
+      }
+      if (const char *Msg = R.validate())
+        return error(Msg);
+      if (Index == 0 && Width != (Is64 ? 64 : 32))
+        return error("memory zero differs from the target ABI width");
+      auto [It, Fresh] = MemoryWidths.try_emplace(R.Index, R.Width);
+      if (!Fresh && It->second != R.Width)
+        return error("conflicting widths for the same linear memory");
+      TOut.emitMemoryContract(R);
+      return expect(AsmToken::EndOfStatement, "EOL");
+    }
+
     if (DirectiveID.getString() == ".globaltype") {
       auto SymName = expectIdent();
       if (SymName.empty())
@@ -1277,8 +1339,14 @@ public:
         else if (Name == "memory.init")
           MemoryIndex = static_cast<unsigned>(Inst.getOperand(1).getImm());
       }
-      unsigned Width = wasm::getFixedMemoryWidth(MemoryIndex, Is64 ? 64 : 32);
-      if (Width == 64 || (!Width && Is64)) {
+      if (MemoryIndex && !STI->checkFeatures("+multimemory"))
+        return error("numbered linear memories require multimemory");
+      unsigned Width =
+          MemoryIndex ? MemoryWidths.lookup(MemoryIndex) : (Is64 ? 64 : 32);
+      if (!Width)
+        return error(
+            "declare the numbered memory with .wasm_memory_type before use");
+      if (Width == 64) {
         // Upgrade 32-bit loads/stores to 64-bit. These mostly differ by having
         // an offset64 arg instead of offset32, but to the assembler matcher
         // they're both immediates so don't get selected for.
@@ -1288,8 +1356,28 @@ public:
           Inst.setOpcode(Opc64);
         }
       }
+      unsigned SrcWidth = Width;
+      StringRef Mnemonic =
+          static_cast<WebAssemblyOperand &>(*Operands[0]).Tok.Tok;
+      if (Mnemonic.starts_with("memtag.") &&
+          TagUses.insert(MemoryIndex).second) {
+        wasm::MemoryContract R;
+        R.Index = MemoryIndex;
+        R.Width = Width;
+        R.Flags = 1;
+        static_cast<WebAssemblyTargetStreamer *>(Out.getTargetStreamer())
+            ->emitMemoryContract(R);
+      }
+      if (Mnemonic == "memory.copy") {
+        unsigned SrcMemory = Inst.getOperand(1).getImm();
+        SrcWidth =
+            SrcMemory ? MemoryWidths.lookup(SrcMemory) : (Is64 ? 64 : 32);
+        if (SrcMemory && (!SrcWidth || !STI->checkFeatures("+multimemory")))
+          return error(
+              "memory.copy source requires a declared memory and multimemory");
+      }
       if (!SkipTypeCheck)
-        TC.typeCheck(IDLoc, Inst, Operands);
+        TC.typeCheck(IDLoc, Inst, Operands, Width, SrcWidth);
       Out.emitInstruction(Inst, getSTI());
       if (CurrentState == EndFunction) {
         onEndOfFunction(IDLoc);

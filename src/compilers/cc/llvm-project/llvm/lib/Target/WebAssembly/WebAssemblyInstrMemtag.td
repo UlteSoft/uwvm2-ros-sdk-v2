@@ -236,6 +236,15 @@ defm MEMTAG_HINTSTOREZ_A#B: I<(outs rc:$dst), (ins i32imm:$tableidx, rc:$src, rc
                     "memtag.hintstorez\t$tableidx",
                     0xff38, is64>;
 
+foreach op = ["extract", "untag"] in
+  def : Pat<(!cast<Intrinsic>("int_wasm_memtag_" # op # "_typed") (i32 timm:$idx), rc:$p),
+            (!cast<NI>("MEMTAG_" # !toupper(op) # "_A" # B) $idx, $p)>,
+        Requires<[HasMemtag]>;
+def : Pat<(int_wasm_memtag_insert_typed (i32 timm:$idx), rc:$p, rc:$tag),
+          (!cast<NI>("MEMTAG_INSERT_A" # B) $idx, $p, $tag)>,
+      Requires<[HasMemtag]>;
+
+
 }
 
 defm "" : MemoryTaggingOps<I32, "32", false>;

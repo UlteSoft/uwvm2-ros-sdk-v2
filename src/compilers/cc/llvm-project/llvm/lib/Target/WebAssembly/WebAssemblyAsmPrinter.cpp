@@ -39,6 +39,8 @@
 #include "llvm/IR/DataLayout.h"
 #include "llvm/IR/DebugInfoMetadata.h"
 #include "llvm/IR/GlobalVariable.h"
+#include "llvm/IR/Instructions.h"
+#include "llvm/IR/IntrinsicsWebAssembly.h"
 #include "llvm/IR/Metadata.h"
 #include "llvm/IR/Module.h"
 #include "llvm/MC/MCContext.h"
@@ -50,6 +52,8 @@
 #include "llvm/Support/Compiler.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/raw_ostream.h"
+#include <set>
+#include <tuple>
 
 using namespace llvm;
 
@@ -309,6 +313,86 @@ void WebAssemblyAsmPrinter::emitDecls(const Module &M) {
   if (signaturesEmitted)
     return;
   signaturesEmitted = true;
+
+  // One preamble serves both the object writer and textual assembly. In
+  // particular, a translation unit can use a memory owned by another object.
+  std::set<std::tuple<unsigned, unsigned, unsigned, unsigned>> Uses;
+  auto PointerUse = [&](Type *T) {
+    if (!T->isPointerTy())
+      return;
+    unsigned AS = T->getPointerAddressSpace();
+    if (wasm::isTypedMemoryAddressSpace(AS))
+      Uses.emplace(wasm::getTypedMemoryIndex(AS),
+                   wasm::getTypedMemoryPointerWidth(AS),
+                   wasm::getTypedMemoryAdmBits(AS), 0);
+  };
+  if (auto *Pointers = M.getNamedMetadata("wasm.memory.pointers")) {
+    for (auto *Node : Pointers->operands()) {
+      auto *V =
+          Node->getNumOperands() == 1
+              ? mdconst::dyn_extract_or_null<ConstantInt>(Node->getOperand(0))
+              : nullptr;
+      if (!V || V->getValue().ugt(0xffffff) ||
+          !wasm::isTypedMemoryAddressSpace(V->getZExtValue())) {
+        M.getContext().emitError("invalid Wasm linear memory pointer metadata");
+        continue;
+      }
+      PointerUse(PointerType::get(M.getContext(), V->getZExtValue()));
+    }
+  }
+  for (const auto &G : M.globals()) {
+    if (wasm::isTypedMemoryAddressSpace(G.getAddressSpace()))
+      M.getContext().emitError(
+          "static C object storage belongs to ABI memory zero; "
+          "access secondary memory through a typed offset");
+    PointerUse(G.getValueType());
+  }
+  unsigned ABIWidth = M.getDataLayout().getPointerSizeInBits();
+  if (auto *K = mdconst::dyn_extract_or_null<ConstantInt>(
+          M.getModuleFlag("wasm.abi.adm.bits")))
+    Uses.emplace(0, ABIWidth, K->getZExtValue(), 0);
+  for (const Function &F : M) {
+    PointerUse(F.getReturnType());
+    for (const Argument &A : F.args())
+      PointerUse(A.getType());
+    for (const BasicBlock &BB : F)
+      for (const Instruction &I : BB) {
+        PointerUse(I.getType());
+        for (const Use &Op : I.operands())
+          PointerUse(Op->getType());
+        auto *Call = dyn_cast<CallBase>(&I);
+        if (!Call || !Call->getCalledFunction())
+          continue;
+        auto ID = Call->getIntrinsicID();
+        bool Tag = Call->getCalledFunction()->getName().starts_with(
+            "llvm.wasm.memtag.");
+        if (!Tag && ID != Intrinsic::wasm_memory_size &&
+            ID != Intrinsic::wasm_memory_grow)
+          continue;
+        auto *Idx = dyn_cast<ConstantInt>(Call->getArgOperand(0));
+        if (!Idx || Idx->getValue().ugt(wasm::MaxTypedMemoryIndex)) {
+          M.getContext().emitError(
+              "linear memory index must be a representable constant");
+          continue;
+        }
+        // Void-returning stores and pointer-returning legacy MTE intrinsics
+        // use the enclosing pointer ABI. Integer-returning operations carry W.
+        unsigned W = I.getType()->isIntegerTy()
+                         ? I.getType()->getIntegerBitWidth()
+                         : ABIWidth;
+        unsigned Index = Idx->getZExtValue();
+        if (Index || W != ABIWidth || Tag)
+          Uses.emplace(Index, W, wasm::MemoryContract::UnknownAdmBits, Tag);
+      }
+  }
+  for (const auto &[Index, W, K, Flags] : Uses) {
+    wasm::MemoryContract R;
+    R.Index = Index;
+    R.Width = W;
+    R.AdmBits = K;
+    R.Flags = Flags;
+    getTargetStreamer()->emitMemoryContract(R);
+  }
 
   // Normally symbols for globals get discovered as the MI gets lowered,
   // but we need to know about them ahead of time. This will however,

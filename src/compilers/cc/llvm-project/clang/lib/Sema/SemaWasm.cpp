@@ -20,6 +20,7 @@
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Sema/Attr.h"
 #include "clang/Sema/Sema.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 
 namespace clang {
 
@@ -290,6 +291,71 @@ bool SemaWasm::CheckWebAssemblyBuiltinFunctionCall(const TargetInfo &TI,
                                                    unsigned BuiltinID,
                                                    CallExpr *TheCall) {
   switch (BuiltinID) {
+  case WebAssembly::BI__builtin_wasm_memory_size:
+  case WebAssembly::BI__builtin_wasm_memory_grow:
+  case WebAssembly::BI__builtin_wasm_memory_size32:
+  case WebAssembly::BI__builtin_wasm_memory_grow32:
+  case WebAssembly::BI__builtin_wasm_memory_size64:
+  case WebAssembly::BI__builtin_wasm_memory_grow64: {
+    Expr *Index = TheCall->getArg(0);
+    if (Index->isValueDependent())
+      return false;
+    auto I = Index->getIntegerConstantExpr(getASTContext());
+    if (!I || I->isNegative() || I->ugt(llvm::wasm::MaxTypedMemoryIndex))
+      return Diag(Index->getExprLoc(), diag::err_wasm_memory_pointer)
+             << "expected a constant linear memory index in 0..65535";
+    if (!I->isZero() && !TI.hasFeature("multimemory"))
+      return Diag(Index->getExprLoc(), diag::err_wasm_memory_pointer)
+             << "a numbered linear memory requires multimemory";
+    if (I->isZero() && getASTContext().getTypeSize(TheCall->getType()) !=
+                           TI.getPointerWidth(LangAS::Default))
+      return Diag(Index->getExprLoc(), diag::err_wasm_memory_pointer)
+             << "memory zero size and grow must use the primary ABI width";
+    return false;
+  }
+  case WebAssembly::BI__builtin_wasm_memory_offset:
+  case WebAssembly::BI__builtin_wasm_memory_size_for:
+  case WebAssembly::BI__builtin_wasm_memory_grow_for:
+  case WebAssembly::BI__builtin_wasm_memtag_pointer_extract:
+  case WebAssembly::BI__builtin_wasm_memtag_pointer_insert:
+  case WebAssembly::BI__builtin_wasm_memtag_pointer_untag: {
+    bool Insert =
+        BuiltinID == WebAssembly::BI__builtin_wasm_memtag_pointer_insert;
+    bool Grow = BuiltinID == WebAssembly::BI__builtin_wasm_memory_grow_for;
+    if (SemaRef.checkArgCount(TheCall, Insert || Grow ? 2 : 1))
+      return true;
+    ExprResult P =
+        SemaRef.DefaultFunctionArrayLvalueConversion(TheCall->getArg(0));
+    if (P.isInvalid())
+      return true;
+    QualType PT = P.get()->getType();
+    if (!PT->isPointerType() || PT->isFunctionPointerType())
+      return Diag(P.get()->getExprLoc(), diag::err_wasm_memory_pointer)
+             << "expected a linear memory object pointer";
+    LangAS Space = PT->getPointeeType().getAddressSpace();
+    unsigned AS = TI.getTargetAddressSpace(Space);
+    if (AS && !llvm::wasm::isTypedMemoryAddressSpace(AS))
+      return Diag(P.get()->getExprLoc(), diag::err_wasm_memory_pointer)
+             << "expected a linear memory address space";
+    TheCall->setArg(0, P.get());
+    if (Insert || Grow) {
+      ExprResult N =
+          SemaRef.DefaultFunctionArrayLvalueConversion(TheCall->getArg(1));
+      if (N.isInvalid())
+        return true;
+      if (!N.get()->getType()->isIntegerType())
+        return Diag(N.get()->getExprLoc(), diag::err_wasm_memory_pointer)
+               << "expected an integer operand";
+      TheCall->setArg(1, N.get());
+    }
+    bool ReturnsPtr =
+        Insert ||
+        BuiltinID == WebAssembly::BI__builtin_wasm_memtag_pointer_untag;
+    TheCall->setType(ReturnsPtr ? PT
+                                : getASTContext().getIntTypeForBitwidth(
+                                      TI.getPointerWidth(Space), false));
+    return false;
+  }
   case WebAssembly::BI__builtin_wasm_ref_null_extern:
     return BuiltinWasmRefNullExtern(TheCall);
   case WebAssembly::BI__builtin_wasm_ref_null_func:

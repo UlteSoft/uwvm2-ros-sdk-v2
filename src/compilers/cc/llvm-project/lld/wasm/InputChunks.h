@@ -54,6 +54,7 @@ public:
 
   uint32_t getSize() const;
   uint32_t getInputSize() const;
+  ArrayRef<uint8_t> getInputData() const { return data(); }
 
   void writeTo(uint8_t *buf) const;
   void relocate(uint8_t *buf) const;

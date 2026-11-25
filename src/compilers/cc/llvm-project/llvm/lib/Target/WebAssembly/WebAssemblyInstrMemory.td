@@ -30,7 +30,9 @@
 // (load (add const, x)) -> load offset=const, addr=x
 // (store v, const)      -> store v, offset=const, addr=0
 // (load x)              -> load offset=0, addr=x
+let WantsRoot = true in
 def AddrOps32 : ComplexPattern<i32, 2, "SelectAddrOperands32">;
+let WantsRoot = true in
 def AddrOps64 : ComplexPattern<i64, 2, "SelectAddrOperands64">;
 
 // Defines atomic and non-atomic loads, regular and extending.
@@ -189,7 +191,7 @@ defm MEMORY_SIZE_A#B : I<(outs rc:$dst), (ins i32imm:$flags),
                          [(set rc:$dst,
                            (int_wasm_memory_size (i32 imm:$flags)))],
                          "memory.size\t$dst, $flags", "memory.size\t$flags",
-                         0x3f>;
+                         0x3f, !eq(B, "64")>;
 
 // Grow memory.
 defm MEMORY_GROW_A#B : I<(outs rc:$dst), (ins i32imm:$flags, rc:$delta),
@@ -198,7 +200,7 @@ defm MEMORY_GROW_A#B : I<(outs rc:$dst), (ins i32imm:$flags, rc:$delta),
                            (int_wasm_memory_grow (i32 imm:$flags),
                              rc:$delta))],
                          "memory.grow\t$dst, $flags, $delta",
-                         "memory.grow\t$flags", 0x40>;
+                         "memory.grow\t$flags", 0x40, !eq(B, "64")>;
 }
 
 defm : MemoryOps<I32, "32">;

@@ -89,10 +89,44 @@ void WebAssemblyTargetInfo::fillValidCPUList(
 void WebAssemblyTargetInfo::getTargetDefines(const LangOptions &Opts,
                                              MacroBuilder &Builder) const {
   defineCPUMacros(Builder, "wasm", /*Tuning=*/false);
-  Builder.defineMacro("__wasm32_plain", "__attribute__((__address_space__(200)))");
-  Builder.defineMacro("__wasm64_plain", "__attribute__((__address_space__(201)))");
-  Builder.defineMacro("__wasm32_mte", "__attribute__((__address_space__(202)))");
-  Builder.defineMacro("__wasm64_mte", "__attribute__((__address_space__(203)))");
+  // Qualify the pointee. The index is an integer constant expression, so the
+  // same type can be used in headers, templates and separately compiled code.
+  for (unsigned W : {32U, 64U}) {
+    for (unsigned K = 0; K < W; ++K) {
+      std::string Name = ("wasm" + Twine(W) + "_adm" + Twine(K)).str();
+      unsigned Base = llvm::wasm::getMemoryAddressSpace(0, W, K);
+      Builder.defineMacro(
+          Name + "(i)", "__attribute__((__address_space__((i) >= 0 && "
+                        "(i) <= 65535 ? " +
+                            Twine(Base) + " + (i) * " + Twine(W) + " : -1)))");
+      if (!K)
+        Builder.defineMacro("wasm" + Twine(W) + "(i)", Name + "(i)");
+    }
+  }
+  // These file-scope builtins produce assembler declarations. They run even
+  // for an otherwise empty translation unit and survive optimization and LTO.
+  Builder.defineMacro("__wasm_memory_string_(x)", "#x");
+  Builder.defineMacro("__wasm_memory_string(x)", "__wasm_memory_string_(x)");
+  std::string Fields =
+      "__wasm_memory_string(i) \",\" __wasm_memory_string(w) \",\" "
+      "__wasm_memory_string(k) \",\" __wasm_memory_string(f) \",\" "
+      "__wasm_memory_string(lo) \",\" __wasm_memory_string(hi) \",\" ";
+  Builder.defineMacro("__builtin_wasm_memory_define(i,w,k,f,lo,hi,name)",
+                      "__asm__(\".wasm_memory_define \" " + Fields +
+                          "__wasm_memory_string(name))");
+  Builder.defineMacro("__builtin_wasm_memory_import(i,w,k,f,lo,hi,mod,name)",
+                      "__asm__(\".wasm_memory_import \" " + Fields +
+                          "__wasm_memory_string(mod) \",\" "
+                          "__wasm_memory_string(name))");
+  Builder.defineMacro(
+      "__builtin_wasm_memory_define_pages(i,w,k,f,lo,hi,name,shift)",
+      "__asm__(\".wasm_memory_define \" " + Fields +
+          "__wasm_memory_string(name) \",\" __wasm_memory_string(shift))");
+  Builder.defineMacro(
+      "__builtin_wasm_memory_import_pages(i,w,k,f,lo,hi,mod,name,shift)",
+      "__asm__(\".wasm_memory_import \" " + Fields +
+          "__wasm_memory_string(mod) \",\" __wasm_memory_string(name) "
+          "\",\" __wasm_memory_string(shift))");
   if (HasAtomics)
     Builder.defineMacro("__wasm_atomics__");
   if (HasBulkMemory)

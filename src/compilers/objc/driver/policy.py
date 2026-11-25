@@ -17,8 +17,9 @@ import artifacts
 import optional_isa
 import qualification
 from compiler import digest, make_command
-from frontend import audit, shared_memory_link_flags, sysroot_link_flags
-from guest_profile import CFAMILY_TARGETS, CFAMILY_DEFAULT, Profile
+from frontend import (audit, memory_import_arguments, primary_import_flags, read_memory_contracts,
+                      shared_memory_link_flags, sysroot_link_flags)
+from guest_profile import CFAMILY_DEFAULT, Profile
 from portable_cc import prepare
 from runtime import PUBLIC_INCLUDE, objc_flags, runtime_lock, verified_runtime
 
@@ -44,12 +45,13 @@ def main(language, descriptor, arguments):
     parser.add_argument("sources", nargs="+", type=Path)
     parser.add_argument("-o", "--output", type=Path, required=True)
     parser.add_argument("--platform", choices=["generic"], default="generic")
-    parser.add_argument("--target", choices=CFAMILY_TARGETS, default=CFAMILY_DEFAULT)
+    parser.add_argument("--target", default=CFAMILY_DEFAULT)
     parser.add_argument("--core", choices=["3.0"], default="3.0")
     for key, default in [("eh", True), ("mte", None), ("memory64", True), ("threads", False)]:
         parser.add_argument("--" + key, action=argparse.BooleanOptionalAction, default=default)
     optional_isa.arguments(parser)
     parser.add_argument("--build-receipt", action="store_true", help="write OUTPUT.wros-build.json")
+    memory_import_arguments(parser)
     parser.add_argument("--shared-memory-pages", type=int, metavar="MAX")
     model = parser.add_mutually_exclusive_group()
     model.add_argument("--reactor", action="store_true")
@@ -72,6 +74,7 @@ def main(language, descriptor, arguments):
     if args.compile_only and args.shared_memory_pages is not None:
         parser.error("--shared-memory-pages requires a final link")
     profile = Profile.for_target(args.target, args.core, args.threads, args.mte, "eh" if args.eh else "noeh")
+    memories = read_memory_contracts(args.memory_import, args.compile_only)
     args.mte = profile.mte
     profile.memory64_enabled(args.memory64)
     disabled = optional_isa.restrictions(args, profile)
@@ -112,6 +115,7 @@ def main(language, descriptor, arguments):
     compile_flags.extend("-I" + str(directory.resolve()) for directory in directories)
     compile_flags.extend("-D" + name for name in args.defines)
     link_flags = shared_memory_link_flags(profile, args.shared_memory_pages, wasi_crt=not args.reactor)
+    link_flags += primary_import_flags(profile, memories, args.shared_memory_pages)
     if args.reactor:
         link_flags.extend(["-nostartfiles", "-Wl,--no-entry"])
     if args.wasi_reactor:
@@ -148,7 +152,7 @@ def main(language, descriptor, arguments):
             data = artifacts.seal_object(data, profile.to_dict(), record["compiler_sha256"], language_closure, disabled=disabled)
         else:
             data = artifacts.strip_notes(data)
-            audit(data, profile, args.shared_memory_pages, memory64=args.memory64)
+            audit(data, profile, args.shared_memory_pages, memory64=args.memory64, memory_imports=memories)
         result.write_bytes(data)
         build = {"format": "wros-build-receipt", "language": language, "profile": profile.to_dict(),
                  "settings": {"optimization": args.O, "debug": args.g}, "memory64": args.memory64,
@@ -156,6 +160,8 @@ def main(language, descriptor, arguments):
                  "source_suppressions": {"status": "not-enumerated"},
                  "optional_isa": optional_isa.receipt(args, profile), "compiler_sha256": record["compiler_sha256"],
                  "sysroot_sha256": record["closure_sha256"], "objc_runtime_sha256": language_closure}
+        if memories:
+            build["memory_imports"] = memories
         if args.shared_memory_pages is not None:
             build["shared_memory_pages"] = args.shared_memory_pages
         qualification.finish(build, args, result, args.output)

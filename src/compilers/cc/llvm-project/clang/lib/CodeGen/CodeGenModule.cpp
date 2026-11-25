@@ -1129,6 +1129,9 @@ CodeGenModule::StackProtectorAttribute(const Decl *D) const {
 }
 
 void CodeGenModule::Release() {
+  if (getTriple().isWasm())
+    getModule().addModuleFlag(llvm::Module::Error, "wasm.abi.adm.bits",
+                              uint32_t(getLangOpts().WasmAdmBits));
   Module *Primary = getContext().getCurrentNamedModule();
   if (CXX20ModuleInits && Primary && !Primary->isHeaderLikeModule())
     EmitModuleInitializers(Primary);

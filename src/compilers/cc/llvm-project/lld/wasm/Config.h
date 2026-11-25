@@ -96,6 +96,7 @@ struct Config {
   uint64_t globalBase;
   uint64_t initialHeap;
   uint64_t initialMemory;
+  bool memoryAdmBitsExplicit = false;
   uint8_t memoryAdmBits = 0;
   bool memtagMemory = false;
   uint64_t maxMemory;

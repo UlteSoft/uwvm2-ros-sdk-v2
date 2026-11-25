@@ -14,7 +14,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "policy")]
 from compiler import confined, digest
-from guest_profile import CFAMILY_DEFAULT, CFAMILY_TARGETS, Profile
+from guest_profile import CFAMILY_DEFAULT, CFAMILY_TARGETS, Profile, cfamily_pointer_abi
 from portable_cc import (DIRECTORY, PUBLIC_HEADERS, RECEIPT, RESOURCE_ARCHIVE, header_entries,
                          libraries, library_entries, library_key, native_host, package_directory, target_profile)
 
@@ -345,10 +345,10 @@ def build_profiles(args):
 
     result = []
     for target in dict.fromkeys(targets):
-        supports_mte = CFAMILY_TARGETS[target][1] >= 4
+        supports_mte = cfamily_pointer_abi(target)[1] >= 4
         if args.mte and not supports_mte:
             if args.target:
-                raise ValueError("WasmMTE requires a published ADM ABI")
+                raise ValueError("WasmMTE requires at least four ADM bits")
             continue
         for threads in choices(args.threads, False):
             if threads and args.core == "1.0":
@@ -369,7 +369,7 @@ def main():
     producer.add_argument("--bootstrap", type=Path, help="native LLVM prefix used to build WROS Clang from source")
     producer.add_argument("--toolchain", type=Path,
                           help="build only guest libraries with the published clang/LLD/ar, resource headers and LLVM helpers")
-    cli.add_argument("--target", action="append", choices=CFAMILY_TARGETS,
+    cli.add_argument("--target", action="append",
                      help="guest pointer ABI (repeatable, default: wasm64_adm16)")
     cli.add_argument("--matrix", action="store_true",
                      help="build each supported ABI, thread model, EH and MTE setting at the selected Core version; axis options narrow the matrix")

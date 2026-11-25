@@ -92,7 +92,8 @@ public:
   void localDecl(const SmallVectorImpl<wasm::ValType> &Locals);
   void setLastSig(const wasm::WasmSignature &Sig) { LastSig = Sig; }
   bool endOfFunction(SMLoc ErrorLoc, bool ExactMatch);
-  bool typeCheck(SMLoc ErrorLoc, const MCInst &Inst, OperandVector &Operands);
+  bool typeCheck(SMLoc ErrorLoc, const MCInst &Inst, OperandVector &Operands,
+                 unsigned MemoryWidth, unsigned SrcMemoryWidth);
 
   void clear() {
     Stack.clear();

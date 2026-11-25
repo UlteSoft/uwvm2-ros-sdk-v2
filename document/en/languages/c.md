@@ -1,5 +1,7 @@
 # C guest projects
 
+[Typed pointers, secondary memories and imports](../cfamily-linear-memories.md)
+
 Install `--language c`. From a copy of `examples/c`, run `xmake build` and `xmake test -j1` with the environment described in the [installation guide](../install-xmake.md).
 
 `<uwrosv2/scene.h>` exposes the C scene API. `uwrosv2_abi()` calls the version import. To use a provisioned resource, open its capability using the configured alias, check each returned status, and close the resource and capability when finished. The generated domain headers declare the corresponding handles and buffers.
@@ -22,7 +24,7 @@ C pointers, `uintptr_t`, `size_t` and pointer-bearing structs use the chosen C A
 
 ## WasmMTE pointer subtraction
 
-In C, C++, Objective-C and Objective-C++, subtracting pointers into the same array gives a signed distance in elements. For example, two pointers to 12-byte structures that are 60 bytes apart differ by five elements. With `--mte`, Clang emits `memtag.sub` for data pointers in linear memory 0 before dividing by the element size. With `--no-mte`, Clang uses ordinary pointer subtraction. Subtracting two `uintptr_t` values always uses the full unsigned integer width, including when the values came from pointer casts.
+In all four frontends, subtraction within one array returns a signed distance in elements. Two pointers to 12-byte structures whose addresses are 60 bytes apart differ by five. Clang uses the low W−N bits of each ADM pointer for subtraction and comparison with either sanitizer setting. An explicit conversion to an integer retains the full representation.
 
 An MTE translation unit can select the byte-level operation explicitly. The signatures below use `ptrdiff_t` from `<stddef.h>` and `uintptr_t` from `<stdint.h>`.
 
@@ -36,4 +38,4 @@ ptrdiff_t __builtin_wasm_memtag_sub_uintptr(int memory, uintptr_t lhs, uintptr_t
 - `__builtin_wasm_memtag_sub_raw` subtracts the complete pointer representations, including the tag bits, and returns the byte difference modulo 2³² on wasm32 or 2⁶⁴ on wasm64.
 - `__builtin_wasm_memtag_sub_uintptr` interprets both integer operands as encoded pointers and applies `memtag.sub` for the given memory. The result is a signed byte difference, 32 bits on wasm32 and 64 bits on wasm64. A `uint32_t` argument zero-extends on wasm64. A `uintptr_t` on that ABI preserves all 64 input bits. Cast a signed 32-bit value to `uint32_t` first when its bits represent an unsigned offset.
 
-Clang diagnoses a nonconstant memory index. With `--no-mte`, `__has_builtin` returns `0` for every `__builtin_wasm_memtag_*` name, and direct use is diagnosed as an unknown builtin or undeclared identifier. In an MTE translation unit, `no_sanitize("memtag")` and `disable_sanitizer_instrumentation` suppress the automatic lowering within the annotated function. Explicit builtin calls still select their named operation.
+The memory index is an integer constant expression. The selected memory must support MTE instructions. The SDK exposes the ISA independently of automatic sanitizer instrumentation. A function with sanitizer suppression still uses the address semantics of its pointer type.

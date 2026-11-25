@@ -13,40 +13,37 @@
 
 namespace llvm::wasm {
 
-// The default linear memory retains the target ABI width. A pointer into a
-// numbered linear memory carries only its offset (including the tag, if any).
-// Its address space supplies the static memory immediate at a use site.
-enum TypedMemoryAddressSpace : unsigned {
-  PlainMemory32 = 200,
-  PlainMemory64 = 201,
-  TaggedMemory32 = 202,
-  TaggedMemory64 = 203,
-};
+// LLVM pointers carry only the Wasm operand. The address space encodes the
+// static memory index and the complete per-memory pointer representation.
+// Reserve two disjoint ranges that fit in Clang's target address-space field.
+inline constexpr unsigned Memory32Base = 0x010000;
+inline constexpr unsigned Memory64Base = 0x300000;
+inline constexpr unsigned MaxTypedMemoryIndex = 65535;
 
-constexpr bool isTypedMemoryAddressSpace(unsigned AS) {
-  return AS >= PlainMemory32 && AS <= TaggedMemory64;
+constexpr unsigned getMemoryAddressSpace(unsigned Index, unsigned Width,
+                                         unsigned AdmBits) {
+  assert(Index <= MaxTypedMemoryIndex && (Width == 32 || Width == 64) &&
+         AdmBits < Width);
+  return (Width == 32 ? Memory32Base : Memory64Base) + Index * Width + AdmBits;
 }
 
-constexpr unsigned getTypedMemoryIndex(unsigned AS) {
-  assert(isTypedMemoryAddressSpace(AS));
-  return 1 + AS - PlainMemory32;
+constexpr bool isTypedMemoryAddressSpace(unsigned AS) {
+  return (AS >= Memory32Base && AS < Memory32Base + 65536 * 32) ||
+         (AS >= Memory64Base && AS < Memory64Base + 65536 * 64);
 }
 
 constexpr unsigned getTypedMemoryPointerWidth(unsigned AS) {
   assert(isTypedMemoryAddressSpace(AS));
-  return AS == PlainMemory32 || AS == TaggedMemory32 ? 32 : 64;
+  return AS < Memory64Base ? 32 : 64;
 }
 
-constexpr unsigned getFixedMemoryWidth(unsigned Index, unsigned DefaultWidth) {
-  if (Index == 0)
-    return DefaultWidth;
-  if (Index > getTypedMemoryIndex(TaggedMemory64))
-    return 0;
-  return getTypedMemoryPointerWidth(PlainMemory32 + Index - 1);
+constexpr unsigned getTypedMemoryIndex(unsigned AS) {
+  unsigned Width = getTypedMemoryPointerWidth(AS);
+  return (AS - (Width == 32 ? Memory32Base : Memory64Base)) / Width;
 }
 
-constexpr bool isTaggedMemoryAddressSpace(unsigned AS) {
-  return AS == TaggedMemory32 || AS == TaggedMemory64;
+constexpr unsigned getTypedMemoryAdmBits(unsigned AS) {
+  return AS % getTypedMemoryPointerWidth(AS);
 }
 
 } // namespace llvm::wasm

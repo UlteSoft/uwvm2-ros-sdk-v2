@@ -148,9 +148,9 @@ bool DataLayout::PrimitiveSpec::operator==(const PrimitiveSpec &Other) const {
 }
 
 bool DataLayout::PointerSpec::operator==(const PointerSpec &Other) const {
-  return AddrSpace == Other.AddrSpace && BitWidth == Other.BitWidth &&
-         ABIAlign == Other.ABIAlign && PrefAlign == Other.PrefAlign &&
-         IndexBitWidth == Other.IndexBitWidth &&
+  return AddrSpace == Other.AddrSpace && LastAddrSpace == Other.LastAddrSpace &&
+         BitWidth == Other.BitWidth && ABIAlign == Other.ABIAlign &&
+         PrefAlign == Other.PrefAlign && IndexBitWidth == Other.IndexBitWidth &&
          HasUnstableRepresentation == Other.HasUnstableRepresentation &&
          HasExternalState == Other.HasExternalState &&
          NullPtrValue == Other.NullPtrValue &&
@@ -474,6 +474,21 @@ Error DataLayout::parsePointerSpec(
     }
     AddrSpaceStr = AddrSpaceStr.drop_front(1);
   }
+  // A range gives every member the same representation without expanding
+  // a target data layout into millions of individual pointer specifications.
+  std::optional<unsigned> LastAddrSpace;
+  if (AddrSpaceStr.contains("..")) {
+    auto [First, Last] = AddrSpaceStr.split("..");
+    unsigned End;
+    if (Error Err = parseAddrSpace(First, AddrSpace))
+      return Err;
+    if (Error Err = parseAddrSpace(Last, End))
+      return Err;
+    if (!AddrSpace || End <= AddrSpace || ExternalState || UnstableRepr)
+      return createStringError("invalid pointer address-space range");
+    LastAddrSpace = End;
+    AddrSpaceStr = First;
+  }
   if (!AddrSpaceStr.empty())
     if (Error Err =
             parseAddrSpaceAndName(AddrSpaceStr, AddrSpace, AddrSpaceName))
@@ -522,8 +537,20 @@ Error DataLayout::parsePointerSpec(
                            ? APInt::getAllOnes(BitWidth)
                            : APInt::getZero(BitWidth);
 
+  auto Next = lower_bound(PointerSpecs, AddrSpace, LessPointerAddrSpace());
+  if ((Next != PointerSpecs.begin() &&
+       std::prev(Next)->LastAddrSpace >= AddrSpace) ||
+      (Next != PointerSpecs.end() &&
+       ((Next->AddrSpace == AddrSpace &&
+         Next->LastAddrSpace != LastAddrSpace.value_or(AddrSpace)) ||
+        (Next->AddrSpace > AddrSpace &&
+         Next->AddrSpace <= LastAddrSpace.value_or(AddrSpace)))))
+    return createStringError(
+        "overlapping pointer address-space specifications");
+
   setPointerSpec(AddrSpace, BitWidth, ABIAlign, PrefAlign, IndexBitWidth,
-                 UnstableRepr, ExternalState, AddrSpaceName, NullPtrValue);
+                 UnstableRepr, ExternalState, AddrSpaceName, NullPtrValue,
+                 LastAddrSpace);
   return Error::success();
 }
 
@@ -748,6 +775,8 @@ DataLayout::getPointerSpec(uint32_t AddrSpace) const {
     auto I = lower_bound(PointerSpecs, AddrSpace, LessPointerAddrSpace());
     if (I != PointerSpecs.end() && I->AddrSpace == AddrSpace)
       return *I;
+    if (I != PointerSpecs.begin() && std::prev(I)->LastAddrSpace >= AddrSpace)
+      return *std::prev(I);
   }
 
   assert(PointerSpecs[0].AddrSpace == 0);
@@ -758,13 +787,15 @@ void DataLayout::setPointerSpec(uint32_t AddrSpace, uint32_t BitWidth,
                                 Align ABIAlign, Align PrefAlign,
                                 uint32_t IndexBitWidth, bool HasUnstableRepr,
                                 bool HasExternalState, StringRef AddrSpaceName,
-                                APInt NullPtrValue) {
+                                APInt NullPtrValue,
+                                std::optional<uint32_t> LastAddrSpace) {
   auto I = lower_bound(PointerSpecs, AddrSpace, LessPointerAddrSpace());
   if (I == PointerSpecs.end() || I->AddrSpace != AddrSpace) {
     PointerSpecs.insert(I, PointerSpec{AddrSpace, BitWidth, ABIAlign, PrefAlign,
                                        IndexBitWidth, HasUnstableRepr,
                                        HasExternalState, AddrSpaceName.str(),
-                                       std::move(NullPtrValue)});
+                                       std::move(NullPtrValue),
+                                       LastAddrSpace.value_or(AddrSpace)});
   } else {
     I->BitWidth = BitWidth;
     I->ABIAlign = ABIAlign;

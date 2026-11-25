@@ -123,7 +123,88 @@ def read_guest_contracts(specs):
     return contracts
 
 
-def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_imports=None):
+def memory_import_arguments(parser):
+    parser.add_argument("--memory-import", action="append", nargs=4, default=[],
+                        metavar=("INDEX", "MODULE", "FIELD", "PEER_WASM"),
+                        help="bind a numbered memory import to a locally defined export in a linked guest")
+
+
+def checked_memory_bindings(records):
+    if not isinstance(records, list) or len(records) > 65536:
+        raise ValueError("invalid guest memory import contracts")
+    by_index = {}
+    for row in records:
+        if not isinstance(row, dict) or set(row) != {"index", "module", "name", "sha256", "memory"}:
+            raise ValueError("invalid guest memory import record")
+        index = row["index"]
+        if type(index) is not int or not 0 <= index <= 65535 or index in by_index:
+            raise ValueError("invalid or duplicate guest memory import index")
+        if not re.fullmatch(r"app\.[a-z][a-z0-9_-]{0,62}", row["module"], re.ASCII):
+            raise ValueError("memory provider must be an app.<lowercase application id> guest")
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]{0,126}", row["name"], re.ASCII):
+            raise ValueError("invalid guest memory field")
+        if not re.fullmatch(r"[0-9a-f]{64}", row["sha256"]):
+            raise ValueError("invalid guest memory provider digest")
+        m = row["memory"]
+        if not isinstance(m, dict) or set(m) != {"width", "adm_bits", "tagged", "page_shift",
+                                                 "shared", "minimum", "maximum"}:
+            raise ValueError("invalid guest memory type")
+        if (type(m["width"]) is not int or m["width"] not in (32, 64) or
+                type(m["adm_bits"]) is not int or not 0 <= m["adm_bits"] < m["width"] or
+                type(m["tagged"]) is not bool or m["tagged"] and m["adm_bits"] < 4 or
+                type(m["shared"]) is not bool or type(m["page_shift"]) is not int or
+                m["page_shift"] not in (0, 16)):
+            raise ValueError("invalid guest memory geometry")
+        usable = m["width"] - m["adm_bits"]
+        if m["tagged"] and m["width"] == 64:
+            usable = min(usable, 48)
+        limit = min((1 << usable) >> m["page_shift"], (1 << m["width"]) - 1)
+        lo, hi = m["minimum"], m["maximum"]
+        if (type(lo) is not int or not 0 <= lo <= limit or
+                hi is None and m["shared"] or
+                hi is not None and (type(hi) is not int or not lo <= hi <= limit)):
+            raise ValueError("invalid guest memory page limits")
+        by_index[index] = row
+    return by_index
+
+
+def read_memory_contracts(specs, compile_only=False):
+    if specs and compile_only:
+        raise ValueError("--memory-import is a final-link option")
+    records = []
+    for index, module, field, path in specs:
+        data = artifacts.read_bounded(Path(path))
+        if any(name in ("linking", artifacts.NOTE) for _, _, name, _ in artifacts.sections(data)):
+            raise ValueError("memory import provider must be a linked Wasm module")
+        exports = {}
+        inspect(data, defined_memory_exports=exports)
+        if field not in exports:
+            raise ValueError(f"provider lacks locally defined memory export {module}.{field}")
+        records.append(dict(index=int(index), module=module, name=field,
+                            sha256=hashlib.sha256(data).hexdigest(), memory=exports[field]))
+    checked_memory_bindings(records)
+    return records
+
+
+def primary_import_flags(profile, contracts, shared_pages):
+    primary = checked_memory_bindings(contracts).get(0)
+    if primary is None:
+        return []
+    if shared_pages is not None:
+        raise ValueError("select one owner for primary memory")
+    m = primary["memory"]
+    if (m["width"], m["adm_bits"], m["tagged"], m["shared"], m["page_shift"]) != (
+            profile.address_bits, profile.adm_bits or 0, profile.mte, profile.threads, 16):
+        raise ValueError("selected primary import differs from the C-family memory ABI")
+    # -Xlinker keeps the module/field comma inside one linker argument.
+    flags = ["-Xlinker", "--import-memory=" + primary["module"] + "," + primary["name"],
+             "-Wl,--export-memory", "-Wl,--initial-memory=" + str(m["minimum"] << 16)]
+    if m["maximum"] is not None:
+        flags.append("-Wl,--max-memory=" + str(m["maximum"] << 16))
+    return flags
+
+
+def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_imports=None, memory_imports=None):
     """Allow exact ROS signatures and the selected pointer-width Preview1 ABI.
 
     Preview1 does not standardize memory64: the matching UWVM sysroot uses
@@ -165,8 +246,17 @@ def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_impor
     allow_memory64 = profile.memory64_enabled(memory64)
     guests = guest_bindings(guest_imports) if guest_imports is not None else {}
     used_guests = set()
-    for row in inspect(data, memory_limits=shared_memory_pages is not None, memory_types=memory_types, memory_layouts=layouts):
-        if (shared_memory_pages is not None and not selected_owner and row["kind"] == 2
+    memories = checked_memory_bindings(memory_imports if memory_imports is not None else [])
+    used_memories = set()
+    for row in inspect(data, memory_limits=shared_memory_pages is not None,
+                       memory_types=memory_types, memory_layouts=layouts, memory_details=True):
+        if row["kind"] == 2 and row["index"] in memories:
+            contract = memories[row["index"]]
+            if any(row[key] != contract[key] for key in ("module", "name", "memory")):
+                raise ValueError("linked memory import differs from the selected provider at index " + str(row["index"]))
+            used_memories.add(row["index"])
+            continue
+        if (shared_memory_pages is not None and not selected_owner and row["kind"] == 2 and row["index"] == 0
                 and (row["module"], row["name"]) == ("env", "memory")):
             flags, minimum, maximum = row["limits"]
             shared_flags = 7 if profile.address_bits == 64 else 3
@@ -183,6 +273,8 @@ def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_impor
             expected = guests[key]
         if row["kind"] != 0 or expected != (row.get("params"), row.get("results")):
             raise ValueError(f"unauthorized import or signature {row['module']}.{row['name']}")
+    if used_memories != memories.keys():
+        raise ValueError("a selected guest memory is absent from the linked imports")
     if used_guests != guests.keys():
         raise ValueError("a selected guest function is absent from the linked imports")
     if memory_types and memory_types[0] != profile.address_bits:
@@ -202,8 +294,7 @@ def main(language, compile_native):
     parser.add_argument("-o", "--output", required=True, type=Path)
     parser.add_argument("--toolchain", type=Path)
     parser.add_argument("--sysroots", action="append", type=Path)
-    from guest_profile import CFAMILY_TARGETS
-    parser.add_argument("--target", choices=CFAMILY_TARGETS, help="C/C++ pointer ABI (default: wasm64_adm16)")
+    parser.add_argument("--target", help="C/C++ pointer ABI (default: wasm64_adm16)")
     parser.add_argument("--memory64", action=argparse.BooleanOptionalAction, default=None,
                         help="allow 64-bit linear memory on the target VM (default: enabled for Core 3)")
     parser.add_argument("--core", choices=("mvp","3.0"))
@@ -223,6 +314,7 @@ def main(language, compile_native):
     parser.add_argument("-l", "--link-library", dest="libraries", action="append", default=[],
                         help="link a named bundled WASIp1 archive after the application inputs")
     parser.add_argument("--export", action="append", default=[])
+    memory_import_arguments(parser)
     parser.add_argument("--guest-import", action="append", nargs=3, default=[],
                         metavar=("MODULE", "PEER_WASM", "FUNCTIONS"),
                         help="import selected comma-separated numeric functions from a linked app.<id> guest")
@@ -242,11 +334,13 @@ def main(language, compile_native):
         if a.compile_only and a.guest_import:
             raise ValueError("--guest-import is a final-link option")
         contracts = read_guest_contracts(a.guest_import)
+        memories = read_memory_contracts(a.memory_import, a.compile_only)
         profile, selected = qualification.frontend_profile(a, language)
         a.memory64 = profile.memory64_enabled(a.memory64)
         if a.compile_only and a.shared_memory_pages is not None:
             raise ValueError("--shared-memory-pages is a final-link option")
         shared_flags = shared_memory_link_flags(profile, a.shared_memory_pages, wasi_crt=not a.reactor)
+        shared_flags += primary_import_flags(profile, memories, a.shared_memory_pages)
         library_flags = sysroot_link_flags(a.libraries, a.compile_only)
         disabled = optional_isa.restrictions(a, profile)
         if disabled and (a.require_qualified or selected is not None):
@@ -314,7 +408,9 @@ def main(language, compile_native):
                 data = artifacts.seal_object(data, profile.to_dict(), record["compiler_sha256"], record["closure_sha256"], admission.get("release_sha256"), disabled=disabled)
             else:
                 data = artifacts.strip_notes(data)
-                audit(data, profile, a.shared_memory_pages, memory64=a.memory64, guest_imports=contracts)
+                audit(data, profile, a.shared_memory_pages, memory64=a.memory64, guest_imports=contracts, memory_imports=memories)
+                if memories:
+                    admission["memory_imports"] = memories
                 if contracts:
                     admission["guest_imports"] = contracts
                 if a.shared_memory_pages is not None:

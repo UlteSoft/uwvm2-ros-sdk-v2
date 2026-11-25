@@ -389,7 +389,9 @@ bool WebAssemblyAsmTypeCheck::checkTryTable(SMLoc ErrorLoc,
 }
 
 bool WebAssemblyAsmTypeCheck::typeCheck(SMLoc ErrorLoc, const MCInst &Inst,
-                                        OperandVector &Operands) {
+                                        OperandVector &Operands,
+                                        unsigned MemoryWidth,
+                                        unsigned SrcMemoryWidth) {
   auto Opc = Inst.getOpcode();
   auto Name = getMnemonic(Opc);
   dumpTypeStack("typechecking " + Name + ": ");
@@ -499,7 +501,7 @@ bool WebAssemblyAsmTypeCheck::typeCheck(SMLoc ErrorLoc, const MCInst &Inst,
   }
 
   if (Name == "memory.fill") {
-    Type = Is64 ? wasm::ValType::I64 : wasm::ValType::I32;
+    Type = MemoryWidth == 64 ? wasm::ValType::I64 : wasm::ValType::I32;
     bool Error = popType(ErrorLoc, Type);
     Error |= popType(ErrorLoc, wasm::ValType::I32);
     Error |= popType(ErrorLoc, Type);
@@ -507,15 +509,18 @@ bool WebAssemblyAsmTypeCheck::typeCheck(SMLoc ErrorLoc, const MCInst &Inst,
   }
 
   if (Name == "memory.copy") {
-    Type = Is64 ? wasm::ValType::I64 : wasm::ValType::I32;
-    bool Error = popType(ErrorLoc, Type);
-    Error |= popType(ErrorLoc, Type);
-    Error |= popType(ErrorLoc, Type);
+    auto Dst = MemoryWidth == 64 ? wasm::ValType::I64 : wasm::ValType::I32;
+    auto Src = SrcMemoryWidth == 64 ? wasm::ValType::I64 : wasm::ValType::I32;
+    auto Len = MemoryWidth == 64 && SrcMemoryWidth == 64 ? wasm::ValType::I64
+                                                         : wasm::ValType::I32;
+    bool Error = popType(ErrorLoc, Len);
+    Error |= popType(ErrorLoc, Src);
+    Error |= popType(ErrorLoc, Dst);
     return Error;
   }
 
   if (Name == "memory.init") {
-    Type = Is64 ? wasm::ValType::I64 : wasm::ValType::I32;
+    Type = MemoryWidth == 64 ? wasm::ValType::I64 : wasm::ValType::I32;
     bool Error = popType(ErrorLoc, wasm::ValType::I32);
     Error |= popType(ErrorLoc, wasm::ValType::I32);
     Error |= popType(ErrorLoc, Type);

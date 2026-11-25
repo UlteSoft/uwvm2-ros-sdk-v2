@@ -459,11 +459,8 @@ public:
     return PostAllocaInsertPt;
   }
 
-  // Try to preserve the source's name to make IR more readable.
-  llvm::Value *performAddrSpaceCast(llvm::Value *Src, llvm::Type *DestTy) {
-    return Builder.CreateAddrSpaceCast(
-        Src, DestTy, Src->hasName() ? Src->getName() + ".ascast" : "");
-  }
+  llvm::Value *performAddrSpaceCast(llvm::Value *Src, llvm::Type *DestTy);
+  llvm::Value *getWasmAddressValue(llvm::Value *Ptr, QualType Ty);
 
   /// API for captured statement code generation.
   class CGCapturedStmtInfo {

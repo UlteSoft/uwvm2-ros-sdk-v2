@@ -16,6 +16,7 @@
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/IntrinsicsWebAssembly.h"
 #include "llvm/Support/ErrorHandling.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 
 using namespace clang;
 using namespace CodeGen;
@@ -24,6 +25,54 @@ using namespace llvm;
 Value *CodeGenFunction::EmitWebAssemblyBuiltinExpr(unsigned BuiltinID,
                                                    const CallExpr *E) {
   switch (BuiltinID) {
+  case WebAssembly::BI__builtin_wasm_memory_offset:
+  case WebAssembly::BI__builtin_wasm_memory_size_for:
+  case WebAssembly::BI__builtin_wasm_memory_grow_for:
+  case WebAssembly::BI__builtin_wasm_memtag_pointer_extract:
+  case WebAssembly::BI__builtin_wasm_memtag_pointer_insert:
+  case WebAssembly::BI__builtin_wasm_memtag_pointer_untag: {
+    Value *P = EmitScalarExpr(E->getArg(0));
+    unsigned AS = P->getType()->getPointerAddressSpace();
+    auto *IT = CGM.getDataLayout().getIntPtrType(getLLVMContext(), AS);
+    if (BuiltinID == WebAssembly::BI__builtin_wasm_memory_offset) {
+      Value *Address = getWasmAddressValue(P, E->getArg(0)->getType());
+      return Address->getType()->isPointerTy()
+                 ? Builder.CreatePtrToInt(Address, IT)
+                 : Address;
+    }
+    unsigned I = AS ? wasm::getTypedMemoryIndex(AS) : 0;
+    SmallVector<Value *, 3> Ops{Builder.getInt32(I)};
+    Intrinsic::ID ID;
+    switch (BuiltinID) {
+    case WebAssembly::BI__builtin_wasm_memory_size_for:
+      ID = Intrinsic::wasm_memory_size;
+      break;
+    case WebAssembly::BI__builtin_wasm_memory_grow_for:
+      ID = Intrinsic::wasm_memory_grow;
+      break;
+    case WebAssembly::BI__builtin_wasm_memtag_pointer_extract:
+      ID = Intrinsic::wasm_memtag_extract_typed;
+      break;
+    case WebAssembly::BI__builtin_wasm_memtag_pointer_insert:
+      ID = Intrinsic::wasm_memtag_insert_typed;
+      break;
+    default:
+      ID = Intrinsic::wasm_memtag_untag_typed;
+      break;
+    }
+    if (ID != Intrinsic::wasm_memory_size && ID != Intrinsic::wasm_memory_grow)
+      Ops.push_back(Builder.CreatePtrToInt(P, IT));
+    if (E->getNumArgs() == 2)
+      Ops.push_back(Builder.CreateIntCast(
+          EmitScalarExpr(E->getArg(1)), IT,
+          E->getArg(1)->getType()->isSignedIntegerType()));
+    Value *V = Builder.CreateCall(CGM.getIntrinsic(ID, IT), Ops);
+    return E->getType()->isPointerType()
+               ? Builder.CreateIntToPtr(V, P->getType())
+               : V;
+  }
+  case WebAssembly::BI__builtin_wasm_memory_size32:
+  case WebAssembly::BI__builtin_wasm_memory_size64:
   case WebAssembly::BI__builtin_wasm_memory_size: {
     llvm::Type *ResultType = ConvertType(E->getType());
     Value *I = EmitScalarExpr(E->getArg(0));
@@ -31,6 +80,8 @@ Value *CodeGenFunction::EmitWebAssemblyBuiltinExpr(unsigned BuiltinID,
         CGM.getIntrinsic(Intrinsic::wasm_memory_size, ResultType);
     return Builder.CreateCall(Callee, I);
   }
+  case WebAssembly::BI__builtin_wasm_memory_grow32:
+  case WebAssembly::BI__builtin_wasm_memory_grow64:
   case WebAssembly::BI__builtin_wasm_memory_grow: {
     llvm::Type *ResultType = ConvertType(E->getType());
     Value *Args[] = {EmitScalarExpr(E->getArg(0)),

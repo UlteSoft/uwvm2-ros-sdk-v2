@@ -1181,6 +1181,11 @@ static llvm::Value *EmitCompare(CGBuilderTy &Builder, CodeGenFunction &CGF,
         CGF, LHS, RHS, MPT, /*IsInequality*/ false);
   }
 
+  if (ArgTy->isPointerType()) {
+    LHS = CGF.getWasmAddressValue(LHS, ArgTy);
+    RHS = CGF.getWasmAddressValue(RHS, ArgTy);
+  }
+
   // Compute the comparison instructions for the specified comparison kind.
   struct CmpInstInfo {
     const char *Name;

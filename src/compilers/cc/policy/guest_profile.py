@@ -1,6 +1,7 @@
 """Independent guest profile axes; a request is not a compiler qualification."""
 from __future__ import annotations
 from dataclasses import asdict, dataclass
+import re
 
 
 # Shared libraries must be linkable with either independent ISA switch.
@@ -11,6 +12,17 @@ RUNTIME_ISA_FLAGS = ("-mno-relaxed-simd", "-mno-simd128", "-mllvm", "-wasm-disab
 # triple for its data layout and libc search directories.
 CFAMILY_TARGETS = {"wasm32": (32, 0), "wasm64": (64, 0), "wasm64_adm16": (64, 16)}
 CFAMILY_DEFAULT = "wasm64_adm16"
+
+
+def cfamily_pointer_abi(target):
+    match = re.fullmatch(r"wasm(32|64)(?:_adm(0|[1-9][0-9]?))?", target)
+    if not match:
+        raise ValueError("unknown C-family pointer ABI: " + str(target))
+    width = int(match.group(1))
+    ignored = int(match.group(2) or 0)
+    if ignored >= width:
+        raise ValueError("ADM ignored-bit count must be smaller than the pointer width")
+    return width, ignored
 
 
 @dataclass(frozen=True)
@@ -25,10 +37,8 @@ class Profile:
 
     @classmethod
     def for_target(cls, target, core="3.0", threads=False, mte=None, exceptions="eh"):
-        if target not in CFAMILY_TARGETS:
-            raise ValueError("unknown C-family pointer ABI: " + str(target))
-        width, ignored = CFAMILY_TARGETS[target]
-        return cls(width, core, threads, bool(ignored) if mte is None else mte, exceptions, ignored)
+        width, ignored = cfamily_pointer_abi(target)
+        return cls(width, core, threads, ignored >= 4 if mte is None else mte, exceptions, ignored)
 
     @classmethod
     def from_receipt(cls, record):

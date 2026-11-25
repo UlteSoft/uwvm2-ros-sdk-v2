@@ -170,12 +170,29 @@ def reject_component_name(name):
         raise ValueError("WASI P2/P3 and Component Model interfaces are prohibited: " + name)
 
 
-def inspect(data, *, memory_limits=False, memory_types=None, memory_layouts=None, defined_function_exports=None):
+def inspect(data, *, memory_limits=False, memory_types=None, memory_layouts=None, defined_function_exports=None,
+            defined_memory_exports=None, memory_details=False):
     """Return imports and optionally collect signatures of locally defined function exports."""
     source=Reader(data)
     require_core(source)
     types=[];imports=[];seen=set()
     function_types=[];imported_functions=0;export_names=set()
+    memories = []
+    imported_memories = 0
+
+    def read_memory(body):
+        geometry = []
+        flags, minimum, maximum = body.limits(memory=True, layouts=geometry)
+        width, adm, tagged, shift = geometry[0]
+        if memory_layouts is not None:
+            memory_layouts.extend(geometry)
+        if memory_types is not None:
+            memory_types.append(width)
+        detail = dict(width=width, adm_bits=adm, tagged=tagged, page_shift=shift,
+                      shared=bool(flags & 2), minimum=minimum, maximum=maximum)
+        memories.append(detail)
+        return (flags, minimum, maximum), detail
+
     while source.position<len(source.data):
         section=source.byte();body=Reader(source.take(source.uint()))
         if section in (1,2,5,7) or (section==3 and defined_function_exports is not None):
@@ -187,18 +204,22 @@ def inspect(data, *, memory_limits=False, memory_types=None, memory_layouts=None
                 raise ValueError("Component Model custom sections are prohibited: " + custom)
         elif section==5:
             for _ in range(body.count()):
-                flags, _, _ = body.limits(memory=True, layouts=memory_layouts)
-                if memory_types is not None:
-                    memory_types.append(64 if flags & 4 else 32)
+                read_memory(body)
             body.end()
         elif section==7:
             for _ in range(body.count()):
                 name=body.name()
                 reject_component_name(name)
                 kind,index=body.byte(),body.uint()
-                if defined_function_exports is not None:
+                if defined_function_exports is not None or defined_memory_exports is not None:
                     if name in export_names:raise ValueError("duplicate Wasm export name")
                     export_names.add(name)
+                if defined_memory_exports is not None and kind == 2:
+                    if index >= len(memories):
+                        raise ValueError("invalid memory export index")
+                    if index >= imported_memories:
+                        defined_memory_exports[name] = memories[index]
+                if defined_function_exports is not None:
                     if kind==0 and index>=imported_functions:
                         local=index-imported_functions
                         if local>=len(function_types):raise ValueError("invalid function export index")
@@ -227,9 +248,10 @@ def inspect(data, *, memory_limits=False, memory_types=None, memory_layouts=None
                     row.update(params=types[index][0],results=types[index][1])
                 elif kind==1:body.value();body.limits(memory=False)
                 elif kind==2:
-                    limits=body.limits(memory=True, layouts=memory_layouts)
-                    if memory_types is not None:
-                        memory_types.append(64 if limits[0] & 4 else 32)
+                    limits, detail = read_memory(body)
+                    if memory_details:
+                        row.update(index=imported_memories, memory=detail)
+                    imported_memories += 1
                     if memory_limits:row['limits']=limits
                 elif kind==3:
                     body.value()

@@ -634,13 +634,15 @@ static void readConfigs(opt::InputArgList &args) {
   ctx.arg.tableBase = args::getInteger(args, OPT_table_base, 0);
   ctx.arg.globalBase = args::getInteger(args, OPT_global_base, 0);
   ctx.arg.initialHeap = args::getInteger(args, OPT_initial_heap, 0);
+  ctx.arg.memoryAdmBitsExplicit = args.hasArg(OPT_memory_adm_bits);
   int64_t admBits = args::getInteger(args, OPT_memory_adm_bits, 0);
   if (admBits < 0 || admBits >= 64)
     error("--memory-adm-bits must be in the range 0..63");
   else
     ctx.arg.memoryAdmBits = static_cast<uint8_t>(admBits);
   ctx.arg.memtagMemory = args.hasArg(OPT_memtag_memory);
-  if (ctx.arg.memtagMemory && ctx.arg.memoryAdmBits < 4)
+  if (ctx.arg.memtagMemory && ctx.arg.memoryAdmBitsExplicit &&
+      ctx.arg.memoryAdmBits < 4)
     error("--memtag-memory requires at least four ADM bits");
   ctx.arg.initialMemory = args::getInteger(args, OPT_initial_memory, 0);
   ctx.arg.maxMemory = args::getInteger(args, OPT_max_memory, 0);

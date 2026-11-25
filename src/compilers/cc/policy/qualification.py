@@ -289,8 +289,11 @@ def verify(artifact, receipt, vm, approved_sha256, sdk=ROOT):
         raise ValueError("invalid shared memory build contract")
     if "guest_imports" in r and (r["language"] not in {"c", "cpp"} or not isinstance(r["guest_imports"], dict)):
         raise ValueError("invalid guest function build contract")
+    if "memory_imports" in r and r["language"] not in {"c", "cpp", "objc", "objcpp"}:
+        raise ValueError("invalid C-family memory import contract")
     audit(content, Profile.from_receipt(profile),
-          r.get("shared_memory_pages"), memory64=r.get("memory64"), guest_imports=r.get("guest_imports"))
+          r.get("shared_memory_pages"), memory64=r.get("memory64"), guest_imports=r.get("guest_imports"),
+          memory_imports=r.get("memory_imports"))
     if any(name in ("linking", NOTE) for _, _, name, _ in sections(content)):
         raise ValueError("deployment verification requires a linked Wasm module")
     if (profile["mte"] is not True or r.get("format") != "wros-build-receipt" or r.get("mode") != "strict"
