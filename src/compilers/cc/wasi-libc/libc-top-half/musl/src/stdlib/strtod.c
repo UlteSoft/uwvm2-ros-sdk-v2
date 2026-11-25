@@ -46,21 +46,53 @@ double strtod(const char *restrict s, char **restrict p)
 	int neg = *q == '-';
 	if (neg || *q == '+') q++;
 
-	/* At most nine digits keep the significand and decimal divisor exact
-	 * in both uint32_t and binary64. Division rounds the signed result once. */
-	unsigned digits = 0, significand = 0, divisor = 1;
-	while (isdigit(*q) && digits < 9) {
+#ifdef __WASM_MEMTAG__
+	/* Thirteen digits fit in an integer local and in binary64. With a
+	 * decimal exponent of magnitude at most nine the largest possible
+	 * divisor is 10^22, still exact in binary64 (5^22 fits in 53 bits). */
+	enum { digit_limit = 13 };
+	long long significand = 0, divisor = 1;
+#else
+	enum { digit_limit = 9 };
+	unsigned significand = 0, divisor = 1;
+#endif
+	unsigned digits = 0;
+	while (isdigit(*q) && digits < digit_limit) {
 		significand = significand * 10 + (*q++ - '0');
 		digits++;
 	}
 	if (*q == '.') {
 		q++;
-		while (isdigit(*q) && digits < 9) {
+		while (isdigit(*q) && digits < digit_limit) {
 			significand = significand * 10 + (*q++ - '0');
 			divisor *= 10;
 			digits++;
 		}
 	}
+#ifdef __WASM_MEMTAG__
+	if (digits && (*q|32) == 'e') {
+		const unsigned char *exp = q + 1;
+		int expneg = *exp == '-';
+		if (expneg || *exp == '+') exp++;
+		if (!isdigit(*exp)) return strtod_slow(s, p);
+
+		unsigned exponent = 0;
+		do {
+			exponent = 10 * exponent + (*exp++ - '0');
+			if (exponent > 9) return strtod_slow(s, p);
+		} while (isdigit(*exp));
+		unsigned factor = 1;
+		for (; exponent; exponent--) factor *= 10;
+
+		/* Combine powers of ten exactly before scaling the signed
+		 * significand. Only the final multiplication or division rounds. */
+		double value = neg ? -(double)significand : (double)significand;
+		if (p) *p = (char *)exp;
+		if (expneg) return value / ((double)divisor * factor);
+		if (factor >= divisor) return value * (factor / divisor);
+		return value / (divisor / factor);
+	}
+#endif
 	if (!digits || isdigit(*q) || (*q|32) == 'e' || (*q|32) == 'x')
 		return strtod_slow(s, p);
 
