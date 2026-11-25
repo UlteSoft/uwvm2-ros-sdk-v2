@@ -1,0 +1,31 @@
+(module
+  (import "app.plain" "copy_record" (func $copy_record (param i32) (result i32)))
+  @PREPARE_IMPORT@
+  (import "app.plain" "linear" (memory $plain 4097 4097))
+  (import "app.masked" "linear" (memory $masked 1 1 (adm 4)@MEMORY_TAG@))
+
+  (func $entry (param $word i32)
+    (local $copied i32)
+    (if (i32.ne (local.get $word) (i32.const 0x10001234))
+      (then unreachable))
+    @PREPARE_CALL@
+
+    (i32.store $plain (i32.const 0x1234) (i32.const 0x11223344))
+    (i32.store $plain (local.get $word) (i32.const 0x55667788))
+    (i32.store $masked (local.get $word) (i32.const 0x99aabbcc))
+
+    (local.set $copied (call $copy_record (local.get $word)))
+    (if (i32.ne (local.get $copied) (i32.const 0x10001234))
+      (then unreachable))
+    (if (i32.ne (i32.load $plain (i32.const 0x1234)) (i32.const 0x11223344))
+      (then unreachable))
+    (if (i32.ne (i32.load $plain (local.get $copied)) (i32.const 0x55667788))
+      (then unreachable))
+    ;; Store through the raw word above, then read the same physical low word
+    ;; through a different memarg. The tagged variant retains logical tag 1.
+    (if (i32.ne
+          (i32.load $masked offset=4660 (i32.const @MASKED_BASE@))
+          (i32.const 0x99aabbcc))
+      (then unreachable))
+    (if (i32.ne (i32.load $masked (local.get $copied)) (i32.const 0x99aabbcc))
+      (then unreachable))))

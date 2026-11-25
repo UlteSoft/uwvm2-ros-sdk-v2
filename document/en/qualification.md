@@ -6,6 +6,26 @@
 
 Each entry identifies the revision that produced the result. Tests used Linux x86-64, a clean home and cache, a mount namespace and nested cgroups with a 64 GiB aggregate limit and zero swap. Guest execution and the independent offline rebuilds used a separate network namespace. The development checkouts, host temporary directory and shared-memory directory were unavailable for writes.
 
+## Wasm32 legacy addresses and ADM4
+
+This case qualifies the installed `wrwat` assembler and VM with two wasm32 memory owners. The public C-family sysroots provide MTE through `wasm64_adm16`. Here the WAT declares ADM4 directly on the second memory. The reader takes the scalar `i32` argument `0x10001234`. The ordinary owner stores it between two guard words in a 12-byte record, copies the record with `memory.copy`, checks both guards and returns the field at byte offset 4. The reader checks that the returned word is still `0x10001234` and uses it in ordinary `i32.load` instructions.
+
+| Reader memory | Expected four-byte values |
+| --- | --- |
+| 0, ordinary wasm32, 4,097 pages | `0x1234` holds `0x11223344` and `0x10001234` holds `0x55667788`. Both addresses are in bounds. |
+| 1, wasm32 ADM4, one page | A store through `0x10001234` writes `0x99aabbcc` at effective address `0x1234`. An independent load uses base zero (`0x10000000` when tagged) and immediate offset `0x1234` to check the same word. |
+
+The tagged owner sets and reads back allocation tag 1 on the 16-byte granule starting at `0x1230`. Every reader access to that granule carries logical tag 1. INT and LLVM AOT each run the untagged ADM4 case once and the same tagged modules twice, with synchronous software tag checks on and off. [WAT fixtures and runner](../../src/qualification/wat/legacy_addresses)
+
+From the SDK source checkout, supply the installed WAT binary selection directory and a new results directory.
+
+```sh
+python3 -I -B src/qualification/wat/legacy_addresses/run.py \
+  --wat-sdk /sdk/wat --work .tmp/wat-legacy-addresses
+```
+
+Expect six successful VM invocations per host. `summary.json` records the SDK and VM identities, decoded memory declarations and instruction operands, commands, module hashes and results. The directory also contains the assembled Wasm, wrwat build receipts and captured output for each invocation.
+
 ## C-family execution comparisons
 
 The release matrix covers C, C++, Objective-C and Objective-C++ on Linux x86_64, i686, aarch64, arm soft-float and arm hard-float. Each language and host has 32 cases. Plain wasm32, plain wasm64, untagged wasm64_adm16 and tagged wasm64_adm16 each run with EH, threads and SIMD independently on or off. Of the 640 cells, 320 have plain memory, 160 have untagged ADM16 memory and 160 have tagged ADM16 memory. This section defines the acceptance criteria. Historical results below identify the revision and subset actually measured.
