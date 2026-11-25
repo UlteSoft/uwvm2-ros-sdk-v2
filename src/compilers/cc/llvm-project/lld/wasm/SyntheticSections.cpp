@@ -184,7 +184,8 @@ void TypeSection::writeBody() {
 
 uint32_t ImportSection::getNumImports() const {
   assert(isSealed);
-  uint32_t numImports = importedSymbols.size() + gotSymbols.size();
+  uint32_t numImports =
+      importedSymbols.size() + gotSymbols.size() + out.memorySec->imports.size();
   if (ctx.arg.memoryImport.has_value())
     ++numImports;
   return numImports;
@@ -315,6 +316,7 @@ void ImportSection::writeBody() {
     imports.push_back(import);
   }
 
+  assert(imports.size() == numImports);
   bool hasCompactImports = out.targetFeaturesSec->isUsed("compact-imports");
   uint32_t i = 0;
   while (i < numImports) {
