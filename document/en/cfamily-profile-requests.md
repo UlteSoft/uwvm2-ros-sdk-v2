@@ -43,7 +43,19 @@ python3 -I -B src/qualification/cfamily/typed_memory_abi/run.py \
   --work .tmp/typed-memory
 ```
 
-The default plan has 64 diagnostic rows and 256 ordered module pairs per host across the four languages. Both endpoints use the same language, EH and threads selection. These pairs are additional to the 24 frontend requests. The typed modules always include a tagged secondary memory, even when the primary is plain. `parser.adm` and `parser.memtag` admit its declaration. Turning off `runtime.memtag-checks` disables ordinary comparisons in the accessing module while preserving masking, bounds, explicit tag operations and the allocation state. LLVM translation policy applies to AOT. Interpreter settings use the separate `runtime.interpreter.*` keys. [VM module policies](https://github.com/UlteSoft/uwvm2-ros/blob/eef6873385a82fffe5b0f050300592b91737cdf1/documents/command-line/wasm-module-policy.md)
+The default plan has 64 diagnostic rows, 256 same-language module pairs and two mixed C/C++ pairs per host. Each same-language pair uses matching EH and threads settings. These pairs are additional to the 24 frontend requests. The exchange modules include a tagged secondary memory, even when the primary is plain. `parser.adm` and `parser.memtag` admit its declaration. Turning off `runtime.memtag-checks` disables ordinary comparisons in the accessing module while preserving masking, bounds, explicit tag operations and the allocation state. LLVM translation policy applies to AOT. Interpreter settings use the separate `runtime.interpreter.*` keys. [VM module policies](https://github.com/UlteSoft/uwvm2-ros/blob/eef6873385a82fffe5b0f050300592b91737cdf1/documents/command-line/wasm-module-policy.md)
+
+### Shared pointer and length in C and C++
+
+The publisher stores a pointer to a live four-element array and its length in a shared struct. It preserves the array's allocation tag and sets the other ADM bits. The reader loads both fields, checks positive, negative, zero and one-past differences within that array, reads its first and last elements, and forwards the pointer and length. The publisher checks the full returned representation and the allocation tag before reading the last element. The two compilers exchange roles. [Fixture](../../src/qualification/cfamily/typed_memory_abi/shared_slice.c)
+
+```sh
+python3 -I -B src/qualification/cfamily/typed_memory_abi/run.py --suite shared-struct \
+  --cc-sdk /sdk/c --cxx-sdk /sdk/cpp --wrwat /sdk/wat/bin/wrwat \
+  --vm /sdk/c/bin/uwvm2-ros --work .tmp/shared-struct
+```
+
+Both guests bind the same shared ADM16+MTE owner. The publisher uses it as memory zero. The reader is compiled with `--no-mte` and explicitly imports the tagged owner as memory one. Each linked pair runs on INT and LLVM AOT twice, with the reader's ordinary tag checks on and off. The publisher checks tags in every run. Add `--language c` or `--language cpp` to select the reader. The complete run expects eight successful invocations in `summary.json`.
 
 ## Libraries and diagnostics
 

@@ -32,6 +32,6 @@ Before the tested access the guest emits the case number, requested tag differen
 
 `inputs.json` identifies the inputs and selected workload. Each row in `results.jsonl` has the compiler receipt and guest digests, whole-module instruction counts, the exact decoded `i32.load` and `i32.store` in the access functions, and each invocation’s phase, command and outcome. Raw captures are under the row’s `directory` and `log_prefix`. `summary.json` counts builds, executions and passing observations by phase. Exit 0 requires every selected build and execution to pass.
 
-## Historical shared-memory tests
+## Cross-module shared memory
 
-The packed-v1 shared-memory fixtures and their runner are available at their original SDK revision. [Archived source](https://github.com/UlteSoft/uwvm2-ros-sdk-v2/tree/81c617f402c04f56798c1c53701a8741bb7c8491/src/qualification/cfamily/shared_memory_abi)
+The current C/C++ fixture reads a pointer and length from shared ADM16+MTE memory. The earlier packed-v1 fixtures, including their pointer-difference cases, remain available at their historical SDK revision. [Current fixture and command](cfamily-profile-requests.md#shared-pointer-and-length-in-c-and-c) · [Archived packed-v1 source](https://github.com/UlteSoft/uwvm2-ros-sdk-v2/tree/c2bccd0ee956b6220def19dec6e5823d602dfd2e/src/qualification/cfamily/shared_memory_abi)

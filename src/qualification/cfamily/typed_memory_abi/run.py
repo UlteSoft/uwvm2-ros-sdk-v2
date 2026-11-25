@@ -21,6 +21,7 @@ FIELDS = ("small", "wide", "masked", "tagged")
 IMPORTED_FIELDS = ("wide", "small", "tagged", "masked")
 LEFT_FUNCTIONS = ("write_views", "read_views", "advance", "pages", "grow_small", "native_pointer", "native_read")
 RIGHT_FUNCTIONS = ("write_views", "read_views", "pointer_rules", "pages", "grow_wide", "native_pointer", "native_read", "convert")
+SLICE_PEER = {"c": "cpp", "cpp": "c"}
 
 
 def require(ok, reason):
@@ -102,22 +103,31 @@ def heap(args, row, out, label, detail):
     return wasm
 
 
-def endpoint(args, row, out, language, target, source, role, bindings):
-    options = ["-D", f"PROVIDER={int(role == 'left')}", "-D", f"PRIMARY_BITS={target.bits}", "-D",
-               f"PLAIN_FLAGS={2 if target.threads else 0}", "-D", f"TAG_FLAGS={3 if target.threads else 1}"]
+def memory_options(bindings):
+    options = []
     contracts = []
     for index, module, field, provider, detail in bindings:
         options += ["--memory-import", str(index), module, field, provider]
         contracts.append(dict(index=index, module=module, name=field, sha256=digest(provider), memory=detail))
+    return options, contracts
+
+
+def memory_imports(contracts):
+    return [dict(kind=2, index=c["index"], module=c["module"], name=c["name"], memory=c["memory"])
+            for c in contracts]
+
+
+def endpoint(args, row, out, language, target, source, role, bindings):
+    options, contracts = memory_options(bindings)
+    options += ["-D", f"PROVIDER={int(role == 'left')}", "-D", f"PRIMARY_BITS={target.bits}", "-D",
+                f"PLAIN_FLAGS={2 if target.threads else 0}", "-D", f"TAG_FLAGS={3 if target.threads else 1}"]
     wasm, receipt = build(args, row, out, role, language, target, source, options)
     defined, functions, layouts = {}, {}, []
     imports = args.inspect(wasm.read_bytes(), memory_layouts=layouts, memory_details=True,
                            defined_memory_exports=defined, defined_function_exports=functions)
-    expected_imports = [dict(kind=2, index=c["index"], module=c["module"], name=c["name"], memory=c["memory"])
-                        for c in contracts]
     memories = secondary(target)
     ordered = [primary(target)] + [memories[n] for n in (FIELDS if role == "left" else IMPORTED_FIELDS)]
-    require(imports == expected_imports and receipt.get("memory_imports") == contracts and
+    require(imports == memory_imports(contracts) and receipt.get("memory_imports") == contracts and
             defined == (memories if role == "left" else {}) and
             layouts == [(m["width"], m["adm_bits"], m["tagged"], m["page_shift"]) for m in ordered],
             f"{role}: final memory indices, export types or provider receipts differ")
@@ -144,7 +154,8 @@ def selected_entries(args, wasm, names):
     return entries
 
 
-def execute(args, row, out, name, engine, target, libs, main, entry, *, exit_code=0, diagnostic=None):
+def execute(args, row, out, name, engine, target, libs, main, entry, *,
+            exit_code=0, diagnostic=None, reader_checks=None):
     label = name + "-" + engine
     cmd = [args.vm, "--runtime-" + engine, "--runtime-compile-threads", "0", "--debug-fault-action", "exit",
            "--log-color", "disable", "--runtime-memtag-mode", "sync", "--runtime-memtag-action", "crash"]
@@ -152,6 +163,10 @@ def execute(args, row, out, name, engine, target, libs, main, entry, *, exit_cod
     cmd += module_policy(**{"parser.baseline": "wasm3", "parser.memory64": True, "parser.table64": True,
                            "parser.adm": True, "parser.memtag": True, "parser.threads": target.threads,
                            "parser.exceptions": target.eh, "runtime.memtag-backend": "software"})
+    if reader_checks is not None:
+        cmd += module_policy(**{"parser.multi-memory": True, "runtime.memtag-checks": True})
+        cmd += ["--wasm-set-main-module-name", "app.reader", "--wasm-policy-single", "app.reader",
+                "runtime.memtag-checks", reader_checks]
     if engine == "aot":
         cmd += ["--runtime-llvm-jit-cache-path", "disable"]
     for alias, path in libs.items():
@@ -280,6 +295,50 @@ def exchange(args, row, out, language, left, right):
                     diagnostic=None if accepted else f'imported memory "{right_alias}.memory" has a type mismatch.')
 
 
+def shared_struct(args, row, out, language, left, right):
+    pool = heap(args, row, out, "pool", primary(left))
+    reader_heap = heap(args, row, out, "reader-heap", primary(right))
+    publisher_language = SLICE_PEER[language]
+    row["peer_language"] = publisher_language
+    signatures = {"publish": ([], ["i64"]), "sample_at": (["i32"], ["i64"]),
+                  "checked_read": (["i64", "i32"], ["i32"])}
+
+    source = out / ("publisher" + LANGUAGES[publisher_language][2])
+    shutil.copyfile(HERE / "shared_slice.c", source)
+    options, contracts = memory_options([(0, "app.pool", "memory", pool, primary(left))])
+    publisher, receipt = build(args, row, out, "publisher", publisher_language, left, source,
+                               [*options, "-D", "PUBLISHER=1"])
+    exports = {}
+    imports = args.inspect(publisher.read_bytes(), memory_details=True, defined_function_exports=exports)
+    require(imports == memory_imports(contracts) and receipt.get("memory_imports") == contracts and
+            all(exports.get(k) == v for k, v in signatures.items()), "publisher memory or function ABI differs")
+    row["stages"]["publisher"].update(memory_imports=contracts, functions=signatures)
+
+    source = out / ("reader" + LANGUAGES[language][2])
+    shutil.copyfile(HERE / "shared_slice.c", source)
+    options, contracts = memory_options([(0, "app.heap", "memory", reader_heap, primary(right)),
+                                         (1, "app.pool", "memory", pool, primary(left))])
+    reader, receipt = build(args, row, out, "reader", language, right, source,
+                            [*options, "-D", "PUBLISHER=0", "--guest-import", "app.publisher", publisher,
+                             ",".join(signatures)])
+    imports = args.inspect(reader.read_bytes(), memory_details=True)
+    calls = {name: dict(params=p, results=r) for name, (p, r) in signatures.items()}
+    guest = {"app.publisher": dict(sha256=digest(publisher), functions=calls)}
+    require([i for i in imports if i["kind"] == 2] == memory_imports(contracts) and
+            receipt.get("memory_imports") == contracts and receipt.get("guest_imports") == guest and
+            len(imports) == len(contracts) + len(calls) and
+            all(dict(kind=0, module="app.publisher", name=k, **v) in imports for k, v in calls.items()),
+            "reader memory, function ABI or provider digest differs")
+    entry = selected_entries(args, reader, ("_start",))["_start"]
+    row["stages"]["reader"].update(memory_imports=contracts, guest_imports=guest, entry=entry)
+    row["compiled"] = True
+    if not args.build_only:
+        libs = {"app.pool": pool, "app.heap": reader_heap, "app.publisher": publisher}
+        for engine, checks in itertools.product(args.engines, ("on", "off")):
+            execute(args, row, out, "reader-checks-" + checks, engine, right, libs, reader, entry,
+                    reader_checks=checks)
+
+
 def run_row(args, item):
     kind, language, left, right = item
     out = args.work / language / kind / right.name
@@ -293,7 +352,8 @@ def run_row(args, item):
             diagnostics(args, row, out, language, right)
             row["status"] = "expected-rejections"
         else:
-            exchange(args, row, out, language, left, right)
+            run = shared_struct if kind == "shared-struct" else exchange
+            run(args, row, out, language, left, right)
             row["status"] = "compiled-only" if args.build_only else "executed"
             if any(r["status"] == "failed" for r in row["runs"].values()):
                 row["status"] = "failed"
@@ -309,7 +369,7 @@ def main():
     for key in ("cc-sdk", "cxx-sdk", "objc-sdk", "objcpp-sdk", "wrwat", "vm", "work"):
         parser.add_argument("--" + key, type=lambda p: Path(p).resolve(), required=key == "work")
     parser.add_argument("--language", choices=LANGUAGES, action="append")
-    parser.add_argument("--suite", choices=("diagnostics", "exchange", "all"), default="all")
+    parser.add_argument("--suite", choices=("diagnostics", "exchange", "shared-struct", "all"), default="all")
     for key in ("profile", "peer-profile"):
         parser.add_argument("--" + key, choices=[p.name for p in profiles], action="append")
     parser.add_argument("--engine", choices=("int", "aot"), action="append")
@@ -320,12 +380,16 @@ def main():
     add_vm_identity_options(parser)
     args = parser.parse_args()
     args.engines = sorted(set(args.engine or ("int", "aot")))
-    languages = sorted(set(args.language or LANGUAGES))
+    languages = sorted(set(args.language or (SLICE_PEER if args.suite == "shared-struct" else LANGUAGES)))
     sdks = set(languages)
+    if args.suite == "shared-struct":
+        if not sdks.issubset(SLICE_PEER):
+            parser.error("shared-struct readers use --language c or --language cpp")
+        sdks.update(SLICE_PEER)
     if args.suite != "diagnostics":
-        sdks.add("c")  # The coordinator uses the wrc guest-function import contract.
+        sdks.add("c")
         if not args.wrwat or (not args.build_only and not args.vm):
-            parser.error("exchange requires --wrwat and, for execution, --vm")
+            parser.error("module exchange requires --wrwat and, for execution, --vm")
     args.sdks = {lang: getattr(args, LANGUAGES[lang][0]) for lang in sorted(sdks)}
     if not all(args.sdks.values()) or min(args.jobs, args.compile_timeout, args.run_timeout) < 1:
         parser.error("supply every selected SDK and positive job and timeout counts")
@@ -335,12 +399,21 @@ def main():
     peers = [p for p in profiles if not args.peer_profile or p.name in args.peer_profile]
     plan = []
     for lang, right in itertools.product(languages, selected):
-        if args.suite != "exchange":
+        if args.suite in ("diagnostics", "all"):
             plan.append(("diagnostics", lang, None, right))
-        if args.suite != "diagnostics":
+        if args.suite in ("exchange", "all"):
             plan.extend(("exchange", lang, left, right) for left in peers
                         if (left.threads, left.eh) == (right.threads, right.eh))
-    require(args.suite == "diagnostics" or any(item[0] == "exchange" for item in plan), "no matching EH/threads pair")
+    if args.suite in ("exchange", "all") and not any(item[0] == "exchange" for item in plan):
+        parser.error("no matching EH/threads pair")
+    if args.suite in ("shared-struct", "all"):
+        targets = {p.mte: p for p in profiles if p.image == "wasm64_adm16" and p.threads and not p.eh}
+        publisher, reader = targets[True], targets[False]
+        if publisher in peers and reader in selected:
+            plan.extend(("shared-struct", lang, publisher, reader) for lang in languages
+                        if lang in SLICE_PEER and (args.suite == "shared-struct" or SLICE_PEER[lang] in languages))
+        if not plan:
+            parser.error("shared-struct uses a threaded no-EH wasm64_adm16 reader and an MTE-enabled publisher")
     args.sdk_ids = {lang: installed_frontend(root, lang, LANGUAGES[lang][1]) for lang, root in args.sdks.items()}
     require(len({(v["commit"], v["host"], v["mode"]) for v in args.sdk_ids.values()}) == 1,
             "use selections from one SDK revision, host and installation mode")
@@ -356,7 +429,8 @@ def main():
     os.environ.update(TMPDIR=str(scratch), TEMP=str(scratch), TMP=str(scratch), LC_ALL="C", TZ="UTC")
     meta = dict(suite=args.suite, build_only=args.build_only, vm=vm, release_profiles=release_inputs(), sdks=args.sdk_ids,
                 wrwat_sha256=digest(args.wrwat) if args.wrwat else None,
-                sources={name: digest(HERE / name) for name in ("run.py", "endpoint.c", "controller.c", "diagnostics.c")},
+                sources={name: digest(HERE / name) for name in
+                         ("run.py", "endpoint.c", "controller.c", "diagnostics.c", "shared_slice.c")},
                 planned=dict(Counter(x[0] for x in plan)), engines=args.engines if vm else [])
     save(args.work / "inputs.json", meta)
     status, stages, runs = Counter(), Counter(), Counter()

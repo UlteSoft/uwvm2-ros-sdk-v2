@@ -43,7 +43,19 @@ python3 -I -B src/qualification/cfamily/typed_memory_abi/run.py \
   --work .tmp/typed-memory
 ```
 
-四种语言在每个宿主共计划 64 个诊断行及 256 个有序模块对。两端使用同一种语言、相同 EH 与线程模式。模块对另计于各驱动的 24 项请求。类型专项始终含有带标签次内存，即便主 ABI 为普通内存，`parser.adm` 与 `parser.memtag` 仍须准许其声明。访问模块的 `runtime.memtag-checks off` 关闭普通比较，地址掩码、边界检查、显式标签操作和分配标签状态仍有效。LLVM 翻译策略作用于 AOT，解释器使用独立的 `runtime.interpreter.*` 配置。[VM 模块策略](https://github.com/UlteSoft/uwvm2-ros/blob/eef6873385a82fffe5b0f050300592b91737cdf1/documents/command-line/wasm-module-policy.zh.md)
+每个宿主默认计划 64 个诊断行、256 个同语言模块对及两个 C/C++ 混合模块对。同语言模块对两端采用相同 EH 与线程模式。模块对另计于各驱动的 24 项请求。交换用例含有带标签次内存，即便主 ABI 为普通内存，`parser.adm` 与 `parser.memtag` 仍须准许其声明。访问模块的 `runtime.memtag-checks off` 关闭普通比较，地址掩码、边界检查、显式标签操作和分配标签状态仍有效。LLVM 翻译策略作用于 AOT，解释器使用独立的 `runtime.interpreter.*` 配置。[VM 模块策略](https://github.com/UlteSoft/uwvm2-ros/blob/eef6873385a82fffe5b0f050300592b91737cdf1/documents/command-line/wasm-module-policy.zh.md)
+
+### C/C++ 共享指针与长度
+
+发布方将一个仍在生命周期内的四元素数组的指针和长度写入共享结构体。指针保留数组的分配标签，其余 ADM 位均置一。读取方加载这两个字段，核对同一数组内的正差、负差、零差和尾后指针差，读取首尾元素，再将指针与长度传回。发布方核对返回指针的全部 64 位和分配标签，再次读取末元素。C 与 C++ 编译器各担任一次发布方和读取方。[用例源码](../../src/qualification/cfamily/typed_memory_abi/shared_slice.c)
+
+```sh
+python3 -I -B src/qualification/cfamily/typed_memory_abi/run.py --suite shared-struct \
+  --cc-sdk /sdk/c --cxx-sdk /sdk/cpp --wrwat /sdk/wat/bin/wrwat \
+  --vm /sdk/c/bin/uwvm2-ros --work .tmp/shared-struct
+```
+
+两端均绑定同一块 ADM16+MTE 共享内存。发布方将其用作零号内存。读取方以 `--no-mte` 编译，并显式按有标签的内存类型将其导入为一号内存。每个模块对分别在 INT 和 LLVM AOT 上各运行两次，读取方的普通标签比较一次开启、一次关闭。发布方在所有运行中均开启检查。可用 `--language c` 或 `--language cpp` 选择读取方，完整运行预期在 `summary.json` 中记录八次成功执行。
 
 ## 开源负载与诊断
 

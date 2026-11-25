@@ -32,6 +32,6 @@ python3 -I -B src/qualification/cfamily/memtag_suite.py \
 
 `inputs.json` 记录输入与所选工作量。`results.jsonl` 的每一行保存编译收据与 guest 摘要、全模块指令计数、访存函数内实际解码的 `i32.load`、`i32.store` 以及每次启动的阶段、命令与结果。通过行内的 `directory` 和 `log_prefix` 可定位原始标准输出与错误输出。`summary.json` 分别统计构建、执行和各阶段通过的观测数。全部所选构建与执行均通过时，测试程序以 0 退出。
 
-## 历史共享内存测试
+## 跨模块共享内存
 
-原 SDK 提交保留了 packed-v1 共享内存用例及其运行入口。[归档源码](https://github.com/UlteSoft/uwvm2-ros-sdk-v2/tree/81c617f402c04f56798c1c53701a8741bb7c8491/src/qualification/cfamily/shared_memory_abi)
+当前 C/C++ 用例从 ADM16+MTE 共享内存读取指针和长度。旧版 packed-v1 用例、指针差测试及其运行入口可在历史 SDK 提交中查阅。[当前用例与命令](cfamily-profile-requests.md#cc-共享指针与长度) · [packed-v1 归档源码](https://github.com/UlteSoft/uwvm2-ros-sdk-v2/tree/c2bccd0ee956b6220def19dec6e5823d602dfd2e/src/qualification/cfamily/shared_memory_abi)
