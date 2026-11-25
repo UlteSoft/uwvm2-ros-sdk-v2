@@ -1,8 +1,8 @@
 {
   "status": "requalification-in-progress",
   "vm_repository": "https://github.com/UlteSoft/uwvm2-ros",
-  "vm_commit": "d0f738261f45e29b1785850034ff4ecc8e4b5ef4",
-  "vm_tree": "d79d3c000129a9353b7c6e9ab8bdbd330230cc41",
+  "vm_commit": "4fdfa467023db10e411e1d74aae60ffddceedf89",
+  "vm_tree": "ce904a42136c12568fa34472faa9e05a9bd6f96c",
   "candidate_release_status": "awaiting-public-sdk-matrix",
   "candidate_sysroot_plan": "src/qualification/cfamily/profile_requests.py",
   "historical_runtime_records": [
@@ -1166,12 +1166,12 @@
     ]
   },
   "published_environment": {
-    "vm_commit": "d0f738261f45e29b1785850034ff4ecc8e4b5ef4",
-    "vm_tree": "d79d3c000129a9353b7c6e9ab8bdbd330230cc41",
-    "vm_release_tag": "wros-vm-d0f738261f45",
+    "vm_commit": "4fdfa467023db10e411e1d74aae60ffddceedf89",
+    "vm_tree": "ce904a42136c12568fa34472faa9e05a9bd6f96c",
+    "vm_release_tag": "wros-vm-4fdfa467023d",
     "sdk_host_tool_lock": "src/host-tools/releases.json",
     "status": "awaiting-public-sdk-matrix",
-    "release_SHA256SUMS_sha256": "11700db54b28d0647412fe6050d5917020047c9820905393cba6610d4619523a",
+    "release_SHA256SUMS_sha256": "61d8f441e2d75f1cf8864b2c642ef257de736859e1fadd49447a5e4a545e59a9",
     "release_package_checks": {
       "hosts": [
         "linux-x86_64",
@@ -1184,18 +1184,24 @@
         "int",
         "aot"
       ],
-      "guest_executions": 40,
+      "guest_executions": 60,
       "result": "passed",
       "inputs": [
         "WASIp1 arithmetic",
-        "WasmADM multi-memory reads, writes and growth"
+        "Core Wasm multi-memory copy",
+        "WasmADM memory64 access"
       ],
       "checks": [
         "archive and extracted ELF SHA-256",
         "host ABI",
         "installed and relocated executable"
       ],
-      "scope": "prebuilt VM archives before SDK installation"
+      "scope": "prebuilt VM archives before SDK installation",
+      "guest_sha256": {
+        "arithmetic": "02a69c858d28edcb36d8e8dbf09cb622cb3043e2e1451e7a7b9b6554bf722ec0",
+        "multi_memory": "ce59a7244ef5c865af16fb42108f9f62d5b747aa0a1dd39f42dcb2513a20b40b",
+        "adm": "fb0ebc6b877bccc341af92818c1b463c230332dac2c04f2be64df23521e6f711"
+      }
     },
     "cfamily_requests": {
       "languages": [
@@ -1232,6 +1238,58 @@
       "sdk_host_tool_lock": "src/host-tools/releases.json",
       "status": "awaiting-public-sdk-matrix",
       "five_host_packaging_sha256": "325a136c2b94328036a544b3d4cbf89a158a3a844f10fd1d13ee294905ecc655"
+    },
+    "d0f738261f45e29b1785850034ff4ecc8e4b5ef4": {
+      "vm_commit": "d0f738261f45e29b1785850034ff4ecc8e4b5ef4",
+      "vm_tree": "d79d3c000129a9353b7c6e9ab8bdbd330230cc41",
+      "vm_release_tag": "wros-vm-d0f738261f45",
+      "sdk_host_tool_lock": "src/host-tools/releases.json",
+      "status": "awaiting-public-sdk-matrix",
+      "release_SHA256SUMS_sha256": "11700db54b28d0647412fe6050d5917020047c9820905393cba6610d4619523a",
+      "release_package_checks": {
+        "hosts": [
+          "linux-x86_64",
+          "linux-i686",
+          "linux-aarch64",
+          "linux-arm",
+          "linux-armhf"
+        ],
+        "engines": [
+          "int",
+          "aot"
+        ],
+        "guest_executions": 40,
+        "result": "passed",
+        "inputs": [
+          "WASIp1 arithmetic",
+          "WasmADM multi-memory reads, writes and growth"
+        ],
+        "checks": [
+          "archive and extracted ELF SHA-256",
+          "host ABI",
+          "installed and relocated executable"
+        ],
+        "scope": "prebuilt VM archives before SDK installation"
+      },
+      "cfamily_requests": {
+        "languages": [
+          "c",
+          "cpp",
+          "objc",
+          "objcpp"
+        ],
+        "primary_targets": [
+          "wasm32",
+          "wasm64",
+          "wasm64_adm16"
+        ],
+        "requests_per_language_per_host": 24,
+        "valid_profiles": 16,
+        "plain_profiles_compared_to_wasmtime": 8,
+        "adm_profiles_checked_against_application_oracles": 8,
+        "expected_plain_mte_rejections": 8,
+        "runner": "src/qualification/cfamily/profile_requests.py"
+      }
     }
   }
 }
