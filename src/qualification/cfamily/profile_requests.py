@@ -14,12 +14,33 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from optional_isa_suite import LANGUAGES, memory_owner
 from sysroot_suite import (SHARED_MEMORY_PAGES, add_vm_identity_options, capture, digest,
-                           installed_frontend, release_inputs, release_targets, runtime_args, verified_vm)
+                           installed_frontend, release_inputs, release_targets, runtime_args, verified_vm, vm_elf_host)
 from wasmtime_reference.adapter import WASMTIME_COMMIT, WASMTIME_VERSION, require, run_host, wasi_options
 
 
 def write(path, record):
     path.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
+
+
+def check_fixture_imports(target, language, imports):
+    pointer = f"i{target.bits}"
+    suffix = "_wasm64" if target.bits == 64 else ""
+    expected = {"fd_write" + suffix: ["i32", pointer, pointer, pointer]}
+    if language in ("objc", "objcpp"):
+        expected["clock_time_get" + suffix] = ["i32", "i64", pointer]
+        if target.threads:
+            expected["poll_oneoff" + suffix] = [pointer] * 4
+            expected["sched_yield" + suffix] = []
+    for item in imports:
+        if item["kind"] == 2:
+            # Target.inspect_guest already required the exact env.memory for this profile.
+            continue
+        name = item["name"]
+        require(item["module"] == "wasi_snapshot_preview1" and item["kind"] == 0 and name in expected,
+                f"unexpected or duplicate profile import {item}")
+        require(item["params"] == expected.pop(name) and item["results"] == ["i32"],
+                f"wrong profile import signature {item}")
+    require(not expected, f"missing profile imports: {', '.join(sorted(expected))}")
 
 
 def cell(args, row, out, target, expected):
@@ -47,26 +68,31 @@ def cell(args, row, out, target, expected):
     require(result.get("returncode") == 0, "frontend failed")
     linked = json.loads(receipt.read_bytes())
     result.update(wasm_sha256=digest(guest), receipt_sha256=digest(receipt))
-    require(linked["profile"] == target.profile.to_dict() and linked["language"] == language and
+    require(linked["format"] == "wros-build-receipt" and linked["profile"] == target.profile.to_dict() and
+            linked["language"] == language and linked.get("shared_memory_pages") == (SHARED_MEMORY_PAGES if threads else None) and
             linked["compiler_sha256"] == args.sdk_ids[language]["frontend_sha256"] and
             linked["artifact_sha256"] == result["wasm_sha256"] and
             re.fullmatch("[0-9a-f]{64}", linked["sysroot_sha256"]), "build receipt differs")
     result["sysroot_sha256"] = linked["sysroot_sha256"]
     if language in ("objc", "objcpp"):
-        require(re.fullmatch("[0-9a-f]{64}", linked["objc_runtime_sha256"]), "invalid Objective-C closure digest")
-        result["objc_runtime_sha256"] = linked["objc_runtime_sha256"]
+        installed = args.sdks[language] / "share/uwros/objc" / target.profile.triple / target.profile.flavor / "runtime.json"
+        runtime = json.loads(installed.read_bytes())
+        result["objc_runtime_sha256"] = digest(installed)
+        require(result["objc_runtime_sha256"] == linked["objc_runtime_sha256"] and
+                runtime["format"] == "uwros-gnustep-guest-v2" and runtime["profile"] == linked["profile"] and
+                runtime["sysroot_sha256"] == linked["sysroot_sha256"], "installed Objective-C runtime receipt differs")
     imports = target.inspect_guest(args.inspect, guest.read_bytes())
-    expected_write = "fd_write" + ("_wasm64" if bits == 64 else "")
-    require([(i["module"], i["name"]) for i in imports if i["kind"] == 0] ==
-            [("wasi_snapshot_preview1", expected_write)], "unexpected host import in profile fixture")
     row.update(profile=target.name, imports=imports, oracle="scalar Python byte model")
+    check_fixture_imports(target, language, imports)
     owner = memory_owner(out, target, imports, args.uleb, args.inspect) if threads else None
     if owner:
         row["owner_sha256"] = digest(owner)
     if args.build_only:
         return "built"
     for engine in ("int", "aot"):
-        argv = runtime_args(args.vm, engine, target, imports, owner, guest)
+        argv = runtime_args(args.vm, engine, target, imports, owner, guest, thread_spawn=False,
+                            wasi_permissions={"fd_write": ["stdout.write"], "clock_time_get": [],
+                                              "poll_oneoff": [], "sched_yield": []})
         if mte:
             argv[1:1] = ["--wasm-policy-global", "runtime.memtag-backend", "software"]
         observed = row["runs"][engine] = capture(argv, out, engine, args.timeout)
@@ -80,6 +106,8 @@ def cell(args, row, out, target, expected):
         external = out / "wasmtime"
         external.mkdir()
         ref = row["runs"]["wasmtime"] = run_host(args, target, guest, owner, policy, external)
+        log = external / "host.log"
+        ref["host_calls"] = [line for line in log.read_text().splitlines() if line.startswith("call ")] if log.exists() else []
         ref["wasm_sha256"] = digest(guest)
         ref["agrees"] = (ref.get("guest_exit_code") == 0 and (external / "stdout").read_bytes() == expected
                          and ref["wasm_sha256"] == result["wasm_sha256"]
@@ -128,10 +156,15 @@ def main():
         (args.work / f"expected-{bits}.bin").write_bytes(data)
     meta = dict(sdks=args.sdk_ids, profiles=release_inputs(), vm=None if args.build_only else verified_vm(args),
                 wasmtime=None if args.build_only else dict(version=WASMTIME_VERSION, commit=WASMTIME_COMMIT,
-                                                          adapter_sha256=digest(args.host)),
+                                                          adapter_sha256=digest(args.host), elf_host=vm_elf_host(args.host),
+                                                          source_sha256=digest(HERE / "wasmtime_reference/host.cpp"),
+                                                          driver_sha256=digest(HERE / "wasmtime_reference/adapter.py")),
+                runner_machine=os.uname().machine,
                 expected_sha256={w: digest(args.work / f"expected-{w}.bin") for w in expected},
                 runner_sha256=digest(Path(__file__)), source_sha256=digest(HERE / "profile_request.c"),
                 runtime_runner_sha256=digest(HERE / "sysroot_suite.py"))
+    if meta["vm"]:
+        meta["vm"]["elf_host"] = vm_elf_host(args.vm)
     write(args.work / "inputs.json", meta)
     counts = Counter()
     with (args.work / "results.jsonl").open("x") as log:

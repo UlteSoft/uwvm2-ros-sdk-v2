@@ -22,6 +22,16 @@ python3 -I -B src/qualification/cfamily/profile_requests.py \
 
 For compilation alone, supply `--build-only` and omit the VM and Wasmtime options. The runner records each selection's origin mode and hashes the frontend, module, sysroot receipt, Objective-C runtime closure when applicable and captured streams. A public binary install has a separate receipt from a fresh bootstrap at the advertised GitHub commit. Its process trace must show that the installer fetched and verified the binaries without running a compiler, linker or guest build. Guest compilations begin after installation. Source rebuilds and their guest runs retain their own receipts.
 
+The linked request fixture has the following Preview1 function imports. Each returns an `i32` errno. Here `p` is `i32` on wasm32 and `i64` on both wasm64 targets. On wasm64 each function name takes the `_wasm64` suffix, including `sched_yield_wasm64`.
+
+| Frontend and profile | Required function imports |
+| --- | --- |
+| All | `fd_write(i32, p, p, p)` |
+| Objective-C and Objective-C++, additionally | `clock_time_get(i32, i64, p)` |
+| Threaded Objective-C and Objective-C++, additionally | `poll_oneoff(p, p, p, p)`, `sched_yield()` |
+
+The fixture writes its 32-byte answer to descriptor 1. INT, AOT and the C API adapter enable its write interface with `stdout.write` alone. They bind the other exact interfaces in the deny state, which returns `ENOTCAPABLE` if called. Threaded profiles import their typed shared `env.memory` from the owner. The fixture has no host thread-spawn import. The Wasmtime receipt records the actual callbacks separately from the linked imports. An allowed monotonic clock read and a denied poll have distinct semantics in the adapter. Enabled timer polling lies outside its coverage. The adapter supplies the SDK's 64-bit bindings and shared owner explicitly. Stock CLI support is a separate comparison. Execution inputs record the VM and adapter ELF architectures, binary hashes and runner machine.
+
 ## Typed memories and module boundaries
 
 The typed suite compiles independent provider and consumer modules in each selected language. A plain 32-bit C coordinator calls their exported functions with the exact Wasm numeric signatures. Primary targets may differ at the two ends. Different primary layouts use separate owners. Secondary imports bind the provider's mem32, mem64, untagged ADM16 and tagged ADM16 exports at reordered local indices. The coordinator checks byte exchange, preservation and masking of metadata, explicit tag operations, memory growth and cast traps. It tests access to a common primary owner when both profiles agree. The frontend controls cover owner typing, constant indices, memory-zero ABI, missing definitions and explicit MTE on an untagged owner. The SDK checks exact linked provider types and digests. VM controls exercise Core limit subtyping, wrong memory layouts and wrong numeric function signatures.

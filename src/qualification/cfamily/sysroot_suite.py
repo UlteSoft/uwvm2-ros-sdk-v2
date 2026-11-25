@@ -284,7 +284,7 @@ def module_policy(**settings):
 
 
 def runtime_args(vm, engine, target, imports, owner, wasm, *, case=None, thread_stack_mib=1, thread_storage_mib=16,
-                 tag_checks=None, llvm_policy="fast-compile"):
+                 tag_checks=None, llvm_policy="fast-compile", wasi_permissions=None, thread_spawn=True):
     case = case or {}
     cmd = [vm, "--runtime-" + engine, "--runtime-compile-threads", "0", "--debug-fault-action", "exit"]
     cmd += module_policy(**{"parser.baseline": "wasm3", "parser.threads": target.threads,
@@ -301,7 +301,7 @@ def runtime_args(vm, engine, target, imports, owner, wasm, *, case=None, thread_
     cmd += ["--wasm-set-main-module-name", "main", "--wasip1-single-create", "main",
             "--wasip1-single-enable", "main", "--wasip1-single-hide-host-api", "main",
             "--wasip1-single-noinherit-system-environment", "main"]
-    if target.threads:
+    if target.threads and thread_spawn:
         profile = case.get("threaded_profiles", {}).get(target.name, {})
         code_budget = profile.get("code_budget", "67108864")
         thread_stack_mib = case.get("thread_stack_mib", thread_stack_mib)
@@ -317,8 +317,10 @@ def runtime_args(vm, engine, target, imports, owner, wasm, *, case=None, thread_
                 "--wasithread-single-create", "main", "--wasithread-single-enable", "main",
                 "--wasithread-single-interface", "main", "thread-spawn", "allow",
                 "--wasithread-single-limit", "main", "max-extra-threads", "4",
-                "--wasithread-single-limit", "main", "max-spawns", "16",
-                "--wasm-preload-library", owner, "env"]
+                "--wasithread-single-limit", "main", "max-spawns", "16"]
+    if target.threads:
+        cmd += ["--wasm-preload-library", owner, "env"]
+    permissions_by_name = PERMISSIONS if wasi_permissions is None else wasi_permissions
     grants = set()
     for item in imports:
         key = item["module"], item["name"]
@@ -327,7 +329,7 @@ def runtime_args(vm, engine, target, imports, owner, wasm, *, case=None, thread_
         if key[0] != "wasi_snapshot_preview1":
             raise ValueError(f"unexpected host import {key}")
         name = key[1].removesuffix("_wasm64")
-        permissions = PERMISSIONS[name]
+        permissions = permissions_by_name[name]
         if name == "poll_oneoff" and case.get("realtime_sleep"):
             # wasi-libc sleep(1) submits one relative CLOCK_REALTIME timer per call.
             permissions = ["realtime-timer"]

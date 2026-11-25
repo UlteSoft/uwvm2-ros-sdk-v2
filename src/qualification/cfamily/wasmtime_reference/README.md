@@ -37,6 +37,8 @@ The host also implements `clock_time_get`, `environ_get`, `environ_sizes_get`, `
 
 The external suite denies `fd_close`, `fd_prestat_dir_name`, `fd_prestat_get`, `fd_read`, and `fd_seek`. These imports return Preview1 `ENOTCAPABLE` before accessing guest memory or a descriptor. Unknown imports, mismatched signatures, mismatched interface entries, and attempts to enable these five operations fail qualification setup.
 
+The C-family profile request fixture authorizes only `fd_write` on stdout. Its Objective-C runtime also links a clock import and, in threaded builds, poll and yield imports. The host binds their exact types under the recorded deny policy. Calling one returns errno 76, while an unused import produces no callback entry in `host.log`. A different fixture can allow a monotonic time read with the `monotonic-clock` grant, or scheduler yield with `sched-yield`. Enabling `poll_oneoff` requires timer or descriptor semantics outside this adapter's coverage and fails setup. [Profile imports and constraints](../../../../document/en/cfamily-profile-requests.md)
+
 ## Check the argument ABI
 
 Use the adapter built above and `libwasmtime.so` from the same checksum-verified C API archive. The checker calls `wasmtime_wat2wasm` to assemble private wasm32 and wasm64 guests. For each width, one run checks the UTF-8 path, its terminating NUL, the pointer table, adjacent bytes, bounds and alignment. Two runs check that each argument import returns `ENOTCAPABLE` when the `args` grant is absent or the interfaces are denied.
