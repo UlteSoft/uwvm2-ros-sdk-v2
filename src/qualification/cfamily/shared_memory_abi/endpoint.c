@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <stdint.h>
 
 /* Both reactors bind env.memory. The last page belongs to this ABI. */
@@ -42,4 +43,48 @@ EXPORT("prepare") byte *prepare(void) {
         p[i] = 0;
 #endif
     return p;
+}
+
+/* The producer owns four aligned uint32_t elements. The descriptor consists
+   of two volatile pointer slots so separately linked code must reload both. */
+struct range {
+    volatile uint32_t *volatile first;
+    volatile uint32_t *volatile last;
+};
+#define RANGE ((struct range *)(uintptr_t)(ABI_BASE + 32))
+
+EXPORT("publish_range") void publish_range(volatile uint32_t *base, unsigned first, unsigned last) {
+    RANGE->first = base + first;
+    RANGE->last = base + last;
+}
+
+EXPORT("range_elements") ptrdiff_t range_elements(void) {
+    volatile uint32_t *first = RANGE->first;
+    volatile uint32_t *last = RANGE->last;
+    return last - first;
+}
+
+EXPORT("range_bytes") ptrdiff_t range_bytes(void) {
+    const byte *first = (const byte *)RANGE->first;
+    const byte *last = (const byte *)RANGE->last;
+    return last - first;
+}
+
+EXPORT("range_equal") unsigned range_equal(void) {
+    return RANGE->first == RANGE->last;
+}
+
+EXPORT("range_ordered") unsigned range_ordered(void) {
+    return RANGE->first < RANGE->last;
+}
+
+EXPORT("range_rebuild") volatile uint32_t *range_rebuild(ptrdiff_t elements) {
+    return RANGE->first + elements;
+}
+
+/* Model a legacy protocol which transmits one pointer but reconstructs the
+   other operand as a numeric byte offset. Unsigned subtraction is defined
+   modulo the carrier width for every representation. */
+EXPORT("offset_delta_bits") uintptr_t offset_delta_bits(uintptr_t bare_offset) {
+    return (uintptr_t)RANGE->last - bare_offset;
 }

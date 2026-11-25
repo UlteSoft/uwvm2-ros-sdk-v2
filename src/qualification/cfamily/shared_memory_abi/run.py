@@ -12,7 +12,7 @@ from sysroot_suite import SHARED_MEMORY_PAGES, capture, digest
 import isolated
 
 BASE = (SHARED_MEMORY_PAGES - 1) * 65536
-CASES = ("raw-offset", "pointer-call", "pointer-slot", "zero-fill", "zero-pointer", "zero-allocation")
+CASES = ("raw-offset", "pointer-call", "pointer-slot", "range-a-to-b", "range-b-to-a", "zero-fill", "zero-pointer", "zero-allocation")
 PAIRS = tuple("-".join(pair) for pair in itertools.product(("plain", "mte"), repeat=2))
 
 
@@ -66,6 +66,7 @@ def build(args, directory, bits, pairs):
     pages = SHARED_MEMORY_PAGES
     owner = f'(module (memory (export "memory") {memory_type}{pages} {pages} shared))'
     adapter = (HERE / "adapter.wat.in").read_text().replace("PTR", f"i{bits}")
+    adapter = adapter.replace("(EXTEND (local.get $last))", "(local.get $last)" if bits == 32 else "(i64.extend_i32_u (local.get $last))")
     for name, source in (("owner", owner), ("adapter", adapter)):
         wat, wasm = directory / (name + ".wat"), directory / (name + ".wasm")
         wat.write_text(source)
@@ -97,6 +98,9 @@ def cases(bits, pair, policy):
     yield "raw-offset", [], None
     yield "pointer-call", [a | masks[0], b | masks[1]], None
     yield "pointer-slot", [a | masks[0], b | masks[1]], None
+    for name, base, mask in (("range-a-to-b", a, masks[0]), ("range-b-to-a", b, masks[1])):
+        for first, last in ((0, 3), (3, 1), (2, 2), (0, 4), (4, 0)):
+            yield name, [base | mask, base, first, last, last - first], None
     yield "zero-fill", [a, a | masks[0]], None
     if left == "mte":
         for case, expected, pointer, granule, logical, allocation in (
@@ -111,6 +115,8 @@ def cases(bits, pair, policy):
 def exercise(args, directory, entries, bits, pair, engine, policy, case, params, fault):
     left, right = pair.split("-")
     name = case
+    if case.startswith("range-"):
+        name += f"-{params[2]}-{params[3]}"
     if case in ("zero-pointer", "zero-allocation"):
         name += "-write" if params[-1] else "-read"
     out = directory / pair / engine / policy

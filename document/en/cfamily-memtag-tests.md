@@ -38,6 +38,7 @@ The shared-memory ABI suite builds two C reactors with separate installed `wrc` 
 
 - In `raw-offset`, each module independently forms the agreed address of the tag-zero public byte. Both write a distinct value and the other reads it.
 - In `pointer-call` and `pointer-slot`, both modules produce pointers. The receiver checks reads and writes through the transferred pointer. Its C pointer addition returns the interior address with the original tag bits. The adapter checks all bits in both directions.
+- In `range-a-to-b` and `range-b-to-a` the producer writes two pointers into a shared range descriptor. The consumer subtracts them as byte pointers and as four-byte element pointers, compares them and reconstructs an interior or one-past pointer. Cases include positive, negative and zero differences. A separate unsigned integer subtraction checks the full bit representation against a raw offset.
 - In `zero-fill`, the receiver seeds the payload and its two adjacent bytes. The producer prepares 16 bytes and the receiver checks every byte and both guards. With runtime checking disabled, the MTE binary returns the raw pointer and `memtag.storez` still clears the payload.
 - In `zero-pointer` and `zero-allocation`, a compiler-enabled producer sets a nonzero allocation tag or constructs a nonzero-tagged pointer to the public byte. With checking enabled, both an ordinary read and an ordinary write require exit 122 and the exact pointer, granule and differing tags. With checking disabled, each operation must complete and the peer must observe the expected data.
 
@@ -49,4 +50,4 @@ python3 -I -B src/qualification/cfamily/shared_memory_abi/run.py --isolate \
   --width 32 --pair mte-plain --engine int
 ```
 
-Omit the three selection flags for all four compiler pairs, both widths, both engines and both runtime policies. The full schedule has eight C artifacts and 192 VM processes. Each process executes one case in a fresh instance. `--policy on|off` and `--case` narrow the run further. The isolated run saves each compiler receipt, binary, VM command and log under the work directory’s `results/`. Its `results.jsonl` records every expectation and outcome.
+Omit the three selection flags for all four compiler pairs, both widths, both engines and both runtime policies. The full schedule has eight C artifacts and 512 VM processes. Each process executes one case in a fresh instance. `--policy on|off` and `--case` narrow the run further. The isolated run saves each compiler receipt, binary, VM command and log under the work directory’s `results/`. Its `results.jsonl` records every expectation and outcome.
