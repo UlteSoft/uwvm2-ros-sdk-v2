@@ -1,14 +1,16 @@
 # 审阅候选验收记录
 
+[24 项前端请求与跨模块类型验收](cfamily-profile-requests.md)
+
 [English](../en/qualification.md)
 
 以下结果分别对应指定的冻结提交。宿主为 Linux x86-64。净室使用空 HOME 和缓存、独立挂载 namespace 与嵌套 cgroup，父组和子组均限制 64 GiB、零 swap。运行 guest 和独立重建时切换到断网 namespace。开发检出不可见，宿主临时目录和共享内存目录不可写。
 
 ## C 系语言执行对照
 
-发行验收覆盖 C、C++、Objective-C、Objective-C++ 及 Linux x86_64、i686、aarch64、arm 软浮点、arm 硬浮点五个宿主。每个宿主、每种语言固定 MTE 开关后，将 wasm32/wasm64 ABI、EH、threads、标量/SIMD 交叉得到 16 格。关闭 MTE 与开启 MTE 各 320 格，每格还要运行相应的开源库。这里列出验收标准，下面的历史结果按实际提交和实测范围记录。
+发行验收覆盖 C、C++、Objective-C、Objective-C++ 及 Linux x86_64、i686、aarch64、arm 软浮点、arm 硬浮点五个宿主。每个宿主、每种语言有 32 格。普通 wasm32、普通 wasm64、关闭和开启 MTE 的 wasm64_adm16 分别组合 EH、threads 和 SIMD 开关。640 格中普通内存占 320 格，关闭和开启 MTE 的 ADM16 各占 160 格，每格还要运行相应的开源库。这里列出验收标准，下面的历史结果按实际提交和实测范围记录。
 
-每格在通过 GitHub 安装的二进制 SDK 之外建工程，记录所选 sysroot、前端参数、Wasm 摘要、实际指令特性、输入和预期结果。同一份 Wasm 在 WROS INT 和 LLVM AOT 上运行。关闭 MTE 时与 Wasmtime 对照，开启时与适配 WROS 二进制编码的 WAVM mt-2 对照。记录每个运行器的宿主架构和引擎。缺少参考后端、导入或所有权指令的格保留待验。跨架构重放和同一宿主上的本机或系统 QEMU 耗时分别记录。
+每格在通过 GitHub 安装的二进制 SDK 之外建工程，记录所选 sysroot、前端参数、Wasm 摘要、实际指令特性、输入和预期结果。同一份 Wasm 在 WROS INT 和 LLVM AOT 上运行。普通内存产物与 Wasmtime 对照。两种 ADM16 声明均需要支持逐内存 ADM 语法的参考端。固定版本 Wasmtime 和 packed-v1 WAVM mt-2 参考端缺少这一语法。记录每个运行器的宿主架构和引擎。缺少参考后端、导入或所有权指令的格保留待验。跨架构重放和同一宿主上的本机或系统 QEMU 耗时分别记录。
 
 执行性能验收使用相同输入，先校验程序可观测结果。每个引擎先预热，在同一 CPU 上交替采样，使用客体单调时钟测量工作负载，报告配对耗时比的中位数及离散程度。编译、实例化、启动与结果打印均在计时区间之外。软件 MTE 另对同一带标签 Wasm 比较运行时开启与关闭检查的耗时，目标为 1.5 倍以内。可选批量内存指令及 SIMD 标量回退等价性和其他指令组合另行记录。
 

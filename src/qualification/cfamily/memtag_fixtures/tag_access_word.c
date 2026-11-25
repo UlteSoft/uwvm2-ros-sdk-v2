@@ -12,9 +12,10 @@ void check_word(unsigned char *storage, unsigned mode, unsigned delta) {
     uintptr_t address = (uintptr_t)access;
     unsigned logical = 0, first = 0, last = 0;
 #if TEST_MTE
-    const unsigned bits = sizeof(void *) == 4 ? 4 : 8;
+    const unsigned bits = 4;
     const unsigned tag = (unsigned)__builtin_wasm_memtag_extract(0, storage);
-    if (__builtin_wasm_memtag_tagbits(0) != bits || delta >= (1u << bits) || !tag ||
+    if (__builtin_wasm_memtag_tagbits(0) != bits || __builtin_wasm_memtag_startbit(0) != 60 ||
+        delta >= (1u << bits) || !tag ||
         shadow_tag((uintptr_t)__builtin_wasm_memtag_untag(0, storage + 16)) != tag)
         __builtin_trap();
     if (cross) {

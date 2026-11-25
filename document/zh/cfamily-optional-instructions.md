@@ -17,7 +17,7 @@
 
 ## 验收最终模块
 
-完整矩阵包含四种语言、指针位宽/MTE/线程/EH 的 16 档组合，以及 SIMD 和 bulk 的四组开关，共 256 个模块。u2ros INT 和 LLVM AOT 分别运行每个成功链接和解码的文件。遇到指令残留时仍保留两引擎的实际运行结果。VM 二进制与构建收据必须匹配指定的提交及源码树。
+完整矩阵包含四种语言、普通 wasm32、普通 wasm64、关闭和开启 MTE 的 wasm64_adm16 分别与线程和 EH 组合而成的 16 个发行配置，以及 SIMD 和 bulk 的四组开关，共 256 个模块。u2ros INT 和 LLVM AOT 分别运行每个成功链接和解码的文件。遇到指令残留时仍保留两引擎的实际运行结果。VM 二进制与构建收据必须匹配指定的提交及源码树。
 
 ```sh
 (cd src/qualification/cfamily/decoder && cargo build --release --locked --offline)
@@ -28,13 +28,13 @@ python3 src/qualification/cfamily/optional_isa_suite.py \
   --work /work/isa-matrix --seed 0x64100807 --jobs 4
 ```
 
-增加 `--language objc --profile wasm32-wasip1-threads-noeh-mte --simd off --bulk on` 只跑一格，此时只需指定 Objective-C 的 SDK 根目录。每次运行使用独立空目录。测试其他版本的 VM 时，用 `--vm-target` 指向含已选定 `vm_commit` 和 `vm_tree` 的 JSON，用 `--vm-receipt` 指向对应可执行文件的构建收据。
+增加 `--language objc --profile wasm64-wasip1-threads-core3.0-noeh-mte-adm16 --simd off --bulk on` 只跑一格，此时只需指定 Objective-C 的 SDK 根目录。每次运行使用独立空目录。测试其他版本的 VM 时，用 `--vm-target` 指向含已选定 `vm_commit` 和 `vm_tree` 的 JSON，用 `--vm-receipt` 指向对应可执行文件的构建收据。
 
 程序在堆上分配数据，计算 64 个无符号整数通道、填充一段内存，随后分别向高地址、低地址进行重叠搬移，最后进行零长度搬移。Objective-C 执行类方法消息，Objective-C++ 同时实例化 C++ 模板。四档指令设置使用相同的运算源码与输入。固定用例包括零、一、最高位和全一位模式。`--random-cases` 设置额外随机用例数，默认四个。省略 `--seed` 将自动选种，并在 `inputs.json` 记录。
 
 独立的 Python 参考实现把种子、全部通道、无符号累加结果及每次操作后的完整 64 字节缓冲区写入 `expected.bin`。两引擎均须逐字节匹配。出现差异时记录首个不匹配字节的位置。
 
-以 `-mno-simd128` 编译时，两个引擎均以 `--wasm-feature-disable-simd` 和 `--wasm-feature-disable-relaxed-simd` 运行。以 `-mno-bulk-memory-opt` 编译时，如果最终模块没有其他 bulk-memory 依赖，两个引擎还会加上 `--wasm-feature-disable-bulk-memory`。每格 `result.json` 中的 `vm_bulk_memory` 字段记录 VM 的特性开关以及模块中各项依赖的出现次数。
+以 `-mno-simd128` 编译时，两个引擎均以 `--wasm-policy-global parser.simd off` 和 `--wasm-policy-global parser.relaxed-simd off` 运行。以 `-mno-bulk-memory-opt` 编译时，如果最终模块没有其他 bulk-memory 依赖，两个引擎还会加上 `--wasm-policy-global parser.bulk-memory off`。每格 `result.json` 中的 `vm_bulk_memory` 字段记录 VM 的特性开关以及模块中各项依赖的出现次数。
 
 模块若包含数据计数段（即使计数为零）、被动数据段、显式指定内存索引的主动数据段（即使索引为零），或被动、声明式元素段，uwvm 均要求启用 bulk-memory。`memory.init`、`data.drop`、`table.init`、`elem.drop`、`table.copy` 和 `table.fill` 也依赖该特性。例如，线程用例保留 bulk-memory，用于从被动数据段初始化内存并释放该段。在本套件的 Core 3.0 配置下，主动元素段以及 `table.get`、`table.set`、`table.grow`、`table.size` 均可在关闭 bulk-memory 时使用。
 
@@ -52,7 +52,7 @@ python3 src/qualification/cfamily/optional_isa_pairs.py --results /work/isa-matr
 
 检查器用原解码器重新解码每个 Wasm，核对用例源码摘要、种子序列和独立参考输出，然后逐项比较退出码及标准输出、标准错误的原始字节。每对用例使用同一语言、同一来宾配置，且另一组开关取值相同。完整矩阵在**每个引擎上**包含 128 对 SIMD 比较和 128 对复制/填充比较。报告保存两路输出的摘要，并列出产生差异的用例对。线程初始化需要保留 bulk-memory 的格子与完全关闭该 VM 特性的格子分别计数。
 
-`--results` 可指向一次套件运行的工作目录，或分别保存各来宾配置的父目录。只检查一个配置时，增加 `--profile wasm32-wasip1-noeh-nomte`。核对历史公开运行时，用 `--suite-dir` 指定当时版本的套件源码，同时传入 `--qualification-receipt` 和 `--receipt-sha256` 可用已知的汇总收据校验各配置记录。报告保留原运行的 VM 身份及特性策略，包括早期版本使用的默认设置。输出文件应位于原始记录目录之外，并使用新文件名。
+`--results` 可指向一次套件运行的工作目录，或分别保存各来宾配置的父目录。只检查一个配置时，增加 `--profile wasm32-wasip1-core3.0-noeh-nomte`。核对历史公开运行时，用 `--suite-dir` 指定当时版本的套件源码，同时传入 `--qualification-receipt` 和 `--receipt-sha256` 可用已知的汇总收据校验各配置记录。报告保留原运行的 VM 身份及特性策略，包括早期版本使用的默认设置。输出文件应位于原始记录目录之外，并使用新文件名。
 
 ## 在 Wasmtime 中对照标量产物
 
@@ -60,7 +60,7 @@ python3 src/qualification/cfamily/optional_isa_pairs.py --results /work/isa-matr
 
 ```sh
 set -eu
-cell=/work/isa-matrix/c/wasm32-wasip1-noeh-nomte/simd-0-bulk-0
+cell=/work/isa-matrix/c/wasm32-wasip1-core3.0-noeh-nomte/simd-0-bulk-0
 out=/work/wasmtime-scalar-c
 mkdir -p "$out"
 /work/qualification-host 32 noeh "$cell/guest.wasm" - "$out/host.log" \

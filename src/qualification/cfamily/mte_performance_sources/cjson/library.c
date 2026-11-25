@@ -98,7 +98,8 @@ static uint64_t tick(void)
 
 static uint32_t matching_tag(void)
 {
-#if defined(__wasm__) && __has_builtin(__builtin_wasm_memtag_store)
+#ifdef __wasm__
+#if __has_feature(memtag_heap)
     static volatile uint32_t witness[4] __attribute__((aligned(16)));
     if (__builtin_wasm_memtag_status(0)) {
         void *pointer = (void *)witness;
@@ -109,6 +110,7 @@ static uint32_t matching_tag(void)
             __builtin_trap();
         return tag;
     }
+#endif
 #endif
     return 0;
 }

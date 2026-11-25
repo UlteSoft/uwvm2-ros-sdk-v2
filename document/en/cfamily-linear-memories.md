@@ -1,5 +1,7 @@
 # C-family linear memory pointers
 
+[24 frontend requests and typed cross-module qualification](cfamily-profile-requests.md)
+
 The C, C++, Objective-C and Objective-C++ drivers default to `--target wasm64_adm16`. An ordinary `T *` uses memory zero and the selected ABI. The other target spellings are `wasm32`, `wasm64`, `wasm32_admN` and `wasm64_admN`. The sysroot must match the selected ABI. Plain memory has zero ignored bits. An ADM memory ignores the upper N bits of a 32- or 64-bit operand, with 0 ≤ N < W. A tagged owner reserves four ignored bits for its tag and selects their position at runtime.
 
 Write the qualifier on the pointee. The argument is the fixed memory index, an integer constant expression from 0 through 65535. Index zero must match the primary ABI. The qualifiers participate in type checking, function signatures, pointer fields and C++ overload resolution. A pointer occupies W/8 bytes. For example, these functions each load from their selected memory.

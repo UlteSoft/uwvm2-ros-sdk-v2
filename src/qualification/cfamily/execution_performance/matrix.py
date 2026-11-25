@@ -2,7 +2,6 @@
 """Build production SDK workloads and compare paired, in-guest execution times on one Linux host."""
 import argparse
 from collections import Counter
-from dataclasses import replace
 import itertools
 import json
 import os
@@ -18,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 from engines import EXTERNAL, NATIVE_WASMTIME, capability, observation, references
 from optional_isa_suite import LANGUAGES, TARGETS
-from sysroot_suite import add_vm_identity_options, digest, verified_vm, vm_elf_host
+from sysroot_suite import add_vm_identity_options, digest, release_inputs, verified_vm, vm_elf_host
 from workloads import ROOT, WORKLOADS, build, expected, public_inputs, require, sdk_identity
 
 HOSTS = ("linux-x86_64", "linux-i686", "linux-aarch64", "linux-arm", "linux-armhf")
@@ -39,7 +38,7 @@ def selected(args):
 
 def cell_key(host, language, target, simd):
     return {"host": host, "language": language, "workload": WORKLOADS[language].name, "profile": target.name,
-            "guest_bits": target.bits, "eh": target.eh, "threads": target.threads, "mte": target.mte, "simd": simd}
+            "guest_bits": target.bits, "adm_bits": target.profile.adm_bits, "eh": target.eh, "threads": target.threads, "mte": target.mte, "simd": simd}
 
 
 def write_json(path, value):
@@ -150,7 +149,8 @@ def run_cell(args, host, language, target, simd, inspect, uleb):
         for name in others:
             row["comparisons"][name] = pair(args, row, target, simd, guest, owner, out, name)
         if target.mte:
-            control = replace(target, mte=False)
+            control = next(t for t in TARGETS if (t.image, t.threads, t.eh, t.mte) ==
+                           (target.image, target.threads, target.eh, False))
             record = row["no_mte_control"] = cell_key(host, language, control, simd)
             record["expected"] = row["expected"]
             ordinary = workload_artifact(args, record, control, simd, inspect, uleb)
@@ -225,7 +225,7 @@ def run(args, entries):
                HERE.parent / "optional_isa_suite.py", HERE.parent / "wasmtime_reference/adapter.py")
     cpuinfo = Path("/proc/cpuinfo").read_text().split("\n\n")
     cpu_record = next((block for block in cpuinfo if re.search(rf"^processor\s*:\s*{cpu}$", block, re.M)), "")
-    meta = {"format": 1, "command": sys.argv, "host": args.host, "environment": args.environment,
+    meta = {"format": 1, "release_profiles": release_inputs(), "command": sys.argv, "host": args.host, "environment": args.environment,
             "kernel": kernel._asdict(), "controller_elf_host": python_host, "logical_cpu": cpu,
             "cpuinfo": cpu_record, "samples_per_pair": args.samples,
             "vm": vm, "decoder": {"path": str(args.decoder), "sha256": digest(args.decoder)},

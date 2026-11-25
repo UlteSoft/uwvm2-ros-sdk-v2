@@ -173,14 +173,16 @@ def main():
         p.error("guest exceeds the 128 MiB local test limit")
     imports = require_entry(blob)
     # The VM accepts independent feature overrides after the baseline.
-    command = [str(vm), "--wasm-feature-wasm3" if args.core == "3.0" else "--wasm-feature-wasmmvp"]
+    command = [str(vm), "--wasm-policy-global", "parser.baseline", "wasm3" if args.core == "3.0" else "mvp"]
     for feature, enabled in (("memory64", args.memory64), ("table64", args.memory64),
                              ("exceptions", args.eh), ("threads", args.threads)):
-        command.append("--wasm-feature-" + ("enable-" if enabled else "disable-") + feature)
+        command += ["--wasm-policy-global", "parser." + feature, "on" if enabled else "off"]
     command += ["--runtime-" + args.engine, "--runtime-compile-threads", "0", "--debug-fault-action", "exit"]
     if args.engine == "aot":
-        command += ["--runtime-llvm-jit-cache-path", "disable", "--runtime-llvm-jit-policy", "fast-compile"]
-    command += ["--runtime-memtag-mode", "sync"] if args.mte else ["--runtime-disable-memtag"]
+        command += ["--runtime-llvm-jit-cache-path", "disable", "--wasm-policy-global", "runtime.llvm.policy", "fast-compile"]
+    command += ["--wasm-policy-global", "runtime.memtag-checks", "on" if args.mte else "off"]
+    if args.mte:
+        command += ["--runtime-memtag-mode", "sync"]
     command += ["--wasm-set-main-module-name", "main"]
     if "go-runtime" in args.query:
         command += runtime_permissions(imports, GO_RUNTIME)

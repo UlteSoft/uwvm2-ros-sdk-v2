@@ -4,7 +4,7 @@
 
 ## 重现一个宿主的测试
 
-使用内存上限 64 GiB、零交换空间、临时目录位于项目卷的断网验收命名空间。将所选语言的安装目录、目标 VM 及其构建收据、经审核的 VM 提交与源码树 JSON、资格入口只读挂载。线程配置还须挂载 WAT 安装目录。宿主需要 Linux Python 3.11 或更新版本及支持 Ed25519 的 `cryptography`。复制入口时保留 `debug_suite.py`、`debug_live.py`、`sysroot_suite.py` 和相邻的 `debug_fixtures/`。编译器安装目录可以位于源码检出目录之外。[隔离启动器](../../src/qualification/isolated.py) · [受测 VM 版本](../qualification/runtime-qualification.json)
+使用内存上限 64 GiB、零交换空间、临时目录位于项目卷的断网验收命名空间。将所选语言的安装目录、目标 VM 及其构建收据、经审核的 VM 提交与源码树 JSON、资格入口只读挂载。线程配置还须挂载 WAT 安装目录。宿主需要 Linux Python 3.11 或更新版本及支持 Ed25519 的 `cryptography`。复制入口时保留 `debug_suite.py`、`debug_live.py`、`sysroot_suite.py` 和相邻的 `debug_fixtures/`。单独挂载运行器时，将 `WROS_QUALIFICATION_CC` 设为含有 `rebuild.py` 和 policy 的 `src/compilers/cc` 挂载路径。编译器安装目录可以位于源码检出目录之外。[隔离启动器](../../src/qualification/isolated.py) · [受测 VM 版本](../qualification/runtime-qualification.json)
 
 另提供含三个上游 VM 文件的目录，保留它们在源码树中的相对路径。入口按 VM 提交 `454a19a3c8c1ea388472d44589a126554067ef8b` 的 SHA-256 校验协议辅助实现，并通过审核版本、构建收据及可执行文件摘要确认实际受测 VM。[调试传输](https://github.com/UlteSoft/uwvm2-ros/blob/454a19a3c8c1ea388472d44589a126554067ef8b/test/0018.debugger/run_dump_launch_policy.py) · [快照解码](https://github.com/UlteSoft/uwvm2-ros/blob/454a19a3c8c1ea388472d44589a126554067ef8b/tools/debug/snapshot.py) · [签名协议](https://github.com/UlteSoft/uwvm2-ros/blob/454a19a3c8c1ea388472d44589a126554067ef8b/test/0017.runtime/run_signed_update_boundaries.py)
 
@@ -19,11 +19,11 @@ python3 -I -B /work/qa/cfamily/debug_suite.py \
   --work /work/results --round-id cfamily-acceptance-01 --jobs 2
 ```
 
-x86-64 首轮可追加 `--profile wasm32-wasip1-noeh-nomte`。可用 `--language c|cpp|objc|objcpp` 和 `--capability source-debug|full-dump-restore|signed-hot-update` 选择前端与能力。单独检查 INT 调试拒绝时，显式提供 `--engine int` 及一个配置、一种语言和一项能力。跨架构运行时，`--runner-json FILE` 读取 JSON 字符串数组作为目标 ELF 的命令前缀。运行方式须支持受测 VM 对其直接父进程通道的身份验证。
+x86-64 首轮可追加 `--profile wasm32-wasip1-core3.0-noeh-nomte`。可用 `--language c|cpp|objc|objcpp` 和 `--capability source-debug|full-dump-restore|signed-hot-update` 选择前端与能力。单独检查 INT 调试拒绝时，显式提供 `--engine int` 及一个配置、一种语言和一项能力。跨架构运行时，`--runner-json FILE` 读取 JSON 字符串数组作为目标 ELF 的命令前缀。运行方式须支持受测 VM 对其直接父进程通道的身份验证。
 
 ## 收据和结论
 
-每个已安装前端使用 `-O0 -g` 和选定字宽、线程、MTE、EH 组合将本语言的源码编译两次。C 和 C++ 核对两代前端构建收据。Objective-C 和 Objective-C++ 核对每个目标文件的构建注记、前端摘要、GNUstep 运行库收据和 guest 配置，再用同一前端链接通过核验的目标文件。入口记录编译、链接实参及最终模块摘要。四种语言都要从最终 Wasm 读取 DWARF 段、导出索引及函数实现索引。线程配置使用安装所得 WAT 前端生成带上限的共享内存提供模块。
+每个已安装前端使用 `-O0 -g` 和选定指针 ABI、线程、MTE、EH 组合将本语言的源码编译两次。C 和 C++ 核对两代前端构建收据。Objective-C 和 Objective-C++ 核对每个目标文件的构建注记、前端摘要、GNUstep 运行库收据和 guest 配置，再用同一前端链接通过核验的目标文件。入口记录编译、链接实参及最终模块摘要。四种语言都要从最终 Wasm 读取 DWARF 段、导出索引及函数实现索引。线程配置使用安装所得 WAT 前端生成带上限的共享内存提供模块，并核对其位宽、ADM 位数、标签模式和页大小与导入声明一致。
 
 启用线程时，Objective-C 和 Objective-C++ 用例链接已安装的 WASIp1 命令启动代码。两代模块都须导出 wasi-libc 的 `wasi_thread_start` 并导入 `wasi.thread-spawn`。`main` 创建一个 pthread，由子线程把输入值 40 写入主线程的局部变量。主线程在 `pthread_join` 返回后将该值传给类方法，并检查结果等于 42。启用 MTE 时，这一过程经过 wasi-libc 的托管 TLS 分配和回收路径。C/C++ 用例及单线程的 Objective-C 和 Objective-C++ 用例使用 `--reactor` 并自行提供 `_start`。
 

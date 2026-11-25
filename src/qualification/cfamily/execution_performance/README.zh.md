@@ -1,6 +1,6 @@
 # C 系列执行性能矩阵
 
-每个宿主使用安装所得的 C、C++、Objective-C、Objective-C++ 编译器分别构建开源库。每种语言组合 guest ABI、EH、线程、SIMD 和 MTE 五个开关，共 32 格。五个 Linux 宿主合计 640 格。运行器在每格先核对 INT、LLVM AOT 和可用参考引擎的计算结果，再计时。[验收规范](../../../../document/zh/qualification.md) · [English](README.md)
+每个宿主使用安装所得的 C、C++、Objective-C、Objective-C++ 编译器分别构建开源库。每种语言在 16 个发行 profile 上分别开关 SIMD，共 32 格。普通 wasm32、普通 wasm64、关闭及开启 MTE 的 wasm64_adm16 各有独立的线程与 EH 组合。五个 Linux 宿主合计 640 格。运行器在每格先核对 INT、LLVM AOT 和可用参考引擎的计算结果，再计时。[验收规范](../../../../document/zh/qualification.md) · [English](README.md)
 
 ## 运行
 
@@ -29,7 +29,7 @@ python3 -I -B "$suite/matrix.py" \
 - Objective-C 用 GCC 15.2.0 的两个存活对象执行 65,536 组方法分派。[负载](gcc-object.m)
 - Objective-C++ 用 Chromium 143 的作用域方法替换执行 4,096 轮，核对替换、调用原实现和恢复后的结果。[负载](chromium-swizzler.mm)
 
-无 MTE 的产物对照 Wasmtime。C API 驱动支持 SDK 的 wasm64 时钟接口和部分共享内存导入；原生性能比要求实际使用对应宿主的 Cranelift 后端。带 MTE 的产物对照适配的 WAVM-mt，同时用 WROS 运行同一份 Wasm，比较开启和关闭运行时软件检查的耗时。WAVM 私有所有权适配目前只覆盖私有内存。各格单独记录缺少的能力、无法解析的导入和实际运行错误。线程配置的这四个负载都在一个 guest 线程里执行。[WAVM 参考端](../wavm_reference/UPSTREAM.zh-CN.md) · [可选指令专项](../../../../document/zh/cfamily-optional-instructions.md)
+普通内存产物对照 Wasmtime。C API 驱动支持 SDK 的 wasm64 时钟接口和部分共享内存导入；原生性能比要求实际使用对应宿主的 Cranelift 后端。固定版本 Wasmtime 和采用 packed-v1 指令的 WAVM-mt 适配端均缺少 ADM 内存声明语法，两个 wasm64_adm16 模式的外部对照标为不可用。WROS 仍运行带 MTE 的同一份 Wasm，比较开启和关闭软件检查的耗时。各格单独记录缺少的能力、无法解析的导入和实际运行错误。线程配置的这四个负载都在一个 guest 线程里执行。[WAVM 参考端](../wavm_reference/UPSTREAM.zh-CN.md) · [可选指令专项](../../../../document/zh/cfamily-optional-instructions.md)
 
 ## 读结果
 

@@ -20,7 +20,7 @@ Declare a C function with Clang's `import_module("app.buffer")` and `import_name
 
 The driver reads each selected function’s exact numeric signature from the provider binary and matches it to the actual caller import. The provider must define the selected function locally. A build with `--build-receipt` records the provider’s SHA-256 digest and the selected signatures. Use the recorded digest when selecting the provider for deployment. UWVM reserves the `app.` namespace for Wasm guests.
 
-C pointers, `uintptr_t`, `size_t` and pointer-bearing structs use the chosen C ABI. With a common ABI and one shared memory, a receiver can dereference the original pointer including its MTE bits. For different ABIs, give the owner a fixed-width interface such as `uint32_t read_byte(uint64_t offset, uint32_t length, uint32_t index)`. The owner validates the entire range before converting the offset to a native address. Both endpoints can then operate on the same byte through guest calls without copying a buffer. [ABI and memory qualification](../../../src/qualification/cfamily/memory_abi/README.md)
+C pointers, `uintptr_t`, `size_t` and pointer-bearing structs use the chosen C ABI. With a common ABI and one shared memory, a receiver can dereference the original pointer including its MTE bits. For different ABIs, give the owner a fixed-width interface such as `uint32_t read_byte(uint64_t offset, uint32_t length, uint32_t index)`. The owner validates the entire range before converting the offset to a native address. Both endpoints can then operate on the same byte through guest calls without copying a buffer. [ABI and memory qualification](../cfamily-profile-requests.md)
 
 ## WasmMTE pointer subtraction
 

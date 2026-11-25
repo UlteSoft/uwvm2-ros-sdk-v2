@@ -13,14 +13,15 @@ import secrets
 import struct
 import sys
 
-from sysroot_suite import (SHARED_MEMORY_PAGES, Target, add_vm_identity_options, capture, digest,
-                           runtime_args, verified_vm)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sysroot_suite import (SHARED_MEMORY_PAGES, add_vm_identity_options, capture, check_owner, digest,
+                           module_policy, release_inputs, release_targets, runtime_args, verified_vm)
 
 HERE = Path(__file__).resolve().parent
 FIXTURES = HERE / "optional_isa_fixtures"
 LANGUAGES = {"c": ("cc_sdk", "wrc", ".c", "c17"), "cpp": ("cxx_sdk", "wrcc", ".cpp", "c++20"),
              "objc": ("objc_sdk", "wroc", ".m", "c17"), "objcpp": ("objcpp_sdk", "wrocxx", ".mm", "c++20")}
-TARGETS = [Target(*axes) for axes in itertools.product((32, 64), (False, True), (False, True), (False, True))]
+TARGETS = release_targets()
 FIXED = (0, 1, 0x80000000, 0xffffffff)
 MASK = (1 << 32) - 1
 ISA_KEYS = {"simd_total", "simd_arithmetic", "relaxed_simd_total", "memory_copy", "memory_fill",
@@ -52,22 +53,17 @@ def oracle(seeds):
     return bytes(data)
 
 
-def memory_owner(out, target, imports, uleb):
-    memories = [item for item in imports if item["kind"] == 2]
-    if len(memories) != 1:
-        raise ValueError("expected one imported shared memory")
-    memory, = memories
+def memory_owner(out, target, imports, uleb, inspect):
+    memory = target.shared_import(imports)
     flags, low, high = memory["limits"]
-    if ((memory["module"], memory["name"]) != ("env", "memory") or flags != (7 if target.bits == 64 else 3)
-            or not 0 < low <= high == SHARED_MEMORY_PAGES):
-        raise ValueError("shared memory owner type differs from the selected profile")
-    # The imported memory needs an owner instance. This module contains only
-    # the memory and export sections. Every executed instruction comes from
-    # the application, its guest libraries, or the guest linker.
-    mem = b"\x01" + uleb(flags) + uleb(low) + uleb(high)
+    # The ADM byte follows the limits flags and precedes the two page counts.
+    geometry = bytes([memory["memory"]["adm_bits"]]) if flags & 0x10 else b""
+    mem = b"\x01" + bytes([flags]) + geometry + uleb(low) + uleb(high)
     export = b"\x01\x06memory\x02\x00"
+    data = b"\0asm\x01\0\0\0\x05" + uleb(len(mem)) + mem + b"\x07" + uleb(len(export)) + export
+    check_owner(inspect, data, memory)
     path = out / "owner.wasm"
-    path.write_bytes(b"\0asm\x01\0\0\0\x05" + uleb(len(mem)) + mem + b"\x07" + uleb(len(export)) + export)
+    path.write_bytes(data)
     return path
 
 
@@ -112,17 +108,17 @@ def optional_runtime_args(vm, engine, target, imports, owner, wasm, *, simd, bul
     cmd = runtime_args(vm, engine, target, imports, owner, wasm)
     flags = []
     if not simd:
-        flags.extend(("--wasm-feature-disable-simd", "--wasm-feature-disable-relaxed-simd"))
+        flags += module_policy(**{"parser.simd": False, "parser.relaxed-simd": False})
     if not bulk_memory:
-        flags.append("--wasm-feature-disable-bulk-memory")
+        flags += module_policy(**{"parser.bulk-memory": False})
     run_option = cmd.index("--run")
     cmd[run_option:run_option] = flags
     return cmd
 
 
-def instruction_evidence(target, simd, bulk, counts, functions, widths):
+def instruction_evidence(target, simd, bulk, counts, functions):
     errors = []
-    if widths != [target.bits] or counts["shared_memories"] != int(target.threads):
+    if counts["shared_memories"] != int(target.threads):
         errors.append("memory type does not match profile")
     if not target.mte and counts["memtag_total"]:
         errors.append("MTE instructions with MTE disabled")
@@ -178,7 +174,7 @@ def run_cell(args, language, target, simd, bulk, seeds, expected, inspect, uleb)
         (out / "result.json").write_text(json.dumps(row, indent=2) + "\n")
         return row
     try:
-        command = [sdk / "bin" / command, "--target", f"wasm{target.bits}", "--core", "3.0", "-O3", "-g",
+        command = [sdk / "bin" / command, "--target", target.image, "--core", "3.0", "-O3", "-g",
                    "--std", standard, "--threads" if target.threads else "--no-threads",
                    "--eh" if target.eh else "--no-eh", "--mte" if target.mte else "--no-mte",
                    "-msimd128" if simd else "-mno-simd128", "-mbulk-memory-opt" if bulk else "-mno-bulk-memory-opt",
@@ -194,11 +190,10 @@ def run_cell(args, language, target, simd, bulk, seeds, expected, inspect, uleb)
         row["wasm_sha256"] = digest(wasm)
         row["receipt_sha256"] = digest(receipt_path)
         profile = receipt["profile"]
-        expected_profile = {"address_bits": target.bits, "wasm_version": "3.0", "threads": target.threads,
-                            "mte": target.mte, "exceptions": "eh" if target.eh else "noeh"}
+        expected_profile = target.profile.to_dict()
         isa = receipt["optional_isa"]
         if (receipt["artifact_sha256"] != row["wasm_sha256"] or receipt["language"] != language
-                or any(profile.get(k) != v for k, v in expected_profile.items())
+                or profile != expected_profile
                 or any(isa.get(k) is not v for k, v in (("simd128", simd), ("relaxed_simd", simd),
                                                           ("bulk_memory_opt", bulk)))):
             return finish("receipt-mismatch")
@@ -210,10 +205,9 @@ def run_cell(args, language, target, simd, bulk, seeds, expected, inspect, uleb)
         counts, functions = decode_log(out / "decode.out", bulk_requirements=requirements)
         bulk_memory = bulk or bool(requirements)
         row["vm_bulk_memory"] = {"enabled": bulk_memory, "requirements_beyond_copy_fill": requirements}
-        widths = []
-        imports = list(inspect(wasm.read_bytes(), memory_limits=target.threads, memory_types=widths))
-        row["instruction_evidence"] = instruction_evidence(target, simd, bulk, counts, functions, widths)
-        owner = memory_owner(out, target, imports, uleb) if target.threads else None
+        imports = target.inspect_guest(inspect, wasm.read_bytes())
+        row["instruction_evidence"] = instruction_evidence(target, simd, bulk, counts, functions)
+        owner = memory_owner(out, target, imports, uleb, inspect) if target.threads else None
         if owner:
             row["owner_sha256"] = digest(owner)
         for engine in ("int", "aot"):
@@ -276,7 +270,7 @@ def main():
     sys.path.insert(0, str(sdk / "install"))
     from imports import inspect
     from artifacts import uleb
-    meta = {"vm": vm, "decoder_sha256": digest(args.decoder), "runner_sha256": digest(Path(__file__)),
+    meta = {"vm": vm, "release_profiles": release_inputs(), "decoder_sha256": digest(args.decoder), "runner_sha256": digest(Path(__file__)),
             "runtime_runner_sha256": digest(HERE / "sysroot_suite.py"),
             "fixtures": {p.name: digest(p) for p in sorted(FIXTURES.glob("probe.*"))},
             "frontends": {l: digest(getattr(args, LANGUAGES[l][0]) / "bin" / LANGUAGES[l][1]) for l in langs},

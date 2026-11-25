@@ -1,0 +1,40 @@
+# C-family frontend and cross-module qualification
+
+This is the acceptance plan for the per-memory ADM release and VM `eef687338`. The counts below describe requested work. A result belongs to its recorded SDK revision, VM commit and tree, executable digest, Linux host ABI and install mode. [中文](../zh/cfamily-profile-requests.md)
+
+| Public target | MTE off | MTE on |
+| --- | --- | --- |
+| `wasm32` (mem32) | build | reject |
+| `wasm64` (mem64) | build | reject |
+| `wasm64_adm16` (mem64 with 16 ignored bits) | build | build |
+
+For every table entry, request EH on/off and threads on/off independently. Each of `wrc`, `wrcc`, `wroc` and `wrocxx` receives 24 requests on each Linux host. Each driver must emit 16 linked modules and reject the other eight requests with the ADM requirement diagnostic, exit 1 and an empty output directory apart from captured logs. Across x86_64, i686, aarch64, arm and armhf this gives 480 requests, with 320 expected builds and 160 expected rejections.
+
+Run the following on a selected host using installed generic SDK prefixes. The Wasmtime adapter is the reviewed 42.0.1 C API host, built separately for the execution environment. Each accepted plain module and, for threads, its exact shared-memory owner must run unchanged on INT, LLVM AOT and Wasmtime. All three must produce the expected bytes and successful exit. The ADM fixture sets ignored metadata, writes through the pointer and reads in reverse order. Tagged builds also set, read and clear an allocation tag. INT and AOT must match the independently computed bytes. Wasmtime lacks these extensions. The tagged fixture uses the software backend. A missing reference or failed backend leaves execution open. [Wasmtime adapter](../../src/qualification/cfamily/wasmtime_reference/README.md)
+
+```sh
+python3 -I -B src/qualification/cfamily/profile_requests.py \
+  --cc-sdk /sdk/c --cxx-sdk /sdk/cpp --objc-sdk /sdk/objc --objcpp-sdk /sdk/objcpp \
+  --vm /tools/uwvm2-ros --vm-receipt /tools/receipt.json \
+  --host /tools/qualification-host --host-sha256 "$WASMTIME_ADAPTER_SHA256" \
+  --work .tmp/profile-requests
+```
+
+For compilation alone, supply `--build-only` and omit the VM and Wasmtime options. The runner records each selection's origin mode and hashes the frontend, module, sysroot receipt, Objective-C runtime closure when applicable and captured streams. A public binary install has a separate receipt from a fresh bootstrap at the advertised GitHub commit. Its process trace must show that the installer fetched and verified the binaries without running a compiler, linker or guest build. Guest compilations begin after installation. Source rebuilds and their guest runs retain their own receipts.
+
+## Typed memories and module boundaries
+
+The typed suite compiles independent provider and consumer modules in each selected language. A plain 32-bit C coordinator calls their exported functions with the exact Wasm numeric signatures. Primary targets may differ at the two ends. Different primary layouts use separate owners. Secondary imports bind the provider's mem32, mem64, untagged ADM16 and tagged ADM16 exports at reordered local indices. The coordinator checks byte exchange, preservation and masking of metadata, explicit tag operations, memory growth and cast traps. It tests access to a common primary owner when both profiles agree. The frontend controls cover owner typing, constant indices, memory-zero ABI, missing definitions and explicit MTE on an untagged owner. The SDK checks exact linked provider types and digests. VM controls exercise Core limit subtyping, wrong memory layouts and wrong numeric function signatures.
+
+```sh
+python3 -I -B src/qualification/cfamily/typed_memory_abi/run.py \
+  --cc-sdk /sdk/c --cxx-sdk /sdk/cpp --objc-sdk /sdk/objc --objcpp-sdk /sdk/objcpp \
+  --wrwat /sdk/wat/bin/wrwat --vm /tools/uwvm2-ros --vm-receipt /tools/receipt.json \
+  --work .tmp/typed-memory
+```
+
+The default plan has 64 diagnostic rows and 256 ordered module pairs per host across the four languages. Both endpoints use the same language, EH and threads selection. These pairs are additional to the 24 frontend requests. The typed modules always include a tagged secondary memory, even when the primary is plain. `parser.adm` and `parser.memtag` admit its declaration. Turning off `runtime.memtag-checks` disables ordinary comparisons in the accessing module while preserving masking, bounds, explicit tag operations and the allocation state. LLVM translation policy applies to AOT. Interpreter settings use the separate `runtime.interpreter.*` keys. [VM module policies](https://github.com/UlteSoft/uwvm2-ros/blob/eef6873385a82fffe5b0f050300592b91737cdf1/documents/command-line/wasm-module-policy.md)
+
+## Libraries and diagnostics
+
+The request fixture and typed suite are diagnostics. For library evidence, build pinned upstream sources such as cJSON, LZ4, libc++, GCC libobjc and the Chromium Objective-C++ swizzler, then execute the linked clients and check their results. Record missing dependencies, rejected EH source and unavailable independent engines separately. Tag-fault, optional ISA, thread-spawn and timing probes have their own criteria. [C/C++ library suites](cfamily-sysroot-tests.md) · [Objective-C library suite](../../src/qualification/objc/README.md) · [Tag faults](cfamily-memtag-tests.md)

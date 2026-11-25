@@ -20,7 +20,7 @@
 
 驱动从提供方二进制的本地定义函数中读取准确的数值参数和结果类型，再与调用方最终产生的导入比对。使用 `--build-receipt` 会记录提供方的 SHA-256 摘要和选中签名，部署时可据此选择对应二进制。UWVM 的 `app.` 名称空间用于 Wasm 来宾模块。
 
-C 指针、`uintptr_t`、`size_t` 和含指针结构体遵循所选 C ABI。同 ABI 模块共享同一内存时，可以传递并解引用保留标签的原始指针。不同 ABI 间可由内存拥有者提供固定宽度的接口，例如 `uint32_t read_byte(uint64_t offset, uint32_t length, uint32_t index)`。拥有者先校验整个区间，再将偏移转换为本地地址。双方通过来宾函数调用访问同一字节，无需复制缓冲区。[ABI 与寻址宽度验证](../../../src/qualification/cfamily/memory_abi/README.md)
+C 指针、`uintptr_t`、`size_t` 和含指针结构体遵循所选 C ABI。同 ABI 模块共享同一内存时，可以传递并解引用保留标签的原始指针。不同 ABI 间可由内存拥有者提供固定宽度的接口，例如 `uint32_t read_byte(uint64_t offset, uint32_t length, uint32_t index)`。拥有者先校验整个区间，再将偏移转换为本地地址。双方通过来宾函数调用访问同一字节，无需复制缓冲区。[ABI 与寻址宽度验证](../cfamily-profile-requests.md)
 
 ## WasmMTE 指针相减
 

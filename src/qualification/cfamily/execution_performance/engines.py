@@ -72,6 +72,10 @@ def references(args, directory):
 
 def capability(args, name, target, imports):
     info = args.references[name]
+    if name.startswith("wasmtime-") and not target.plain:
+        return "the pinned Wasmtime decoder accepts only plain Core memory declarations"
+    if name == "wavm" and target.profile.adm_bits:
+        return "the pinned WAVM mt-2 port implements packed-v1 and lacks ADM memory declarations"
     if name == "wasmtime-cli":
         if target.bits == 64:
             return "stock WASIp1 does not bind the SDK's _wasm64 clock and I/O imports"
@@ -86,18 +90,14 @@ def capability(args, name, target, imports):
 
 def wros_args(args, name, target, simd, imports, owner, guest):
     engine = "int" if name in ("int", "int-disabled") else "aot"
-    argv = runtime_args(args.vm, engine, target, imports, owner, guest, thread_stack_mib=8, thread_storage_mib=64)
-    if engine == "aot":
-        argv[argv.index("--runtime-llvm-jit-policy") + 1] = "balanced"
+    checked = name not in ("int-disabled", "aot-disabled")
+    argv = runtime_args(args.vm, engine, target, imports, owner, guest, thread_stack_mib=8, thread_storage_mib=64,
+                        tag_checks=target.mte and checked, llvm_policy="balanced")
     flags = ["--log-color", "disable"]
     if not simd:
-        flags += ["--wasm-feature-disable-simd", "--wasm-feature-disable-relaxed-simd"]
+        flags += ["--wasm-policy-global", "parser.simd", "off", "--wasm-policy-global", "parser.relaxed-simd", "off"]
     if target.mte:
-        pos = argv.index("--runtime-memtag-mode")
-        if name in ("int-disabled", "aot-disabled"):
-            argv[pos:pos + 2] = ["--runtime-disable-memtag"]
-        else:
-            flags += ["--runtime-memtag-backend", "software", "--runtime-memtag-action", "crash"]
+        flags += ["--wasm-policy-global", "runtime.memtag-backend", "software", "--runtime-memtag-action", "crash"]
     argv[argv.index("--run"):argv.index("--run")] = flags
     return argv
 
@@ -182,8 +182,7 @@ def observation(args, row, name, target, simd, guest, owner, directory):
         match = re.fullmatch(pattern, stdout.read_bytes())
         require(match is not None, "guest stdout differs from the independent oracle or timing protocol")
         tag, ns = map(int, match.groups())
-        require((tag != 0) == (target.mte and name not in ("int-disabled", "aot-disabled")),
-                "guest tag witness differs from runtime mode")
+        require(0 <= tag < 16 and bool(tag) == target.mte, "guest witness differs from the declared memory's tag storage")
         if name == "wasmtime-host":
             clocks = re.findall(r"^clock_monotonic_ns (\d+)$", detail, re.M)
             require(any(int(end) - int(start) == ns for start, end in zip(clocks, clocks[1:])),

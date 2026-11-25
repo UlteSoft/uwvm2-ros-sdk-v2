@@ -1,6 +1,6 @@
 # Wasmtime reference for the C/C++ qualification suites
 
-This opt-in host runs each original non-MTE Core module from the external suite on Wasmtime's Cranelift engine. Use the stock Wasmtime CLI results to assess stock WASIp1 compatibility. Use the adapter results to compare guest execution with the recorded UWVM interpreter and AOT runs under the suite's capability profile.
+This opt-in host runs the eight plain-memory release profiles from the external suite on Wasmtime's Cranelift engine. ADM16 modules require the extended memory grammar, including those built with MTE disabled. Use the stock Wasmtime CLI results to assess stock WASIp1 compatibility. Use the adapter results to compare guest execution with the recorded UWVM interpreter and AOT runs under the suite's capability profile.
 
 The same adapter can replay production sysroot qualifications. [English sysroot instructions](../../../../document/en/cfamily-sysroot-tests.md#wasmtime-reference) · [中文 sysroot 使用说明](../../../../document/zh/cfamily-sysroot-tests.md#wasmtime-对照)
 
@@ -8,7 +8,7 @@ The same adapter can replay production sysroot qualifications. [English sysroot 
 
 Use the official Wasmtime 42.0.1 C API release, commit `6844a83b530f86ad13a65175282fe2dbcd33cad1`. Stage `wasmtime-v42.0.1-x86_64-linux-c-api.tar.xz` as a read-only input. Its published SHA-256 is `2097a47351918a446b26c7e65f487278f63bc947591b71897db547cd90c05082`. [Release](https://github.com/bytecodealliance/wasmtime/releases/tag/v42.0.1) · [C API archive](https://github.com/bytecodealliance/wasmtime/releases/download/v42.0.1/wasmtime-v42.0.1-x86_64-linux-c-api.tar.xz)
 
-Run these commands in the qualification environment with a C++17 compiler and Python 3.11 or newer. In this example `/inputs/suite` is a read-only copy of `src/qualification/cfamily`, `/inputs/original` contains the original external suite's `inputs.json`, `results.jsonl` and per-case artifact and capture directories, and `/work` is the writable work directory. Give each rerun its own empty `--work` output directory.
+Run these commands in the qualification environment with a C++17 compiler and Python 3.11 or newer. In this example `/inputs/suite` is a read-only copy of `src/qualification/cfamily`, `/inputs/original` contains the original external suite's `inputs.json`, `results.jsonl` and per-case artifact and capture directories, and `/work` is the writable work directory. Mount the matching `src/compilers/cc` directory at `$WROS_QUALIFICATION_CC` when the suite is outside the checkout. Give each rerun its own empty `--work` output directory.
 
 ```sh
 set -eu

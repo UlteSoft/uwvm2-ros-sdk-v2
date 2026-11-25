@@ -15,7 +15,7 @@ import time
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 import isolated
-from sysroot_suite import digest, vm_elf_host
+from sysroot_suite import Target, digest, module_policy, vm_elf_host
 
 SOURCES = HERE / "mte_performance_sources"
 SYSTEM_PYTHON = "/usr/bin/python3"
@@ -25,7 +25,9 @@ PROGRAMS = Path("/inputs/programs")
 I686_LIBATOMIC = Path("/inputs/i686-lib/libatomic.so.1")
 TRACER = "/inputs/strace"
 PUBLISHED = Path("/qualification/mte-performance.json")
-CELLS = tuple(itertools.product(("int", "aot"), (32, 64)))
+RELEASE_IMAGE = "wasm64_adm16"
+RELEASE_FORMAT = "wros-adm-mte-benchmark-v1"
+CC_POLICY = HERE.parents[1] / "compilers/cc/policy"
 MAX_ITERATIONS = 1 << 27
 WASI_ALLOW = ("args_get", "args_sizes_get", "clock_time_get", "fd_fdstat_get", "fd_write", "proc_exit")
 GRANTS = ("args", "monotonic-clock", "proc-exit", "stdio.metadata", "stdout.write", "stderr.write")
@@ -34,6 +36,31 @@ RESULT = re.compile(r"linear iterations=(\d+) checksum=(\d+) ns=(\d+) tag=(\d+)\
 
 def save(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n")
+
+
+def program_widths(receipt):
+    if receipt.get("format") == RELEASE_FORMAT and receipt.get("target") == RELEASE_IMAGE:
+        return (64,)
+    raise ValueError("unknown benchmark build receipt")
+
+
+def checked_release_module(wasm, kind, compiler_sha):
+    from guest_profile import Profile
+    from imports import inspect
+    profile = Profile.for_target(RELEASE_IMAGE, threads=False, exceptions="noeh", mte=kind == "tagged")
+    target = Target(RELEASE_IMAGE, profile)
+    data = wasm.read_bytes()
+    target.inspect_guest(inspect, data)
+    sidecar = wasm.with_suffix(".wasm.wros-build.json")
+    details = json.loads(sidecar.read_bytes())
+    sha = digest(wasm)
+    if (details["artifact_sha256"] != sha or details["compiler_sha256"] != compiler_sha
+            or details["profile"] != profile.to_dict() or details["language"] != "c"
+            or details["mode"] != ("instrumented" if profile.mte else "off")
+            or not re.fullmatch("[0-9a-f]{64}", details["sysroot_sha256"])):
+        raise ValueError(f"compiler receipt mismatch for {wasm.name}")
+    return {"sha256": sha, "receipt_sha256": digest(sidecar), "profile": profile.identity,
+            "sysroot_sha256": details["sysroot_sha256"]}
 
 
 def build(args):
@@ -50,42 +77,31 @@ def build(args):
     driver = Path("/sdk/bin/wrc")
     source = WORK / "tools/linear-clock.c"
     # The absolute source, SDK and compilation directory also appear in the guest's DWARF.
-    receipt = {"source_sha256": digest(source), "compiler_sha256": digest(driver),
+    receipt = {"format": RELEASE_FORMAT, "target": RELEASE_IMAGE, "source_sha256": digest(source), "compiler_sha256": digest(driver),
                "reference_source_sha256": digest(SOURCES / "reference.c"), "reference_argv": native_argv,
                "checksums_sha256": digest(fixtures / "checksums.json"), "argv": [], "modules": {}}
-    for bits, kind in itertools.product((32, 64), ("ordinary", "tagged")):
-        if args.width and bits not in args.width:
-            continue
-        wasm = fixtures / f"linear-{bits}-{kind}.wasm"
-        argv = [str(driver), "--target", f"wasm{bits}", "--core", "3.0", "--std", "c17", "-O3",
+    for kind in ("ordinary", "tagged"):
+        wasm = fixtures / f"linear-64-{kind}.wasm"
+        argv = [str(driver), "--target", RELEASE_IMAGE, "--core", "3.0", "--std", "c17", "-O3",
                 "--reactor", "--export", "_start", "--no-threads", "--no-eh",
                 "--mte" if kind == "tagged" else "--no-mte", "--build-receipt", str(source), "-o", str(wasm)]
         subprocess.run(argv, check=True, timeout=120)
-        sidecar = wasm.with_suffix(".wasm.wros-build.json")
-        details = json.loads(sidecar.read_bytes())
-        sha = digest(wasm)
-        if (details["artifact_sha256"] != sha or details["compiler_sha256"] != receipt["compiler_sha256"]
-                or details["profile"]["address_bits"] != bits or details["profile"]["mte"] != (kind == "tagged")):
-            raise ValueError(f"compiler receipt mismatch for {wasm.name}")
         receipt["argv"].append(argv)
-        receipt["modules"][wasm.name] = {"sha256": sha, "receipt_sha256": digest(sidecar)}
+        receipt["modules"][wasm.name] = checked_release_module(wasm, kind, receipt["compiler_sha256"])
     save(fixtures / "build-receipt.json", receipt)
 
 
 def vm_command(bits, engine, mode, count):
     argv = [VM, "--runtime-" + engine, "--runtime-compile-threads", "0", "--debug-fault-action", "exit",
-            "--log-color", "disable", "--wasm-feature-wasm3", "--wasm-feature-disable-threads",
-            "--wasm-feature-disable-exceptions"]
-    if bits == 64:
-        argv += ["--wasm-feature-enable-memory64", "--wasm-feature-enable-table64"]
+            "--log-color", "disable"]
+    argv += module_policy(**{"parser.baseline": "wasm3", "parser.threads": False, "parser.exceptions": False,
+                            "parser.memory64": True, "parser.table64": True, "parser.adm": True,
+                            "parser.memtag": mode != "ordinary", "runtime.memtag-checks": mode not in ("ordinary", "disabled")})
     if engine == "aot":
-        argv += ["--runtime-llvm-jit-cache-path", "disable", "--runtime-llvm-jit-policy", "balanced"]
-    if mode in ("ordinary", "disabled"):
-        argv.append("--runtime-disable-memtag")
-        if mode == "ordinary":
-            argv.append("--wasm-feature-disable-memtag-extension")
-    else:
-        argv += ["--runtime-memtag-backend", mode, "--runtime-memtag-mode", "sync", "--runtime-memtag-action", "crash"]
+        argv += ["--runtime-llvm-jit-cache-path", "disable", "--wasm-policy-global", "runtime.llvm.policy", "balanced"]
+    if mode != "ordinary":
+        argv += ["--wasm-policy-global", "runtime.memtag-backend", "arm-mte" if mode == "hardware" else "software",
+                 "--runtime-memtag-mode", "sync", "--runtime-memtag-action", "crash"]
     argv += ["--wasm-set-main-module-name", "main", "--wasip1-single-create", "main", "--wasip1-single-enable",
              "main", "--wasip1-single-hide-host-api", "main", "--wasip1-single-noinherit-system-environment", "main"]
     for name in (*WASI_ALLOW, "fd_close", "fd_seek"):
@@ -110,8 +126,9 @@ def sample(bits, engine, mode, count, known, *, trace=False, env=None):
         raise ValueError(f"{engine} wasm{bits} {mode} count={count} exited {proc.returncode}: "
                          f"{proc.stderr[-1500:] or proc.stdout[-256:]}")
     observed_count, checksum, ns, tag = map(int, match.groups())
+    tagged = mode != "ordinary"
     if (observed_count != count or checksum != known[str(count)] or (count and ns == 0)
-            or bool(tag) != (mode in ("software", "hardware"))):
+            or bool(tag) != tagged or tag > 15):
         raise ValueError(f"{engine} wasm{bits} {mode} count={count}: {proc.stdout.strip()}")
     result = {"guest_ns": ns, "elapsed_ns": elapsed, "checksum": checksum, "tag": tag}
     if trace:
@@ -159,6 +176,8 @@ def measure_cell(args, index, engine, bits, known, env):
     ratios = {f"{mode}_over_{base}": quartiles([p[mode]["long"]["guest_ns"] / p[base]["long"]["guest_ns"]
                                                for p in pairs])
               for mode in modes[2:] for base in modes[:2]}
+    ratios["disabled_over_ordinary"] = quartiles([p["disabled"]["long"]["guest_ns"] / p["ordinary"]["long"]["guest_ns"]
+                                               for p in pairs])
     slopes = {m: statistics.median((p[m]["long"]["guest_ns"] - p[m]["short"]["guest_ns"])
                                    / (length - length // 4) for p in pairs) for m in modes}
     report.update(iterations=length, checksum=known[str(length)], paired_ratios=ratios,
@@ -175,25 +194,25 @@ def run(args, isolation):
     checksums_sha = digest(known_path)
     receipt = json.loads((PROGRAMS / "build-receipt.json").read_bytes())
     published = json.loads(PUBLISHED.read_bytes())
-    if digest(SOURCES / "linear-clock.c") != receipt["source_sha256"]:
-        raise ValueError("kernel source differs from the build receipt")
-    if "checksums_sha256" in receipt:
-        if (checksums_sha != receipt["checksums_sha256"]
-                or digest(SOURCES / "reference.c") != receipt["reference_source_sha256"]):
-            raise ValueError("native checksum table or reference source differs from the build receipt")
-    elif (digest(PROGRAMS / "build-receipt.json") != published["build_receipt_sha256"]
-          or checksums_sha != "7f25ff66779dc15c0d4af9f94937239a9687e26020f39e4248cb426be4a6c7ac"):
-        raise ValueError("unrecognized original build receipt or independent native checksum table")
+    widths = program_widths(receipt)
+    if (digest(SOURCES / "linear-clock.c") != receipt["source_sha256"] or checksums_sha != receipt["checksums_sha256"]
+            or digest(SOURCES / "reference.c") != receipt["reference_source_sha256"]):
+        raise ValueError("benchmark sources or independent checksum table differ from the build receipt")
     known = json.loads(known_path.read_bytes())
-    cells = [(i, engine, bits) for i, (engine, bits) in enumerate(CELLS)
+    if args.width and set(args.width) - set(widths):
+        raise ValueError(f"requested width unavailable for this benchmark ABI: {widths}")
+    cells = [(i, engine, bits) for i, (engine, bits) in enumerate(itertools.product(("int", "aot"), widths))
              if (not args.width or bits in args.width) and (not args.engine or engine in args.engine)]
     modules = {}
     for bits in sorted({bits for _, _, bits in cells}):
         for kind in ("ordinary", "tagged"):
             module = PROGRAMS / f"linear-{bits}-{kind}.wasm"
             modules[module.name] = digest(module)
-            if modules[module.name] != receipt["modules"][module.name]["sha256"]:
+            proof = receipt["modules"][module.name]
+            if modules[module.name] != proof["sha256"]:
                 raise ValueError(f"program digest mismatch for {module.name}")
+            if checked_release_module(module, kind, receipt["compiler_sha256"]) != proof:
+                raise ValueError(f"program or sysroot profile differs from the build receipt for {module.name}")
     host = vm_elf_host(VM)
     if not host:
         raise ValueError("expected an x86_64, i686, aarch64, arm or armhf Linux VM")
@@ -202,11 +221,9 @@ def run(args, isolation):
     cpu = min(os.sched_getaffinity(0)) if args.cpu is None else args.cpu
     os.sched_setaffinity(0, {cpu})
     vm_sha = digest(Path(VM))
-    report = {"host": host, "kernel": os.uname().release, "cpu": cpu, "system_qemu": args.emulated,
+    report = {"guest_abi": RELEASE_IMAGE, "host": host, "kernel": os.uname().release, "cpu": cpu, "system_qemu": args.emulated,
               "vm_sha256": vm_sha, "matches_published_vm": vm_sha == published["hosts"][host.removeprefix("linux-")]["program_sha256"],
-              "matches_published_modules": all(receipt["modules"][name]["sha256"] == expected["sha256"]
-                                               for name, expected in published["modules"].items()
-                                               if name in receipt["modules"]),
+              "matches_published_modules": all(sha == published["modules"][name]["sha256"] for name, sha in modules.items()),
               "build_receipt_sha256": digest(PROGRAMS / "build-receipt.json"), "checksums_sha256": checksums_sha,
               "module_sha256": modules,
               "repeats": args.repeats, "isolation": isolation, "measurements": []}
@@ -224,7 +241,9 @@ def run(args, isolation):
 def launch(args, work, inputs):
     cfamily = Path("/checkout/src/qualification/cfamily")
     entry = cfamily / "mte_performance.py"
-    readonly = [(Path(__file__).resolve(), entry),
+    readonly = [(CC_POLICY / name, cfamily.parents[1] / "compilers/cc/policy" / name)
+                for name in ("guest_profile.py", "imports.py")]
+    readonly += [(Path(__file__).resolve(), entry),
                 (HERE / "sysroot_suite.py", cfamily / "sysroot_suite.py"),
                 (HERE.parent / "isolated.py", cfamily.parent / "isolated.py"),
                 (SOURCES, cfamily / SOURCES.name), *inputs]
@@ -237,7 +256,7 @@ def launch(args, work, inputs):
     return isolated.sandbox(namespace, work, readonly=readonly, strict_offline=True)
 
 
-def x86_matrix(args, work, inputs):
+def x86_matrix(args, work, inputs, widths):
     uname = os.uname()
     if (uname.sysname, uname.machine) != ("Linux", "x86_64"):
         raise ValueError("x86-matrix requires native x86_64 Linux with i686 execution support")
@@ -273,9 +292,9 @@ def x86_matrix(args, work, inputs):
         raw = json.loads(path.read_bytes())
         cells = raw["measurements"]
         if (raw["host"] != "linux-" + abi or raw["cpu"] != cpu
-                or tuple((m["engine"], m["wasm_bits"]) for m in cells) != CELLS):
+                or [(m["engine"], m["wasm_bits"]) for m in cells] != list(itertools.product(("int", "aot"), widths))):
             raise ValueError(f"unexpected host, CPU or cells in {path}")
-        fixtures = {key: raw[key] for key in ("build_receipt_sha256", "checksums_sha256", "module_sha256")}
+        fixtures = {key: raw[key] for key in ("guest_abi", "build_receipt_sha256", "checksums_sha256", "module_sha256")}
         if matrix.setdefault("fixtures", fixtures) != fixtures:
             raise ValueError("the two ABIs measured different fixtures")
         host = {"vm_sha256": raw["vm_sha256"], "matches_published_vm": raw["matches_published_vm"],
@@ -310,8 +329,8 @@ def main():
     matrix.add_argument("--vm-i686", type=Path, required=True)
     matrix.add_argument("--i686-libatomic", type=Path, help="local i386 libatomic.so.1 for the i686 VM")
     matrix.set_defaults(width=None, engine=None, hardware=False, emulated=False)
-    for phase in (compiler, runner):
-        phase.add_argument("--width", choices=(32, 64), type=int, action="append", help="repeatable, default both")
+    compiler.add_argument("--width", choices=(64,), type=int, action="append", help="release benchmark uses wasm64_adm16")
+    runner.add_argument("--width", choices=(64,), type=int, action="append", help="restrict widths in the supplied fixtures")
     for phase in (runner, matrix):
         phase.add_argument("--programs", type=Path, required=True, help="fixtures directory made by build")
         phase.add_argument("--iterations", type=int, help="fixed power of two, 16384 through 134217728")
@@ -327,6 +346,7 @@ def main():
         parser.error(f"qualification requires Python 3.11 or newer (running {sys.version.split()[0]})")
     if args.inside:
         isolation = isolated.verify_offline_namespace()
+        sys.path.insert(0, str(CC_POLICY))
         if args.phase == "build":
             build(args)
         else:
@@ -346,10 +366,13 @@ def main():
         return launch(args, work, [(args.cc_sdk, Path("/sdk")), (SOURCES, WORK / "tools")])
     inputs = [(project / "document/qualification/cfamily-mte-performance.json", PUBLISHED)]
     if args.phase == "x86-matrix":
-        names = ["build-receipt.json", "checksums.json", *(f"linear-{bits}-{kind}.wasm"
-                 for bits, kind in itertools.product((32, 64), ("ordinary", "tagged")))]
+        receipt = json.loads((args.programs / "build-receipt.json").read_bytes())
+        widths = program_widths(receipt)
+        modules = [f"linear-{bits}-{kind}.wasm" for bits, kind in itertools.product(widths, ("ordinary", "tagged"))]
+        names = ["build-receipt.json", "checksums.json", *modules]
+        names.extend(name + ".wros-build.json" for name in modules)
         inputs.extend((args.programs / name, PROGRAMS / name) for name in names)
-        return x86_matrix(args, work, inputs)
+        return x86_matrix(args, work, inputs, widths)
     inputs += [(args.vm, Path(VM)), (args.programs, PROGRAMS)]
     if args.hardware:
         inputs.append((args.strace, Path(TRACER)))

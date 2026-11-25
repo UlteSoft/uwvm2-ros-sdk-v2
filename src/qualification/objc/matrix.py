@@ -4,7 +4,6 @@ import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
-import itertools
 import json
 import os
 from pathlib import Path
@@ -15,7 +14,8 @@ import sys
 HERE = Path(__file__).resolve().parent
 CFAMILY = HERE.parent / "cfamily"
 sys.path.insert(0, str(CFAMILY))
-from sysroot_suite import SHARED_MEMORY_PAGES, Target, add_vm_identity_options, capture, digest, runtime_args, verified_vm
+from sysroot_suite import (SHARED_MEMORY_PAGES, add_vm_identity_options, capture, check_owner, digest,
+                           owner_command, owner_wat, release_inputs, release_targets, runtime_args, verified_vm)
 
 DRIVERS = {"objc": "wroc", "objcpp": "wrocxx"}
 EXPECTED_RESULTS = {"executed", "eh-disabled-rejected", "dependency-unavailable"}
@@ -46,7 +46,7 @@ def verify_sources():
 
 
 def tool_command(sdk, case, target):
-    cmd = [sdk / "bin" / DRIVERS[case["language"]], "--platform", "generic", "--target", f"wasm{target.bits}",
+    cmd = [sdk / "bin" / DRIVERS[case["language"]], "--platform", "generic", "--target", target.image,
            "--core", "3.0", "--threads" if target.threads else "--no-threads", "--eh" if target.eh else "--no-eh",
            "--mte" if target.mte else "--no-mte", "-O1"]
     for inc in case.get("includes", []):
@@ -93,27 +93,18 @@ def build_status(out, stage, result, expected_error=None, rejection=None):
 
 
 def execute(args, case, target, wasm, out, row, inspect):
-    widths = []
-    imports = list(inspect(wasm.read_bytes(), memory_types=widths, memory_limits=True))
+    imports = target.inspect_guest(inspect, wasm.read_bytes())
     row["imports"] = imports
-    if widths != [target.bits]:
-        return "memory-width-mismatch"
     owner = None
     if target.threads:
-        memories = [entry for entry in imports if entry["kind"] == 2]
-        if len(memories) != 1 or (memories[0]["module"], memories[0]["name"]) != ("env", "memory"):
-            return "shared-memory-mismatch"
-        flags, minimum, maximum = memories[0]["limits"]
-        if flags != (7 if target.bits == 64 else 3) or not 0 < minimum <= maximum == SHARED_MEMORY_PAGES:
-            return "shared-memory-mismatch"
+        memory = target.shared_import(imports)
         wat, owner = out / "owner.wat", out / "owner.wasm"
-        width = "i64 " if target.bits == 64 else ""
-        wat.write_text(f'(module (memory (export "memory") {width}{minimum} {maximum} shared))\n')
-        result = record_stage(row, out, "memory-owner", [args.wrwat, wat, "--target", f"wasm{target.bits}",
-                              "--core", "3.0", "--threads", "-o", owner], args.compile_timeout)
+        wat.write_text(owner_wat(memory))
+        result = record_stage(row, out, "memory-owner", owner_command(args.wrwat, out, target), args.compile_timeout)
         failure = build_status(out, "memory-owner", result)
         if failure:
             return failure
+        check_owner(inspect, owner.read_bytes(), memory)
         row["memory_owner_sha256"] = digest(owner)
     pattern = case.get("stdout_pattern", re.escape(case.get("stdout", ""))).encode()
     for engine in ("int", "aot"):
@@ -134,11 +125,20 @@ def execute(args, case, target, wasm, out, row, inspect):
 def build_case(args, case, target, out, row, inspect):
     sdk = args.sdks[case["language"]]
     cmd = tool_command(sdk, case, target)
-    triple = f"wasm{target.bits}-wasip1" + ("-threads" if target.threads else "")
-    flavor = "core3.0-" + ("eh" if target.eh else "noeh") + ("-mte" if target.mte else "-nomte")
-    receipt = sdk / "share/uwros/objc" / triple / flavor / "runtime.json"
+    profile = target.profile
+    receipt = sdk / "share/uwros/objc" / profile.triple / profile.flavor / "runtime.json"
+    runtime = json.loads(receipt.read_bytes())
+    if runtime["format"] != "uwros-gnustep-guest-v2" or runtime["profile"] != profile.to_dict():
+        raise ValueError(f"Objective-C runtime receipt differs from {target.name}")
     row["runtime_receipt_sha256"] = digest(receipt)
-    row["runtime_archives"] = {name: digest(sdk / "lib" / triple / flavor / name) for name in ("libobjc.a", "libuwrosobjc.a")}
+    row["sysroot_sha256"] = runtime["sysroot_sha256"]
+    row["runtime_archives"] = {}
+    for name in ("libobjc.a", "libuwrosobjc.a"):
+        archive = Path("lib") / profile.triple / profile.flavor / name
+        sha = digest(sdk / archive)
+        if sha != runtime["files"][str(archive)]:
+            raise ValueError(f"Objective-C runtime archive differs from receipt: {archive}")
+        row["runtime_archives"][name] = sha
     if "member" in case:
         member = HERE / case["member"]
         obj = out / "member.o"
@@ -170,11 +170,18 @@ def build_case(args, case, target, out, row, inspect):
     wasm = out / "guest.wasm"
     if target.threads:
         cmd.extend(["--shared-memory-pages", str(SHARED_MEMORY_PAGES)])
-    result = record_stage(row, out, "link", [*cmd, *sources, "-o", wasm], args.compile_timeout)
+    result = record_stage(row, out, "link", [*cmd, "--build-receipt", *sources, "-o", wasm], args.compile_timeout)
     status = build_status(out, "link", result)
     if status:
         return status
     row["wasm_sha256"] = digest(wasm)
+    link_receipt = wasm.with_suffix(".wasm.wros-build.json")
+    linked = json.loads(link_receipt.read_bytes())
+    if (linked["artifact_sha256"] != row["wasm_sha256"] or linked["profile"] != profile.to_dict()
+            or linked["language"] != case["language"] or linked["sysroot_sha256"] != row["sysroot_sha256"]
+            or linked["objc_runtime_sha256"] != row["runtime_receipt_sha256"]):
+        raise ValueError("linked Objective-C guest differs from the selected sysroot or GNUstep runtime")
+    row["build_receipt_sha256"] = digest(link_receipt)
     return execute(args, case, target, wasm, out, row, inspect)
 
 
@@ -193,7 +200,7 @@ def run_case(args, case, target, inspect):
 
 def main():
     cases = json.loads((HERE / "cases.json").read_bytes())
-    profiles = [Target(*parts) for parts in itertools.product((32, 64), (False, True), (False, True), (False, True))]
+    profiles = release_targets()
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("objc-sdk", "objcpp-sdk", "vm", "wrwat", "work"):
         parser.add_argument("--" + name, required=True, type=lambda s: Path(s).resolve())
@@ -227,7 +234,7 @@ def main():
         tools[lang + " llvm-ar"] = sdk / "share/toolchains/portable/bin/llvm-ar"
     expected_executions = sum(case["kind"] != "dependency-probe" and (target.eh or not case.get("requires_eh"))
                               for case, target in planned)
-    write_json(args.work / "inputs.json", {"vm": args.vm_identity, "upstreams": upstreams, "sources": inputs, "runner_sha256": digest(Path(__file__)),
+    write_json(args.work / "inputs.json", {"vm": args.vm_identity, "release_profiles": release_inputs(), "upstreams": upstreams, "sources": inputs, "runner_sha256": digest(Path(__file__)),
                "cases_sha256": digest(HERE / "cases.json"), "upstreams_sha256": digest(HERE / "upstreams.json"),
                "tools": {label: {"path": str(p), "sha256": digest(p)} for label, p in tools.items()},
                "planned_cases": [[case["id"], target.name] for case, target in planned], "planned_engine_runs": expected_executions * 2})

@@ -4,13 +4,19 @@ import argparse
 import hashlib
 import itertools
 import json
+import os
 import re
 import subprocess
 import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from guest_profile import Profile
 
 HERE = Path(__file__).resolve().parent
 PERMISSIONS = {
@@ -51,6 +57,22 @@ def vm_elf_host(path):
     return ELF_HOSTS.get((header[4], machine, float_abi))
 
 
+def installed_frontend(root, language, driver):
+    """Identify the installed selection. The install process has its own evidence."""
+    selection = root / "selection.json"
+    record = json.loads(selection.read_bytes())
+    name = "bin/" + driver
+    sha = digest(root / name)
+    if (record["language"] != language or record["platform"] != "generic" or
+            record["mode"] not in ("binary", "source") or not re.fullmatch("[0-9a-f]{40}", record["commit"])
+            or record["host"] != vm_elf_host(root / name) or sha != record["files"][name]["sha256"]):
+        raise ValueError(f"invalid installed {language} frontend or selection: {root}")
+    return {**{k: record[k] for k in ("commit", "host", "language", "platform", "mode")},
+            "root": str(root), "selection_sha256": digest(selection), "frontend_sha256": sha,
+            "imports_reader_sha256": digest(root / "install/imports.py"),
+            "artifact_reader_sha256": digest(root / "install/artifacts.py")}
+
+
 def add_vm_identity_options(parser):
     parser.add_argument("--vm-receipt", type=Path, help="VM build receipt or installed share/host-tools/origins.json")
     parser.add_argument("--vm-target", type=Path, default=HERE.parent.parent.parent / "document/qualification/runtime-qualification.json",
@@ -77,20 +99,133 @@ def verified_vm(args):
 
 @dataclass(frozen=True)
 class Target:
-    bits: int
-    threads: bool
-    mte: bool
-    eh: bool
+    image: str
+    profile: "Profile"
 
     @property
     def name(self):
-        triple = f"wasm{self.bits}-wasip1" + ("-threads" if self.threads else "")
-        return triple + ("-eh" if self.eh else "-noeh") + ("-mte" if self.mte else "-nomte")
+        return self.profile.identity
+
+    @property
+    def bits(self):
+        return self.profile.address_bits
+
+    @property
+    def threads(self):
+        return self.profile.threads
+
+    @property
+    def mte(self):
+        return self.profile.mte
+
+    @property
+    def eh(self):
+        return self.profile.exceptions == "eh"
+
+    @property
+    def layout(self):
+        return self.bits, self.profile.adm_bits, self.mte, 16
+
+    @property
+    def plain(self):
+        return self.profile.adm_bits == 0 and not self.mte
+
+    def inspect_guest(self, inspect, data):
+        layouts, exports = [], {}
+        imports = inspect(data, memory_layouts=layouts, memory_limits=True, memory_details=True,
+                          defined_memory_exports=exports)
+        if layouts != [self.layout]:
+            raise ValueError(f"{self.name}: expected memory layout {self.layout}, observed {layouts}")
+        if self.threads:
+            self.shared_import(imports)
+        elif any(item["kind"] == 2 for item in imports) or any(m["shared"] for m in exports.values()):
+            raise ValueError(f"{self.name}: expected private, locally defined memory")
+        return imports
+
+    def shared_import(self, imports):
+        memories = [item for item in imports if item["kind"] == 2]
+        if len(memories) != 1:
+            raise ValueError(f"{self.name}: expected one imported shared memory")
+        memory, = memories
+        flags, low, high = memory["limits"]
+        detail = memory["memory"]
+        expected_flags = (3 | (4 if self.bits == 64 else 0)
+                          | (0x10 if self.profile.adm_bits else 0) | (0x20 if self.mte else 0))
+        if ((memory["module"], memory["name"], memory["index"]) != ("env", "memory", 0)
+                or flags != expected_flags or not 0 < low <= high == SHARED_MEMORY_PAGES
+                or detail != dict(width=self.bits, adm_bits=self.profile.adm_bits, tagged=self.mte,
+                                  page_shift=16, shared=True, minimum=low, maximum=high)):
+            raise ValueError(f"{self.name}: unexpected shared memory import {memory}")
+        return memory
+
+
+def compiler_source():
+    return Path(os.environ.get("WROS_QUALIFICATION_CC", HERE.parents[1] / "compilers/cc")).resolve()
+
+
+@cache
+def release_catalog():
+    """Read the producer's release plan without importing the toolchain into the runner."""
+    cc = compiler_source()
+    inventory = subprocess.check_output([sys.executable, "-I", "-B", cc / "rebuild.py", "--list-profiles"])
+    sys.path.insert(0, str(cc / "policy"))
+    try:
+        import guest_profile as policy
+    finally:
+        sys.path.pop(0)
+    if digest(Path(policy.__file__)) != digest(cc / "policy/guest_profile.py"):
+        raise ValueError("loaded C-family policy differs from the profile producer")
+    images = {layout: name for name, layout in policy.CFAMILY_TARGETS.items()}
+    targets = []
+    for record in json.loads(inventory):
+        profile = policy.Profile.from_receipt(record)
+        if profile.to_dict() != record:
+            raise ValueError("release profile differs from its producer receipt")
+        targets.append(Target(images[profile.address_bits, profile.adm_bits], profile))
+    default = policy.Profile.for_target(policy.CFAMILY_DEFAULT)
+    layouts = (("wasm32", False), ("wasm64", False), ("wasm64_adm16", False), ("wasm64_adm16", True))
+    required = {(image, mte, threads, eh) for (image, mte), threads, eh in
+                itertools.product(layouts, (False, True), (False, True))}
+    observed = {(t.image, t.mte, t.threads, t.eh) for t in targets if t.profile.wasm_version == "3.0"}
+    if len(targets) != len(required) or observed != required or default not in [t.profile for t in targets]:
+        raise ValueError("producer must enumerate the 16 distinct Core 3.0 C-family release profiles")
+    provenance = {"default": default.identity, "inventory_sha256": hashlib.sha256(inventory).hexdigest(),
+                  "producer_sha256": digest(cc / "rebuild.py"), "guest_profile_sha256": digest(Path(policy.__file__))}
+    return tuple(targets), provenance
+
+
+def release_targets():
+    return release_catalog()[0]
+
+
+def release_inputs():
+    return release_catalog()[1]
+
+
+def owner_wat(memory):
+    detail = memory["memory"]
+    width = "i64 " if detail["width"] == 64 else ""
+    shared = " shared" if detail["shared"] else ""
+    adm = f' (adm {detail["adm_bits"]})' if detail["adm_bits"] else ""
+    tag = " (mte)" if detail["tagged"] else ""
+    return f'(module (memory (export "memory") {width}{detail["minimum"]} {detail["maximum"]}{shared}{adm}{tag}))\n'
+
+
+def owner_command(wrwat, directory, target):
+    return [wrwat, directory / "owner.wat", "--target", target.image, "--core", target.profile.wasm_version,
+            "--threads", "--mte" if target.mte else "--no-mte", "-o", directory / "owner.wasm"]
+
+
+def check_owner(inspect, data, memory):
+    exports = {}
+    layouts = []
+    imports = inspect(data, defined_memory_exports=exports, memory_layouts=layouts)
+    if imports or len(layouts) != 1 or exports != {"memory": memory["memory"]}:
+        raise ValueError("owner must define and export the exact imported memory")
 
 
 def validate_thread_budgets(cases):
-    threaded = {Target(bits, True, mte, eh).name for bits, mte, eh in
-                itertools.product((32, 64), (False, True), (False, True))}
+    threaded = {target.name for target in release_targets() if target.threads}
     for case in cases:
         overrides = case.get("threaded_profiles", {})
         if not isinstance(overrides, dict):
@@ -139,20 +274,30 @@ def capture(command, directory, name, timeout):
     return {**result, "argv": argv}
 
 
-def runtime_args(vm, engine, target, imports, owner, wasm, *, case=None, thread_stack_mib=1, thread_storage_mib=16):
+def module_policy(**settings):
+    flags = []
+    for key, value in settings.items():
+        if isinstance(value, bool):
+            value = "on" if value else "off"
+        flags.extend(("--wasm-policy-global", key, value))
+    return flags
+
+
+def runtime_args(vm, engine, target, imports, owner, wasm, *, case=None, thread_stack_mib=1, thread_storage_mib=16,
+                 tag_checks=None, llvm_policy="fast-compile"):
     case = case or {}
-    cmd = [vm, "--runtime-" + engine, "--runtime-compile-threads", "0",
-           "--debug-fault-action", "exit", "--wasm-feature-wasm3",
-           "--wasm-feature-" + ("enable" if target.threads else "disable") + "-threads",
-           "--wasm-feature-" + ("enable" if target.eh else "disable") + "-exceptions"]
-    if target.bits == 64:
-        cmd += ["--wasm-feature-enable-memory64", "--wasm-feature-enable-table64"]
+    cmd = [vm, "--runtime-" + engine, "--runtime-compile-threads", "0", "--debug-fault-action", "exit"]
+    cmd += module_policy(**{"parser.baseline": "wasm3", "parser.threads": target.threads,
+                           "parser.exceptions": target.eh, "parser.memory64": target.bits == 64,
+                           "parser.table64": target.bits == 64, "parser.adm": not target.plain,
+                           "parser.memtag": target.mte,
+                           "runtime.memtag-checks": target.mte if tag_checks is None else tag_checks})
     if target.mte:
         cmd += ["--runtime-memtag-mode", "sync"]
-    else:
-        cmd += ["--wasm-feature-disable-memtag-extension", "--runtime-disable-memtag"]
     if engine == "aot":
-        cmd += ["--runtime-llvm-jit-cache-path", "disable", "--runtime-llvm-jit-policy", "fast-compile"]
+        cmd += ["--runtime-llvm-jit-cache-path", "disable"]
+        if llvm_policy is not None:
+            cmd += module_policy(**{"runtime.llvm.policy": llvm_policy})
     cmd += ["--wasm-set-main-module-name", "main", "--wasip1-single-create", "main",
             "--wasip1-single-enable", "main", "--wasip1-single-hide-host-api", "main",
             "--wasip1-single-noinherit-system-environment", "main"]
@@ -214,7 +359,7 @@ def check_case(args, case, target, inspect):
            "source_sha256": digest(source), "runs": {}}
     wasm = out / "guest.wasm"
     sdk = args.cxx_sdk if cxx else args.cc_sdk
-    cmd = [sdk / "bin" / ("wrcc" if cxx else "wrc"), "--target", f"wasm{target.bits}",
+    cmd = [sdk / "bin" / ("wrcc" if cxx else "wrc"), "--target", target.image,
            "--core", "3.0", "--std", "c++20" if cxx else "c17", "-O1",
            "--mte" if target.mte else "--no-mte", "--eh" if target.eh else "--no-eh",
            "--threads" if target.threads else "--no-threads", "--build-receipt"]
@@ -258,8 +403,10 @@ def check_case(args, case, target, inspect):
         return row
     receipt = json.loads((out / "guest.wasm.wros-build.json").read_bytes())
     row["wasm_sha256"] = digest(wasm)
-    if row["wasm_sha256"] != receipt["artifact_sha256"]:
-        raise ValueError("compiler receipt digest mismatch")
+    if (row["wasm_sha256"] != receipt["artifact_sha256"] or receipt["profile"] != target.profile.to_dict()
+            or receipt["language"] != ("cpp" if cxx else "c")):
+        raise ValueError("compiler receipt artifact, language or sysroot profile mismatch")
+    row["sysroot_sha256"] = receipt["sysroot_sha256"]
     row["compiler_sha256"] = receipt["compiler_sha256"]
     row["decode"] = capture([args.decoder, wasm], out, "decode", args.compile_timeout)
     if row["decode"].get("returncode") != 0:
@@ -268,15 +415,18 @@ def check_case(args, case, target, inspect):
     header = (out / "decode.out").read_text().splitlines()[0]
     counts = dict((k, int(v)) for k, v in re.findall(r" (memtag_total|threads_total|shared_memories|thread_spawn_imports|eh_total|tags)=(\d+)", header))
     row["opcodes"] = counts
-    widths = []
-    imports = list(inspect(wasm.read_bytes(), memory_limits=target.threads, memory_types=widths))
+    try:
+        imports = target.inspect_guest(inspect, wasm.read_bytes())
+    except ValueError as error:
+        row.update(status="feature-mismatch", error=str(error))
+        return row
     row["imports"] = imports
     if case.get("realtime_sleep"):
         poll_name = "poll_oneoff_wasm64" if target.bits == 64 else "poll_oneoff"
         if not any(i["module"] == "wasi_snapshot_preview1" and i["name"] == poll_name for i in imports):
             row["status"] = "missing-required-import"
             return row
-    if (len(counts) != 6 or widths != [target.bits] or (not target.mte and counts["memtag_total"])
+    if (len(counts) != 6 or (not target.mte and counts["memtag_total"])
             or (not target.eh and (counts["eh_total"] or counts["tags"]))
             or (not target.threads and (counts["threads_total"] or counts["shared_memories"] or counts["thread_spawn_imports"]))
             or (target.threads and counts["shared_memories"] != 1)):
@@ -284,23 +434,15 @@ def check_case(args, case, target, inspect):
         return row
     owner = None
     if target.threads:
-        memory, = [item for item in imports if item["kind"] == 2]
-        flags, minimum, maximum = memory["limits"]
-        if ((memory["module"], memory["name"]) != ("env", "memory")
-                or flags != (7 if target.bits == 64 else 3)
-                or not 0 < minimum <= maximum == SHARED_MEMORY_PAGES):
-            row["status"] = "feature-mismatch"
-            return row
-        # dlmalloc starts at the linked heap bounds, then requests pages with memory.grow.
-        wat, owner = out / "owner.wat", out / "owner.wasm"
-        width = "i64 " if target.bits == 64 else ""
-        wat.write_text(f'(module (memory (export "memory") {width}{minimum} {maximum} shared))\n')
-        build = capture([args.wrwat, wat, "--target", f"wasm{target.bits}", "--core", "3.0", "--threads",
-                         "-o", owner], out, "owner", args.compile_timeout)
+        memory = target.shared_import(imports)
+        owner = out / "owner.wasm"
+        (out / "owner.wat").write_text(owner_wat(memory))
+        build = capture(owner_command(args.wrwat, out, target), out, "owner", args.compile_timeout)
         row["memory_owner"] = build
         if build.get("returncode") != 0:
             row["status"] = "owner-timeout" if "timeout_seconds" in build else "owner-failed"
             return row
+        check_owner(inspect, owner.read_bytes(), memory)
         build["sha256"] = digest(owner)
     row["status"] = "linked"
     for engine in ("int", "aot"):
@@ -358,7 +500,7 @@ def main():
     for name in ("cc-sdk", "cxx-sdk", "compiler-sources", "vm", "wrwat", "decoder", "work"):
         p.add_argument("--" + name, required=True, type=lambda s: Path(s).resolve())
     p.add_argument("--suite", choices=("sysroot", "external"), default="sysroot")
-    profiles = [Target(*v) for v in itertools.product((32, 64), (False, True), (False, True), (False, True))]
+    profiles = release_targets()
     p.add_argument("--case", action="append", metavar="SOURCE", help="select an exact manifest path (repeatable)")
     p.add_argument("--profile", action="append", choices=[t.name for t in profiles], help="select a profile (repeatable)")
     p.add_argument("--jobs", type=int, default=4)
@@ -394,7 +536,7 @@ def main():
                 raise ValueError(f"upstream source digest mismatch: {rel}")
     sys.path.insert(0, str(args.cc_sdk / "install"))
     from imports import inspect
-    meta = {"vm": vm, "vm_sha256": vm["sha256"], "decoder_sha256": digest(args.decoder), "wrwat_sha256": digest(args.wrwat),
+    meta = {"vm": vm, "release_profiles": release_inputs(), "vm_sha256": vm["sha256"], "decoder_sha256": digest(args.decoder), "wrwat_sha256": digest(args.wrwat),
             "cc_sha256": digest(args.cc_sdk / "bin/wrc"), "cxx_sha256": digest(args.cxx_sdk / "bin/wrcc"),
             "runner_sha256": digest(Path(__file__)), "manifest_sha256": digest(manifest_file),
             "upstreams": manifest["upstreams"], "planned_builds": len(entries), "distinct_sources": len({c["path"] for c, t in entries})}

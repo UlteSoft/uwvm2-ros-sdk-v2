@@ -61,13 +61,14 @@ __attribute__((export_name("_start"))) void _start(void)
 
     volatile uint32_t *pool = words;
     uint32_t matching_tag = 0;
-#if __has_builtin(__builtin_wasm_memtag_store)
+#if __has_feature(memtag_heap)
     if (__builtin_wasm_memtag_status(0)) {
         matching_tag = __builtin_wasm_memtag_extract(0, (void *)pool);
         void *base = __builtin_wasm_memtag_untag(0, (void *)pool);
         void *first = __builtin_wasm_memtag_load(0, base);
         void *last = __builtin_wasm_memtag_load(0, (uint8_t *)base + sizeof words - 16);
-        if (matching_tag == 0 || __builtin_wasm_memtag_extract(0, first) != matching_tag
+        if (__builtin_wasm_memtag_tagbits(0) != 4 || matching_tag == 0 || matching_tag > 15
+            || __builtin_wasm_memtag_extract(0, first) != matching_tag
             || __builtin_wasm_memtag_extract(0, last) != matching_tag)
             __builtin_trap();
     }

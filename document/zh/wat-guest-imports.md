@@ -42,7 +42,7 @@ wrwat reader.wat -o reader.wasm --build-receipt \
   --memory-import 0 app.pool samples pool.wasm \
   --memory-import 1 app.pool masked pool.wasm \
   --memory-import 2 app.pool tags pool.wasm
-u2ros --wasm-feature-wasm3 --wasm-feature-enable-memory64 \
+u2ros --wasm-policy-global parser.baseline wasm3 --wasm-policy-global parser.memory64 on \
   --wasm-preload-library pool.wasm app.pool --wasm-set-start-func 0 --run reader.wasm
 ```
 

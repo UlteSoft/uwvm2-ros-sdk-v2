@@ -1,0 +1,40 @@
+# C 系前端与跨模块资格验收
+
+本页给出按内存声明 ADM 的发行版及 VM `eef687338` 的验收计划。下列数量均为计划数。每份实测结果单列 SDK 提交、VM 提交与源码树、可执行文件摘要、Linux 宿主 ABI 和安装模式。[English](../en/cfamily-profile-requests.md)
+
+| 公开目标 | 关闭 MTE | 开启 MTE |
+| --- | --- | --- |
+| `wasm32`（mem32） | 构建 | 拒绝 |
+| `wasm64`（mem64） | 构建 | 拒绝 |
+| `wasm64_adm16`（忽略 16 个高位的 mem64） | 构建 | 构建 |
+
+表中每格分别组合 EH 开关与线程开关。在每种 Linux 宿主上，`wrc`、`wrcc`、`wroc`、`wrocxx` 各接收 24 个请求。每个驱动应链接 16 个模块。另外 8 格必须给出 MTE 需要 ADM 的诊断，以 1 退出，输出目录内只允许捕获的日志。在 x86_64、i686、aarch64、arm 和 armhf 上合计 480 个请求，预期 320 次构建、160 次拒绝。
+
+在目标宿主使用已安装的 generic SDK。Wasmtime 对照端是单独构建并固定 SHA-256 的 42.0.1 C API 程序。普通内存的每个 Wasm 及线程档配套的共享内存提供者，由 INT、LLVM AOT 和 Wasmtime 执行相同字节，核对退出码和预期输出。ADM 用例设置被忽略的高位，通过指针写入并倒序读取。带标签的用例还设置、读取、清除分配标签。两种 WROS 引擎分别与独立计算的字节核对。Wasmtime 缺少这些扩展。标签用例使用软件后端，缺少对照端或执行失败的格保留待验。[Wasmtime 对照端](../../src/qualification/cfamily/wasmtime_reference/README.md)
+
+```sh
+python3 -I -B src/qualification/cfamily/profile_requests.py \
+  --cc-sdk /sdk/c --cxx-sdk /sdk/cpp --objc-sdk /sdk/objc --objcpp-sdk /sdk/objcpp \
+  --vm /tools/uwvm2-ros --vm-receipt /tools/receipt.json \
+  --host /tools/qualification-host --host-sha256 "$WASMTIME_ADAPTER_SHA256" \
+  --work .tmp/profile-requests
+```
+
+只验编译时传入 `--build-only`，可省略 VM 和 Wasmtime 参数。每格记录安装模式、前端、Wasm、sysroot 收据、适用的 Objective-C 运行库和输出流摘要。公开二进制安装另以公布的 GitHub 提交在空环境执行 bootstrap，保留安装收据与进程跟踪，核对下载和验证过程，确认安装阶段没有启动编译器、链接器或 guest 构建。安装结束后再编译用户项目。源码重建和后续运行各自保留收据。
+
+## 内存类型与模块边界
+
+类型专项用每种前端分别编译提供端和消费端。普通 32 位 C 协调模块按实际 Wasm 数值签名调用两端。两端可以使用不同主 ABI，主内存布局不同时各有独立所有者。提供者导出 mem32、mem64、无标签 ADM16、有标签 ADM16 四个次内存，消费端以不同本地索引导入。协调模块核对跨模块读写、元数据保留与掩码、显式标签操作、内存增长和指针转换陷阱，并在主内存类型相同的组合中核对共享所有者。前端诊断覆盖所有者类型、常量索引、零号内存 ABI、缺失定义及对无标签所有者使用显式 MTE。SDK 核对最终导入类型和提供者摘要。VM 验证 Core 内存上下限的子类型关系，并拒绝错误的内存布局和函数数值签名。
+
+```sh
+python3 -I -B src/qualification/cfamily/typed_memory_abi/run.py \
+  --cc-sdk /sdk/c --cxx-sdk /sdk/cpp --objc-sdk /sdk/objc --objcpp-sdk /sdk/objcpp \
+  --wrwat /sdk/wat/bin/wrwat --vm /tools/uwvm2-ros --vm-receipt /tools/receipt.json \
+  --work .tmp/typed-memory
+```
+
+四种语言在每个宿主共计划 64 个诊断行及 256 个有序模块对。两端使用同一种语言、相同 EH 与线程模式。模块对另计于各驱动的 24 项请求。类型专项始终含有带标签次内存，即便主 ABI 为普通内存，`parser.adm` 与 `parser.memtag` 仍须准许其声明。访问模块的 `runtime.memtag-checks off` 关闭普通比较，地址掩码、边界检查、显式标签操作和分配标签状态仍有效。LLVM 翻译策略作用于 AOT，解释器使用独立的 `runtime.interpreter.*` 配置。[VM 模块策略](https://github.com/UlteSoft/uwvm2-ros/blob/eef6873385a82fffe5b0f050300592b91737cdf1/documents/command-line/wasm-module-policy.zh.md)
+
+## 开源负载与诊断
+
+请求用例和类型专项属于诊断。开源库验收应编译固定上游版本的 cJSON、LZ4、libc++、GCC libobjc、Chromium Objective-C++ 方法替换组件等源码，链接客户端并核对实际运行结果。缺依赖、关闭 EH 后拒绝源码和外部引擎不可用分别计数。标签故障、可选指令、真实线程创建和性能各有独立判据。[C/C++ 库验收](cfamily-sysroot-tests.md) · [Objective-C 库验收](../../src/qualification/objc/README.zh.md) · [标签故障](cfamily-memtag-tests.md)

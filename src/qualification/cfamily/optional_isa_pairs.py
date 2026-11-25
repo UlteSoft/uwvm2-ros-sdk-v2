@@ -17,10 +17,6 @@ ENGINES = ("int", "aot")
 SWITCH = (False, True)
 FILES = ("inputs.json", "summary.json", "results.jsonl", "expected.bin")
 THREAD_BULK = {"MemoryInit", "DataDrop", "passive data segment", "data count section"}
-LEGACY_POLICIES = {
-    "a91d2d93fb18243f039b6fb55af3f981937b7a4af2d13cd33cf78e099fc989b7": "producer defaults",
-    "38eb6a91ac8d07aa50f0ce39d7af7966306d88c38f7773b794ac59829be3b0ba": "SIMD disables only",
-}
 
 
 def require(condition, message):
@@ -58,6 +54,8 @@ def producer(directory):
 def source_inputs(root, profiles, tools, pins):
     suite, _, _ = tools
     meta = read(root / "inputs.json")
+    if hasattr(suite, "release_inputs"):
+        require(meta["release_profiles"] == suite.release_inputs(), "original release profile inventory differs")
     for key in ("runner_sha256", "runtime_runner_sha256", "decoder_sha256", "fixtures"):
         require(meta[key] == pins[key], f"{root}: {key} differs from the supplied producer")
     require(set(meta["frontends"]) == set(meta["policies"]) == set(suite.LANGUAGES), "expected all four frontends")
@@ -90,7 +88,9 @@ def compile_proof(row, directory, target, seeds, suite):
             "wrong input fixture")
     require(guest.is_absolute() and tuple(guest.parts[-4:]) == (*Path(row["directory"]).parts, "guest.wasm"),
             "wrong linked module path")
-    flags = ["--target", f"wasm{target.bits}", "--core", "3.0", "-O3", "-g", "--std", standard,
+    # A frozen producer can describe the historical packed-v1 matrix.
+    image = target.image if hasattr(target, "image") else f"wasm{target.bits}"
+    flags = ["--target", image, "--core", "3.0", "-O3", "-g", "--std", standard,
              "--threads" if target.threads else "--no-threads", "--eh" if target.eh else "--no-eh",
              "--mte" if target.mte else "--no-mte", "-msimd128" if simd else "-mno-simd128",
              "-mbulk-memory-opt" if bulk else "-mno-bulk-memory-opt", "--build-receipt",
@@ -109,7 +109,10 @@ def compile_proof(row, directory, target, seeds, suite):
     require(digest(directory / "guest.wasm") == receipt["artifact_sha256"] == row["wasm_sha256"], "guest digest differs")
     profile = {"address_bits": target.bits, "threads": target.threads, "mte": target.mte,
                "exceptions": "eh" if target.eh else "noeh", "wasm_version": "3.0"}
-    require(all(receipt["profile"][k] == v for k, v in profile.items()), "build profile differs")
+    if hasattr(target, "profile"):
+        require(receipt["profile"] == target.profile.to_dict(), "release profile differs")
+    else:
+        require(all(receipt["profile"][k] == v for k, v in profile.items()), "build profile differs")
     settings = {"simd128": simd, "relaxed_simd": simd, "bulk_memory_opt": bulk}
     require(all(receipt["optional_isa"][k] is v for k, v in settings.items()), "build switches differ")
     return str(guest), (argv[0], str(source), row["compiler_sha256"], row["sysroot_sha256"])
@@ -122,14 +125,24 @@ def owner_proof(wasm, directory, row, target, imports, guest, pages):
         return None
     memory, = (item for item in imports if item["kind"] == 2)
     flags, low, high = memory["limits"]
-    require((memory["module"], memory["name"]) == ("env", "memory")
-            and flags == (7 if target.bits == 64 else 3) and 0 < low <= high == pages, "wrong imported memory")
+    if hasattr(target, "shared_import"):
+        target.shared_import(imports)
+    else:
+        require((memory["module"], memory["name"]) == ("env", "memory")
+                and flags == (7 if target.bits == 64 else 3) and 0 < low <= high == pages, "wrong imported memory")
     require(digest(path) == row["owner_sha256"], "shared memory owner digest differs")
     reader = wasm.Reader(path.read_bytes())
     wasm.require_core(reader)
     require(reader.byte() == 5, "missing owner memory")
     body = wasm.Reader(reader.take(reader.uint()))
-    require(body.uint() == 1 and body.limits() == memory["limits"], "owner memory limits differ")
+    require(body.uint() == 1, "expected one owner memory")
+    if hasattr(target, "layout"):
+        layouts = []
+        limits = body.limits(memory=True, layouts=layouts)
+        require(layouts == [target.layout], "owner memory layout differs")
+    else:
+        limits = body.limits()
+    require(limits == memory["limits"], "owner memory limits differ")
     body.end()
     require(reader.byte() == 7, "missing owner export")
     body = wasm.Reader(reader.take(reader.uint()))
@@ -139,7 +152,7 @@ def owner_proof(wasm, directory, row, target, imports, guest, pages):
     return str(Path(guest).with_name("owner.wasm"))
 
 
-def decode_proof(row, directory, target, tools, decoder, guest, controls):
+def decode_proof(row, directory, target, tools, decoder, guest):
     suite, _, wasm = tools
     actual = directory / "guest.wasm"
     argv = row["decode"]["argv"]
@@ -153,28 +166,22 @@ def decode_proof(row, directory, target, tools, decoder, guest, controls):
             and saved.startswith(old_prefix) and fresh.stdout.startswith(new_prefix)
             and fresh.stdout[len(new_prefix):] == saved[len(old_prefix):], "fresh whole-module decode differs")
     requirements = {}
-    modern = controls == "decoded requirements"
-    if modern:
-        counts, functions = suite.decode_log(listing, bulk_requirements=requirements)
-        enabled = row["bulk"] or bool(requirements)
-        require(row["vm_bulk_memory"] == {"enabled": enabled, "requirements_beyond_copy_fill": requirements},
-                "VM bulk-memory requirements differ")
+    counts, functions = suite.decode_log(listing, bulk_requirements=requirements)
+    enabled = row["bulk"] or bool(requirements)
+    require(row["vm_bulk_memory"] == {"enabled": enabled, "requirements_beyond_copy_fill": requirements},
+            "VM bulk-memory requirements differ")
+    if hasattr(target, "inspect_guest"):
+        imports = target.inspect_guest(wasm.inspect, actual.read_bytes())
+        proof = suite.instruction_evidence(target, row["simd"], row["bulk"], counts, functions)
     else:
-        counts, functions = suite.decode_log(listing)
-        enabled = True
-        require("vm_bulk_memory" not in row, "unexpected runtime policy field for this producer")
-        header = saved.split(b"\n", 1)[0]
-        requirements = json.loads(header.rsplit(b" other_bulk_ops=", 1)[1])
-    widths = []
-    imports = wasm.inspect(actual.read_bytes(), memory_limits=target.threads, memory_types=widths)
-    proof = suite.instruction_evidence(target, row["simd"], row["bulk"], counts, functions, widths)
+        widths = []
+        imports = wasm.inspect(actual.read_bytes(), memory_limits=target.threads, memory_types=widths)
+        proof = suite.instruction_evidence(target, row["simd"], row["bulk"], counts, functions, widths)
     require(not proof["errors"] and proof == row["instruction_evidence"] and 0 < len(functions) <= counts["bodies"],
             "whole-module or workload instruction evidence differs")
     thread_init = target.threads and {"MemoryInit", "DataDrop"} <= requirements.keys() <= THREAD_BULK
     if row["bulk"]:
         group = "copy-fill-enabled"
-    elif not modern:
-        group = "legacy-default-thread-initialization" if thread_init else "legacy-default-bulk-memory"
     elif not enabled:
         group = "full-bulk-memory-disabled"
     elif thread_init:
@@ -184,7 +191,7 @@ def decode_proof(row, directory, target, tools, decoder, guest, controls):
     return imports, enabled, group, sha(saved)
 
 
-def cell(row, root, target, tools, decoder, seeds, expected, controls):
+def cell(row, root, target, tools, decoder, seeds, expected):
     suite, runtime, wasm = tools
     relative = Path(row["language"]) / target.name / f"simd-{int(row['simd'])}-bulk-{int(row['bulk'])}"
     require(str(relative) == row["directory"], "wrong cell directory")
@@ -192,19 +199,13 @@ def cell(row, root, target, tools, decoder, seeds, expected, controls):
     require(row == read(directory / "result.json") and row["status"] == "pass" and set(row["runs"]) == set(ENGINES),
             "original cell and execution records disagree")
     guest, source = compile_proof(row, directory, target, seeds, suite)
-    imports, enabled, group, decode_hash = decode_proof(row, directory, target, tools, decoder, guest, controls)
+    imports, enabled, group, decode_hash = decode_proof(row, directory, target, tools, decoder, guest)
     owner = owner_proof(wasm, directory, row, target, imports, guest, suite.SHARED_MEMORY_PAGES)
     results, streams = {}, {}
     vm = row["runs"]["int"]["argv"][0]
     for engine in ENGINES:
         run = row["runs"][engine]
-        if controls == "decoded requirements":
-            argv = suite.optional_runtime_args(vm, engine, target, imports, owner, guest, simd=row["simd"], bulk_memory=enabled)
-        else:
-            argv = runtime.runtime_args(vm, engine, target, imports, owner, guest)
-            if controls == "SIMD disables only" and not row["simd"]:
-                start = argv.index("--run")
-                argv[start:start] = ["--wasm-feature-disable-simd", "--wasm-feature-disable-relaxed-simd"]
+        argv = suite.optional_runtime_args(vm, engine, target, imports, owner, guest, simd=row["simd"], bulk_memory=enabled)
         require(run["argv"] == argv, f"{engine} invocation differs")
         stdout = (directory / (engine + ".out")).read_bytes()
         stderr = (directory / (engine + ".err")).read_bytes()
@@ -232,7 +233,8 @@ def qualify(args):
     pins = {"runner_sha256": digest(args.suite_dir / "optional_isa_suite.py"),
             "runtime_runner_sha256": digest(args.suite_dir / "sysroot_suite.py"), "decoder_sha256": digest(args.decoder),
             "imports_sha256": digest(Path(wasm.__file__)), "fixtures": {f: digest(suite.FIXTURES / f) for f in fixtures}}
-    controls = "decoded requirements" if hasattr(suite, "optional_runtime_args") else LEGACY_POLICIES[pins["runner_sha256"]]
+    require(hasattr(suite, "optional_runtime_args"), "use the historical checker for pre-policy records")
+    controls = "decoded requirements"
     report = {"checker_sha256": digest(Path(__file__)), "producer": pins, "profiles": profiles, "source_results": {},
               "runtime_feature_controls": controls,
               "bulk_memory_cells": Counter(), "cell_evidence": {}, "differences": []}
@@ -266,7 +268,7 @@ def qualify(args):
                 require(type(key[2]) is bool and type(key[3]) is bool and key in plan and key not in cells,
                         f"{directory}, row {number}: duplicate or unplanned cell {key}")
                 try:
-                    results, source, proof = cell(row, directory, targets[key[1]], tools, args.decoder, seeds, expected, controls)
+                    results, source, proof = cell(row, directory, targets[key[1]], tools, args.decoder, seeds, expected)
                 except (ValueError, OSError, KeyError, TypeError, IndexError, subprocess.SubprocessError) as exc:
                     raise ValueError(f"{row['directory']}: {exc}") from exc
                 require(sources.setdefault(key[:2], source) == source, f"{key}: compiler, source, sysroot or VM path differs")

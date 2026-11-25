@@ -1,11 +1,11 @@
 {
   "status": "requalification-in-progress",
   "vm_repository": "https://github.com/UlteSoft/uwvm2-ros",
-  "vm_commit": "2f99ad98847c54b362c77d21e65e92ba453e335b",
-  "vm_tree": "43113a82f05dde94d66bd651ae6278aa53c9349e",
-  "candidate_release_status": "five-host-binaries-published-awaiting-sdk-matrix",
+  "vm_commit": "eef6873385a82fffe5b0f050300592b91737cdf1",
+  "vm_tree": "0d3db10a1f0bfc5aa2cc77b392a5150226371738",
+  "candidate_release_status": "qualification-planned",
   "candidate_sysroot_plan": "cfamily-sysroot-matrix.json",
-  "current_runtime_records": [
+  "historical_runtime_records": [
     "cfamily-open-library-matrix.json",
     "cfamily-sysroot-matrix.json",
     "objc-library-matrix.json"

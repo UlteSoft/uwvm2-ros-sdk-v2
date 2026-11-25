@@ -5,11 +5,10 @@ import hashlib
 import itertools
 import json
 from pathlib import Path
-import re
 import struct
 
 from optional_isa_suite import ISA_KEYS, LANGUAGES, PROFILE_KEYS, fields, memory_owner
-from sysroot_suite import SHARED_MEMORY_PAGES, capture, digest, vm_elf_host
+from sysroot_suite import SHARED_MEMORY_PAGES, capture, digest, installed_frontend
 
 HERE = Path(__file__).resolve().parent
 CFAMILY = HERE.parent
@@ -109,18 +108,9 @@ def expected(language):
 
 
 def sdk_identity(sdk, language):
-    name = LANGUAGES[language][1]
-    driver = sdk / "bin" / name
-    selection = sdk / "selection.json"
-    config = json.loads(selection.read_bytes())
-    frontend_hash = digest(driver)
-    require(config["language"] == language and config["mode"] == "binary" and config["platform"] == "generic"
-            and re.fullmatch("[0-9a-f]{40}", config["commit"]), f"expected installed generic binary {language} SDK: {sdk}")
-    require(config["files"]["bin/" + name]["sha256"] == frontend_hash and config["host"] == vm_elf_host(driver),
-            f"frontend differs from installed binary SDK receipt: {driver}")
-    return {"root": str(sdk), "selection_sha256": digest(selection), "commit": config["commit"], "host": config["host"],
-            "frontend_sha256": frontend_hash, "imports_reader_sha256": digest(sdk / "install/imports.py"),
-            "artifact_reader_sha256": digest(sdk / "install/artifacts.py")}
+    record = installed_frontend(sdk, language, LANGUAGES[language][1])
+    require(record["mode"] == "binary", f"expected a binary SDK selection for production timing: {sdk}")
+    return record
 
 
 def build(args, row, out, target, simd, inspect, uleb):
@@ -128,7 +118,7 @@ def build(args, row, out, target, simd, inspect, uleb):
     sdk, workload = args.sdks[language], WORKLOADS[language]
     _, driver, _, standard = LANGUAGES[language]
     guest = out / "guest.wasm"
-    command = [sdk / "bin" / driver, "--target", f"wasm{target.bits}", "--core", "3.0", "--std", standard,
+    command = [sdk / "bin" / driver, "--target", target.image, "--core", "3.0", "--std", standard,
                "-O3", "--build-receipt", "--mte" if target.mte else "--no-mte", "--eh" if target.eh else "--no-eh",
                "--threads" if target.threads else "--no-threads", "-msimd128" if simd else "-mno-simd128"]
     if target.threads:
@@ -144,26 +134,21 @@ def build(args, row, out, target, simd, inspect, uleb):
     receipt_path = guest.with_suffix(".wasm.wros-build.json")
     receipt = json.loads(receipt_path.read_bytes())
     profile = receipt["profile"]
-    wanted = {"address_bits": target.bits, "wasm_version": "3.0", "threads": target.threads, "mte": target.mte,
-              "exceptions": "eh" if target.eh else "noeh",
-              "abi": "wasi_snapshot_preview1" if target.bits == 32 else "uwvm-preview1-memory64-extension"}
     guest_hash = digest(guest)
     require(receipt["language"] == language and receipt["artifact_sha256"] == guest_hash and
             receipt["compiler_sha256"] == args.sdk_receipts[language]["frontend_sha256"] and
-            all(profile.get(k) == v for k, v in wanted.items()) and
+            profile == target.profile.to_dict() and
             all(receipt["optional_isa"].get(k) is simd for k in ("simd128", "relaxed_simd")),
             "SDK receipt differs from requested compiler, profile or artifact")
     row.update(wasm_sha256=guest_hash, receipt_sha256=digest(receipt_path), sdk_profile=profile,
                optional_isa=receipt["optional_isa"], sysroot_sha256=receipt["sysroot_sha256"])
     if "objc_runtime_sha256" in receipt:
         row["objc_runtime_sha256"] = receipt["objc_runtime_sha256"]
-    widths = []
-    row["imports"] = imports = inspect(guest.read_bytes(), memory_types=widths, memory_limits=True)
-    require(widths == [target.bits], f"unexpected linear memory widths {widths}")
+    row["imports"] = imports = target.inspect_guest(inspect, guest.read_bytes())
     wasi = [i for i in imports if i["module"] == "wasi_snapshot_preview1"]
     require(all(i["kind"] == 0 and i["name"].endswith("_wasm64") == (target.bits == 64) for i in wasi)
             and any(i["name"].removesuffix("_wasm64") == "clock_time_get" for i in wasi), "incorrect guest clock or ABI")
-    owner = memory_owner(out, target, imports, uleb) if target.threads else None
+    owner = memory_owner(out, target, imports, uleb, inspect) if target.threads else None
     if owner:
         row["owner_sha256"] = digest(owner)
     else:

@@ -17,7 +17,7 @@ For example, compile an ordinary Wasm64 C++ application with scalar vector code 
 
 ## Qualify the final module
 
-The suite builds 256 modules across four languages, sixteen combinations of pointer width, MTE, threads and EH, and the four SIMD/copy settings. Both u2ros INT and LLVM AOT execute every linked and decoded module, including modules that fail the instruction check. The runtime binary and its build receipt must match the selected VM pin.
+The suite builds 256 modules across four languages, sixteen release profiles covering plain wasm32, plain wasm64, untagged and tagged wasm64_adm16, each with threads and EH on or off, and the four SIMD/copy settings. Both u2ros INT and LLVM AOT execute every linked and decoded module, including modules that fail the instruction check. The runtime binary and its build receipt must match the selected VM pin.
 
 ```sh
 (cd src/qualification/cfamily/decoder && cargo build --release --locked --offline)
@@ -28,13 +28,13 @@ python3 src/qualification/cfamily/optional_isa_suite.py \
   --work /work/isa-matrix --seed 0x64100807 --jobs 4
 ```
 
-Run a single cell by adding `--language objc --profile wasm32-wasip1-threads-noeh-mte --simd off --bulk on`. Only the selected language's SDK path is required. Use an empty output directory for each run. A VM built from a different revision can be selected with `--vm-target` pointing to a JSON file containing the reviewed `vm_commit` and `vm_tree`, and `--vm-receipt` pointing to that binary's build receipt.
+Run a single cell by adding `--language objc --profile wasm64-wasip1-threads-core3.0-noeh-mte-adm16 --simd off --bulk on`. Only the selected language's SDK path is required. Use an empty output directory for each run. A VM built from a different revision can be selected with `--vm-target` pointing to a JSON file containing the reviewed `vm_commit` and `vm_tree`, and `--vm-receipt` pointing to that binary's build receipt.
 
 Each program allocates real heap storage, calculates 64 unsigned vector lanes, fills a subrange, and performs overlapping moves in both directions followed by a zero-length move. Objective-C uses a class message and Objective-C++ also instantiates a C++ template. The operation sources and seed sequence are identical across the four code generation settings. The fixed seeds include zero, one, the high bit, and all bits set. `--random-cases` sets the additional case count, with four by default. Omitting `--seed` selects a random seed and records it in `inputs.json`.
 
 The independent Python model writes `expected.bin` with the seed, every lane, the unsigned sum and every byte of the 64-byte buffer after each memory operation. Both engines must emit exactly those bytes. The row records the first differing offset when a comparison fails.
 
-For `-mno-simd128` builds, both engines run with `--wasm-feature-disable-simd` and `--wasm-feature-disable-relaxed-simd`. For `-mno-bulk-memory-opt` builds, both engines also use `--wasm-feature-disable-bulk-memory` whenever the final module has no independent bulk-memory requirement. The `vm_bulk_memory` field in each `result.json` records the VM setting and the count of each requirement found in that module.
+For `-mno-simd128` builds, both engines run with `--wasm-policy-global parser.simd off` and `--wasm-policy-global parser.relaxed-simd off`. For `-mno-bulk-memory-opt` builds, both engines also use `--wasm-policy-global parser.bulk-memory off` whenever the final module has no independent bulk-memory requirement. The `vm_bulk_memory` field in each `result.json` records the VM setting and the count of each requirement found in that module.
 
 uwvm requires bulk-memory for a data count section (even with a count of zero), a passive data segment, an active data segment with an explicit memory index (even zero), or a passive or declarative element segment. The instructions `memory.init`, `data.drop`, `table.init`, `elem.drop`, `table.copy` and `table.fill` also require it. For example, the threaded fixtures retain bulk-memory to initialize and drop passive data. Active element segments and `table.get`, `table.set`, `table.grow` and `table.size` can run with bulk-memory disabled under the suite's Core 3.0 settings.
 
@@ -52,7 +52,7 @@ python3 src/qualification/cfamily/optional_isa_pairs.py --results /work/isa-matr
 
 The checker re-decodes each saved Wasm with the original decoder, verifies the fixture hashes, seed sequence and independent oracle, then compares the recorded exit code and both raw output streams. Each pair holds the language, guest profile and other switch fixed. A full matrix has 128 SIMD pairs and 128 copy/fill pairs **per engine**. The report records stream digests and identifies each differing pair. It counts threaded startup that requires bulk-memory separately from execution with bulk-memory disabled.
 
-`--results` accepts one suite work directory or the parent of individually recorded profile directories. For one profile, add `--profile wasm32-wasip1-noeh-nomte`. For archived public runs, select the matching producer sources with `--suite-dir`. Use `--qualification-receipt` and `--receipt-sha256` to verify the per-profile records against a trusted aggregate receipt. The report preserves the producer's VM identity and runtime feature policy, including the defaults used by early releases. Write it to a new path outside the source evidence.
+`--results` accepts one suite work directory or the parent of individually recorded profile directories. For one profile, add `--profile wasm32-wasip1-core3.0-noeh-nomte`. For archived public runs, select the matching producer sources with `--suite-dir`. Use `--qualification-receipt` and `--receipt-sha256` to verify the per-profile records against a trusted aggregate receipt. The report preserves the producer's VM identity and runtime feature policy, including the defaults used by early releases. Write it to a new path outside the source evidence.
 
 ## Compare a scalar guest in Wasmtime
 
@@ -60,7 +60,7 @@ Build the Wasmtime C API reference host from its pinned release using the [refer
 
 ```sh
 set -eu
-cell=/work/isa-matrix/c/wasm32-wasip1-noeh-nomte/simd-0-bulk-0
+cell=/work/isa-matrix/c/wasm32-wasip1-core3.0-noeh-nomte/simd-0-bulk-0
 out=/work/wasmtime-scalar-c
 mkdir -p "$out"
 /work/qualification-host 32 noeh "$cell/guest.wasm" - "$out/host.log" \

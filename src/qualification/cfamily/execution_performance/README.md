@@ -1,6 +1,6 @@
 # C-family execution matrix
 
-The runner builds one pinned library workload with each installed C, C++, Objective-C or Objective-C++ frontend. Its plan has 640 cells across five Linux host ABIs. Each host and language has sixteen combinations of guest pointer width, exception handling, threads and SIMD for each MTE setting. `--list` prints one JSON object per planned cell. Execution collects the cells for one host per invocation. [Acceptance criteria](../../../../document/en/qualification.md#c-family-execution-comparisons)
+The runner builds one pinned library workload with each installed C, C++, Objective-C or Objective-C++ frontend. Its plan has 640 cells across five Linux host ABIs. Each host and language runs the 16 release profiles with SIMD on and off. The four memory configurations are plain wasm32, plain wasm64, untagged wasm64_adm16 and tagged wasm64_adm16. Each has private and threaded variants with EH on and off. `--list` prints one JSON object per planned cell. Execution collects the cells for one host per invocation. [Acceptance criteria](../../../../document/en/qualification.md#c-family-execution-comparisons)
 
 ## Run one cell
 
@@ -14,7 +14,7 @@ export TMPDIR="$scratch/tmp"
 python3 -I -B "$suite/matrix.py" --list > "$scratch/plan.jsonl"
 python3 -I -B "$suite/matrix.py" \
     --host linux-x86_64 --language c --cc-sdk "$C_SDK" \
-    --profile wasm32-wasip1-noeh-nomte --simd on \
+    --profile wasm32-wasip1-core3.0-noeh-nomte --simd on \
     --vm "$VM" --decoder "$DECODER" \
     --wasmtime-host "$CAPI_HOST" --wasmtime-cli "$WASMTIME" \
     --work "$scratch/lz4-wasm32"
@@ -33,7 +33,7 @@ python3 -I -B "$suite/matrix.py" \
     --work "$scratch/full-host"
 ```
 
-The runner infers the host from the VM's ELF header. Valid selectors include `--width 32|64` and `--eh`, `--threads`, `--simd`, `--mte` with `on|off`. `--language objc --mte on` selects sixteen cells. Each independent run takes an empty work directory. The default is a fresh directory under the checkout's `.tmp`. Compiler temporaries, caches, captures and generated Wasm stay within the run. `--cpu N` chooses the logical CPU. `--samples N` sets an even number of pairs, with ten by default. `--correctness-only` or `--environment user-qemu` collects functional evidence only. `--isolation-receipt FILE` records the external isolation receipt's hash.
+The runner infers the host from the VM's ELF header. Valid selectors include `--width 32|64` and `--eh`, `--threads`, `--simd`, `--mte` with `on|off`. `--language objc --mte on` selects eight cells per host. Each independent run takes an empty work directory. The default is a fresh directory under the checkout's `.tmp`. Compiler temporaries, caches, captures and generated Wasm stay within the run. `--cpu N` chooses the logical CPU. `--samples N` sets an even number of pairs, with ten by default. `--correctness-only` or `--environment user-qemu` collects functional evidence only. `--isolation-receipt FILE` records the external isolation receipt's hash.
 
 ## Workloads and expected output
 
@@ -42,7 +42,7 @@ The runner infers the host from the VM's ELF header. Valid selectors include `--
 - Objective-C runs the existing GCC Object client, then times 65,536 dispatches through GCC 15.2.0's `class` and `isEqual:` methods on two live objects. [Source pin](../../objc/upstreams.json) · [Client](../../objc/clients/gcc-object.m) · [Guest](gcc-object.m)
 - Objective-C++ runs the Chromium 143 swizzler client, then times 4,096 scoped swaps, calls to the original implementation and restored dispatches. The independent oracle sums the two original scores and the replacement score. [Source pin](../../objc/upstreams.json) · [Client](../../objc/clients/chromium-swizzler.mm) · [Guest](chromium-swizzler.mm)
 
-Each cell records the installed selection, frontend, sysroot closure, upstream commits, source hashes, exact build arguments, SDK sidecar, actual imports and linked-opcode counts. A threaded profile uses an owner with the same limits as the guest's shared `env.memory`. The workload runs on one guest thread. An EH or SIMD setting records which operations the compiler may use. The opcode counts show what appeared in the linked module. Dedicated feature probes exercise exception paths and alternative vector and bulk-memory lowering. [ISA qualification](../../../../document/en/cfamily-optional-instructions.md)
+Each cell records the installed selection, frontend, sysroot closure, upstream commits, source hashes, exact build arguments, SDK sidecar, actual imports and linked-opcode counts. A threaded profile uses an owner with the same bounds, width, ADM bits, tag mode and page geometry as the guest's shared `env.memory`. The workload runs on one guest thread. An EH or SIMD setting records which operations the compiler may use. The opcode counts show what appeared in the linked module. Dedicated feature probes exercise exception paths and alternative vector and bulk-memory lowering. [ISA qualification](../../../../document/en/cfamily-optional-instructions.md)
 
 ## Reference engines
 
@@ -56,7 +56,7 @@ export CAPI_HOST="$scratch/qualification-host"
 
 The stock CLI supplies an independent comparison for private wasm32 guests. The C API adapter also implements the SDK's `_wasm64` interfaces and supplies the shared-memory owner when the guest's imports are supported. A stock wasm64 import or an unsupplied shared owner has a specific capability entry. An actual `wasi.thread-spawn` import exceeds the C API adapter's current coverage. Wasmtime 32-bit Pulley observations are diagnostic. The runner checks the reference ELF, the VM ELF, the selected execution environment and the native compilation backend before computing a performance ratio.
 
-For a tagged module, supply WAVM mt-2 with the WROS wire and private ownership patches. The runner verifies the exposed ownership and checked software-MTE options, fingerprints the executable and loaded WAVM library, and enables direct tail calls if the build advertises them. Shared ownership and 32-bit WAVM hosts remain open under this port. Unsupported opcodes and unresolved imports retain their diagnostics. The WROS software-MTE comparison executes the same tagged guest with checking enabled and disabled, including when the external reference is unavailable. [WAVM source and build](../wavm_reference/UPSTREAM.md)
+The pinned Wasmtime CLI and C API accept plain-memory profiles. The pinned WAVM mt-2 port implements the older packed-v1 ownership instructions. Its decoder and stock Wasmtime lack the ADM memory declaration used by both wasm64_adm16 flavors. The runner records these reference comparisons as unavailable. The WROS software-MTE comparison executes the same tagged guest with checking enabled and disabled, including when the external reference is unavailable. [WAVM source and build](../wavm_reference/UPSTREAM.md)
 
 ## Read the evidence
 
