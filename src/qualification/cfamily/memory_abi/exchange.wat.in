@@ -1,0 +1,45 @@
+;; The runner instantiates this once per direction, swapping the two C export namespaces.
+;; P and Q denote the native Wasm pointer types of src and dst.
+(module
+  (import "src" "layout" (func $layout_src (result i64)))
+  (import "app.peer" "layout" (func $layout_dst (result i64)))
+  (import "app.peer" "native_read" (func $dst_native_read (param Q) (result i32)))
+  (import "app.peer" "prepare" (func $dst_prepare (result Q)))
+  (import "src" "prepare" (func $prepare (result P)))
+  (import "src" "native_pointer" (func $pass (param P) (result P)))
+  (import "src" "native_read" (func $read (param P) (result i32)))
+  (import "src" "native_size" (func $size (param P) (result P)))
+  (import "src" "peer_exchange" (func $peer (param i64 i32 i32) (result i32)))
+  (import "src" "wire_write" (func $src_write (param i64 i32 i32 i32) (result i32)))
+  (import "src" "wire_read" (func $src_read (param i64 i32 i32) (result i32)))
+  (import "app.peer" "wire_write" (func $dst_write (param i64 i32 i32 i32) (result i32)))
+  (import "app.peer" "wire_read" (func $dst_read (param i64 i32 i32) (result i32)))
+  (import "OWNER" "memory" (memory MEM_TYPE PAGES PAGES shared))
+
+  (func $check (param $ok i32) (if (i32.eqz (local.get $ok)) (then unreachable)))
+  (func (export "_start")
+    (local $p P) (local $q Q)
+    (call $check (i64.eq (call $layout_src) (i64.const SRC_LAYOUT)))
+    (call $check (i64.eq (call $layout_dst) (i64.const DST_LAYOUT)))
+    (local.set $p (call $pass (call $prepare)))
+    (call $check (P.eq (local.get $p) (P.const NATIVE_POINTER)))
+    (call $check (i32.eq (call $read (local.get $p)) (i32.const 197)))
+    (call $check (P.eq (call $size (P.const -2)) (P.const -2)))
+    (local.set $q (call $dst_prepare))
+    (call $check (Q.eq (local.get $q) (Q.const DST_NATIVE_POINTER)))
+    (call $check (i32.eq (call $dst_native_read (local.get $q)) (i32.const 197)))
+
+    ;; An offset rejected by C must never become a valid low 32-bit offset.
+    (call $check (i32.eqz (call $src_write (i64.const 4294967296) (i32.const 1) (i32.const 0) (i32.const 7))))
+    (call $check (i32.eq (call $dst_read (i64.const -1) (i32.const 1) (i32.const 0)) (i32.const 256)))
+    (call $check (i32.eqz (call $dst_write (i64.const 31) (i32.const 2) (i32.const 0) (i32.const 7))))
+    (call $check (i32.eq (call $src_read (i64.const 1) (i32.const 0) (i32.const 0)) (i32.const 256)))
+
+    ;; The C caller's actual imports resolve directly to the other C binary. Both
+    ;; calls address the same destination byte. There is no intermediate buffer.
+    (call $check (i32.eq (call $peer (i64.const 19) (i32.const 4) (i32.const 77)) (i32.const 77)))
+    (call $check (i32.eq (call $dst_read (i64.const 19) (i32.const 4) (i32.const 3)) (i32.const 77)))
+    (call $check (i32.eq (i32.load8_u (Q.const DST_PUBLIC_LAST)) (i32.const 77)))
+    (i32.store8 (Q.const DST_PUBLIC_LAST) (i32.const 244))
+    (call $check (i32.eq (call $dst_read (i64.const 19) (i32.const 4) (i32.const 3)) (i32.const 244)))
+    DIRECT_CHECK))

@@ -156,14 +156,15 @@ def reject_component_name(name):
         raise ValueError("WASI P2/P3 and Component Model interfaces are prohibited: " + name)
 
 
-def inspect(data, *, memory_limits=False, memory_types=None):
-    """Return function imports and their actual type-section signatures."""
+def inspect(data, *, memory_limits=False, memory_types=None, defined_function_exports=None):
+    """Return imports and optionally collect signatures of locally defined function exports."""
     source=Reader(data)
     require_core(source)
     types=[];imports=[];seen=set()
+    function_types=[];imported_functions=0;export_names=set()
     while source.position<len(source.data):
         section=source.byte();body=Reader(source.take(source.uint()))
-        if section in (1,2,5,7):
+        if section in (1,2,5,7) or (section==3 and defined_function_exports is not None):
             if section in seen:raise ValueError('duplicate type/import/memory/export section')
             seen.add(section)
         if section==0:
@@ -177,9 +178,22 @@ def inspect(data, *, memory_limits=False, memory_types=None):
             body.end()
         elif section==7:
             for _ in range(body.count()):
-                reject_component_name(body.name())
-                body.byte()
-                body.uint()
+                name=body.name()
+                reject_component_name(name)
+                kind,index=body.byte(),body.uint()
+                if defined_function_exports is not None:
+                    if name in export_names:raise ValueError("duplicate Wasm export name")
+                    export_names.add(name)
+                    if kind==0 and index>=imported_functions:
+                        local=index-imported_functions
+                        if local>=len(function_types):raise ValueError("invalid function export index")
+                        defined_function_exports[name]=types[function_types[local]]
+            body.end()
+        elif section==3 and defined_function_exports is not None:
+            for _ in range(body.count()):
+                index=body.uint()
+                if index>=len(types) or types[index] is None:raise ValueError("invalid defined function type")
+                function_types.append(index)
             body.end()
         elif section==1:
             types=body.types()
@@ -191,6 +205,7 @@ def inspect(data, *, memory_limits=False, memory_types=None):
                 reject_component_name(name)
                 row={'module':module,'name':name,'kind':kind}
                 if kind==0:
+                    imported_functions+=1
                     index=body.uint()
                     if index>=len(types) or types[index] is None:
                         raise ValueError('function import type index is not an available function type')

@@ -1,5 +1,6 @@
 """Wasm-only C and C++ compiler driver. Validate imports before publishing output."""
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -69,7 +70,57 @@ def shared_memory_link_flags(profile, pages, *, wasi_crt=False):
     return flags
 
 
-def audit(data, profile, shared_memory_pages=None, *, memory64=None):
+def guest_bindings(contracts):
+    """Check the receipt representation before accepting a declared guest import."""
+    approved = {}
+    if not isinstance(contracts, dict) or len(contracts) > 64:
+        raise ValueError("invalid guest module contracts")
+    for module, contract in contracts.items():
+        if not re.fullmatch(r"app\.[a-z][a-z0-9_-]{0,62}", module, re.ASCII):
+            raise ValueError("guest module name must be app.<lowercase application id>")
+        if not isinstance(contract, dict) or set(contract) != {"sha256", "functions"}:
+            raise ValueError("invalid guest module contract")
+        if not isinstance(contract["sha256"], str) or not re.fullmatch("[0-9a-f]{64}", contract["sha256"]):
+            raise ValueError("invalid guest module digest")
+        functions = contract["functions"]
+        if not isinstance(functions, dict) or not 0 < len(functions) <= 256:
+            raise ValueError("expected 1..256 selected guest functions")
+        for name, sig in functions.items():
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]{0,126}", name, re.ASCII):
+                raise ValueError("invalid guest function export name")
+            if not isinstance(sig, dict) or set(sig) != {"params", "results"} or any(
+                    not isinstance(types, list) or len(types) > 32 or
+                    any(t not in ("i32", "i64", "f32", "f64") for t in types) for types in sig.values()):
+                raise ValueError("guest functions must use scalar numeric parameters and results")
+            approved[module, name] = sig["params"], sig["results"]
+    return approved
+
+
+def read_guest_contracts(specs):
+    contracts = {}
+    for module, filename, names in specs:
+        if module in contracts or len(contracts) >= 64:
+            raise ValueError("duplicate or excessive guest module declarations")
+        selected = names.split(",")
+        if len(selected) > 256 or len(set(selected)) != len(selected):
+            raise ValueError("duplicate or excessive guest function selections")
+        data = artifacts.read_bounded(Path(filename))
+        if any(name in ("linking", artifacts.NOTE) for _, _, name, _ in artifacts.sections(data)):
+            raise ValueError("guest import provider must be a linked Wasm module")
+        exports = {}
+        inspect(data, defined_function_exports=exports)
+        functions = {}
+        for name in selected:
+            if name not in exports:
+                raise ValueError(f"provider lacks locally defined function export {module}.{name}")
+            params, results = exports[name]
+            functions[name] = {"params": params, "results": results}
+        contracts[module] = {"sha256": hashlib.sha256(data).hexdigest(), "functions": functions}
+    guest_bindings(contracts)
+    return contracts
+
+
+def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_imports=None):
     """Allow exact ROS signatures and the selected pointer-width Preview1 ABI.
 
     Preview1 does not standardize memory64: the matching UWVM sysroot uses
@@ -108,6 +159,8 @@ def audit(data, profile, shared_memory_pages=None, *, memory64=None):
     selected_owner = False
     memory_types = []
     allow_memory64 = profile.memory64_enabled(memory64)
+    guests = guest_bindings(guest_imports) if guest_imports is not None else {}
+    used_guests = set()
     for row in inspect(data, memory_limits=shared_memory_pages is not None, memory_types=memory_types):
         if (shared_memory_pages is not None and not selected_owner and row["kind"] == 2
                 and (row["module"], row["name"]) == ("env", "memory")):
@@ -117,9 +170,15 @@ def audit(data, profile, shared_memory_pages=None, *, memory64=None):
                 raise ValueError(f"expected a bounded shared wasm{profile.address_bits} env.memory with the selected maximum")
             selected_owner = True
             continue
-        expected = approved.get((row["module"], row["name"]))
+        key = (row["module"], row["name"])
+        expected = approved.get(key)
+        if key in guests:
+            used_guests.add(key)
+            expected = guests[key]
         if row["kind"] != 0 or expected != (row.get("params"), row.get("results")):
             raise ValueError(f"unauthorized import or signature {row['module']}.{row['name']}")
+    if used_guests != guests.keys():
+        raise ValueError("a selected guest function is absent from the linked imports")
     if memory_types and memory_types[0] != profile.address_bits:
         raise ValueError("primary linear memory width differs from the selected LLVM guest ABI")
     if not allow_memory64 and 64 in memory_types:
@@ -153,6 +212,9 @@ def main(language, compile_native):
     parser.add_argument("-l", "--link-library", dest="libraries", action="append", default=[],
                         help="link a named bundled WASIp1 archive after the application inputs")
     parser.add_argument("--export", action="append", default=[])
+    parser.add_argument("--guest-import", action="append", nargs=3, default=[],
+                        metavar=("MODULE", "PEER_WASM", "FUNCTIONS"),
+                        help="import selected comma-separated numeric functions from a linked app.<id> guest")
     parser.add_argument("-O", choices=list("0123sz"))
     parser.add_argument("-g", "--debug", dest="g", action="store_true", default=None)
     parser.add_argument("--no-debug", dest="g", action="store_false", default=None)
@@ -166,6 +228,9 @@ def main(language, compile_native):
                             help="set Clang's C++ constant evaluation step limit")
     a = parser.parse_args()
     try:
+        if a.compile_only and a.guest_import:
+            raise ValueError("--guest-import is a final-link option")
+        contracts = read_guest_contracts(a.guest_import)
         profile, selected = qualification.frontend_profile(a, language)
         a.memory64 = profile.memory64_enabled(a.memory64)
         if a.compile_only and a.shared_memory_pages is not None:
@@ -238,7 +303,9 @@ def main(language, compile_native):
                 data = artifacts.seal_object(data, profile.to_dict(), record["compiler_sha256"], record["closure_sha256"], admission.get("release_sha256"), disabled=disabled)
             else:
                 data = artifacts.strip_notes(data)
-                audit(data, profile, a.shared_memory_pages, memory64=a.memory64)
+                audit(data, profile, a.shared_memory_pages, memory64=a.memory64, guest_imports=contracts)
+                if contracts:
+                    admission["guest_imports"] = contracts
                 if a.shared_memory_pages is not None:
                     admission["shared_memory_pages"] = a.shared_memory_pages
             staged.write_bytes(data)

@@ -12,6 +12,14 @@
 
 驱动会自动查找随包 C 绑定和所选平台的 C 头文件。WASIp1 C 库头文件可在 `include/sysroot/c/` 中逐份查看，编译时按标准名称引用，例如 `<stdio.h>`。C++ 工程也可引入这套 C 绑定，全部 C 入口在 C++98/03 下声明为 `throw()`，从 C++11 起为 `noexcept`。
 
+## 导入另一来宾模块的函数
+
+在 C 声明上标注 Clang 的 `import_module("app.buffer")` 与 `import_name("read_byte")`。先链接提供方，再给调用方的 `wrc` 或 `wrcc` 传入 `--guest-import app.buffer provider.wasm read_byte`。同一提供方的多个函数名以逗号分隔，多个提供方可重复使用该选项。部署时使用 `--wasm-preload-library provider.wasm app.buffer` 绑定提供方。
+
+驱动从提供方二进制的本地定义函数中读取准确的数值参数和结果类型，再与调用方最终产生的导入比对。使用 `--build-receipt` 会记录提供方的 SHA-256 摘要和选中签名，部署时可据此选择对应二进制。UWVM 的 `app.` 名称空间用于 Wasm 来宾模块。
+
+C 指针、`uintptr_t`、`size_t` 和含指针结构体遵循所选 C ABI。同 ABI 模块共享同一内存时，可以传递并解引用保留标签的原始指针。不同 ABI 间可由内存拥有者提供固定宽度的接口，例如 `uint32_t read_byte(uint64_t offset, uint32_t length, uint32_t index)`。拥有者先校验整个区间，再将偏移转换为本地地址。双方通过来宾函数调用访问同一字节，无需复制缓冲区。[ABI 与寻址宽度验证](../../../src/qualification/cfamily/memory_abi/README.md)
+
 ## WasmMTE 指针相减
 
 C、C++、Objective-C 和 Objective-C++ 中，同一数组内的指针相减，结果是带符号的元素距离。例如两个指针指向 12 字节的结构体，线性地址相距 60 字节，元素距离就是 5。开启 `--mte` 后，Clang 对线性内存 0 的数据指针先执行 `memtag.sub`，再除以元素大小。`--no-mte` 使用普通指针减法。两个 `uintptr_t` 值相减始终采用完整的无符号整数位宽，包括从指针显式转换得到的值。
