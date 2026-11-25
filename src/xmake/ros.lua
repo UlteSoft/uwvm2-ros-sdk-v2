@@ -1,9 +1,15 @@
 -- Include this file from a guest project's xmake.lua.
 local sdk = path.directory(path.directory(path.absolute(os.scriptdir())))
 set_defaultplat("wasm-wasip1")
-set_defaultarchs("wasm32")
 set_allowedplats("wasm-wasip1", "wasm-wasip1-threads")
-set_allowedarchs("wasm32", "wasm64")
+-- The public C-family selection owns this catalog. Script backends keep theirs under libexec.
+if os.isfile(path.join(sdk, "share/toolchains/portable/distribution.json")) then
+    set_defaultarchs("wasm64_adm16")
+    set_allowedarchs("wasm32", "wasm64", "wasm64_adm16")
+else
+    set_defaultarchs("wasm32")
+    set_allowedarchs("wasm32", "wasm64")
+end
 
 toolchain("uwrosv2.guest")
     set_kind("standalone")
@@ -11,7 +17,7 @@ toolchain("uwrosv2.guest")
 toolchain_end()
 
 rule("uwrosv2.source")
-    set_extensions(".c", ".cc", ".cpp", ".cxx", ".m", ".mm", ".rs", ".wat", ".ts", ".js", ".mjs", ".mod", ".py", ".java")
+    set_extensions(".c", ".cc", ".cpp", ".cxx", ".C", ".m", ".mm", ".rs", ".wat", ".ts", ".js", ".mjs", ".mod", ".py", ".java")
 rule_end()
 
 rule("uwrosv2.application")

@@ -7,8 +7,8 @@ import subprocess
 import sys
 import tempfile
 
-CFAMILY = {"c": ("wrc", "c", (".c",)), "cpp": ("wrcc", "c++", (".cpp", ".cxx", ".cc")),
-           "objc": ("wroc", "objc", (".m",)), "objcpp": ("wrocxx", "objc", (".m", ".mm"))}
+CFAMILY = {"c": ("wrc", "c", (".c",)), "cpp": ("wrcc", "c++", (".cpp", ".cxx", ".cc", ".C")),
+           "objc": ("wroc", "objc", (".m",)), "objcpp": ("wrocxx", "objc", (".m", ".mm", ".cc", ".cpp", ".cxx", ".C"))}
 GO_COMMANDS = {"go": "wrgo", "tinygo": "wrtg"}
 SCRIPT_COMMANDS = {"as": "wras", "js": "wrjs", "typescript": "wrts"}
 
@@ -92,7 +92,7 @@ def main():
     p.add_argument("--sdk", type=Path, required=True)
     p.add_argument("--language", choices=(*CFAMILY, "wat", "rust", "py", "java", *SCRIPT_COMMANDS, *GO_COMMANDS), required=True)
     p.add_argument("--platform", required=True)
-    p.add_argument("--abi", choices=("wasm32", "wasm64"), required=True)
+    p.add_argument("--abi", required=True, help="guest pointer ABI for the selected language")
     p.add_argument("--core", choices=("mvp", "3.0"), required=True)
     for key in ("eh", "mte", "memory64", "threads"):
         p.add_argument("--" + key, action=argparse.BooleanOptionalAction, required=True)
@@ -115,6 +115,9 @@ def main():
     selection = json.loads((args.sdk / "selection.json").read_bytes())
     if args.platform != selection["platform"] or args.language != selection["language"]:
         p.error("the requested platform and language must match the installed SDK selection")
+    # Each C-family driver checks the requested pointer ABI against its installed sysroot.
+    if args.language not in CFAMILY and args.abi not in ("wasm32", "wasm64"):
+        p.error("this language supports wasm32 or wasm64 guest ABIs")
     env = dict(os.environ, TMPDIR=str(args.output.parent.resolve()), PYTHONDONTWRITEBYTECODE="1")
     if args.language not in CFAMILY and (args.I or args.D or args.export or args.std or args.link_library):
         p.error("include paths, defines, link exports, libraries and standards require a C-family frontend")

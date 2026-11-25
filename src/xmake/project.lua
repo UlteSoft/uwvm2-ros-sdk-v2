@@ -29,11 +29,19 @@ function configure(target, sdk)
     local core = value(target, "core") or "3.0"
     assert(core == "3.0" or core == "mvp", "core must be 3.0 or mvp")
     local abi = value(target, "abi") or target:arch()
-    assert(abi == "wasm32" or abi == "wasm64", "abi must be wasm32 or wasm64")
+    local width, ignored = abi:match("^wasm(%d+)_adm(%d+)$")
+    if width then
+        assert(cfamily and (width == "32" or width == "64") and tostring(tonumber(ignored)) == ignored
+               and tonumber(ignored) < tonumber(width), "invalid C-family WasmADM pointer ABI")
+    else
+        assert(abi == "wasm32" or abi == "wasm64", "invalid guest pointer ABI")
+    end
     local memory64 = boolean(target, "memory64", core == "3.0")
     local rust_bindings = lang == "rust" and selected.mode == "bindings"
     local eh = boolean(target, "eh", core == "3.0" and not rust_bindings and lang ~= "as")
-    local mte = boolean(target, "mte", not rust_bindings)
+    local adm_bits = tonumber(ignored) or 0
+    local mte = boolean(target, "mte", not rust_bindings and (not cfamily or adm_bits >= 4))
+    assert(not cfamily or not mte or adm_bits >= 4, "C-family MTE requires at least four ADM bits")
     local threaded_platform = target:plat() == "wasm-wasip1-threads"
     local threads = boolean(target, "threads", threaded_platform)
     assert(not threaded_platform or threads, "the threaded Xmake platform requires threads")

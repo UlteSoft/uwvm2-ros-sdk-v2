@@ -2,7 +2,7 @@
 
 [Typed pointers, secondary memories and imports](../cfamily-linear-memories.md)
 
-The wroc frontend builds a Core Wasm guest from .m source using the GNUstep and WROS headers in the selected SDK. The default profile uses wasm32, EH and WasmMTE with a single thread. Select --target wasm64, --threads, --no-mte or --no-eh to request another installed profile. The current sources and local compiler candidate unwind standard Wasm exceptions through GNUstep libobjc2 and libc++abi when EH is enabled. The Linux x86_64 candidate has run in both uwvm2-ros engines. The [qualification record](../../qualification/objc-library-matrix.json) tracks the five hosts and GitHub installs.
+The `wroc` frontend builds a Core Wasm guest from `.m` source using the GNUstep and WROS headers in the selected SDK. Its default profile is single-threaded `wasm64_adm16` with EH and WasmMTE enabled. Use `--target wasm32` or `--target wasm64` for plain memory, or select `--threads`, `--no-mte` and `--no-eh` independently on the ADM16 target. EH-enabled profiles include GNUstep libobjc2 and libc++abi for standard Wasm exception unwinding. Earlier execution results identify their own compiler and VM revisions. [Release profiles](../cfamily-release.md) · [GNUstep qualification](../../qualification/objc-library-matrix.json)
 
 ```sh
 "$UWVM_ROS_SDK_ROOT/bin/wroc" --platform generic --reactor --export _start main.m -o scene.wasm

@@ -239,8 +239,10 @@ class GitTree:
     def git(self, *args, data=None):
         return subprocess.check_output([*self.command, *args], input=data)
 
-    def files(self, roots):
+    def files(self, roots, *, required=True):
         roots = sorted(set(map(safe_path, roots)))
+        if not roots:
+            return {}
         rows = self.git("--literal-pathspecs", "ls-tree", "-rz", self.commit, "--", *roots)
         result = {}
         for row in filter(None, rows.split(b"\0")):
@@ -250,9 +252,10 @@ class GitTree:
             if kind != "blob" or mode not in ("100644", "100755") or not re.fullmatch(r"[0-9a-f]{40}", oid):
                 raise ValueError("selection contains a non-regular Git entry: " + name)
             result[name] = (oid, int(mode, 8) & 0o777)
-        for root in roots:
-            if root not in result and not any(name.startswith(root + "/") for name in result):
-                raise ValueError("release is missing " + root)
+        if required:
+            for root in roots:
+                if root not in result and not any(name.startswith(root + "/") for name in result):
+                    raise ValueError("release is missing " + root)
         return result
 
     def contains(self, name):
@@ -491,6 +494,80 @@ class GitTree:
 HOSTS = ("linux-x86_64", "linux-i686", "linux-aarch64", "linux-arm", "linux-armhf")
 
 
+class PackedAbiInputs:
+    """Read a selection from the requested SDK and its declared packed-v1 dependency."""
+
+    def __init__(self, sdk, host, lock, components):
+        revision = lock["sdk_commit"]
+        if (not re.fullmatch(r"[0-9a-f]{40}", revision) or not re.fullmatch(r"[0-9a-f]{40}", lock["vm_commit"])
+                or components not in (["vm"], ["cc", "vm"])):
+            raise ValueError("invalid packed-v1 dependency in " + host)
+        local = [*sdk.command, "--no-lazy-fetch"] if sdk.promisor and sdk.no_lazy_fetch else sdk.command
+        # Older partial clones have no local-only lookup switch. Fetch the one
+        # shallow dependency explicitly instead of starting an unbounded lazy fetch.
+        if (sdk.promisor and not sdk.no_lazy_fetch or
+                subprocess.run([*local, "cat-file", "-e", revision + "^{commit}"], capture_output=True).returncode):
+            if not sdk.promisor:
+                raise ValueError("missing packed-v1 dependency commit " + revision)
+            sdk.git("fetch", "--quiet", "--no-tags", "--no-recurse-submodules", "--no-write-fetch-head",
+                    "--depth=1", "--filter=blob:none", "origin", revision)
+        if sdk.git("rev-parse", "--verify", revision + "^{commit}").decode().strip() != revision:
+            raise ValueError("packed-v1 dependency commit differs from the release lock")
+        self.sdk = sdk
+        self.locked = GitTree(sdk.repository, revision)
+        self.commit = sdk.commit
+        self.cc = "cc" in components
+        self.roots = ["src/host-tools/uwvm2-ros/UPSTREAM.json"]
+        if self.cc:
+            self.roots.extend(("src/compilers/cc", "include/sysroot/c", "include/sysroot/c++",
+                               "share/toolchains/portable/sysroots", f"bin/packages/{host}/wrcc",
+                               "lib/wasm32-wasip1/core3.0-eh-mte", "lib/wasm64-wasip1/core3.0-eh-mte"))
+        self.foreign = set()
+        self.selected_roots = set()
+        self.record = dict(sdk_commit=revision, vm_commit=lock["vm_commit"], components=components)
+        origin = self.locked.json(self.roots[0])
+        if origin["commit"] != lock["vm_commit"]:
+            raise ValueError("packed-v1 VM origin differs from the release lock")
+
+    def origin(self, path):
+        return self.locked if any(path == root or path.startswith(root + "/") for root in self.roots) else self.sdk
+
+    def contains(self, path):
+        return self.origin(path).contains(path)
+
+    def json(self, path):
+        return self.origin(path).json(path)
+
+    def files(self, roots):
+        fixed = {root for root in roots if self.origin(root) is self.locked}
+        active = self.sdk.files(set(roots) - fixed)
+        if fixed:
+            required = self.locked.files(fixed)
+            present = self.sdk.files(fixed, required=False)
+            # Content-identical Git blobs (including LFS pointers) use the requested revision.
+            self.foreign.update(path for path, entry in required.items() if present.get(path) != entry)
+            self.selected_roots.update(fixed)
+            active.update(required)
+        return active
+
+    def materialize(self, files, destinations, cache):
+        for source, foreign in ((self.sdk, False), (self.locked, True)):
+            selected = {path: item for path, item in files.items() if (path in self.foreign) == foreign}
+            if selected:
+                source.materialize(selected, destinations, cache)
+
+
+def selection_inputs(tree, language, mode):
+    if (language not in ("js", "typescript", "py", "java", "rust", "tinygo", "go") or mode == "bindings"
+            or language == "java" and mode == "binary" or current_host() not in HOSTS):
+        return tree
+    manifest = host_manifest(tree)
+    lock = manifest.get("packed_abi_dependency")
+    if lock and language in lock["selections"]:
+        return PackedAbiInputs(tree, manifest["host"], lock, lock["selections"][language])
+    return tree
+
+
 def elf_host(path):
     """Classify a Linux executable or shared library from its ELF identity."""
     with Path(path).open("rb") as stream:
@@ -653,7 +730,12 @@ def official_host_plan(tree, host, mode):
             if not re.fullmatch("[0-9a-f]{40}", origin["tree"]):
                 raise ValueError("invalid upstream VM tree")
             record["tree"] = origin["tree"]
-        release = releases.get(tool, {})
+            if isinstance(tree, PackedAbiInputs):
+                record["sdk_dependency_commit"] = tree.locked.commit
+        if tool == "uwvm2-ros" and mode != "source" and isinstance(tree, PackedAbiInputs):
+            release = tree.locked.json(HOST_RELEASES)["tools"][tool]
+        else:
+            release = releases.get(tool, {})
         asset = release.get("hosts", {}).get(host) if release.get("commit") == commit else None
         if mode == "source":
             record["provider"] = "source"
@@ -844,7 +926,10 @@ def package_plan(tree, platform_name, language, mode, *, tinygo_llvm=None, rust_
     for locale in ("en", "zh"):
         roots.extend((f"document/{locale}/install-xmake.md", f"document/{locale}/languages/{language}.md"))
         if mode != "bindings" and language in ("c", "cpp", "objc", "objcpp"):
-            roots.append(f"document/{locale}/cfamily-optional-instructions.md")
+            roots.extend((f"document/{locale}/cfamily-optional-instructions.md",
+                          f"document/{locale}/cfamily-linear-memories.md", f"document/{locale}/cfamily-release.md"))
+        elif isinstance(tree, PackedAbiInputs):
+            roots.append(f"document/{locale}/cfamily-release.md")
     mappings = {ABI: ABI_INSTALLED, "src/xmake": "tools/xmake", "src/examples": "examples"}
     if platform_name != "generic":
         roots.append(f"src/examples/{platform_name}/{language}")
@@ -857,6 +942,11 @@ def package_plan(tree, platform_name, language, mode, *, tinygo_llvm=None, rust_
         if language not in manifest["selections"]:
             raise ValueError(f"this SDK revision has no {language} {mode} selection for {manifest['host']}")
         entry = manifest["selections"][language]
+        backend_manifest = manifest
+        if isinstance(tree, PackedAbiInputs) and tree.cc:
+            backend_manifest = host_manifest(tree.locked)
+            shared = {key: backend_manifest["packages"][key] for key in ("clang", "llvm-ar", "wasm-ld")}
+            manifest = dict(manifest, packages={**manifest["packages"], **shared})
         if language in GO_COMMANDS and mode == "binary":
             published = go_release(tree, language, entry)
             if not published:
@@ -889,7 +979,7 @@ def package_plan(tree, platform_name, language, mode, *, tinygo_llvm=None, rust_
         if "native_backend" in entry:
             if entry["native_backend"] != "c" or language not in ("js", "typescript", "py", "java"):
                 raise ValueError("unexpected native script backend")
-            backend = manifest["selections"]["c"]
+            backend = backend_manifest["selections"]["c"]
             cc_release = backend
             backend_dir = {"py": PY_BACKEND, "java": JAVA_BACKEND}.get(language, C_BACKEND)
             packages.update(native_packages(manifest, backend["artifacts"], "wrc", backend_dir + "/"))
@@ -949,12 +1039,19 @@ def package_plan(tree, platform_name, language, mode, *, tinygo_llvm=None, rust_
 
 
 def unpack_executable(archive, metadata, output, *, host=None):
+    host = host or current_host()
+    require_cpu(metadata, host)
+    unpack_native_member(archive, metadata, output, host)
+
+
+def unpack_native_member(archive, metadata, output, host):
+    """Verify a single-member native archive for a specified Linux userspace ABI."""
     if not manifest_file(archive, metadata["compressed_bytes"], metadata["compressed_sha256"]):
         raise ValueError("compressed executable failed verification: " + metadata["path"])
     decoder = lzma.LZMADecompressor(format=lzma.FORMAT_XZ, memlimit=256 * CHUNK)
     size = metadata["bytes"]
     output.parent.mkdir(parents=True, exist_ok=True)
-    with archive.open("rb") as src, tempfile.TemporaryFile(dir=archive.parent) as tar:
+    with archive.open("rb") as src, tempfile.TemporaryFile(dir=output.parent) as tar:
         maximum = size + 16 * 1024
         while not decoder.eof:
             block = src.read(CHUNK) if decoder.needs_input else b""
@@ -985,8 +1082,7 @@ def unpack_executable(archive, metadata, output, *, host=None):
         padding = tar.read()
         if (len(padding) < (-size % 512) + 1024 or any(padding) or check.hexdigest() != metadata["sha256"]):
             raise ValueError("invalid tar padding, extra member, or unverified executable")
-    require_host(output, host or current_host())
-    require_cpu(metadata, host or current_host())
+    require_host(output, host)
     output.chmod(0o755)
 
 
@@ -1123,10 +1219,13 @@ def install_official_node(stage, cache, host):
 
 def install(tree, args):
     language, mode = selection(args, tree)
+    tree = selection_inputs(tree, language, mode)
     selected, packages, mappings, source_roots, dependencies = package_plan(tree, args.platform, language, mode,
         tinygo_llvm=args.bootstrap or os.getenv("WROS_LLVM_CONFIG"), rust_bin=args.rust_bin)
     host = current_host()
     identity = dict(schema=1, commit=tree.commit, host=host, platform=args.platform, language=language, mode=mode)
+    if isinstance(tree, PackedAbiInputs):
+        identity["packed_abi_dependency"] = dict(tree.record, roots=sorted(tree.selected_roots))
     prefix = args.prefix
     release_root = prefix / tree.commit
     if host and host != "linux-x86_64":

@@ -66,6 +66,9 @@ def require_entry(blob):
                 elif kind == b"\x02":
                     flags = uint(body)
                     width = 64 if flags & 4 else 32
+                    ignored = read(body, 1)[0] if flags & 0x10 else 0
+                    if flags & ~0x3f or ignored >= width or (flags & 0x20 and ignored < 4):
+                        raise ValueError("invalid imported memory type")
                     uint(body, width)
                     if flags & 1:
                         uint(body, width)

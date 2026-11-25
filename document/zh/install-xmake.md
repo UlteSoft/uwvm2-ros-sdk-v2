@@ -87,7 +87,9 @@ python3 install.py install --commit "$REV" --platform unitree --language cpp --p
 
 使用 `install.py list` 中的其他平台 ID，即可安装对应的只读 guest 解码库和 `examples/<platform>/<language>` 用户工程。例如，`--platform agilex` 读取 Scout 电池管理消息，`--platform fourier` 读取 Aurora 仿真器的 LCM 反馈。各平台手册标明输入范围、编码方式、已提供的字段及固定版本的上游定义。示例在离线环境中使用按定义构造的数据。
 
-安装器校验 Git 对象以确认每个文件来自所选提交，并按长度和 SHA-256 核验 LFS 内容。SDK 构建的原生编译工具包采用单成员 USTAR `.tar.xz`，压缩包和解压后的 ELF 各有独立摘要。解包会核对成员名、权限、长度和 ELF 架构。所有所选文件完成后才发布到所选目录。x86-64 使用 `<prefix>/<commit>/<platform>/<language>/<mode>`，其他 Linux 宿主在提交号后增加 ABI 目录。重复安装会检查现有文件。安装目录中的 `selection.json` 保留路径、长度、权限和 SHA-256。
+安装器按 Git 对象确认所选提交中的文件，并按长度和 SHA-256 核验 LFS 内容。如果宿主清单声明旧 packed ABI 的编译器或 VM 依赖，`plan` 与安装收据会列出该依赖独立的源码提交。SDK 构建的原生编译工具包采用单成员 USTAR `.tar.xz`，压缩包和解压后的 ELF 各有独立摘要。解包会核对成员名、权限、长度和 ELF 架构。所有所选文件完成后才发布到所选目录。x86-64 使用 `<prefix>/<commit>/<platform>/<language>/<mode>`，其他 Linux 宿主在提交号后增加 ABI 目录。重复安装会检查现有文件。安装目录中的 `selection.json` 保留路径、长度、权限和 SHA-256。
+
+C 系语言的 Xmake 适配默认选用 `wasm64_adm16`。可用 `xmake f -a wasm32`、`xmake f -a wasm64` 或 `set_wros_profile({abi = "wasm64_adm16", mte = false})` 选择其他配置。[C 系语言发行配置与依赖锁](cfamily-release.md)
 
 ## 从源码重建编译器
 
