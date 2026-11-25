@@ -55,7 +55,10 @@ def shared_memory_link_flags(profile, pages, *, wasi_crt=False):
         return []
     if not profile.threads:
         raise ValueError("--shared-memory-pages requires a thread profile")
-    limit = 4096 if profile.address_bits == 32 and profile.mte else 65536
+    usable_bits = profile.address_bits - (profile.adm_bits or 0)
+    if profile.mte:
+        usable_bits = min(usable_bits, 28 if profile.address_bits == 32 else 48)
+    limit = min((1 << 64) - 1, 1 << usable_bits) // 65536
     if type(pages) is not int or not 1 <= pages <= limit:
         raise ValueError(f"--shared-memory-pages must be between 1 and {limit}")
     flags = ["-Wl,--import-memory", f"-Wl,--max-memory={pages * 65536}"]
@@ -158,14 +161,17 @@ def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_impor
     shared_memory_link_flags(profile, shared_memory_pages)
     selected_owner = False
     memory_types = []
+    layouts = []
     allow_memory64 = profile.memory64_enabled(memory64)
     guests = guest_bindings(guest_imports) if guest_imports is not None else {}
     used_guests = set()
-    for row in inspect(data, memory_limits=shared_memory_pages is not None, memory_types=memory_types):
+    for row in inspect(data, memory_limits=shared_memory_pages is not None, memory_types=memory_types, memory_layouts=layouts):
         if (shared_memory_pages is not None and not selected_owner and row["kind"] == 2
                 and (row["module"], row["name"]) == ("env", "memory")):
             flags, minimum, maximum = row["limits"]
             shared_flags = 7 if profile.address_bits == 64 else 3
+            if profile.adm_bits:
+                shared_flags |= 0x10 | (0x20 if profile.mte else 0)
             if flags != shared_flags or maximum != shared_memory_pages or not 0 < minimum <= maximum:
                 raise ValueError(f"expected a bounded shared wasm{profile.address_bits} env.memory with the selected maximum")
             selected_owner = True
@@ -181,6 +187,10 @@ def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_impor
         raise ValueError("a selected guest function is absent from the linked imports")
     if memory_types and memory_types[0] != profile.address_bits:
         raise ValueError("primary linear memory width differs from the selected LLVM guest ABI")
+    if layouts and profile.adm_bits is not None:
+        expected_layout = (profile.address_bits, profile.adm_bits, profile.mte, 16)
+        if layouts[0] != expected_layout:
+            raise ValueError("primary memory ADM, tag or page geometry differs from the selected C ABI")
     if not allow_memory64 and 64 in memory_types:
         raise ValueError("module declares a 64-bit memory with --no-memory64")
     if shared_memory_pages is not None and not selected_owner:
@@ -192,7 +202,8 @@ def main(language, compile_native):
     parser.add_argument("-o", "--output", required=True, type=Path)
     parser.add_argument("--toolchain", type=Path)
     parser.add_argument("--sysroots", action="append", type=Path)
-    parser.add_argument("--target", choices=("wasm32", "wasm64"), help="C/C++ pointer ABI (default: wasm32)")
+    from guest_profile import CFAMILY_TARGETS
+    parser.add_argument("--target", choices=CFAMILY_TARGETS, help="C/C++ pointer ABI (default: wasm64_adm16)")
     parser.add_argument("--memory64", action=argparse.BooleanOptionalAction, default=None,
                         help="allow 64-bit linear memory on the target VM (default: enabled for Core 3)")
     parser.add_argument("--core", choices=("mvp","3.0"))

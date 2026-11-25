@@ -121,14 +121,28 @@ class Reader:
                 result.append(self.subtype(kind))
         return result
 
-    def limits(self):
-        """Read common 32/64-bit limits; custom-page-size encodings refuse."""
-        flags=self.uint()
-        if flags&~7:raise ValueError('unsupported Wasm limits flags')
-        bits=64 if flags&4 else 32
-        minimum=self.uint(bits)
-        maximum=self.uint(bits) if flags&1 else None
-        return flags,minimum,maximum
+    def limits(self, *, memory, layouts=None):
+        """Read a typed table or memory declaration, preserving the ADM geometry."""
+        flags = self.byte()
+        if flags & ~(0x3f if memory else 0x05):
+            raise ValueError("unsupported Wasm limits flags")
+        bits = 64 if flags & 4 else 32
+        ignored = self.byte() if flags & 0x10 else 0
+        tagged = bool(flags & 0x20)
+        if ignored >= bits or (tagged and ignored < 4):
+            raise ValueError("invalid WasmADM or WasmMTE memory declaration")
+        minimum = self.uint(64)
+        maximum = self.uint(64) if flags & 1 else None
+        shift = self.uint() if flags & 8 else 16
+        if shift not in (0, 16) or (flags & 2 and maximum is None):
+            raise ValueError("invalid Wasm page size or shared memory limits")
+        domain = min(bits - ignored, 48) if tagged and bits == 64 else bits - ignored
+        limit = min((1 << domain) >> shift, (1 << bits) - 1) if memory else (1 << bits) - 1
+        if minimum > limit or maximum is not None and not minimum <= maximum <= limit:
+            raise ValueError("Wasm limits exceed the declared address domain")
+        if memory and layouts is not None:
+            layouts.append((bits, ignored, tagged, shift))
+        return flags, minimum, maximum
 
     def end(self):
         """Require complete consumption of a parsed section."""
@@ -156,7 +170,7 @@ def reject_component_name(name):
         raise ValueError("WASI P2/P3 and Component Model interfaces are prohibited: " + name)
 
 
-def inspect(data, *, memory_limits=False, memory_types=None, defined_function_exports=None):
+def inspect(data, *, memory_limits=False, memory_types=None, memory_layouts=None, defined_function_exports=None):
     """Return imports and optionally collect signatures of locally defined function exports."""
     source=Reader(data)
     require_core(source)
@@ -171,10 +185,11 @@ def inspect(data, *, memory_limits=False, memory_types=None, defined_function_ex
             custom = body.name()
             if custom.startswith("component-type") or custom == "component-name":
                 raise ValueError("Component Model custom sections are prohibited: " + custom)
-        elif section==5 and memory_types is not None:
+        elif section==5:
             for _ in range(body.count()):
-                flags, _, _ = body.limits()
-                memory_types.append(64 if flags & 4 else 32)
+                flags, _, _ = body.limits(memory=True, layouts=memory_layouts)
+                if memory_types is not None:
+                    memory_types.append(64 if flags & 4 else 32)
             body.end()
         elif section==7:
             for _ in range(body.count()):
@@ -210,9 +225,9 @@ def inspect(data, *, memory_limits=False, memory_types=None, defined_function_ex
                     if index>=len(types) or types[index] is None:
                         raise ValueError('function import type index is not an available function type')
                     row.update(params=types[index][0],results=types[index][1])
-                elif kind==1:body.value();body.limits()
+                elif kind==1:body.value();body.limits(memory=False)
                 elif kind==2:
-                    limits=body.limits()
+                    limits=body.limits(memory=True, layouts=memory_layouts)
                     if memory_types is not None:
                         memory_types.append(64 if limits[0] & 4 else 32)
                     if memory_limits:row['limits']=limits

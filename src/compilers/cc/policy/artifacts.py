@@ -71,7 +71,7 @@ def validate_profile(value):
     from guest_profile import Profile
     if not isinstance(value, dict):
         raise ValueError("invalid object profile")
-    profile = Profile(**{key: value[key] for key in Profile.__dataclass_fields__})
+    profile = Profile.from_receipt(value)
     if value != profile.to_dict():
         raise ValueError("inconsistent object profile")
     return value

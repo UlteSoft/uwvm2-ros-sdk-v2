@@ -14,7 +14,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "policy")]
 from compiler import confined, digest
-from guest_profile import Profile
+from guest_profile import CFAMILY_DEFAULT, CFAMILY_TARGETS, Profile
 from portable_cc import (DIRECTORY, PUBLIC_HEADERS, RECEIPT, RESOURCE_ARCHIVE, header_entries,
                          libraries, library_entries, library_key, native_host, package_directory, target_profile)
 
@@ -335,7 +335,8 @@ def publish(prefix, language, tools, receipts, provenance, release):
 
 def build_profiles(args):
     matrix = args.matrix or args.list_profiles
-    targets = args.target or (["wasm32", "wasm64"] if matrix and args.core == "3.0" else ["wasm32"])
+    defaults = list(CFAMILY_TARGETS) if matrix else [CFAMILY_DEFAULT]
+    targets = args.target or (defaults if args.core == "3.0" else ["wasm32"])
 
     def choices(value, default):
         if value is not None:
@@ -344,7 +345,11 @@ def build_profiles(args):
 
     result = []
     for target in dict.fromkeys(targets):
-        bits = int(target[4:])
+        supports_mte = CFAMILY_TARGETS[target][1] >= 4
+        if args.mte and not supports_mte:
+            if args.target:
+                raise ValueError("WasmMTE requires a published ADM ABI")
+            continue
         for threads in choices(args.threads, False):
             if threads and args.core == "1.0":
                 if args.threads:
@@ -353,8 +358,8 @@ def build_profiles(args):
             for eh in choices(args.eh, args.core == "3.0"):
                 if eh and args.core != "3.0" and args.eh is None:
                     continue
-                for mte in choices(args.mte, True):
-                    result.append(Profile(bits, args.core, threads, mte, "eh" if eh else "noeh"))
+                for mte in choices(args.mte, True) if supports_mte else (False,):
+                    result.append(Profile.for_target(target, args.core, threads, mte, "eh" if eh else "noeh"))
     return result
 
 
@@ -364,8 +369,8 @@ def main():
     producer.add_argument("--bootstrap", type=Path, help="native LLVM prefix used to build WROS Clang from source")
     producer.add_argument("--toolchain", type=Path,
                           help="build only guest libraries with the published clang/LLD/ar, resource headers and LLVM helpers")
-    cli.add_argument("--target", action="append", choices=("wasm32", "wasm64"),
-                     help="guest pointer ABI (repeat for both, default: wasm32)")
+    cli.add_argument("--target", action="append", choices=CFAMILY_TARGETS,
+                     help="guest pointer ABI (repeatable, default: wasm64_adm16)")
     cli.add_argument("--matrix", action="store_true",
                      help="build each supported ABI, thread model, EH and MTE setting at the selected Core version; axis options narrow the matrix")
     cli.add_argument("--list-profiles", action="store_true", help="print the matching buildable profiles as JSON")

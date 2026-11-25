@@ -13,6 +13,8 @@ def directory(sdk, profile):
     if profile.wasm_version != "3.0":
         version /= "core" + profile.wasm_version
     name = "wasm-sysroot"
+    if profile.adm_bits:
+        name += f"-adm{profile.adm_bits}"
     if profile.exceptions == "noeh":
         name += "-noeh"
     if profile.mte:

@@ -39,7 +39,7 @@ def arguments(parser):
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--mte", dest="mte", action="store_true", help="enable WasmMTE instrumentation (default)")
     group.add_argument("--no-mte", dest="mte", action="store_false", help="use a matching uninstrumented sysroot")
-    parser.set_defaults(mte=True)
+    parser.set_defaults(mte=None)
     parser.add_argument("--require-qualified", "--strict-mte", action="store_true",
                         help="require a reviewed release of these exact tools, SDK, profile and deployment VM")
     parser.add_argument("--build-receipt", action="store_true", help="write OUTPUT.wros-build.json")
@@ -137,7 +137,7 @@ def check_site(data, sdk, language):
     rows = local_release.verified_releases(site["trust"])
     row = select_site_release(rows, language, site.get("release_sha256"))
     options = argparse.Namespace(toolchain=Path(site["toolchain"]), sysroots=list(map(Path, site["sysroots"])))
-    profile = Profile(**{key: row["profile"][key] for key in Profile.__dataclass_fields__})
+    profile = Profile.from_receipt(row["profile"])
     if measure_inputs(language, options, profile, sdk) != row["inputs"]:
         raise ValueError("site inputs differ from the signed release for this SDK")
     return canonical(row)
@@ -145,17 +145,17 @@ def check_site(data, sdk, language):
 
 def frontend_profile(options, language, sdk=ROOT):
     """Resolve explicit options and the exact signed defaults used by installed drivers."""
-    from guest_profile import Profile
+    from guest_profile import CFAMILY_DEFAULT, Profile
     site = local_release.site_config(sdk)
     selected = None
     bundled = False
-    defaults = dict(target="wasm32", core="3.0", threads=False, O="3", g=True)
+    defaults = dict(target=CFAMILY_DEFAULT, core="3.0", threads=False, O="3", g=True)
     if (options.toolchain is None) != (options.sysroots is None):
         raise ValueError("select --toolchain and --sysroots together")
-    if options.require_qualified and not options.mte:
+    if options.require_qualified and options.mte is False:
         raise ValueError("--require-qualified requires WasmMTE")
     if site is not None and options.toolchain is None:
-        if not options.mte:
+        if options.mte is False:
             raise ValueError("the configured site release requires WasmMTE")
         row = select_site_release(local_release.verified_releases(site["trust"]), language, site.get("release_sha256"))
         selected = canonical(row)
@@ -168,12 +168,13 @@ def frontend_profile(options, language, sdk=ROOT):
         bundled = True
         index = read_json(sdk / INDEX, 4 * 1024 * 1024)
         pinned = index.get("defaults", {}).get(language)
-        if pinned is not None and options.mte:
+        if pinned is not None and options.mte is not False:
             row = select_site_release(index["routes"], language, pinned)
-            selected = canonical(row)
+            if row["profile"].get("adm_bits") == 16 and options.target in (None, CFAMILY_DEFAULT):
+                selected = canonical(row)
     if selected is not None:
         preset = row["profile"]
-        defaults.update(target="wasm" + str(preset["address_bits"]),
+        defaults.update(target="wasm" + str(preset["address_bits"]) + (f'_adm{preset["adm_bits"]}' if preset.get("adm_bits") else ""),
                         core="mvp" if preset["wasm_version"] == "1.0" else preset["wasm_version"],
                         eh=preset["exceptions"] == "eh", threads=preset["threads"],
                         O=row["settings"]["optimization"], g=row["settings"]["debug"])
@@ -183,7 +184,10 @@ def frontend_profile(options, language, sdk=ROOT):
     core = "1.0" if options.core == "mvp" else options.core
     if options.eh is None:
         options.eh = core == "3.0"
-    profile = Profile(int(options.target[4:]), core, options.threads, options.mte, "eh" if options.eh else "noeh")
+    profile = Profile.for_target(options.target, core, options.threads, options.mte, "eh" if options.eh else "noeh")
+    options.mte = profile.mte
+    if options.require_qualified and not profile.mte:
+        raise ValueError("--require-qualified requires WasmMTE")
     if bundled:
         options.toolchain, receipt = portable_cc.prepare(sdk, language=language, profile=profile)
         options.sysroots = [receipt]
@@ -285,7 +289,7 @@ def verify(artifact, receipt, vm, approved_sha256, sdk=ROOT):
         raise ValueError("invalid shared memory build contract")
     if "guest_imports" in r and (r["language"] not in {"c", "cpp"} or not isinstance(r["guest_imports"], dict)):
         raise ValueError("invalid guest function build contract")
-    audit(content, Profile(**{key: profile[key] for key in Profile.__dataclass_fields__}),
+    audit(content, Profile.from_receipt(profile),
           r.get("shared_memory_pages"), memory64=r.get("memory64"), guest_imports=r.get("guest_imports"))
     if any(name in ("linking", NOTE) for _, _, name, _ in sections(content)):
         raise ValueError("deployment verification requires a linked Wasm module")

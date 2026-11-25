@@ -106,7 +106,7 @@ def verify_public_headers(sdk, receipt, target):
 
 def target_profile(target):
     fields = target["guest_profile"]
-    profile = Profile(**{key: fields[key] for key in Profile.__dataclass_fields__})
+    profile = Profile.from_receipt(fields)
     if (fields != profile.to_dict() or target["triple"] != profile.triple
             or target["profile"] != profile.exceptions or target["threads"] is not profile.threads):
         raise ValueError("inconsistent profile in sysroot receipt")
@@ -142,7 +142,7 @@ def libraries(manifest):
         raise ValueError("empty portable library catalog")
     key_pattern = r"wasm(?:32|64)-wasip1(?:-threads)?"
     if manifest["format"] in ("wros-native-cc-v3", "wros-native-cc-v4"):
-        key_pattern += r"(?:/core[123]\.0-(?:noeh|eh)-(?:nomte|mte))?"
+        key_pattern += r"(?:/core[123]\.0-(?:noeh|eh)-(?:nomte|mte)(?:-adm16)?)?"
     for key, entry in entries.items():
         if not re.fullmatch(key_pattern, key):
             raise ValueError("invalid sysroot catalog key " + key)

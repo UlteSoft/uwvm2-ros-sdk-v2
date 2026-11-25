@@ -43,7 +43,7 @@ def build(args, toolchain, work, source_sha256, provenance, prof):
     probe = f'_Static_assert(sizeof(void *) * 8 == {prof.address_bits}, "incorrect guest pointer width");\n'
     probe += "extern void observe(int *); void wros_probe(void){ int value=1; observe(&value); }"
     command = [compiler, "--no-default-config", "--target=" + target, "-O3", "-g", "-x", "c", "-S",
-               "-fsanitize=memtag", "-o", "-", "-"]
+               "-madm", "-mmte", "-mwasm-adm-bits=16", "-fsanitize=memorytag", "-o", "-", "-"]
     assembly = subprocess.run(command, input=probe, text=True, stdout=subprocess.PIPE, check=True).stdout
     require_allocation_policy(assembly, "managed-neighborhood", prof.address_bits)
     capability = {str(prof.address_bits): hashlib.sha256(assembly.encode()).hexdigest()}

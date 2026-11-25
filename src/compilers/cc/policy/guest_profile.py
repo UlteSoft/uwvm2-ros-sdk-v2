@@ -7,6 +7,12 @@ from dataclasses import asdict, dataclass
 RUNTIME_ISA_FLAGS = ("-mno-relaxed-simd", "-mno-simd128", "-mllvm", "-wasm-disable-bulk-memory-opt")
 
 
+# Image names are user-visible ABIs. Clang still uses the corresponding WASI
+# triple for its data layout and libc search directories.
+CFAMILY_TARGETS = {"wasm32": (32, 0), "wasm64": (64, 0), "wasm64_adm16": (64, 16)}
+CFAMILY_DEFAULT = "wasm64_adm16"
+
+
 @dataclass(frozen=True)
 class Profile:
     address_bits: int = 32
@@ -14,10 +20,29 @@ class Profile:
     threads: bool = False
     mte: bool = True
     exceptions: str = "eh"
+    # Historical receipts lacked this field and describe the packed-v1 ABI.
+    adm_bits: int | None = None
+
+    @classmethod
+    def for_target(cls, target, core="3.0", threads=False, mte=None, exceptions="eh"):
+        if target not in CFAMILY_TARGETS:
+            raise ValueError("unknown C-family pointer ABI: " + str(target))
+        width, ignored = CFAMILY_TARGETS[target]
+        return cls(width, core, threads, bool(ignored) if mte is None else mte, exceptions, ignored)
+
+    @classmethod
+    def from_receipt(cls, record):
+        data = {key: record[key] for key in cls.__dataclass_fields__ if key != "adm_bits"}
+        return cls(**data, adm_bits=record.get("adm_bits"))
 
     def __post_init__(self):
         if type(self.address_bits) is not int or self.address_bits not in (32, 64):
             raise ValueError("address_bits must be 32 or 64")
+        if self.adm_bits is not None:
+            if type(self.adm_bits) is not int or not 0 <= self.adm_bits < self.address_bits:
+                raise ValueError("ADM ignored-bit count must be smaller than the pointer width")
+            if self.mte and self.adm_bits < 4:
+                raise ValueError("WasmMTE instrumentation requires an ADM ABI with at least four ignored bits")
         if self.wasm_version not in ("1.0", "2.0", "3.0"):
             raise ValueError("wasm_version must be 1.0, 2.0 or 3.0")
         if type(self.threads) is not bool or type(self.mte) is not bool:
@@ -49,6 +74,10 @@ class Profile:
                       "-mgc", "-mrelaxed-simd"]
         if self.threads:
             flags += ["-matomics", "-pthread"]
+        if self.adm_bits is not None:
+            # The ISA remains available for explicitly typed secondary memories.
+            # The primary memory declaration selects its own independent geometry.
+            flags.extend(("-madm", "-mmte", "-mwasm-adm-bits=" + str(self.adm_bits)))
         return flags
 
     def memory64_enabled(self, enabled=None):
@@ -92,16 +121,21 @@ class Profile:
 
     @property
     def flavor(self):
-        return f"core{self.wasm_version}-{self.exceptions}-" + ("mte" if self.mte else "nomte")
+        name = f"core{self.wasm_version}-{self.exceptions}-" + ("mte" if self.mte else "nomte")
+        return name + (f"-adm{self.adm_bits}" if self.adm_bits else "")
 
     @property
     def identity(self):
         return f"{self.triple}-{self.flavor}"
 
     def to_dict(self):
-        return dict(asdict(self), triple=self.triple, abi=self.abi,
-                    memtag_wire="packed-v1" if self.mte else None,
-                    extensions=(["wasmmte"] if self.mte else []) + (["threads"] if self.threads else []))
+        fields = asdict(self)
+        if self.adm_bits is None:
+            del fields["adm_bits"]
+        extensions = (["wasmadm"] if self.adm_bits else []) + (["wasmmte"] if self.mte else [])
+        wire = ("adm-tag4-v1" if self.adm_bits else "packed-v1") if self.mte else None
+        return dict(fields, triple=self.triple, abi=self.abi, memtag_wire=wire,
+                    extensions=extensions + (["threads"] if self.threads else []))
 
 
 def add_arguments(parser):
@@ -114,4 +148,4 @@ def add_arguments(parser):
 
 
 def from_arguments(args):
-    return Profile(**{key: getattr(args, key) for key in Profile.__dataclass_fields__})
+    return Profile.from_receipt(vars(args))

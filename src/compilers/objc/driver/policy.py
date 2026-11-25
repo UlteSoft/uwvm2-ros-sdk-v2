@@ -18,7 +18,7 @@ import optional_isa
 import qualification
 from compiler import digest, make_command
 from frontend import audit, shared_memory_link_flags, sysroot_link_flags
-from guest_profile import Profile
+from guest_profile import CFAMILY_TARGETS, CFAMILY_DEFAULT, Profile
 from portable_cc import prepare
 from runtime import PUBLIC_INCLUDE, objc_flags, runtime_lock, verified_runtime
 
@@ -44,9 +44,9 @@ def main(language, descriptor, arguments):
     parser.add_argument("sources", nargs="+", type=Path)
     parser.add_argument("-o", "--output", type=Path, required=True)
     parser.add_argument("--platform", choices=["generic"], default="generic")
-    parser.add_argument("--target", choices=["wasm32", "wasm64"], default="wasm32")
+    parser.add_argument("--target", choices=CFAMILY_TARGETS, default=CFAMILY_DEFAULT)
     parser.add_argument("--core", choices=["3.0"], default="3.0")
-    for key, default in [("eh", True), ("mte", True), ("memory64", True), ("threads", False)]:
+    for key, default in [("eh", True), ("mte", None), ("memory64", True), ("threads", False)]:
         parser.add_argument("--" + key, action=argparse.BooleanOptionalAction, default=default)
     optional_isa.arguments(parser)
     parser.add_argument("--build-receipt", action="store_true", help="write OUTPUT.wros-build.json")
@@ -71,7 +71,8 @@ def main(language, descriptor, arguments):
         parser.error("language or platform differs from the installed selection")
     if args.compile_only and args.shared_memory_pages is not None:
         parser.error("--shared-memory-pages requires a final link")
-    profile = Profile(int(args.target[4:]), args.core, args.threads, args.mte, "eh" if args.eh else "noeh")
+    profile = Profile.for_target(args.target, args.core, args.threads, args.mte, "eh" if args.eh else "noeh")
+    args.mte = profile.mte
     profile.memory64_enabled(args.memory64)
     disabled = optional_isa.restrictions(args, profile)
     library_flags = sysroot_link_flags(args.libraries, args.compile_only)
