@@ -45,6 +45,8 @@
     "driver_files": [
       "src/cli.rs",
       "src/main.rs",
+      "src/module.rs",
+      "src/peers.rs",
       "src/policy.rs"
     ],
     "source_release": "476799fc80b1ebeea82721a82d658dee75fce9a6"

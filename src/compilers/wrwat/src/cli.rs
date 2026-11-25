@@ -1,4 +1,4 @@
-use super::Result;
+use super::{Result, peers::Selections};
 use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
 use std::path::PathBuf;
@@ -9,13 +9,17 @@ Usage: wrwat [OPTIONS] SOURCE.wat -o OUTPUT.wasm
 Assemble and validate a core WebAssembly text module.
 
   -o, --output PATH            Output WebAssembly module
-      --target PROFILE         wasm32, wasm64, or wasm64_adm16 (default)
+      --target PROFILE         wasm32 or wasm64 with optional _admN (default wasm64_adm16)
       --adm | --no-adm         Admit per-memory address masking
       --custom-page-sizes      Admit explicit one-byte or 64 KiB Wasm pages
       --core mvp|3.0           Core feature profile (default 3.0)
       --eh | --no-eh           Enable or disable modern exception handling
       --threads                Enable shared memory and atomics
       --shared-memory MOD KEY  Select a bounded shared memory import
+      --guest-import MOD PEER.wasm F[,G...]
+                               Select function exports from an app.<id> Wasm guest
+      --memory-import INDEX MOD FIELD PEER.wasm
+                               Bind a memory index to a guest memory export
       --mte | --no-mte         Enable or disable WasmMTE (default enabled)
       --ros-operation NAME     Allow one exact ROSv2 import (repeatable)
       --build-receipt          Write OUTPUT.wasm.wros-wat.json
@@ -26,13 +30,14 @@ pub(crate) struct Options {
     pub source: PathBuf,
     pub output: PathBuf,
     pub memory64: bool,
-    pub target_name: &'static str,
+    pub target_name: String,
     pub adm: bool,
     pub custom_pages: bool,
     pub mvp: bool,
     pub eh: Option<bool>,
     pub threads: bool,
     pub shared: Option<[String; 2]>,
+    pub peers: Selections,
     pub mte: bool,
     pub operations: BTreeSet<String>,
     pub receipt: bool,
@@ -42,8 +47,8 @@ pub(crate) struct Options {
 pub(crate) fn parse() -> Result<Option<Options>> {
     let mut args = std::env::args_os().skip(1);
     let mut options = Options {
-        source: PathBuf::new(), output: PathBuf::new(), memory64: true, target_name: "wasm64_adm16", adm: true, custom_pages: false, mvp: false,
-        eh: None, threads: false, shared: None, mte: true, operations: BTreeSet::new(),
+        source: PathBuf::new(), output: PathBuf::new(), memory64: true, target_name: "wasm64_adm16".to_owned(), adm: true, custom_pages: false, mvp: false,
+        eh: None, threads: false, shared: None, peers: Selections::default(), mte: true, operations: BTreeSet::new(),
         receipt: false, debug: false,
     };
     let mut positional = false;
@@ -76,14 +81,21 @@ pub(crate) fn parse() -> Result<Option<Options>> {
             "--" => positional = true,
             "-o" | "--output" => options.output = value()?.into(),
             "--target" => {
-                options.target_name = match text(value()?)?.as_str() {
-                    "wasm32" => "wasm32",
-                    "wasm64" => "wasm64",
-                    "wasm64_adm16" => "wasm64_adm16",
-                    _ => return Err("unknown Wasm assembly profile".into()),
+                let target = text(value()?)?;
+                let (family, ignored) = target.split_once("_adm").map_or((target.as_str(), None),
+                    |(family, bits)| (family, Some(bits)));
+                let width = match family {
+                    "wasm32" => 32, "wasm64" => 64, _ => return Err("unknown Wasm assembly profile".into()),
                 };
+                if let Some(bits) = ignored {
+                    if bits.is_empty() || !bits.bytes().all(|c| c.is_ascii_digit()) ||
+                        bits.len() > 1 && bits.starts_with('0') || !bits.parse::<u8>().is_ok_and(|n| n < width) {
+                        return Err(format!("expected _admN with 0 <= N < {width}").into());
+                    }
+                }
                 target_selected = true;
-                options.memory64 = options.target_name != "wasm32";
+                options.memory64 = width == 64;
+                options.target_name = target;
             }
             "--adm" => options.adm = true,
             "--no-adm" => options.adm = false,
@@ -95,6 +107,11 @@ pub(crate) fn parse() -> Result<Option<Options>> {
             "--no-eh" => options.eh = Some(false),
             "--threads" => options.threads = true,
             "--shared-memory" => options.shared = Some([text(value()?)?, text(value()?)?]),
+            "--guest-import" => options.peers.functions(text(value()?)?, value()?.into(), &text(value()?)?)?,
+            "--memory-import" => {
+                let index = text(value()?)?.parse::<u32>().map_err(|_| "expected an unsigned memory import index")?;
+                options.peers.memory(index, text(value()?)?, text(value()?)?, value()?.into())?;
+            }
             "--mte" => options.mte = true,
             "--no-mte" => options.mte = false,
             "--ros-operation" => {
@@ -112,7 +129,7 @@ pub(crate) fn parse() -> Result<Option<Options>> {
     }
     if options.mvp && !target_selected {
         options.memory64 = false;
-        options.target_name = "wasm32";
+        options.target_name = "wasm32".to_owned();
     }
     if options.mte && !options.adm && !options.mvp {
         return Err("WasmMTE requires WasmADM; use --no-mte with --no-adm".into());
@@ -124,7 +141,7 @@ pub(crate) fn parse() -> Result<Option<Options>> {
 }
 
 impl Options {
-    pub fn target(&self) -> &'static str { self.target_name }
+    pub fn target(&self) -> &str { &self.target_name }
 
     pub fn features(&self) -> WasmFeatures {
         let mut features = if self.mvp { WasmFeatures::MVP } else { WasmFeatures::WASM3 };

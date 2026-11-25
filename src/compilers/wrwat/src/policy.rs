@@ -1,5 +1,5 @@
-//! Bind imports and exports to the installed ROSv2 catalogue and the selected shared-memory owner.
-use super::Result;
+//! Authorize the validated module’s native imports and its selected guest bindings.
+use super::{Result, peers::Bindings};
 use super::cli::Options;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -30,6 +30,7 @@ pub(crate) struct ImportPolicy<'a> {
     module: &'a str,
     authorized: BTreeMap<&'a str, &'a Value>,
     seen: BTreeSet<String>,
+    memory_index: u32,
     pub shared: bool,
     pub spawn: bool,
 }
@@ -47,26 +48,30 @@ impl<'a> ImportPolicy<'a> {
         if options.operations.len() != authorized.len() {
             return Err("select distinct operations from the installed ROSv2 catalogue".into());
         }
-        Ok(Self { options, module, authorized, seen: BTreeSet::new(), shared: false, spawn: false })
+        Ok(Self { options, module, authorized, seen: BTreeSet::new(), memory_index: 0, shared: false, spawn: false })
     }
 
-    pub fn import(&mut self, import: Import<'_>, types: &Types) -> Result<()> {
+    pub fn import(&mut self, import: Import<'_>, types: &Types, peers: &mut Bindings) -> Result<()> {
         let Import { module, name, ty } = import;
-        check_interface(module)?;
-        check_interface(name)?;
         if let TypeRef::Memory(memory) = ty {
-            if self.options.threads && !self.shared &&
+            let from_peer = peers.memory(self.memory_index, module, name, memory)?;
+            self.memory_index += 1;
+            if self.options.threads &&
                 self.options.shared.as_ref().is_some_and(|pair| pair[0] == module && pair[1] == name) {
+                if self.shared { return Err("expected exactly one declared shared memory import".into()); }
                 if !memory.shared || memory.maximum.is_none() || memory.memory64 != self.options.memory64 || memory.page_size_log2.is_some() {
                     return Err("selected owner must be a bounded shared memory of the configured address width".into());
                 }
                 self.shared = true;
                 return Ok(());
             }
+            if from_peer { return Ok(()); }
         }
         if let TypeRef::Func(index) = ty {
             // validate_all succeeded, so this index denotes a core function type.
-            let function = types[types.as_ref().core_type_at_in_module(index)].unwrap_func();
+            let id = types.as_ref().core_type_at_in_module(index);
+            if peers.function(module, name, id)? { return Ok(()); }
+            let function = types[id].unwrap_func();
             if self.options.threads && !self.options.memory64 && !self.spawn && module == "wasi" && name == "thread-spawn" &&
                 function.params() == [ValType::I32] && function.results() == [ValType::I32] {
                 self.spawn = true;
