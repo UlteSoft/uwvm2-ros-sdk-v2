@@ -1,5 +1,9 @@
 # Rust
 
+Current ADM SDKs provide the Rust bindings through `install --language rust --mode bindings --no-mte`. Use upstream rustc with the wasm32-unknown-unknown target. The bundled Rust compiler awaits its ADM port. [Published toolchains](../cfamily-release.md)
+
+## Earlier SDK revisions
+
 The default ABB Rust selection installs native Rust 1.98.0 `wrrs`, its matching compiler library, and the SDK's Wasm Clang and LLD. The Linux x86-64 host must provide glibc with `GLIBC_2.39`, libstdc++ with `GLIBCXX_3.4.32`, libgcc and zlib. Set `revision` to the full published SDK commit containing the two Rust package entries and run the installer from your project directory.
 
 ```sh

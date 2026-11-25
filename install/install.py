@@ -25,23 +25,15 @@ REPO = "UlteSoft/uwvm2-ros-sdk-v2"
 INCLUDE = "include/u2rosv2"
 LANGUAGES = {"c": "c", "cpp": "c++", "objc": "objc", "objcpp": "objc", "rust": "rust", "wat": "wat", "as": "as", "js": "js", "typescript": "typescript",
              "go": "go", "tinygo": "go", "py": "py", "java": "java"}
-SCRIPT_COMMANDS = {"as": "wras", "js": "wrjs", "typescript": "wrts", "py": "wrpy.py"}
-C_BACKEND = "libexec/quickjs-c"
-PY_BACKEND = "libexec/cpython-c"
-JAVA_BACKEND = "libexec/java-c"
-JAVA_PLATFORMS = ("generic", "abb")
-PY_ENTRY = "src/compilers/py/wrpy.py"
-PY_PLATFORMS = ("generic", "unitree")
-JS_BACKEND = "libexec/quickjs-modules"
-SCRIPT_ENTRY = "src/compilers/script_command.py"
-ALIASES = {"objective-c": "objc", "objective-c++": "objcpp", "wroc": "objc", "wrocxx": "objcpp", "python": "py", "c++": "cpp", "rs": "rust", "wrwat": "wat", "assemblyscript": "as", "javascript": "js", "ts": "typescript"}
+CFAMILY = ("c", "cpp", "objc", "objcpp")
+DEFERRED = ("as", "go", "java", "js", "py", "rust", "tinygo", "typescript", "zig")
+ALIASES = {"objective-c": "objc", "objective-c++": "objcpp", "wroc": "objc", "wrocxx": "objcpp", "python": "py", "c++": "cpp", "rs": "rust", "wrwat": "wat", "wrzig": "zig", "assemblyscript": "as", "javascript": "js", "ts": "typescript"}
 PLATFORMS = tuple("""generic abb agibot agilex booster boston_dynamics clearpath deep_robotics dobot
 doosan elephant fanuc flexiv fourier franka hello_robot kinova kuka leju limx nvidia nvidia-groot
 nvidia-isaac-ros nvidia-isaac-sim pal realman robotis ros ros1 ros2 trossen ubtech ufactory
 unitree universal_robots wasi yaskawa""".split())
-COMMANDS = {"c": "wrc", "cpp": "wrcc", "objc": "wroc", "objcpp": "wrocxx", "wat": "wrwat", "rust": "wrrs", "go": "wrgo", "tinygo": "wrtg", "java": "wrjava"}
-GO_COMMANDS = ("go", "tinygo")
-GO_PLATFORMS = ("generic", "abb", "franka", "unitree")
+COMMANDS = {"c": "wrc", "cpp": "wrcc", "objc": "wroc", "objcpp": "wrocxx", "wat": "wrwat"}
+VM_TARGET = "document/qualification/runtime-qualification.json"
 HOST_TOOLS = {"xmake": "https://github.com/xmake-io/xmake", "uwvm2-ros": "https://github.com/UlteSoft/uwvm2-ros"}
 HOST_RELEASES = "src/host-tools/releases.json"
 DEBIAN_XMAKE = "src/host-tools/xmake/debian-packages.json"
@@ -494,80 +486,6 @@ class GitTree:
 HOSTS = ("linux-x86_64", "linux-i686", "linux-aarch64", "linux-arm", "linux-armhf")
 
 
-class PackedAbiInputs:
-    """Read a selection from the requested SDK and its declared packed-v1 dependency."""
-
-    def __init__(self, sdk, host, lock, components):
-        revision = lock["sdk_commit"]
-        if (not re.fullmatch(r"[0-9a-f]{40}", revision) or not re.fullmatch(r"[0-9a-f]{40}", lock["vm_commit"])
-                or components not in (["vm"], ["cc", "vm"])):
-            raise ValueError("invalid packed-v1 dependency in " + host)
-        local = [*sdk.command, "--no-lazy-fetch"] if sdk.promisor and sdk.no_lazy_fetch else sdk.command
-        # Older partial clones have no local-only lookup switch. Fetch the one
-        # shallow dependency explicitly instead of starting an unbounded lazy fetch.
-        if (sdk.promisor and not sdk.no_lazy_fetch or
-                subprocess.run([*local, "cat-file", "-e", revision + "^{commit}"], capture_output=True).returncode):
-            if not sdk.promisor:
-                raise ValueError("missing packed-v1 dependency commit " + revision)
-            sdk.git("fetch", "--quiet", "--no-tags", "--no-recurse-submodules", "--no-write-fetch-head",
-                    "--depth=1", "--filter=blob:none", "origin", revision)
-        if sdk.git("rev-parse", "--verify", revision + "^{commit}").decode().strip() != revision:
-            raise ValueError("packed-v1 dependency commit differs from the release lock")
-        self.sdk = sdk
-        self.locked = GitTree(sdk.repository, revision)
-        self.commit = sdk.commit
-        self.cc = "cc" in components
-        self.roots = ["src/host-tools/uwvm2-ros/UPSTREAM.json"]
-        if self.cc:
-            self.roots.extend(("src/compilers/cc", "include/sysroot/c", "include/sysroot/c++",
-                               "share/toolchains/portable/sysroots", f"bin/packages/{host}/wrcc",
-                               "lib/wasm32-wasip1/core3.0-eh-mte", "lib/wasm64-wasip1/core3.0-eh-mte"))
-        self.foreign = set()
-        self.selected_roots = set()
-        self.record = dict(sdk_commit=revision, vm_commit=lock["vm_commit"], components=components)
-        origin = self.locked.json(self.roots[0])
-        if origin["commit"] != lock["vm_commit"]:
-            raise ValueError("packed-v1 VM origin differs from the release lock")
-
-    def origin(self, path):
-        return self.locked if any(path == root or path.startswith(root + "/") for root in self.roots) else self.sdk
-
-    def contains(self, path):
-        return self.origin(path).contains(path)
-
-    def json(self, path):
-        return self.origin(path).json(path)
-
-    def files(self, roots):
-        fixed = {root for root in roots if self.origin(root) is self.locked}
-        active = self.sdk.files(set(roots) - fixed)
-        if fixed:
-            required = self.locked.files(fixed)
-            present = self.sdk.files(fixed, required=False)
-            # Content-identical Git blobs (including LFS pointers) use the requested revision.
-            self.foreign.update(path for path, entry in required.items() if present.get(path) != entry)
-            self.selected_roots.update(fixed)
-            active.update(required)
-        return active
-
-    def materialize(self, files, destinations, cache):
-        for source, foreign in ((self.sdk, False), (self.locked, True)):
-            selected = {path: item for path, item in files.items() if (path in self.foreign) == foreign}
-            if selected:
-                source.materialize(selected, destinations, cache)
-
-
-def selection_inputs(tree, language, mode):
-    if (language not in ("js", "typescript", "py", "java", "rust", "tinygo", "go") or mode == "bindings"
-            or language == "java" and mode == "binary" or current_host() not in HOSTS):
-        return tree
-    manifest = host_manifest(tree)
-    lock = manifest.get("packed_abi_dependency")
-    if lock and language in lock["selections"]:
-        return PackedAbiInputs(tree, manifest["host"], lock, lock["selections"][language])
-    return tree
-
-
 def elf_host(path):
     """Classify a Linux executable or shared library from its ELF identity."""
     with Path(path).open("rb") as stream:
@@ -730,12 +648,10 @@ def official_host_plan(tree, host, mode):
             if not re.fullmatch("[0-9a-f]{40}", origin["tree"]):
                 raise ValueError("invalid upstream VM tree")
             record["tree"] = origin["tree"]
-            if isinstance(tree, PackedAbiInputs):
-                record["sdk_dependency_commit"] = tree.locked.commit
-        if tool == "uwvm2-ros" and mode != "source" and isinstance(tree, PackedAbiInputs):
-            release = tree.locked.json(HOST_RELEASES)["tools"][tool]
-        else:
-            release = releases.get(tool, {})
+            target = tree.json(VM_TARGET)
+            if (commit, origin["tree"]) != (target["vm_commit"], target["vm_tree"]):
+                raise ValueError("the VM origin does not match the ADM release target at SDK commit " + tree.commit)
+        release = releases.get(tool, {})
         asset = release.get("hosts", {}).get(host) if release.get("commit") == commit else None
         if mode == "source":
             record["provider"] = "source"
@@ -763,54 +679,19 @@ def official_host_plan(tree, host, mode):
     return result
 
 
-def extra_selection_paths(tree, manifest, languages):
-    selections = manifest["selections"]
-    paths = {}
-    objc = (languages & {"objc", "objcpp"}) - selections.keys()
-    if objc and "cpp" in selections and tree.contains("src/compilers/objc/selection.json"):
-        paths.update(dict.fromkeys(objc, "src/compilers/objc/selection.json"))
-    java_record = f"bin/packages/{manifest['host']}/wrjava/java.json"
-    if "java" in languages and "c" in selections and tree.contains(java_record):
-        paths["java"] = java_record
-    return paths
-
-
-def host_manifest(tree, language=None):
+def host_manifest(tree):
     host = current_host()
     if host is None:
         raise ValueError("native SDK packages require Linux")
     manifest = tree.json(f"bin/packages/{host}/manifest.json")
     if manifest.get("schema") != 1 or manifest["host"] != host:
         raise ValueError("unsupported host package manifest")
-    selector = extra_selection_paths(tree, manifest, {language}).get(language)
-    if selector is None:
-        return manifest
-    record = tree.json(selector)
-    if language == "java":
-        if record.get("schema") != 2 or record.get("host") != host:
-            raise ValueError("unexpected Java package record for " + host)
-        jdk_lock = "src/compilers/jvm/openjdk/" + ("upstream.json" if host == "linux-x86_64" else "debian/upstream.json")
-        if record.get("jdk_lock") != jdk_lock:
-            raise ValueError("unexpected JDK input manifest for " + host)
-        entry = tree.json("src/compilers/jvm/selection.json")
-        entry["support_roots"].extend([selector, jdk_lock])
-        manifest["packages"]["wrjava"] = record["launcher"]
-        manifest["selections"]["java"] = entry
-    else:
-        manifest["selections"][language] = record
     return manifest
 
 
-def go_release(tree, language, entry):
-    records = tree.json(entry["release_record"])
-    if records and set(records) != set(entry["native_outputs"]):
-        raise ValueError("incomplete native release set for " + language)
-    return records
-
-
-def selection(args, tree):
+def selection(args):
     language = ALIASES.get(args.language, args.language)
-    if language not in LANGUAGES or args.platform not in PLATFORMS:
+    if (language not in LANGUAGES and language not in DEFERRED) or args.platform not in PLATFORMS:
         raise ValueError("unknown language or platform; use 'list' for available selections")
     if args.action == "install" and args.mode == "source":
         raise ValueError("install only installs prebuilt inputs; use the rebuild action for a source build")
@@ -829,20 +710,15 @@ def selection(args, tree):
             raise ValueError("select --mode bindings --no-mte for the upstream Rust bindings")
     elif mode == "bindings" or args.no_mte:
         raise ValueError("the --mode bindings and --no-mte install options are specific to upstream Rust")
-    if language == "java" and args.platform not in JAVA_PLATFORMS:
-        raise ValueError("this revision has Java bindings for generic and abb")
-    if language == "py" and args.platform not in PY_PLATFORMS:
-        raise ValueError("this revision has Python bindings for generic and unitree")
-    if language in GO_COMMANDS:
-        if args.platform not in GO_PLATFORMS:
-            raise ValueError("this revision has no " + language + " bindings for platform " + args.platform)
-    if args.bootstrap and (mode != "source" or language not in ("c", "cpp", "objc", "objcpp", "tinygo")):
-        raise ValueError("--bootstrap applies to C/C++ and TinyGo source builds")
-    if args.jobs and current_host() not in HOSTS and not (
-            mode == "source" and language in ("c", "cpp", "objc", "objcpp", "rust", "wat", "py", *GO_COMMANDS)):
+    if language in DEFERRED and mode != "bindings":
+        detail = " The independent Rust bindings use --mode bindings --no-mte." if language == "rust" else ""
+        raise ValueError(f"{language} toolchain is not published for the per-memory ADM ABI at this revision." + detail)
+    if args.bootstrap and (mode != "source" or language not in CFAMILY):
+        raise ValueError("--bootstrap applies to C-family source builds")
+    if args.jobs and current_host() not in HOSTS and not (mode == "source" and language in COMMANDS):
         raise ValueError("--jobs requires a native host-tool or language build")
-    if args.rust_bin and (mode != "source" or language not in ("wat", "rust")):
-        raise ValueError("--rust-bin applies to a native Rust or wrwat source build")
+    if args.rust_bin and (mode != "source" or language != "wat"):
+        raise ValueError("--rust-bin applies to a native wrwat source build")
     if mode == "source" and args.prebuilt_only:
         raise ValueError("the bootstrap requires prebuilt inputs")
     return language, mode
@@ -861,7 +737,7 @@ def binding_roots(platform_name, language):
     return roots
 
 
-def native_packages(manifest, artifacts, command=None, prefix=""):
+def native_packages(manifest, artifacts, command=None):
     packages, installed = {}, set()
     for key, targets in artifacts.items():
         package = manifest["packages"][key]
@@ -877,34 +753,40 @@ def native_packages(manifest, artifacts, command=None, prefix=""):
             if type(size) is not int or not 0 < size <= MAX_BLOB or not HEX.fullmatch(package[hash_key]):
                 raise ValueError("invalid package size or digest: " + source)
         for target in targets:
-            rust_library = command == "wrrs" and re.fullmatch(r"lib/lib[A-Za-z0-9_.+-]+\.so(?:\.[A-Za-z0-9_.+-]+)?", target)
-            rust_linker = key == "wasm-ld" and target == "lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
-            if safe_path(target) in installed or not (
-                    target.startswith(("bin/", "share/toolchains/")) or rust_library or rust_linker):
+            if safe_path(target) in installed or not target.startswith(("bin/", "share/toolchains/")):
                 raise ValueError("invalid native package destination: " + target)
             installed.add(target)
-        packages[source] = (package, [prefix + t for t in targets])
+        packages[source] = (package, targets)
     if command and "bin/" + command not in installed:
         raise ValueError("release does not contain the selected native compiler")
     return packages
 
 
-def cc_release_inputs(tree, entry, *, private):
+def cc_release_inputs(tree, entry):
     """Select the published resource archive, receipt, CRT and libraries for each C sysroot."""
     catalog_path, = (src for src, dest in entry["support_map"].items()
                      if dest == "share/toolchains/portable/distribution.json")
     catalog = tree.json(catalog_path)
     inputs = []
-    for key in (["wasm32-wasip1"] if private else catalog["libraries"]):
-        library = catalog["libraries"][key]
-        triple, _, flavor = key.partition("/")
-        profile = safe_path(triple + "/" + (flavor or "core3.0-eh-mte"))
+    required = {f"wasm{width}-wasip1{threads}/core3.0-{eh}-{mte}{adm}"
+                for width, adm, mte in ((32, "", "nomte"), (64, "", "nomte"),
+                                        (64, "-adm16", "nomte"), (64, "-adm16", "mte"))
+                for threads in ("", "-threads") for eh in ("eh", "noeh")}
+    if catalog["format"] != "wros-native-cc-v4" or set(catalog["libraries"]) != required:
+        raise ValueError("expected the sixteen per-memory ADM C-family sysroot entries")
+    for profile, library in catalog["libraries"].items():
+        triple, flavor = profile.split("/")
         directory = "share/toolchains/portable/sysroots/" + profile
         receipt = directory + "/sysroots.json"
         inputs.extend((receipt, directory + "/" + safe_path(library["archive"])))
         target, = tree.json(receipt)["targets"]
-        if target["triple"] != triple:
-            raise ValueError("unexpected target triple in " + receipt)
+        spec = target["guest_profile"]
+        if (target["triple"] != triple or spec["triple"] != triple or spec["wasm_version"] != "3.0"
+                or spec["address_bits"] != (64 if triple.startswith("wasm64") else 32)
+                or spec["adm_bits"] != (16 if flavor.endswith("-adm16") else 0)
+                or spec["mte"] != ("-mte-" in flavor) or spec["threads"] != triple.endswith("-threads")
+                or spec["exceptions"] != flavor.split("-")[1]):
+            raise ValueError("unexpected guest ABI in " + receipt)
         guest_lib = PurePosixPath(target["sysroot"]) / "lib" / triple
         for name in target["files"]:
             member = PurePosixPath(name)
@@ -914,7 +796,7 @@ def cc_release_inputs(tree, entry, *, private):
     return inputs
 
 
-def package_plan(tree, platform_name, language, mode, *, tinygo_llvm=None, rust_bin=None):
+def package_plan(tree, platform_name, language, mode):
     platform_manifest = f"platform/{platform_name}/platform.json"
     roots = ["LICENSE", "src/xmake", ABI, "src/examples/" + language, platform_manifest,
              f"platform/{platform_name}/README.md", f"platform/{platform_name}/README.zh.md",
@@ -925,11 +807,10 @@ def package_plan(tree, platform_name, language, mode, *, tinygo_llvm=None, rust_
         roots.append(f"platform/{platform_name}/{guide}")
     for locale in ("en", "zh"):
         roots.extend((f"document/{locale}/install-xmake.md", f"document/{locale}/languages/{language}.md"))
-        if mode != "bindings" and language in ("c", "cpp", "objc", "objcpp"):
+        if language in CFAMILY:
             roots.extend((f"document/{locale}/cfamily-optional-instructions.md",
-                          f"document/{locale}/cfamily-linear-memories.md", f"document/{locale}/cfamily-release.md"))
-        elif isinstance(tree, PackedAbiInputs):
-            roots.append(f"document/{locale}/cfamily-release.md")
+                          f"document/{locale}/cfamily-linear-memories.md", f"document/{locale}/cfamily-release.md",
+                          f"document/{locale}/cfamily-profile-requests.md"))
     mappings = {ABI: ABI_INSTALLED, "src/xmake": "tools/xmake", "src/examples": "examples"}
     if platform_name != "generic":
         roots.append(f"src/examples/{platform_name}/{language}")
@@ -938,29 +819,15 @@ def package_plan(tree, platform_name, language, mode, *, tinygo_llvm=None, rust_
     packages, source_roots = {}, []
     cc_release = None
     if mode != "bindings":
-        manifest = host_manifest(tree, language)
+        manifest = host_manifest(tree)
         if language not in manifest["selections"]:
             raise ValueError(f"this SDK revision has no {language} {mode} selection for {manifest['host']}")
         entry = manifest["selections"][language]
-        backend_manifest = manifest
-        if isinstance(tree, PackedAbiInputs) and tree.cc:
-            backend_manifest = host_manifest(tree.locked)
-            shared = {key: backend_manifest["packages"][key] for key in ("clang", "llvm-ar", "wasm-ld")}
-            manifest = dict(manifest, packages={**manifest["packages"], **shared})
-        if language in GO_COMMANDS and mode == "binary":
-            published = go_release(tree, language, entry)
-            if not published:
-                raise ValueError(f"no published {COMMANDS[language]} native package for {manifest['host']} at this SDK revision")
-            manifest = dict(manifest, packages={**manifest["packages"], **published})
-            entry = dict(entry, artifacts=entry["native_outputs"])
         if mode == "binary" and language in COMMANDS and not entry.get("artifacts"):
             raise ValueError(f"no published {COMMANDS[language]} binary for {manifest['host']} at this SDK revision")
-        if mode == "binary" and language == "java":
-            raise ValueError(f"Java for {manifest['host']} has a wrjava launcher, but the WROS TeaVM driver and "
-                             "runtime classes have no published binary package at this SDK revision; use rebuild")
         binary_only = set(entry.get("binary_support_roots", [])) if mode == "source" else set()
         roots.extend(root for root in entry["support_roots"] if root not in binary_only)
-        if mode == "binary" and language in ("c", "cpp", "objc", "objcpp"):
+        if mode == "binary" and language in CFAMILY:
             cc_release = entry
         for origin, target in entry.get("support_map", {}).items():
             safe_path(origin)
@@ -971,31 +838,9 @@ def package_plan(tree, platform_name, language, mode, *, tinygo_llvm=None, rust_
         packages = native_packages(manifest, entry.get("host_tools", {}))
         if mode == "source":
             source_roots = list(entry["source_roots"])
-            if language == "tinygo" and not tinygo_llvm:
-                source_roots.extend(entry["llvm_source_roots"])
             roots.extend(source_roots)
         elif language in COMMANDS:
             packages.update(native_packages(manifest, entry["artifacts"], COMMANDS[language]))
-        if "native_backend" in entry:
-            if entry["native_backend"] != "c" or language not in ("js", "typescript", "py", "java"):
-                raise ValueError("unexpected native script backend")
-            backend = backend_manifest["selections"]["c"]
-            cc_release = backend
-            backend_dir = {"py": PY_BACKEND, "java": JAVA_BACKEND}.get(language, C_BACKEND)
-            packages.update(native_packages(manifest, backend["artifacts"], "wrc", backend_dir + "/"))
-            for root in [*backend["support_roots"], *binding_roots("generic", "c")]:
-                if root == ABI:
-                    continue
-                if root == "share/toolchains/portable/sysroots":
-                    root += "/wasm32-wasip1/core3.0-eh-mte"
-                if root.startswith("lib/") and root != "lib/wasm32-wasip1/core3.0-eh-mte":
-                    continue
-                roots.append(root)
-                mappings[root] = backend_dir + "/" + safe_path(backend["support_map"].get(root, root))
-        if language == "typescript":
-            for root in binding_roots(platform_name, "js"):
-                roots.append(root)
-                mappings[root] = JS_BACKEND + "/" + root
         roots.extend(packages)
     dependencies = {}
     if current_host() in HOSTS:
@@ -1012,7 +857,7 @@ def package_plan(tree, platform_name, language, mode, *, tinygo_llvm=None, rust_
     if cc_release is not None:
         resources = "share/toolchains/portable/sysroots"
         roots = [root for root in roots if root != resources and not root.startswith(resources + "/")]
-        roots.extend(cc_release_inputs(tree, cc_release, private=language in ("js", "typescript", "py", "java")))
+        roots.extend(cc_release_inputs(tree, cc_release))
     files = tree.files(roots)
     if mode == "binary" and language in ("objc", "objcpp"):
         # The archive receipts identify the source manifests from their build.
@@ -1022,19 +867,10 @@ def package_plan(tree, platform_name, language, mode, *, tinygo_llvm=None, rust_
                 manifest = f"src/{project}/objc/upstream.json"
                 del files[manifest]
                 mappings[snapshot] = manifest
-    if language in ("js", "typescript", "py", "java"):
-        # The private C backend prepares only wasm32-wasip1/core3.0-eh-mte.
-        other_configs = ("include/sysroot/c/config/nomte/", "include/sysroot/c++/config/threads/")
-        files = {path: item for path, item in files.items() if not path.startswith(other_configs)}
-    if language in ("c", "cpp", "js", "typescript", "py", "java"):
+    if language in ("c", "cpp"):
         # GNUstep only contributes these two archives to the common flavor directory.
         files = {path: item for path, item in files.items()
                  if not (path.startswith("lib/") and path.rsplit("/", 1)[-1] in ("libobjc.a", "libuwrosobjc.a"))}
-    if language in SCRIPT_COMMANDS:
-        command = "bin/" + SCRIPT_COMMANDS[language]
-        script = PY_ENTRY if language == "py" else SCRIPT_ENTRY
-        if mappings.get(script) != command or files[script][1] != 0o755:
-            raise ValueError("release is missing its executable script launcher: " + command)
     return files, packages, mappings, source_roots, dependencies
 
 
@@ -1086,27 +922,8 @@ def unpack_native_member(archive, metadata, output, host):
     output.chmod(0o755)
 
 
-def go_install_command(directory, scratch, language, mode, args):
-    cmd = [sys.executable, "-I", "-B", directory / "src/compilers/go/rebuild.py", "--prefix", directory,
-           "--work", scratch / "go-build", "--language", language, "--mode", mode]
-    if args.jobs:
-        cmd.extend(["--jobs", str(args.jobs)])
-    if args.bootstrap:
-        cmd.extend(["--llvm-config", args.bootstrap / "bin/llvm-config"])
-    return cmd
-
-
 def source_build(directory, scratch, language, args):
-    if language in GO_COMMANDS:
-        command = go_install_command(directory, scratch, language, "source", args)
-    elif language == "rust":
-        command = [sys.executable, "-I", "-B", directory / "src/compilers/rust/rebuild.py",
-                   "--prefix", directory, "--work", scratch / "rust-build"]
-        if args.rust_bin:
-            command += ["--rust-bin", args.rust_bin]
-        if args.jobs:
-            command += ["--jobs", str(args.jobs)]
-    elif language == "wat":
+    if language == "wat":
         command = [sys.executable, "-I", "-B", directory / "src/compilers/wrwat/rebuild.py",
                    "--output", directory / "bin/wrwat"]
         if args.rust_bin:
@@ -1125,9 +942,8 @@ def source_build(directory, scratch, language, args):
                    "--language", language, "--matrix"]
         if args.jobs:
             command.extend(("--jobs", str(args.jobs)))
-    if language in ("wat", "rust"):
-        command.extend(["--download-cache", args.prefix / ".cache/sha256"])
     if language == "wat":
+        command.extend(["--download-cache", args.prefix / ".cache/sha256"])
         command.extend(["--work", scratch, "--jobs", str(args.jobs or 4)])
     env = dict(os.environ, TMPDIR=str(scratch), CARGO_NET_OFFLINE="true", WROS_DIST_CACHE=str(args.prefix / ".cache/sha256"))
     subprocess.run(command, env=env, check=True, stdout=sys.stderr)
@@ -1197,35 +1013,11 @@ def install_prebuilt_tools(stage, work, cache, dependencies):
     (dest / "origins.json").write_text(json.dumps(receipts, indent=2) + "\n")
 
 
-def install_official_node(stage, cache, host):
-    fetch = runpy.run_path(str(stage / "src/compilers/official_dist.py"))["fetch_archive"]
-    origin = json.loads((stage / "src/compilers/node/UPSTREAM.json").read_bytes())
-    package = fetch(origin["distribution"] + origin["host_archive"], origin["host_archive_sha256"], cache)
-    member_name = origin["host_archive"].removesuffix(".tar.xz") + "/bin/node"
-    program = stage / "share/toolchains/node/bin/node"
-    program.parent.mkdir(parents=True, exist_ok=True)
-    with tarfile.open(package, "r:xz") as archive:
-        member = archive.getmember(member_name)
-        lock = origin["host_program"]
-        if not member.isfile() or member.size != lock["bytes"]:
-            raise ValueError("invalid Node executable in the upstream distribution")
-        with archive.extractfile(member) as source, program.open("xb") as output:
-            shutil.copyfileobj(source, output)
-    if digest(program) != lock["sha256"]:
-        raise ValueError("Node executable failed upstream digest verification")
-    require_host(program, host)
-    program.chmod(0o755)
-
-
 def install(tree, args):
-    language, mode = selection(args, tree)
-    tree = selection_inputs(tree, language, mode)
-    selected, packages, mappings, source_roots, dependencies = package_plan(tree, args.platform, language, mode,
-        tinygo_llvm=args.bootstrap or os.getenv("WROS_LLVM_CONFIG"), rust_bin=args.rust_bin)
+    language, mode = selection(args)
+    selected, packages, mappings, source_roots, dependencies = package_plan(tree, args.platform, language, mode)
     host = current_host()
     identity = dict(schema=1, commit=tree.commit, host=host, platform=args.platform, language=language, mode=mode)
-    if isinstance(tree, PackedAbiInputs):
-        identity["packed_abi_dependency"] = dict(tree.record, roots=sorted(tree.selected_roots))
     prefix = args.prefix
     release_root = prefix / tree.commit
     if host and host != "linux-x86_64":
@@ -1234,14 +1026,9 @@ def install(tree, args):
     result = dict(**identity, host_cpu=host_info(), directory=str(destination))
     if args.action == "plan":
         executables = {n: p[1] for n, p in packages.items()}
-        if language in SCRIPT_COMMANDS:
-            script = PY_ENTRY if language == "py" else SCRIPT_ENTRY
-            executables[script] = [mappings[script]]
         return dict(**result, files=sorted(selected), executables=executables, official_host_tools=dependencies)
     if destination.exists():
-        receipt = check_installed(destination, identity, dependencies)
-        if "python_shared" in receipt:
-            result["python_shared"] = receipt["python_shared"]
+        check_installed(destination, identity, dependencies)
         return result
     scratch = prefix / ".work"
     cache = prefix / ".cache/sha256"
@@ -1276,31 +1063,9 @@ def install(tree, args):
                 target = stage / alias
                 target.parent.mkdir(parents=True, exist_ok=True)
                 os.link(first, target)
-        if mode != "bindings" and language in ("as", "typescript"):
-            install_official_node(stage, cache, host)
-        if args.action == "rebuild" and language in COMMANDS and language != "java":
+        if args.action == "rebuild" and language in COMMANDS:
             source_build(stage, work, language, args)
-        if mode == "binary" and language in GO_COMMANDS:
-            subprocess.run(go_install_command(stage, work, language, mode, args), check=True, stdout=sys.stderr,
-                           env=dict(os.environ, TMPDIR=str(work), WROS_DIST_CACHE=str(cache)))
-        if language in ("js", "typescript", "py", "java"):
-            backend = stage / {"py": PY_BACKEND, "java": JAVA_BACKEND}.get(language, C_BACKEND)
-            backend_abi = backend / ABI_INSTALLED
-            backend_abi.parent.mkdir(parents=True, exist_ok=True)
-            os.link(stage / ABI_INSTALLED, backend_abi)
-            subprocess.run([sys.executable, "-I", "-B", backend / "install/portable_cc.py",
-                            "--language", "c", "--sdk", backend, "--target", "wasm32-wasip1"],
-                           check=True, stdout=sys.stderr)
-        if args.action == "rebuild" and language == "java":
-            subprocess.run([sys.executable, "-I", "-B", stage / "src/compilers/jvm/prepare.py",
-                            "--sdk", stage, "--work", work, "--download-cache", cache,
-                            "--mode", mode, "--platform", args.platform, "--host", host],
-                           env=dict(os.environ, TMPDIR=str(work)), check=True, stdout=sys.stderr)
-        if args.action == "rebuild" and language == "py":
-            subprocess.run([sys.executable, "-I", "-B", stage / "src/runtimes/cpython/build_runtime.py",
-                            "--sdk", stage, "--work", work, "--from-source", "--jobs", str(args.jobs or 2)],
-                           env=dict(os.environ, TMPDIR=str(work)), check=True, stdout=sys.stderr)
-        if language in ("c", "cpp", "objc", "objcpp"):
+        if language in CFAMILY:
             # Fully validate and expand the guest sysroot before publishing a read-only installation.
             subprocess.run([sys.executable, "-I", "-B", stage / "install/portable_cc.py",
                             "--language", "c" if language == "c" else "cpp", "--sdk", stage], check=True, stdout=sys.stderr)
@@ -1324,11 +1089,6 @@ def install(tree, args):
                 inventory[item.relative_to(stage).as_posix()] = dict(bytes=info.st_size, mode=info.st_mode & 0o777,
                                                                     sha256=hashes[inode])
         receipt = dict(**identity, host_cpu=host_info(), files=inventory)
-        if language == "py":
-            shared = stage / "shared/wasm32-wasip1/core3.0-eh-mte"
-            report = subprocess.check_output([sys.executable, "-I", "-B", stage / "src/runtimes/cpython/build_runtime.py",
-                                              "--sdk", stage, "--check-shared", shared])
-            result["python_shared"] = receipt["python_shared"] = json.loads(report)
         (stage / "selection.json").write_text(json.dumps(receipt, indent=2) + "\n")
         destination.parent.mkdir(parents=True, exist_ok=True)
         try:
@@ -1336,9 +1096,7 @@ def install(tree, args):
         except OSError:
             if not destination.is_dir():
                 raise
-            installed = check_installed(destination, identity, dependencies)
-            if "python_shared" in installed:
-                result["python_shared"] = installed["python_shared"]
+            check_installed(destination, identity, dependencies)
     return result
 
 
@@ -1366,32 +1124,13 @@ def main():
     if not re.fullmatch(r"[0-9a-f]{40}", args.commit):
         parser.error("expected an immutable Git commit")
     if args.action == "list":
-        result = dict(commit=args.commit, platforms=PLATFORMS, native=COMMANDS, go_platforms=GO_PLATFORMS,
-                      experimental={"rust_bindings": "upstream wasm32-unknown-unknown compatibility mode, requires --no-mte",
-                                    "as": "wras, pinned Node host, scalar or bounded-driver wasm32",
-                                    "js": "wrjs, embedded QuickJS, wasm32",
-                                    "typescript": "wrts, pinned Node host and embedded QuickJS, wasm32"})
-        result["python"] = {"id": "py", "aliases": ["python"], "command": "wrpy.py",
-                            "platforms": PY_PLATFORMS, "modes": ["binary", "source"],
-                            "target": "wasm32-wasip1/core3.0-eh-mte"}
-        result["rust_modes"] = ["bindings"]
-        tree = GitTree(args.repository, args.commit)
         host = current_host()
-        result.update(host=host, host_cpu=host_info(), host_selections=[])
-        if host and tree.contains(f"bin/packages/{host}/manifest.json"):
-            catalog = host_manifest(tree)
-            extra = extra_selection_paths(tree, catalog, {"objc", "objcpp", "java"})
-            result["host_selections"] = sorted(catalog["selections"].keys() | extra.keys())
-            if "java" in result["host_selections"]:
-                result["java"] = {"command": "wrjava", "platforms": JAVA_PLATFORMS, "modes": ["source"],
-                                  "binary_unavailable": "WROS TeaVM driver and runtime classes are not published",
-                                  "target": "wasm32-wasip1/core3.0-eh-mte"}
-            result["go_modes"] = {lang: ["source"] + (["binary"] if go_release(tree, lang, catalog["selections"][lang]) else [])
-                                  for lang in GO_COMMANDS if lang in catalog["selections"]}
-            if "rust" in catalog["selections"]:
-                result["rust_modes"].append("source")
-                if catalog["selections"]["rust"]["artifacts"]:
-                    result["rust_modes"].append("binary")
+        tree = GitTree(args.repository, args.commit)
+        selections = sorted(host_manifest(tree)["selections"]) if host in HOSTS else []
+        result = dict(commit=args.commit, platforms=PLATFORMS, host=host, host_cpu=host_info(),
+                      native=COMMANDS, host_selections=selections, rust_modes=["bindings"],
+                      bindings={"rust": "upstream wasm32-unknown-unknown with --mode bindings --no-mte"},
+                      deferred_toolchains={lang: "awaiting per-memory ADM port" for lang in DEFERRED})
     else:
         result = install(GitTree(args.repository, args.commit), args)
     print(json.dumps(result, indent=2))

@@ -1,5 +1,9 @@
 # AssemblyScript 工程
 
+此工具链等待逐内存 ADM 移植。仓库保留前端源码、示例和绑定。 [当前发行选项](../cfamily-release.md)
+
+## 先前 SDK 修订
+
 使用 `--language as` 安装。SDK 自带 Linux x64 版 Node.js 22.22.3，默认路径是 `share/toolchains/node/bin/node`。需要改用同一发行二进制的其他副本时，可将 `WROS_NODE` 指向该文件。`bin/wras` 会核对宿主程序及配套的 AssemblyScript 0.28.20、Binaryen 和 long 包。将 `examples/as` 复制到可写目录即可使用标量示例。
 
 ```sh

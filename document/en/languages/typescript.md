@@ -1,5 +1,9 @@
 # TypeScript guests
 
+This toolchain awaits a per-memory ADM port. The repository retains the frontend source, examples and bindings. [Published toolchains](../cfamily-release.md)
+
+## Earlier SDK revisions
+
 Install `--language typescript`. The SDK uses the included Linux x64 Node.js 22.22.3 at `share/toolchains/node/bin/node`. Set `WROS_NODE` only to select another copy of the pinned executable. Copy `examples/typescript` to a writable project. The installed `bin/wrts` runs the pinned TypeScript 5.9.3 compiler with strict ES2022 checking. It compiles the emitted modules with the same private QuickJS backend used by JavaScript guests.
 
 ```sh

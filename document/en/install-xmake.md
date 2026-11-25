@@ -75,25 +75,24 @@ python3 install.py install --commit "$REV" --platform unitree --language cpp --p
 - `c` installs native `bin/wrc`, C headers and the sixteen WASIp1 profiles.
 - `cpp` installs native `bin/wrcc`, independent C++ headers and the sixteen WASIp1 profiles.
 - `wat` installs native `bin/wrwat`, the Core Wasm assembler with WasmMTE support.
-- `as` installs `bin/wras` and its pinned AssemblyScript compiler packages. It includes the pinned Node.js 22.22.3 executable. An explicit `WROS_NODE` selects another copy of the same executable. [AssemblyScript projects](languages/as.md)
-- `js` installs `bin/wrjs`, QuickJS and the private wasm32 C backend it uses to build each Wasm application. [JavaScript projects](languages/js.md)
-- `typescript` installs `bin/wrts`, its strict ES2022 TypeScript compiler and the QuickJS backend. It uses the same pinned Node host as AssemblyScript. [TypeScript projects](languages/typescript.md)
-- `py` and `python` install CPython for the generic and Unitree platforms. The shared interpreter runs scripts and `wrpy.py` packages external projects. [Python projects](languages/py.md)
+- `objc` and `objcpp` install `bin/wroc` and `bin/wrocxx` with the generic GNUstep headers and libraries.
 - `rust --mode bindings --no-mte` installs the experimental `no_std` Rust crate and project. The adapter uses upstream `rustc` for `wasm32-unknown-unknown` with `panic=abort`, MTE and EH disabled. Provision the target once with `rustup target add wasm32-unknown-unknown`. Use `WROS_RUSTC` to select a particular installed compiler. [Rust target documentation](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html)
 
 `generic` selects the common scene ABI. `unitree` additionally installs the Go2 read-only low-state contract and an executable example at `examples/unitree/<language>`. It decodes a recorded driver result in guest memory. Live telemetry requires the operator to provide the matching authorized attachment. The selected platform's local guide is at `platform/<platform>/README.md`. [Pinned Unitree provider contract](https://github.com/UlteSoft/wasmros-deployer/blob/69e5e1be8fe3d669af962e5f63c147959ec45ad7/tests/support/unitree_low_state_contract.txt)
 
-The public include roots are `include/u2rosv2/universal/<language>` and `include/u2rosv2/platform/<platform>/<language>`. The directory names are `c`, `c++`, `rust`, `wat`, `as`, `js` and `typescript`. Binary mode fetches the selected public bindings, examples, runtime inputs and required shared decoder. The private C backend for ECMAScript and the JavaScript implementation used by TypeScript live under `libexec`. The editable AssemblyScript and TypeScript upstream trees are selected in source mode.
+The per-memory ADM release provides C, C++, Objective-C, Objective-C++ and WAT on five Linux ABIs. Objective-C selections use the generic platform. Rust bindings install with `--language rust --mode bindings --no-mte` for use with an external compiler. The AssemblyScript bounded driver, Go, TinyGo, bundled Rust, Java, JavaScript, TypeScript, Python and Zig toolchains await migration from their previous compiler, runtime or pointer representation. Their source and platform bindings remain available in the repository.
+
+Public platform bindings live under `include/u2rosv2/platform` and common interfaces under `include/u2rosv2/universal`.
 
 Choose any other platform ID printed by `install.py list` to install its read-only guest decoder and an Xmake project at `examples/<platform>/<language>`. For example, `--platform agilex` reads the Scout battery management message, while `--platform fourier` reads the Aurora simulator's LCM feedback. The platform guide identifies the input boundary, representation, named fields and immutable upstream sources. The sample program uses constructed inputs and runs offline.
 
-Git object IDs bind the selection to the requested commit. When a host manifest declares a packed-ABI compiler or VM dependency, `plan` and the installed receipt identify its separate source commit. The installer verifies each LFS payload's size and SHA-256. Each SDK-built native compiler archive uses a single-member USTAR `.tar.xz` with separate compressed and executable hashes. The installer checks the member name, size, executable mode and ELF architecture, stages the selected tree privately, then publishes it under `<prefix>/<commit>/<platform>/<language>/<mode>` on x86-64. Other Linux hosts add their ABI directory after the commit. A repeated installation checks the installed files. `selection.json` inside the selection records the installed paths, sizes, modes and hashes.
+Git object IDs bind the selection to the requested commit. The C-family catalog and VM release lock come from that same SDK revision. The installer verifies each LFS payload's size and SHA-256. Each SDK-built native compiler archive uses a single-member USTAR `.tar.xz` with separate compressed and executable hashes. The installer checks the member name, size, executable mode and ELF architecture, stages the selected tree privately, then publishes it under `<prefix>/<commit>/<platform>/<language>/<mode>` on x86-64. Other Linux hosts add their ABI directory after the commit. A repeated installation checks the installed files. `selection.json` inside the selection records the installed paths, sizes, modes and hashes.
 
 The C-family Xmake adapter defaults to `wasm64_adm16`. Use `xmake f -a wasm32`, `xmake f -a wasm64` or `set_wros_profile({abi = "wasm64_adm16", mte = false})` to select another profile. [C-family release profiles and dependency pins](cfamily-release.md)
 
 ## Rebuild a compiler from source
 
-Use the current root installer and pin the same SDK revision for a source rebuild. The separate `rebuild` action retrieves the selected compiler's editable source and builds its executable for C, C++ and WAT. Preview the operation with `plan --mode source`. The script frontends use pinned compiler packages in both modes. Their source selections additionally include their development sources and fixtures. For WAT on Linux x86-64, the default source selection downloads the official Rust 1.98.0 compiler, Cargo and host standard library from the selected SDK commit, together with the locked Cargo workspace. The build verifies the archives and selected member hashes in `src/compilers/wrwat/bootstrap.json` before using them. The installer records the actual executable hash.
+Use the current root installer and pin the same SDK revision for a source rebuild. The separate `rebuild` action retrieves the selected compiler's source and builds the chosen C-family or WAT frontend. Preview the operation with `plan --mode source`. For WAT on Linux x86-64, the default source selection downloads the official Rust 1.98.0 compiler, Cargo and host standard library from the selected SDK commit, together with the locked Cargo workspace. The build verifies the archives and selected member hashes in `src/compilers/wrwat/bootstrap.json` before using them. The installer records the actual executable hash.
 
 ```sh
 python3 install.py rebuild --commit "$REV" --platform franka --language wat --prefix "$PWD/sdk"
@@ -112,7 +111,7 @@ From a source checkout, release maintainers can rebuild just one guest target. S
 
 ```sh
 python3 -I -B src/compilers/cc/rebuild.py --toolchain /path/to/producer \
-    --target wasm64 --core 3.0 --eh --mte --no-threads --language cpp \
+    --target wasm64_adm16 --core 3.0 --eh --mte --no-threads --language cpp \
     --work "$PWD/.tmp/target-build" --prefix "$PWD/.tmp/target-release" --jobs 4
 ```
 
@@ -128,15 +127,13 @@ The installer checks each header against the profile's producer receipt, then li
 
 C-family targets can use `add_links("wasi-emulated-mman")` to link an optional archive from the selected sysroot. The same project can pass `-lwasi-emulated-mman` when invoking its compiler directly.
 
-AssemblyScript takes one application source and accepts `add_wros_operations("abi")` for a scalar guest or `set_wros_profile({as_driver = true})` for bounded staging. JavaScript and TypeScript use `set_wros_entry` to choose the entry among multiple declared sources. Their backend exports the guest's `_start`. Use `add_wros_operations` to select ROS imports and `set_wros_test_queries("realtime-clock")` to grant QuickJS the real-time clock in the local VM. A generic ABI example requests both `"abi"` and `"realtime-clock"`.
-
 ```lua
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 target("controller")
     set_kind("binary")
     set_language("cpp")
     set_ros_platform("generic")
-    set_wros_profile({abi = "wasm32", core = "3.0", memory64 = true,
+    set_wros_profile({abi = "wasm64_adm16", core = "3.0", memory64 = true,
                       mte = true, eh = true, threads = false, std = "c++20"})
     add_files("controller.cpp")
     set_wros_test_queries("abi")
@@ -144,6 +141,6 @@ target("controller")
 target_end()
 ```
 
-The native profiles default to Core 3, a wasm32 language ABI, the memory64 feature enabled in the VM, synchronous MTE, EH enabled and threads disabled. C++ additionally defaults to Herbceptions. Use `abi` for a language's pointer width and `memory64` for the VM feature. WAT specifies its memory type in the module itself, so its assembler uses the memory64 setting for validation. `wrc` and `wrcc` select their sysroot using `--target wasm32` (default) or `--target wasm64`. Both ship Core 3, static single-threaded libraries, EH and MTE under `lib/<triple>/core3.0-eh-mte`. Other profiles require matching build inputs.
+The C-family default is Core 3.0, `wasm64_adm16`, EH and MTE enabled, with threads off. Choose `wasm32` or `wasm64` for plain primary memory and disable MTE. WAT memory declarations specify each actual memory type.
 
 On wasm32, C/C++ pointers and the primary linear memory are 32-bit with either VM memory64 setting. On wasm64, pointers, `size_t` and primary linear memory addresses are 64-bit. This LLVM backend requires `--memory64` for wasm64 and rejects `--target wasm64 --no-memory64`. This target uses UWVM's Preview 1 extension with `*_wasm64` imports under `wasi_snapshot_preview1`. Deployment requires a VM that implements the extension and grants the application's imports.

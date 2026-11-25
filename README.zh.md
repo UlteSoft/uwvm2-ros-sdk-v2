@@ -17,7 +17,9 @@ python3 -I -B install.py plan --commit "$revision" --platform generic --language
 python3 -I -B install.py install --commit "$revision" --platform generic --language c --prefix "$PWD/sdk"
 ```
 
-五种 Linux ABI 的 VM 均由安装器从固定的[官方预发行版](https://github.com/UlteSoft/uwvm2-ros/releases/tag/wros-vm-2f99ad98847c)下载。需要从源码构建时，使用独立命令 `rebuild`，可先用 `plan --mode source` 查看重建输入。[宿主工具](document/zh/host-tools.md) · [源码重建说明](document/zh/install-xmake.md#从源码重建编译器)
+采用逐内存 ADM 的版本在五种 Linux ABI 上提供 C、C++、Objective-C、Objective-C++ 和 WAT，Objective-C 系列使用 generic 平台。`--language rust --mode bindings --no-mte` 可安装配合外部编译器使用的 Rust 绑定。AssemblyScript 有界驱动、Go、TinyGo、打包的 Rust、Java、JavaScript、TypeScript、Python 与 Zig 工具链仍需迁移旧的编译器、运行时或指针表示。仓库保留其源码和平台绑定。
+
+所选 SDK 提交固定 VM、其源码树和各宿主的发行资产。源码构建使用独立命令 `rebuild`。[宿主工具](document/zh/host-tools.md) · [源码重建说明](document/zh/install-xmake.md#从源码重建编译器)
 
 ## 二进制发行规则
 

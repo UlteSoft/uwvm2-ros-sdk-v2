@@ -1,5 +1,9 @@
 # TypeScript 工程
 
+此工具链等待逐内存 ADM 移植。仓库保留前端源码、示例和绑定。 [当前发行选项](../cfamily-release.md)
+
+## 先前 SDK 修订
+
 使用 `--language typescript` 安装，随后将 `examples/typescript` 复制到可写目录。SDK 默认使用随包提供的 `share/toolchains/node/bin/node`。如需改用固定版本 Node.js 22.22.3 的另一份官方 Linux x64 可执行文件，可将 `WROS_NODE` 指向它。`bin/wrts` 先用固定版本的 TypeScript 5.9.3 按 ES2022 严格模式检查类型，再用 JavaScript 工程使用的私有 QuickJS 后端编译产出的模块。
 
 ```sh

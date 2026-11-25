@@ -1,5 +1,9 @@
 # JavaScript 工程
 
+此工具链等待逐内存 ADM 移植。仓库保留前端源码、示例和绑定。 [当前发行选项](../cfamily-release.md)
+
+## 先前 SDK 修订
+
 使用 `--language js` 安装，并将 `examples/js` 复制到可写工程。`bin/wrjs` 调用随包提供的私有 wasm32 C 后端，将适配后的 QuickJS 和应用模块一起编译成 Core Wasm。二进制安装包含此构建所需的解释器和工具链文件。
 
 ```sh

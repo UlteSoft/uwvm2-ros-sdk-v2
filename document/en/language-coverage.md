@@ -1,5 +1,9 @@
 # Language coverage by legacy selection
 
+The per-memory ADM release provides C, C++, Objective-C, Objective-C++ and WAT on five Linux ABIs. Objective-C selections use the generic platform. Rust bindings install with `--language rust --mode bindings --no-mte` for use with an external compiler. The AssemblyScript bounded driver, Go, TinyGo, bundled Rust, Java, JavaScript, TypeScript, Python and Zig toolchains await migration from their previous compiler, runtime or pointer representation. Their source and platform bindings remain available in the repository.
+
+## Historical language inventory
+
 The v1 catalog at `466ec1647ae8577bc2c16bd4f8df8162636817f4` has 29 selection IDs, including a C interoperability bridge. Source locations below refer to the archived v2 baseline `476799fc80b1ebeea82721a82d658dee75fce9a6` unless marked v1. Results describe the new SDK and do not imply full release qualification. [Frozen qualification evidence](qualification.md)
 
 [ABB installation and runtime evidence](../qualification/abb-36c098e8.json)

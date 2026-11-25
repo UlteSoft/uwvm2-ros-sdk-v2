@@ -31,6 +31,10 @@ SNAPSHOTS = {name: Path("src") / project / "objc/upstream.json"
              for name, project in (("compiler", "compilers"), ("runtime", "runtimes"))}
 CATALOG = CC / "distribution/distribution.json"
 LFS_RULE = "filter=lfs diff=lfs merge=lfs -text"
+NATIVE_CC_ARCHIVE = re.compile(r"bin/packages/linux-(?:x86_64|i686|aarch64|arm|armhf)/wrcc/"
+                               r"(?:clang|llvm-ar|wasm-ld)(?:-[0-9a-f]{20})?\.tar\.xz")
+PACKED_GUEST = re.compile(r"(?:lib|share/toolchains/portable/sysroots|share/uwros/objc)/"
+                          r"wasm(?:32|64)-wasip1(?:-threads)?/core3\.0-(?:eh|noeh)-mte/[^/]+")
 
 
 def require(ok, message):
@@ -62,7 +66,7 @@ def regular(path):
 class Release:
     def __init__(self, repo, base, output):
         self.repo, self.base, self.output = repo, base, output
-        roots = [".gitattributes", ".gitignore", CATALOG, "bin/packages", "include/sysroot", "lib", SYSROOTS, OBJC]
+        roots = [".gitattributes", ".gitignore", CATALOG, "bin/packages", "include/sysroot", "lib", SYSROOTS, OBJC, "share/uwros/cpython"]
         rows = self.git("ls-tree", "-rz", base, "--", *roots)
         self.base_blobs = {}
         for row in filter(None, rows.split(b"\0")):
@@ -143,7 +147,7 @@ def native_packages(release, args):
             # Cross-host package metadata is checked above without executing the ELF.
             with tempfile.TemporaryDirectory(dir=release.output) as scratch:
                 INSTALLER["unpack_native_member"](archive, item, Path(scratch) / name, host)
-            # Leave published packed-ABI paths usable. Identical content has the same repository path.
+            # Reuse the current release path only when the archive is byte-identical.
             path = relative / f"{name}-{item['compressed_sha256'][:20]}.tar.xz"
             prior = release.original(relative / "cc.json")["packages"][name]
             if prior["compressed_sha256"] == item["compressed_sha256"]:
@@ -274,27 +278,7 @@ def guest_packages(release, args, hosts):
     return entries, records, sorted(objc_roots), sources, tools
 
 
-def protected_legacy_paths(release, commit):
-    # Interpret the old catalog at its own commit. Its default profile is also
-    # the private QuickJS, CPython and TeaVM backend. Rust names its own libraries.
-    old = json.loads(release.source(commit, CATALOG))
-    key = "wasm32-wasip1"
-    entry = libraries(old)[key]
-    directory = package_directory(Path(), key)
-    receipt = directory / RECEIPT
-    raw = release.source(commit, receipt)
-    target, = json.loads(raw)["targets"]
-    profile = target_profile(target)
-    require(sha(raw) == entry["sysroots_sha256"] and profile.adm_bits is None and profile.mte
-            and library_key(profile) == key, "the dependency does not supply the packed-v1 private C sysroot")
-    paths = {receipt, directory / entry["archive"]}
-    paths.update(Path("lib") / key / path for path in library_entries(target).values())
-    manifest = json.loads(release.source(commit, "bin/packages/linux-x86_64/manifest.json"))
-    paths.update(Path(p) for p in manifest["selections"]["rust"]["support_roots"] if p.startswith("lib/"))
-    return paths
-
-
-def retire_previous(release, legacy):
+def retire_previous(release):
     paths = set()
     for key, entry in libraries(release.original(CATALOG)).items():
         directory = package_directory(Path(), key)
@@ -307,7 +291,10 @@ def retire_previous(release, legacy):
         marker = runtime.receipt_path(Path(), profile)
         paths.add(marker)
         paths.update(Path(name) for name in release.original(marker)["files"])
-    release.retire(paths - protected_legacy_paths(release, legacy))
+    # The previous catalog may already have dropped these paths while an old
+    # language still kept them alive. Keep headers and archives used by the new catalog.
+    paths.update(p for p in release.base_blobs if PACKED_GUEST.fullmatch(p) or NATIVE_CC_ARCHIVE.fullmatch(p))
+    release.retire(paths)
 
 
 def update_selections(catalog_path, manifest, objc_roots):
@@ -330,9 +317,37 @@ def update_selections(catalog_path, manifest, objc_roots):
         entry["binary_support_roots"] = new
 
 
+def release_selections(release, manifest):
+    removed = [manifest["selections"].pop(lang) for lang in INSTALLER["DEFERRED"] if lang in manifest["selections"]]
+    def keys(entries):
+        return {key for entry in entries for field in ("artifacts", "host_tools") for key in entry.get(field, {})}
+    for key in keys(removed) - keys(manifest["selections"].values()):
+        package = manifest["packages"].pop(key, None)
+        if package:
+            release.retire([package["path"]])
+    # A suspended CPython runtime owned these exact release roots. Its sources,
+    # build configuration and platform bindings live outside the package tree.
+    for entry in removed:
+        for prefix in entry.get("binary_support_roots", []):
+            if (prefix == "share/uwros/cpython/wasm32-wasip1/producer.json"
+                    or prefix in ("lib/wasm32-wasip1/cpython3.14", "bin/packages/wasm32-wasip1/wrpy/core3.0-eh-mte")):
+                release.retire(p for p in release.base_blobs if p == prefix or p.startswith(prefix + "/"))
+    manifest.pop("packed_abi_dependency", None)
+
+
+def native_file_rules(original, new_rules, retired, *, ignore=False):
+    lines = []
+    for line in original.splitlines():
+        path = line.removeprefix("!/") if ignore else line.split(" ", 1)[0].removeprefix("/")
+        if not NATIVE_CC_ARCHIVE.fullmatch(path) and path not in retired:
+            lines.append(line)
+    additions = sorted("!" + rule.split(" ", 1)[0] if ignore else rule for rule in new_rules)
+    return ("\n".join(lines).rstrip() + "\n" + "\n".join(additions) + "\n").encode()
+
+
 def assemble(args, temporary):
     release = Release(args.repo, args.base_commit, temporary)
-    for revision in (args.base_commit, args.compiler_commit, args.guest_commit, args.packed_abi_commit):
+    for revision in (args.base_commit, args.compiler_commit, args.guest_commit):
         require(re.fullmatch(r"[0-9a-f]{40}", revision) and release.git("rev-parse", "--verify", revision + "^{commit}").decode().strip() == revision,
                 f"expected a full immutable SDK commit: {revision}")
     require(release.oid(release.base, "install/install.py") == git_blob((SDK / "install/install.py").read_bytes()),
@@ -340,8 +355,7 @@ def assemble(args, temporary):
     provenance = frozen_sources(release, args)
     hosts, rules = native_packages(release, args)
     entries, profiles, objc_roots, sources, tools = guest_packages(release, args, hosts)
-    retire_previous(release, args.packed_abi_commit)
-    previous_vm = json.loads(release.source(args.packed_abi_commit, "src/host-tools/uwvm2-ros/UPSTREAM.json"))
+    retire_previous(release)
     for host, host_record in hosts.items():
         prefix = Path("bin/packages") / host
         catalog_path = CATALOG if host == "linux-x86_64" else prefix / "wrcc/cc-distribution.json"
@@ -357,30 +371,15 @@ def assemble(args, temporary):
         catalog["sdk_producers"] = provenance
         manifest["packages"].update(package["packages"])
         update_selections(catalog_path, manifest, objc_roots)
-        selected = manifest["selections"]
-        dependencies = {lang: ["cc", "vm"] for lang, spec in selected.items()
-                        if spec.get("native_backend") == "c" or PROGRAMS.intersection(spec.get("host_tools", {}))}
-        if f"{prefix}/wrjava/java.json" in release.base_blobs:
-            dependencies["java"] = ["cc", "vm"]
-        if "go" in selected:
-            dependencies["go"] = ["vm"]
-        manifest["packed_abi_dependency"] = dict(sdk_commit=args.packed_abi_commit, vm_commit=previous_vm["commit"],
-                                                 selections=dependencies)
+        release_selections(release, manifest)
         release.put(catalog_path, json_bytes(catalog))
         release.put(prefix / "wrcc/cc.json", json_bytes(package))
         release.put(prefix / "manifest.json", json_bytes(manifest, sort=False))
-    attributes = release.source(release.base, ".gitattributes").decode()
-    additions = sorted(rules - set(attributes.splitlines()))
-    if additions:
-        attributes += "\n# C-family native compiler packages\n" + "\n".join(additions) + "\n"
-    release.put(".gitattributes", attributes.encode())
-    ignore = release.source(release.base, ".gitignore").decode()
-    exceptions = {"!" + rule.split(" ", 1)[0] for rule in rules} - set(ignore.splitlines())
-    if exceptions:
-        ignore += "\n# C-family native compiler packages\n" + "\n".join(sorted(exceptions)) + "\n"
-    release.put(".gitignore", ignore.encode())
+    for filename in (".gitattributes", ".gitignore"):
+        original = release.source(release.base, filename).decode()
+        release.put(filename, native_file_rules(original, rules, release.retired, ignore=filename == ".gitignore"))
     record = dict(schema=1, base_commit=release.base, producers=provenance, sources_sha256=sources["source"], tools=tools,
-                  packed_abi_commit=args.packed_abi_commit, hosts=hosts, profiles=profiles,
+                  hosts=hosts, profiles=profiles,
                   stage_files=release.changed, retire=release.retired)
     (temporary / "release.json").write_bytes(json_bytes(record))
     (temporary / "SHA256SUMS").write_text("".join(item["after"] + "  " + path + "\n" for path, item in sorted(release.changed.items())))
@@ -393,7 +392,6 @@ def main():
     parser.add_argument("--base-commit", required=True, help="release parent containing the selected installer and sources")
     parser.add_argument("--compiler-commit", required=True, help="SDK commit used to build the five native toolchains")
     parser.add_argument("--guest-commit", required=True, help="SDK source commit for the WASI and GNUstep producers")
-    parser.add_argument("--packed-abi-commit", required=True, help="previous SDK with the packed-v1 compiler and VM")
     parser.add_argument("--host-builds", type=Path, required=True, help="parent of host-ARCH/{candidate.json,out}")
     parser.add_argument("--host-packages", type=Path, required=True, help="parent of ARCH/{packages.json,*.tar.xz}")
     parser.add_argument("--guests", type=Path, required=True, help="producer directory with evidence/, producer/bin/ and work/PROFILE/")

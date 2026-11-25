@@ -209,8 +209,8 @@ def main():
     modes.add_argument("--source", dest="mode", action="store_const", const="source", help="alias for --mode source")
     parser.add_argument("--no-mte", action="store_true", help="select compatibility bindings built by an external Rust compiler")
     parser.add_argument("--prefix", type=Path, default=Path.home() / ".local/share/wros-sdk")
-    parser.add_argument("--bootstrap", type=Path, help="host LLVM installation for a C/C++ or TinyGo source build")
-    parser.add_argument("--rust-bin", type=Path, help="use installed official Rust host tools for a Rust compiler build (1.97.1) or wrwat build (1.98.0)")
+    parser.add_argument("--bootstrap", type=Path, help="host LLVM installation for a C-family source build")
+    parser.add_argument("--rust-bin", type=Path, help="use an installed official Rust 1.98.0 host toolchain to rebuild wrwat")
     parser.add_argument("--jobs", type=int, metavar="N", help="parallel jobs for source rebuilds")
     args = parser.parse_args()
     if args.action == "install" and args.mode == "source":

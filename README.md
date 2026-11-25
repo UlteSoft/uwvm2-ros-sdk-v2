@@ -17,7 +17,9 @@ python3 -I -B install.py plan --commit "$revision" --platform generic --language
 python3 -I -B install.py install --commit "$revision" --platform generic --language c --prefix "$PWD/sdk"
 ```
 
-The installer obtains the VM for all five Linux ABIs from the [official prerelease](https://github.com/UlteSoft/uwvm2-ros/releases/tag/wros-vm-2f99ad98847c). To build from source, use the separate `rebuild` command. `plan --mode source` previews its inputs. [Host tools](document/en/host-tools.md) · [Source rebuild instructions](document/en/install-xmake.md#rebuild-a-compiler-from-source)
+The per-memory ADM release provides C, C++, Objective-C, Objective-C++ and WAT on five Linux ABIs. Objective-C selections use the generic platform. Rust bindings install with `--language rust --mode bindings --no-mte` for use with an external compiler. The AssemblyScript bounded driver, Go, TinyGo, bundled Rust, Java, JavaScript, TypeScript, Python and Zig toolchains await migration from their previous compiler, runtime or pointer representation. Their source and platform bindings remain available in the repository.
+
+The selected SDK commit pins the VM, its source tree and the assets for each host. Use `rebuild` for a source build. [Host tools](document/en/host-tools.md) · [Rebuild instructions](document/en/install-xmake.md#rebuild-a-compiler-from-source)
 
 ## Binary distribution
 

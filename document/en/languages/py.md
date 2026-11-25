@@ -1,5 +1,9 @@
 # Python projects with CPython 3.14.8
 
+This toolchain awaits a per-memory ADM port. The repository retains the frontend source, examples and bindings. [Published toolchains](../cfamily-release.md)
+
+## Earlier SDK revisions
+
 The Linux x86-64 SDK installs a WebAssembly CPython interpreter, the target static library and an executable Python project packager named `wrpy.py`. Select `py` or `python` with platform `unitree` or `generic`. The guest compiles and executes Python source using CPython's parser, compiler, object model and import machinery. Host Python runs the SDK tools.
 
 ## Install an immutable revision

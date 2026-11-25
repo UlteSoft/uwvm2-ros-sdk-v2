@@ -1,6 +1,6 @@
 # C 系前端与跨模块资格验收
 
-本页给出按内存声明 ADM 的发行版及 VM `eef687338` 的验收计划。下列数量均为计划数。每份实测结果单列 SDK 提交、VM 提交与源码树、可执行文件摘要、Linux 宿主 ABI 和安装模式。[English](../en/cfamily-profile-requests.md)
+本验收计划使用 VM `eef687338` 引入的逐内存策略，每次发行的候选提交和源码树以运行目标记录为准。[运行目标](../qualification/runtime-qualification.json) 下列数量均为计划数。每份实测结果单列 SDK 提交、VM 提交与源码树、可执行文件摘要、Linux 宿主 ABI 和安装模式。[English](../en/cfamily-profile-requests.md)
 
 | 公开目标 | 关闭 MTE | 开启 MTE |
 | --- | --- | --- |

@@ -461,15 +461,5 @@
         "share/uwros/objc/wasm64-wasip1/core3.0-noeh-nomte/runtime.json"
       ]
     }
-  },
-  "packed_abi_dependency": {
-    "sdk_commit": "81c617f402c04f56798c1c53701a8741bb7c8491",
-    "vm_commit": "2f99ad98847c54b362c77d21e65e92ba453e335b",
-    "selections": {
-      "java": [
-        "cc",
-        "vm"
-      ]
-    }
   }
 }

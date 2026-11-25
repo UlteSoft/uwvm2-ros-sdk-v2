@@ -10,11 +10,9 @@
 
 上述十六档均使用 Core 3.0。C 系语言默认选用 `wasm64_adm16`、EH、MTE 和单线程。安装目录中的 `share/toolchains/portable/distribution.json` 在 `sdk_producers` 字段记录原生工具和 guest 库各自的 SDK 源码提交，同时列出本机程序的 SHA-256、构建 guest 的 x86-64 编译器摘要，以及每档资源和收据的摘要。GNUstep 收据另行核对相应 C/C++ target 记录的哈希。[指针 ABI 与内存选择](cfamily-linear-memories.md)
 
-## 旧 packed ABI 的依赖
+## 当前发行选项
 
-宿主清单的 `packed_abi_dependency` 记录仍使用上一版线格式的语言所需的 SDK 提交和 VM 提交。JavaScript、TypeScript、Python 和 Java 源码选项使用已发行的 wasm32 私有 C 后端。Rust 使用其中的 Clang、链接器、编译策略与所需 guest 库。TinyGo 使用其中的 Clang 与链接器，其源码构建需要 LLVM 源码时也按同一提交获取。Go 用自己的汇编器产生 packed-v1 指令，只选对应的 VM。宿主清单仅列出该宿主实际提供的语言。Java 源码构建编译 TeaVM，并使用已发行的私有 C 后端完成链接。
-
-这些选项的 `plan` 和安装所得 `selection.json` 给出当前 SDK 提交、依赖组件、所锁定的 SDK 与 VM 提交，以及依赖取用的路径。安装器优先复用所选提交中内容一致的 Git 对象，发生变更的依赖文件取自锁定提交。语言前端、公开 ROS 与平台接口、示例、Xmake 适配和文档均取自用户选择的 SDK 提交。VM 的实际来源记录在 `share/host-tools/origins.json`。
+采用逐内存 ADM 的版本在五种 Linux ABI 上提供 C、C++、Objective-C、Objective-C++ 和 WAT，Objective-C 系列使用 generic 平台。`--language rust --mode bindings --no-mte` 可安装配合外部编译器使用的 Rust 绑定。AssemblyScript 有界驱动、Go、TinyGo、打包的 Rust、Java、JavaScript、TypeScript、Python 与 Zig 工具链仍需迁移旧的编译器、运行时或指针表示。仓库保留其源码和平台绑定。
 
 ## 生成候选
 
@@ -25,12 +23,11 @@ python3 -I -B tools/stage_cfamily.py \
   --base-commit "$RELEASE_PARENT" \
   --compiler-commit 97bf54c963f206e8f5efc31106f0fca985d77d37 \
   --guest-commit 364e72cc6112b353abe7e777ebc7479cb317628a \
-  --packed-abi-commit 81c617f402c04f56798c1c53701a8741bb7c8491 \
   --host-builds "$HOST_BUILDS" --host-packages "$HOST_PACKAGES" \
   --guests "$GUEST_BUILDS" --output "$CANDIDATE"
 ```
 
-工具核对原生压缩包和 ELF 的哈希、宿主 ABI、producer 身份、guest 构建配方、独立的库与头文件、压缩包内的每个资源头，以及 GNUstep 的源码清单快照。变更文件写入 `stage/`，基线提交和前后摘要写入 `release.json`，变更及退役路径写入以 NUL 分隔的 `release.paths0`。旧 packed-v1 用户仍需的相同内容可在两个修订间复用。完成安装的前缀只需其下载的文件即可工作。
+工具核对原生压缩包和 ELF 的哈希、宿主 ABI、producer 身份、guest 构建配方、独立的库与头文件、压缩包内的每个资源头，以及 GNUstep 的源码清单快照。变更文件写入 `stage/`，基线提交和前后摘要写入 `release.json`，变更及退役路径写入以 NUL 分隔的 `release.paths0`。替换的原生归档及已退役的 guest 配置均列在路径清单中。完成安装的前缀只需其下载的文件即可工作。
 
 使用安装了 Git LFS 过滤器的仓库，在输出目录建立独立索引，即可生成本地候选 Git 树。下列命令允许其他工作继续使用原检出目录和索引。应将树 ID 与发行清单一起保存。宿主安装、guest 执行、严格 MTE 审阅和发布分别为该树与对应 VM 记录实际结果。
 

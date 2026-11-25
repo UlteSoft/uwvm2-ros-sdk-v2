@@ -1,5 +1,9 @@
 # TinyGo
 
+此工具链等待逐内存 ADM 移植。仓库保留前端源码、示例和绑定。 [当前发行选项](../cfamily-release.md)
+
+## 先前 SDK 修订
+
 公开候选 `b92c100d` 的默认和显式二进制安装均通过。两种安装都用随包编译器和 Xmake 构建独立工程，在随包 VM 的 INT 和 LLVM AOT 引擎运行。SDK 驱动、IR 工具和宿主工具的二进制及归档分别通过逐字节比较。从该提交下载所选源码后，原样安装程序在断网 namespace 借助独立构建的 LLVM 23.1.5 重建了 TinyGo 前端。使用公开源码构建、独立冻结源码构建及官方前端编译出的两个客体逐字节相同，均通过 INT/AOT。两次源码构建的前端 ELF 在调试行字符串表和 GNU build ID 有字节差异。 [Unitree](../../qualification/unitree-b92c100d.json)
 
 默认二进制安装包含 `wrtg`、`prepare-ir`、经校验的官方 TinyGo 0.38.0 前端和 WASIp1 运行时，以及 Go 1.24.2。源码模式从可编辑的 TinyGo 源码、Espressif LLVM 19.1.2 和 28 个随库交付的 Go 模块编译 TinyGo 前端，并重建 SDK 原生驱动和 LLVM 23.1.5 IR 工具。源码安装解包时跳过官方 TinyGo 可执行文件。两种模式均由 SDK 提供的 Clang 和 wasm-ld 生成客体模块。[前端源码和重建命令](../../../src/compilers/tinygo/README.md)

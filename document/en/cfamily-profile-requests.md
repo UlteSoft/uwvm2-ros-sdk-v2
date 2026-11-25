@@ -1,6 +1,6 @@
 # C-family frontend and cross-module qualification
 
-This is the acceptance plan for the per-memory ADM release and VM `eef687338`. The counts below describe requested work. A result belongs to its recorded SDK revision, VM commit and tree, executable digest, Linux host ABI and install mode. [中文](../zh/cfamily-profile-requests.md)
+This plan uses the per-memory policies introduced in VM `eef687338`. The reviewed runtime target names the candidate for each release. [Runtime target](../qualification/runtime-qualification.json) The counts below describe requested work. A result belongs to its recorded SDK revision, VM commit and tree, executable digest, Linux host ABI and install mode. [中文](../zh/cfamily-profile-requests.md)
 
 | Public target | MTE off | MTE on |
 | --- | --- | --- |

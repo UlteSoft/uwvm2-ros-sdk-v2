@@ -1,5 +1,9 @@
 # Build a Java guest
 
+This toolchain awaits a per-memory ADM port. The repository retains the frontend source, examples and bindings. [Published toolchains](../cfamily-release.md)
+
+## Earlier SDK revisions
+
 Select `--language java --platform abb` for the ABB ROS 1 readers. Select `--platform generic` for the scene API. The SDK publishes a native `wrjava` launcher for Linux x86-64, i686, AArch64, ARM soft-float and ARM hard-float. The prebuilt WROS TeaVM driver and runtime classes are awaiting publication. Use the explicit source rebuild below. It obtains the matching JDK from Eclipse Temurin on x86-64 and Debian Snapshot on the other four hosts. The Debian hosts require `dpkg-deb` and the system libraries for their JRE. The complete workflow also needs the matching WROS C compiler, Xmake and VM. Independent installation, execution and deployer qualification are pending.
 
 Use the full release commit for REV. From a checkout, the local Git materializer accepts the same immutable revision. Both installers report the actual SDK directory. Python 3.11 or newer is required.

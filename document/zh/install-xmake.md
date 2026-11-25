@@ -72,28 +72,27 @@ python3 install.py plan --commit "$REV" --platform unitree --language cpp --pref
 python3 install.py install --commit "$REV" --platform unitree --language cpp --prefix "$PWD/sdk"
 ```
 
-- `c` 安装原生 `bin/wrc`、C 头文件和16 档 WASIp1 sysroot。
-- `cpp` 安装原生 `bin/wrcc`、独立的 C++ 头文件和16 档 WASIp1 sysroot。
+- `c` 安装原生 `bin/wrc`、C 头文件和 16 档 WASIp1 sysroot。
+- `cpp` 安装原生 `bin/wrcc`、独立的 C++ 头文件和 16 档 WASIp1 sysroot。
 - `wat` 安装支持 WasmMTE 的原生 Core Wasm 汇编器 `bin/wrwat`。
-- `as` 安装 `bin/wras` 与固定版本的 AssemblyScript 编译器包。安装器一并提供官方 Linux x64 版 Node.js 22.22.3。在需要指定同一二进制的其他副本时设置 `WROS_NODE`。[AssemblyScript 工程](languages/as.md)
-- `js` 安装 `bin/wrjs`、QuickJS 和编译应用所需的私有 wasm32 C 后端。[JavaScript 工程](languages/js.md)
-- `typescript` 安装 `bin/wrts`、使用 ES2022 严格模式的 TypeScript 编译器与 QuickJS 后端。构建需要与 AssemblyScript 相同的 Node 宿主程序。[TypeScript 工程](languages/typescript.md)
-- `py` 和 `python` 可在通用、Unitree 平台安装 CPython。共享解释器运行脚本，`wrpy.py` 打包外部工程。[Python 工程](languages/py.md)
+- `objc`、`objcpp` 安装 `bin/wroc`、`bin/wrocxx` 和 generic GNUstep 头文件与库。
 - `rust --mode bindings --no-mte` 安装实验性的 `no_std` Rust crate 与示例。适配层调用上游 `rustc`，目标为 `wasm32-unknown-unknown`，使用 `panic=abort`，关闭 MTE 和 EH。预先执行 `rustup target add wasm32-unknown-unknown` 安装目标，可用 `WROS_RUSTC` 指向指定的本机编译器。[Rust 官方目标文档](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html)
 
 `generic` 安装通用场景 ABI。`unitree` 额外提供 Go2 低层状态只读契约与 `examples/unitree/<language>`。示例在 guest 内存中解码一份录制的驱动返回值。采集实时遥测需要部署方提供匹配的驱动及能力授权。安装后的平台手册位于 `platform/<platform>/README.zh.md`。[固定版本的 Unitree 提供方契约](https://github.com/UlteSoft/wasmros-deployer/blob/69e5e1be8fe3d669af962e5f63c147959ec45ad7/tests/support/unitree_low_state_contract.txt)
 
-公开接口的根目录为 `include/u2rosv2/universal/<language>` 和 `include/u2rosv2/platform/<platform>/<language>`。语言目录名分别为 `c`、`c++`、`rust`、`wat`、`as`、`js` 和 `typescript`。二进制模式获取所选公共绑定、示例、运行依赖和所需的共享解码器。ECMAScript 使用的私有 C 后端和 TypeScript 使用的 JavaScript 实现位于 `libexec`。源码模式额外获取 AssemblyScript 或 TypeScript 的上游开发目录。
+采用逐内存 ADM 的版本在五种 Linux ABI 上提供 C、C++、Objective-C、Objective-C++ 和 WAT，Objective-C 系列使用 generic 平台。`--language rust --mode bindings --no-mte` 可安装配合外部编译器使用的 Rust 绑定。AssemblyScript 有界驱动、Go、TinyGo、打包的 Rust、Java、JavaScript、TypeScript、Python 与 Zig 工具链仍需迁移旧的编译器、运行时或指针表示。仓库保留其源码和平台绑定。
+
+厂商绑定放在 `include/u2rosv2/platform`，通用接口放在 `include/u2rosv2/universal`。
 
 使用 `install.py list` 中的其他平台 ID，即可安装对应的只读 guest 解码库和 `examples/<platform>/<language>` 用户工程。例如，`--platform agilex` 读取 Scout 电池管理消息，`--platform fourier` 读取 Aurora 仿真器的 LCM 反馈。各平台手册标明输入范围、编码方式、已提供的字段及固定版本的上游定义。示例在离线环境中使用按定义构造的数据。
 
-安装器按 Git 对象确认所选提交中的文件，并按长度和 SHA-256 核验 LFS 内容。如果宿主清单声明旧 packed ABI 的编译器或 VM 依赖，`plan` 与安装收据会列出该依赖独立的源码提交。SDK 构建的原生编译工具包采用单成员 USTAR `.tar.xz`，压缩包和解压后的 ELF 各有独立摘要。解包会核对成员名、权限、长度和 ELF 架构。所有所选文件完成后才发布到所选目录。x86-64 使用 `<prefix>/<commit>/<platform>/<language>/<mode>`，其他 Linux 宿主在提交号后增加 ABI 目录。重复安装会检查现有文件。安装目录中的 `selection.json` 保留路径、长度、权限和 SHA-256。
+安装器按 Git 对象确认所选提交中的文件，并按长度和 SHA-256 核验 LFS 内容。C 系编译器清单与 VM 发行锁均来自同一 SDK 提交。SDK 构建的原生编译工具包采用单成员 USTAR `.tar.xz`，压缩包和解压后的 ELF 各有独立摘要。解包会核对成员名、权限、长度和 ELF 架构。所有所选文件完成后才发布到所选目录。x86-64 使用 `<prefix>/<commit>/<platform>/<language>/<mode>`，其他 Linux 宿主在提交号后增加 ABI 目录。重复安装会检查现有文件。安装目录中的 `selection.json` 保留路径、长度、权限和 SHA-256。
 
 C 系语言的 Xmake 适配默认选用 `wasm64_adm16`。可用 `xmake f -a wasm32`、`xmake f -a wasm64` 或 `set_wros_profile({abi = "wasm64_adm16", mte = false})` 选择其他配置。[C 系语言发行配置与依赖锁](cfamily-release.md)
 
 ## 从源码重建编译器
 
-使用当前根安装器并固定同一 SDK 提交。独立命令 `rebuild` 可重建 C、C++ 和 WAT，`plan --mode source` 可预览重建输入。重建时获取所选编译器的可编辑源码，并构建其可执行程序。脚本语言的两种安装模式均使用固定版本的编译器或解释器，源码安装额外提供开发源码和验证材料。Linux x86-64 上的 WAT 源码安装默认从所选 SDK 提交下载 Rust 1.98.0 官方编译器、Cargo、宿主标准库及锁定的 Cargo 工程。构建前按照 `src/compilers/wrwat/bootstrap.json` 逐一核验压缩包及所选成员的摘要。安装器记录本地生成的可执行文件摘要。
+使用当前根安装器并固定同一 SDK 提交。独立命令 `rebuild` 可重建四种 C 系前端和 WAT，`plan --mode source` 可预览重建输入。重建时获取所选编译器的可编辑源码，并构建其可执行程序。Linux x86-64 上的 WAT 源码安装默认从所选 SDK 提交下载 Rust 1.98.0 官方编译器、Cargo、宿主标准库及锁定的 Cargo 工程。构建前按照 `src/compilers/wrwat/bootstrap.json` 逐一核验压缩包及所选成员的摘要。安装器记录本地生成的可执行文件摘要。
 
 ```sh
 python3 install.py rebuild --commit "$REV" --platform franka --language wat --prefix "$PWD/sdk"
@@ -112,7 +111,7 @@ python3 install.py rebuild --commit "$REV" --platform generic --language cpp \
 
 ```sh
 python3 -I -B src/compilers/cc/rebuild.py --toolchain /path/to/producer \
-    --target wasm64 --core 3.0 --eh --mte --no-threads --language cpp \
+    --target wasm64_adm16 --core 3.0 --eh --mte --no-threads --language cpp \
     --work "$PWD/.tmp/target-build" --prefix "$PWD/.tmp/target-release" --jobs 4
 ```
 
@@ -128,15 +127,13 @@ C 系列 SDK 将 WASIp1 头文件安装在 `include/sysroot/c/`，将 libc++ 与
 
 C 系列目标可用 `add_links("wasi-emulated-mman")` 从所选 sysroot 链接可选静态库。直接使用编译器构建同一工程时可传 `-lwasi-emulated-mman`。
 
-AssemblyScript 输入一个应用源文件。标量程序可用 `add_wros_operations("abi")` 声明 ABI 查询。使用有界暂存区时，设置 `set_wros_profile({as_driver = true})`。JavaScript 和 TypeScript 可用 `set_wros_entry` 在已声明的多个文件中指定入口，由后端导出 guest 的 `_start`。用 `add_wros_operations` 声明 ROS 导入，用 `set_wros_test_queries("realtime-clock")` 在本地 VM 中为 QuickJS 提供实时时钟。通用 ABI 示例同时声明 `"abi"` 和 `"realtime-clock"`。
-
 ```lua
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 target("controller")
     set_kind("binary")
     set_language("cpp")
     set_ros_platform("generic")
-    set_wros_profile({abi = "wasm32", core = "3.0", memory64 = true,
+    set_wros_profile({abi = "wasm64_adm16", core = "3.0", memory64 = true,
                       mte = true, eh = true, threads = false, std = "c++20"})
     add_files("controller.cpp")
     set_wros_test_queries("abi")
@@ -144,6 +141,6 @@ target("controller")
 target_end()
 ```
 
-原生目标默认采用 Core 3、wasm32 语言 ABI，VM 启用 memory64，MTE 同步检查，开启 EH，关闭线程。C++ 额外默认启用 Herbceptions。`abi` 指定语言指针宽度，`memory64` 指定 VM 特性。WAT 在模块中显式声明内存类型，汇编时用 memory64 选项决定可接受的语法。`wrc` 和 `wrcc` 使用 `--target wasm32`（默认）或 `--target wasm64` 选择 sysroot。两者均在 `lib/<triple>/core3.0-eh-mte` 中提供 Core 3、静态链接、单线程、EH 和 MTE 配置的库。其他配置需要匹配的构建输入。
+C 系列默认 Core 3.0 和 `wasm64_adm16`，开启 EH 与 MTE，关闭线程。需要普通主内存时，选 `wasm32` 或 `wasm64` 并关闭 MTE。WAT 用各条内存声明确定实际类型。
 
 wasm32 目标在 VM 开启或关闭 memory64 时都使用 32 位 C/C++ 指针及 32 位主线性内存。wasm64 目标使用 64 位指针、`size_t` 和主线性内存地址，当前 LLVM 后端要求允许 `--memory64`，会拒绝 `--target wasm64 --no-memory64`。此目标使用 UWVM 的 Preview 1 扩展，模块名为 `wasi_snapshot_preview1`，导入名带有 `_wasm64` 后缀。运行程序需要 VM 实现该扩展并授予程序实际请求的导入。

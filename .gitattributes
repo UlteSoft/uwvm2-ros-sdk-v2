@@ -1,20 +1,4 @@
 # List each reviewed, source-modified WROS artifact explicitly.
-# LLVM and Clang with the WROS WebAssembly backend
-/bin/packages/linux-aarch64/wrcc/clang-972c54233ec9384dc9d7.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-aarch64/wrcc/llvm-ar-b5072341daab01dadf2a.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-aarch64/wrcc/wasm-ld-be776cfae2ee9784b6a1.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-arm/wrcc/clang-b19ea7302650967dd882.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-arm/wrcc/llvm-ar-48bf8d55bdd83f5ca68a.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-arm/wrcc/wasm-ld-e74fe280c71915844322.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-armhf/wrcc/clang-c979438a6bf940569968.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-armhf/wrcc/llvm-ar-c2ba726df66ae71ed318.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-armhf/wrcc/wasm-ld-304befbeedd3557a31a4.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-i686/wrcc/clang-a5c7a3cb98cf7ed2966c.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-i686/wrcc/llvm-ar-ad07a0e93b581fd92a13.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-i686/wrcc/wasm-ld-fff1de70e8e3200abbe0.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-x86_64/wrcc/clang.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-x86_64/wrcc/llvm-ar.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-x86_64/wrcc/wasm-ld.tar.xz filter=lfs diff=lfs merge=lfs -text
 # WROS Core Wasm and WasmMTE assembler
 /bin/packages/linux-aarch64/wrwat/wrwat.tar.xz filter=lfs diff=lfs merge=lfs -text
 /bin/packages/linux-arm/wrwat/wrwat.tar.xz filter=lfs diff=lfs merge=lfs -text
@@ -34,20 +18,14 @@
 /bin/packages/linux-x86_64/wrgo/go/wrgo-390ca7a3cebbf2345183.tar.xz filter=lfs diff=lfs merge=lfs -text
 /bin/packages/linux-x86_64/wrgo/tinygo/prepare-ir-1341995f412d326e13e0.tar.xz filter=lfs diff=lfs merge=lfs -text
 /bin/packages/linux-x86_64/wrgo/tinygo/wrtg-a76d6e9b893eadc8b824.tar.xz filter=lfs diff=lfs merge=lfs -text
-# WROS Rust compiler
-/bin/packages/linux-x86_64/wrrs/wrrs-ed3689868ebfd06651c6.tar.xz filter=lfs diff=lfs merge=lfs -text
-/bin/packages/linux-x86_64/wrrs/wrrs-librustc-driver-aff9448c053be314-so-8a99747417c5699f26f0.tar.xz filter=lfs diff=lfs merge=lfs -text
 # WROS Zig compiler and LLVM pass
 /bin/packages/linux-x86_64/wrzig/wros-zig-mte-7bf353e96609ae4df23e.tar.xz filter=lfs diff=lfs merge=lfs -text
 /bin/packages/linux-x86_64/wrzig/wrzig-45153e3883a267ab48e1.tar.xz filter=lfs diff=lfs merge=lfs -text
-# CPython with WROS runtime changes
-/bin/packages/wasm32-wasip1/wrpy/core3.0-eh-mte/cpython.wasm filter=lfs diff=lfs merge=lfs -text
 
 /lib/**/libc++.a filter=lfs diff=lfs merge=lfs -text
 /lib/**/libc.a filter=lfs diff=lfs merge=lfs -text
 /lib/**/libc++abi.a filter=lfs diff=lfs merge=lfs -text
 /share/toolchains/portable/sysroots/**/clang-resource-headers.tar.xz filter=lfs diff=lfs merge=lfs -text
-/lib/**/libpython*.a filter=lfs diff=lfs merge=lfs -text
 
 # C-family native compiler packages
 /bin/packages/linux-aarch64/wrcc/clang-5505e7a40f6f45d3c92f.tar.xz filter=lfs diff=lfs merge=lfs -text

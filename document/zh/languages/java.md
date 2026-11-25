@@ -1,5 +1,9 @@
 # 编译 Java 客户程序
 
+此工具链等待逐内存 ADM 移植。仓库保留前端源码、示例和绑定。 [当前发行选项](../cfamily-release.md)
+
+## 先前 SDK 修订
+
 `--language java --platform abb` 安装 ABB ROS 1 观测接口，`--platform generic` 安装通用场景接口。SDK 为 Linux x86-64、i686、AArch64、ARM 软浮点和 ARM 硬浮点提供原生 `wrjava` 入口。WROS TeaVM 驱动和运行时预编译类仍待发布。下例使用独立源码重建命令，在 x86-64 上从 Eclipse Temurin 获取 JDK，其余四种宿主使用 Debian Snapshot。Debian 宿主需要 `dpkg-deb` 和对应 JRE 的系统动态库。完整流程还需匹配的 WROS C 编译器、Xmake 和 VM。独立安装、INT、AOT 和部署器验收均待完成。
 
 将 REV 设为完整的发行提交号，使用 Python 3.11 或更高版本。安装器返回实际选择目录。

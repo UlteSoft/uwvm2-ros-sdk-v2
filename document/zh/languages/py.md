@@ -1,5 +1,9 @@
 # 使用 CPython 3.14.8 构建 Python 工程
 
+此工具链等待逐内存 ADM 移植。仓库保留前端源码、示例和绑定。 [当前发行选项](../cfamily-release.md)
+
+## 先前 SDK 修订
+
 Linux x86-64 版 SDK 提供 WebAssembly CPython 解释器、目标静态库和工程打包命令 `wrpy.py`。语言参数支持 `py` 和 `python`，平台可选 `unitree` 或 `generic`。应用源码在虚拟机内由 CPython 自己解析、编译并执行。宿主 Python 用于运行 SDK 工具。
 
 ## 从固定提交安装

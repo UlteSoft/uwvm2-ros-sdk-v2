@@ -1,5 +1,9 @@
 # 按旧版选择项核对语言覆盖
 
+采用逐内存 ADM 的版本在五种 Linux ABI 上提供 C、C++、Objective-C、Objective-C++ 和 WAT，Objective-C 系列使用 generic 平台。`--language rust --mode bindings --no-mte` 可安装配合外部编译器使用的 Rust 绑定。AssemblyScript 有界驱动、Go、TinyGo、打包的 Rust、Java、JavaScript、TypeScript、Python 与 Zig 工具链仍需迁移旧的编译器、运行时或指针表示。仓库保留其源码和平台绑定。
+
+## 历史语言清单
+
 v1 提交 `466ec1647ae8577bc2c16bd4f8df8162636817f4` 有 29 个选择 ID，其中包含一个 C 互操作桥。下面的源码位置除标为 v1 的条目外，均指旧 v2 基线 `476799fc80b1ebeea82721a82d658dee75fce9a6`。每项分别记录新 SDK 实际进度，完整发布资格另行验收。[按冻结提交保存的验收证据](qualification.md)
 
 [ABB 安装与运行实测记录](../qualification/abb-36c098e8.json)

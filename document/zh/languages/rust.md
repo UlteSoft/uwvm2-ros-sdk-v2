@@ -1,5 +1,9 @@
 # Rust
 
+当前 ADM SDK 通过 `install --language rust --mode bindings --no-mte` 提供 Rust 绑定，使用外部 rustc 和 wasm32-unknown-unknown 目标。打包版 Rust 编译器等待 ADM 移植。 [当前发行选项](../cfamily-release.md)
+
+## 先前 SDK 修订
+
 ABB Rust 默认安装原生 Rust 1.98.0 的 `wrrs`、配套编译器动态库和 SDK 的 Wasm Clang、LLD。Linux x86-64 宿主需提供含 `GLIBC_2.39` 的 glibc、含 `GLIBCXX_3.4.32` 的 libstdc++，以及 libgcc 和 zlib。将 `revision` 设为登记了两个 Rust 发行包的公开 SDK 完整提交号，在自己的工程目录执行安装。
 
 ```sh

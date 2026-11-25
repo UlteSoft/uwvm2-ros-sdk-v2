@@ -1,5 +1,9 @@
 # TinyGo
 
+This toolchain awaits a per-memory ADM port. The repository retains the frontend source, examples and bindings. [Published toolchains](../cfamily-release.md)
+
+## Earlier SDK revisions
+
 The default and explicit binary installs of public candidate `b92c100d` passed. Each built an external project with the installed compiler and Xmake and ran it on both engines of the bundled VM. Independent byte comparisons covered the SDK driver, IR tool and host tool packages. The unmodified installer rebuilt the downloaded frontend sources offline with a separately built LLVM 23.1.5 bootstrap. The public source build, the independent frozen source build and the official frontend produced identical bytes for both tested Wasm guests, which passed INT and AOT. The two source-built host executables differ in their debug line string table and GNU build ID. [Unitree](../../qualification/unitree-b92c100d.json)
 
 The default binary selection installs `wrtg`, `prepare-ir`, the verified official TinyGo 0.38.0 frontend and its WASIp1 runtime, plus Go 1.24.2. Source mode rebuilds the SDK driver, the LLVM 23.1.5 IR tool, and the TinyGo frontend itself. The latter is compiled from the editable TinyGo tree, Espressif LLVM 19.1.2 and 28 vendored Go modules. The installer skips the upstream TinyGo executable in source mode. Both modes use the SDK’s packaged Clang and wasm-ld to generate guest code. [Frontend inputs and rebuild commands](../../../src/compilers/tinygo/README.md)

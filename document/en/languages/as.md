@@ -1,5 +1,9 @@
 # AssemblyScript guests
 
+This toolchain awaits a per-memory ADM port. The repository retains the frontend source, examples and bindings. [Published toolchains](../cfamily-release.md)
+
+## Earlier SDK revisions
+
 Install `--language as`. The SDK includes Linux x64 Node.js 22.22.3 at `share/toolchains/node/bin/node`. To use another copy of that pinned executable, set `WROS_NODE` to its path. The installed `bin/wras` checks the host executable and its pinned AssemblyScript 0.28.20, Binaryen and long packages. Copy `examples/as` to a writable project for the scalar example.
 
 ```sh
