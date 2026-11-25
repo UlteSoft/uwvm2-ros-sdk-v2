@@ -35,10 +35,10 @@
     "wrwat": {
       "format": "tar.xz",
       "member": "wrwat",
-      "compressed_bytes": 726704,
-      "compressed_sha256": "b781c512085a6bff7e86a0af34d4c4563763f6353f56928e58281cdb79f6554d",
-      "bytes": 3395656,
-      "sha256": "e3fe4e7e039c7882c3b22d62414692dcafbb57ba12c039c452ccb05acc65d421",
+      "compressed_bytes": 763536,
+      "compressed_sha256": "19926e05b446d3ec4899acd009cda743a1aee010ae651685cbb0a186730bc7dd",
+      "bytes": 3532872,
+      "sha256": "bae350a23ecc7e2d0eb28f93c190b91fbefb0ffc2b3dc4c7e5f4673491a2a5f4",
       "path": "bin/packages/linux-x86_64/wrwat/wrwat.tar.xz"
     },
     "wrrs": {
