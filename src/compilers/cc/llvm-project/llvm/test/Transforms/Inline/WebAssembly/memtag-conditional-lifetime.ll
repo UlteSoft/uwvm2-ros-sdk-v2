@@ -96,6 +96,54 @@ done:
   ret void
 }
 
+; A visible out-of-line definition can also consume a physical slot. Inlining
+; defined_worker into the bypassed arm would reserve its slot at caller entry.
+define internal void @defined_sink(ptr %p, i1 %use) noinline {
+  br i1 %use, label %work, label %done
+work:
+  call void @escape(ptr %p)
+  br label %done
+done:
+  ret void
+}
+
+define internal void @defined_worker(i1 %use) sanitize_memtag {
+  %slot = alloca [64 x i8], align 16
+  call void @llvm.lifetime.start.p0(ptr %slot)
+  br i1 %use, label %work, label %done
+work:
+  call void @defined_sink(ptr %slot, i1 %use)
+  call void @defined_sink(ptr %slot, i1 %use)
+  call void @defined_sink(ptr %slot, i1 %use)
+  br label %done
+done:
+  call void @llvm.lifetime.end.p0(ptr %slot)
+  ret void
+}
+
+; ALL-LABEL: define void @defined_bypassed(
+; MTE: call void @defined_worker(
+; PLAIN: call void @defined_sink(
+define void @defined_bypassed(i1 %take, i1 %use) sanitize_memtag {
+  br i1 %take, label %call, label %done, !prof !0
+call:
+  call void @defined_worker(i1 %use)
+  br label %done
+done:
+  ret void
+}
+
+; ALL-LABEL: define void @defined_taken(
+; ALL: call void @defined_sink(
+define void @defined_taken(i1 %take, i1 %use) sanitize_memtag {
+  br i1 %take, label %call, label %done, !prof !1
+call:
+  call void @defined_worker(i1 %use)
+  br label %done
+done:
+  ret void
+}
+
 attributes #0 = { alwaysinline }
 !0 = !{!"branch_weights", i32 1, i32 3}
 !1 = !{!"branch_weights", i32 3, i32 1}
