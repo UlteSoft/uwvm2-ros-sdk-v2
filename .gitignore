@@ -44,3 +44,20 @@ __pycache__/
 !/bin/packages/linux-x86_64/wrzig/wros-zig-mte-7bf353e96609ae4df23e.tar.xz
 !/bin/packages/linux-x86_64/wrzig/wrzig-45153e3883a267ab48e1.tar.xz
 !/bin/packages/wasm32-wasip1/wrpy/core3.0-eh-mte/cpython.wasm
+
+# C-family native compiler packages
+!/bin/packages/linux-aarch64/wrcc/clang-5505e7a40f6f45d3c92f.tar.xz
+!/bin/packages/linux-aarch64/wrcc/llvm-ar-fdbb969c85ca96bb58c9.tar.xz
+!/bin/packages/linux-aarch64/wrcc/wasm-ld-2c6a4850bf1f0239160f.tar.xz
+!/bin/packages/linux-arm/wrcc/clang-ee19e929438095d025b4.tar.xz
+!/bin/packages/linux-arm/wrcc/llvm-ar-2058aa71a834012848a4.tar.xz
+!/bin/packages/linux-arm/wrcc/wasm-ld-1a8ee570865acda8bdf3.tar.xz
+!/bin/packages/linux-armhf/wrcc/clang-80629ff694e9310158d6.tar.xz
+!/bin/packages/linux-armhf/wrcc/llvm-ar-1c942674e695abd1f45d.tar.xz
+!/bin/packages/linux-armhf/wrcc/wasm-ld-0fb666298fced6d0df73.tar.xz
+!/bin/packages/linux-i686/wrcc/clang-8e263ad5244037f2d338.tar.xz
+!/bin/packages/linux-i686/wrcc/llvm-ar-2b0279f505a8a6168df5.tar.xz
+!/bin/packages/linux-i686/wrcc/wasm-ld-f9334ffe5ff39067560c.tar.xz
+!/bin/packages/linux-x86_64/wrcc/clang-debd24a2a949cb087088.tar.xz
+!/bin/packages/linux-x86_64/wrcc/llvm-ar-7824dbb93934e5f5a3ce.tar.xz
+!/bin/packages/linux-x86_64/wrcc/wasm-ld-907c82f17f0626e9b5ab.tar.xz

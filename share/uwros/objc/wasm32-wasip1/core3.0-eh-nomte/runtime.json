@@ -1,6 +1,6 @@
 {
-  "compiler_sha256": "2974c4cf12d71dae8adf08585f866ed2c7dadbbf34f2e4e4192a820744a6ecd8",
-  "compiler_source_sha256": "9b1555b66e088b0231d22ebf74b664a5ea1898b8a0dd09f8f46091b6eed4fc31",
+  "compiler_sha256": "d3350a17dc9476a429819a58fe6b4cff7dc8823f50e66f5aead7292ed715eea2",
+  "compiler_source_sha256": "0847bc2b8ff0f61c806784b0e81b39df4f7f40cf51295b24a6a14b9930c16afd",
   "files": {
     "include/sysroot/objc/Availability.h": "be633a26832062b5d9eb4c2ee37b4dd60190ac068a40686df02b03d8cedb0a0c",
     "include/sysroot/objc/Object.h": "5e48ba193f9990cf703bc759b65642c45437e03a1b2a0327439a9beec0812fa1",
@@ -25,13 +25,14 @@
     "include/sysroot/objc/runtime.h": "832518dd2041592fac85468c928d1a80eeb4ccf2d82d1cbf0afeddfaa6a518f1",
     "include/sysroot/objc/slot.h": "0ec3ea994411076d762510ddb3a62f6daf293e4fe92b5b803b20b50846fc8dae",
     "include/sysroot/objc/toydispatch.h": "3bc440c1686a0b3a5e8ed8205b40ac7f2a6cc6e5d2dab8c8e02817f8f9b258a8",
-    "lib/wasm32-wasip1/core3.0-eh-nomte/libobjc.a": "bfcc6c7cbcefe1f3b537a0461651ff620009de80a49e8199fd725fcd21fd612a",
-    "lib/wasm32-wasip1/core3.0-eh-nomte/libuwrosobjc.a": "fbdf92a0904c0d17b2f2792e1a160bf96c3e15afb53552ae57865281ba51e3ba"
+    "lib/wasm32-wasip1/core3.0-eh-nomte/libobjc.a": "2c0282f140e0610000e94a0ebd23c2992be3917f2fbb8a040f7c197b107258cb",
+    "lib/wasm32-wasip1/core3.0-eh-nomte/libuwrosobjc.a": "3587a953304723a9391d2a8a77933185c1437d58226dff860867b15896317f1e"
   },
   "format": "uwros-gnustep-guest-v2",
   "profile": {
     "abi": "wasi_snapshot_preview1",
     "address_bits": 32,
+    "adm_bits": 0,
     "exceptions": "eh",
     "extensions": [],
     "memtag_wire": null,
@@ -40,6 +41,6 @@
     "triple": "wasm32-wasip1",
     "wasm_version": "3.0"
   },
-  "runtime_source_sha256": "82f80998dffc293b833e7f2c9172ba5e9c65ebb1c548a7c1737834379df6096b",
-  "sysroot_sha256": "49e235268fbf941b3d42ac3997d184c4b11a9e689ea61c4d14d9a6fc2ecf1087"
+  "runtime_source_sha256": "b2e6286f0d0f4aae42baa45abfe4933a999bdc60a98ba3586873c69417e0fb92",
+  "sysroot_sha256": "7d76c63e5f2e05ed794841749caa83cf88dad97ac743c78bfba9732b2d2cdd80"
 }

@@ -117,7 +117,7 @@
     },
     {
       "path": "libobjc2/spinlock.h",
-      "sha256": "7d38869bef52e4620555344d3ef2c9ba728ea43d2dfc05f10d641c21378badef"
+      "sha256": "d0ccae928dbb717257989ccaee50fd5650bbe04bcb5e3ea7f8857fb80a73a812"
     }
   ]
 }
