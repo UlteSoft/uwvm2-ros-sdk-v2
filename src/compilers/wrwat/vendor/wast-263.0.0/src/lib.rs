@@ -484,6 +484,8 @@ pub mod kw {
     custom_keyword!(outer);
     custom_keyword!(own);
     custom_keyword!(pagesize);
+    custom_keyword!(adm);
+    custom_keyword!(mte);
     custom_keyword!(param);
     custom_keyword!(parent);
     custom_keyword!(passive);

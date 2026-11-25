@@ -57,6 +57,10 @@
     {
       "file": "changes/02-sdk-text-encoding.patch",
       "sha256": "ec8001d175ea04e7c35d80b6aa2154da5871586fda4302b3651ce1ba84001fd6"
+    },
+    {
+      "file": "changes/03-adm-memory-types.patch",
+      "sha256": "6ddd7ae56c2c7c77d69eb8dc6e9a95d9007829bcb1ea507fd6929deb30ecb2f2"
     }
   ],
   "licenses": [

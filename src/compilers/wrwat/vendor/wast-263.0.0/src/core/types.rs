@@ -654,6 +654,28 @@ pub struct MemoryType {
     pub shared: bool,
     /// The custom page size for this memory, if any.
     pub page_size_log2: Option<u32>,
+    /// Number of ignored most significant address bits, when explicitly declared.
+    pub adm_bits: Option<u8>,
+    /// Enables four-bit allocation tags on this memory.
+    pub memtag: bool,
+}
+
+/// Parse an optional `(adm N)` followed by an optional `(mte)`.
+pub(crate) fn address_extensions(parser: Parser<'_>) -> Result<(Option<u8>, bool)> {
+    let adm = if parser.peek::<LParen>()? && parser.peek2::<kw::adm>()? {
+        Some(parser.parens(|parser| {
+            parser.parse::<kw::adm>()?;
+            let n = parser.parse::<u32>()?;
+            u8::try_from(n).map_err(|_| parser.error("ADM ignored bits must fit in a byte"))
+        })?)
+    } else {
+        None
+    };
+    let tagged = parser.peek::<LParen>()? && parser.peek2::<kw::mte>()?;
+    if tagged {
+        parser.parens(|parser| parser.parse::<kw::mte>())?;
+    }
+    Ok((adm, tagged))
 }
 
 /// Parse `(pagesize N)` or nothing.
@@ -681,11 +703,14 @@ impl<'a> Parse<'a> for MemoryType {
     fn parse(parser: Parser<'a>) -> Result<Self> {
         let limits = parser.parse()?;
         let shared = parser.parse::<Option<kw::shared>>()?.is_some();
+        let (adm_bits, memtag) = address_extensions(parser)?;
         let page_size = page_size(parser)?;
         Ok(MemoryType {
             limits,
             shared,
             page_size_log2: page_size,
+            adm_bits,
+            memtag,
         })
     }
 }

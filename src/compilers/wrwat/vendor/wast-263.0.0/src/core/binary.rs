@@ -547,6 +547,8 @@ impl MemoryType {
             memory64: self.limits.is64,
             shared: self.shared,
             page_size_log2: self.page_size_log2,
+            adm_bits: self.adm_bits,
+            memtag: self.memtag,
         }
     }
 }

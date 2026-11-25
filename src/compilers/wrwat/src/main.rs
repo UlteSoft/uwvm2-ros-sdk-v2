@@ -33,6 +33,7 @@ fn check_globals(data: &[u8], memories: &[MemoryType]) -> Result<()> {
         let address = input.read_var_u64()?;
         let length = input.read_var_u64()?;
         let memory = memories.get(index as usize).ok_or("invalid WasmMTE globals memory index")?;
+        if !memory.memtag { return Err("WasmMTE globals require a tagged ADM memory".into()); }
         let end = address.checked_add(length).ok_or("WasmMTE globals range overflows")?;
         let capacity = (memory.initial as u128) << memory.page_size_log2.unwrap_or(16);
         if end as u128 > capacity {

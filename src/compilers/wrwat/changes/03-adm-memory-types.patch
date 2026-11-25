@@ -1,0 +1,503 @@
+diff --git a/vendor/wasm-encoder-0.263.0/src/core/data.rs b/vendor/wasm-encoder-0.263.0/src/core/data.rs
+index c57678f544..a56e058b7e 100644
+--- a/vendor/wasm-encoder-0.263.0/src/core/data.rs
++++ b/vendor/wasm-encoder-0.263.0/src/core/data.rs
+@@ -20,6 +20,8 @@ use alloc::vec::Vec;
+ ///     memory64: false,
+ ///     shared: false,
+ ///     page_size_log2: None,
++///     adm_bits: None,
++///     memtag: false,
+ /// });
+ ///
+ /// let mut data = DataSection::new();
+diff --git a/vendor/wasm-encoder-0.263.0/src/core/imports.rs b/vendor/wasm-encoder-0.263.0/src/core/imports.rs
+index b2632567c1..2e1a461499 100644
+--- a/vendor/wasm-encoder-0.263.0/src/core/imports.rs
++++ b/vendor/wasm-encoder-0.263.0/src/core/imports.rs
+@@ -144,6 +144,8 @@ pub enum Imports<'a> {
+ ///         memory64: false,
+ ///         shared: false,
+ ///         page_size_log2: None,
++///         adm_bits: None,
++///         memtag: false,
+ ///     }
+ /// );
+ ///
+diff --git a/vendor/wasm-encoder-0.263.0/src/core/memories.rs b/vendor/wasm-encoder-0.263.0/src/core/memories.rs
+index 62e510d830..30ee7a61b9 100644
+--- a/vendor/wasm-encoder-0.263.0/src/core/memories.rs
++++ b/vendor/wasm-encoder-0.263.0/src/core/memories.rs
+@@ -17,6 +17,8 @@ use alloc::vec::Vec;
+ ///     memory64: false,
+ ///     shared: false,
+ ///     page_size_log2: None,
++///     adm_bits: None,
++///     memtag: false,
+ /// });
+ ///
+ /// let mut module = Module::new();
+@@ -87,6 +89,10 @@ pub struct MemoryType {
+     /// customize the page size. It must be a power of two that is less than or
+     /// equal to 64KiB. Attempting to encode an invalid page size may panic.
+     pub page_size_log2: Option<u32>,
++    /// Number of ignored most significant address bits, when explicitly declared.
++    pub adm_bits: Option<u8>,
++    /// Enables four-bit allocation tags on this memory.
++    pub memtag: bool,
+ }
+ 
+ impl Encode for MemoryType {
+@@ -104,7 +110,16 @@ impl Encode for MemoryType {
+         if self.page_size_log2.is_some() {
+             flags |= 0b1000;
+         }
++        if self.adm_bits.is_some() {
++            flags |= 0x10;
++        }
++        if self.memtag {
++            flags |= 0x20;
++        }
+         sink.push(flags);
++        if let Some(bits) = self.adm_bits {
++            sink.push(bits);
++        }
+         self.minimum.encode(sink);
+         if let Some(max) = self.maximum {
+             max.encode(sink);
+diff --git a/vendor/wasm-encoder-0.263.0/src/reencode.rs b/vendor/wasm-encoder-0.263.0/src/reencode.rs
+index 143d7eb340..e51933691c 100644
+--- a/vendor/wasm-encoder-0.263.0/src/reencode.rs
++++ b/vendor/wasm-encoder-0.263.0/src/reencode.rs
+@@ -1071,6 +1071,8 @@ pub mod utils {
+             memory64: memory_ty.memory64,
+             shared: memory_ty.shared,
+             page_size_log2: memory_ty.page_size_log2,
++            adm_bits: None,
++            memtag: false,
+         }
+     }
+ 
+diff --git a/vendor/wasmparser-memtag/src/features.rs b/vendor/wasmparser-memtag/src/features.rs
+index a948c10b4a..ab1a9a5cbf 100644
+--- a/vendor/wasmparser-memtag/src/features.rs
++++ b/vendor/wasmparser-memtag/src/features.rs
+@@ -384,6 +384,9 @@ define_wasm_features! {
+         /// [proposal]: https://github.com/WebAssembly/multibyte-array-access
+         pub multibyte_array_access: MULTIBYTE_ARRAY_ACCESS(1 << 45) = false;
+ 
++        /// WasmADM per-memory address masking.
++        pub adm_extension: ADM_EXTENSION(1 << 62) = false;
++
+         /// WasmMTE in the uwvm2-ros VM instruction extension; not Core.
+         pub memtag_extension: MEMTAG_EXTENSION(1 << 63) = false;
+     }
+diff --git a/vendor/wasmparser-memtag/src/readers/core/memories.rs b/vendor/wasmparser-memtag/src/readers/core/memories.rs
+index b4c318a0c1..df2c1a2195 100644
+--- a/vendor/wasmparser-memtag/src/readers/core/memories.rs
++++ b/vendor/wasmparser-memtag/src/readers/core/memories.rs
+@@ -23,7 +23,7 @@ impl<'a> FromReader<'a> for MemoryType {
+         let pos = reader.original_position();
+         let flags = reader.read_u8()?;
+ 
+-        if (flags & !0b1111) != 0 {
++        if (flags & !0x3f) != 0 {
+             bail!(pos, "invalid memory limits flags");
+         }
+ 
+@@ -32,7 +32,11 @@ impl<'a> FromReader<'a> for MemoryType {
+         let has_max = flags & 0b0001 != 0;
+         let has_page_size = flags & 0b1000 != 0;
+ 
++        let adm_bits = if flags & 0x10 != 0 { Some(reader.read_u8()?) } else { None };
++        let memtag = flags & 0x20 != 0;
+         Ok(MemoryType {
++            adm_bits,
++            memtag,
+             memory64,
+             shared,
+             initial: if reader.memory64() {
+diff --git a/vendor/wasmparser-memtag/src/readers/core/types.rs b/vendor/wasmparser-memtag/src/readers/core/types.rs
+index 2e136298a3..ea83ba2688 100644
+--- a/vendor/wasmparser-memtag/src/readers/core/types.rs
++++ b/vendor/wasmparser-memtag/src/readers/core/types.rs
+@@ -1999,6 +1999,10 @@ pub struct MemoryType {
+     ///
+     /// [The custom-page-sizes proposal]: https://github.com/WebAssembly/custom-page-sizes
+     pub page_size_log2: Option<u32>,
++    /// Number of ignored most significant address bits, when explicitly declared.
++    pub adm_bits: Option<u8>,
++    /// Enables four-bit allocation tags on this memory.
++    pub memtag: bool,
+ }
+ 
+ impl MemoryType {
+diff --git a/vendor/wasmparser-memtag/src/validator.rs b/vendor/wasmparser-memtag/src/validator.rs
+index b6b5c84692..261e6b2e87 100644
+--- a/vendor/wasmparser-memtag/src/validator.rs
++++ b/vendor/wasmparser-memtag/src/validator.rs
+@@ -1533,6 +1533,8 @@ mod tests {
+                 initial: 1,
+                 maximum: Some(5),
+                 page_size_log2: None,
++                adm_bits: None,
++                memtag: false,
+             }
+         );
+ 
+diff --git a/vendor/wasmparser-memtag/src/validator/component.rs b/vendor/wasmparser-memtag/src/validator/component.rs
+index a227c0ecc5..f492c12078 100644
+--- a/vendor/wasmparser-memtag/src/validator/component.rs
++++ b/vendor/wasmparser-memtag/src/validator/component.rs
+@@ -4534,6 +4534,8 @@ impl ComponentState {
+             memory64: ty.memory64,
+             shared: false,
+             page_size_log2: ty.page_size_log2,
++            adm_bits: ty.adm_bits,
++            memtag: ty.memtag,
+         };
+         if ty.memory64 {
+             require_feature::cm64(
+diff --git a/vendor/wasmparser-memtag/src/validator/component_types.rs b/vendor/wasmparser-memtag/src/validator/component_types.rs
+index 35d9c63cac..aec4268ce7 100644
+--- a/vendor/wasmparser-memtag/src/validator/component_types.rs
++++ b/vendor/wasmparser-memtag/src/validator/component_types.rs
+@@ -4134,6 +4134,8 @@ impl<'a> SubtypeCx<'a> {
+ 
+             // checked manually below to handle the default
+             page_size_log2: _,
++            adm_bits: _,
++            memtag: _,
+ 
+             // checked via `limits_match!` below.
+             initial: _,
+@@ -4145,6 +4147,9 @@ impl<'a> SubtypeCx<'a> {
+         if memory64 != b.memory64 {
+             bail!(offset, "mismatch in index type used for memories")
+         }
++        if a.adm_bits.unwrap_or(0) != b.adm_bits.unwrap_or(0) || a.memtag != b.memtag {
++            bail!(offset, "mismatch in memory address or tag layout")
++        }
+         if a.page_size_log2() != b.page_size_log2() {
+             bail!(offset, "mismatch in page size for memories")
+         }
+diff --git a/vendor/wasmparser-memtag/src/validator/core.rs b/vendor/wasmparser-memtag/src/validator/core.rs
+index 01410f0545..339f5135eb 100644
+--- a/vendor/wasmparser-memtag/src/validator/core.rs
++++ b/vendor/wasmparser-memtag/src/validator/core.rs
+@@ -800,11 +800,22 @@ impl Module {
+             debug_assert_eq!(DEFAULT_WASM_PAGE_SIZE, 1 << page_size_log2);
+             DEFAULT_WASM_PAGE_SIZE
+         };
++        let width = if ty.memory64 { 64 } else { 32 };
++        let ignored = u32::from(ty.adm_bits.unwrap_or(0));
++        if ty.adm_bits.is_some() && !self.features().adm_extension() {
++            return Err(Error::new("memory requires WasmADM", offset));
++        }
++        if ignored >= width || (ty.memtag && (ignored < 4 || !self.features().memtag_extension())) {
++            return Err(Error::new("invalid ADM or MTE memory type for this profile", offset));
++        }
++        let address_bits = if ty.memtag && ty.memory64 { (width - ignored).min(48) } else { width - ignored };
++        let domain_pages = (1u128 << address_bits) / u128::from(page_size);
+         let true_maximum = if ty.memory64 {
+             max_wasm_memory64_pages(page_size)
+         } else {
+             max_wasm_memory32_pages(page_size)
+         };
++        let true_maximum = domain_pages.min(u128::from(true_maximum)) as u64;
+         let err = format!("memory size must be at most {true_maximum:#x} {page_size}-byte pages");
+         if ty.initial > true_maximum {
+             return Err(Error::new(err, offset));
+diff --git a/vendor/wasmparser-memtag/src/validator/operators.rs b/vendor/wasmparser-memtag/src/validator/operators.rs
+index 192bab68d0..6d0cfad302 100644
+--- a/vendor/wasmparser-memtag/src/validator/operators.rs
++++ b/vendor/wasmparser-memtag/src/validator/operators.rs
+@@ -1138,6 +1138,14 @@ where
+         }
+     }
+ 
++    fn check_memtag_memory_index(&self, index: u32) -> Result<ValType> {
++        match self.resources.memory_at(index) {
++            Some(memory) if memory.memtag => Ok(memory.index_type()),
++            Some(_) => bail!(self.offset, "WasmMTE instruction requires a tagged ADM memory"),
++            None => bail!(self.offset, "unknown memory {}", index),
++        }
++    }
++
+     /// Validates the `memarg` of a load instruction.
+     ///
+     /// Returns the shape of how to address what this `memarg` targets.
+@@ -3499,7 +3507,7 @@ where
+         Ok(())
+     }
+     fn visit_memtag_status(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+@@ -3519,102 +3527,102 @@ where
+         self.visit_memtag_untagstore(mem)
+     }
+     fn visit_memtag_extract(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+     fn visit_memtag_insert(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+     fn visit_memtag_tagbits(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+     fn visit_memtag_startbit(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+     fn visit_memtag_copy(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+     fn visit_memtag_sub(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+     fn visit_memtag_load(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+     fn visit_memtag_untag(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+     fn visit_memtag_untagstore(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+     fn visit_memtag_untagstorez(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+     fn visit_memtag_store(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+         Ok(())
+     }
+     fn visit_memtag_storez(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+         Ok(())
+     }
+     fn visit_memtag_random(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+     fn visit_memtag_randomstore(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+     fn visit_memtag_randomstorez(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+         self.push_operand(ty)?;
+         Ok(())
+     }
+     fn visit_memtag_hint(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+@@ -3622,7 +3630,7 @@ where
+         Ok(())
+     }
+     fn visit_memtag_hintstore(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+@@ -3631,7 +3639,7 @@ where
+         Ok(())
+     }
+     fn visit_memtag_hintstorez(&mut self, mem: u32) -> Self::Output {
+-        let ty = self.check_memory_index(mem)?;
++        let ty = self.check_memtag_memory_index(mem)?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+         self.pop_operand(Some(ty))?;
+diff --git a/vendor/wast-263.0.0/src/core/binary.rs b/vendor/wast-263.0.0/src/core/binary.rs
+index 5fa4e9d774..6552f38de4 100644
+--- a/vendor/wast-263.0.0/src/core/binary.rs
++++ b/vendor/wast-263.0.0/src/core/binary.rs
+@@ -547,6 +547,8 @@ impl MemoryType {
+             memory64: self.limits.is64,
+             shared: self.shared,
+             page_size_log2: self.page_size_log2,
++            adm_bits: self.adm_bits,
++            memtag: self.memtag,
+         }
+     }
+ }
+diff --git a/vendor/wast-263.0.0/src/core/memory.rs b/vendor/wast-263.0.0/src/core/memory.rs
+index 94f484d1ac..df5981884f 100644
+--- a/vendor/wast-263.0.0/src/core/memory.rs
++++ b/vendor/wast-263.0.0/src/core/memory.rs
+@@ -40,6 +40,10 @@ pub enum MemoryKind<'a> {
+         data: Vec<DataVal<'a>>,
+         /// Optional page size for this inline memory.
+         page_size_log2: Option<u32>,
++        /// Ignored address bits.
++        adm_bits: Option<u8>,
++        /// Allocation tag checking.
++        memtag: bool,
+     },
+ }
+ 
+@@ -70,6 +74,7 @@ impl<'a> Parse<'a> for Memory<'a> {
+             } else {
+                 parser.parse::<Option<kw::i64>>()?.is_some()
+             };
++            let (adm_bits, memtag) = address_extensions(parser)?;
+             let page_size_log2 = page_size(parser)?;
+             let data = parser.parens(|parser| {
+                 parser.parse::<kw::data>()?;
+@@ -83,6 +88,8 @@ impl<'a> Parse<'a> for Memory<'a> {
+                 data,
+                 is64,
+                 page_size_log2,
++                adm_bits,
++                memtag,
+             }
+         } else if l.peek::<u32>()? || l.peek::<kw::i32>()? || l.peek::<kw::i64>()? {
+             MemoryKind::Normal(parser.parse()?)
+diff --git a/vendor/wast-263.0.0/src/core/resolve/deinline_import_export.rs b/vendor/wast-263.0.0/src/core/resolve/deinline_import_export.rs
+index cf8426fdac..cd656322a9 100644
+--- a/vendor/wast-263.0.0/src/core/resolve/deinline_import_export.rs
++++ b/vendor/wast-263.0.0/src/core/resolve/deinline_import_export.rs
+@@ -58,6 +58,8 @@ pub fn run(fields: &mut Vec<ModuleField>) {
+                         is64,
+                         ref data,
+                         page_size_log2,
++                        adm_bits,
++                        memtag,
+                     } => {
+                         let len = data.iter().map(|l| l.len()).sum::<usize>() as u64;
+                         let page_size = match page_size_log2 {
+@@ -73,6 +75,8 @@ pub fn run(fields: &mut Vec<ModuleField>) {
+                             },
+                             shared: false,
+                             page_size_log2,
++                            adm_bits,
++                            memtag,
+                         });
+                         let data = match mem::replace(&mut m.kind, kind) {
+                             MemoryKind::Inline { data, .. } => data,
+diff --git a/vendor/wast-263.0.0/src/core/types.rs b/vendor/wast-263.0.0/src/core/types.rs
+index 274fbfb8f3..0b7dce33cc 100644
+--- a/vendor/wast-263.0.0/src/core/types.rs
++++ b/vendor/wast-263.0.0/src/core/types.rs
+@@ -654,6 +654,28 @@ pub struct MemoryType {
+     pub shared: bool,
+     /// The custom page size for this memory, if any.
+     pub page_size_log2: Option<u32>,
++    /// Number of ignored most significant address bits, when explicitly declared.
++    pub adm_bits: Option<u8>,
++    /// Enables four-bit allocation tags on this memory.
++    pub memtag: bool,
++}
++
++/// Parse an optional `(adm N)` followed by an optional `(mte)`.
++pub(crate) fn address_extensions(parser: Parser<'_>) -> Result<(Option<u8>, bool)> {
++    let adm = if parser.peek::<LParen>()? && parser.peek2::<kw::adm>()? {
++        Some(parser.parens(|parser| {
++            parser.parse::<kw::adm>()?;
++            let n = parser.parse::<u32>()?;
++            u8::try_from(n).map_err(|_| parser.error("ADM ignored bits must fit in a byte"))
++        })?)
++    } else {
++        None
++    };
++    let tagged = parser.peek::<LParen>()? && parser.peek2::<kw::mte>()?;
++    if tagged {
++        parser.parens(|parser| parser.parse::<kw::mte>())?;
++    }
++    Ok((adm, tagged))
+ }
+ 
+ /// Parse `(pagesize N)` or nothing.
+@@ -681,11 +703,14 @@ impl<'a> Parse<'a> for MemoryType {
+     fn parse(parser: Parser<'a>) -> Result<Self> {
+         let limits = parser.parse()?;
+         let shared = parser.parse::<Option<kw::shared>>()?.is_some();
++        let (adm_bits, memtag) = address_extensions(parser)?;
+         let page_size = page_size(parser)?;
+         Ok(MemoryType {
+             limits,
+             shared,
+             page_size_log2: page_size,
++            adm_bits,
++            memtag,
+         })
+     }
+ }
+diff --git a/vendor/wast-263.0.0/src/lib.rs b/vendor/wast-263.0.0/src/lib.rs
+index 12018f433b..a3becf2d34 100644
+--- a/vendor/wast-263.0.0/src/lib.rs
++++ b/vendor/wast-263.0.0/src/lib.rs
+@@ -484,6 +484,8 @@ pub mod kw {
+     custom_keyword!(outer);
+     custom_keyword!(own);
+     custom_keyword!(pagesize);
++    custom_keyword!(adm);
++    custom_keyword!(mte);
+     custom_keyword!(param);
+     custom_keyword!(parent);
+     custom_keyword!(passive);

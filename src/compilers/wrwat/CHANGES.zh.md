@@ -35,3 +35,7 @@ python3 -I -B src/compilers/wrwat/package_release.py --host linux-armhf \
 Rust 1.98.0 为上述四个 musl 目标都提供标准库，其中只有 AArch64 musl 另有官方原生 rustc 和 Cargo。其余三种 ABI 可按上述 CPU 条件使用 SDK 中相应的官方 GNU 工具链原生构建。每个 `bootstrap/linux-*.json` 列出本机 rustc、Cargo、本机标准库和目标标准库的官方地址及 SHA-256。维护者将四个官方归档放在记录的路径后，可用 `lock_bootstrap.py <带日期的发行清单> --host <SDK 宿主>` 重新生成清单。[Rust 1.98.0 官方发行清单](https://static.rust-lang.org/dist/2026-08-20/channel-rust-1.98.0.toml) · [Rust 1.98.0 目标定义](https://github.com/rust-lang/rust/tree/88d9e12ae178fab0fb5cc050a94da85685d449ea/compiler/rustc_target/src/spec/targets)
 
 打包命令校验 ELF ABI、可执行段入口、编译器和链接器标识，并校验 musl 的静态链接及 ARM 的处理器和浮点属性。命令在输出目录生成程序归档、发行记录和 WAT 语言清单，保留已有宿主清单中的其他语言。省略 `--output-root` 即更新仓库本身。安装器将所选宿主的 `src/compilers/wrwat/release/<host>.json` 安装为 `third-parties/wat-mte/release.json`。
+
+## 每内存地址掩码
+
+内存定义和导入支持依次书写 `(adm N)`、可选的 `(mte)` 和可选的 `(pagesize B)`。例如 `(memory i64 1 2 (adm 16) (mte))` 声明带标签的 64 位内存，可用地址宽度为 48 位。每个内存单独编码。普通读写保留内存索引。显式标签指令只能作用于启用 MTE、至少忽略四位的 ADM 内存。汇编器保留源码中的声明。默认 Core 3 配置接受 memory64、ADM、MTE 和 EH。使用线程或自定义页时，另加 `--threads` 或 `--custom-page-sizes`。

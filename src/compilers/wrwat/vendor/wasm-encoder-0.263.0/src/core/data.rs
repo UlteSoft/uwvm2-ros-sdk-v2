@@ -20,6 +20,8 @@ use alloc::vec::Vec;
 ///     memory64: false,
 ///     shared: false,
 ///     page_size_log2: None,
+///     adm_bits: None,
+///     memtag: false,
 /// });
 ///
 /// let mut data = DataSection::new();
