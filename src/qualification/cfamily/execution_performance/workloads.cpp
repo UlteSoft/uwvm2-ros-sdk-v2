@@ -131,14 +131,24 @@ void run()
     std::vector<double> warm(chunk_size);
     std::vector<double> output(chunk_size * rounds);
     parse_chunks(inputs, warm);
+#if defined(BENCH_EXECUTION_MATRIX)
+    bench_interval interval;
+    bench_start(&interval);
+    parse_chunks(inputs, output);
+    bench_stop(&interval);
+#else
     const auto elapsed = measure([&] { parse_chunks(inputs, output); });
+#endif
 
     std::uint64_t hash = UINT64_C(14695981039346656037);
     for (auto value : output) {
         hash = hash_word(hash, std::bit_cast<std::uint64_t>(value));
     }
-    std::printf("cpp workload=parse items=%zu checksum=%016" PRIx64 " ns=%" PRIu64 "\n",
-                output.size(), hash, elapsed);
+#if defined(BENCH_EXECUTION_MATRIX)
+    bench_result("cpp workload=parse", output.size(), hash, &interval);
+#else
+    std::printf("cpp workload=parse items=%zu checksum=%016" PRIx64 " ns=%" PRIu64 "\n", output.size(), hash, elapsed);
+#endif
 }
 #endif
 }

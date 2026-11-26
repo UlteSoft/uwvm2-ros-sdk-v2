@@ -224,6 +224,22 @@ def check_owner(inspect, data, memory):
         raise ValueError("owner must define and export the exact imported memory")
 
 
+def check_code_budget(code, label, *, interpreter=False):
+    fields = code.split(":") if isinstance(code, str) else []
+    maxima = (2 * sys.maxsize,) if interpreter else (2 * sys.maxsize, MAX_LLVM_IR_INSTRUCTIONS, MAX_LLVM_BASIC_BLOCKS)
+    if not 1 <= len(fields) <= len(maxima):
+        raise ValueError(f"{label}: expected a code byte limit" if interpreter else f"{label}: expected CODE[:INSTRUCTIONS[:BLOCKS]]")
+    for field, maximum in zip(fields, maxima):
+        digits = field.lstrip("0")
+        if (not re.fullmatch(r"[0-9]+", digits) or len(digits) > len(str(maximum))
+                or int(digits) > maximum):
+            raise ValueError(f"{label}: expected a decimal count in 1..{maximum}, got {field!r}")
+
+
+def thread_code_budget(limits, host, engine):
+    return limits.get("code_budget_by_host", {}).get(host, {}).get(engine, limits.get("code_budget", "67108864"))
+
+
 def validate_thread_budgets(cases):
     threaded = {target.name for target in release_targets() if target.threads}
     for case in cases:
@@ -234,30 +250,30 @@ def validate_thread_budgets(cases):
             label = f"{case['path']} ({profile})"
             if profile not in threaded or not isinstance(limits, dict) or not limits:
                 raise ValueError(f"{label}: invalid threaded profile or empty limits")
-            if limits.keys() - {"code_budget", "aot_stack_mib", "aot_relocations_by_host"}:
+            if limits.keys() - {"code_budget", "code_budget_by_host", "aot_stack_mib", "aot_relocations_by_host"}:
                 raise ValueError(f"{label}: unknown threaded budget field")
             if "aot_stack_mib" in limits:
                 stack = limits["aot_stack_mib"]
                 if type(stack) is not int or not 0 < stack * 1024**2 <= 2 * sys.maxsize:
                     raise ValueError(f"{label}: expected a positive finite AOT stack size in MiB")
             if "code_budget" in limits:
-                code = limits["code_budget"]
-                fields = code.split(":") if isinstance(code, str) else []
-                maxima = (2 * sys.maxsize, MAX_LLVM_IR_INSTRUCTIONS, MAX_LLVM_BASIC_BLOCKS)
-                if not 1 <= len(fields) <= len(maxima):
-                    raise ValueError(f"{label}: expected CODE[:INSTRUCTIONS[:BLOCKS]]")
-                for field, maximum in zip(fields, maxima):
-                    digits = field.lstrip("0")
-                    if (not re.fullmatch(r"[0-9]+", digits) or len(digits) > len(str(maximum))
-                            or int(digits) > maximum):
-                        raise ValueError(f"{label}: expected a decimal count in 1..{maximum}, got {field!r}")
+                check_code_budget(limits["code_budget"], label)
+            if "code_budget_by_host" in limits:
+                hosts = limits["code_budget_by_host"]
+                if not isinstance(hosts, dict) or not hosts or hosts.keys() - set(ELF_HOSTS.values()):
+                    raise ValueError(f"{label}: expected code budgets keyed by Linux VM host")
+                for host, engines in hosts.items():
+                    if not isinstance(engines, dict) or not engines or engines.keys() - {"int", "aot"}:
+                        raise ValueError(f"{label} {host}: expected code budgets keyed by engine")
+                    for engine, code in engines.items():
+                        check_code_budget(code, f"{label} {host}/{engine}", interpreter=engine == "int")
             if "aot_relocations_by_host" in limits:
                 counts = limits["aot_relocations_by_host"]
                 if not isinstance(counts, dict) or not counts or counts.keys() - set(ELF_HOSTS.values()):
                     raise ValueError(f"{label}: expected relocation counts keyed by Linux VM host")
-                code_bytes = int(limits.get("code_budget", "67108864").split(":")[0].lstrip("0"))
-                maximum = max(DEFAULT_ELF_RELOCATIONS, code_bytes // RELOCATION_CHARGE_BYTES)
                 for host, count in counts.items():
+                    code_bytes = int(thread_code_budget(limits, host, "aot").split(":")[0].lstrip("0"))
+                    maximum = max(DEFAULT_ELF_RELOCATIONS, code_bytes // RELOCATION_CHARGE_BYTES)
                     if type(count) is not int or not 0 < count <= maximum:
                         raise ValueError(f"{label} {host}: expected an AOT relocation count in 1..{maximum}")
 
@@ -316,13 +332,16 @@ def runtime_args(vm, engine, target, imports, owner, wasm, *, case=None, thread_
             "--wasip1-single-noinherit-system-environment", "main"]
     if target.threads and thread_spawn:
         profile = case.get("threaded_profiles", {}).get(target.name, {})
-        code_budget = profile.get("code_budget", "67108864")
+        host = None
+        if "code_budget_by_host" in profile or (engine == "aot" and "aot_relocations_by_host" in profile):
+            host = vm_elf_host(vm)
+        code_budget = thread_code_budget(profile, host, engine)
         thread_stack_mib = case.get("thread_stack_mib", thread_stack_mib)
         thread_storage_mib = case.get("thread_storage_mib", thread_storage_mib)
         if engine == "aot":
             thread_stack_mib = profile.get("aot_stack_mib", thread_stack_mib)
             if "aot_relocations_by_host" in profile:
-                count = profile["aot_relocations_by_host"].get(vm_elf_host(vm))
+                count = profile["aot_relocations_by_host"].get(host)
                 if count is not None:
                     code_budget += f",relocations={count}"
         cmd += ["--wasi-threads", "4", "16", str(thread_stack_mib * 1024**2), str(thread_storage_mib * 1024**2),

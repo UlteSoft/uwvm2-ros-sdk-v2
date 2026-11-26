@@ -146,4 +146,5 @@ Python 选择提供 `wrpy.py`、CPython 3.14.8 的共享 Wasm 命令及目标静
 - [VM 契约](src/abi/contract.json)及[三语导入与授权验收记录](document/qualification/bindings.json)
 - [300 个 ROS 移植样本及源码摘要](src/qualification/corpus/selection.json)
 - [按提交区分的验收结果](document/zh/qualification.md)
+- [普通 wasm32、普通 wasm64 和两种 ADM16 的 C 系执行验收矩阵](src/qualification/cfamily/execution_performance/README.zh.md)
 - [语言选择与移植进度](document/zh/language-coverage.md)

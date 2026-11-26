@@ -295,6 +295,8 @@
       "family": "libc++",
       "path": "upstream/llvm/libcxx/test/std/algorithms/alg.nonmodifying/alg.find/find.pass.cpp",
       "threaded_profiles": {
+        "wasm64-wasip1-threads-core3.0-noeh-nomte-adm16": {"code_budget_by_host": {"linux-x86_64": {"int": "176160768", "aot": "67108864:2097152:524288"}}},
+        "wasm64-wasip1-threads-core3.0-eh-nomte-adm16": {"code_budget_by_host": {"linux-x86_64": {"int": "178257920", "aot": "67108864:2097152:524288"}}},
         "wasm64-wasip1-threads-core3.0-noeh-mte-adm16": {"code_budget": "536870912:4194304:1048576", "aot_relocations_by_host": {"linux-i686": 162816, "linux-x86_64": 108544}},
         "wasm64-wasip1-threads-core3.0-eh-mte-adm16": {"code_budget": "536870912:4194304:1048576", "aot_relocations_by_host": {"linux-i686": 186368, "linux-x86_64": 122880}}
       }

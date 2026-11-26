@@ -27,15 +27,16 @@ int main(void)
     round_trip(1);
     if (memcmp(input, decoded, sizeof input))
         abort();
-    uint64_t start = bench_tick();
+    struct bench_interval interval;
+    bench_start(&interval);
     round_trip(rounds);
-    uint64_t end = bench_tick();
+    bench_stop(&interval);
     if (memcmp(input, decoded, sizeof input))
         abort();
     uint64_t checksum = UINT64_C(14695981039346656037);
     for (unsigned block = 0; block < blocks; ++block)
         for (unsigned i = 0; i < block_size; ++i)
             checksum = (checksum ^ (unsigned char)decoded[block][i]) * UINT64_C(1099511628211);
-    bench_result("c workload=lz4", (uint64_t)rounds * sizeof input, checksum, start, end);
+    bench_result("c workload=lz4", (uint64_t)rounds * sizeof input, checksum, &interval);
     return 0;
 }

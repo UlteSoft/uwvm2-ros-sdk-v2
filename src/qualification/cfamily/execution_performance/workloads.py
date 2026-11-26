@@ -126,6 +126,8 @@ def build(args, row, out, target, simd, inspect, uleb):
     for inc in workload.includes:
         command += ["-I", inc]
     defines = workload.defines + (("EXECUTION_TAGGED",) if target.mte else ())
+    if not args.measure:
+        defines += ("EXECUTION_CORRECTNESS_ONLY",)
     for define in defines:
         command += ["-D", define]
     command += [*workload.units, "-o", guest]
@@ -146,8 +148,10 @@ def build(args, row, out, target, simd, inspect, uleb):
         row["objc_runtime_sha256"] = receipt["objc_runtime_sha256"]
     row["imports"] = imports = target.inspect_guest(inspect, guest.read_bytes())
     wasi = [i for i in imports if i["module"] == "wasi_snapshot_preview1"]
-    require(all(i["kind"] == 0 and i["name"].endswith("_wasm64") == (target.bits == 64) for i in wasi)
-            and any(i["name"].removesuffix("_wasm64") == "clock_time_get" for i in wasi), "incorrect guest clock or ABI")
+    require(all(i["kind"] == 0 and i["name"].endswith("_wasm64") == (target.bits == 64) for i in wasi),
+            "incorrect guest WASIp1 ABI")
+    if args.measure:
+        require(any(i["name"].removesuffix("_wasm64") == "clock_time_get" for i in wasi), "missing guest clock")
     owner = memory_owner(out, target, imports, uleb, inspect) if target.threads else None
     if owner:
         row["owner_sha256"] = digest(owner)

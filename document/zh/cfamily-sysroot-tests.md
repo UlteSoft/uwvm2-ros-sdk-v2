@@ -10,6 +10,8 @@
 
 运行前按项目验收记录核对 VM 的源码提交、源码树和宿主二进制 SHA-256。使用独立构建时，传入 `--vm-receipt /path/to/receipt.json`。独立挂载测试目录时，使用 `--vm-target` 指定已审阅的 `runtime-qualification.json`。
 
+带线程、无 MTE 的 ADM16 `std::find` 两格按 Linux x86_64 的实测值分别设置 INT、AOT 资格预算。使用编译器 `e38e32e5` 和 VM `342bc521` 时，在 1 MiB 搜索步长下，INT 开启、关闭 EH 的最低通过代码预算分别为 178,257,920 和 176,160,768 字节。两格 AOT 均以 `67108864:2097152:524288` 通过，这是本次通过的最低测试组合，三项分别为代码字节数、IR 指令数、基本块数。预算按实际 VM ELF 宿主仅应用于这两次用例调用。独立预算试验收据 SHA-256 为 `87f267bf78e9e2c509618b75b39006ffbbdc8725322022df3a41e290a4ea7ce0`。[各配置预算](../../src/qualification/cfamily/cases.json)
+
 ```sh
 python3 -I -B /repo/src/qualification/cfamily/sysroot_suite.py \
   --cc-sdk /sdk/c --cxx-sdk /sdk/cpp --compiler-sources /repo/src/compilers/cc \

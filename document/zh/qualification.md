@@ -30,9 +30,9 @@ python3 -I -B src/qualification/wat/legacy_addresses/run.py \
 
 发行验收覆盖 C、C++、Objective-C、Objective-C++ 及 Linux x86_64、i686、aarch64、arm 软浮点、arm 硬浮点五个宿主。每个宿主、每种语言有 32 格。普通 wasm32、普通 wasm64、关闭和开启 MTE 的 wasm64_adm16 分别组合 EH、threads 和 SIMD 开关。640 格中普通内存占 320 格，关闭和开启 MTE 的 ADM16 各占 160 格，每格还要运行相应的开源库。这里列出验收标准，下面的历史结果按实际提交和实测范围记录。
 
-每格在通过 GitHub 安装的二进制 SDK 之外建工程，记录所选 sysroot、前端参数、Wasm 摘要、实际指令特性、输入和预期结果。同一份 Wasm 在 WROS INT 和 LLVM AOT 上运行。普通内存产物与 Wasmtime 对照。两种 ADM16 声明均需要支持逐内存 ADM 语法的参考端。固定版本 Wasmtime 和 packed-v1 WAVM mt-2 参考端缺少这一语法。记录每个运行器的宿主架构和引擎。缺少参考后端、导入或所有权指令的格保留待验。跨架构重放和同一宿主上的本机或系统 QEMU 耗时分别记录。
+每格在通过 GitHub 安装的二进制 SDK 之外构建负载，记录 sysroot、前端参数、Wasm 摘要、实际指令、输入和独立数值预期。WROS INT 和 LLVM AOT 必须运行同一份 Wasm，各自核对项数、校验和与标签见证。普通 wasm32、wasm64 还要求 Wasmtime 在同一份 Wasm 上得到预期结果。官方 CLI 可运行私有内存 wasm32，C API 驱动可绑定 SDK 的 wasm64 接口并提供共享内存 owner。记录各参考端实际缺少的程序、原生后端或导入。任一适用接口均可提供 Wasmtime 的功能对照。ADM16 的正确性验收要求 WROS INT 和 AOT 两者通过，分别统计无插桩 ADM16 和带 MTE 的 ADM16。
 
-执行性能验收使用相同输入，先校验程序可观测结果。每个引擎先预热，在同一 CPU 上交替采样，使用客体单调时钟测量工作负载，报告配对耗时比的中位数及离散程度。编译、实例化、启动与结果打印均在计时区间之外。软件 MTE 另对同一带标签 Wasm 比较运行时开启与关闭检查的耗时，目标为 1.5 倍以内。可选批量内存指令及 SIMD 标量回退等价性和其他指令组合另行记录。
+`--correctness-only` 按所需引擎的数值结果验收，负载省略性能时钟读取及耗时输出。计时运行先预热各引擎，在同一 CPU 上轮换启动顺序，用客体单调时钟测量负载。普通内存的每轮对照包含 INT、AOT 及经验证的原生 Wasmtime。软件 MTE 的 INT 和 AOT 各自独立采样，每轮运行开启检查和关闭检查的同一份带标签 Wasm，以及相同 ADM16 ABI 的无插桩负载。以同一轮的数据计算三项耗时比。开启检查／无插桩衡量 MTE 总开销，开启／关闭检查衡量普通访存检查的开销，关闭检查／无插桩衡量其余插桩开销。每项配对比值中位数均须不超过 1.5 倍。编译、实例化、启动与输出校验均在计时区间之外。用户态 QEMU 功能重放、本机计时及系统 QEMU 计时分别记录。[运行器、统计与退出码](../../src/qualification/cfamily/execution_performance/README.zh.md)
 
 在 x86_64 上，VM 候选 `d1a44a22` 与 Wasmtime 42.0.1 运行相同的无 MTE C++20 模块，EH 和 threads 均关闭。每项交替取得十对样本。以 WROS AOT 耗时除以 Wasmtime 耗时，libc++ 排序在 wasm32 和 wasm64 上的中位数分别为 0.979、1.026，fast_float v8.0.2 分别为 0.967、0.943。wasm32 使用 Wasmtime 官方 CLI，wasm64 用其 C API 适配 SDK 的 WASIp1 导入。记录含原始配对耗时、同源码原生 ELF 对照和校验和。[C++ 执行耗时](../qualification/cfamily-cpp-wasmtime-execution.json)
 

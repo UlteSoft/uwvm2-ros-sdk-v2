@@ -10,6 +10,8 @@ Use the [runner](../../src/qualification/cfamily/sysroot_suite.py) inside the qu
 
 The runner verifies the VM commit, source tree and executable SHA-256 before building cases. Pass `--vm-receipt /path/to/receipt.json` for a separate build. When mounting the suite separately, pass the reviewed `runtime-qualification.json` through `--vm-target` and set `WROS_QUALIFICATION_CC` to the mounted `src/compilers/cc` directory containing the production profile inventory.
 
+The threaded, uninstrumented ADM16 `std::find` cases have measured Linux x86_64 qualification budgets for each engine. With compiler `e38e32e5` and VM `342bc521`, the lowest passing INT code limits on a 1 MiB grid were 178,257,920 bytes with EH and 176,160,768 bytes without EH. The lowest tested passing AOT tuple in both cases was `67108864:2097152:524288` (code bytes, IR instructions, basic blocks). These settings apply to the two case invocations on the identified VM ELF host. The independent budget-trial receipt has SHA-256 `87f267bf78e9e2c509618b75b39006ffbbdc8725322022df3a41e290a4ea7ce0`. [Per-profile settings](../../src/qualification/cfamily/cases.json)
+
 ```sh
 python3 -I -B /repo/src/qualification/cfamily/sysroot_suite.py \
   --cc-sdk /sdk/c --cxx-sdk /sdk/cpp --compiler-sources /repo/src/compilers/cc \

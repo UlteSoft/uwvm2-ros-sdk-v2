@@ -15,7 +15,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
-from engines import EXTERNAL, NATIVE_WASMTIME, capability, observation, references
+from engines import NATIVE_WASMTIME, WASMTIME, capability, observation, references
 from optional_isa_suite import LANGUAGES, TARGETS
 from sysroot_suite import add_vm_identity_options, digest, release_inputs, verified_vm, vm_elf_host
 from workloads import ROOT, WORKLOADS, build, expected, public_inputs, require, sdk_identity
@@ -30,6 +30,8 @@ def selected(args):
             continue
         if args.width and args.width != target.bits:
             continue
+        if args.adm_bits is not None and args.adm_bits != target.profile.adm_bits:
+            continue
         if any(value is not None and (value == "on") != setting for value, setting in
                ((args.eh, target.eh), (args.threads, target.threads), (args.mte, target.mte), (args.simd, simd))):
             continue
@@ -37,8 +39,10 @@ def selected(args):
 
 
 def cell_key(host, language, target, simd):
+    memory = f"plain-wasm{target.bits}" if target.plain else ("adm16-mte" if target.mte else "adm16-no-mte")
     return {"host": host, "language": language, "workload": WORKLOADS[language].name, "profile": target.name,
-            "guest_bits": target.bits, "adm_bits": target.profile.adm_bits, "eh": target.eh, "threads": target.threads, "mte": target.mte, "simd": simd}
+            "guest_bits": target.bits, "adm_bits": target.profile.adm_bits, "memory": memory,
+            "eh": target.eh, "threads": target.threads, "mte": target.mte, "simd": simd}
 
 
 def write_json(path, value):
@@ -51,68 +55,100 @@ def spread(values):
             "q3": upper, "max": max(values)}
 
 
-def pair(args, row, target, simd, guest, owner, out, reference):
-    warm = row["correctness"]
-    for name in ("int", "aot", reference):
-        if warm[name]["status"] != "pass":
-            return {"status": warm[name]["status"], "reason": f"{name}: " + warm[name]["reason"]}
-    if args.correctness_only or args.environment == "user-qemu":
-        return {"status": "unavailable", "reason": "correctness-only execution environment or selection"}
-    if reference.startswith("wasmtime-") and args.host not in NATIVE_WASMTIME:
-        return {"status": "unavailable", "reason": "32-bit Wasmtime/Pulley has no native Cranelift backend for this host"}
-    if reference == "wasmtime-host" and not warm[reference]["native_backend_verified"]:
-        return {"status": "unavailable", "reason": "C API adapter lacks verified native target; build native-wasmtime-host.cpp"}
-    if (reference == "wavm" and not args.references[reference]["static"]
-            and "library" not in args.references[reference]):
-        return {"status": "unavailable", "reason": "dynamic WAVM runtime library could not be identified"}
-    def observe(name, directory):
-        return observation(args, row, name, target, simd, guest, owner, directory)
-
-    result = timed_pairs(args, out / ("aot-vs-" + reference), ("aot", reference), "aot_over_reference", observe)
-    if reference == "aot-disabled" and result["status"] == "measured":
-        result["within_1_5_target"] = result["aot_over_reference"]["median"] <= 1.5
-    return result
+def observe(args, artifact, name, simd, directory, *, timed=False):
+    row, target, guest, owner = artifact
+    return observation(args, row, name, target, simd, guest, owner, directory, timed=timed)
 
 
-def timed_pairs(args, out, sides, metric, observe):
-    samples, ratios = [], []
+def timed_comparison(args, out, simd, variants, metrics, *, mte=False):
+    """Measure each variant once per round. Every ratio uses two observations from that round."""
+    sides = tuple(variants)
+    samples = []
     for index in range(args.samples):
-        order = sides if index % 2 == 0 else sides[::-1]
+        offset = (index // 2) % len(sides)
+        order = sides[offset:] + sides[:offset]
+        if index % 2:
+            order = order[::-1]
         sample = {"order": order, "runs": {}}
         samples.append(sample)
-        for name in order:
-            directory = out / f"pair-{index + 1:02d}" / name
-            run = sample["runs"][name] = observe(name, directory)
+        for side in order:
+            artifact, name = variants[side]
+            directory = out / f"pair-{index + 1:02d}" / side
+            run = sample["runs"][side] = observe(args, artifact, name, simd, directory, timed=True)
             if run["status"] != "pass":
-                return {"status": run["status"], "reason": f"{name}: " + run["reason"], "samples": samples}
-            if name == "wasmtime-host" and not run["native_backend_verified"]:
-                return {"status": "failed", "reason": "C API native backend changed after warmup", "samples": samples}
-        ns = sample["runs"]
-        sample[metric] = ns[sides[0]]["guest_ns"] / ns[sides[1]]["guest_ns"]
-        ratios.append(sample[metric])
-    return {"status": "measured", "samples": samples, metric: spread(ratios),
-            "guest_nanoseconds": {name: spread([s["runs"][name]["guest_ns"] for s in samples]) for name in sides}}
-
-
-def disabled_parity(args, engine, tagged, ordinary, simd, out):
-    sides = ("tagged-disabled", "no-mte")
-    def observe(side, directory):
-        row, target, guest, owner = tagged if side == sides[0] else ordinary
-        name = engine + "-disabled" if target.mte else engine
-        return observation(args, row, name, target, simd, guest, owner, directory)
-
-    warmup = {side: observe(side, out / "correctness" / side) for side in sides}
-    for result in warmup.values():
-        if result["status"] != "pass":
-            return {"status": result["status"], "reason": result["reason"], "warmup": warmup}
-    if args.correctness_only or args.environment == "user-qemu":
-        return {"status": "unavailable", "reason": "correctness-only execution", "warmup": warmup}
-    metric = "tagged_disabled_over_no_mte"
-    result = timed_pairs(args, out, sides, metric, observe)
-    result["warmup"] = warmup
-    if result["status"] == "measured":
-        result["within_1_5_target"] = result[metric]["median"] <= 1.5
+                return {"status": run["status"], "reason": f"{side}: " + run["reason"], "samples": samples}
+            if name in WASMTIME and not run["native_backend_verified"]:
+                return {"status": "failed", "reason": f"{side}: native backend changed after warmup", "samples": samples}
+        for metric, (numerator, denominator) in metrics.items():
+            sample[metric] = sample["runs"][numerator]["guest_ns"] / sample["runs"][denominator]["guest_ns"]
+    result = {"status": "measured", "samples": samples,
+              "guest_nanoseconds": {side: spread([s["runs"][side]["guest_ns"] for s in samples]) for side in sides}}
+    for metric in metrics:
+        result[metric] = spread([s[metric] for s in samples])
+    if mte:
+        result["within_1_5_target"] = {metric: result[metric]["median"] <= 1.5 for metric in metrics}
     return result
+
+
+def plain_timings(args, artifact, simd, out):
+    row = artifact[0]
+    for name in WASMTIME:
+        checks = row["correctness"][name]
+        if checks["status"] != "pass":
+            result = {"status": checks["status"], "reason": checks["reason"]}
+        elif args.host not in NATIVE_WASMTIME:
+            result = {"status": "unavailable", "reason": "Wasmtime has no native Cranelift backend for this host"}
+        elif not checks["native_backend_verified"]:
+            result = {"status": "unavailable", "reason": "Wasmtime adapter lacks a verified native Cranelift backend"}
+        else:
+            variants = {engine: (artifact, engine) for engine in ("int", "aot", name)}
+            metrics = {"int_over_reference": ("int", name), "aot_over_reference": ("aot", name)}
+            result = timed_comparison(args, out / name, simd, variants, metrics)
+        row["comparisons"][name] = result
+
+
+def tagged_timings(args, tagged, control, simd, out):
+    row, control_row = tagged[0], control[0]
+    control_row["correctness"] = {}
+    for engine in ("int", "aot"):
+        disabled = engine + "-disabled"
+        disabled_check = row["correctness"][disabled] = observe(args, tagged, disabled, simd, out / "correctness" / disabled)
+        control_check = control_row["correctness"][engine] = observe(args, control, engine, simd, out / "control" / engine)
+        name = engine + "-mte"
+        for check in (disabled_check, control_check):
+            if check["status"] != "pass":
+                row["comparisons"][name] = {"status": check["status"], "reason": check["reason"]}
+                break
+        else:
+            variants = {"tagged-checked": (tagged, engine), "tagged-disabled": (tagged, disabled), "no-mte": (control, engine)}
+            metrics = {"checked_over_disabled": ("tagged-checked", "tagged-disabled"),
+                       "disabled_over_no_mte": ("tagged-disabled", "no-mte"),
+                       "checked_over_no_mte": ("tagged-checked", "no-mte")}
+            row["comparisons"][name] = timed_comparison(args, out / name, simd, variants, metrics, mte=True)
+
+
+def functional_status(row, target):
+    checks = row["correctness"]
+    control = row.get("no_mte_control", {}).get("correctness", {})
+    if any(check["status"] == "failed" for check in (*checks.values(), *control.values())):
+        return "failed"
+    required = [check for name, check in checks.items() if name not in WASMTIME]
+    if any(check["status"] != "pass" for check in (*required, *control.values())):
+        return "unavailable"
+    if target.plain and not any(checks[name]["status"] == "pass" for name in WASMTIME):
+        return "unavailable"
+    return "pass"
+
+
+def timing_status(comparisons, target):
+    if any(r["status"] == "failed" for r in comparisons.values()):
+        return "failed"
+    if any(not all(r.get("within_1_5_target", {}).values()) for r in comparisons.values()):
+        return "mte-target-exceeded"
+    enough = all if target.mte else any
+    if enough(r["status"] == "measured" for r in comparisons.values()):
+        return "measured"
+    return "unavailable"
 
 
 def workload_artifact(args, row, target, simd, inspect, uleb):
@@ -136,39 +172,41 @@ def run_cell(args, host, language, target, simd, inspect, uleb):
     row = cell_key(host, language, target, simd)
     out = args.work / language / target.name / ("simd-on" if simd else "simd-off")
     out.mkdir(parents=True, exist_ok=True)
-    row.update(directory=str(out.relative_to(args.work)), expected=expected(language), correctness={}, comparisons={})
+    row.update(directory=str(out.relative_to(args.work)), expected=expected(language), correctness={}, comparisons={},
+               correctness_status="not-run", timing_status="not-run" if args.measure else "not-requested")
     try:
-        tagged = workload_artifact(args, row, target, simd, inspect, uleb)
-        _, _, guest, owner = tagged
-        external = ("wavm",) if target.mte else ("wasmtime-host", "wasmtime-cli")
-        others = (*external, "aot-disabled") if target.mte else external
-        for name in ("int", "aot", *others):
-            reason = capability(args, name, target, row["imports"]) if name in EXTERNAL else None
-            row["correctness"][name] = ({"status": "unavailable", "reason": reason} if reason else
-                observation(args, row, name, target, simd, guest, owner, out / "correctness" / name))
-        for name in others:
-            row["comparisons"][name] = pair(args, row, target, simd, guest, owner, out, name)
-        if target.mte:
-            control = next(t for t in TARGETS if (t.image, t.threads, t.eh, t.mte) ==
-                           (target.image, target.threads, target.eh, False))
-            record = row["no_mte_control"] = cell_key(host, language, control, simd)
-            record["expected"] = row["expected"]
-            ordinary = workload_artifact(args, record, control, simd, inspect, uleb)
-            for engine in ("int", "aot"):
-                name = engine + "-disabled-vs-no-mte"
-                row["comparisons"][name] = disabled_parity(args, engine, tagged, ordinary, simd, out / name)
-        checks, comparisons = row["correctness"], row["comparisons"]
-        if any(result["status"] == "failed" for result in (*checks.values(), *comparisons.values())):
+        artifact = workload_artifact(args, row, target, simd, inspect, uleb)
+        for name in ("int", "aot", *(WASMTIME if target.plain else ())):
+            limit = capability(args, name, target, row["imports"]) if name in WASMTIME else None
+            row["correctness"][name] = limit or observe(args, artifact, name, simd, out / "correctness" / name)
+        row["correctness_status"] = functional_status(row, target)
+        if args.measure and target.plain and row["correctness_status"] == "unavailable":
+            row["timing_status"] = "unavailable"
+        if args.measure and row["correctness_status"] == "pass":
+            if target.plain:
+                plain_timings(args, artifact, simd, out)
+            elif target.mte:
+                control = next(t for t in TARGETS if (t.image, t.threads, t.eh, t.mte) ==
+                               (target.image, target.threads, target.eh, False))
+                record = row["no_mte_control"] = cell_key(host, language, control, simd)
+                record["expected"] = row["expected"]
+                control_artifact = workload_artifact(args, record, control, simd, inspect, uleb)
+                tagged_timings(args, artifact, control_artifact, simd, out)
+                row["correctness_status"] = functional_status(row, target)
+            row["timing_status"] = timing_status(row["comparisons"], target) if row["comparisons"] else "not-applicable"
+        if "failed" in (row["correctness_status"], row["timing_status"]):
             row["status"] = "failed"
-        elif any(result.get("within_1_5_target") is False for result in comparisons.values()):
-            row["status"] = "mte-target-exceeded"
-        elif (any(comparisons[name]["status"] == "measured" for name in external) and
-              (not target.mte or all(comparisons[n]["status"] == "measured" for n in
-                                     ("aot-disabled", "int-disabled-vs-no-mte", "aot-disabled-vs-no-mte")))):
-            row["status"] = "measured"
-        else:
+        elif row["correctness_status"] != "pass" or row["timing_status"] == "unavailable":
             row["status"] = "comparison-open"
+        elif row["timing_status"] in ("not-requested", "not-applicable"):
+            row["status"] = "correctness-pass"
+        else:
+            row["status"] = row["timing_status"]
     except (OSError, ValueError, KeyError, TypeError) as error:
+        if row["correctness_status"] == "not-run":
+            row["correctness_status"] = "failed"
+        else:
+            row["timing_status"] = "failed"
         row.update(status="failed", reason=str(error))
     write_json(out / "result.json", row)
     return row
@@ -219,36 +257,42 @@ def run(args, entries):
     sys.path.insert(0, str(reader))
     from imports import inspect
     from artifacts import uleb
-    args.references = references(args, args.work)
+    args.measure = not (args.correctness_only or args.environment == "user-qemu")
+    args.references = references(args, args.work, {target for _, _, target, _ in entries})
     modules = (HERE / "matrix.py", HERE / "workloads.py", HERE / "engines.py", HERE / "native-wasmtime-host.cpp",
                HERE.parent / "sysroot_suite.py",
                HERE.parent / "optional_isa_suite.py", HERE.parent / "wasmtime_reference/adapter.py")
     cpuinfo = Path("/proc/cpuinfo").read_text().split("\n\n")
     cpu_record = next((block for block in cpuinfo if re.search(rf"^processor\s*:\s*{cpu}$", block, re.M)), "")
-    meta = {"format": 1, "release_profiles": release_inputs(), "command": sys.argv, "host": args.host, "environment": args.environment,
+    meta = {"format": 2, "release_profiles": release_inputs(), "command": sys.argv, "host": args.host, "environment": args.environment,
             "kernel": kernel._asdict(), "controller_elf_host": python_host, "logical_cpu": cpu,
-            "cpuinfo": cpu_record, "samples_per_pair": args.samples,
+            "cpuinfo": cpu_record, "mode": "timed" if args.measure else "correctness-only",
             "vm": vm, "decoder": {"path": str(args.decoder), "sha256": digest(args.decoder)},
             "sdks": args.sdk_receipts, "references": args.references,
             "runner_sources": {str(p.relative_to(ROOT)): digest(p) for p in modules},
             "c_api_host_source_sha256": digest(HERE.parent / "wasmtime_reference/host.cpp"),
             "import_reader": str(reader), "inputs": {lang: public_inputs(lang) for lang in langs},
             "expected": {lang: expected(lang) for lang in langs}, "planned": len(entries)}
+    if args.measure:
+        meta["samples_per_pair"] = args.samples
     if args.isolation_receipt:
         meta["isolation_receipt"] = {"path": str(args.isolation_receipt), "sha256": digest(args.isolation_receipt)}
     write_json(args.work / "inputs.json", meta)
-    statuses, reference_statuses = Counter(), Counter()
+    statuses, reference_statuses, by_memory = Counter(), Counter(), {}
     with (args.work / "results.jsonl").open("x") as results:
         for host, language, target, simd in entries:
             row = run_cell(args, host, language, target, simd, inspect, uleb)
             results.write(json.dumps(row) + "\n")
             results.flush()
             statuses[row["status"]] += 1
+            group = by_memory.setdefault(row["memory"], {"correctness": Counter(), "timing": Counter()})
+            group["correctness"][row["correctness_status"]] += 1
+            group["timing"][row["timing_status"]] += 1
             for name, record in row["comparisons"].items():
                 reference_statuses[name + "/" + record["status"]] += 1
             print(row["directory"], row["status"], flush=True)
     summary = {"planned": len(entries), "completed": sum(statuses.values()), "status": dict(statuses),
-               "comparisons": dict(reference_statuses), "inputs_sha256": digest(args.work / "inputs.json"),
+               "by_memory": by_memory, "comparisons": dict(reference_statuses), "inputs_sha256": digest(args.work / "inputs.json"),
                "results_sha256": digest(args.work / "results.jsonl")}
     write_json(args.work / "summary.json", summary)
     if statuses["failed"] or statuses["mte-target-exceeded"]:
@@ -263,11 +307,13 @@ def main():
     parser.add_argument("--language", choices=LANGUAGES)
     parser.add_argument("--profile", choices=[t.name for t in TARGETS])
     parser.add_argument("--width", type=int, choices=(32, 64))
+    parser.add_argument("--adm-bits", type=int, choices=(0, 16))
     for name in ("eh", "threads", "mte", "simd"):
         parser.add_argument("--" + name, choices=("on", "off"))
     for flag in ("cc-sdk", "cxx-sdk", "objc-sdk", "objcpp-sdk", "vm", "decoder", "wasmtime-host",
-                 "wasmtime-cli", "wavm", "isolation-receipt", "work"):
+                 "wasmtime-cli", "isolation-receipt", "work"):
         parser.add_argument("--" + flag, type=lambda path: Path(path).resolve())
+    parser.add_argument("--wavm", metavar="FILE", help=argparse.SUPPRESS)  # Legacy packed-v1 invocation compatibility.
     add_vm_identity_options(parser)
     parser.add_argument("--environment", choices=("native", "system-qemu", "user-qemu"), default="native",
                         help="system-qemu runs both engine ELFs inside the same booted system; user-qemu is diagnostic")
@@ -290,7 +336,8 @@ def main():
         for cell in entries:
             print(json.dumps(cell_key(*cell)))
         return 0
-    if args.samples < 2 or args.samples % 2 or min(args.run_timeout, args.compile_timeout) <= 0:
+    if min(args.run_timeout, args.compile_timeout) <= 0 or (
+            not args.correctness_only and args.environment != "user-qemu" and (args.samples < 2 or args.samples % 2)):
         parser.error("choose an even sample count >= 2 and positive timeouts")
     args.sdks = {lang: getattr(args, LANGUAGES[lang][0]) for _, lang, _, _ in entries}
     if any(path is None for path in args.sdks.values()):

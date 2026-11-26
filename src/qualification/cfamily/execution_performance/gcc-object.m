@@ -26,11 +26,12 @@ int main(void)
     if (!first || !second || dispatch(first, second, child, 256) != 128 * 7)
         abort();
     const unsigned count = 65536;
-    uint64_t start = bench_tick();
+    struct bench_interval interval;
+    bench_start(&interval);
     uint64_t sum = dispatch(first, second, child, count);
-    uint64_t end = bench_tick();
+    bench_stop(&interval);
     object_dispose(second);
     object_dispose(first);
-    bench_result("objc workload=gcc-object", count, sum, start, end);
+    bench_result("objc workload=gcc-object", count, sum, &interval);
     return 0;
 }

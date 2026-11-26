@@ -146,4 +146,5 @@ The review tree contains the native `wrrs` sources based on Rust 1.98.0. Release
 - [VM contract](src/abi/contract.json) and [independent import and authorization results](document/qualification/bindings.json)
 - [ROS porting cohort and pinned archive digests](src/qualification/corpus/selection.json)
 - [Qualification by revision](document/en/qualification.md)
+- [C-family execution matrix for plain wasm32, plain wasm64 and both ADM16 profiles](src/qualification/cfamily/execution_performance/README.md)
 - [Language selections and migration status](document/en/language-coverage.md)
