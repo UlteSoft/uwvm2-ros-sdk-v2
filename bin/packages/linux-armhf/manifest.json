@@ -5,13 +5,13 @@
     "wrwat": {
       "format": "tar.xz",
       "member": "wrwat",
-      "compressed_bytes": 754112,
-      "compressed_sha256": "32a83b0f9a24bf620b31a0bddbafe07b0ded2d78a5fcfc3b623d40bebdef07b1",
-      "bytes": 3436768,
-      "sha256": "6529fb52d50563c986a9e890ebd634bcaa1cbad6afe15fbad5942336db039799",
+      "compressed_bytes": 758720,
+      "compressed_sha256": "41ec4d811e590a1933c8de47dca50a09d7affbb2b0238200ac8f7a5caaf7b566",
+      "bytes": 3452532,
+      "sha256": "6a4a046253ef8db10b834b1b3d19b216bc6c19a67009491ab071608cb01fc3bc",
       "path": "bin/packages/linux-armhf/wrwat/wrwat.tar.xz",
-      "tar_sha256": "bcd0680feff97b9f0607f81421eb59d29ea1c041494e62b80994d65b1ef6b4e2",
-      "tar_bytes": 3440640,
+      "tar_sha256": "ab758db3709bc1edc99c247512fa26bc55ddc7db11215814eb8b90dbf784c9a5",
+      "tar_bytes": 3461120,
       "required_hwcap": [
         "vfp",
         "vfpv3"

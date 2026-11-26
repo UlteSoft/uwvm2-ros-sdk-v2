@@ -5,13 +5,13 @@
     "wrwat": {
       "format": "tar.xz",
       "member": "wrwat",
-      "compressed_bytes": 766220,
-      "compressed_sha256": "9787661eb2f59471a2e862809cc1650cdb87c06a7187737c30c4110c4da2b23b",
-      "bytes": 3542700,
-      "sha256": "aa6491fc7e1dcd8adb096be99355b149b15ea21d11b068738b6df82f28d83133",
+      "compressed_bytes": 770788,
+      "compressed_sha256": "f61efe788cfd041877097f6a3b6be4bb4e4b7a01f7e747b7a6bc8636038eec3a",
+      "bytes": 3558292,
+      "sha256": "8e23d8d0d28cfa0c365d4a232063ec57400cab58ed3ec0ba15f3e594194aafc7",
       "path": "bin/packages/linux-arm/wrwat/wrwat.tar.xz",
-      "tar_sha256": "89aef327238a700a16254f1e7c5525fb7588ca427c68d7e3545d84e0a8e5b10f",
-      "tar_bytes": 3553280
+      "tar_sha256": "ed8c57f80ebf3fb1aa896fa736441350a80e707b96a5da2200d617123c663e21",
+      "tar_bytes": 3563520
     },
     "clang": {
       "format": "tar.xz",
