@@ -1,8 +1,8 @@
 {
   "status": "requalification-in-progress",
   "vm_repository": "https://github.com/UlteSoft/uwvm2-ros",
-  "vm_commit": "22c0ba26c06b8f7dce59e4dab89bd577eb3ca136",
-  "vm_tree": "f929eb825f6954aded089e481400921c3c724771",
+  "vm_commit": "15beb721b437bbfe85829c45a3629dfa242dc093",
+  "vm_tree": "e985cbd785ae7ed0735bf4a32ebda2e7d5c3ad73",
   "candidate_release_status": "awaiting-public-sdk-matrix",
   "candidate_sysroot_plan": "src/qualification/cfamily/profile_requests.py",
   "historical_runtime_records": [
@@ -1166,12 +1166,12 @@
     ]
   },
   "published_environment": {
-    "vm_commit": "22c0ba26c06b8f7dce59e4dab89bd577eb3ca136",
-    "vm_tree": "f929eb825f6954aded089e481400921c3c724771",
-    "vm_release_tag": "wros-vm-22c0ba26c06b",
+    "vm_commit": "15beb721b437bbfe85829c45a3629dfa242dc093",
+    "vm_tree": "e985cbd785ae7ed0735bf4a32ebda2e7d5c3ad73",
+    "vm_release_tag": "wros-vm-15beb721b437",
     "sdk_host_tool_lock": "src/host-tools/releases.json",
     "status": "awaiting-public-sdk-matrix",
-    "release_SHA256SUMS_sha256": "df9ced0d77f293054ac8217a005f363ec352776aae403044fa664391616c4125"
+    "release_SHA256SUMS_sha256": "acb2d4dc084f27c87a0860731c7248f87ff2b303321abd327574b15c99da2f05"
   },
   "published_environment_history": {
     "d5524f35c565c60e4c2d92d9328afc8314c5803f": {
@@ -1298,6 +1298,14 @@
         "expected_plain_mte_rejections": 8,
         "runner": "src/qualification/cfamily/profile_requests.py"
       }
+    },
+    "22c0ba26c06b8f7dce59e4dab89bd577eb3ca136": {
+      "vm_commit": "22c0ba26c06b8f7dce59e4dab89bd577eb3ca136",
+      "vm_tree": "f929eb825f6954aded089e481400921c3c724771",
+      "vm_release_tag": "wros-vm-22c0ba26c06b",
+      "sdk_host_tool_lock": "src/host-tools/releases.json",
+      "status": "awaiting-public-sdk-matrix",
+      "release_SHA256SUMS_sha256": "df9ced0d77f293054ac8217a005f363ec352776aae403044fa664391616c4125"
     }
   }
 }
