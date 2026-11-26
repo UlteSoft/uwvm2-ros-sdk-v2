@@ -1,0 +1,4 @@
+{
+  "app.left":  {"begin": 65536,   "end": 3145728, "stack_bytes": 131072},
+  "app.right": {"begin": 3145728, "end": 6291456, "stack_bytes": 131072}
+}

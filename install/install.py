@@ -805,6 +805,8 @@ def package_plan(tree, platform_name, language, mode):
         if not re.fullmatch(r"[a-z0-9_-]+(?:\.zh)?\.md", guide):
             raise ValueError("invalid platform guide filename: " + str(guide))
         roots.append(f"platform/{platform_name}/{guide}")
+    if language in CFAMILY and language != "objc":
+        roots.append("src/examples/objc/shared-allocator")
     for locale in ("en", "zh"):
         roots.extend((f"document/{locale}/install-xmake.md", f"document/{locale}/languages/{language}.md"))
         if language in CFAMILY:

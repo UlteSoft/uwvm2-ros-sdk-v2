@@ -72,6 +72,52 @@ wrocxx --target wasm64_adm16 --reactor --export next_value --build-receipt \
 
 On the final participant's link, repeat `--primary-layout-peer MODULE PEER_WASM RECEIPT_SHA256` once for every other participant. Use the receipt digest from the trusted build of that peer. The driver checks the receipt digest, the peer artifact digest, the actual memory import, the exact owner and the measured layout. The final receipt records those peer digests under `primary_layout_peers`. Instantiate each named participant once with that owner and reserve its range in any other code using the memory.
 
-The ranges describe linker-allocated storage and the initial stack. Runtime stack usage must fit its reservation. Additional thread stacks, per-thread TLS allocations, application-selected byte offsets and allocator ownership require their own placement. The example checks linkage and storage placement. Cross-module allocation and deallocation require a separate allocator contract.
+The ranges cover linker-allocated storage and each module's initial stack. Runtime stack usage must fit its reservation. A shared C heap uses the allocator options below.
+
+## Allocate in one module and free in another
+
+Give exactly one participant `--provide-allocator`. Give each other participant `--import-allocator MODULE PROVIDER_WASM RECEIPT_SHA256`. These final-link options work in `wrc`, `wrcc`, `wroc` and `wrocxx`. Every participant selects the same primary layout and imports memory zero from the same owner. A caller uses ordinary C allocation functions. The allocator provider can occupy any of the planned regions.
+
+For example, link two application sources with the following commands. Here `pool.wasm` exports a tagged ADM16 memory64 named `memory`, and `regions.json` contains `app.left` and `app.right`. In an independent build, obtain `left_pin` from the provider's trusted release manifest. This local example takes the digest directly from the provider build it just completed.
+
+```sh
+wroc --target wasm64_adm16 --wasi-reactor --build-receipt \
+    --memory-import 0 app.pool memory pool.wasm --primary-layout regions.json app.left \
+    --provide-allocator left_api.m -o left.wasm
+left_pin=$(sha256sum left.wasm.wros-build.json | cut -d ' ' -f 1)
+wroc --target wasm64_adm16 --wasi-reactor --build-receipt \
+    --memory-import 0 app.pool memory pool.wasm --primary-layout regions.json app.right \
+    --import-allocator app.left left.wasm "$left_pin" \
+    --primary-layout-peer app.left left.wasm "$left_pin" right_api.m -o right.wasm
+```
+
+Instantiate the storage owner once. Bind the same memory object to both modules, bind `app.left` to the checked provider instance, and call each WASI reactor's `_initialize` once, starting with the provider. A custom `--reactor` exports `__wasm_call_ctors` in shared allocator mode for applications managing initialization themselves. Export ordinary application operations with `--export` and select them with `--guest-import`, including functions from the allocator provider. The final consumer can close a larger group by supplying each other module's `--primary-layout-peer` pin.
+
+The provider links the selected sysroot's dlmalloc and sbrk objects directly. LLD sets `__heap_base` to the largest exclusive end in the plan. The provider first uses the remaining initial pages through `__heap_end`, then grows the owner as needed. Normal allocations, heap tag claims and releases, and sbrk calls from consumers all run in that provider. Consumers install strong definitions of `malloc`, `calloc`, `realloc`, `free`, `aligned_alloc`, `posix_memalign`, `malloc_usable_size`, `sbrk` and the three internal wasi-libc allocation aliases. This covers libc calls such as `strdup`, GNUstep runtime allocations and the bundled C++ allocation operators. Use this same interface for code that allocates in memory zero. Reserve the heap for the provider when writing raw memory operations or embedding the group.
+
+The `shared_allocator` receipt records the role, provider name and measured heap boundary. A provider receipt also records the two selected sysroot object digests. A consumer pins the provider Wasm and its approved receipt. The checks read the actual memory import, the provider's two linker-generated bounds and the function signatures, and compare the pointer width, ADM bits, tag mode and thread ABI to the receipt. The returned pointers retain their address metadata across module calls. Zero-size operations follow the selected wasi-libc, and the usual alignment, lifetime and matching allocation/deallocation requirements apply.
+
+Raw C buffers can be released on either side. With a matching C++ ABI and the bundled allocation operators, `new[]` and `delete[]` can also span these modules for plain arrays of the same element type. Keep destruction of objects with module-specific methods, virtual tables, callbacks, custom allocators or other runtime state in their defining module. Independently linked GNUstep runtimes maintain separate class registries and dispatch tables. Pass C buffers between them or export operations on an opaque handle and delegate the object's final release to its originating runtime.
+
+With `--threads`, the Wasm memory must be shared and bounded, and the provider uses the locked wasi-libc allocator for that ABI. The layout measures one initial C stack per module. Concurrent entry requires a separate active stack, stack pointer and initialized per-thread TLS for **each participating module on each worker**, with stack storage disjoint from other live stacks and allocator-owned blocks. A WASIp1 worker entry sets up the entering module's C context. An embedding that starts workers must also install the contexts of the modules they call. Use serial entry when only the initial contexts are installed. Nested calls on that thread can reenter either module with its earlier frames live.
+
+The copyable example links two GNUstep modules, reallocates and frees buffers in both directions, grows the common memory and calls from right to left to right to left with three live stack arrays. With `--objcxx` it also exchanges arrays allocated with `new[]`. Both WASI reactors share the storage-only `app.pool` owner. The script checks that its callback bootstrap produced exactly the final approved Wasm bytes. From an Objective-C SDK installation with `wrwat` and `wroc` on the program search path, use the following command.
+
+```sh
+python3 examples/objc/shared-allocator/build.py build/shared-allocator
+cd build/shared-allocator
+uwvm2-ros --runtime-int --wasm-policy-global parser.baseline wasm3 \
+    --wasm-policy-global parser.memory64 on --wasm-policy-global parser.table64 on \
+    --wasm-policy-global parser.exceptions on --wasm-policy-global parser.adm on \
+    --wasm-policy-global parser.memtag on --wasm-policy-global runtime.memtag-checks on \
+    --wasm-policy-global runtime.memtag-backend software --runtime-memtag-mode sync \
+    --wasip1-global-enable --wasip1-global-interface clock_time_get_wasm64 deny \
+    --wasm-preload-library pool.wasm app.pool --wasm-preload-library left.wasm app.left \
+    --wasm-preload-library right.wasm app.right --wasm-set-start-func 0 --run run.wasm
+```
+
+UWVM reports the application's callback cycle. A zero exit status means that both reactors initialized and all buffer, heap growth and stack checks passed.
+
+The example's `--target wasm32` selects plain memory32, and `--objcxx` selects the installed `wrocxx` driver. Its `--threads` option links the threaded ABI and keeps this particular exchange on one thread. [Example sources and build script](../../src/examples/objc/shared-allocator)
 
 [简体中文](../zh/cfamily-linear-memories.md)

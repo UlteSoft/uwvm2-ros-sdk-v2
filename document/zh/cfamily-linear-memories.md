@@ -72,6 +72,52 @@ wrocxx --target wasm64_adm16 --reactor --export next_value --build-receipt \
 
 链接最后一个参与模块时，为其余每个模块各传一次 `--primary-layout-peer MODULE PEER_WASM RECEIPT_SHA256`，并使用该模块可信构建所产生的回执摘要。驱动检查回执摘要、模块二进制摘要、实际内存导入、具体所有者和实测布局。最终回执在 `primary_layout_peers` 中记录这些对端摘要。使用这组布局时，将各个具名参与模块分别实例化一次并绑定到同一所有者。使用这块内存的其他代码也应为它们保留对应的区间。
 
-区间描述链接器分配的静态存储和初始栈。运行时栈用量须在预留范围内。其他线程的栈和 TLS 分配、应用自行选择的字节偏移与分配器所有权需要各自的布局约定。本例验证链接和静态放置。跨模块分配与释放需要单独的分配器约定。
+这些区间容纳由链接器放置的静态存储和各模块的初始栈，运行时用栈量须在预留范围内。共享 C 堆使用下述分配器链接选项。
+
+## 在一个模块分配，在另一个模块释放
+
+给一个参与模块传入 `--provide-allocator`，其他模块分别传入 `--import-allocator MODULE PROVIDER_WASM RECEIPT_SHA256`。`wrc`、`wrcc`、`wroc`、`wrocxx` 均支持这两个最终链接选项。所有参与模块采用同一布局，从同一所有者导入内存零。调用方直接使用标准分配函数，提供分配器的模块可以使用计划里的任意一个静态区。
+
+以下命令展示两个应用源文件的链接。假设 `pool.wasm` 导出名为 `memory` 的带标签 ADM16 内存64，`regions.json` 含 `app.left` 和 `app.right` 两项。本地示例直接对刚生成的提供方回执求摘要，独立构建时应从可信发布清单取得 `left_pin`。
+
+```sh
+wroc --target wasm64_adm16 --wasi-reactor --build-receipt \
+    --memory-import 0 app.pool memory pool.wasm --primary-layout regions.json app.left \
+    --provide-allocator left_api.m -o left.wasm
+left_pin=$(sha256sum left.wasm.wros-build.json | cut -d ' ' -f 1)
+wroc --target wasm64_adm16 --wasi-reactor --build-receipt \
+    --memory-import 0 app.pool memory pool.wasm --primary-layout regions.json app.right \
+    --import-allocator app.left left.wasm "$left_pin" \
+    --primary-layout-peer app.left left.wasm "$left_pin" right_api.m -o right.wasm
+```
+
+将存储所有者实例化一次，给两个模块绑定同一个内存对象，把 `app.left` 绑定到经校验的提供方实例。从提供方开始，为每个 WASI reactor 调用一次 `_initialize`。共享分配模式下，自管入口的 `--reactor` 会导出 `__wasm_call_ctors`，供应用自行安排初始化。普通应用函数继续用 `--export` 和 `--guest-import` 声明，允许这些函数与分配器来自同一模块。若计划中还有更多参与者，最后一个消费方可用 `--primary-layout-peer` 逐一钉住其他模块。
+
+提供方直接链接选定 sysroot 中的 dlmalloc 和 sbrk 目标文件。LLD 把 `__heap_base` 设为所有保留区排他末端的最大值。堆先使用到 `__heap_end` 的初始空闲空间，耗尽后由提供方增长内存。消费方的普通分配、堆标签认领和释放，以及 sbrk 调用都交给同一提供方。消费方提供 `malloc`、`calloc`、`realloc`、`free`、`aligned_alloc`、`posix_memalign`、`malloc_usable_size`、`sbrk` 和三个 wasi-libc 内部分配别名的强定义，覆盖 `strdup` 等 libc 函数、GNUstep 运行时分配和配套 C++ 分配操作。直接访问内存或自行嵌入这些模块时，也要把内存零中的堆区留给提供方。
+
+`shared_allocator` 回执记录分配角色、提供方和堆边界。提供方同时记录两个 sysroot 目标文件的摘要，消费方记录提供方 Wasm 和经批准的回执摘要。驱动读取实际内存导入、提供方的两个链接器边界和函数签名，对照回执检查指针位宽、ADM、标签模式和线程 ABI。跨模块传递时保留完整的指针元数据。零字节请求遵循选定 wasi-libc 的语义，调用方仍须遵守对齐、生命周期和成对释放规则。
+
+普通 C 缓冲区可由任一侧释放。采用兼容 C++ ABI 和随包分配操作的模块可用匹配的 `new[]` 和 `delete[]` 交换相同普通元素类型的数组。带模块私有方法、虚表、回调或自定义分配器的对象，应在定义它的模块内销毁。独立链接的 GNUstep 运行时各自维护类注册表和消息分派表。模块间可以共享 C 缓冲区，也可以传递不透明句柄，通过所属模块提供的函数完成操作和最终释放。
+
+`--threads` 要求有界共享内存，提供方会使用该 ABI 的带锁 wasi-libc 分配器。布局只测量每个模块的初始 C 栈。并发进入时，**每个工作线程中实际执行的每个模块**都需要独立的活动栈、栈指针和初始化好的线程局部存储。各栈的底层存储不能与其他活动栈或分配器交付给其他对象的空间重叠。WASIp1 线程入口建立进入模块的 C 上下文，嵌入层还需为该线程将调用的其他模块安装各自的上下文。只安装初始上下文时应串行进入。同一线程可以保留早先的活动栈帧，再次进入原模块。
+
+可复制示例包含两个真实 GNUstep 模块。它检查双向分配、重分配和释放、共享内存增长，以及右模块调用左模块、再回调右模块、最后重入左模块时仍然存活的三个栈数组。`--objcxx` 还会跨模块交换 `new[]` 分配的数组。两个 WASI reactor 共同导入纯存储所有者 `app.pool`。脚本比较回调引导阶段与最终阶段的 Wasm 摘要。将安装好的 `wrwat` 和 `wroc` 放入命令搜索路径后，可在 Objective-C SDK 安装目录运行以下命令。
+
+```sh
+python3 examples/objc/shared-allocator/build.py build/shared-allocator
+cd build/shared-allocator
+uwvm2-ros --runtime-int --wasm-policy-global parser.baseline wasm3 \
+    --wasm-policy-global parser.memory64 on --wasm-policy-global parser.table64 on \
+    --wasm-policy-global parser.exceptions on --wasm-policy-global parser.adm on \
+    --wasm-policy-global parser.memtag on --wasm-policy-global runtime.memtag-checks on \
+    --wasm-policy-global runtime.memtag-backend software --runtime-memtag-mode sync \
+    --wasip1-global-enable --wasip1-global-interface clock_time_get_wasm64 deny \
+    --wasm-preload-library pool.wasm app.pool --wasm-preload-library left.wasm app.left \
+    --wasm-preload-library right.wasm app.right --wasm-set-start-func 0 --run run.wasm
+```
+
+UWVM 会报告示例的应用回调环。退出状态为零表示两个 reactor 均已初始化，缓冲区、堆增长和栈检查全部通过。
+
+`--target wasm32` 选择普通内存32，`--objcxx` 使用已安装的 `wrocxx`。示例的 `--threads` 选项链接线程 ABI，交换操作仍在一个线程中运行。[示例源码和构建脚本](../../src/examples/objc/shared-allocator)
 
 [English](../en/cfamily-linear-memories.md)
