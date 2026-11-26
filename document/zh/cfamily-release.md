@@ -43,4 +43,43 @@ python3 -I -B tools/stage_cfamily.py \
 )
 ```
 
+## 验证 C 和 C++ 默认受管理内存发行配置
+
+冻结包含公开编译器、VM 锁、安装策略和资格源码的 SDK。将已发布版本的完整 Git SHA 设为 `SDK_COMMIT`，在该检出目录生成输入清单，将其打印的 SHA-256 独立交给各宿主的验收人员。清单绑定每门语言的 SDK、sysroot 闭包、三种原生工具和对应宿主的 VM ELF。
+
+```sh
+runner=src/qualification/cfamily/strict_neighbors/run.py
+python3 -I -B "$runner" plan --sdk-commit "$SDK_COMMIT" --output .tmp/strict-plan.json
+```
+
+在 Linux x86-64、i686、AArch64、arm 和 armhf 各自匹配的 Linux 用户空间中使用 Python 3.11 或以上版本。先在线通过公开安装器安装两门语言，再从冻结的检出目录运行宿主资格程序，使用分发的 `.tmp/strict-plan.json` 和独立收到的 `PLAN_SHA256`。启动器使用 SDK 的离线 Bubblewrap 环境及 64 GiB systemd 用户作用域，只读挂载两个安装目录，将工作数据写入新的项目工作目录。宿主 Python、两个前端和两个已安装 VM 的 ELF ABI 必须一致。[隔离环境要求](cfamily-mte-performance.md)
+
+```sh
+runner=src/qualification/cfamily/strict_neighbors/run.py
+base="$PWD/.tmp/strict-install"
+mkdir -p "$base/tmp"
+export TMPDIR="$base/tmp" TMP="$base/tmp" TEMP="$base/tmp"
+for lang in c cpp; do
+  python3 -I -B install.py install --commit "$SDK_COMMIT" --platform generic \
+    --language "$lang" --mode binary --prefix "$base/prefix" > "$base/$lang.json" || exit 1
+done
+cc_sdk=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["directory"])' "$base/c.json")
+cxx_sdk=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["directory"])' "$base/cpp.json")
+python3 -I -B "$runner" host --cc-sdk "$cc_sdk" --cxx-sdk "$cxx_sdk" \
+  --plan .tmp/strict-plan.json --plan-sha256 "$PLAN_SHA256" --work .tmp/strict-host
+```
+
+两个公开前端采用默认的 `wasm64_adm16`、Core 3.0、EH 开、MTE 开、单线程、`-O3 -g`。每种语言均编译并运行实际栈对象世代、六个独立全局对象、含两个内部指针的聚合、真实分配与释放，以及 libc 排序、格式化和解析。C++ 还编译随包安装的 Herbceptions 示例，并与公开 C 前端生成的对象共同检验原生异常的捕获、重抛和析构。INT 和 LLVM AOT 分别以同步软件标签检查执行每个最终模块。对象退休后只用此前保存的数值地址读取独立的标签 shadow，各世代的标签值允许重复。
+
+审阅 `.tmp/strict-host/evidence` 中的实际命令、原始输出、Wasm、构建回执和各项证明。宿主完整通过后打印 `candidates.json` 的 SHA-256。分别转移五个宿主的完整证据目录，用独立审阅确认的五个摘要执行聚合。聚合器会再次校验证据文件、配置、实际命令、观察值和必需证明，然后写入候选索引。
+
+```sh
+python3 -I -B "$runner" index --sdk-commit "$SDK_COMMIT" \
+  --result .tmp/exports/linux-x86_64 "$X86_64_SHA" --result .tmp/exports/linux-i686 "$I686_SHA" \
+  --result .tmp/exports/linux-aarch64 "$AARCH64_SHA" --result .tmp/exports/linux-arm "$ARM_SHA" \
+  --result .tmp/exports/linux-armhf "$ARMHF_SHA" --output .tmp/strict-index/memory-neighbors.json
+```
+
+在后续发行提交中将审阅通过的索引收录到 `src/compilers/cc/distribution/memory-neighbors.json`，其中 `defaults[language][host]` 固定对应完整路由的规范化摘要。随发行归档输入清单和五个证据目录。在每台宿主重新安装包含索引的提交，以默认 `wrc` 和 `wrcc` 加 `--build-receipt` 编译应用，再执行 `python3 -I -B "$sdk/install/qualification.py" --artifact "$wasm" --receipt "$wasm.wros-build.json" --vm "$sdk/bin/uwvm2-ros" --approved-receipt-sha256 "$APPROVED_RECEIPT_SHA256"`，核对严格回执、获准路由和部署 VM。默认路由仅对完全匹配的设置生效。`-O0`、`--no-debug`、`--no-eh`、`--threads` 等显式请求按所选配置构建。添加 `--require-qualified` 需要完全匹配的已审阅路由。
+
 [English](../en/cfamily-release.md)

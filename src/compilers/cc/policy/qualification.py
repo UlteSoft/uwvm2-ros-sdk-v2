@@ -15,6 +15,8 @@ import subprocess
 import sys
 import tempfile
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 from compiler import compiler_environment, digest, make_command
 import local_release
 from artifacts import NOTE, read_bounded, sections, unique_object, validate_profile
@@ -170,12 +172,6 @@ def frontend_profile(options, language, sdk=ROOT):
         if not portable_cc.available(sdk):
             raise ValueError("install a bundled toolchain or select --toolchain and --sysroots")
         bundled = True
-        index = read_json(sdk / INDEX, 4 * 1024 * 1024)
-        pinned = index.get("defaults", {}).get(language)
-        if pinned is not None and options.mte is not False and options.target in (None, CFAMILY_DEFAULT):
-            row = select_site_release(index["routes"], language, pinned)
-            if row["profile"] == Profile().to_dict():
-                selected = canonical(row)
     if selected is not None:
         preset = Profile.from_receipt(row["profile"])
         defaults.update(target=preset.target, core="mvp" if preset.wasm_version == "1.0" else preset.wasm_version,
@@ -192,6 +188,26 @@ def frontend_profile(options, language, sdk=ROOT):
     if options.require_qualified and not profile.mte:
         raise ValueError("--require-qualified requires WasmMTE")
     if bundled:
+        import optional_isa
+        if (profile == Profile() and options.O == "3" and options.g
+                and getattr(options, "herbceptions", True) and not optional_isa.restrictions(options, profile)):
+            index = read_json(sdk / INDEX, 4 * 1024 * 1024)
+            pinned = index.get("defaults", {}).get(language)
+            if pinned is not None:
+                host = portable_cc.native_host()
+                by_host = isinstance(pinned, dict)
+                if by_host:
+                    pinned = pinned.get(host)
+                if not isinstance(pinned, str) or not HEX.fullmatch(pinned):
+                    raise ValueError("missing or invalid bundled default digest for " + language + "/" + host)
+                row = select_site_release(index["routes"], language, pinned)
+                if ((by_host or "host" in row) and row.get("host") != host
+                        or row["profile"] != profile.to_dict()
+                        or row["settings"] != {"optimization": options.O, "debug": options.g}):
+                    raise ValueError("bundled default differs from the requested host or settings")
+                if by_host and digest(sdk / "bin/uwvm2-ros") != row["vm_sha256"]:
+                    raise ValueError("installed VM differs from the bundled default release")
+                selected = pinned
         options.toolchain, receipt = portable_cc.prepare(sdk, language=language, profile=profile)
         options.sysroots = [receipt]
     if options.toolchain is None or not options.sysroots:
@@ -206,6 +222,8 @@ def admit(language, options, profile, sdk=ROOT, selected_release=None):
               "source_suppressions": {"status": "not-enumerated"}, "vm_qualified": False}
     if not options.require_qualified and selected_release is None:
         return record
+    if language == "cpp" and not getattr(options, "herbceptions", True):
+        raise ValueError("strict C++ releases require the qualified Herbceptions mode")
     rows = [row for row in releases(sdk) if row.get("language") == language
             and row.get("profile") == profile.to_dict() and row.get("settings") == settings
             and complete_release(row) and (selected_release is None or canonical(row) == selected_release)]

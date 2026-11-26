@@ -100,6 +100,61 @@ class ProfilePolicy(unittest.TestCase):
                 with self.subTest(profile=profile, data=data), self.assertRaises(ValueError):
                     frontend.audit(data, profile)
 
+    def test_bundled_defaults_are_per_host_and_exact(self):
+        sha = "a" * 64
+        profile = Profile()
+        hosts = ("linux-x86_64", "linux-i686", "linux-aarch64", "linux-arm", "linux-armhf")
+        rows = [dict(language=language, host=host, profile=profile.to_dict(),
+                     settings=dict(optimization="3", debug=True), vm_sha256=sha,
+                     inputs=dict.fromkeys(("compiler", "sysroot", "linker", "archiver", "sdk"), sha),
+                     evidence=dict.fromkeys(qualification.PROOFS | {"exception-unwind"}, sha))
+                for language in ("c", "cpp") for host in hosts]
+        pins = {language: {r["host"]: qualification.canonical(r) for r in rows if r["language"] == language}
+                for language in ("c", "cpp")}
+
+        def resolve(host, language, vm_sha=sha, **overrides):
+            opts = dict(toolchain=None, sysroots=None, target=None, core=None, mte=None, threads=None,
+                        eh=None, O=None, g=None, require_qualified=False)
+            options = argparse.Namespace(**(opts | overrides))
+            with (patch.object(qualification.local_release, "site_config", return_value=None),
+                  patch.object(portable_cc, "available", return_value=True),
+                  patch.object(portable_cc, "native_host", return_value=host),
+                  patch.object(portable_cc, "prepare", return_value=(Path("/tools"), Path("/sysroots.json"))),
+                  patch.object(qualification, "digest", return_value=vm_sha),
+                  patch.object(qualification, "read_json", return_value=dict(routes=rows, defaults=pins))):
+                return qualification.frontend_profile(options, language)
+
+        for language in pins:
+            for host in hosts:
+                self.assertEqual(resolve(host, language), (profile, pins[language][host]))
+            for options in (dict(O="0"), dict(g=False), dict(eh=False), dict(threads=True), dict(mte=False),
+                            dict(target="wasm32"), dict(simd128=False), dict(bulk_memory_opt=False)):
+                with self.subTest(language=language, options=options):
+                    self.assertIsNone(resolve(hosts[0], language, **options)[1])
+        self.assertIsNone(resolve(hosts[0], "cpp", herbceptions=False)[1])
+        with self.assertRaisesRegex(ValueError, "installed VM"):
+            resolve(hosts[0], "c", vm_sha="b" * 64)
+        pins["c"][hosts[0]] = pins["c"][hosts[1]]
+        with self.assertRaisesRegex(ValueError, "host"):
+            resolve(hosts[0], "c")
+        del pins["c"][hosts[0]]
+        with self.assertRaisesRegex(ValueError, "digest"):
+            resolve(hosts[0], "c")
+
+        options = argparse.Namespace(O="3", g=True, require_qualified=True)
+        row = rows[0]
+        with (patch.object(qualification, "releases", return_value=rows),
+              patch.object(qualification, "measure_inputs", return_value=row["inputs"])):
+            admitted = qualification.admit("c", options, profile, selected_release=qualification.canonical(row))
+            self.assertEqual(admitted["mode"], "strict")
+            with self.assertRaisesRegex(ValueError, "Herbceptions"):
+                qualification.admit("cpp", argparse.Namespace(**vars(options), herbceptions=False), profile)
+            options.O = "0"
+            with self.assertRaisesRegex(ValueError, "no reviewed"):
+                qualification.admit("c", options, profile)
+            options.require_qualified = False
+            self.assertEqual(qualification.admit("c", options, profile)["mode"], "instrumented")
+
 
 if __name__ == "__main__":
     unittest.main()
