@@ -302,6 +302,9 @@ def run(args, entries):
 
 
 def main():
+    if "--full-matrix" in sys.argv[1:]:
+        import paired
+        return paired.main(sys.modules[__name__])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true", help="write the selected plan as JSONL without building or running")
     parser.add_argument("--host", choices=HOSTS)

@@ -39,7 +39,8 @@ def references(args, directory, targets):
             if name == "wasmtime-host" and args.host == "linux-i686" and info["sha256"] == I686_PULLEY_CAPI:
                 info["verified_target"] = "pulley32"
             if name == "wasmtime-cli":
-                info["probe"] = capture([path, "--version"], directory, name + "-version", args.run_timeout)
+                info["probe"] = capture([*getattr(args, "exec_prefix", ()), path, "--version"],
+                                        directory, name + "-version", args.run_timeout)
                 info["version"] = (directory / (name + "-version.out")).read_text(errors="replace").strip()
                 if (info["probe"].get("returncode") != 0 or not
                         re.fullmatch(r"wasmtime 42\.0\.1 \(6844a83b5[0-9a-f]* [\d-]+\)", info["version"])):
@@ -67,7 +68,7 @@ def capability(args, name, target, imports):
     return None
 
 
-def wros_args(args, name, target, simd, imports, owner, guest):
+def wros_args(args, name, target, simd, imports, owner, guest, *, bulk_memory=True):
     engine = name.removesuffix("-disabled")
     require(engine in ("int", "aot"), f"unknown WROS engine: {name}")
     checked = name == engine
@@ -77,6 +78,8 @@ def wros_args(args, name, target, simd, imports, owner, guest):
     flags = ["--log-color", "disable"]
     if not simd:
         flags += ["--wasm-policy-global", "parser.simd", "off", "--wasm-policy-global", "parser.relaxed-simd", "off"]
+    if not bulk_memory:
+        flags += ["--wasm-policy-global", "parser.bulk-memory", "off"]
     if target.mte:
         flags += ["--wasm-policy-global", "runtime.memtag-backend", "software", "--runtime-memtag-action", "crash"]
     argv[argv.index("--run"):argv.index("--run")] = flags
@@ -111,7 +114,7 @@ def limitation(name, stderr):
     # timeouts and unrelated compilation errors are failures with their original captures.
     patterns = {
         "wasmtime-cli": r"unknown import:?[^\n]+|target '[^']+' is not supported|Support for this target is disabled",
-        "wasmtime-host": (r"error native Cranelift target unavailable|"
+        "wasmtime-host": (r"error (?:native Cranelift target|execution-matrix compilation target) unavailable|"
                           r"error (?:unexpected import|unsupported WASIp1 import|only the denied profile is implemented for) [^\n]+"),
     }
     result = re.search(patterns.get(name, r"(?!)"), stderr, re.I)
@@ -131,9 +134,11 @@ def observation(args, row, name, target, simd, guest, owner, directory, *, timed
         if owner:
             receipt["owner_sha256"] = digest(owner)
             require(receipt["owner_sha256"] == row["owner_sha256"], "shared owner changed between executions")
-        policy_argv = wros_args(args, "aot" if name in WASMTIME else name, target, simd, row["imports"], owner, guest)
+        policy_argv = wros_args(args, "aot" if name in WASMTIME else name, target, simd, row["imports"], owner, guest,
+                                bulk_memory=row.get("vm_bulk_memory", {}).get("enabled", True))
+        prefix = getattr(args, "exec_prefix", ())
         if name == "wasmtime-host":
-            options = SimpleNamespace(host=args.references[name]["path"], timeout=args.run_timeout)
+            options = SimpleNamespace(host=args.references[name]["path"], timeout=args.run_timeout, prefix=prefix)
             proc = adapter.run_host(options, target, guest, owner, wasi_policy(policy_argv), directory)
             receipt.update(proc)
             stdout, stderr = directory / "stdout", directory / "stderr"
@@ -148,7 +153,7 @@ def observation(args, row, name, target, simd, guest, owner, directory, *, timed
                     unsupported = {"status": "unsupported", "reason": diagnostic}
         else:
             argv = external_command(args, name, target, simd, guest) if name == "wasmtime-cli" else policy_argv
-            proc = capture(argv, directory, "process", args.run_timeout)
+            proc = capture([*prefix, *argv], directory, "process", args.run_timeout)
             receipt.update(proc)
             stdout, stderr = directory / "process.out", directory / "process.err"
             detail = stderr.read_text(errors="replace")
@@ -180,6 +185,13 @@ def observation(args, row, name, target, simd, guest, owner, directory, *, timed
                 (args.host == "linux-x86_64" and args.references[name]["sha256"] == PUBLISHED_X86_CAPI))
         elif name == "wasmtime-cli":
             receipt["native_backend_verified"] = args.host in NATIVE_WASMTIME
+        if name in WASMTIME:
+            if receipt["native_backend_verified"]:
+                receipt["backend"] = {"compiler": "Cranelift", "target": NATIVE_WASMTIME[args.host]}
+            elif (args.references[name].get("verified_target") == "pulley32" or name == "wasmtime-cli" or
+                  (args.host in ("linux-i686", "linux-arm", "linux-armhf") and
+                   "execution-matrix pulley pulley32" in stderr.read_text(errors="replace").splitlines())):
+                receipt["backend"] = {"compiler": "Pulley", "target": "pulley32"}
         if timed:
             ns = int(match[4])
             if name == "wasmtime-host":

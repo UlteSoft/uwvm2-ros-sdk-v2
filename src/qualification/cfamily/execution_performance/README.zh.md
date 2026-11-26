@@ -1,5 +1,9 @@
 # C 系列执行性能矩阵
 
+使用 `matrix.py --full-matrix` 运行五宿主纯执行耗时矩阵。它测量普通 wasm32/64、纯 ADM16 及同一带桩模块的检查开关，覆盖标量与批量操作，可逐引擎断点续跑。[运行命令与证据格式](PAIRED.zh.md) · [English](PAIRED.md)
+
+## 按配置运行的兼容模式
+
 每个宿主使用安装所得的 C、C++、Objective-C、Objective-C++ 编译器分别构建开源库。每种语言在 16 个发行 profile 上分别开关 SIMD，共 32 格。普通 wasm32、普通 wasm64、关闭及开启 MTE 的 wasm64_adm16 各有独立的线程与 EH 组合。五个 Linux 宿主合计 640 格。运行器在每格先核对 INT、LLVM AOT 和可用参考引擎的计算结果，再计时。[验收规范](../../../../document/zh/qualification.md) · [English](README.md)
 
 ## 运行

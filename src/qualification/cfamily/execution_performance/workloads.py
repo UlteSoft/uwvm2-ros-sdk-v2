@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import struct
 
-from optional_isa_suite import ISA_KEYS, LANGUAGES, PROFILE_KEYS, fields, memory_owner
+from optional_isa_suite import ISA_KEYS, LANGUAGES, PROFILE_KEYS, decode_log, fields, memory_owner
 from sysroot_suite import SHARED_MEMORY_PAGES, capture, digest, installed_frontend
 
 HERE = Path(__file__).resolve().parent
@@ -139,6 +139,9 @@ def build(args, row, out, target, simd, inspect, uleb):
     command = [sdk / "bin" / driver, "--target", target.image, "--core", "3.0", "--std", standard,
                "-O3", "--build-receipt", "--mte" if target.mte else "--no-mte", "--eh" if target.eh else "--no-eh",
                "--threads" if target.threads else "--no-threads", "-msimd128" if simd else "-mno-simd128"]
+    bulk = getattr(args, "bulk_opt", None)
+    if bulk is not None:
+        command.append("-mbulk-memory-opt" if bulk else "-mno-bulk-memory-opt")
     if target.threads:
         command += ["--shared-memory-pages", str(SHARED_MEMORY_PAGES)]
     for inc in workload.includes:
@@ -160,6 +163,8 @@ def build(args, row, out, target, simd, inspect, uleb):
             profile == target.profile.to_dict() and
             all(receipt["optional_isa"].get(k) is simd for k in ("simd128", "relaxed_simd")),
             "SDK receipt differs from requested compiler, profile or artifact")
+    require(bulk is None or receipt["optional_isa"].get("bulk_memory_opt") is bulk,
+            "SDK receipt differs from requested copy/fill lowering")
     row.update(wasm_sha256=guest_hash, receipt_sha256=digest(receipt_path), sdk_profile=profile,
                optional_isa=receipt["optional_isa"], sysroot_sha256=receipt["sysroot_sha256"])
     if "objc_runtime_sha256" in receipt:
@@ -175,7 +180,13 @@ def build(args, row, out, target, simd, inspect, uleb):
         row["owner_sha256"] = digest(owner)
     else:
         require(all(i["kind"] != 2 for i in imports), "private guest imports memory")
-    record = row["decode"] = capture([args.decoder, guest], out, "decode", args.compile_timeout)
+    decode(args, row, out, guest, target, simd, bulk)
+    return guest, owner
+
+
+def decode(args, row, out, guest, target, simd, bulk):
+    record = row["decode"] = capture([args.decoder, *(["--functions"] if bulk is False else []), guest],
+                                    out, "decode", args.compile_timeout)
     require(record.get("returncode") == 0, "linked instruction decoding failed; see decode.err")
     with (out / "decode.out").open() as stream:
         header = stream.readline().rstrip("\n")
@@ -186,4 +197,10 @@ def build(args, row, out, target, simd, inspect, uleb):
             (target.threads or not (counts["threads_total"] or counts["thread_spawn_imports"])) and
             (target.eh or not (counts["eh_total"] or counts["tags"])) and
             (simd or not (counts["simd_total"] or counts["relaxed_simd_total"])), "linked opcodes contradict profile")
-    return guest, owner
+    if bulk is False:
+        requirements = {}
+        decode_log(out / "decode.out", bulk_requirements=requirements)
+        require(not (counts["memory_copy"] or counts["memory_fill"]), "scalar build contains memory.copy or memory.fill")
+        row["vm_bulk_memory"] = {"enabled": bool(requirements), "requirements_beyond_copy_fill": requirements}
+    elif bulk:
+        row["vm_bulk_memory"] = {"enabled": True}

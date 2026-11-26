@@ -1,5 +1,9 @@
 # C-family execution matrix
 
+Use `matrix.py --full-matrix` for the execution-only five-host matrix. It times ordinary wasm32/64, pure ADM16 and both check settings on the same tagged module, covers scalar and bulk lowering, and resumes per engine cell. [Commands and evidence format](PAIRED.md) · [中文](PAIRED.zh.md)
+
+## Per-profile compatibility mode
+
 The runner builds one pinned library workload with each installed C, C++, Objective-C or Objective-C++ frontend. Its plan has 640 cells across five Linux host ABIs. Each host and language runs the 16 release profiles with SIMD on and off. The four memory configurations are plain wasm32, plain wasm64, untagged wasm64_adm16 and tagged wasm64_adm16. Each has private and threaded variants with EH on and off. `--list` prints one JSON object per planned cell. Execution collects the cells for one host per invocation. [Acceptance criteria](../../../../document/en/qualification.md#c-family-execution-comparisons)
 
 ## Run one cell

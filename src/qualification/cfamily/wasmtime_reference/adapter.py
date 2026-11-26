@@ -50,7 +50,7 @@ def wasi_options(recorded, guest):
 def run_host(args, target, guest, owner, policy, out):
     require(target.plain, "Wasmtime requires a plain Core memory declaration")
     report = out / "host.log"
-    argv = [str(args.host), str(target.bits), "eh" if target.eh else "noeh",
+    argv = [*getattr(args, "prefix", ()), str(args.host), str(target.bits), "eh" if target.eh else "noeh",
             str(guest), str(owner) if owner else "-", str(report), *policy]
     result = {"argv": argv}
     with (out / "stdout").open("xb") as stdout, (out / "stderr").open("xb") as stderr:
