@@ -113,6 +113,31 @@ Value *CodeGenFunction::getWasmAddressValue(Value *Ptr, QualType Ty) {
                            "wasm.offset");
 }
 
+static Value *emitUnsignedComparison(CodeGenFunction &CGF,
+                                     llvm::CmpInst::Predicate Pred, Value *LHS,
+                                     QualType LHSTy, Value *RHS,
+                                     QualType RHSTy) {
+  auto *PtrTy = dyn_cast<llvm::PointerType>(LHS->getType());
+  if (PtrTy && PtrTy == RHS->getType() && llvm::CmpInst::isEquality(Pred) &&
+      !LHSTy->isFunctionPointerType() && !RHSTy->isFunctionPointerType()) {
+    if (unsigned K = wasmAdmBits(CGF, PtrTy->getAddressSpace())) {
+      // Equal low addresses differ by a multiple of 2^(W-K), even at the
+      // domain boundary. Subtract first so common bases and offsets cancel.
+      auto *IntTy = CGF.CGM.getDataLayout().getIntPtrType(
+          CGF.getLLVMContext(), PtrTy->getAddressSpace());
+      Value *Left = CGF.Builder.CreatePtrToInt(LHS, IntTy);
+      Value *Right = CGF.Builder.CreatePtrToInt(RHS, IntTy);
+      Value *Delta = CGF.Builder.CreateSub(Left, Right);
+      auto *AddrTy = CGF.Builder.getIntNTy(IntTy->getBitWidth() - K);
+      return CGF.Builder.CreateICmp(Pred,
+                                    CGF.Builder.CreateTrunc(Delta, AddrTy),
+                                    llvm::ConstantInt::get(AddrTy, 0), "cmp");
+    }
+  }
+  return CGF.Builder.CreateICmp(Pred, CGF.getWasmAddressValue(LHS, LHSTy),
+                                CGF.getWasmAddressValue(RHS, RHSTy), "cmp");
+}
+
 //===----------------------------------------------------------------------===//
 //                         Scalar Expression Emitter
 //===----------------------------------------------------------------------===//
@@ -5418,8 +5443,7 @@ Value *ScalarExprEmitter::EmitCompare(const BinaryOperator *E,
           RHS = Builder.CreateStripInvariantGroup(RHS);
       }
 
-      Result = Builder.CreateICmp(UICmpOpc, CGF.getWasmAddressValue(LHS, LHSTy),
-                                  CGF.getWasmAddressValue(RHS, RHSTy), "cmp");
+      Result = emitUnsignedComparison(CGF, UICmpOpc, LHS, LHSTy, RHS, RHSTy);
     }
 
     // If this is a vector comparison, sign extend the result to the appropriate
@@ -6492,8 +6516,13 @@ CodeGenFunction::EmitCheckedInBoundsGEP(llvm::Type *ElemTy, Value *Ptr,
     auto Mask =
         llvm::APInt::getLowBitsSet(IT->getBitWidth(), IT->getBitWidth() - K);
     Value *Base = Builder.CreatePtrToInt(Ptr, IT);
-    Value *Next =
-        Builder.CreatePtrToInt(Builder.CreateGEP(ElemTy, Ptr, IdxList), IT);
+    // An unflagged GEP from zero computes the signed, scaled byte offset in
+    // this memory's index width. Keep the addition visible to integer folds
+    // before merging the base's ignored bits back into the pointer.
+    Value *Offset = Builder.CreatePtrToInt(
+        Builder.CreateGEP(ElemTy, llvm::Constant::getNullValue(PtrTy), IdxList),
+        IT);
+    Value *Next = Builder.CreateAdd(Base, Offset);
     Value *Bits = Builder.CreateOr(Builder.CreateAnd(Base, ~Mask),
                                    Builder.CreateAnd(Next, Mask));
     return Builder.CreateIntToPtr(Bits, PtrTy, Name);
