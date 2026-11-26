@@ -26,7 +26,7 @@ LANGUAGES = {"c", "cpp"}
 COMMON = (
     "install/qualification.py", "install/local_release.py", "install/artifacts.py", "install/compiler.py",
     "install/guest_profile.py", "install/imports.py", "install/frontend.py", "install/cc_policy.py",
-    "install/optional_isa.py", "install/scalar_memory.c",
+    "install/optional_isa.py", "install/primary_layout.py", "install/scalar_memory.c",
     "install/portable_cc.py", "install/sysroot_layout.py", "share/abi/ros.json",
 )
 SDK_INPUTS = {"c": ("bin/wrc", "include/u2rosv2/universal/c"), "cpp": ("bin/wrcc", "include/u2rosv2/universal/c++")}
@@ -294,6 +294,9 @@ def verify(artifact, receipt, vm, approved_sha256, sdk=ROOT):
     audit(content, Profile.from_receipt(profile),
           r.get("shared_memory_pages"), memory64=r.get("memory64"), guest_imports=r.get("guest_imports"),
           memory_imports=r.get("memory_imports"))
+    if "primary_layout" in r or "primary_layout_peers" in r:
+        from primary_layout import verify as verify_layout
+        verify_layout(content, r.get("primary_layout"), r.get("memory_imports", []), r.get("primary_layout_peers"))
     if any(name in ("linking", NOTE) for _, _, name, _ in sections(content)):
         raise ValueError("deployment verification requires a linked Wasm module")
     if (profile["mte"] is not True or r.get("format") != "wros-build-receipt" or r.get("mode") != "strict"

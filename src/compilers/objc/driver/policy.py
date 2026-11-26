@@ -15,6 +15,7 @@ SDK = HERE.parents[3]
 sys.path[:0] = [str(SDK / "install"), str(HERE)]
 import artifacts
 import optional_isa
+import primary_layout
 import qualification
 from compiler import digest, make_command
 from frontend import (audit, memory_import_arguments, primary_import_flags, read_memory_contracts,
@@ -75,6 +76,7 @@ def main(language, descriptor, arguments):
         parser.error("--shared-memory-pages requires a final link")
     profile = Profile.for_target(args.target, args.core, args.threads, args.mte, "eh" if args.eh else "noeh")
     memories = read_memory_contracts(args.memory_import, args.compile_only)
+    layout = primary_layout.select(args, memories)
     args.mte = profile.mte
     profile.memory64_enabled(args.memory64)
     disabled = optional_isa.restrictions(args, profile)
@@ -116,6 +118,8 @@ def main(language, descriptor, arguments):
     compile_flags.extend("-D" + name for name in args.defines)
     link_flags = shared_memory_link_flags(profile, args.shared_memory_pages, wasi_crt=not args.reactor)
     link_flags += primary_import_flags(profile, memories, args.shared_memory_pages)
+    link_flags += primary_layout.link_flags(layout)
+    layout_peers = primary_layout.check_peers(args.primary_layout_peer, layout, memories)
     if args.reactor:
         link_flags.extend(["-nostartfiles", "-Wl,--no-entry"])
     if args.wasi_reactor:
@@ -148,10 +152,12 @@ def main(language, descriptor, arguments):
                 command.append("-lunwind")
             compile_native(channel, [*command, "-o", result])
         data = artifacts.read_bounded(result)
+        layout_receipt = {}
         if args.compile_only:
             data = artifacts.seal_object(data, profile.to_dict(), record["compiler_sha256"], language_closure, disabled=disabled)
         else:
             data = artifacts.strip_notes(data)
+            data, layout_receipt = primary_layout.finish(data, layout, args.export, memories, layout_peers)
             audit(data, profile, args.shared_memory_pages, memory64=args.memory64, memory_imports=memories)
         result.write_bytes(data)
         build = {"format": "wros-build-receipt", "language": language, "profile": profile.to_dict(),
@@ -160,6 +166,7 @@ def main(language, descriptor, arguments):
                  "source_suppressions": {"status": "not-enumerated"},
                  "optional_isa": optional_isa.receipt(args, profile), "compiler_sha256": record["compiler_sha256"],
                  "sysroot_sha256": record["closure_sha256"], "objc_runtime_sha256": language_closure}
+        build.update(layout_receipt)
         if memories:
             build["memory_imports"] = memories
         if args.shared_memory_pages is not None:

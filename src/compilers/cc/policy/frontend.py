@@ -11,6 +11,7 @@ from imports import inspect
 import artifacts
 import qualification
 import optional_isa
+import primary_layout
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -124,6 +125,11 @@ def read_guest_contracts(specs):
 
 
 def memory_import_arguments(parser):
+    parser.add_argument("--primary-layout", nargs=2, metavar=("PLAN_JSON", "MODULE"),
+                        help="place linked static storage and stack in a named region of checked memory zero")
+    parser.add_argument("--primary-layout-peer", action="append", nargs=3, default=[],
+                        metavar=("MODULE", "PEER_WASM", "RECEIPT_SHA256"),
+                        help="check every other module in a primary layout against its approved build receipt")
     parser.add_argument("--memory-import", action="append", nargs=4, default=[],
                         metavar=("INDEX", "MODULE", "FIELD", "PEER_WASM"),
                         help="bind a numbered memory import to a locally defined export in a linked guest")
@@ -341,6 +347,9 @@ def main(language, compile_native):
             raise ValueError("--shared-memory-pages is a final-link option")
         shared_flags = shared_memory_link_flags(profile, a.shared_memory_pages, wasi_crt=not a.reactor)
         shared_flags += primary_import_flags(profile, memories, a.shared_memory_pages)
+        layout = primary_layout.select(a, memories)
+        shared_flags += primary_layout.link_flags(layout)
+        layout_peers = primary_layout.check_peers(a.primary_layout_peer, layout, memories, contracts)
         library_flags = sysroot_link_flags(a.libraries, a.compile_only)
         disabled = optional_isa.restrictions(a, profile)
         if disabled and (a.require_qualified or selected is not None):
@@ -408,6 +417,8 @@ def main(language, compile_native):
                 data = artifacts.seal_object(data, profile.to_dict(), record["compiler_sha256"], record["closure_sha256"], admission.get("release_sha256"), disabled=disabled)
             else:
                 data = artifacts.strip_notes(data)
+                data, layout_receipt = primary_layout.finish(data, layout, a.export, memories, layout_peers)
+                admission.update(layout_receipt)
                 audit(data, profile, a.shared_memory_pages, memory64=a.memory64, guest_imports=contracts, memory_imports=memories)
                 if memories:
                     admission["memory_imports"] = memories

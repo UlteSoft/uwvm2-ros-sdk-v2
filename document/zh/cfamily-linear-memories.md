@@ -47,4 +47,31 @@ wrc --reactor --export read_sample consumer.c -o consumer.wasm \
 
 不同所有者之间的直接指针转换要求显式 C 风格强制转换或 C++ `reinterpret_cast`。源元数据非零或偏移超过目的地址范围时，执行转换会陷阱。确实需要传递字节偏移时，可以通过 `__builtin_wasm_memory_offset(p)` 提取偏移，并显式用可表示的整数构造目的指针。解引用该指针会访问目的内存。带标签的所有者可以用 `__builtin_wasm_memtag_pointer_extract(p)`、`__builtin_wasm_memtag_pointer_insert(p,tag)`、`__builtin_wasm_memtag_pointer_untag(p)` 按自己的内存索引操作标签，插入操作返回原指针类型。两种主 ABI 都可使用两种宽度的指针。`--no-mte` 关闭自动插桩，仍可在开启标签的次级内存上显式使用 MTE 指令。
 
+## 在同一块导入的主内存内放置两个模块
+
+`wrc`、`wrcc`、`wroc` 和 `wrocxx` 的最终链接均支持 `--primary-layout PLAN_JSON MODULE`。各参与模块使用同一份布局文件，并指定各自的模块名。每个条目在 `--memory-import 0` 指定的所有者内保留半开字节区间 `[begin, end)`。布局文件接受 1 至 256 个名称唯一的 `app.<id>` 条目。每个条目用 `end` 表示不包含在区间内的上界，用正整数 `stack_bytes` 表示栈大小。这三个字段均须为 16 字节对齐的整数。每个区间的起点必须大于零，整个区间必须位于所有者的**初始内存**内，且足以容纳栈。驱动会检查整份布局，拒绝区间之间或区间与所有者主动数据段之间的重叠。提供方若导出自己的零号内存，须使用专门提供存储的模块。包含可执行代码的 C 族提供方可以向参与模块导出单独的次级内存。
+
+LLD 从指定基址放置模块的静态存储，包括对齐填充、已初始化数据、BSS、链接进来的 GNUstep 元数据，以及固定的 TLS 后备存储或共享初始化标志（如有）。模块的初始栈紧接在下一个 16 字节边界。发布前，驱动从最终二进制读取初始栈指针，检查预留栈和主内存中的主动数据段。启用 `--build-receipt` 后，回执的 `primary_layout` 记录完整布局、其规范化 SHA-256、选定模块名和实测的 `stack_low`、`stack_high`。静态存储连同对齐填充占用 `[begin, stack_low)`，初始栈占用 `[stack_low, stack_high)`。
+
+下例用 C 构建一个单独导出带标签 ADM16 存储的所有者，并链接两个包含 GNUstep 类的模块。在 SDK 源码根目录执行，命令搜索路径应包含三个已安装驱动。[示例源码与布局](../../src/qualification/cfamily/typed_memory_abi/primary_layout)
+
+```sh
+example=src/qualification/cfamily/typed_memory_abi/primary_layout
+wrc --target wasm64_adm16 --reactor --export storage_pages \
+    "$example/owner.c" -o owner.wasm
+wroc --target wasm64_adm16 --reactor --export next_value --build-receipt \
+    --memory-import 0 app.pool storage owner.wasm \
+    --primary-layout "$example/regions.json" app.left "$example/probe.m" -o left.wasm
+left_receipt=$(sha256sum left.wasm.wros-build.json | cut -d ' ' -f 1)
+cp "$example/probe.m" right.mm
+wrocxx --target wasm64_adm16 --reactor --export next_value --build-receipt \
+    -D PROBE_CLASS=RightRegionProbe --memory-import 0 app.pool storage owner.wasm \
+    --primary-layout "$example/regions.json" app.right \
+    --primary-layout-peer app.left left.wasm "$left_receipt" right.mm -o right.wasm
+```
+
+链接最后一个参与模块时，为其余每个模块各传一次 `--primary-layout-peer MODULE PEER_WASM RECEIPT_SHA256`，并使用该模块可信构建所产生的回执摘要。驱动检查回执摘要、模块二进制摘要、实际内存导入、具体所有者和实测布局。最终回执在 `primary_layout_peers` 中记录这些对端摘要。使用这组布局时，将各个具名参与模块分别实例化一次并绑定到同一所有者。使用这块内存的其他代码也应为它们保留对应的区间。
+
+区间描述链接器分配的静态存储和初始栈。运行时栈用量须在预留范围内。其他线程的栈和 TLS 分配、应用自行选择的字节偏移与分配器所有权需要各自的布局约定。本例验证链接和静态放置。跨模块分配与释放需要单独的分配器约定。
+
 [English](../en/cfamily-linear-memories.md)
