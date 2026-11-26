@@ -486,6 +486,14 @@ void Writer::layoutMemory() {
   if (!ctx.arg.stackFirst)
     placeStack();
 
+  if (ctx.arg.heapBase) {
+    if (*ctx.arg.heapBase % heapAlignment || *ctx.arg.heapBase < memoryPtr) {
+      error("--heap-base must be 16-byte aligned and follow static data and stack");
+      return;
+    }
+    memoryPtr = *ctx.arg.heapBase;
+  }
+
   if (ctx.sym.heapBase) {
     // Set `__heap_base` to follow the end of the stack or global data. The
     // fact that this comes last means that a malloc/brk implementation can

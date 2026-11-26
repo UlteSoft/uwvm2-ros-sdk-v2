@@ -234,6 +234,9 @@ defm soname: Eq<"soname", "Set the module name in the generated name section">;
 def import_table: FF<"import-table">,
   HelpText<"Import function table from the environment">;
 
+def heap_base: JJ<"heap-base=">,
+  HelpText<"Set the aligned address of __heap_base after all reserved primary storage">;
+
 def initial_heap: JJ<"initial-heap=">,
   HelpText<"Initial size of the heap">;
 
