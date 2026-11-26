@@ -76,9 +76,7 @@ def link_flags(allocator, profile, reactor):
         flags = ["-Wl,--heap-base=" + str(allocator["heap_base"])]
         flags.extend("-Wl,--export=" + name for name in (*names, *BOUNDS))
     else:
-        # Keep the complete bridge even if the first application uses just one
-        # entry. Audit the exact imports of the final Wasm, including sbrk.
-        flags = ["-Wl,--undefined=" + name for name in names]
+        flags = []
     if reactor:
         # Without an explicit ctor entry LLD wraps EVERY export of a command
         # with ctors/dtors; a shared allocator can be called during other ctors.
@@ -198,8 +196,12 @@ def verify(data, allocator, layout, owner, profile, guests):
             raise ValueError("shared allocator import differs from the guest contract")
         linked = [(row["name"], (row["params"], row["results"])) for row in imports
                   if row["kind"] == 0 and row["module"] == provider and row["name"] in functions]
-        if len(linked) != len(functions) or dict(linked) != functions:
-            raise ValueError("incomplete shared allocator function imports or pointer ABI mismatch")
+        actual = dict(linked)
+        if len(linked) != len(actual):
+            raise ValueError("duplicate shared allocator function import")
+        for name, signature in functions.items():
+            if actual.get(name) != signature:
+                raise ValueError(f"shared allocator import {provider}.{name}: expected {signature}, got {actual.get(name)}")
         if any(contract.get("functions", {}).get(name) != {"params": sig[0], "results": sig[1]}
                for name, sig in functions.items()):
             raise ValueError("shared allocator signatures differ from the guest contract")

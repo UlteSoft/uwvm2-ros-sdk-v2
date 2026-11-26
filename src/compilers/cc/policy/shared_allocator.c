@@ -18,6 +18,9 @@ HEAP(posix_memalign) int heap_posix_memalign(void **, size_t, size_t);
 HEAP(malloc_usable_size) size_t heap_usable_size(void *);
 HEAP(sbrk) void *heap_sbrk(intptr_t);
 
+/* Mark all forwarding definitions as linker GC roots, even for leaf clients. */
+#define FORWARD __attribute__((used, retain))
+
 /* The provider and caller have separate libc instances and errno locations. */
 static void *allocation_result(void *value) {
     if (!value)
@@ -25,35 +28,35 @@ static void *allocation_result(void *value) {
     return value;
 }
 
-void *malloc(size_t bytes) {
+FORWARD void *malloc(size_t bytes) {
     return allocation_result(heap_malloc(bytes));
 }
 
-void *calloc(size_t count, size_t size) {
+FORWARD void *calloc(size_t count, size_t size) {
     return allocation_result(heap_calloc(count, size));
 }
 
-void *realloc(void *old, size_t size) {
+FORWARD void *realloc(void *old, size_t size) {
     return allocation_result(heap_realloc(old, size));
 }
 
-void free(void *ptr) {
+FORWARD void free(void *ptr) {
     heap_free(ptr);
 }
 
-void *aligned_alloc(size_t alignment, size_t size) {
+FORWARD void *aligned_alloc(size_t alignment, size_t size) {
     return allocation_result(heap_aligned_alloc(alignment, size));
 }
 
-int posix_memalign(void **out, size_t alignment, size_t size) {
+FORWARD int posix_memalign(void **out, size_t alignment, size_t size) {
     return heap_posix_memalign(out, alignment, size);
 }
 
-size_t malloc_usable_size(void *ptr) {
+FORWARD size_t malloc_usable_size(void *ptr) {
     return heap_usable_size(ptr);
 }
 
-void *sbrk(intptr_t increment) {
+FORWARD void *sbrk(intptr_t increment) {
     void *previous = heap_sbrk(increment);
     if (previous == (void *)-1)
         errno = ENOMEM;
