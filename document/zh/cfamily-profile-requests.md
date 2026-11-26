@@ -43,7 +43,7 @@ python3 -I -B src/qualification/cfamily/profile_requests.py \
 
 ## 内存类型与模块边界
 
-类型专项用每种前端分别编译提供端和消费端。普通 32 位 C 协调模块按实际 Wasm 数值签名调用两端。两端可以使用不同主 ABI，主内存布局不同时各有独立所有者。提供者导出 mem32、mem64、无标签 ADM16、有标签 ADM16 四个次内存，消费端以不同本地索引导入。协调模块核对跨模块读写、元数据保留与掩码、显式标签操作、内存增长和指针转换陷阱，并在主内存类型相同的组合中核对共享所有者。前端诊断覆盖所有者类型、常量索引、零号内存 ABI、缺失定义及对无标签所有者使用显式 MTE。SDK 核对最终导入类型和提供者摘要。VM 验证 Core 内存上下限的子类型关系，并拒绝错误的内存布局和函数数值签名。
+类型专项用每种前端分别编译提供端和消费端。普通 32 位 C 协调模块按实际 Wasm 数值签名调用两端。两端可以使用不同主 ABI。配置只要不同，即使仅 EH 不同，也分别使用独立的主内存所有者。配置一致时，两端在同一主内存中固定互不重叠的静态区和栈区。提供者导出 mem32、mem64、无标签 ADM16、有标签 ADM16 四个次内存，消费端以不同本地索引导入。协调模块核对跨模块读写、元数据保留与掩码、显式标签操作、内存增长和指针转换陷阱，并在主内存类型相同的组合中核对共享所有者。前端诊断覆盖所有者类型、常量索引、零号内存 ABI、缺失定义及对无标签所有者使用显式 MTE。SDK 核对最终导入类型和提供者摘要。VM 验证 Core 内存上下限的子类型关系，并拒绝错误的内存布局和函数数值签名。
 
 ```sh
 python3 -I -B src/qualification/cfamily/typed_memory_abi/run.py \
@@ -52,7 +52,26 @@ python3 -I -B src/qualification/cfamily/typed_memory_abi/run.py \
   --work .tmp/typed-memory
 ```
 
-每个宿主默认计划 64 个诊断行、256 个同语言模块对及两个 C/C++ 混合模块对。同语言模块对两端采用相同 EH 与线程模式。模块对另计于各驱动的 24 项请求。交换用例含有带标签次内存，即便主 ABI 为普通内存，`parser.adm` 与 `parser.memtag` 仍须准许其声明。访问模块的 `runtime.memtag-checks off` 关闭普通比较，地址掩码、边界检查、显式标签操作和分配标签状态仍有效。LLVM 翻译策略作用于 AOT，解释器使用独立的 `runtime.interpreter.*` 配置。[VM 模块策略](https://github.com/UlteSoft/uwvm2-ros/blob/eef6873385a82fffe5b0f050300592b91737cdf1/documents/command-line/wasm-module-policy.zh.md)
+每个宿主默认保留原有的 64 个前端诊断行、256 个两端 EH 和线程模式相同的详细类型交换组合，以及两个 C/C++ 共享结构体组合，另增 1,024 个工业负载组合和一个独立的共享属性对照。选择 `--suite exchange` 后，详细的指针与内存上下限用例也可选择任意两个发行配置。读取方按提供者的实际类型声明次内存的共享属性。模块对另计于各驱动的 24 项请求。交换用例含有带标签次内存，即便主 ABI 为普通内存，`parser.adm` 与 `parser.memtag` 仍须准许其声明。访问模块的 `runtime.memtag-checks off` 关闭普通比较，地址掩码、边界检查、显式标签操作和分配标签状态仍有效。LLVM 翻译策略作用于 AOT，解释器使用独立的 `runtime.interpreter.*` 配置。[VM 模块策略](https://github.com/UlteSoft/uwvm2-ros/blob/eef6873385a82fffe5b0f050300592b91737cdf1/documents/command-line/wasm-module-policy.zh.md)
+
+### 在不同配置和语言间使用 LZ4
+
+工业负载使用固定的上游 LZ4 1.10.0 源码，分别将压缩端和解压端编译为 WASI reactor。即使两端使用同一配置，各自的零号内存仍属于不同的所有者实例。第三个实例提供两个缓冲区。共享且带标签的 ADM16 memory64 存放压缩数据、64 位类型化指针、长度和种子，不共享的 memory32 存放确认消息和校验和。两端导入这两块内存的本地索引次序相反。写入方传递含非零地址元数据的指针，读取方检查普通元素指针运算，将数据解压到自己的本机 ABI 缓冲区，逐字节验证并返回指向确认消息的 memory32 指针。写入方对两组输入分别核对协调模块独立计算的校验和。两个 Objective-C 方言均实际派发类方法，两个 C++ 方言均编译函数模板。[压缩与解压用例](../../src/qualification/cfamily/typed_memory_abi/industrial.c)
+
+`--language` 和 `--profile` 选择读取方，`--peer-language` 和 `--peer-profile` 选择写入方。默认每种语言与本语言组合，在每个宿主和安装模式下共 4 × 16 × 16 = 1,024 个有向组合。重复指定全部四个写入方语言可覆盖 16 × 16 × 16 = 4,096 个组合。无需安装 SDK 即可用 `--list-plan` 打印计划数量。下面的单组合用例中，写入方为关闭 EH、线程及 MTE 的 wasm32 C，读取方为启用 EH、线程及 MTE 的 wasm64 ADM16 Objective-C++。
+
+```sh
+python3 -I -B src/qualification/cfamily/typed_memory_abi/run.py --suite industrial \
+  --language objcpp --peer-language c \
+  --profile wasm64-wasip1-threads-core3.0-eh-mte-adm16 \
+  --peer-profile wasm32-wasip1-core3.0-noeh-nomte \
+  --cc-sdk /sdk/c --objcpp-sdk /sdk/objcpp --wrwat /sdk/wat/bin/wrwat \
+  --vm /tools/uwvm2-ros --vm-receipt /tools/receipt.json --work .tmp/lz4-c-to-objcpp
+```
+
+本例使用的编译选项为 `wrc --target wasm32 --core 3.0 --std c17 --no-eh --no-threads --no-mte -O2` 和 `wrocxx --target wasm64_adm16 --core 3.0 --std c++20 --eh --threads --mte -O2`。每个角色、语言与配置组合只编译一个对象，再用 `--wasi-reactor --build-receipt` 和三个显式 `--memory-import` 参数链接。每个小型 WAT 协调模块通过 `--guest-import` 绑定实际的两个 reactor 字节文件，分别初始化一次。验收程序核对最终内存类型、定宽参数与返回类型、提供者摘要和本地导出索引。VM 按各模块声明的内存及其自身 EH ABI 配置解析策略。关闭线程的端点若显式导入共享缓冲区，仍需开启该模块对共享声明的解析；本交换在单个线程上执行。
+
+每次调用另做一个独立对照，依次只翻转压缩区、确认区的共享属性。每次替换都必须得到 SDK 最终链接诊断和各选中引擎的 VM 导入类型不匹配诊断。正向交换、预期拒绝、仅编译和失败分别计数。`components.json` 记录每个端点的编译与链接命令，每个组合保留其提供者摘要和引擎日志，`summary.json` 按专项汇总。
 
 ### C/C++ 共享指针与长度
 
