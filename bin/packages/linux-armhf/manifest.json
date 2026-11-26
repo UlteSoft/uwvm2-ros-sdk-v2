@@ -20,12 +20,12 @@
     "clang": {
       "format": "tar.xz",
       "member": "clang",
-      "compressed_bytes": 23065148,
-      "compressed_sha256": "b4d25b1f0910e6687435252aa43f1d24c24888ad175b42159a5dde3aa0ace1e3",
-      "bytes": 84590272,
-      "sha256": "b2e6eb63d6ea090146fca03ce05e332299d7be398edb07edc639b1444268694e",
+      "compressed_bytes": 23088908,
+      "compressed_sha256": "de52cc0bf2cf331903f1af762dbfbe18ad137bf400ec4510da80b3807718738e",
+      "bytes": 84626288,
+      "sha256": "894401dd672bfee857e815eabbbc75895e39f661fbde4060620bf4a43a8a6f40",
       "host": "linux-armhf",
-      "path": "bin/packages/linux-armhf/wrcc/clang-b4d25b1f0910e6687435.tar.xz",
+      "path": "bin/packages/linux-armhf/wrcc/clang-de52cc0bf2cf331903f1.tar.xz",
       "required_hwcap": [
         "vfp",
         "vfpv3"
@@ -48,12 +48,12 @@
     "wasm-ld": {
       "format": "tar.xz",
       "member": "wasm-ld",
-      "compressed_bytes": 13420344,
-      "compressed_sha256": "e435174fb8d7a93822ea775a1a7df618466677b5c7114af2f85b3b6fa48db5b2",
-      "bytes": 47533440,
-      "sha256": "ac33e8d7f32d5a3b5f0981b05fcf4063ebfef470b988d46addea1b4e3cfb1636",
+      "compressed_bytes": 13432808,
+      "compressed_sha256": "e81ec14770bd778271605904f70a9db3c371a96267a1164373c3b7cd5271669a",
+      "bytes": 47569536,
+      "sha256": "6a9dc6623027b76c709bef53f1472552ded56d12b80179c8153dfa81deb861fc",
       "host": "linux-armhf",
-      "path": "bin/packages/linux-armhf/wrcc/wasm-ld-e435174fb8d7a93822ea.tar.xz",
+      "path": "bin/packages/linux-armhf/wrcc/wasm-ld-e81ec14770bd77827160.tar.xz",
       "required_hwcap": [
         "vfp",
         "vfpv3"
