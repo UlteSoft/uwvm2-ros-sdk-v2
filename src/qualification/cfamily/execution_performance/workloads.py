@@ -40,14 +40,24 @@ WORKLOADS = {
                        preamble="chromium-scoped-objc-swizzler-ok\n"),
 }
 
+CJSON = Workload("cjson", "cjson", (HERE / "cjson.c", CFAMILY / "upstream/cjson/cJSON.c"),
+                 (CFAMILY / "upstream/cjson",))
+NAMED_WORKLOADS = {workload.name: (language, workload) for language, workload in WORKLOADS.items()}
+NAMED_WORKLOADS[CJSON.name] = ("c", CJSON)
+
+
+def select_workloads(language, name):
+    choices = (NAMED_WORKLOADS[name],) if name else WORKLOADS.items()
+    return {lang: workload for lang, workload in choices if not language or language == lang}
+
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
 
 
-def public_inputs(language):
-    workload = WORKLOADS[language]
+def public_inputs(language, workload=None):
+    workload = workload or WORKLOADS[language]
     if workload.client:
         directory, manifest = OBJC, OBJC / "upstreams.json"
         record = json.loads(manifest.read_bytes())[workload.project]
@@ -80,8 +90,16 @@ def hash_words(words):
 
 
 @cache
-def expected(language):
-    if language == "c":
+def expected(language, workload=None):
+    workload = workload or WORKLOADS[language]
+    if workload == CJSON:
+        documents = ((17, 5, True, "alpha"), (23, 8, False, "bravo"),
+                     (31, 34, True, "charlie"), (47, 144, False, "delta"))
+        words = [100000 * number + 100 * third + 10 * alive + ord(name[0])
+                 for number, third, alive, name in documents]
+        count = 8192
+        checksum = hash_words(itertools.islice(itertools.cycle(words), count))
+    elif language == "c":
         data = (i % 71 + block + ((i >> 8) & 15) for block in range(16) for i in range(16384))
         count, checksum = 32 * 16 * 16384, hash_words(data)
     elif language == "cpp":
@@ -104,7 +122,7 @@ def expected(language):
     else:
         count = 4096
         checksum = sum(3 * (i % 32) + 2 * ((i % 32) + 7) for i in range(count))
-    return {"language": language, "workload": WORKLOADS[language].name, "items": count, "checksum": f"{checksum:016x}"}
+    return {"language": language, "workload": workload.name, "items": count, "checksum": f"{checksum:016x}"}
 
 
 def sdk_identity(sdk, language):
@@ -115,7 +133,7 @@ def sdk_identity(sdk, language):
 
 def build(args, row, out, target, simd, inspect, uleb):
     language = row["language"]
-    sdk, workload = args.sdks[language], WORKLOADS[language]
+    sdk, workload = args.sdks[language], args.workloads[language]
     _, driver, _, standard = LANGUAGES[language]
     guest = out / "guest.wasm"
     command = [sdk / "bin" / driver, "--target", target.image, "--core", "3.0", "--std", standard,

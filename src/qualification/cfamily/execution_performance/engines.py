@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from sysroot_suite import capture, digest, runtime_args, vm_elf_host
 from wasmtime_reference import adapter
-from workloads import WORKLOADS, require
+from workloads import require
 
 NATIVE_WASMTIME = {"linux-x86_64": "x86_64-unknown-linux-gnu", "linux-aarch64": "aarch64-unknown-linux-gnu"}
 WASMTIME = ("wasmtime-host", "wasmtime-cli")
@@ -72,7 +72,8 @@ def wros_args(args, name, target, simd, imports, owner, guest):
     require(engine in ("int", "aot"), f"unknown WROS engine: {name}")
     checked = name == engine
     argv = runtime_args(args.vm, engine, target, imports, owner, guest, thread_stack_mib=8, thread_storage_mib=64,
-                        tag_checks=target.mte and checked, llvm_policy="balanced")
+                        tag_checks=target.mte and checked,
+                        llvm_policy=None if args.aot_policy == "vm-default" else args.aot_policy)
     flags = ["--log-color", "disable"]
     if not simd:
         flags += ["--wasm-policy-global", "parser.simd", "off", "--wasm-policy-global", "parser.relaxed-simd", "off"]
@@ -160,7 +161,7 @@ def observation(args, row, name, target, simd, guest, owner, directory, *, timed
             return {**receipt, "status": "failed", "reason": "timeout, trap, nonzero exit or setup failure",
                     "diagnostic": detail[-1500:]}
         expected = row["expected"]
-        lead = WORKLOADS[row["language"]].preamble
+        lead = args.workloads[row["language"]].preamble
         label = "{language} workload={workload}".format(**expected)
         pattern = rb"mte=(\d+)\n" + re.escape((lead + label).encode()) + rb" items=(\d+) checksum=([0-9a-f]{16})"
         if args.measure:

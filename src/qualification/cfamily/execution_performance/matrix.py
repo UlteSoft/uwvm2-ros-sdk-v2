@@ -18,14 +18,14 @@ sys.path[:0] = [str(HERE), str(HERE.parent)]
 from engines import NATIVE_WASMTIME, WASMTIME, capability, observation, references
 from optional_isa_suite import LANGUAGES, TARGETS
 from sysroot_suite import add_vm_identity_options, digest, release_inputs, verified_vm, vm_elf_host
-from workloads import ROOT, WORKLOADS, build, expected, public_inputs, require, sdk_identity
+from workloads import NAMED_WORKLOADS, ROOT, build, expected, public_inputs, require, sdk_identity, select_workloads
 
 HOSTS = ("linux-x86_64", "linux-i686", "linux-aarch64", "linux-arm", "linux-armhf")
 
 
 def selected(args):
     for host, language, target, simd in itertools.product(
-            [args.host] if args.host else HOSTS, [args.language] if args.language else LANGUAGES, TARGETS, (False, True)):
+            [args.host] if args.host else HOSTS, args.workloads, TARGETS, (False, True)):
         if args.profile and args.profile != target.name:
             continue
         if args.width and args.width != target.bits:
@@ -38,9 +38,9 @@ def selected(args):
         yield host, language, target, simd
 
 
-def cell_key(host, language, target, simd):
+def cell_key(host, language, target, simd, workload):
     memory = f"plain-wasm{target.bits}" if target.plain else ("adm16-mte" if target.mte else "adm16-no-mte")
-    return {"host": host, "language": language, "workload": WORKLOADS[language].name, "profile": target.name,
+    return {"host": host, "language": language, "workload": workload.name, "profile": target.name,
             "guest_bits": target.bits, "adm_bits": target.profile.adm_bits, "memory": memory,
             "eh": target.eh, "threads": target.threads, "mte": target.mte, "simd": simd}
 
@@ -169,10 +169,11 @@ def workload_artifact(args, row, target, simd, inspect, uleb):
 
 
 def run_cell(args, host, language, target, simd, inspect, uleb):
-    row = cell_key(host, language, target, simd)
+    workload = args.workloads[language]
+    row = cell_key(host, language, target, simd, workload)
     out = args.work / language / target.name / ("simd-on" if simd else "simd-off")
     out.mkdir(parents=True, exist_ok=True)
-    row.update(directory=str(out.relative_to(args.work)), expected=expected(language), correctness={}, comparisons={},
+    row.update(directory=str(out.relative_to(args.work)), expected=expected(language, workload), correctness={}, comparisons={},
                correctness_status="not-run", timing_status="not-run" if args.measure else "not-requested")
     try:
         artifact = workload_artifact(args, row, target, simd, inspect, uleb)
@@ -188,7 +189,7 @@ def run_cell(args, host, language, target, simd, inspect, uleb):
             elif target.mte:
                 control = next(t for t in TARGETS if (t.image, t.threads, t.eh, t.mte) ==
                                (target.image, target.threads, target.eh, False))
-                record = row["no_mte_control"] = cell_key(host, language, control, simd)
+                record = row["no_mte_control"] = cell_key(host, language, control, simd, workload)
                 record["expected"] = row["expected"]
                 control_artifact = workload_artifact(args, record, control, simd, inspect, uleb)
                 tagged_timings(args, artifact, control_artifact, simd, out)
@@ -266,13 +267,13 @@ def run(args, entries):
     cpu_record = next((block for block in cpuinfo if re.search(rf"^processor\s*:\s*{cpu}$", block, re.M)), "")
     meta = {"format": 2, "release_profiles": release_inputs(), "command": sys.argv, "host": args.host, "environment": args.environment,
             "kernel": kernel._asdict(), "controller_elf_host": python_host, "logical_cpu": cpu,
-            "cpuinfo": cpu_record, "mode": "timed" if args.measure else "correctness-only",
+            "cpuinfo": cpu_record, "mode": "timed" if args.measure else "correctness-only", "aot_policy": args.aot_policy,
             "vm": vm, "decoder": {"path": str(args.decoder), "sha256": digest(args.decoder)},
             "sdks": args.sdk_receipts, "references": args.references,
             "runner_sources": {str(p.relative_to(ROOT)): digest(p) for p in modules},
             "c_api_host_source_sha256": digest(HERE.parent / "wasmtime_reference/host.cpp"),
-            "import_reader": str(reader), "inputs": {lang: public_inputs(lang) for lang in langs},
-            "expected": {lang: expected(lang) for lang in langs}, "planned": len(entries)}
+            "import_reader": str(reader), "inputs": {lang: public_inputs(lang, args.workloads[lang]) for lang in langs},
+            "expected": {lang: expected(lang, args.workloads[lang]) for lang in langs}, "planned": len(entries)}
     if args.measure:
         meta["samples_per_pair"] = args.samples
     if args.isolation_receipt:
@@ -305,6 +306,9 @@ def main():
     parser.add_argument("--list", action="store_true", help="write the selected plan as JSONL without building or running")
     parser.add_argument("--host", choices=HOSTS)
     parser.add_argument("--language", choices=LANGUAGES)
+    parser.add_argument("--workload", choices=NAMED_WORKLOADS, help="select a named workload (C defaults to lz4)")
+    parser.add_argument("--aot-policy", choices=("balanced", "vm-default"), default="balanced",
+                        help="choose vm-default to use the selected VM's own AOT strategy")
     parser.add_argument("--profile", choices=[t.name for t in TARGETS])
     parser.add_argument("--width", type=int, choices=(32, 64))
     parser.add_argument("--adm-bits", type=int, choices=(0, 16))
@@ -323,6 +327,7 @@ def main():
     parser.add_argument("--compile-timeout", type=int, default=240)
     parser.add_argument("--run-timeout", type=int, default=180)
     args = parser.parse_args()
+    args.workloads = select_workloads(args.language, args.workload)
     if not args.list:
         if args.vm is None or args.decoder is None:
             parser.error("execution requires --vm and --decoder")
@@ -333,8 +338,8 @@ def main():
     if not entries:
         parser.error("the supplied selectors describe no matrix cells")
     if args.list:
-        for cell in entries:
-            print(json.dumps(cell_key(*cell)))
+        for host, language, target, simd in entries:
+            print(json.dumps(cell_key(host, language, target, simd, args.workloads[language])))
         return 0
     if min(args.run_timeout, args.compile_timeout) <= 0 or (
             not args.correctness_only and args.environment != "user-qemu" and (args.samples < 2 or args.samples % 2)):

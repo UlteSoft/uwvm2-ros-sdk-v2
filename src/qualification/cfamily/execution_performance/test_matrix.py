@@ -23,6 +23,7 @@ class ExecutionMatrix(unittest.TestCase):
         scratch.mkdir(exist_ok=True)
         self.base = Path(self.enterContext(tempfile.TemporaryDirectory(dir=scratch)))
         self.args = SimpleNamespace(host="linux-x86_64", vm="vm", samples=2, run_timeout=5, measure=False,
+                                    workloads=matrix.select_workloads(None, None), aot_policy="balanced",
                                     references={n: {"path": n, "sha256": "test"} for n in engines.WASMTIME})
         self.bad_engine = None
         self.launches = []
@@ -92,6 +93,24 @@ class ExecutionMatrix(unittest.TestCase):
         row = self.cell(target("wasm64_adm16"))
         self.assertEqual(row["status"], "failed")
         self.assertEqual(row["correctness"]["aot"]["checksum"], "0000000000000000")
+
+    def test_cjson_selection_and_oracle(self):
+        defaults = matrix.select_workloads(None, None)
+        self.assertEqual([work.name for work in defaults.values()], ["lz4", "parse", "gcc-object", "chromium-swizzler"])
+        cjson = matrix.select_workloads(None, "cjson")
+        self.assertEqual(cjson, matrix.select_workloads("c", "cjson"))
+        self.assertEqual(matrix.select_workloads("cpp", "cjson"), {})
+        self.assertEqual(matrix.expected("c", cjson["c"]),
+                         {"language": "c", "workload": "cjson", "items": 8192, "checksum": "49b500bc9ef42325"})
+        source = matrix.public_inputs("c", cjson["c"])
+        self.assertEqual(source["commit"], "acc76239bee01d8e9c858ae2cab296704e52d916")
+        self.assertIn("src/qualification/cfamily/upstream/cjson/cJSON.c", source["files"])
+        t = target("wasm64_adm16", mte=True, eh=True)
+        balanced = engines.wros_args(self.args, "aot", t, True, [], None, "cjson.wasm")
+        self.assertEqual(balanced[balanced.index("runtime.llvm.policy") + 1], "balanced")
+        self.args.aot_policy = "vm-default"
+        command = engines.wros_args(self.args, "aot", t, True, [], None, "cjson.wasm")
+        self.assertNotIn("runtime.llvm.policy", command)
 
     def test_pulley_functional_only_and_missing_plain_reference(self):
         self.args.host = "linux-i686"

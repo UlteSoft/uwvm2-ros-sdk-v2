@@ -40,11 +40,21 @@ The runner infers the host from the VM's ELF header. Use `--adm-bits 0` for plai
 ## Workloads and expected output
 
 - C compresses and decompresses sixteen deterministic 16 KiB blocks with LZ4 v1.10.0, checks the round trip, then hashes the decoded bytes. The timed loop processes 8 MiB of input. [LZ4 source pin](../external-libraries.json) · [Guest](lz4.c)
+- Select `--workload cjson` to compile the complete cJSON v1.7.18 library with the installed C frontend. The guest cycles through four documents 8,192 times in total. Each iteration parses a document, checks the integer, decimal, Boolean, array and string fields, updates the checksum and deletes the parse tree. The independent oracle expects `49b500bc9ef42325`. [cJSON source pin](../external-libraries.json) · [Guest](cjson.c)
 - C++ uses the existing fast_float v8.0.2 parser fixture on 262,144 strings. Its fixed batch fits the 128-page shared memory in both guest ABIs. The host computes the expected bits from the same decimal inputs with Python's binary64 conversion. [Source pin](../external-libraries.json) · [Guest](workloads.cpp)
 - Objective-C runs the existing GCC Object client, then times 65,536 dispatches through GCC 15.2.0's `class` and `isEqual:` methods on two live objects. [Source pin](../../objc/upstreams.json) · [Client](../../objc/clients/gcc-object.m) · [Guest](gcc-object.m)
 - Objective-C++ runs the Chromium 143 swizzler client, then times 4,096 scoped swaps, calls to the original implementation and restored dispatches. The independent oracle sums the two original scores and the replacement score. [Source pin](../../objc/upstreams.json) · [Client](../../objc/clients/chromium-swizzler.mm) · [Guest](chromium-swizzler.mm)
 
 Each cell records the installed selection, frontend, sysroot closure, upstream commits, source hashes, exact build arguments, SDK sidecar, actual imports and linked-opcode counts. A threaded profile uses an owner with the same bounds, width, ADM bits, tag mode and page geometry as the guest's shared `env.memory`. The workload runs on one guest thread. An EH or SIMD setting records which operations the compiler may use. The opcode counts show what appeared in the linked module. Dedicated feature probes exercise exception paths and alternative vector and bulk-memory lowering. [ISA qualification](../../../../document/en/cfamily-optional-instructions.md)
+
+To reproduce the private ADM16 cJSON workload with the selected VM's production AOT strategy, run the following cell. The released workload enables SIMD and EH. The default four-workload matrix uses the balanced AOT strategy. The inputs receipt records the selected strategy, and the timed tagged cell also builds the matching uninstrumented control.
+
+```sh
+python3 -I -B "$suite/matrix.py" --workload cjson --cc-sdk "$C_SDK" \
+    --host linux-x86_64 --profile wasm64-wasip1-core3.0-eh-mte-adm16 --simd on \
+    --vm "$VM" --decoder "$DECODER" --aot-policy vm-default \
+    --work "$scratch/cjson-adm16"
+```
 
 ## Reference engines
 
@@ -64,7 +74,7 @@ Untagged and tagged ADM16 require WROS INT and LLVM AOT, each checked against th
 
 ## Read the evidence
 
-Every engine must return the independently expected item count and checksum plus a valid tag witness. A tagged memory retains a nonzero witness with ordinary access checks both on and off. Each invocation rechecks the Wasm and shared-owner digests. Timed runs warm the workload inside the guest, read its monotonic clock around the workload and check the output again. The C API host also corroborates the guest interval in its clock log. Compilation, instantiation, startup, workload warmup and output validation fall outside the reported interval.
+Every engine must return the independently expected item count and checksum plus a valid tag witness. A tagged memory retains a nonzero witness with ordinary access checks both on and off. Each invocation rechecks the Wasm and shared-owner digests. Timed runs read the guest's monotonic clock around the workload and check the output again. The C API host also corroborates the guest interval in its clock log. Compilation, instantiation, startup and host output validation fall outside the reported interval. The cJSON guest starts its interval immediately before its first parse.
 
 `inputs.json` identifies the inputs, engines and execution mode. Each cell has its Wasm, compiler and decoder output, raw stdout and stderr, and `result.json`. `results.jsonl` contains all cells. `summary.json` groups correctness and timing statuses under plain wasm32, plain wasm64, ADM16 without MTE and ADM16 with MTE. Each native Wasmtime comparison runs INT, AOT and that reference once per round on one logical CPU. It reports INT / Wasmtime and AOT / Wasmtime from those intervals.
 

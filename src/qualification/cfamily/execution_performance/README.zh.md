@@ -27,9 +27,19 @@ python3 -I -B "$suite/matrix.py" \
 ## 负载与参考引擎
 
 - C 用 LZ4 v1.10.0 压缩、解压十六组 16 KiB 数据，核对还原内容和校验和。计时区间共处理 8 MiB。[负载](lz4.c)
+- 选择 `--workload cjson` 可用安装所得的 C 编译器构建完整的 cJSON v1.7.18。客体循环处理四种 JSON 文档，共解析 8,192 次。每次都核对整数、小数、布尔、数组和字符串字段，累加校验和并释放解析树。独立预期值为 `49b500bc9ef42325`。[上游版本](../external-libraries.json) · [负载](cjson.c)
 - C++ 用 fast_float v8.0.2 解析 262,144 个字符串，按独立生成的双精度结果校验。[负载](workloads.cpp)
 - Objective-C 用 GCC 15.2.0 的两个存活对象执行 65,536 组方法分派。[负载](gcc-object.m)
 - Objective-C++ 用 Chromium 143 的作用域方法替换执行 4,096 轮，核对替换、调用原实现和恢复后的结果。[负载](chromium-swizzler.mm)
+
+下列命令用所选 VM 的默认 AOT 策略重建原 cJSON 私有 ADM16 负载，开启 SIMD 和 EH。默认四项矩阵使用 balanced 策略。`inputs.json` 记录所选策略。带标签格计时时还会编译匹配的无插桩对照。
+
+```sh
+python3 -I -B "$suite/matrix.py" --workload cjson --cc-sdk "$C_SDK" \
+    --host linux-x86_64 --profile wasm64-wasip1-core3.0-eh-mte-adm16 --simd on \
+    --vm "$VM" --decoder "$DECODER" --aot-policy vm-default \
+    --work "$scratch/cjson-adm16"
+```
 
 普通 wasm32、wasm64 要求 INT、AOT 和至少一个可用的 Wasmtime 接口在同一份 Wasm 上通过数值核对。官方 CLI 可执行私有内存 wasm32。C API 驱动支持两种宽度、SDK 的 `_wasm64` 接口和共享 `env.memory`，实际导入 `wasi.thread-spawn` 时记录为不支持。两种接口分别记录。运行器跳过不适用的官方 CLI，并记录缺失程序、ELF 不符、导入不支持或实际执行错误。32 位 Pulley 可提供功能结果，原生性能比要求实际使用本宿主的 Cranelift 后端。
 
@@ -39,7 +49,7 @@ python3 -I -B "$suite/matrix.py" \
 
 ## 读结果
 
-各引擎都须返回预期的项数、校验和及有效的标签见证。带标签的内存在开启或关闭普通访存检查时都须返回非零见证。每次运行重新核对 Wasm 和共享 owner 的摘要。计时时负载先在 guest 内预热，用单调时钟测量计算区间，C API 还要用宿主时钟日志核对该区间。`inputs.json` 记录输入、引擎身份、运行模式。每格 `result.json` 记录编译参数、Wasm 摘要、指令统计、导入、各引擎正确性及配对结果。`results.jsonl` 汇集各格，`summary.json` 按四种内存配置分别统计正确性和计时状态。普通内存的每轮在同一逻辑核上各运行一次 INT、AOT 和一个原生 Wasmtime 参考端，用该轮记录计算 INT／Wasmtime 和 AOT／Wasmtime。
+各引擎都须返回预期的项数、校验和及有效的标签见证。带标签的内存在开启或关闭普通访存检查时都须返回非零见证。每次运行重新核对 Wasm 和共享 owner 的摘要。客体用单调时钟测量计算区间，cJSON 从第一次解析前开始计时。C API 还要用宿主时钟日志核对该区间。`inputs.json` 记录输入、引擎身份、运行模式。每格 `result.json` 记录编译参数、Wasm 摘要、指令统计、导入、各引擎正确性及配对结果。`results.jsonl` 汇集各格，`summary.json` 按四种内存配置分别统计正确性和计时状态。普通内存的每轮在同一逻辑核上各运行一次 INT、AOT 和一个原生 Wasmtime 参考端，用该轮记录计算 INT／Wasmtime 和 AOT／Wasmtime。
 
 对带 MTE 的 ADM16，`int-mte` 与 `aot-mte` 各自每轮运行三次。同一份带标签 Wasm 分别开启、关闭普通访存检查，无插桩对照使用同一安装所得的 SDK、相同 ADM16 ABI、负载、EH、线程和 SIMD。`no_mte_control` 记录无插桩产物的编译收据和 Wasm 摘要。每轮记录每次执行的顺序和耗时，并用同轮数据计算三项比值。相邻两轮反转顺序，后续轮对轮换起始项。
 
