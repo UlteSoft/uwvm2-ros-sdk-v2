@@ -2,14 +2,14 @@
   "host": "linux-aarch64",
   "packages": {
     "clang": {
-      "bytes": 89766192,
-      "compressed_bytes": 22596496,
-      "compressed_sha256": "447dc4c3aa8f95930ed0c93fa6ebd1af9f5201a1044dc87cc3437bdcf97441cd",
+      "bytes": 89767024,
+      "compressed_bytes": 22595700,
+      "compressed_sha256": "5a15c0ec8f2548f600eb54192b65243c009c992219a5ee289f2de2b1cc7f1307",
       "format": "tar.xz",
       "host": "linux-aarch64",
       "member": "clang",
-      "path": "bin/packages/linux-aarch64/wrcc/clang-447dc4c3aa8f95930ed0.tar.xz",
-      "sha256": "959c89847d5fb88489ccf1cd744980e7ba73410f1676a9b9c3f3dd2c93540490"
+      "path": "bin/packages/linux-aarch64/wrcc/clang-5a15c0ec8f2548f600eb.tar.xz",
+      "sha256": "3ef6979eb7d93370c5b2d6b5892c4580ce8e7e81ce32efa94c99ba41714cc58b"
     },
     "llvm-ar": {
       "bytes": 7242536,

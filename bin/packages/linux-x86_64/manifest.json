@@ -5,12 +5,12 @@
     "clang": {
       "format": "tar.xz",
       "member": "clang",
-      "compressed_bytes": 25444416,
-      "compressed_sha256": "716e48e07c0cd3e33765c2c428e0b22d948af1dc5d0a963cc0e3e95037acca97",
-      "bytes": 94186544,
-      "sha256": "56940800d48410d26cabfe5c1921b402df7f0d12c2f068708d1dbb5a2058a54c",
+      "compressed_bytes": 25446172,
+      "compressed_sha256": "ed96c5ddd18a43b71960dc452fc74699b620200c777de786ead4ec66de1cabe2",
+      "bytes": 94187440,
+      "sha256": "e1d3b9905589045a4e826e4dc743219cbbe0483879cece27235deb813f5ae25b",
       "host": "linux-x86_64",
-      "path": "bin/packages/linux-x86_64/wrcc/clang-716e48e07c0cd3e33765.tar.xz"
+      "path": "bin/packages/linux-x86_64/wrcc/clang-ed96c5ddd18a43b71960.tar.xz"
     },
     "llvm-ar": {
       "format": "tar.xz",

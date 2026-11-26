@@ -2,14 +2,14 @@
   "host": "linux-arm",
   "packages": {
     "clang": {
-      "bytes": 85796804,
-      "compressed_bytes": 22922576,
-      "compressed_sha256": "72a289f6bfdd97cacefd3dfc2024dfad671ac24f8d5d2359125a98451ecf8736",
+      "bytes": 85797716,
+      "compressed_bytes": 22919776,
+      "compressed_sha256": "1ea2536bee9c946bedef664cc7bd008a94ea52307d0a98c0da63fe6fb68b14e3",
       "format": "tar.xz",
       "host": "linux-arm",
       "member": "clang",
-      "path": "bin/packages/linux-arm/wrcc/clang-72a289f6bfdd97cacefd.tar.xz",
-      "sha256": "f3f04b5cd240fb15bedac7811e0995bc3710945a4b83840933eaae20940e7568"
+      "path": "bin/packages/linux-arm/wrcc/clang-1ea2536bee9c946bedef.tar.xz",
+      "sha256": "169415ddd3eba1c8f1800605a1610a6df1146f234a42e3f89ace8aafaf8b5a6d"
     },
     "llvm-ar": {
       "bytes": 6879204,

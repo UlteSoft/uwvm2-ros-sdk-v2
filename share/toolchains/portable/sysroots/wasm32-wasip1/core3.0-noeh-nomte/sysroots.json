@@ -1,6 +1,6 @@
 {
-  "build_identity": "24354f2c9931b4a9ece3a751745d5403f888a277be2aa430331679bf8cfdf94b",
-  "compiler_sha256": "56940800d48410d26cabfe5c1921b402df7f0d12c2f068708d1dbb5a2058a54c",
+  "build_identity": "5be84e49966c085655cdf969f15f00c2387ba884b797951f67e47b5feb170ec2",
+  "compiler_sha256": "e1d3b9905589045a4e826e4dc743219cbbe0483879cece27235deb813f5ae25b",
   "compiler_version": "clang version 23.1.5\nTarget: wasm32-unknown-wasip1\nThread model: posix\nInstalledDir: /out/producer/bin\nBuild config: +assertions",
   "herbceptions_runtime": true,
   "mte": false,
@@ -13,7 +13,7 @@
   "recipes_sha256": {
     "build_sysroot.py": "1403036594f2eb5fe9c5841cb5968b81543c66563b93069d5071e3986501123d",
     "herbceptions_sysroot.py": "8ec785213ea6e685350f8f4c08f86d25788186450ae361ec0fdb96a9f37d4736",
-    "policy/guest_profile.py": "1f65671f633f850183dc5920e8bcb7977bc20d114a1b75a2f2e9ab407acb3a20",
+    "policy/guest_profile.py": "717d2bbafa43a4454b88d0d68930d720dc3c92b0db94310f8eb657d8ad972b20",
     "policy/scalar_memory.c": "bed6a1a46e7e105b95390e0c9150737a7176f6a2ca2a1c028a4bef746ef084e3"
   },
   "schema": "uwvm-memtag-sysroot-build-v1",
@@ -43,7 +43,7 @@
       "url": "https://github.com/WebAssembly/wasi-libc.git"
     }
   },
-  "sources_sha256": "1111d46918053601a17a1ceb0e0ddb3c1c21662cffdd1bb71d5c3f11dd129510",
+  "sources_sha256": "469a42247bf191bb5959e7f2ccb0c10ce0b545db4d660bbecb1c5aed488a5b46",
   "status": "built-awaiting-qualification",
   "targets": [
     {
@@ -2356,8 +2356,8 @@
     }
   ],
   "tool_sha256": {
-    "clang": "56940800d48410d26cabfe5c1921b402df7f0d12c2f068708d1dbb5a2058a54c",
-    "clang++": "56940800d48410d26cabfe5c1921b402df7f0d12c2f068708d1dbb5a2058a54c",
+    "clang": "e1d3b9905589045a4e826e4dc743219cbbe0483879cece27235deb813f5ae25b",
+    "clang++": "e1d3b9905589045a4e826e4dc743219cbbe0483879cece27235deb813f5ae25b",
     "llvm-ar": "c9f2beb7afffb177f9e263b3de6cc61b88762015ad35a86376af73876cd326d7",
     "llvm-config": "45f80e0dbd4c858b49585caae9c546f1e1447cc1231946459761bfc0c2022223",
     "llvm-nm": "4896210b6ee0ea26f34fd7a45bbc104df83eca6ad540eda207b368a55d54dbd3",

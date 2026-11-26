@@ -1,5 +1,5 @@
 {
-  "compiler_sha256": "56940800d48410d26cabfe5c1921b402df7f0d12c2f068708d1dbb5a2058a54c",
+  "compiler_sha256": "e1d3b9905589045a4e826e4dc743219cbbe0483879cece27235deb813f5ae25b",
   "compiler_source_sha256": "0847bc2b8ff0f61c806784b0e81b39df4f7f40cf51295b24a6a14b9930c16afd",
   "files": {
     "include/sysroot/objc/Availability.h": "be633a26832062b5d9eb4c2ee37b4dd60190ac068a40686df02b03d8cedb0a0c",
@@ -25,7 +25,7 @@
     "include/sysroot/objc/runtime.h": "832518dd2041592fac85468c928d1a80eeb4ccf2d82d1cbf0afeddfaa6a518f1",
     "include/sysroot/objc/slot.h": "0ec3ea994411076d762510ddb3a62f6daf293e4fe92b5b803b20b50846fc8dae",
     "include/sysroot/objc/toydispatch.h": "3bc440c1686a0b3a5e8ed8205b40ac7f2a6cc6e5d2dab8c8e02817f8f9b258a8",
-    "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/libobjc.a": "a0cca5a69c3ae6156f69e4a3576c8dfcf29e04ee2fe49b99e0d7b5710d9717b2",
+    "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/libobjc.a": "1d139ae1999125a957ca5d7ca5027b366f0bfc4661bca73972d8281905161809",
     "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/libuwrosobjc.a": "318565f935a096fc91cc14565e8c02dbb14121b0e005919760545988ca0c1965"
   },
   "format": "uwros-gnustep-guest-v2",
@@ -46,5 +46,5 @@
     "wasm_version": "3.0"
   },
   "runtime_source_sha256": "b2e6286f0d0f4aae42baa45abfe4933a999bdc60a98ba3586873c69417e0fb92",
-  "sysroot_sha256": "4bfe1908ba382ceac9e3c672d253552eff42ebb2665bfe262c1c223b32bd6b41"
+  "sysroot_sha256": "5b3bf1a4907e07fbec4af09e608c8728f2285185246316376db2943ccaf81c8d"
 }

@@ -1,6 +1,6 @@
 {
-  "build_identity": "c062e8a57a780c6da68ef11683a0928c054442a233147ef5a9a66422bf138899",
-  "compiler_sha256": "56940800d48410d26cabfe5c1921b402df7f0d12c2f068708d1dbb5a2058a54c",
+  "build_identity": "de46e3c74fd14cccc78dd3b69e9b685a2e1c068c14dee6000d203fad45510ffb",
+  "compiler_sha256": "e1d3b9905589045a4e826e4dc743219cbbe0483879cece27235deb813f5ae25b",
   "compiler_version": "clang version 23.1.5\nTarget: wasm32-unknown-wasip1\nThread model: posix\nInstalledDir: /out/producer/bin\nBuild config: +assertions",
   "herbceptions_runtime": true,
   "mte": false,
@@ -13,7 +13,7 @@
   "recipes_sha256": {
     "build_sysroot.py": "1403036594f2eb5fe9c5841cb5968b81543c66563b93069d5071e3986501123d",
     "herbceptions_sysroot.py": "8ec785213ea6e685350f8f4c08f86d25788186450ae361ec0fdb96a9f37d4736",
-    "policy/guest_profile.py": "1f65671f633f850183dc5920e8bcb7977bc20d114a1b75a2f2e9ab407acb3a20",
+    "policy/guest_profile.py": "717d2bbafa43a4454b88d0d68930d720dc3c92b0db94310f8eb657d8ad972b20",
     "policy/scalar_memory.c": "bed6a1a46e7e105b95390e0c9150737a7176f6a2ca2a1c028a4bef746ef084e3"
   },
   "schema": "uwvm-memtag-sysroot-build-v1",
@@ -43,11 +43,11 @@
       "url": "https://github.com/WebAssembly/wasi-libc.git"
     }
   },
-  "sources_sha256": "1111d46918053601a17a1ceb0e0ddb3c1c21662cffdd1bb71d5c3f11dd129510",
+  "sources_sha256": "469a42247bf191bb5959e7f2ccb0c10ce0b545db4d660bbecb1c5aed488a5b46",
   "status": "built-awaiting-qualification",
   "targets": [
     {
-      "builtins_sha256": "2e02af5586359fd32f9ae442081c7e348b3e55b4264fb3d17db2e8d6399ef456",
+      "builtins_sha256": "a034a31a5869a522389906c57fb8fe6caabdc5f3c04cee5c4cebc2d7152eb56a",
       "feature_flags": [
         "-mcpu=mvp",
         "-mbulk-memory",
@@ -365,7 +365,7 @@
         "output/clang/23/include/zos_wrappers/string.h": "13a4c52ba6ba573814769c35cad705e0f70b57bdff3a93883d8f79e144150eaa",
         "output/clang/23/include/zos_wrappers/time.h": "b6317562340353d762e174b0c2b05e7d885a4b77ac5c4e3501870213e7a091e2",
         "output/clang/23/include/zos_wrappers/variant.h": "485608148018b1697e6273a82c7d7b385abc66cc766845d4327d36d49191e1ed",
-        "output/clang/23/lib/wasm64-unknown-wasip1-threads/libclang_rt.builtins.a": "2e02af5586359fd32f9ae442081c7e348b3e55b4264fb3d17db2e8d6399ef456",
+        "output/clang/23/lib/wasm64-unknown-wasip1-threads/libclang_rt.builtins.a": "a034a31a5869a522389906c57fb8fe6caabdc5f3c04cee5c4cebc2d7152eb56a",
         "output/noeh/wasm64-wasip1-threads/include/c++/v1/__algorithm/adjacent_find.h": "f5fc344590f11611d4555137273987b18b60a578819f69879a10256392128ef9",
         "output/noeh/wasm64-wasip1-threads/include/c++/v1/__algorithm/all_of.h": "79bd607301565a2f33417522b1665c27b007ea70da6fbc005b85de34b6ca96f5",
         "output/noeh/wasm64-wasip1-threads/include/c++/v1/__algorithm/any_of.h": "60aa19da63aed61d887d89f32d43e2ffd8db37d9b8a3d161395e9d207b7c778d",
@@ -2276,22 +2276,22 @@
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/crt1-command.o": "33e1735bc74218fc8f30a3af3451c2442cf56d6ff237f1066c26bc606b4401b6",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/crt1-reactor.o": "0b13b9d1928bae237d5f7d164bbc108b29d403166db51844b3e11f73db5362a5",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/crt1.o": "33e1735bc74218fc8f30a3af3451c2442cf56d6ff237f1066c26bc606b4401b6",
-        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libc++.a": "662f281c3a2969d1533aba51de28a1d8f56dfbb0f5f09c01e1f1eca9e31ae909",
-        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libc++abi.a": "13bc6847de3fa19062dd7ae9e3d9dab2952af50b8067ad8fe65c812c4c575f5e",
+        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libc++.a": "130fec8c0d73d72218f212f9962b126a0a14f703d71bc98cefa5a2a4c8ca8c2b",
+        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libc++abi.a": "1570695ded8c660106787c73a0d1ddf53781aa12fb0d298ef57efd44460f5719",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libc++experimental.a": "4e20e60dba2ff9d21b7df50582e095b6877fd85b4f31fee0d89e723241eb4ee4",
-        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libc-printscan-long-double.a": "353aceefb946745ed2496cc4c80f53b104020f4d2dfa117b0448cd046fa574cd",
-        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libc-printscan-no-floating-point.a": "d44b16852e12ddbe454c0a08dd5ba9d9c0a324e0a1b03cb9f7d9688e3aa92531",
-        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libc.a": "c22589b69480f9be7be60a5bbfc5ef5a9169a650187720ac90fab283f42c01d4",
+        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libc-printscan-long-double.a": "33dcd39b6a06403d3d3e14c1775cf8303e5c54b4b17990eb2782b8c5619f1e9a",
+        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libc-printscan-no-floating-point.a": "0ce2bdd6970976806554e1b4bd74d037b2eeadb146ada9078a3825c63cd7ba4c",
+        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libc.a": "48f6e9441ddc1475c251985d413a2ed8f500d81c87c7a6529299059185e3cbfd",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libcrypt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libdl.a": "7f3fa6a248b4884516e604c67aaf32e52a564c39b0c8223400bd1bc6534188a6",
-        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libherbceptions.a": "a3cb02775c4cb03f7fbb8fdce673cafd1d734e7549afd61565c147a4c9835af4",
+        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libherbceptions.a": "e783ac26254d694b0b9b4f1a0ed273b1eed5c4abaeef63fdc2c506218a50fb3b",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libm.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libpthread.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libresolv.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libutil.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libwasi-emulated-getpid.a": "c95bddb38533ff64b201647a05ac3ca601a12133a66a9a97a75bd06e75ab5748",
-        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libwasi-emulated-mman.a": "ee51e12194cb64bffed5173b8e12f909cc17133b6131b8cc7bb2f6f599973898",
+        "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libwasi-emulated-mman.a": "7e990a09060a64a6375e197ac25bbffc94f321352f0adc80561696e9114f41c4",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libwasi-emulated-process-clocks.a": "520fa021f1a8afeb0e9c4dbb022c17941226dbbb32bb815604fdfa658ea4747b",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libwasi-emulated-signal.a": "e99b7b7c5bb08a40323e081a3573ca3e28efe460f40aff12d2a02b39ca8a4a4f",
         "output/noeh/wasm64-wasip1-threads/lib/wasm64-wasip1-threads/libxnet.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5"
@@ -2313,7 +2313,7 @@
       },
       "herbceptions": {
         "archive": "lib/wasm64-wasip1-threads/libherbceptions.a",
-        "archive_sha256": "a3cb02775c4cb03f7fbb8fdce673cafd1d734e7549afd61565c147a4c9835af4",
+        "archive_sha256": "e783ac26254d694b0b9b4f1a0ed273b1eed5c4abaeef63fdc2c506218a50fb3b",
         "domains": [
           "cmath",
           "http",
@@ -2329,7 +2329,7 @@
             "__cxa_error_domain_itanium_exception_ptr": 0
           },
           "enabled": false,
-          "sha256": "13bc6847de3fa19062dd7ae9e3d9dab2952af50b8067ad8fe65c812c4c575f5e"
+          "sha256": "1570695ded8c660106787c73a0d1ddf53781aa12fb0d298ef57efd44460f5719"
         },
         "members": [
           "posix.cpp.obj",
@@ -2361,8 +2361,8 @@
     }
   ],
   "tool_sha256": {
-    "clang": "56940800d48410d26cabfe5c1921b402df7f0d12c2f068708d1dbb5a2058a54c",
-    "clang++": "56940800d48410d26cabfe5c1921b402df7f0d12c2f068708d1dbb5a2058a54c",
+    "clang": "e1d3b9905589045a4e826e4dc743219cbbe0483879cece27235deb813f5ae25b",
+    "clang++": "e1d3b9905589045a4e826e4dc743219cbbe0483879cece27235deb813f5ae25b",
     "llvm-ar": "c9f2beb7afffb177f9e263b3de6cc61b88762015ad35a86376af73876cd326d7",
     "llvm-config": "45f80e0dbd4c858b49585caae9c546f1e1447cc1231946459761bfc0c2022223",
     "llvm-nm": "4896210b6ee0ea26f34fd7a45bbc104df83eca6ad540eda207b368a55d54dbd3",
