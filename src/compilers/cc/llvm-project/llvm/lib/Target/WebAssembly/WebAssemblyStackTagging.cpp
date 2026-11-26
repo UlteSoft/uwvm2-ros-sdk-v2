@@ -12,12 +12,14 @@
 #include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/Analysis/BlockFrequencyInfo.h"
+#include "llvm/Analysis/CFG.h"
 #include "llvm/Analysis/BranchProbabilityInfo.h"
 #include "llvm/Analysis/LoopInfo.h"
 #include "llvm/BinaryFormat/Wasm.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Analysis/OptimizationRemarkEmitter.h"
 #include "llvm/IR/DiagnosticInfo.h"
+#include "llvm/IR/DebugInfo.h"
 #include "llvm/IR/Dominators.h"
 #include "llvm/IR/EHPersonalities.h"
 #include "llvm/Transforms/Utils/Cloning.h"
@@ -534,6 +536,256 @@ static bool outlineConditionalByVal(AllocaInst &AI, const DominatorTree &DT,
   return Helper != nullptr;
 }
 
+// A copied function must not inspect the stack or contain operations which
+// must remain unique. Both public ABI and public symbol remain available.
+static bool canSpecializeRecordFunction(Function &F) {
+  return (F.hasLocalLinkage() || F.hasLinkOnceODRLinkage()) &&
+         !F.isInterposable() && !F.isVarArg() && F.doesNotThrow() &&
+         F.hasFnAttribute(Attribute::SanitizeMemTag) &&
+         !F.hasOptNone() && !F.hasOptSize() &&
+         !F.hasFnAttribute(Attribute::NoDuplicate) &&
+         !F.hasFnAttribute(Attribute::Convergent) &&
+         !F.hasFnAttribute(Attribute::Naked) &&
+         !F.hasFnAttribute(Attribute::AllocSize) &&
+         !F.hasFnAttribute("wasm-export-name") &&
+         !F.hasFnAttribute("wasm-import-name") &&
+         !F.hasPrefixData() && !F.hasPrologueData() && !F.hasGC() &&
+         !F.getMetadata(LLVMContext::MD_callback) &&
+         !F.getMetadata(LLVMContext::MD_type) &&
+         !F.getMetadata(LLVMContext::MD_kcfi_type) &&
+         !inspectsStackFrame(F) && llvm::none_of(F, [](BasicBlock &BB) {
+           return BB.hasAddressTaken() || llvm::any_of(BB, [](Instruction &I) {
+             auto *CB = dyn_cast<CallBase>(&I);
+             return CB && (CB->cannotDuplicate() || CB->isConvergent());
+           });
+         });
+}
+
+// An initialized private record passed by reference can disappear entirely if
+// its address only reaches ordinary field reads, including forwarded calls.
+// This does not extend an owner's lifetime or leave physical bytes untagged.
+struct RecordReader {
+  Argument *Formal;
+  SmallVector<std::pair<LoadInst *, unsigned>, 8> Loads;
+  CallInst *Forward = nullptr;
+  unsigned ForwardArg = 0;
+};
+
+static Argument *getDirectRecordReader(CallInst &C, Use &U) {
+  if (!C.isArgOperand(&U) || C.isTailCall() || C.hasOperandBundles() ||
+      !C.doesNotThrow() || C.canReturnTwice() || C.isConvergent() ||
+      C.hasFnAttr(Attribute::AllocSize))
+    return nullptr;
+  Function *F = C.getCalledFunction();
+  if (!F || F->isDeclaration() || C.getFunctionType() != F->getFunctionType() ||
+      C.getCallingConv() != CallingConv::C || F->getCallingConv() != CallingConv::C)
+    return nullptr;
+  unsigned N = C.getArgOperandNo(&U);
+  Argument *A = F->getArg(N);
+  // Reject special ABI roles on either side of the call. Other arguments,
+  // including the callee's real sret and byval parameters, keep their ABI.
+  for (Attribute::AttrKind K : {Attribute::ByVal, Attribute::ByRef,
+       Attribute::StructRet, Attribute::HerbThrowsSret, Attribute::InAlloca,
+       Attribute::Preallocated, Attribute::Nest, Attribute::Returned,
+       Attribute::SwiftError, Attribute::SwiftSelf, Attribute::SwiftAsync})
+    if (C.paramHasAttr(N, K))
+      return nullptr;
+  if (A->getType()->getPointerAddressSpace() != WebAssembly::WASM_ADDRESS_SPACE_DEFAULT)
+    return nullptr;
+  return A;
+}
+
+static void replaceRecordCall(CallInst &Old, Function &New, unsigned RecordArg,
+                              ArrayRef<Value *> Fields) {
+  SmallVector<Value *, 16> Args;
+  SmallVector<AttributeSet, 16> Attrs;
+  AttributeList AL = Old.getAttributes();
+  for (unsigned I = 0; I != Old.arg_size(); ++I) {
+    if (I == RecordArg)
+      continue;
+    Args.push_back(Old.getArgOperand(I));
+    Attrs.push_back(AL.getParamAttrs(I));
+  }
+  llvm::append_range(Args, Fields);
+  auto *Call = IRBuilder<>(&Old).CreateCall(&New, Args);
+  Call->setAttributes(AttributeList::get(Old.getContext(), AL.getFnAttrs(),
+                                         AL.getRetAttrs(), Attrs));
+  Call->setCallingConv(Old.getCallingConv());
+  Call->copyIRFlags(&Old);
+  Call->copyMetadata(Old);
+  Call->takeName(&Old);
+  Old.replaceAllUsesWith(Call);
+  Old.eraseFromParent();
+}
+
+static bool promotePrivateRecord(AllocaInst &AI, const DominatorTree &DT,
+                                 const LoopInfo &Loops) {
+  const DataLayout &DL = AI.getDataLayout();
+  if (!AI.isStaticAlloca() || AI.isArrayAllocation() || AI.isSwiftError() ||
+      AI.isUsedWithInAlloca() || !isa<StructType>(AI.getAllocatedType()) ||
+      AI.getAddressSpace() != WebAssembly::WASM_ADDRESS_SPACE_DEFAULT)
+    return false;
+  TypeSize Size = DL.getTypeAllocSize(AI.getAllocatedType());
+  if (Size.isScalable() || Size.getFixedValue() <= kTagGranuleSize.value() || Size.getFixedValue() > 128)
+    return false;
+
+  SmallVector<std::pair<uint64_t, StoreInst *>, 12> Fields;
+  LifetimeIntrinsic *Start = nullptr, *End = nullptr;
+  CallInst *Copy = nullptr;
+  Argument *Formal = nullptr;
+  if (!visitByValUses(AI, DL, Size.getFixedValue(), [&](Use &U, uint64_t Off) {
+        if (auto *LI = dyn_cast<LifetimeIntrinsic>(U.getUser())) {
+          auto *&Marker = LI->getIntrinsicID() == Intrinsic::lifetime_start ? Start : End;
+          if (Marker || U.get() != &AI)
+            return false;
+          Marker = LI;
+          return true;
+        }
+        if (auto *S = dyn_cast<StoreInst>(U.getUser())) {
+          Type *T = S->getValueOperand()->getType();
+          if (!S->isSimple() || S->getPointerOperand() != U.get() ||
+              !(T->isIntegerTy(8) || T->isIntegerTy(16) || T->isIntegerTy(32) ||
+                T->isIntegerTy(64) ||
+                (T->isPointerTy() && T->getPointerAddressSpace() == 0)) ||
+              Fields.size() == 16)
+            return false;
+          Fields.emplace_back(Off, S);
+          return true;
+        }
+        auto *C = dyn_cast<CallInst>(U.getUser());
+        if (Copy || !C || U.get() != &AI || !(Formal = getDirectRecordReader(*C, U)))
+          return false;
+        Copy = C;
+        return true;
+      }) || !Start || !End || !Copy || Fields.empty())
+    return false;
+  if (!DT.dominates(Start, Copy) || Loops.getLoopFor(Copy->getParent()) ||
+      isPotentiallyReachable(End, Copy, nullptr, &DT, &Loops))
+    return false;
+  llvm::sort(Fields, [](const auto &L, const auto &R) { return L.first < R.first; });
+  SmallPtrSet<Instruction *, 16> Stores;
+  Instruction *First = Copy;
+  uint64_t PreviousEnd = 0;
+  for (auto [Off, S] : Fields) {
+    if (Off < PreviousEnd || S->getParent() != Copy->getParent() ||
+        !DT.dominates(Start, S) || !S->comesBefore(Copy))
+      return false;
+    Stores.insert(S);
+    if (S->comesBefore(First))
+      First = S;
+    PreviousEnd = Off + DL.getTypeStoreSize(S->getValueOperand()->getType()).getFixedValue();
+    if (PreviousEnd > Size.getFixedValue())
+      return false;
+  }
+
+  for (const Instruction *I = First; I != Copy; I = I->getNextNode())
+    if (!Stores.contains(I) &&
+        (I->mayReadOrWriteMemory() || I->mayHaveSideEffects() || isa<CallBase>(I)))
+      return false;
+
+  SmallVector<RecordReader, 4> Chain;
+  SmallPtrSet<Function *, 4> Seen;
+  while (Formal) {
+    Function *F = Formal->getParent();
+    if (Chain.size() == 6 || !Seen.insert(F).second || !canSpecializeRecordFunction(*F))
+      return false;
+    RecordReader &R = Chain.emplace_back();
+    R.Formal = Formal;
+    Formal = nullptr;
+    if (!visitByValUses(*R.Formal, DL, Size.getFixedValue(),
+                        [&](Use &U, uint64_t Off) {
+          if (auto *L = dyn_cast<LoadInst>(U.getUser())) {
+            if (!L->isSimple())
+              return false;
+            for (unsigned I = 0; I != Fields.size(); ++I) {
+              auto [Offset, S] = Fields[I];
+              if (Offset == Off && S->getValueOperand()->getType() == L->getType()) {
+                R.Loads.emplace_back(L, I);
+                return true;
+              }
+            }
+            return false;
+          }
+          auto *C = dyn_cast<CallInst>(U.getUser());
+          if (!C || R.Forward || U.get() != R.Formal ||
+              !(Formal = getDirectRecordReader(*C, U)))
+            return false;
+          R.Forward = C;
+          R.ForwardArg = Formal->getArgNo();
+          return true;
+        }))
+      return false;
+  }
+
+  SmallVector<bool, 12> Needed(Fields.size());
+  for (const auto &R : Chain)
+    for (auto [L, I] : R.Loads)
+      Needed[I] = true;
+  Function *Next = nullptr;
+  for (RecordReader &R : llvm::reverse(Chain)) {
+    Function *F = R.Formal->getParent();
+    SmallVector<Type *, 12> Params;
+    for (Argument &A : F->args())
+      if (&A != R.Formal)
+        Params.push_back(A.getType());
+    for (unsigned I = 0; I != Fields.size(); ++I)
+      if (Needed[I])
+        Params.push_back(Fields[I].second->getValueOperand()->getType());
+    auto *FT = FunctionType::get(F->getReturnType(), Params, false);
+    auto *New = Function::Create(FT, F->getLinkage(), F->getAddressSpace(),
+                                 F->getName() + ".memtag.fields", F->getParent());
+    ValueToValueMapTy Map;
+    auto Arg = New->arg_begin();
+    for (Argument &A : F->args()) {
+      if (&A == R.Formal) {
+        Map[&A] = PoisonValue::get(A.getType());
+      } else {
+        Arg->setName(A.getName());
+        Map[&A] = &*Arg++;
+      }
+    }
+    SmallVector<Value *, 12> Values;
+    SmallVector<Value *, 12> ForField(Fields.size(), nullptr);
+    for (unsigned I = 0; I != Fields.size(); ++I)
+      if (Needed[I]) {
+        ForField[I] = &*Arg++;
+        Values.push_back(ForField[I]);
+      }
+    SmallVector<ReturnInst *, 4> Returns;
+    CloneFunctionInto(New, F, Map, CloneFunctionChangeType::LocalChangesOnly, Returns);
+    New->setLinkage(GlobalValue::InternalLinkage);
+    New->setComdat(nullptr);
+    for (auto [L, I] : R.Loads) {
+      auto *Cloned = cast<LoadInst>(Map.lookup(L));
+      Cloned->replaceAllUsesWith(ForField[I]);
+      Cloned->eraseFromParent();
+    }
+    if (Next)
+      replaceRecordCall(*cast<CallInst>(Map.lookup(R.Forward)), *Next,
+                        R.ForwardArg, Values);
+    Next = New;
+  }
+  SmallVector<Value *, 12> Values;
+  for (unsigned I = 0; I != Fields.size(); ++I)
+    if (Needed[I])
+      Values.push_back(Fields[I].second->getValueOperand());
+  replaceRecordCall(*Copy, *Next, Chain.front().Formal->getArgNo(), Values);
+  for (auto [Off, S] : Fields) {
+    // The dbg.assign still describes its SSA value and fragment when its
+    // memory assignment vanishes.
+    for (auto *DVR : at::getDVRAssignmentMarkers(S))
+      DVR->setKillAddress();
+    S->eraseFromParent();
+  }
+  Start->eraseFromParent();
+  End->eraseFromParent();
+  while (!AI.use_empty())
+    cast<GetElementPtrInst>(*AI.user_begin())->eraseFromParent();
+  at::deleteAssignmentMarkers(&AI);
+  AI.eraseFromParent();
+  return true;
+}
+
 static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops,
                                        bool SpecializeCall);
 
@@ -548,6 +800,7 @@ struct WebAssemblyOutlineByVal : ModulePass {
                 : !PrivateMemory)
       return false;
     bool Changed = false;
+    SmallVector<Function *, 8> RecordCallers;
     for (Function &F : M) {
       if (F.isDeclaration() || !F.hasFnAttribute(Attribute::SanitizeMemTag) ||
           !F.doesNotThrow() || F.isVarArg() || F.hasOptNone() || F.hasOptSize() ||
@@ -565,8 +818,10 @@ struct WebAssemblyOutlineByVal : ModulePass {
         if (auto *AI = dyn_cast<AllocaInst>(&I);
             AI && isa<StructType>(AI->getAllocatedType()))
           Slots.push_back(AI);
-      if (Slots.empty() || inspectsStackFrame(F))
+      if (Slots.empty() || (F.isDiscardableIfUnused() && F.use_empty()) ||
+          inspectsStackFrame(F))
         continue;
+      RecordCallers.push_back(&F);
       DominatorTree DT(F);
       LoopInfo Loops(DT);
       for (AllocaInst *AI : Slots) {
@@ -580,6 +835,18 @@ struct WebAssemblyOutlineByVal : ModulePass {
           break;
         }
       }
+    }
+    // Only visit callers that existed before reader specialization. Recursive
+    // code may itself construct a record on another, unrelated call edge.
+    for (Function *F : RecordCallers) {
+      DominatorTree DT(*F);
+      LoopInfo Loops(DT);
+      SmallVector<AllocaInst *, 4> Slots;
+      for (Instruction &I : F->getEntryBlock())
+        if (auto *AI = dyn_cast<AllocaInst>(&I))
+          Slots.push_back(AI);
+      for (AllocaInst *AI : Slots)
+        Changed |= promotePrivateRecord(*AI, DT, Loops);
     }
     if (Changed)
       M.setModuleFlag(Module::Error, "wasm-feature-shared-mem",
@@ -690,21 +957,8 @@ static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops,
     // units. Forward every other operand, including the original sret pointer.
     Function &F = *Formal->getParent();
     unsigned N = Formal->getArgNo();
-    if (!F.hasOneUse() || !F.isDiscardableIfUnused() || F.isVarArg() ||
-        !F.hasFnAttribute(Attribute::SanitizeMemTag) || !F.doesNotThrow() ||
-        F.hasOptNone() || F.hasOptSize() ||
-        F.hasFnAttribute(Attribute::NoDuplicate) ||
-        F.hasFnAttribute(Attribute::Convergent) ||
-        F.hasFnAttribute(Attribute::Naked) ||
-        F.hasFnAttribute("wasm-export-name") ||
-        F.hasFnAttribute("wasm-import-name") || F.hasPrefixData() ||
-        F.hasPrologueData() || N + 1 != F.arg_size() || inspectsStackFrame(F) ||
-        llvm::any_of(F, [](BasicBlock &BB) {
-          return BB.hasAddressTaken() || llvm::any_of(BB, [](Instruction &I) {
-            auto *CB = dyn_cast<CallBase>(&I);
-            return CB && (CB->cannotDuplicate() || CB->isConvergent());
-          });
-        }))
+    if (!F.hasOneUse() || N + 1 != F.arg_size() ||
+        !canSpecializeRecordFunction(F))
       return false;
     ValueToValueMapTy Map;
     Map[Formal] = PoisonValue::get(Formal->getType());
