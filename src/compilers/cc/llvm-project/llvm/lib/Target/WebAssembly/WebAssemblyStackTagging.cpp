@@ -547,6 +547,10 @@ static bool canSpecializeRecordFunction(Function &F) {
          !F.hasFnAttribute(Attribute::Convergent) &&
          !F.hasFnAttribute(Attribute::Naked) &&
          !F.hasFnAttribute(Attribute::AllocSize) &&
+         !F.hasFnAttribute(Attribute::AllocKind) &&
+         !F.hasFnAttribute(Attribute::HerbThrows) &&
+         !F.hasFnAttribute(Attribute::ReturnsTwice) &&
+         !F.getMetadata(LLVMContext::MD_func_sanitize) &&
          !F.hasFnAttribute("wasm-export-name") &&
          !F.hasFnAttribute("wasm-import-name") &&
          !F.hasPrefixData() && !F.hasPrologueData() && !F.hasGC() &&
@@ -556,7 +560,24 @@ static bool canSpecializeRecordFunction(Function &F) {
          !inspectsStackFrame(F) && llvm::none_of(F, [](BasicBlock &BB) {
            return BB.hasAddressTaken() || llvm::any_of(BB, [](Instruction &I) {
              auto *CB = dyn_cast<CallBase>(&I);
-             return CB && (CB->cannotDuplicate() || CB->isConvergent());
+             if (!CB)
+               return false;
+             if (CB->cannotDuplicate() || CB->isConvergent() ||
+                 CB->hasOperandBundlesOtherThan({LLVMContext::OB_funclet}))
+               return true;
+             auto *II = dyn_cast<IntrinsicInst>(CB);
+             if (!II)
+               return false;
+             switch (II->getIntrinsicID()) {
+             case Intrinsic::experimental_stackmap:
+             case Intrinsic::experimental_patchpoint:
+             case Intrinsic::experimental_patchpoint_void:
+             case Intrinsic::experimental_gc_statepoint:
+             case Intrinsic::gcroot:
+               return true;
+             default:
+               return II->getCalledFunction()->getName().starts_with("llvm.coro.");
+             }
            });
          });
 }
@@ -574,7 +595,7 @@ struct RecordReader {
 static Argument *getDirectRecordReader(CallInst &C, Use &U) {
   if (!C.isArgOperand(&U) || C.isTailCall() || C.hasOperandBundles() ||
       !C.doesNotThrow() || C.canReturnTwice() || C.isConvergent() ||
-      C.hasFnAttr(Attribute::AllocSize))
+      C.hasFnAttr(Attribute::AllocSize) || C.getMetadata(LLVMContext::MD_callees))
     return nullptr;
   Function *F = C.getCalledFunction();
   if (!F || F->isDeclaration() || C.getFunctionType() != F->getFunctionType() ||
@@ -786,6 +807,320 @@ static bool promotePrivateRecord(AllocaInst &AI, const DominatorTree &DT,
   return true;
 }
 
+// Use only bits the caller actually demands of this private sret object.
+// Never infer unobserved pointer bits from the ABI: a caller can inspect tags.
+struct ResultProjection {
+  LoadInst *Load;
+  Instruction *Use;
+  uint64_t Offset;
+  unsigned Width;
+  unsigned Shift;
+  ICmpInst *Compare = nullptr;
+};
+
+static std::optional<ResultProjection>
+getResultProjection(LoadInst &L, uint64_t Off, const DataLayout &DL) {
+  if (!L.isSimple() || !L.hasOneUse())
+    return std::nullopt;
+  if (auto *Cmp = dyn_cast<ICmpInst>(*L.user_begin())) {
+    if (L.getType()->isIntegerTy() && Cmp->getOperand(0) == &L &&
+        isa<ConstantInt>(Cmp->getOperand(1)))
+      return ResultProjection{&L, Cmp, Off, 1, 0, Cmp};
+  }
+  Instruction *V = &L;
+  if (L.getType()->isPointerTy()) {
+    auto *Cast = dyn_cast<PtrToIntInst>(*L.user_begin());
+    if (!Cast || !Cast->hasOneUse() || L.getType()->getPointerAddressSpace() != 0 ||
+        !Cast->getType()->isIntegerTy(DL.getPointerSizeInBits(0)))
+      return std::nullopt;
+    V = Cast;
+  }
+  if (!V->getType()->isIntegerTy() || V->getType()->getIntegerBitWidth() > 64)
+    return std::nullopt;
+  if (auto *And = dyn_cast<BinaryOperator>(*V->user_begin())) {
+    if (And->getOpcode() == Instruction::And && And->getOperand(0) == V)
+      if (auto *Mask = dyn_cast<ConstantInt>(And->getOperand(1));
+          Mask && Mask->getValue().isMask())
+        return ResultProjection{&L, And, Off, Mask->getValue().getActiveBits(), 0};
+  }
+  if (V != &L)
+    return std::nullopt;
+  return ResultProjection{&L, V, Off, V->getType()->getIntegerBitWidth(), 0};
+}
+
+struct ResultWriter {
+  Function *F;
+  SmallVector<std::pair<StoreInst *, unsigned>, 8> Stores;
+  SmallVector<std::pair<CallInst *, unsigned>, 2> Forwards;
+  Function *Scalar = nullptr;
+};
+
+static Function *getResultWriter(Use &U, StructType &Ty) {
+  auto *C = dyn_cast<CallInst>(U.getUser());
+  if (!C || !C->isArgOperand(&U) || C->getArgOperandNo(&U) ||
+      !C->getType()->isVoidTy() || C->isMustTailCall() ||
+      C->hasOperandBundles() || !C->doesNotThrow() || C->canReturnTwice() ||
+      C->isConvergent() || C->getCallingConv() != CallingConv::C ||
+      C->getAttributes().getParamStructRetType(0) != &Ty ||
+      C->hasFnAttr(Attribute::AllocSize) || C->getMetadata(LLVMContext::MD_callees))
+    return nullptr;
+  Function *F = C->getCalledFunction();
+  if (!F || F->isDeclaration() || F->getCallingConv() != CallingConv::C ||
+      F->getFunctionType() != C->getFunctionType() ||
+      F->getArg(0)->getParamStructRetType() != &Ty ||
+      !canSpecializeRecordFunction(*F))
+    return nullptr;
+  return F;
+}
+
+static bool analyzeResultWriters(Function &Root, StructType &Ty, uint64_t Size,
+                                 ArrayRef<ResultProjection> Fields,
+                                 SmallVectorImpl<ResultWriter> &Writers) {
+  const unsigned All = (1u << Fields.size()) - 1;
+  SmallPtrSet<Function *, 8> Seen{&Root};
+  Writers.emplace_back().F = &Root;
+  for (unsigned I = 0; I != Writers.size(); ++I) {
+    Function &F = *Writers[I].F;
+    Argument *Out = F.getArg(0);
+    DenseMap<BasicBlock *, unsigned> Writes, Written;
+    if (!visitByValUses(*Out, F.getDataLayout(), Size, [&](Use &U, uint64_t Off) {
+          if (auto *S = dyn_cast<StoreInst>(U.getUser())) {
+            if (!S->isSimple() || S->getPointerOperand() != U.get())
+              return false;
+            const DataLayout &DL = F.getDataLayout();
+            Type *Stored = S->getValueOperand()->getType();
+            if (!Stored->isIntegerTy() && !Stored->isPointerTy())
+              return false;
+            uint64_t Bytes = DL.getTypeStoreSize(Stored).getFixedValue();
+            for (unsigned N = 0; N != Fields.size(); ++N) {
+              const auto &P = Fields[N];
+              if (P.Offset != Off)
+                continue;
+              Type *Loaded = P.Load->getType();
+              // Clang can zero a field together with the object's tail
+              // padding. The caller observes only the little-endian field.
+              if (Stored != Loaded &&
+                  !(DL.isLittleEndian() && Stored->isIntegerTy() &&
+                    Loaded->isIntegerTy() &&
+                    Stored->getIntegerBitWidth() > Loaded->getIntegerBitWidth() &&
+                    Bytes <= Size - Off &&
+                    (N + 1 == Fields.size() || Off + Bytes <= Fields[N + 1].Offset)))
+                return false;
+              Writers[I].Stores.emplace_back(S, N);
+              Writes[S->getParent()] |= 1u << N;
+              return true;
+            }
+            return false;
+          }
+          if (U.get() != Out)
+            return false;
+          Function *Next = getResultWriter(U, Ty);
+          if (!Next || Writers.size() == 6 || !Seen.insert(Next).second)
+            return false;
+          auto *C = cast<CallInst>(U.getUser());
+          Writers[I].Forwards.emplace_back(C, Writers.size());
+          Writers.emplace_back().F = Next;
+          Writes[C->getParent()] = All;
+          return true;
+        }))
+      return false;
+
+    // Every real return must define all the projected fields. In particular
+    // a forwarded call cannot depend on old bytes in its destination.
+    DominatorTree DT(F);
+    for (BasicBlock &BB : F)
+      Written[&BB] = All;
+    bool Changed;
+    do {
+      Changed = false;
+      for (BasicBlock &BB : F) {
+        unsigned In = BB.isEntryBlock() ? 0 : All;
+        for (BasicBlock *P : predecessors(&BB))
+          In &= Written.lookup(P);
+        unsigned Out = In | Writes.lookup(&BB);
+        Changed |= Written[&BB] != Out;
+        Written[&BB] = Out;
+      }
+    } while (Changed);
+    for (BasicBlock &BB : F)
+      if (isa<ReturnInst>(BB.getTerminator()) && DT.isReachableFromEntry(&BB) &&
+          Written.lookup(&BB) != All)
+        return false;
+  }
+  return true;
+}
+
+static CallInst *createResultCall(CallInst &Old, Function &New) {
+  SmallVector<Value *, 8> Args(Old.arg_begin() + 1, Old.arg_end());
+  SmallVector<AttributeSet, 8> Attrs;
+  AttributeList AL = Old.getAttributes();
+  for (unsigned I = 1; I != Old.arg_size(); ++I)
+    Attrs.push_back(AL.getParamAttrs(I));
+  auto *C = IRBuilder<>(&Old).CreateCall(&New, Args);
+  C->setCallingConv(Old.getCallingConv());
+  C->setAttributes(AttributeList::get(Old.getContext(), AL.getFnAttrs(), {}, Attrs));
+  C->copyMetadata(Old);
+  return C;
+}
+
+static Value *unpackResult(IRBuilder<> &B, Value *Packed,
+                           const ResultProjection &P) {
+  Value *V = P.Shift ? B.CreateLShr(Packed, P.Shift) : Packed;
+  return B.CreateTruncOrBitCast(V, B.getIntNTy(P.Width));
+}
+
+static void createScalarWriters(SmallVectorImpl<ResultWriter> &Writers,
+                                ArrayRef<ResultProjection> Fields, Type *Word) {
+  for (auto &W : llvm::reverse(Writers)) {
+    Function &F = *W.F;
+    auto Params = F.getFunctionType()->params().drop_front();
+    auto *FT = FunctionType::get(Word, Params, false);
+    auto *New = Function::Create(FT, F.getLinkage(), F.getAddressSpace(),
+                                 F.getName() + ".memtag.result", F.getParent());
+    ValueToValueMapTy Map;
+    Map[F.getArg(0)] = PoisonValue::get(F.getArg(0)->getType());
+    for (unsigned I = 1; I != F.arg_size(); ++I) {
+      New->getArg(I - 1)->setName(F.getArg(I)->getName());
+      Map[F.getArg(I)] = New->getArg(I - 1);
+    }
+    SmallVector<ReturnInst *, 4> Returns;
+    CloneFunctionInto(New, &F, Map, CloneFunctionChangeType::LocalChangesOnly, Returns);
+    New->setLinkage(GlobalValue::InternalLinkage);
+    New->setComdat(nullptr);
+    IRBuilder<> Entry(&*New->getEntryBlock().getFirstInsertionPt());
+    SmallVector<AllocaInst *, 4> Registers;
+    for (const auto &P : Fields)
+      Registers.push_back(Entry.CreateAlloca(Entry.getIntNTy(P.Width)));
+    for (auto [S, I] : W.Stores) {
+      auto *Store = cast<StoreInst>(Map.lookup(S));
+      IRBuilder<> B(Store);
+      Value *V = Store->getValueOperand();
+      const auto &P = Fields[I];
+      if (V->getType() != P.Load->getType())
+        V = B.CreateTrunc(V, P.Load->getType());
+      if (P.Compare)
+        V = B.CreateICmp(P.Compare->getPredicate(), V, P.Compare->getOperand(1));
+      else if (V->getType()->isPointerTy())
+        V = B.CreatePtrToInt(V, F.getDataLayout().getIntPtrType(V->getType()));
+      V = B.CreateTruncOrBitCast(V, B.getIntNTy(P.Width));
+      B.CreateStore(V, Registers[I]);
+      for (auto *DVR : at::getDVRAssignmentMarkers(Store))
+        DVR->setKillAddress();
+      Store->eraseFromParent();
+    }
+    for (auto [Old, Next] : W.Forwards) {
+      auto *C = cast<CallInst>(Map.lookup(Old));
+      Value *Packed = createResultCall(*C, *Writers[Next].Scalar);
+      IRBuilder<> B(C);
+      for (unsigned I = 0; I != Fields.size(); ++I)
+        B.CreateStore(unpackResult(B, Packed, Fields[I]), Registers[I]);
+      C->eraseFromParent();
+    }
+    for (ReturnInst *Ret : Returns) {
+      IRBuilder<> B(Ret);
+      Value *Packed = ConstantInt::get(Word, 0);
+      for (unsigned I = 0; I != Fields.size(); ++I) {
+        auto *T = Registers[I]->getAllocatedType();
+        // Poison in an unused field must not poison a different projection.
+        Value *V = B.CreateZExtOrBitCast(B.CreateFreeze(B.CreateLoad(T, Registers[I])), Word);
+        if (Fields[I].Shift)
+          V = B.CreateShl(V, Fields[I].Shift);
+        Packed = B.CreateOr(Packed, V);
+      }
+      B.CreateRet(Packed);
+      Ret->eraseFromParent();
+    }
+    DominatorTree DT(*New);
+    PromoteMemToReg(Registers, DT);
+    for (BasicBlock &BB : *New)
+      SimplifyInstructionsInBlock(&BB);
+    W.Scalar = New;
+  }
+}
+
+static bool promotePrivateResult(AllocaInst &AI, const DominatorTree &DT,
+                                 const LoopInfo &Loops) {
+  auto *Ty = dyn_cast<StructType>(AI.getAllocatedType());
+  if (!Ty || !AI.isStaticAlloca() || AI.isArrayAllocation() || AI.isSwiftError() ||
+      AI.isUsedWithInAlloca() || AI.getAddressSpace() != 0)
+    return false;
+  const DataLayout &DL = AI.getDataLayout();
+  TypeSize Size = DL.getTypeAllocSize(Ty);
+  if (Size.isScalable() || Size.getFixedValue() > kTagGranuleSize.value())
+    return false;
+  LifetimeIntrinsic *Start = nullptr, *End = nullptr;
+  CallInst *Writer = nullptr;
+  Function *WriterFn = nullptr;
+  SmallVector<ResultProjection, 4> Fields;
+  if (!visitByValUses(AI, DL, Size.getFixedValue(), [&](Use &U, uint64_t Off) {
+        if (auto *LI = dyn_cast<LifetimeIntrinsic>(U.getUser())) {
+          auto *&Marker = LI->getIntrinsicID() == Intrinsic::lifetime_start ? Start : End;
+          if (Marker || U.get() != &AI)
+            return false;
+          Marker = LI;
+          return true;
+        }
+        if (auto *L = dyn_cast<LoadInst>(U.getUser())) {
+          auto P = getResultProjection(*L, Off, DL);
+          if (!P || Fields.size() == 4)
+            return false;
+          Fields.push_back(*P);
+          return true;
+        }
+        if (Writer || U.get() != &AI || !(WriterFn = getResultWriter(U, *Ty)))
+          return false;
+        Writer = cast<CallInst>(U.getUser());
+        return true;
+      }) || !Start || !End || !Writer || Fields.empty())
+    return false;
+  BasicBlock *BB = Writer->getParent();
+  if (!Loops.getLoopFor(BB) || Start->getParent() != BB || !Start->comesBefore(Writer))
+    return false;
+  llvm::sort(Fields, [](const auto &A, const auto &B) { return A.Offset < B.Offset; });
+  SmallPtrSet<BasicBlock *, 1> Starts{BB};
+  uint64_t PreviousEnd = 0;
+  unsigned Width = 0;
+  for (auto &P : Fields) {
+    if (P.Offset < PreviousEnd || !DT.dominates(Writer, P.Load))
+      return false;
+    PreviousEnd = P.Offset + DL.getTypeStoreSize(P.Load->getType()).getFixedValue();
+    if (PreviousEnd > Size.getFixedValue())
+      return false;
+    // Each new call produces a new result. Reject any path that can load a
+    // dead owner after an end without passing through the next initialization.
+    if (End->getParent() == BB) {
+      if (P.Load->getParent() != BB || !P.Load->comesBefore(End))
+        return false;
+    } else if (P.Load->getParent() != BB &&
+               isPotentiallyReachable(End, P.Load, &Starts, &DT, &Loops))
+      return false;
+    P.Shift = Width;
+    Width += P.Width;
+  }
+  if (Width > 64)
+    return false;
+  SmallVector<ResultWriter, 4> Writers;
+  if (!analyzeResultWriters(*WriterFn, *Ty, Size.getFixedValue(), Fields, Writers))
+    return false;
+  Type *Word = IntegerType::get(AI.getContext(), Width <= 32 ? 32 : 64);
+  createScalarWriters(Writers, Fields, Word);
+  Value *Packed = createResultCall(*Writer, *Writers.front().Scalar);
+  Writer->eraseFromParent();
+  for (const auto &P : Fields) {
+    IRBuilder<> B(P.Use);
+    Value *V = B.CreateZExtOrBitCast(unpackResult(B, Packed, P), P.Use->getType());
+    P.Use->replaceAllUsesWith(V);
+    RecursivelyDeleteTriviallyDeadInstructions(P.Use);
+  }
+  Start->eraseFromParent();
+  End->eraseFromParent();
+  while (!AI.use_empty())
+    cast<GetElementPtrInst>(*AI.user_begin())->eraseFromParent();
+  at::deleteAssignmentMarkers(&AI);
+  AI.eraseFromParent();
+  return true;
+}
+
 static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops,
                                        bool SpecializeCall);
 
@@ -847,6 +1182,19 @@ struct WebAssemblyOutlineByVal : ModulePass {
           Slots.push_back(AI);
       for (AllocaInst *AI : Slots)
         Changed |= promotePrivateRecord(*AI, DT, Loops);
+    }
+    // Inspect return writers after scalarizing their private input records.
+    for (Function *F : RecordCallers) {
+      DominatorTree DT(*F);
+      LoopInfo Loops(DT);
+      if (Loops.empty())
+        continue;
+      SmallVector<AllocaInst *, 4> Slots;
+      for (Instruction &I : F->getEntryBlock())
+        if (auto *AI = dyn_cast<AllocaInst>(&I))
+          Slots.push_back(AI);
+      for (AllocaInst *AI : Slots)
+        Changed |= promotePrivateResult(*AI, DT, Loops);
     }
     if (Changed)
       M.setModuleFlag(Module::Error, "wasm-feature-shared-mem",
@@ -958,6 +1306,7 @@ static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops,
     Function &F = *Formal->getParent();
     unsigned N = Formal->getArgNo();
     if (!F.hasOneUse() || N + 1 != F.arg_size() ||
+        Copy->hasFnAttr(Attribute::AllocSize) || Copy->getMetadata(LLVMContext::MD_callees) ||
         !canSpecializeRecordFunction(F))
       return false;
     ValueToValueMapTy Map;
