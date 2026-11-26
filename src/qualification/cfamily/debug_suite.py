@@ -249,16 +249,19 @@ def classify_launch_failure(row, target, log):
     if row["engine"] == "int" and row["capability"] == "signed-hot-update":
         patterns.append(("interpreter-signed-update-unsupported", "update requires LLVM full, key/contract/scope and an independent direct-parent Unix stream"))
     if row["engine"] == "aot" and row["capability"] == "signed-hot-update" and row.get("operations") == []:
-        diagnostic = "uwvm: [error] production update profile requires a single owned module without a start section"
-        if diagnostic in clean.splitlines():
-            if target.threads and "--wasm-preload-library" in row.get("argv", ()):
-                limitation = "production-update-requires-single-owned-module"
-            elif row.get("launch_start_section") is not None:
-                limitation = "production-update-requires-no-start-section"
-            else:
-                return None
-            row["vm_diagnostic"] = diagnostic
-            return limitation
+        legacy = "uwvm: [error] production update profile requires a single owned module without a start section"
+        if target.threads and "--wasm-preload-library" in row.get("argv", ()):
+            limits = (legacy, "uwvm: [error] production update profile requires a single owned module")
+            limitation = "production-update-requires-single-owned-module"
+        elif row.get("launch_start_section") is not None and row.get("unsupported_start_shape"):
+            limits = (legacy, "uwvm: [error] production update profile refuses an executable start section")
+            limitation = "production-update-requires-declarative-start"
+        else:
+            limits = ()
+        for diagnostic in limits:
+            if diagnostic in clean.splitlines():
+                row["vm_diagnostic"] = diagnostic
+                return limitation
     for code, expected in patterns:
         for line in clean.splitlines():
             if expected in line:

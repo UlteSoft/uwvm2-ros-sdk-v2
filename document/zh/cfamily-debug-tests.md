@@ -41,4 +41,15 @@ x86-64 首轮可追加 `--profile wasm32-wasip1-core3.0-noeh-nomte`。可用 `--
 
 在 `wasm32-wasip1-noeh-mte/objc` 配置下，已安装的 `wroc` 使用 `--reactor --export _start --export value` 链接了两代模块。两份 Wasm 在文件偏移 553 处都有字节 `08 01 02`，即编号为 8 的 Core start 节，其指定的启动函数是索引 2 的 `__wasm_memtag_init_globals`。导出的 `_start` 函数索引为 218。第一代的 SHA-256 为 `89fca1523d9c5c6aa61bd571a4f169448f26799b74bdebbc216915a0e8cce90b`，第二代为 `e22c0c8affe2c69e13059b6bbbd01256d28581e932837ab0fc07ed21b2b261cb`。[Objective-C 前端](languages/objc.md) · [SDK 链接器](../../src/compilers/cc/llvm-project/lld/wasm/Writer.cpp)
 
-x86-64 候选 VM `d5524f35c565` 报告 `production update profile requires a single owned module without a start section`，在应答首个 UUP1 状态请求前以 126 退出。原始运行记录了 EOF。启动模块和 VM 诊断共同确认此项签名热更新为 `unsupported`。测试入口在 `build.json` 中记录每一代的 start 节。若 VM 对该受限启动返回状态应答，测试判定为失败。[受测版本的 VM 契约](https://github.com/UlteSoft/uwvm2-ros/blob/d5524f35c565c60e4c2d92d9328afc8314c5803f/documents/runtime/production-update.md#supported-changes-and-execution-boundary)
+x86-64 候选 VM `d5524f35c565` 报告 `production update profile requires a single owned module without a start section`，在应答首个 UUP1 状态请求前以 126 退出。原始运行记录了 EOF。启动模块和 VM 诊断共同确认该版本的签名热更新为 `unsupported`。[受测版本的 VM 契约](https://github.com/UlteSoft/uwvm2-ros/blob/d5524f35c565c60e4c2d92d9328afc8314c5803f/documents/runtime/production-update.md#supported-changes-and-execution-boundary)
+
+### 私有静态指针重定位的验收
+
+签名探针检查两代链接产物中的完整 Start 函数体、私有内存声明、静态分配区间和活动数据中的每一个原始指针。两代使用相同的初始化器。若 VM 拒绝满足这些条件的启动，测试记为失败。若预加载模块或可执行的通用 Start 得到状态应答，测试也记为失败。通过要求同一进程实际签名切换，业务值依次为 17 和 29。结果中的 `checked_relocation_start` 记录函数索引、函数体 SHA-256、地址宽度及重定位条数。
+
+已安装的 SDK `432cb13c90d9e29edf44f8278f120a05551b084a` 在 i686 和 x86-64 上均生成下列 `wasm64-wasip1-core3.0-eh-mte-adm16` 私有模块。每个模块的初始化器均为 18,057 字节，包含 785 条指针重定位。可按 SHA-256 复核输入。
+
+| 语言 | 第一代 | 第二代 |
+|---|---|---|
+| Objective-C | `817bf13ce6dd98bf996da6b210b2bdab388ff5f7a0d5e40093404ec0eb78cc8b` | `73900a1a6faa7a17ed807a5834df41834a93c0b940a271d561c8e4eabb935cc0` |
+| Objective-C++ | `d86a52d0a040310d5c55b0f11af17879d943e9a3574baffd62641f50d5ec74c6` | `1c59040d3293ce5c88069ede036a717b299a44663f7d2651eda0438cf87b6774` |

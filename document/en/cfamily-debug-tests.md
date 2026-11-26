@@ -41,4 +41,15 @@ For private thread sessions, the source-debug and full-restore probes record the
 
 For `wasm32-wasip1-noeh-mte/objc`, the installed `wroc` linked both generations with `--reactor --export _start --export value`. In both images, bytes `08 01 02` at file offset 553 encode Core start section 8, selecting function 2, `__wasm_memtag_init_globals`. The exported `_start` is function 218. The SHA-256 digests are `89fca1523d9c5c6aa61bd571a4f169448f26799b74bdebbc216915a0e8cce90b` for generation 1 and `e22c0c8affe2c69e13059b6bbbd01256d28581e932837ab0fc07ed21b2b261cb` for generation 2. [Objective-C frontend](languages/objc.md) · [SDK linker](../../src/compilers/cc/llvm-project/lld/wasm/Writer.cpp)
 
-The x86-64 VM candidate at `d5524f35c565` reported `production update profile requires a single owned module without a start section` and exited 126 before answering the first UUP1 status request. The original run recorded an EOF. The launch image and VM diagnostic establish `unsupported` for this signed-update result. The runner records each generation’s start section in `build.json` and treats a status reply on this restricted launch as a failure. [VM contract at the measured revision](https://github.com/UlteSoft/uwvm2-ros/blob/d5524f35c565c60e4c2d92d9328afc8314c5803f/documents/runtime/production-update.md#supported-changes-and-execution-boundary)
+The x86-64 VM candidate at `d5524f35c565` reported `production update profile requires a single owned module without a start section` and exited 126 before answering the first UUP1 status request. The original run recorded an EOF. The launch image and VM diagnostic establish `unsupported` for that revision. [VM contract at the measured revision](https://github.com/UlteSoft/uwvm2-ros/blob/d5524f35c565c60e4c2d92d9328afc8314c5803f/documents/runtime/production-update.md#supported-changes-and-execution-boundary)
+
+### Private static pointer relocation qualification
+
+The signed probe checks both linked files, including the complete Start body, the private memory declaration, the static allocation extents and each raw pointer in active data. A qualifying initializer is fixed across generations. A refused qualifying launch fails the test. A status reply to a preloaded graph or an executable Start also fails. A pass requires the actual same-process signed transition and the business results 17 and 29. The result records `checked_relocation_start` with the function index, body SHA-256, address width and relocation count.
+
+The installed SDK at `432cb13c90d9e29edf44f8278f120a05551b084a` produced these private `wasm64-wasip1-core3.0-eh-mte-adm16` images on both i686 and x86-64. Each has 785 pointer relocations in the same 18,057-byte initializer body. These SHA-256 values identify inputs for replay.
+
+| Language | Generation 1 | Generation 2 |
+|---|---|---|
+| Objective-C | `817bf13ce6dd98bf996da6b210b2bdab388ff5f7a0d5e40093404ec0eb78cc8b` | `73900a1a6faa7a17ed807a5834df41834a93c0b940a271d561c8e4eabb935cc0` |
+| Objective-C++ | `d86a52d0a040310d5c55b0f11af17879d943e9a3574baffd62641f50d5ec74c6` | `1c59040d3293ce5c88069ede036a717b299a44663f7d2651eda0438cf87b6774` |
