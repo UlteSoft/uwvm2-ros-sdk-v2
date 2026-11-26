@@ -48,12 +48,12 @@
     "wasm-ld": {
       "format": "tar.xz",
       "member": "wasm-ld",
-      "compressed_bytes": 13418408,
-      "compressed_sha256": "845d8fd7a3692677701b548660ad8c141edd8951366635dc6dd576bce6140793",
-      "bytes": 47533000,
-      "sha256": "79dda5fec64c1b8ba88763e799d81d5079fec96ede8b4edf87baab0c579949a2",
+      "compressed_bytes": 13420344,
+      "compressed_sha256": "e435174fb8d7a93822ea775a1a7df618466677b5c7114af2f85b3b6fa48db5b2",
+      "bytes": 47533440,
+      "sha256": "ac33e8d7f32d5a3b5f0981b05fcf4063ebfef470b988d46addea1b4e3cfb1636",
       "host": "linux-armhf",
-      "path": "bin/packages/linux-armhf/wrcc/wasm-ld-845d8fd7a3692677701b.tar.xz",
+      "path": "bin/packages/linux-armhf/wrcc/wasm-ld-e435174fb8d7a93822ea.tar.xz",
       "required_hwcap": [
         "vfp",
         "vfpv3"

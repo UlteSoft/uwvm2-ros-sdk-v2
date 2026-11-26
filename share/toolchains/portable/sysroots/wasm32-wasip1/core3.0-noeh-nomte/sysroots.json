@@ -1,5 +1,5 @@
 {
-  "build_identity": "26904dd8b7bdaec8f2708f15a6679771d482c329aa4dcfc81a23ac420e8028a0",
+  "build_identity": "88eec0882472edd3b1c841bad4bb648adc01f4fb77b2d90e5bd2b52059b06acc",
   "compiler_sha256": "d9b27db50c4cb53805558c32314db8cf7f76ce72f6f8f05e902a4aa37f9272f2",
   "compiler_version": "clang version 23.1.5\nTarget: wasm32-unknown-wasip1\nThread model: posix\nInstalledDir: /out/producer/bin\nBuild config: +assertions",
   "herbceptions_runtime": true,
@@ -43,7 +43,7 @@
       "url": "https://github.com/WebAssembly/wasi-libc.git"
     }
   },
-  "sources_sha256": "4f45218481a87f013057597e029a474c8babf6e2e1dfced4c692f14457c3e239",
+  "sources_sha256": "340c9a2b3c800ebe5cb7ed5f07a4a169007dfda0d8620d513779ea468189db2c",
   "status": "built-awaiting-qualification",
   "targets": [
     {
@@ -2362,7 +2362,7 @@
     "llvm-config": "45f80e0dbd4c858b49585caae9c546f1e1447cc1231946459761bfc0c2022223",
     "llvm-nm": "4896210b6ee0ea26f34fd7a45bbc104df83eca6ad540eda207b368a55d54dbd3",
     "llvm-ranlib": "c9f2beb7afffb177f9e263b3de6cc61b88762015ad35a86376af73876cd326d7",
-    "wasm-ld": "a8f4ebcdc32747c1cfa3a781c5fd448fa507b6e81c16b3f7928566176871760d"
+    "wasm-ld": "7cf87f420bd46a434d158ec78998504da7157bfcd5f7d7926b7da1f112510360"
   },
   "wasm_version": "3.0"
 }

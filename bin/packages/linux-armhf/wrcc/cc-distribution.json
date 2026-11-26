@@ -7,97 +7,97 @@
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "c1fda8ef17e75c3a6d579f2cc4f295b296cf3fed96f63e65b55523c760fa8970"
+      "sysroots_sha256": "21e23175b276d323036c556167ef0983a7b66c26e08aed56b937032fb19fab75"
     },
     "wasm32-wasip1-threads/core3.0-noeh-nomte": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "d82b54f1157ac9616d4eaaac301130737bc7c2d62b921be62384147f339bd74d"
+      "sysroots_sha256": "b75d80a362edfbcff9d47059fad596b995cb862387e0de5e4f585b4b76dd6d8a"
     },
     "wasm32-wasip1/core3.0-eh-nomte": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "023f82370fbfc733838389c081a20d5af5588e0c7ae3df4e638567b9f3876187"
+      "sysroots_sha256": "e2fee6065e85f29f3e1d916b85f4ab97dad843f555885f67599d4d21e718ef22"
     },
     "wasm32-wasip1/core3.0-noeh-nomte": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "8496aef50be0650d72fde407a4e954bd96541f28487b10ae192a8c4f610574e5"
+      "sysroots_sha256": "ca9c21aa6a8458fe36287abb06d0fc75b5de288cbd8b242c7bc80f51c8e80887"
     },
     "wasm64-wasip1-threads/core3.0-eh-mte-adm16": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "bdd0ae53dfa61552225d9fe75eccd928b14c1804da362264eb50315af6576284"
+      "sysroots_sha256": "1145b53971af50de8ea0c000f9a134e7240661d13c144b6e0d40ad525f8d1570"
     },
     "wasm64-wasip1-threads/core3.0-eh-nomte": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "18d9e3610d457d626ca994f194468ee93eeabe78d3fc42d1ba4bfed35ea651b9"
+      "sysroots_sha256": "4c05584fe2fe87cd1c36f47e441cbf49c0af95a5d4990595316df824130a1edb"
     },
     "wasm64-wasip1-threads/core3.0-eh-nomte-adm16": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "410d8b1fd739148ceb1ad725db5dbafb31205799df8c423a552c09b928de65f0"
+      "sysroots_sha256": "5fc103614029cd40303680d0c44efc2af81f7ce972c174f6d1efd04030816dc0"
     },
     "wasm64-wasip1-threads/core3.0-noeh-mte-adm16": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "ea96072acff37de631012357bc7177ffbb185d73cd807b37150ed1da31f9b2cf"
+      "sysroots_sha256": "05bf0d3f1c2afa433f19cb35f83f81cb11e1c2000985300261ea747fa4bd4d39"
     },
     "wasm64-wasip1-threads/core3.0-noeh-nomte": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "7fc99a2e60a89d35fd0ee2082a8bc36778605d33a0a452c33afd7f64401f42f8"
+      "sysroots_sha256": "e13755aedc7dea27dcefd04efbda9143d3c9006e725b80af44d7503ee44ec6f0"
     },
     "wasm64-wasip1-threads/core3.0-noeh-nomte-adm16": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "77aba6f83b20eb11c0b30e7ca74676f5cb1dd159760a07c0bd7ee76bbc61a625"
+      "sysroots_sha256": "58e06d6abe4ff81e37051e461e60658a2919d1e3959f38eff1f62294a4f26bb8"
     },
     "wasm64-wasip1/core3.0-eh-mte-adm16": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "276a8ffc8143d70ec48af8a0345b3f6e9a4dd99045a6fb9630129a66497d7ae5"
+      "sysroots_sha256": "7b4a7d942d95c95b51e97f1a25a5a948961d55f625ae2ebbe15c2081ed9446e6"
     },
     "wasm64-wasip1/core3.0-eh-nomte": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "948d6556dbad96b451962dc0de416d5a561d465c9aff1d05e70499a0ec77ad6f"
+      "sysroots_sha256": "3a5b94c86989126a64dd89f8370ba522ea75e0c1d6b0497350fcc4316afc9abf"
     },
     "wasm64-wasip1/core3.0-eh-nomte-adm16": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "796ee2a43f3c5710f000104331d3d109df9d0fb1c9a66b1417e1862441b5c40d"
+      "sysroots_sha256": "f856821a4d43e02a90b7440605f064b148bd50c0a7c747ced5128f85f9f0218b"
     },
     "wasm64-wasip1/core3.0-noeh-mte-adm16": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "321931a4b9bf30ee76af34629cb42434921d7e9b3f505a681ce7ee392fa2ca1a"
+      "sysroots_sha256": "fa5c56fdde832137fb0e58386f1d9510d9542d804c8b7d3b2133551bbbd8e74b"
     },
     "wasm64-wasip1/core3.0-noeh-nomte": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "8bcacd868033a596df0690d515e5a3d73f8642e5c3f9ecd3ecb67cd18323ffd4"
+      "sysroots_sha256": "d8103a6a91b6021dfc9ae96c2faefd8be39c1272c30b566b6a029a0d98b31d23"
     },
     "wasm64-wasip1/core3.0-noeh-nomte-adm16": {
       "archive": "clang-resource-headers.tar.xz",
       "archive_sha256": "74840555ea8f63a71380bd62b9433585c30c7d3e97f2ab90ded554c88a6a96ac",
       "public_headers": "include/sysroot",
-      "sysroots_sha256": "3733e665fb816ff980b9496e58caa7d0c08363d74c665ae4fb90bc68b90a6a5f"
+      "sysroots_sha256": "ae515cb86d7aa896bf29a5c51b72a760724faaf9af09b540e9da1028ff8c9fc3"
     }
   },
   "llvm_revision": "392dfff97d29b59d77e5cac6d4b6ef2585fe7117",
@@ -105,23 +105,23 @@
     "clang": "b2e6eb63d6ea090146fca03ce05e332299d7be398edb07edc639b1444268694e",
     "clang++": "b2e6eb63d6ea090146fca03ce05e332299d7be398edb07edc639b1444268694e",
     "llvm-ar": "790375e11ff542f79c37e7658cd41d0f5dae4ae7315cbd0ad9c00488769c5910",
-    "wasm-ld": "79dda5fec64c1b8ba88763e799d81d5079fec96ede8b4edf87baab0c579949a2"
+    "wasm-ld": "ac33e8d7f32d5a3b5f0981b05fcf4063ebfef470b988d46addea1b4e3cfb1636"
   },
   "sdk_producers": {
-    "compiler_commit": "0ae3e89d4ea44c14574f1d648b41e816c1bc9739",
-    "compiler_llvm_tree": "53b656e121a1c7448693a6da952ad9f4caf24f7d",
-    "guest_commit": "0ae3e89d4ea44c14574f1d648b41e816c1bc9739",
+    "compiler_commit": "6b8328fe161fcb7a9f061fe9e429ff2b233ad9de",
+    "compiler_llvm_tree": "153ff12c3e8d2fb03a210ede04020053c0b556dd",
+    "guest_commit": "31c56717f7dce9a0858ce6973092484f77c20ce5",
     "guest_git_objects": {
       "include/u2rosv2/universal/c": "4a55dcc875b09c458bd8c9c423c74f3f1a4d1fe9",
       "include/u2rosv2/universal/objc": "656357062fd82aa74082dc8fdc5c6ab8e1938d2e",
       "src/compilers/cc/UPSTREAM.json": "04605b640b576b11a0269b494ee7ab997f96ea62",
       "src/compilers/cc/build_sysroot.py": "57d13f146f0bb38bdd38106227ddac2f83232dbb",
       "src/compilers/cc/herbceptions_sysroot.py": "98f18c8acdacb8fa66b1dfaa51567111e4c94e68",
-      "src/compilers/cc/llvm-project": "53b656e121a1c7448693a6da952ad9f4caf24f7d",
+      "src/compilers/cc/llvm-project": "153ff12c3e8d2fb03a210ede04020053c0b556dd",
       "src/compilers/cc/policy/guest_profile.py": "ed3e27e6ab41b600ca58085cfc983bfb8789d4d2",
       "src/compilers/cc/policy/scalar_memory.c": "447f165b88c1cf62126d90daaf59adb32a2d1b19",
       "src/compilers/cc/wasi-libc": "51ea55cf2b1f004838401627f5e8302fd57849de",
-      "src/compilers/objc/driver": "46eb1a409a126adca05dfe03ed29013f613a4a4d",
+      "src/compilers/objc/driver": "266f9a8cdaf989535449c666e6983b98dd797b95",
       "src/compilers/objc/rebuild.py": "ec0d4fd1bb8891354b280f4b86f7ae99c21c3630",
       "src/compilers/objc/upstream.json": "56e5b9b1e72306fb7a210d95f2b3d148445b453a",
       "src/runtimes/objc/bindings": "85f4ea4281791a418227630bb02eb151d2847d88",

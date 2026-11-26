@@ -22,14 +22,14 @@
       "sha256": "6656e9bcd74b1693c6f7080131cf39af3d9ab57e1914fdf7d2a9292d407990ae"
     },
     "wasm-ld": {
-      "bytes": 49760064,
-      "compressed_bytes": 12950148,
-      "compressed_sha256": "dab34ce3d3c6c3705074659c650c243fc8bed58b6c19ebbc3d92e0c8d0c75c1b",
+      "bytes": 49760432,
+      "compressed_bytes": 12949436,
+      "compressed_sha256": "416629093d813e397b1e6a192e2164e35333deecf4461b6cd4a18d1ed6e1109e",
       "format": "tar.xz",
       "host": "linux-aarch64",
       "member": "wasm-ld",
-      "path": "bin/packages/linux-aarch64/wrcc/wasm-ld-dab34ce3d3c6c3705074.tar.xz",
-      "sha256": "42ed557f859b682891ef0f8327bac40f35a87433f206296a2e0aae363b93dc47"
+      "path": "bin/packages/linux-aarch64/wrcc/wasm-ld-416629093d813e397b1e.tar.xz",
+      "sha256": "ad5a6cba0f84fd1f05ef520bbb072656fefc3c4136cc4598126af97d688381be"
     }
   },
   "schema": 1
