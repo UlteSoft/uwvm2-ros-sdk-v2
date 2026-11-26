@@ -1,5 +1,5 @@
 {
-  "build_identity": "1da33c846da0d75f7493151b81f9cac9bfee25ede6924d22a5768ea1e5f955a7",
+  "build_identity": "658269c364c1e6f5d58a8e96dc3a8ef9618b510742a954ad8b2ad15a6c71fb85",
   "compiler_sha256": "39904542ecf4720fa0fdb4004fe7d44dd0ae948e164f3216beb992abbd805666",
   "compiler_version": "clang version 23.1.5\nTarget: wasm32-unknown-wasip1\nThread model: posix\nInstalledDir: /out/producer/bin\nBuild config: +assertions",
   "herbceptions_runtime": true,
@@ -13,7 +13,7 @@
   "recipes_sha256": {
     "build_sysroot.py": "1403036594f2eb5fe9c5841cb5968b81543c66563b93069d5071e3986501123d",
     "herbceptions_sysroot.py": "8ec785213ea6e685350f8f4c08f86d25788186450ae361ec0fdb96a9f37d4736",
-    "policy/guest_profile.py": "b4408311b6136af8f0c45c9b5a188f075a598cd743e53fcd9fe2693e00e3435c",
+    "policy/guest_profile.py": "1f65671f633f850183dc5920e8bcb7977bc20d114a1b75a2f2e9ab407acb3a20",
     "policy/scalar_memory.c": "bed6a1a46e7e105b95390e0c9150737a7176f6a2ca2a1c028a4bef746ef084e3"
   },
   "schema": "uwvm-memtag-sysroot-build-v1",
