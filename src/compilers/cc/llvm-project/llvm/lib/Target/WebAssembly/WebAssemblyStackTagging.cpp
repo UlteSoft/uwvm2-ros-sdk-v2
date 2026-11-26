@@ -6,10 +6,13 @@
 //
 //===----------------------------------------------------------------------===//
 #include "WebAssemblyStackTagging.h"
+#include "WebAssembly.h"
 #include "Utils/WasmAddressSpaces.h"
 #include "llvm/ADT/APInt.h"
 #include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/ADT/SmallPtrSet.h"
+#include "llvm/Analysis/BlockFrequencyInfo.h"
+#include "llvm/Analysis/BranchProbabilityInfo.h"
 #include "llvm/Analysis/LoopInfo.h"
 #include "llvm/BinaryFormat/Wasm.h"
 #include "llvm/IR/Module.h"
@@ -18,6 +21,7 @@
 #include "llvm/IR/Dominators.h"
 #include "llvm/IR/EHPersonalities.h"
 #include "llvm/Transforms/Utils/Cloning.h"
+#include "llvm/Transforms/Utils/CodeExtractor.h"
 #include "llvm/IR/CFG.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/Function.h"
@@ -245,6 +249,337 @@ static bool visitByValUses(Value &Base, const DataLayout &DL, uint64_t Size,
   return true;
 }
 
+static std::optional<unsigned> getByValField(const StructType &Ty,
+                                             const StructLayout &Layout,
+                                             uint64_t Offset, Type *FieldTy) {
+  unsigned Idx = Layout.getElementContainingOffset(Offset);
+  if (!FieldTy->isIntegerTy() || Layout.getElementOffset(Idx) != Offset ||
+      Ty.getElementType(Idx) != FieldTy)
+    return std::nullopt;
+  return Idx;
+}
+
+// An explicit stack or tag inspection makes the physical layout observable.
+static bool inspectsStackFrame(Function &F) {
+  for (Instruction &I : instructions(F)) {
+    auto *Call = dyn_cast<CallBase>(&I);
+    if (!Call)
+      continue;
+    if (Call->isInlineAsm() || Call->hasFnAttr(Attribute::ReturnsTwice) ||
+        Call->isMustTailCall() || isa<CallBrInst>(Call))
+      return true;
+    auto *II = dyn_cast<IntrinsicInst>(Call);
+    if (!II)
+      continue;
+    switch (II->getIntrinsicID()) {
+    case Intrinsic::addressofreturnaddress:
+    case Intrinsic::eh_sjlj_functioncontext:
+    case Intrinsic::eh_sjlj_setjmp:
+    case Intrinsic::eh_sjlj_longjmp:
+    case Intrinsic::frameaddress:
+    case Intrinsic::localescape:
+    case Intrinsic::localrecover:
+    case Intrinsic::read_register:
+    case Intrinsic::read_volatile_register:
+    case Intrinsic::returnaddress:
+    case Intrinsic::sponentry:
+    case Intrinsic::stackaddress:
+    case Intrinsic::stackrestore:
+    case Intrinsic::stacksave:
+    case Intrinsic::write_register:
+      return true;
+    default:
+      if (II->getCalledFunction()->getName().starts_with("llvm.wasm.memtag."))
+        return true;
+    }
+  }
+  return false;
+}
+
+// Follow copies across visible ABI boundaries. A whole-record memcpy may
+// carry padding into sret, so check the uses of that result on both sides
+// of the call as well. Only ordinary accesses to initialized fields can
+// consume data. No address, tag bits or padding byte can escape this graph.
+static bool hasFieldOnlyCopies(CallInst &Root, Argument &Formal, StructType *Ty,
+                               const StructLayout &Layout, uint64_t Size) {
+  const DataLayout &DL = Root.getDataLayout();
+  SmallSetVector<Value *, 8> Objects;
+  SmallPtrSet<Function *, 8> CheckedFunctions;
+  auto AddResult = [&](CallInst &Call, Function &Fn) {
+    for (Argument &A : Fn.args()) {
+      if (!A.hasStructRetAttr() || A.getParamStructRetType() != Ty)
+        continue;
+      unsigned N = A.getArgNo();
+      if (Call.getAttributes().getParamStructRetType(N) != Ty)
+        return false;
+      Value *Actual = Call.getArgOperand(N);
+      auto *Slot = dyn_cast<AllocaInst>(Actual);
+      auto *Result = dyn_cast<Argument>(Actual);
+      if (Slot) {
+        if (!Slot->isStaticAlloca() || Slot->getAllocatedType() != Ty)
+          return false;
+      } else if (&Call == &Root || !Result || Result->getParamStructRetType() != Ty)
+        return false;
+      Objects.insert(&A);
+      Objects.insert(Actual);
+    }
+    return true;
+  };
+  Objects.insert(&Formal);
+  if (!AddResult(Root, *Formal.getParent()))
+    return false;
+  for (unsigned I = 0; I != Objects.size(); ++I) {
+    // This is a profitability analysis, bounded independently of module size.
+    if (Objects.size() > 32)
+      return false;
+    Value *Obj = Objects[I];
+    if (auto *A = dyn_cast<Argument>(Obj);
+        A && CheckedFunctions.insert(A->getParent()).second &&
+        inspectsStackFrame(*A->getParent()))
+      return false;
+    if (!visitByValUses(*Obj, DL, Size, [&](Use &U, uint64_t Offset) {
+          if (auto *L = dyn_cast<LoadInst>(U.getUser()))
+            return L->isSimple() &&
+                   getByValField(*Ty, Layout, Offset, L->getType()).has_value();
+          if (auto *S = dyn_cast<StoreInst>(U.getUser()))
+            return S->isSimple() && S->getPointerOperand() == U.get() &&
+                   getByValField(*Ty, Layout, Offset,
+                                 S->getValueOperand()->getType()).has_value();
+          if (isa<LifetimeIntrinsic>(U.getUser()))
+            return isa<AllocaInst>(Obj) && U.get() == Obj;
+          auto *A = dyn_cast<Argument>(Obj);
+          if (auto *Copy = dyn_cast<MemCpyInst>(U.getUser())) {
+            auto *Out = dyn_cast<Argument>(Copy->getRawDest());
+            auto *In = dyn_cast<Argument>(Copy->getRawSource());
+            auto *Bytes = dyn_cast<ConstantInt>(Copy->getLength());
+            return U.get() == Obj && !Copy->isVolatile() && Bytes &&
+                   Bytes->equalsInt(Size) && Out && In &&
+                   Out->getParamStructRetType() == Ty &&
+                   In->getParamByValType() == Ty && Objects.contains(Out) &&
+                   Objects.contains(In);
+          }
+          auto *Call = dyn_cast<CallInst>(U.getUser());
+          if (!Call || !Call->isArgOperand(&U) || U.get() != Obj ||
+              Call->hasOperandBundles() || !Call->doesNotThrow() ||
+              Call->canReturnTwice())
+            return false;
+          auto *Fn = Call->getCalledFunction();
+          unsigned N = Call->getArgOperandNo(&U);
+          if (!Fn || Fn->isDeclaration() || Fn->isInterposable() ||
+              Fn->isVarArg() ||
+              Fn->getFunctionType() != Call->getFunctionType() ||
+              N >= Fn->arg_size())
+            return false;
+          Argument *Next = Fn->getArg(N);
+          if (Call->getAttributes().getParamByValType(N) == Ty &&
+              Next->getParamByValType() == Ty) {
+            if (!A || A->getParamByValType() != Ty || !AddResult(*Call, *Fn))
+              return false;
+          } else if (Call->getAttributes().getParamStructRetType(N) != Ty ||
+                     Next->getParamStructRetType() != Ty ||
+                     (A && !A->hasStructRetAttr())) {
+            return false;
+          }
+          Objects.insert(Next);
+          return true;
+        }))
+      return false;
+  }
+  return true;
+}
+
+// Move the entire source object into a private frame on the call edge. The
+// original call still makes its own ABI copy. The hot caller has no physical
+// source slot whose ownership could be lost by deferring an operation.
+static bool outlineConditionalByVal(AllocaInst &AI, const DominatorTree &DT,
+                                    const LoopInfo &Loops) {
+  auto *Ty = dyn_cast<StructType>(AI.getAllocatedType());
+  if (!Ty || !AI.isStaticAlloca() || AI.isArrayAllocation() ||
+      AI.isUsedWithInAlloca() || AI.isSwiftError() || AI.isUsedByMetadata() ||
+      AI.hasMetadataOtherThanDebugLoc() ||
+      AI.getAddressSpace() != WebAssembly::WASM_ADDRESS_SPACE_DEFAULT ||
+      !Ty->getNumElements())
+    return false;
+  auto Fields = Ty->elements();
+  // Clang can represent C++ tail padding explicitly in a packed LLVM type.
+  // Such bytes are neither initialized fields nor valid field accesses.
+  if (auto *Tail = dyn_cast<ArrayType>(Fields.back());
+      Ty->isPacked() && Tail && Tail->getNumElements() &&
+      Tail->getElementType()->isIntegerTy(8))
+    Fields = Fields.drop_back();
+  if (Fields.empty() || !llvm::all_of(Fields, [](Type *T) {
+        return T->isIntegerTy(8) || T->isIntegerTy(16) ||
+               T->isIntegerTy(32) || T->isIntegerTy(64);
+      }))
+    return false;
+  const DataLayout &DL = AI.getDataLayout();
+  const StructLayout *Layout = DL.getStructLayout(Ty);
+  uint64_t Size = Layout->getSizeInBytes().getFixedValue();
+  if (Size > kTagGranuleSize.value())
+    return false;
+
+  CallInst *Copy = nullptr;
+  Argument *Formal = nullptr;
+  SmallPtrSet<Instruction *, 8> Setup;
+  SmallVector<bool, 4> Initialized(Fields.size(), false);
+  if (!visitByValUses(AI, DL, Size, [&](Use &U, uint64_t Offset) {
+        if (auto *S = dyn_cast<StoreInst>(U.getUser())) {
+          if (!S->isSimple() || S->getPointerOperand() != U.get() ||
+              S->getMetadata(LLVMContext::MD_DIAssignID))
+            return false;
+          auto Field =
+              getByValField(*Ty, *Layout, Offset, S->getValueOperand()->getType());
+          if (!Field || *Field >= Fields.size() || Initialized[*Field])
+            return false;
+          Initialized[*Field] = true;
+          Setup.insert(S);
+          return true;
+        }
+        auto *Call = dyn_cast<CallInst>(U.getUser());
+        if (!Call || Copy || U.get() != &AI || !Call->isArgOperand(&U) ||
+            !Call->getType()->isVoidTy() || Call->isTailCall() ||
+            Call->hasOperandBundles() || !Call->doesNotThrow() ||
+            Call->canReturnTwice() || Call->doesNotReturn() ||
+            Call->isConvergent() || Call->getCallingConv() != CallingConv::C)
+          return false;
+        Function *Callee = Call->getCalledFunction();
+        unsigned N = Call->getArgOperandNo(&U);
+        if (!Callee || Callee->isDeclaration() || Callee->isInterposable() ||
+            Callee->isVarArg() || Callee->getCallingConv() != CallingConv::C ||
+            Call->getFunctionType() != Callee->getFunctionType() ||
+            N >= Callee->arg_size() ||
+            Call->getAttributes().getParamByValType(N) != Ty ||
+            Callee->getArg(N)->getParamByValType() != Ty)
+          return false;
+        for (Argument &Other : Callee->args())
+          if (Other.getArgNo() != N &&
+              (Other.hasByValAttr() || Other.hasInAllocaAttr() ||
+               Other.hasPreallocatedAttr() || Other.hasSwiftErrorAttr()))
+            return false;
+        Copy = Call;
+        Formal = Callee->getArg(N);
+        return true;
+      }) || !Copy || llvm::is_contained(Initialized, false))
+    return false;
+
+  for (User *U : AI.users())
+    if (auto *GEP = dyn_cast<GetElementPtrInst>(U)) {
+      if (GEP->isUsedByMetadata())
+        return false;
+      Setup.insert(GEP);
+    }
+  BasicBlock *BB = Copy->getParent();
+  Function &F = *AI.getFunction();
+  if (BB->isEntryBlock() || !DT.isReachableFromEntry(BB) ||
+      Loops.getLoopFor(BB) || !llvm::any_of(F, [&](BasicBlock &Exit) {
+        return isa<ReturnInst>(Exit.getTerminator()) &&
+               DT.isReachableFromEntry(&Exit) && !DT.dominates(BB, &Exit);
+      }))
+    return false;
+  // Only the field initialization moves with the call. An intervening
+  // observable instruction, a precomputed address, or a use elsewhere keeps
+  // the old frame. Each initialized byte retains its original store.
+  Instruction *First = Copy;
+  while (Setup.erase(First->getPrevNode()))
+    First = First->getPrevNode();
+  if (!Setup.empty() || !hasFieldOnlyCopies(*Copy, *Formal, Ty, *Layout, Size))
+    return false;
+  // Pay for a helper call only when the enclosing frame usually bypasses it.
+  BranchProbabilityInfo Probabilities(F, Loops);
+  BlockFrequencyInfo Frequencies(F, Probabilities, Loops);
+  if (Frequencies.getBlockFreq(BB).getFrequency() >
+      Frequencies.getEntryFreq().getFrequency() / 2)
+    return false;
+
+  Instruction *OldNext = AI.getNextNode();
+  BasicBlock *Region = BB->splitBasicBlock(First, "memtag.byval");
+  BasicBlock *After = Region->splitBasicBlock(Copy->getNextNode());
+  AI.moveBefore(First->getIterator());
+  CodeExtractor CE({Region}, nullptr, /*AggregateArgs=*/false, nullptr, nullptr,
+                   nullptr, /*AllowVarArgs=*/false, /*AllowAlloca=*/true,
+                   nullptr, {}, "memtag.byval");
+  CodeExtractorAnalysisCache Cache(F);
+  SetVector<Value *> Sinks, Hoists, Inputs, Outputs;
+  BasicBlock *ExitBlock = nullptr;
+  Function *Helper = nullptr;
+  if (CE.isEligible()) {
+    CE.findAllocas(Cache, Sinks, Hoists, ExitBlock);
+    CE.findInputsOutputs(Inputs, Outputs, {});
+    // Keep other frame slots and their source lifetime markers in place.
+    bool ScalarInputs = llvm::all_of(Inputs, [](Value *V) {
+      Type *T = V->getType();
+      return T->isIntegerTy() ||
+             (T->isPointerTy() && T->getPointerAddressSpace() ==
+                                      WebAssembly::WASM_ADDRESS_SPACE_DEFAULT);
+    });
+    if (Sinks.empty() && Hoists.empty() && Outputs.empty() && ScalarInputs) {
+      for (Value *Input : Inputs)
+        CE.excludeArgFromAggregate(Input);
+      Helper = CE.extractCodeRegion(Cache);
+    }
+  }
+  if (Helper) {
+    // CodeExtractor creates a synthetic entry. This is a fixed-size slot,
+    // so put it there for the usual stack owner and unwind instrumentation.
+    AI.moveBefore(Helper->getEntryBlock(), Helper->getEntryBlock().begin());
+    Helper->removeFnAttr(Attribute::InlineHint);
+    Helper->addFnAttr(Attribute::NoInline);
+  } else {
+    AI.moveBefore(OldNext->getIterator());
+  }
+  // Restore the enclosing block. In particular, sibling lifetime markers
+  // bracketing the original call must still form a straight-line interval.
+  MergeBlockIntoPredecessor(BB->getSingleSuccessor());
+  MergeBlockIntoPredecessor(After);
+  return Helper != nullptr;
+}
+
+struct WebAssemblyOutlineByVal : ModulePass {
+  static char ID;
+  WebAssemblyOutlineByVal() : ModulePass(ID) {}
+
+  bool runOnModule(Module &M) override {
+    auto *Sharing = M.getModuleFlag("wasm-feature-shared-mem");
+    auto *Prefix = mdconst::dyn_extract_or_null<ConstantInt>(Sharing);
+    if (Sharing ? !Prefix || !Prefix->equalsInt(wasm::WASM_FEATURE_PREFIX_DISALLOWED)
+                : !PrivateMemory)
+      return false;
+    bool Changed = false;
+    for (Function &F : M) {
+      if (F.isDeclaration() || !F.hasFnAttribute(Attribute::SanitizeMemTag) ||
+          !F.doesNotThrow() || F.isVarArg() || F.hasOptNone() || F.hasOptSize() ||
+          F.hasFnAttribute("wasm-export-name") ||
+          F.hasFnAttribute("wasm-import-name") ||
+          F.hasFnAttribute("wasm-import-module") ||
+          F.hasFnAttribute(Attribute::Convergent) ||
+          F.hasFnAttribute(Attribute::NoOutline) ||
+          F.hasFnAttribute(Attribute::AlwaysInline) ||
+          F.hasFnAttribute(Attribute::Naked) ||
+          F.hasFnAttribute(Attribute::ReturnsTwice))
+        continue;
+      SmallVector<AllocaInst *, 4> Slots;
+      for (Instruction &I : F.getEntryBlock())
+        if (auto *AI = dyn_cast<AllocaInst>(&I);
+            AI && isa<StructType>(AI->getAllocatedType()))
+          Slots.push_back(AI);
+      if (Slots.empty() || inspectsStackFrame(F))
+        continue;
+      DominatorTree DT(F);
+      LoopInfo Loops(DT);
+      for (AllocaInst *AI : Slots) {
+        if (outlineConditionalByVal(*AI, DT, Loops)) {
+          Changed = true;
+          break;
+        }
+      }
+    }
+    if (Changed)
+      M.setModuleFlag(Module::Error, "wasm-feature-shared-mem",
+                      wasm::WASM_FEATURE_PREFIX_DISALLOWED);
+    return Changed;
+  }
+};
+
 // A byval operand supplies bytes for a separate call-duration copy. If the
 // caller constructs precisely the same record in each iteration and never
 // exposes its source address, materialize those bytes once in this frame.
@@ -266,12 +601,6 @@ static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops) {
   if (Size > kTagGranuleSize.value())
     return false;
   const StructLayout *Layout = DL.getStructLayout(Ty);
-  auto FieldIndex = [&](uint64_t Offset, Type *T) -> std::optional<unsigned> {
-    unsigned Idx = Layout->getElementContainingOffset(Offset);
-    if (Layout->getElementOffset(Idx) != Offset || Ty->getElementType(Idx) != T)
-      return std::nullopt;
-    return Idx;
-  };
 
   SmallVector<StoreInst *, 4> Stores(Ty->getNumElements(), nullptr);
   LifetimeIntrinsic *Start = nullptr, *End = nullptr;
@@ -291,7 +620,7 @@ static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops) {
           if (!C || !S->isSimple() || S->getPointerOperand() != U.get() ||
               S->getMetadata(LLVMContext::MD_DIAssignID))
             return false;
-          auto Idx = FieldIndex(Offset, C->getType());
+          auto Idx = getByValField(*Ty, *Layout, Offset, C->getType());
           if (!Idx || Stores[*Idx])
             return false;
           Stores[*Idx] = S;
@@ -335,7 +664,7 @@ static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops) {
   if (!visitByValUses(*Formal, DL, Size, [&](Use &U, uint64_t Offset) {
         auto *L = dyn_cast<LoadInst>(U.getUser());
         return L && L->isSimple() &&
-               FieldIndex(Offset, L->getType()).has_value();
+               getByValField(*Ty, *Layout, Offset, L->getType()).has_value();
       }))
     return false;
 
@@ -901,6 +1230,15 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
     M.setModuleFlag(Module::Error, "wasm-feature-shared-mem",
                     wasm::WASM_FEATURE_PREFIX_DISALLOWED);
   return true;
+}
+
+char WebAssemblyOutlineByVal::ID = 0;
+INITIALIZE_PASS(WebAssemblyOutlineByVal, "wasm-outline-byval",
+                "Outline conditional private WebAssembly byval construction",
+                false, false)
+
+ModulePass *llvm::createWebAssemblyOutlineByValPass() {
+  return new WebAssemblyOutlineByVal();
 }
 
 char WebAssemblyStackTagging::ID = 0;

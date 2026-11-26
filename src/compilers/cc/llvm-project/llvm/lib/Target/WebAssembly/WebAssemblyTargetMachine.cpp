@@ -126,6 +126,7 @@ LLVMInitializeWebAssemblyTarget() {
   initializeWebAssemblyMCLowerPrePassPass(PR);
   initializeWebAssemblyFixBrTableDefaultsPass(PR);
   initializeWebAssemblyDAGToDAGISelLegacyPass(PR);
+  initializeWebAssemblyOutlineByValPass(PR);
   initializeWebAssemblyStackTaggingPass(PR);
   initializeWebAssemblyGlobalsTaggingPass(PR);
 }
@@ -622,9 +623,10 @@ void WebAssemblyPassConfig::addIRPasses() {
   // to match.
   addPass(createWebAssemblyFixFunctionBitcasts());
 
-  // Optimize "returned" function attributes.
-  if (getOptLevel() != CodeGenOptLevel::None)
+  if (getOptLevel() != CodeGenOptLevel::None) {
     addPass(createWebAssemblyOptimizeReturned());
+    addPass(createWebAssemblyOutlineByValPass());
+  }
 
   addPass(createWebAssemblyGlobalsTaggingPass());
   addPass(createWebAssemblyStackTaggingPass());

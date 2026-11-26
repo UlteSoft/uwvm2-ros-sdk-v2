@@ -82,6 +82,9 @@ FunctionPass *createWebAssemblyDebugFixup();
 FunctionPass *createWebAssemblyPeephole();
 ModulePass *createWebAssemblyMCLowerPrePass();
 
+ModulePass *createWebAssemblyOutlineByValPass();
+void initializeWebAssemblyOutlineByValPass(PassRegistry &);
+
 ModulePass *createWebAssemblyGlobalsTaggingPass();
 void initializeWebAssemblyGlobalsTaggingPass(PassRegistry &);
 
