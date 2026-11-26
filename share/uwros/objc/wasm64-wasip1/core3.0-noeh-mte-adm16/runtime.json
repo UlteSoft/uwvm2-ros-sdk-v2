@@ -1,5 +1,5 @@
 {
-  "compiler_sha256": "39904542ecf4720fa0fdb4004fe7d44dd0ae948e164f3216beb992abbd805666",
+  "compiler_sha256": "4d49e7351bd7cb82c8b23c8f563a692e837b4c3d71cd4f0f6f08b82ea3c8a6bb",
   "compiler_source_sha256": "0847bc2b8ff0f61c806784b0e81b39df4f7f40cf51295b24a6a14b9930c16afd",
   "files": {
     "include/sysroot/objc/Availability.h": "be633a26832062b5d9eb4c2ee37b4dd60190ac068a40686df02b03d8cedb0a0c",
@@ -45,5 +45,5 @@
     "wasm_version": "3.0"
   },
   "runtime_source_sha256": "b2e6286f0d0f4aae42baa45abfe4933a999bdc60a98ba3586873c69417e0fb92",
-  "sysroot_sha256": "9f56ee6407f440589b5bbc6d9b05b4a4c146601b83a7495a016c5a5e3667747a"
+  "sysroot_sha256": "2f468e1bc1a88f28dcc111de67fd1f225e0750591a2d4af822c7a76a785df8d8"
 }
