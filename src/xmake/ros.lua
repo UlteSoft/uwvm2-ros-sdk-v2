@@ -2,8 +2,18 @@
 local sdk = path.directory(path.directory(path.absolute(os.scriptdir())))
 set_defaultplat("wasm-wasip1")
 set_allowedplats("wasm-wasip1", "wasm-wasip1-threads")
--- The public C-family selection owns this catalog. Script backends keep theirs under libexec.
-if os.isfile(path.join(sdk, "share/toolchains/portable/distribution.json")) then
+if os.isfile(path.join(sdk, "bin/wrwat")) then
+    -- WAT import ABIs do not require a prebuilt sysroot.
+    local archs = {"wasm32", "wasm64"}
+    for _, width in ipairs({32, 64}) do
+        for ignored = 0, width - 1 do
+            table.insert(archs, "wasm" .. width .. "_adm" .. ignored)
+        end
+    end
+    set_defaultarchs("wasm64_adm16")
+    set_allowedarchs(archs)
+elseif os.isfile(path.join(sdk, "share/toolchains/portable/distribution.json")) then
+    -- The public C-family selection owns this catalog. Script backends keep theirs under libexec.
     set_defaultarchs("wasm64_adm16")
     set_allowedarchs("wasm32", "wasm64", "wasm64_adm16")
 else

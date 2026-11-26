@@ -46,7 +46,7 @@ Save this wasm32 guest as `probe.wat`. It writes argument sizes into its first, 
 wrwat probe.wat --target wasm32 --memory64 --wasip1-import args_sizes_get --build-receipt -o probe.wasm
 ```
 
-In an Xmake WAT target, use `set_wros_profile({abi = "wasm32", memory64 = true})` and `add_wros_wasip1_imports("args_sizes_get")` for this guest. For an explicit ADM import ABI, use e.g. `abi = "wasm32_adm7"` or `abi = "wasm64_adm16"`. Xmake passes that spelling through to wrwat. The decimal suffix ranges from 0 to 31 on wasm32 or 0 to 63 on wasm64, without leading zeroes. Omitting `abi` selects the configured Xmake architecture.
+In an Xmake WAT target, use `set_wros_profile({abi = "wasm32", memory64 = true})` and `add_wros_wasip1_imports("args_sizes_get")` for this guest. With no ABI or architecture selected, Xmake uses `wasm64_adm16`. Use `xmake f -a wasm32`, `xmake f -a wasm64` or `xmake f -a wasm64_adm16` to select a release ABI. WAT also accepts `wasm32_admN` for N from 0 to 31 and `wasm64_admN` for N from 0 to 63, in decimal without leading zeroes. An explicit target profile such as `set_wros_profile({abi = "wasm32_adm7"})` takes precedence over `-a`. Both forms select the import ABI. Each memory keeps the type declared in the WAT.
 
 For the separate `wasi.thread-spawn` import, select `--threads --shared-memory MODULE FIELD` on the wrwat command line. Its signature is `(param i32) (result i32)` on both targets. The owner must be a bounded shared memory import of the target width with the implicit 64 KiB page size. A runnable worker exports a locally defined `wasi_thread_start(i32, i32)` with no result.
 

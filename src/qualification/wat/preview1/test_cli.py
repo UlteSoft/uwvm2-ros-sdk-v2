@@ -1,6 +1,7 @@
 """Check the restricted Preview 1 ABI and mixed memory CLI of an installed WAT SDK."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -121,26 +122,48 @@ def check(sdk, work):
 
 
 def check_xmake_abis(sdk, work):
-    """Compare the installed build adapter with wrwat for each explicit WAT import ABI."""
+    """Compare the installed Xmake entry point with wrwat, including their defaults."""
     platform = json.loads((sdk / "selection.json").read_bytes())["platform"]
-    adapter = [sys.executable, "-I", "-B", sdk / "tools/xmake/build_guest.py", "--sdk", sdk, "--language", "wat",
-               "--platform", platform, "--core", "3.0", "--memory64", "--no-mte", "--no-eh", "--no-threads"]
-    for abi in ("wasm32", "wasm32_adm0", "wasm32_adm31", "wasm64_adm16", "wasm64_adm63"):
+    xmake = sdk / "bin/xmake"
+    for arch, override in ((None, None), ("wasm32", None), ("wasm64", None), ("wasm64_adm16", None),
+                           ("wasm32_adm31", None), ("wasm64_adm63", None), ("wasm64_adm0", "wasm32_adm0")):
+        abi = override or arch or "wasm64_adm16"
         bits = 64 if abi.startswith("wasm64") else 32
         field = "args_sizes_get_wasm64" if bits == 64 else "args_sizes_get"
-        src = HERE / "mixed32.wat"
-        if bits == 64:
-            src = work / "p64.wat"
-            src.write_text(f'(module (import "{P1}" "{field}" (func (param i64 i64) (result i32))))')
-        original = work / ("direct-" + abi + ".wasm")
-        subprocess.run([sdk / "bin/wrwat", src, "--target", abi, "--memory64", "--no-mte", "--no-eh",
+        project = work / (arch or "default")
+        project.mkdir()
+        env = dict(os.environ, UWVM_ROS_SDK_ROOT=str(sdk), XMAKE_CONFIGDIR=str(project / ".xmake"))
+        src = project / "guest.wat"
+        src.write_text(f'(module (import "{P1}" "{field}" (func (param i{bits} i{bits}) (result i32))) (memory 1))')
+        profile_abi = f'abi = "{override}", ' if override else ""
+        (project / "xmake.lua").write_text(f'''includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+target("guest")
+    set_kind("binary")
+    set_language("wat")
+    set_wros_profile({{{profile_abi}memory64 = true, mte = false, eh = false}})
+    add_wros_wasip1_imports("{field}")
+    add_files("guest.wat")
+target_end()
+''')
+        if arch:
+            subprocess.run([xmake, "f", "-a", arch], cwd=project, env=env, check=True, timeout=60)
+        build = subprocess.run([xmake, "build", "-j1", "-v"], cwd=project, env=env,
+                               check=True, capture_output=True, text=True, timeout=60)
+        assert f"--abi {abi} " in build.stdout, build.stdout
+        original = project / "direct.wasm"
+        target = ["--target", abi] if arch else []
+        subprocess.run([sdk / "bin/wrwat", src, *target, "--memory64", "--no-mte", "--no-eh",
                         "--wasip1-import", field, "--build-receipt", "-o", original], check=True, timeout=30)
         receipt = json.loads(original.with_suffix(".wasm.wros-wat.json").read_bytes())
-        assert (receipt["target"], receipt["address_bits"]) == (abi, bits)
-        output = work / (abi + ".wasm")
-        subprocess.run([*adapter, "--abi", abi, "--wasip1-import", field, "-o", output, src], check=True, timeout=30)
+        assert (receipt["target"], receipt["address_bits"], receipt["memories"][0]["memory"]["width"]) == (abi, bits, 32)
+        output, = (project / "build").rglob("guest.wasm")
         assert output.read_bytes() == original.read_bytes()
+    adapter = [sys.executable, "-I", "-B", sdk / "tools/xmake/build_guest.py", "--sdk", sdk, "--language", "wat",
+               "--platform", platform, "--core", "3.0", "--memory64", "--no-mte", "--no-eh", "--no-threads"]
     for abi in ("wasm32_adm01", "wasm32_adm32", "wasm64_adm64"):
+        configured = subprocess.run([xmake, "f", "-a", abi], cwd=project, env=env, stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, text=True, timeout=60)
+        assert configured.returncode and abi in configured.stdout and "not a valid" in configured.stdout
         result = subprocess.run([*adapter, "--abi", abi, "-o", work / "invalid.wasm", HERE / "mixed32.wat"],
                                 capture_output=True, text=True, timeout=30)
         assert result.returncode and "expected _admN" in result.stderr
