@@ -46,7 +46,9 @@
 wrwat probe.wat --target wasm32 --memory64 --wasip1-import args_sizes_get --build-receipt -o probe.wasm
 ```
 
-此 guest 的 Xmake WAT 目标可设置 `set_wros_profile({abi = "wasm32", memory64 = true})` 和 `add_wros_wasip1_imports("args_sizes_get")`。若导入独立的 `wasi.thread-spawn`，请在 wrwat 命令行指定 `--threads --shared-memory MODULE FIELD`。该函数在两种目标上的签名均为 `(param i32) (result i32)`。所选内存必须是有上限的共享内存导入，位宽与目标一致，使用隐式的 64 KiB 页。运行线程还需要调用方导出本地定义的 `wasi_thread_start(i32, i32)`，返回值为空。
+此 guest 的 Xmake WAT 目标可设置 `set_wros_profile({abi = "wasm32", memory64 = true})` 和 `add_wros_wasip1_imports("args_sizes_get")`。显式指定 ADM 导入 ABI 时可写 `abi = "wasm32_adm7"` 或 `abi = "wasm64_adm16"`，Xmake 将该拼写原样传给 wrwat。十进制后缀在 wasm32 上取 0 至 31，在 wasm64 上取 0 至 63，不能带前导零。省略 `abi` 时沿用 Xmake 配置中的架构。
+
+若导入独立的 `wasi.thread-spawn`，请在 wrwat 命令行指定 `--threads --shared-memory MODULE FIELD`。该函数在两种目标上的签名均为 `(param i32) (result i32)`。所选内存必须是有上限的共享内存导入，位宽与目标一致，使用隐式的 64 KiB 页。运行线程还需要调用方导出本地定义的 `wasi_thread_start(i32, i32)`，返回值为空。
 
 `--build-receipt` 生成的回执记录 `target`、ABI 位宽 `address_bits`、实际启用的 `memory64` 特性、按真实索引排列的 `memories` 和按名称排序的精确字段列表 `wasip1_imports`。回执也记录 `shared_memory`、`thread_spawn`、`ros_operations` 以及源码、输出和汇编器的摘要。`-g` 可生成名称和 DWARF 调试信息。源码安装包含可编辑的 `src/compilers/wrwat`、Cargo 锁、依赖源码和重建脚本。
 

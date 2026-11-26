@@ -31,8 +31,9 @@ function configure(target, sdk)
     local abi = value(target, "abi") or target:arch()
     local width, ignored = abi:match("^wasm(%d+)_adm(%d+)$")
     if width then
-        assert(cfamily and (width == "32" or width == "64") and tostring(tonumber(ignored)) == ignored
-               and tonumber(ignored) < tonumber(width), "invalid C-family WasmADM pointer ABI")
+        assert((cfamily or lang == "wat") and (width == "32" or width == "64")
+               and tostring(tonumber(ignored)) == ignored and tonumber(ignored) < tonumber(width),
+               "invalid WasmADM pointer ABI")
     else
         assert(abi == "wasm32" or abi == "wasm64", "invalid guest pointer ABI")
     end

@@ -116,14 +116,34 @@ def check(sdk, work):
     assemble(guest.replace('"next" (func (result i32))', '"next" (func (result i64))'), *flags,
              error="differs from its provider")
 
-    # Go through the WAT project's installed build adapter using the same ABI and memory gate.
-    xmake_wasm = work / "xmake.wasm"
-    platform = json.loads((sdk / "selection.json").read_bytes())["platform"]
-    subprocess.run([sys.executable, "-I", "-B", sdk / "tools/xmake/build_guest.py", "--sdk", sdk, "--language", "wat",
-                    "--platform", platform, "--core", "3.0", "--abi", "wasm32", "--memory64", "--no-mte", "--no-eh",
-                    "--no-threads", *selected, "-o", xmake_wasm, HERE / "mixed32.wat"], check=True, timeout=30)
-    assert xmake_wasm.read_bytes() == mixed_wasm.read_bytes()
+    check_xmake_abis(sdk, work)
     print(f"{count} assembler cases and the Xmake build adapter passed")
+
+
+def check_xmake_abis(sdk, work):
+    """Compare the installed build adapter with wrwat for each explicit WAT import ABI."""
+    platform = json.loads((sdk / "selection.json").read_bytes())["platform"]
+    adapter = [sys.executable, "-I", "-B", sdk / "tools/xmake/build_guest.py", "--sdk", sdk, "--language", "wat",
+               "--platform", platform, "--core", "3.0", "--memory64", "--no-mte", "--no-eh", "--no-threads"]
+    for abi in ("wasm32", "wasm32_adm0", "wasm32_adm31", "wasm64_adm16", "wasm64_adm63"):
+        bits = 64 if abi.startswith("wasm64") else 32
+        field = "args_sizes_get_wasm64" if bits == 64 else "args_sizes_get"
+        src = HERE / "mixed32.wat"
+        if bits == 64:
+            src = work / "p64.wat"
+            src.write_text(f'(module (import "{P1}" "{field}" (func (param i64 i64) (result i32))))')
+        original = work / ("direct-" + abi + ".wasm")
+        subprocess.run([sdk / "bin/wrwat", src, "--target", abi, "--memory64", "--no-mte", "--no-eh",
+                        "--wasip1-import", field, "--build-receipt", "-o", original], check=True, timeout=30)
+        receipt = json.loads(original.with_suffix(".wasm.wros-wat.json").read_bytes())
+        assert (receipt["target"], receipt["address_bits"]) == (abi, bits)
+        output = work / (abi + ".wasm")
+        subprocess.run([*adapter, "--abi", abi, "--wasip1-import", field, "-o", output, src], check=True, timeout=30)
+        assert output.read_bytes() == original.read_bytes()
+    for abi in ("wasm32_adm01", "wasm32_adm32", "wasm64_adm64"):
+        result = subprocess.run([*adapter, "--abi", abi, "-o", work / "invalid.wasm", HERE / "mixed32.wat"],
+                                capture_output=True, text=True, timeout=30)
+        assert result.returncode and "expected _admN" in result.stderr
 
 
 if __name__ == "__main__":

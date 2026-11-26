@@ -116,8 +116,8 @@ def main():
     selection = json.loads((args.sdk / "selection.json").read_bytes())
     if args.platform != selection["platform"] or args.language != selection["language"]:
         p.error("the requested platform and language must match the installed SDK selection")
-    # Each C-family driver checks the requested pointer ABI against its installed sysroot.
-    if args.language not in CFAMILY and args.abi not in ("wasm32", "wasm64"):
+    # wrwat validates its import ABI. Each C-family driver checks the ABI against its installed sysroot.
+    if args.language not in CFAMILY and args.language != "wat" and args.abi not in ("wasm32", "wasm64"):
         p.error("this language supports wasm32 or wasm64 guest ABIs")
     env = dict(os.environ, TMPDIR=str(args.output.parent.resolve()), PYTHONDONTWRITEBYTECODE="1")
     if args.language not in CFAMILY and (args.I or args.D or args.export or args.std or args.link_library):
