@@ -29,6 +29,7 @@ COMMON = (
     "install/qualification.py", "install/local_release.py", "install/artifacts.py", "install/compiler.py",
     "install/guest_profile.py", "install/imports.py", "install/frontend.py", "install/cc_policy.py",
     "install/optional_isa.py", "install/primary_layout.py", "install/scalar_memory.c",
+    "install/shared_allocator.py", "install/shared_allocator.c",
     "install/portable_cc.py", "install/sysroot_layout.py", "share/abi/ros.json",
 )
 SDK_INPUTS = {"c": ("bin/wrc", "include/u2rosv2/universal/c"), "cpp": ("bin/wrcc", "include/u2rosv2/universal/c++")}
@@ -308,7 +309,7 @@ def verify(artifact, receipt, vm, approved_sha256, sdk=ROOT):
     if "shared_memory_pages" in r and (r["language"] not in {"c", "cpp", "fortran"}
                                       or type(r["shared_memory_pages"]) is not int):
         raise ValueError("invalid shared memory build contract")
-    if "guest_imports" in r and (r["language"] not in {"c", "cpp"} or not isinstance(r["guest_imports"], dict)):
+    if "guest_imports" in r and (r["language"] not in {"c", "cpp", "objc", "objcpp"} or not isinstance(r["guest_imports"], dict)):
         raise ValueError("invalid guest function build contract")
     if "memory_imports" in r and r["language"] not in {"c", "cpp", "objc", "objcpp"}:
         raise ValueError("invalid C-family memory import contract")
@@ -318,6 +319,11 @@ def verify(artifact, receipt, vm, approved_sha256, sdk=ROOT):
     if "primary_layout" in r or "primary_layout_peers" in r:
         from primary_layout import verify as verify_layout
         verify_layout(content, r.get("primary_layout"), r.get("memory_imports", []), r.get("primary_layout_peers"))
+    if "shared_allocator" in r:
+        import shared_allocator
+        from primary_layout import primary_import
+        shared_allocator.verify(content, r["shared_allocator"], r.get("primary_layout"), primary_import(r.get("memory_imports", [])),
+                                Profile.from_receipt(profile), r.get("guest_imports"))
     if any(name in ("linking", NOTE) for _, _, name, _ in sections(content)):
         raise ValueError("deployment verification requires a linked Wasm module")
     if (profile["mte"] is not True or r.get("format") != "wros-build-receipt" or r.get("mode") != "strict"

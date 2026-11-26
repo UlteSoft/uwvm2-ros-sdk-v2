@@ -12,6 +12,7 @@ import artifacts
 import qualification
 import optional_isa
 import primary_layout
+import shared_allocator
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -125,6 +126,10 @@ def read_guest_contracts(specs):
 
 
 def memory_import_arguments(parser):
+    shared_allocator.arguments(parser)
+    parser.add_argument("--guest-import", action="append", nargs=3, default=[],
+                        metavar=("MODULE", "PEER_WASM", "FUNCTIONS"),
+                        help="import selected comma-separated numeric functions from a linked app.<id> guest")
     parser.add_argument("--primary-layout", nargs=2, metavar=("PLAN_JSON", "MODULE"),
                         help="place linked static storage and stack in a named region of checked memory zero")
     parser.add_argument("--primary-layout-peer", action="append", nargs=3, default=[],
@@ -322,9 +327,6 @@ def main(language, compile_native):
                         help="link a named bundled WASIp1 archive after the application inputs")
     parser.add_argument("--export", action="append", default=[])
     memory_import_arguments(parser)
-    parser.add_argument("--guest-import", action="append", nargs=3, default=[],
-                        metavar=("MODULE", "PEER_WASM", "FUNCTIONS"),
-                        help="import selected comma-separated numeric functions from a linked app.<id> guest")
     parser.add_argument("-O", choices=list("0123sz"))
     parser.add_argument("-g", "--debug", dest="g", action="store_true", default=None)
     parser.add_argument("--no-debug", dest="g", action="store_false", default=None)
@@ -350,7 +352,9 @@ def main(language, compile_native):
         shared_flags += primary_import_flags(profile, memories, a.shared_memory_pages)
         layout = primary_layout.select(a, memories)
         shared_flags += primary_layout.link_flags(layout)
-        layout_peers = primary_layout.check_peers(a.primary_layout_peer, layout, memories, contracts)
+        allocator = shared_allocator.select(a, layout, memories, contracts)
+        shared_flags += shared_allocator.link_flags(allocator, profile, a.reactor)
+        layout_peers = primary_layout.check_peers(a.primary_layout_peer, layout, memories, contracts, allocator)
         library_flags = sysroot_link_flags(a.libraries, a.compile_only)
         disabled = optional_isa.restrictions(a, profile)
         if disabled and (a.require_qualified or selected is not None):
@@ -400,6 +404,10 @@ def main(language, compile_native):
             inputs = artifacts.stage_inputs(sources, Path(td), profile.to_dict(), record["compiler_sha256"], record["closure_sha256"], a.toolchain, qualification.object_releases(admission), disabled=disabled)
             if not a.compile_only:
                 command.extend(optional_isa.link_flags(disabled, profile, record))
+                allocator_inputs = shared_allocator.link_inputs(
+                    allocator, Path(td), profile, a.toolchain, record, optional_isa.flags(a, profile),
+                    lambda cmd: compile_native(cmd, record["compiler_sha256"]))
+                inputs = [*allocator_inputs, *inputs]
             command += [*map(str, inputs), "-o",str(staged)]
             if not a.compile_only:
                 if "herbceptions_archive" in record:
@@ -420,6 +428,9 @@ def main(language, compile_native):
                 data = artifacts.strip_notes(data)
                 data, layout_receipt = primary_layout.finish(data, layout, a.export, memories, layout_peers)
                 admission.update(layout_receipt)
+                if allocator:
+                    shared_allocator.verify(data, allocator, layout, primary_layout.primary_import(memories), profile, contracts)
+                    admission["shared_allocator"] = allocator
                 audit(data, profile, a.shared_memory_pages, memory64=a.memory64, guest_imports=contracts, memory_imports=memories)
                 if memories:
                     admission["memory_imports"] = memories

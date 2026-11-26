@@ -181,6 +181,7 @@ def make_command(toolchain, receipts, profile, language, arguments, verify=False
     flags += ["-fsanitize=memtag" if profile.mte else "-fno-sanitize=memtag"]
     if profile.mte and not profile.threads and target.get("private_memtag_stack") is True:
         flags += ["-mllvm", "-wasm-memtag-private-memory"]
+    runtime_cc = [str(compiler), *flags]
     if herbceptions is not None:
         flags.append("-fherbceptions" if herbceptions else "-fno-herbceptions")
     if profile.exceptions == "eh":
@@ -196,6 +197,7 @@ def make_command(toolchain, receipts, profile, language, arguments, verify=False
                   compiler_sha256=compiler_sha256, sysroot_producer_sha256=value["compiler_sha256"],
                   qualified=bool(target.get("qualified", False)), authority_grants=[],
                   runtime_isa_flags=target.get("runtime_isa_flags"))
+    record.update(runtime_cc=runtime_cc, libc_archive=str(root / "lib" / profile.triple / "libc.a"))
     if herbceptions:
         record["herbceptions_archive"] = str(herb_archive)
     return command, record

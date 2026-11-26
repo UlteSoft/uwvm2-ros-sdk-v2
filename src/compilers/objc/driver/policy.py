@@ -16,9 +16,10 @@ sys.path[:0] = [str(SDK / "install"), str(HERE)]
 import artifacts
 import optional_isa
 import primary_layout
+import shared_allocator
 import qualification
 from compiler import digest, make_command
-from frontend import (audit, memory_import_arguments, primary_import_flags, read_memory_contracts,
+from frontend import (audit, memory_import_arguments, primary_import_flags, read_guest_contracts, read_memory_contracts,
                       shared_memory_link_flags, sysroot_link_flags)
 from guest_profile import CFAMILY_DEFAULT, Profile
 from portable_cc import prepare
@@ -75,6 +76,9 @@ def main(language, descriptor, arguments):
     if args.compile_only and args.shared_memory_pages is not None:
         parser.error("--shared-memory-pages requires a final link")
     profile = Profile.for_target(args.target, args.core, args.threads, args.mte, "eh" if args.eh else "noeh")
+    if args.compile_only and args.guest_import:
+        parser.error("--guest-import is a final-link option")
+    contracts = read_guest_contracts(args.guest_import)
     memories = read_memory_contracts(args.memory_import, args.compile_only)
     layout = primary_layout.select(args, memories)
     args.mte = profile.mte
@@ -119,7 +123,9 @@ def main(language, descriptor, arguments):
     link_flags = shared_memory_link_flags(profile, args.shared_memory_pages, wasi_crt=not args.reactor)
     link_flags += primary_import_flags(profile, memories, args.shared_memory_pages)
     link_flags += primary_layout.link_flags(layout)
-    layout_peers = primary_layout.check_peers(args.primary_layout_peer, layout, memories)
+    allocator = shared_allocator.select(args, layout, memories, contracts)
+    link_flags += shared_allocator.link_flags(allocator, profile, args.reactor)
+    layout_peers = primary_layout.check_peers(args.primary_layout_peer, layout, memories, contracts, allocator)
     if args.reactor:
         link_flags.extend(["-nostartfiles", "-Wl,--no-entry"])
     if args.wasi_reactor:
@@ -146,7 +152,10 @@ def main(language, descriptor, arguments):
             inputs[index] = obj
         if not args.compile_only:
             link_flags.extend(optional_isa.link_flags(disabled, profile, record))
-            command = [*common, *link_flags, *inputs, runtime / "libuwrosobjc.a",
+            allocator_inputs = shared_allocator.link_inputs(
+                allocator, work, profile, tools, record, optional_isa.flags(args, profile),
+                lambda cmd: compile_native(channel, cmd))
+            command = [*common, *link_flags, *allocator_inputs, *inputs, runtime / "libuwrosobjc.a",
                        runtime / "libobjc.a", *library_flags]
             if profile.exceptions == "eh":
                 command.append("-lunwind")
@@ -158,7 +167,10 @@ def main(language, descriptor, arguments):
         else:
             data = artifacts.strip_notes(data)
             data, layout_receipt = primary_layout.finish(data, layout, args.export, memories, layout_peers)
-            audit(data, profile, args.shared_memory_pages, memory64=args.memory64, memory_imports=memories)
+            if allocator:
+                shared_allocator.verify(data, allocator, layout, primary_layout.primary_import(memories), profile, contracts)
+                layout_receipt["shared_allocator"] = allocator
+            audit(data, profile, args.shared_memory_pages, memory64=args.memory64, guest_imports=contracts, memory_imports=memories)
         result.write_bytes(data)
         build = {"format": "wros-build-receipt", "language": language, "profile": profile.to_dict(),
                  "settings": {"optimization": args.O, "debug": args.g}, "memory64": args.memory64,
@@ -167,6 +179,8 @@ def main(language, descriptor, arguments):
                  "optional_isa": optional_isa.receipt(args, profile), "compiler_sha256": record["compiler_sha256"],
                  "sysroot_sha256": record["closure_sha256"], "objc_runtime_sha256": language_closure}
         build.update(layout_receipt)
+        if contracts:
+            build["guest_imports"] = contracts
         if memories:
             build["memory_imports"] = memories
         if args.shared_memory_pages is not None:

@@ -61,6 +61,9 @@ def select(options, memories):
     filename, module = options.primary_layout
     inputs = [filename, *(path for _, _, _, path in options.memory_import)]
     inputs.extend(path for _, path, _ in getattr(options, "guest_import", []))
+    allocator_import = getattr(options, "import_allocator", None)
+    if allocator_import:
+        inputs.extend((allocator_import[1], allocator_import[1] + ".wros-build.json"))
     for _, path, _ in options.primary_layout_peer:
         inputs.extend((path, path + ".wros-build.json"))
     outputs = {options.output.resolve()}
@@ -74,7 +77,8 @@ def select(options, memories):
     if owner["module"] in regions:
         raise ValueError("the primary owner must have a distinct module name")
     owner_path = next(path for index, _, _, path in options.memory_import if int(index) == 0)
-    check_owner(Path(owner_path), owner, regions)
+    shared_heap = getattr(options, "provide_allocator", False) or allocator_import
+    check_owner(Path(owner_path), owner, regions, shared_heap=bool(shared_heap))
     return {"regions": regions, "module": module}
 
 
@@ -144,7 +148,7 @@ def active_segments(body, selected_index, width):
     body.end()
 
 
-def check_owner(path, owner, regions):
+def check_owner(path, owner, regions, *, shared_heap=False):
     """Keep owner initializers out of reservations and exclude an unmeasured C primary stack."""
     data = artifacts.read_bounded(path)
     if hashlib.sha256(data).hexdigest() != owner["sha256"]:
@@ -173,6 +177,8 @@ def check_owner(path, owner, regions):
             for offset, size in active_segments(body, index, memory["width"]):
                 if offset > initial - size:
                     raise ValueError("primary owner initializer exceeds its initial memory")
+                if shared_heap and size and offset + size > ends[-1]:
+                    raise ValueError("primary owner initializer overlaps the shared allocator heap")
                 slot = bisect_right(ends, offset)
                 if size and slot < len(spans) and spans[slot][0] < offset + size:
                     raise ValueError(f"{spans[slot][2]}: primary layout overlaps the owner's active data")
@@ -242,7 +248,38 @@ def verify(data, record, memories, peers=None):
                 raise ValueError("invalid primary layout peer digests in receipt")
 
 
-def check_peers(specs, layout, memories, guest_imports=None):
+def checked_peer(name, filename, approved, layout, owner):
+    """Verify one immutable receipt, its linked bytes, layout and primary memory owner."""
+    from frontend import checked_memory_bindings
+    if not HEX.fullmatch(approved):
+        raise ValueError(f"{name}: expected the approved SHA-256 of the peer build receipt")
+    with Path(filename + ".wros-build.json").open("rb") as stream:
+        raw = stream.read(MAX_RECEIPT_BYTES + 1)
+    if len(raw) > MAX_RECEIPT_BYTES or hashlib.sha256(raw).hexdigest() != approved:
+        raise ValueError(f"{name}: primary layout peer receipt differs from the approved digest")
+    record = json.loads(raw, object_pairs_hook=artifacts.unique_object)
+    data = artifacts.read_bounded(Path(filename))
+    digest = hashlib.sha256(data).hexdigest()
+    if (not isinstance(record, dict) or record.get("format") != "wros-build-receipt"
+            or record.get("language") not in ("c", "cpp", "objc", "objcpp")
+            or record.get("artifact_sha256") != digest
+            or any(custom in ("linking", artifacts.NOTE) for _, _, custom, _ in artifacts.sections(data))):
+        raise ValueError(f"{name}: expected a receipt for this linked C-family peer")
+    peer = record.get("primary_layout")
+    if not isinstance(peer, dict) or peer.get("module") != name or peer.get("regions") != layout["regions"]:
+        raise ValueError(f"{name}: peer selected a different primary layout or module")
+    if checked_memory_bindings(record.get("memory_imports")).get(0) != owner:
+        raise ValueError(f"{name}: peer selected a different primary memory provider")
+    imports = inspect(data, memory_details=True)
+    zero = [row for row in imports if row["kind"] == 2 and row["index"] == 0]
+    if (any(row["kind"] == 3 for row in imports)
+            or zero != [dict(kind=2, index=0, module=owner["module"], name=owner["name"], memory=owner["memory"])]):
+        raise ValueError(f"{name}: peer import differs from the bound primary memory")
+    verify(data, peer, [owner], record.get("primary_layout_peers"))
+    return data, record
+
+
+def check_peers(specs, layout, memories, guest_imports=None, allocator=None):
     """Close one plan against the approved receipts and exact bytes of its other modules."""
     if not specs:
         return {}
@@ -251,39 +288,19 @@ def check_peers(specs, layout, memories, guest_imports=None):
     expected = layout["regions"].keys() - {layout["module"]}
     if len(specs) != len(expected) or {name for name, _, _ in specs} != expected:
         raise ValueError("primary layout peers must name each other module in the plan exactly once")
-    from frontend import checked_memory_bindings
+    if allocator and allocator["provider"] == layout["module"]:
+        raise ValueError("close a shared allocator group on a consumer after building its provider")
     owner = primary_import(memories)
     bindings = [(m["module"], m["sha256"]) for m in memories]
     if guest_imports:
         bindings.extend((alias, guest["sha256"]) for alias, guest in guest_imports.items())
     digests = {}
     for name, filename, approved in specs:
-        if not HEX.fullmatch(approved):
-            raise ValueError(f"{name}: expected the approved SHA-256 of the peer build receipt")
-        with Path(filename + ".wros-build.json").open("rb") as stream:
-            raw = stream.read(MAX_RECEIPT_BYTES + 1)
-        if len(raw) > MAX_RECEIPT_BYTES or hashlib.sha256(raw).hexdigest() != approved:
-            raise ValueError(f"{name}: primary layout peer receipt differs from the approved digest")
-        record = json.loads(raw, object_pairs_hook=artifacts.unique_object)
-        data = artifacts.read_bounded(Path(filename))
-        digest = hashlib.sha256(data).hexdigest()
-        if (not isinstance(record, dict) or record.get("format") != "wros-build-receipt"
-                or record.get("language") not in ("c", "cpp", "objc", "objcpp")
-                or record.get("artifact_sha256") != digest
-                or any(custom in ("linking", artifacts.NOTE) for _, _, custom, _ in artifacts.sections(data))):
-            raise ValueError(f"{name}: expected a receipt for this linked C-family peer")
-        peer = record.get("primary_layout")
-        if not isinstance(peer, dict) or peer.get("module") != name or peer.get("regions") != layout["regions"]:
-            raise ValueError(f"{name}: peer selected a different primary layout or module")
-        if checked_memory_bindings(record.get("memory_imports")).get(0) != owner:
-            raise ValueError(f"{name}: peer selected a different primary memory provider")
-        imports = inspect(data, memory_details=True)
-        zero = [row for row in imports if row["kind"] == 2 and row["index"] == 0]
-        if (any(row["kind"] == 3 for row in imports)
-                or zero != [dict(kind=2, index=0, module=owner["module"], name=owner["name"], memory=owner["memory"])]):
-            raise ValueError(f"{name}: peer import differs from the bound primary memory")
-        verify(data, peer, [owner], record.get("primary_layout_peers"))
-        digests[name] = {"artifact_sha256": digest, "receipt_sha256": approved}
+        data, record = checked_peer(name, filename, approved, layout, owner)
+        if allocator or "shared_allocator" in record:
+            import shared_allocator
+            shared_allocator.check_group_member(data, record, owner, allocator, approved)
+        digests[name] = {"artifact_sha256": record["artifact_sha256"], "receipt_sha256": approved}
     for alias, digest in bindings:
         if alias in digests and digests[alias]["artifact_sha256"] != digest:
             raise ValueError(f"{alias}: layout peer differs from the selected import provider")
