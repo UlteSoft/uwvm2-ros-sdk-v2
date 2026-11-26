@@ -76,6 +76,7 @@ def expand_responses(arguments, cwd=None):
 
 
 def select_closure(receipts, profile, compiler_sha256, toolchain=None):
+    from portable_cc import published_pair, target_profile
     found = []
     for filename in receipts:
         filename = filename.resolve()
@@ -83,23 +84,28 @@ def select_closure(receipts, profile, compiler_sha256, toolchain=None):
         if value.get("schema") != "uwvm-memtag-sysroot-build-v1" or value.get("status") != "built-awaiting-qualification":
             raise ValueError("not a completed stable sysroot build receipt: " + str(filename))
         if value.get("compiler_sha256") != compiler_sha256:
-            from portable_cc import published_pair
             if not published_pair(toolchain, filename, profile, compiler_sha256, value.get("compiler_sha256")):
                 continue
         for target in value["targets"]:
-            if target.get("guest_profile") == profile.to_dict():
-                if not profile.mte and not value.get("producer_mte_codegen", {}).get(str(profile.address_bits)):
-                    raise ValueError("sysroot lacks verified WasmMTE compiler capability for this width")
-                root = confined(filename.parent, target["sysroot"])
-                resource = confined(filename.parent, target["resource"])
-                if not (root / "include" / profile.triple / "stdio.h").is_file() or not (resource / "include/stddef.h").is_file():
-                    raise ValueError("sysroot/resource headers missing: " + str(filename))
-                for library in ("libc.a", "libc++.a", "libc++abi.a", "crt1.o"):
-                    if not (root / "lib" / profile.triple / library).is_file():
-                        raise ValueError("incomplete sysroot: " + library)
-                if profile.exceptions == "eh" and not (root / "lib" / profile.triple / "libunwind.a").is_file():
-                    raise ValueError("exception profile lacks libunwind")
-                found.append((filename, value, target, root, resource))
+            try:
+                declared = target_profile(target)
+            except (KeyError, ValueError):
+                # A multi-target receipt can also contain a retired ABI.
+                continue
+            if declared != profile:
+                continue
+            if not profile.mte and not value.get("producer_mte_codegen", {}).get(str(profile.address_bits)):
+                raise ValueError("sysroot lacks verified WasmMTE compiler capability for this width")
+            root = confined(filename.parent, target["sysroot"])
+            resource = confined(filename.parent, target["resource"])
+            if not (root / "include" / profile.triple / "stdio.h").is_file() or not (resource / "include/stddef.h").is_file():
+                raise ValueError("sysroot/resource headers missing: " + str(filename))
+            for library in ("libc.a", "libc++.a", "libc++abi.a", "crt1.o"):
+                if not (root / "lib" / profile.triple / library).is_file():
+                    raise ValueError("incomplete sysroot: " + library)
+            if profile.exceptions == "eh" and not (root / "lib" / profile.triple / "libunwind.a").is_file():
+                raise ValueError("exception profile lacks libunwind")
+            found.append((filename, value, target, root, resource))
     if not found:
         raise ValueError("no sysroot built by this compiler for " + profile.identity + "; build that exact profile; no downgrade or host-library fallback is performed")
     if len(found) != 1:

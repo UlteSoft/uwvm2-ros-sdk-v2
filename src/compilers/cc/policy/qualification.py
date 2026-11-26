@@ -37,7 +37,8 @@ HEX = re.compile(r"[0-9a-f]{64}\Z")
 
 def arguments(parser):
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--mte", dest="mte", action="store_true", help="enable WasmMTE instrumentation (default)")
+    group.add_argument("--mte", dest="mte", action="store_true",
+                       help="enable WasmMTE instrumentation (default with at least four ADM bits)")
     group.add_argument("--no-mte", dest="mte", action="store_false", help="use a matching uninstrumented sysroot")
     parser.set_defaults(mte=None)
     parser.add_argument("--require-qualified", "--strict-mte", action="store_true",
@@ -90,7 +91,10 @@ def releases(sdk):
 def complete_release(row):
     """Check the same required input identities at build, link and deployment."""
     language = row["language"]
-    profile = validate_profile(row.get("profile"))
+    try:
+        profile = validate_profile(row.get("profile"))
+    except ValueError:
+        return False
     settings = row.get("settings")
     if (profile["mte"] is not True or not isinstance(settings, dict)
             or set(settings) != {"optimization", "debug"}
@@ -168,15 +172,14 @@ def frontend_profile(options, language, sdk=ROOT):
         bundled = True
         index = read_json(sdk / INDEX, 4 * 1024 * 1024)
         pinned = index.get("defaults", {}).get(language)
-        if pinned is not None and options.mte is not False:
+        if pinned is not None and options.mte is not False and options.target in (None, CFAMILY_DEFAULT):
             row = select_site_release(index["routes"], language, pinned)
-            if row["profile"].get("adm_bits") == 16 and options.target in (None, CFAMILY_DEFAULT):
+            if row["profile"] == Profile().to_dict():
                 selected = canonical(row)
     if selected is not None:
-        preset = row["profile"]
-        defaults.update(target="wasm" + str(preset["address_bits"]) + (f'_adm{preset["adm_bits"]}' if preset.get("adm_bits") else ""),
-                        core="mvp" if preset["wasm_version"] == "1.0" else preset["wasm_version"],
-                        eh=preset["exceptions"] == "eh", threads=preset["threads"],
+        preset = Profile.from_receipt(row["profile"])
+        defaults.update(target=preset.target, core="mvp" if preset.wasm_version == "1.0" else preset.wasm_version,
+                        eh=preset.exceptions == "eh", threads=preset.threads, mte=preset.mte,
                         O=row["settings"]["optimization"], g=row["settings"]["debug"])
     for key, value in defaults.items():
         if getattr(options, key) is None:

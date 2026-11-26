@@ -27,36 +27,51 @@ def cfamily_pointer_abi(target):
 
 @dataclass(frozen=True)
 class Profile:
-    address_bits: int = 32
+    address_bits: int | None = None
     wasm_version: str = "3.0"
     threads: bool = False
-    mte: bool = True
+    mte: bool | None = None
     exceptions: str = "eh"
-    # Historical receipts lacked this field and describe the packed-v1 ABI.
     adm_bits: int | None = None
 
     @classmethod
     def for_target(cls, target, core="3.0", threads=False, mte=None, exceptions="eh"):
         width, ignored = cfamily_pointer_abi(target)
-        return cls(width, core, threads, ignored >= 4 if mte is None else mte, exceptions, ignored)
+        return cls(width, core, threads, mte, exceptions, ignored)
 
     @classmethod
     def from_receipt(cls, record):
-        data = {key: record[key] for key in cls.__dataclass_fields__ if key != "adm_bits"}
-        return cls(**data, adm_bits=record.get("adm_bits"))
+        """Read a complete wire profile. Older uninstrumented receipts used plain memory."""
+        if not isinstance(record, dict):
+            raise ValueError("invalid guest profile receipt")
+        if "adm_bits" not in record and record.get("mte") is False:
+            record = dict(record, adm_bits=0)
+        if not cls.__dataclass_fields__.keys() <= record.keys():
+            raise ValueError("guest profile receipt lacks an explicit ABI field")
+        profile = cls(**{key: record[key] for key in cls.__dataclass_fields__})
+        if record != profile.to_dict():
+            raise ValueError("inconsistent guest profile receipt")
+        return profile
 
     def __post_init__(self):
+        # A width-only request selects plain memory. The release ABI applies
+        # only when the caller has left the primary layout unspecified.
+        default_width, default_adm = CFAMILY_TARGETS[CFAMILY_DEFAULT]
+        if self.adm_bits is None:
+            object.__setattr__(self, "adm_bits", default_adm if self.address_bits is None else 0)
+        if self.address_bits is None:
+            object.__setattr__(self, "address_bits", default_width)
         if type(self.address_bits) is not int or self.address_bits not in (32, 64):
             raise ValueError("address_bits must be 32 or 64")
-        if self.adm_bits is not None:
-            if type(self.adm_bits) is not int or not 0 <= self.adm_bits < self.address_bits:
-                raise ValueError("ADM ignored-bit count must be smaller than the pointer width")
-            if self.mte and self.adm_bits < 4:
-                raise ValueError("WasmMTE instrumentation requires an ADM ABI with at least four ignored bits")
+        if type(self.adm_bits) is not int or not 0 <= self.adm_bits < self.address_bits:
+            raise ValueError("ADM ignored-bit count must be smaller than the pointer width")
+        if self.mte is None:
+            object.__setattr__(self, "mte", self.adm_bits >= 4)
         if self.wasm_version not in ("1.0", "2.0", "3.0"):
             raise ValueError("wasm_version must be 1.0, 2.0 or 3.0")
         if type(self.threads) is not bool or type(self.mte) is not bool:
             raise ValueError("threads and mte must be explicit booleans")
+        self.require_source_abi()
         if self.exceptions not in ("noeh", "eh"):
             raise ValueError("exceptions must be noeh or eh")
         if self.address_bits == 64 and self.wasm_version != "3.0":
@@ -67,8 +82,8 @@ class Profile:
             raise ValueError("the WASIp1 thread startup requires Core 2.0 bulk memory; select --no-threads for Core 1.0")
 
     def require_source_abi(self):
-        if self.mte and (self.adm_bits or 0) < 4:
-            raise ValueError("building an instrumented C-family sysroot requires at least four ADM bits")
+        if self.mte and self.adm_bits < 4:
+            raise ValueError("WasmMTE instrumentation requires an ADM ABI with at least four ignored bits")
 
     def llvm_feature_flags(self):
         """Stable LLVM feature selection, independent of pointer width and MTE.
@@ -88,10 +103,9 @@ class Profile:
                       "-mgc", "-mrelaxed-simd"]
         if self.threads:
             flags += ["-matomics", "-pthread"]
-        if self.adm_bits is not None:
-            # The ISA remains available for explicitly typed secondary memories.
-            # The primary memory declaration selects its own independent geometry.
-            flags.extend(("-madm", "-mmte", "-mwasm-adm-bits=" + str(self.adm_bits)))
+        # The ISA remains available for explicitly typed secondary memories.
+        # The primary memory declaration selects its own independent geometry.
+        flags.extend(("-madm", "-mmte", "-mwasm-adm-bits=" + str(self.adm_bits)))
         return flags
 
     def memory64_enabled(self, enabled=None):
@@ -104,26 +118,9 @@ class Profile:
             raise ValueError("the LLVM wasm64 C/C++ backend uses 64-bit linear memory and requires --memory64")
         return enabled
 
-    def uwvm_feature_flags(self, *, memory64=None):
-        """Select the declared Core grammar without granting any host API."""
-        memory64 = self.memory64_enabled(memory64)
-        if self.wasm_version == "1.0":
-            return ["--wasm-feature-wasmmvp"]
-        core2 = ["multi-value", "reference-types", "table-instructions",
-                 "multiple-tables", "bulk-memory", "sign-extension",
-                 "nontrapping-float-to-int", "simd"]
-        core3 = ["extended-const", "table-initializer", "relaxed-simd",
-                 "multi-memory", "tail-call", "function-references", "gc",
-                 "exceptions"]
-        enabled = set(core2)
-        if self.wasm_version == "3.0":
-            enabled.update(core3)
-        if memory64:
-            enabled.update(["memory64", "table64"])
-        if self.threads:
-            enabled.add("threads")
-        return ["--wasm-feature-" + ("enable-" if name in enabled else "disable-") + name
-                for name in core2 + core3 + ["memory64", "table64", "threads"]]
+    @property
+    def target(self):
+        return f"wasm{self.address_bits}" + (f"_adm{self.adm_bits}" if self.adm_bits else "")
 
     @property
     def triple(self):
@@ -143,23 +140,23 @@ class Profile:
         return f"{self.triple}-{self.flavor}"
 
     def to_dict(self):
-        fields = asdict(self)
-        if self.adm_bits is None:
-            del fields["adm_bits"]
         extensions = (["wasmadm"] if self.adm_bits else []) + (["wasmmte"] if self.mte else [])
-        wire = ("adm-tag4-v1" if self.adm_bits else "packed-v1") if self.mte else None
-        return dict(fields, triple=self.triple, abi=self.abi, memtag_wire=wire,
+        return dict(asdict(self), triple=self.triple, abi=self.abi, memtag_wire="adm-tag4-v1" if self.mte else None,
                     extensions=extensions + (["threads"] if self.threads else []))
 
 
 def add_arguments(parser):
     import argparse
-    parser.add_argument("--address-bits", type=int, choices=(32, 64), default=32)
+    parser.add_argument("--address-bits", type=int, choices=(32, 64),
+                        help="select a plain pointer width unless --adm-bits is given (default ABI: wasm64_adm16)")
+    parser.add_argument("--adm-bits", type=int, help="upper bits ignored by the primary memory")
     parser.add_argument("--wasm-version", choices=("1.0", "2.0", "3.0"), default="3.0")
     parser.add_argument("--threads", action=argparse.BooleanOptionalAction, default=False)
-    parser.add_argument("--mte", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--mte", action=argparse.BooleanOptionalAction,
+                        help="enable instrumentation (default: enabled with at least four ADM bits)")
     parser.add_argument("--exceptions", choices=("noeh", "eh"), default="eh")
 
 
 def from_arguments(args):
-    return Profile.from_receipt(vars(args))
+    return Profile(args.address_bits, args.wasm_version, args.threads, args.mte, args.exceptions,
+                   getattr(args, "adm_bits", None))

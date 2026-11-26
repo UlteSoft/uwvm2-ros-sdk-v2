@@ -56,7 +56,7 @@ def shared_memory_link_flags(profile, pages, *, wasi_crt=False):
         return []
     if not profile.threads:
         raise ValueError("--shared-memory-pages requires a thread profile")
-    usable_bits = profile.address_bits - (profile.adm_bits or 0)
+    usable_bits = profile.address_bits - profile.adm_bits
     if profile.mte:
         usable_bits = min(usable_bits, 28 if profile.address_bits == 32 else 48)
     limit = min((1 << 64) - 1, 1 << usable_bits) // 65536
@@ -200,7 +200,7 @@ def primary_import_flags(profile, contracts, shared_pages):
         raise ValueError("select one owner for primary memory")
     m = primary["memory"]
     if (m["width"], m["adm_bits"], m["tagged"], m["shared"], m["page_shift"]) != (
-            profile.address_bits, profile.adm_bits or 0, profile.mte, profile.threads, 16):
+            profile.address_bits, profile.adm_bits, profile.mte, profile.threads, 16):
         raise ValueError("selected primary import differs from the C-family memory ABI")
     # -Xlinker keeps the module/field comma inside one linker argument.
     flags = ["-Xlinker", "--import-memory=" + primary["module"] + "," + primary["name"],
@@ -285,10 +285,11 @@ def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_impor
         raise ValueError("a selected guest function is absent from the linked imports")
     if memory_types and memory_types[0] != profile.address_bits:
         raise ValueError("primary linear memory width differs from the selected LLVM guest ABI")
-    if layouts and profile.adm_bits is not None:
-        expected_layout = (profile.address_bits, profile.adm_bits, profile.mte, 16)
-        if layouts[0] != expected_layout:
-            raise ValueError("primary memory ADM, tag or page geometry differs from the selected C ABI")
+    if not layouts and profile.adm_bits:
+        raise ValueError("the selected ADM ABI requires a primary memory declaration")
+    expected_layout = (profile.address_bits, profile.adm_bits, profile.mte, 16)
+    if layouts and layouts[0] != expected_layout:
+        raise ValueError("primary memory ADM, tag or page geometry differs from the selected C ABI")
     if not allow_memory64 and 64 in memory_types:
         raise ValueError("module declares a 64-bit memory with --no-memory64")
     if shared_memory_pages is not None and not selected_owner:

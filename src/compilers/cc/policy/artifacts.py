@@ -69,17 +69,12 @@ def strip_notes(data):
 
 def validate_profile(value):
     from guest_profile import Profile
-    if not isinstance(value, dict):
-        raise ValueError("invalid object profile")
-    profile = Profile.from_receipt(value)
-    if value != profile.to_dict():
-        raise ValueError("inconsistent object profile")
-    return value
+    return Profile.from_receipt(value).to_dict()
 
 
 def seal_object(data, profile, compiler_sha256, closure_sha256, release=None, *, disabled=()):
     """Append one digest-bound note to a compiler-produced relocatable object."""
-    validate_profile(profile)
+    profile = validate_profile(profile)
     if not re.fullmatch(r"[0-9a-f]{64}", compiler_sha256):
         raise ValueError("invalid compiler digest")
     if not re.fullmatch(r"[0-9a-f]{64}", closure_sha256):
@@ -153,7 +148,7 @@ def check_object(data, profile=None, compiler_sha256=None, closure_sha256=None, 
                 raise ValueError("input object lacks a matching reviewed neighbor release")
             if note["schema"] != NOTE or note["object_sha256"] != hashlib.sha256(data[:start]).hexdigest():
                 raise ValueError("object digest mismatch")
-            validate_profile(note["profile"])
+            note["profile"] = validate_profile(note["profile"])
             if not isinstance(note["compiler_sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", note["compiler_sha256"]):
                 raise ValueError("invalid compiler digest")
             if not isinstance(note["closure_sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", note["closure_sha256"]):
@@ -162,7 +157,7 @@ def check_object(data, profile=None, compiler_sha256=None, closure_sha256=None, 
     if linking != 1 or len(notes) != 1:
         raise ValueError("expected one relocatable linking section and WROS build note")
     note = notes[0]
-    if profile is not None and note["profile"] != profile:
+    if profile is not None and note["profile"] != validate_profile(profile):
         raise ValueError("object guest profile mismatch")
     if compiler_sha256 is not None and note["compiler_sha256"] != compiler_sha256:
         raise ValueError("object compiler digest mismatch")
