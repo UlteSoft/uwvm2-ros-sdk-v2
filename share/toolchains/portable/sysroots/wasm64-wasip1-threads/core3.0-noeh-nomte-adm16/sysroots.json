@@ -1,6 +1,6 @@
 {
-  "build_identity": "11b9f11063819f8f3ac767b1a2d63032e7f603dd57d7e0db7d889e2025bf962c",
-  "compiler_sha256": "144f34fe4334ace863e2229c59f94158f97d9d463761931315dc7c9aa973b43d",
+  "build_identity": "8bf5d5770691a448d88ff78a23c791887138b4de5991b1e8e80e9377b81b63de",
+  "compiler_sha256": "39904542ecf4720fa0fdb4004fe7d44dd0ae948e164f3216beb992abbd805666",
   "compiler_version": "clang version 23.1.5\nTarget: wasm32-unknown-wasip1\nThread model: posix\nInstalledDir: /out/producer/bin\nBuild config: +assertions",
   "herbceptions_runtime": true,
   "mte": false,
@@ -43,7 +43,7 @@
       "url": "https://github.com/WebAssembly/wasi-libc.git"
     }
   },
-  "sources_sha256": "ade23b847941fdcf610b95f2bf0f7088444ca0b247dd3a232ecba05374788496",
+  "sources_sha256": "59cb9cda452eaabb105f6319210e633c64bf7712d046b665bd898839d5480ec0",
   "status": "built-awaiting-qualification",
   "targets": [
     {
@@ -2361,13 +2361,13 @@
     }
   ],
   "tool_sha256": {
-    "clang": "144f34fe4334ace863e2229c59f94158f97d9d463761931315dc7c9aa973b43d",
-    "clang++": "144f34fe4334ace863e2229c59f94158f97d9d463761931315dc7c9aa973b43d",
+    "clang": "39904542ecf4720fa0fdb4004fe7d44dd0ae948e164f3216beb992abbd805666",
+    "clang++": "39904542ecf4720fa0fdb4004fe7d44dd0ae948e164f3216beb992abbd805666",
     "llvm-ar": "c9f2beb7afffb177f9e263b3de6cc61b88762015ad35a86376af73876cd326d7",
     "llvm-config": "45f80e0dbd4c858b49585caae9c546f1e1447cc1231946459761bfc0c2022223",
     "llvm-nm": "4896210b6ee0ea26f34fd7a45bbc104df83eca6ad540eda207b368a55d54dbd3",
     "llvm-ranlib": "c9f2beb7afffb177f9e263b3de6cc61b88762015ad35a86376af73876cd326d7",
-    "wasm-ld": "f5aa7e2758f9d66d1e27e81ec4fda4cf5a1aa53552482c048b999d471b28959f"
+    "wasm-ld": "7fd0456827c79421287a195aa196d226377922d8cfe8dd74d5ed0dce96ed02c5"
   },
   "wasm_version": "3.0"
 }
