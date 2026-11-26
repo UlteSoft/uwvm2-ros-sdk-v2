@@ -534,6 +534,9 @@ static bool outlineConditionalByVal(AllocaInst &AI, const DominatorTree &DT,
   return Helper != nullptr;
 }
 
+static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops,
+                                       bool SpecializeCall);
+
 struct WebAssemblyOutlineByVal : ModulePass {
   static char ID;
   WebAssemblyOutlineByVal() : ModulePass(ID) {}
@@ -567,6 +570,11 @@ struct WebAssemblyOutlineByVal : ModulePass {
       DominatorTree DT(F);
       LoopInfo Loops(DT);
       for (AllocaInst *AI : Slots) {
+        if (!Loops.empty() &&
+            materializeLoopByValSource(*AI, Loops, /*SpecializeCall=*/true)) {
+          Changed = true;
+          continue;
+        }
         if (outlineConditionalByVal(*AI, DT, Loops)) {
           Changed = true;
           break;
@@ -585,7 +593,8 @@ struct WebAssemblyOutlineByVal : ModulePass {
 // exposes its source address, materialize those bytes once in this frame.
 // The ordinary stack tagger claims and releases the new snapshot. The call
 // retains its byval attribute and ABI lowering still constructs its own copy.
-static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops) {
+static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops,
+                                       bool SpecializeCall) {
   auto *Ty = dyn_cast<StructType>(AI.getAllocatedType());
   const DataLayout &DL = AI.getDataLayout();
   if (!Ty || AI.isArrayAllocation() || AI.isSwiftError() ||
@@ -661,12 +670,78 @@ static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops) {
   // Require the visible callee to consume only complete initialized fields.
   // Correctness across ODR variants also follows from the unchanged byval ABI:
   // the callee receives its own copy, and padding was originally indeterminate.
+  SmallVector<std::pair<LoadInst *, Constant *>, 4> Reads;
   if (!visitByValUses(*Formal, DL, Size, [&](Use &U, uint64_t Offset) {
         auto *L = dyn_cast<LoadInst>(U.getUser());
-        return L && L->isSimple() &&
-               getByValField(*Ty, *Layout, Offset, L->getType()).has_value();
+        if (!L || !L->isSimple())
+          return false;
+        auto Field = getByValField(*Ty, *Layout, Offset, L->getType());
+        if (!Field)
+          return false;
+        if (SpecializeCall)
+          Reads.emplace_back(L, cast<Constant>(Stores[*Field]->getValueOperand()));
+        return true;
       }))
     return false;
+
+  if (SpecializeCall) {
+    // The private entry point needs neither a source slot nor an outgoing ABI
+    // copy. Keep the original definition and signature for other translation
+    // units. Forward every other operand, including the original sret pointer.
+    Function &F = *Formal->getParent();
+    unsigned N = Formal->getArgNo();
+    if (!F.hasOneUse() || !F.isDiscardableIfUnused() || F.isVarArg() ||
+        !F.hasFnAttribute(Attribute::SanitizeMemTag) || !F.doesNotThrow() ||
+        F.hasOptNone() || F.hasOptSize() ||
+        F.hasFnAttribute(Attribute::NoDuplicate) ||
+        F.hasFnAttribute(Attribute::Convergent) ||
+        F.hasFnAttribute(Attribute::Naked) ||
+        F.hasFnAttribute("wasm-export-name") ||
+        F.hasFnAttribute("wasm-import-name") || F.hasPrefixData() ||
+        F.hasPrologueData() || N + 1 != F.arg_size() || inspectsStackFrame(F) ||
+        llvm::any_of(F, [](BasicBlock &BB) {
+          return BB.hasAddressTaken() || llvm::any_of(BB, [](Instruction &I) {
+            auto *CB = dyn_cast<CallBase>(&I);
+            return CB && (CB->cannotDuplicate() || CB->isConvergent());
+          });
+        }))
+      return false;
+    ValueToValueMapTy Map;
+    Map[Formal] = PoisonValue::get(Formal->getType());
+    Function *Specialized = CloneFunction(&F, Map);
+    Specialized->setName(F.getName() + ".memtag.constants");
+    Specialized->setLinkage(GlobalValue::InternalLinkage);
+    Specialized->setComdat(nullptr);
+    for (auto [Load, Init] : Reads) {
+      auto *Cloned = cast<LoadInst>(Map.lookup(Load));
+      Cloned->replaceAllUsesWith(Init);
+      Cloned->eraseFromParent();
+    }
+    for (BasicBlock &BB : *Specialized) {
+      SimplifyInstructionsInBlock(&BB);
+      ConstantFoldTerminator(&BB, /*DeleteDeadConditions=*/true);
+    }
+    removeUnreachableBlocks(*Specialized);
+
+    SmallVector<Value *, 8> Args(Copy->arg_begin(), Copy->arg_end() - 1);
+    auto *NewCall = IRBuilder<>(Copy).CreateCall(Specialized, Args);
+    NewCall->setCallingConv(Copy->getCallingConv());
+    NewCall->setAttributes(Copy->getAttributes().removeParamAttributes(
+        Copy->getContext(), N));
+    NewCall->copyIRFlags(Copy);
+    NewCall->copyMetadata(*Copy);
+    NewCall->takeName(Copy);
+    Copy->replaceAllUsesWith(NewCall);
+    Copy->eraseFromParent();
+    for (StoreInst *S : Stores)
+      S->eraseFromParent();
+    Start->eraseFromParent();
+    End->eraseFromParent();
+    while (!AI.use_empty())
+      cast<GetElementPtrInst>(*AI.user_begin())->eraseFromParent();
+    AI.eraseFromParent();
+    return true;
+  }
 
   IRBuilder<> B(&AI);
   auto *Snapshot = B.CreateAlloca(Ty, AI.getAddressSpace(), nullptr,
@@ -798,18 +873,27 @@ static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
     auto *Fn = Intrinsic::getOrInsertDeclaration(M, ID, {IntPtrTy});
     return B.CreateCall(Fn, {B.getInt32(0), Address, Length});
   };
-  auto *Active = Entry.CreateAlloca(StateTy, RegisterSpace, nullptr, "memtag.active");
-  Registers.push_back(Active);
-  IRBuilder<> Init(AI->getNextNode());
-  Init.CreateStore(Op(StartsLive ? Intrinsic::wasm_memtag_claim
-                                : Intrinsic::wasm_memtag_reserve,
-                      Init, AI), Current);
-  Init.CreateStore(ConstantInt::get(StateTy, StartsLive), Active);
   DenseMap<Instruction *, unsigned> States;
   for (auto *I : Info.LifetimeStart)
     States[I] = StateBefore(I);
   for (auto *I : Info.LifetimeEnd)
     States[I] = StateBefore(I);
+
+  // A dynamic flag is only read at a marker reached both live and dead.
+  // In EH functions this is a Wasm local, beyond the reach of mem2reg.
+  AllocaInst *Active = nullptr;
+  if (llvm::any_of(States, [](const auto &S) {
+        return S.second == (Live | Dead);
+      })) {
+    Active = Entry.CreateAlloca(StateTy, RegisterSpace, nullptr, "memtag.active");
+    Registers.push_back(Active);
+  }
+  IRBuilder<> Init(AI->getNextNode());
+  Init.CreateStore(Op(StartsLive ? Intrinsic::wasm_memtag_claim
+                                : Intrinsic::wasm_memtag_reserve,
+                      Init, AI), Current);
+  if (Active)
+    Init.CreateStore(ConstantInt::get(StateTy, StartsLive), Active);
 
   // Keep the live release at its source end. If the other return edge still
   // holds the entry reservation, cancel it there. A single private slot has
@@ -848,8 +932,8 @@ static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
     } else {
       Activate(B);
     }
-    IRBuilder<> Update(Start);
-    Update.CreateStore(ConstantInt::get(StateTy, 1), Active);
+    if (Active)
+      IRBuilder<>(Start).CreateStore(ConstantInt::get(StateTy, 1), Active);
   }
   for (auto *End : Info.LifetimeEnd) {
     unsigned State = States.lookup(End);
@@ -865,7 +949,8 @@ static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
     auto *Parent = Op(Intrinsic::wasm_memtag_release, B, Token);
     if (!BypassRelease) {
       B.CreateStore(Op(Intrinsic::wasm_memtag_reserve, B, Parent), Current);
-      B.CreateStore(ConstantInt::get(StateTy, 0), Active);
+      if (Active)
+        B.CreateStore(ConstantInt::get(StateTy, 0), Active);
     }
   }
   // Each path releases exactly one outstanding token before exiting.
@@ -1097,7 +1182,8 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
     if (!Loops.empty())
       for (Instruction &I : make_early_inc_range(Fn.getEntryBlock()))
         if (auto *AI = dyn_cast<AllocaInst>(&I))
-          UsedPrivateMemory |= materializeLoopByValSource(*AI, Loops);
+          UsedPrivateMemory |= materializeLoopByValSource(
+              *AI, Loops, /*SpecializeCall=*/false);
   }
 
   OptimizationRemarkEmitter &ORE =

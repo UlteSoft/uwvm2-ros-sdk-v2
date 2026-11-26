@@ -55,6 +55,7 @@ return:
 ; Native EH carries the current owner across funclets in a Wasm local.
 ; Extracting its ADM field must read that register at pointer width.
 ; IR-LABEL: define void @funclet_high_bits(
+; IR-NOT: %memtag.active = alloca
 ; IR: resumed:
 ; IR: [[TOKEN:%[^ ]+]] = load volatile ptr, ptr addrspace(1) %memtag.current
 ; IR-NEXT: %bits = ptrtoint ptr [[TOKEN]] to i64
@@ -78,6 +79,24 @@ resumed:
 cleanup:
   %pad = cleanuppad within none []
   cleanupret from %pad unwind to caller
+}
+
+; This end is reached both with and without a start. The dynamic state
+; distinguishes the incoming cases even when the function has a personality.
+; IR-LABEL: define void @mixed_state(
+; IR: %memtag.active = alloca i32, {{.*}}addrspace(1)
+; IR: load i32, ptr addrspace(1) %memtag.active
+define void @mixed_state(i1 %take) nounwind sanitize_memtag personality ptr @__gxx_wasm_personality_v0 {
+entry:
+  %slot = alloca [2 x i64], align 16
+  br i1 %take, label %start, label %end
+start:
+  call void @llvm.lifetime.start.p0(ptr %slot)
+  call void @observe_address(ptr %slot)
+  br label %end
+end:
+  call void @llvm.lifetime.end.p0(ptr %slot)
+  ret void
 }
 
 !llvm.module.flags = !{!0}
