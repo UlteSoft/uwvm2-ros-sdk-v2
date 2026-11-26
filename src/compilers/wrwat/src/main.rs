@@ -76,9 +76,11 @@ fn run() -> Result<()> {
     let proof = stage.path().join("receipt.json");
     if args.receipt {
         let mut receipt = json!({
-            "language": "wat", "target": args.target(), "validation_features": args.feature_names(),
+            "language": "wat", "target": args.target(), "address_bits": args.address_bits(),
+            "memory64": args.memory64_enabled(), "validation_features": args.feature_names(),
             "mte_requested": args.mte, "memories": consumer.memory_receipts(), "linear_memory_free": consumer.memory_free, "authored_tag_writes": consumer.tag_writes,
             "shared_memory": args.shared, "thread_spawn": policy.spawn, "ros_operations": args.operations,
+            "wasip1_imports": args.wasip1_imports,
             "assembler_sha256": tool_digest, "source_sha256": sha(&source), "wasm_sha256": sha(&bytes)
         });
         bindings.add_to_receipt(&mut receipt);

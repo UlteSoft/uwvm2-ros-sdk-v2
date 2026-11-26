@@ -5,6 +5,36 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use wasmparser::{FuncType, Import, TypeRef, ValType, types::Types};
 
+const WASIP1: &str = "wasi_snapshot_preview1";
+
+// Match the restricted Preview 1 surface in the SDK C frontend (policy/frontend.py::audit).
+// UWVM exposes separate wasm64 fields, even for functions whose parameters have fixed widths.
+fn wasip1_signature(field: &str, options: &Options) -> Result<FuncType> {
+    use ValType::{I32, I64};
+    let wide_name = field.strip_suffix("_wasm64");
+    if wide_name.is_some() != (options.address_bits() == 64) {
+        return Err(format!("WASIp1 field {field} does not match the {} import ABI", options.target()).into());
+    }
+    let name = wide_name.unwrap_or(field);
+    let ptr = if wide_name.is_some() { I64 } else { I32 };
+    let params: &[ValType] = match name {
+        "args_get" | "args_sizes_get" | "environ_get" | "environ_sizes_get" => &[ptr, ptr],
+        "clock_res_get" | "fd_fdstat_get" | "fd_prestat_get" => &[I32, ptr],
+        "clock_time_get" => &[I32, I64, ptr],
+        "proc_exit" | "fd_close" => &[I32],
+        "fd_prestat_dir_name" => &[I32, ptr, ptr],
+        "fd_read" | "fd_write" => &[I32, ptr, ptr, ptr],
+        "fd_seek" => &[I32, I64, I32, ptr],
+        "fd_pread" => &[I32, ptr, ptr, I64, ptr],
+        "poll_oneoff" => &[ptr, ptr, ptr, ptr],
+        "sched_yield" if options.threads => &[],
+        "sched_yield" => return Err(format!("{field} requires --threads").into()),
+        _ => return Err(format!("unsupported WASIp1 field {field}").into()),
+    };
+    let results = (name != "proc_exit").then_some(I32);
+    Ok(FuncType::new(params.iter().copied(), results))
+}
+
 pub(crate) fn check_interface(name: &str) -> Result<()> {
     // Match WIT package:interface/name with an optional version or path suffix.
     fn word(s: &str) -> bool {
@@ -30,6 +60,7 @@ pub(crate) struct ImportPolicy<'a> {
     module: &'a str,
     authorized: BTreeMap<&'a str, &'a Value>,
     seen: BTreeSet<String>,
+    remaining_wasip1: BTreeMap<&'a str, FuncType>,
     memory_index: u32,
     pub shared: bool,
     pub spawn: bool,
@@ -48,18 +79,39 @@ impl<'a> ImportPolicy<'a> {
         if options.operations.len() != authorized.len() {
             return Err("select distinct operations from the installed ROSv2 catalogue".into());
         }
-        Ok(Self { options, module, authorized, seen: BTreeSet::new(), memory_index: 0, shared: false, spawn: false })
+        let mut remaining_wasip1 = BTreeMap::new();
+        for field in &options.wasip1_imports {
+            remaining_wasip1.insert(field.as_str(), wasip1_signature(field, options)?);
+        }
+        Ok(Self { options, module, authorized, seen: BTreeSet::new(), remaining_wasip1,
+                  memory_index: 0, shared: false, spawn: false })
     }
 
     pub fn import(&mut self, import: Import<'_>, types: &Types, peers: &mut Bindings) -> Result<()> {
         let Import { module, name, ty } = import;
+        if module == WASIP1 || module == "wasi" {
+            if let TypeRef::Func(index) = ty {
+                let id = types.as_ref().core_type_at_in_module(index);
+                let function = types[id].unwrap_func();
+                if module == WASIP1 && self.remaining_wasip1.remove(name).as_ref() == Some(function) {
+                    return Ok(());
+                }
+                // UWVM's wasi.thread-spawn takes and returns i32 on both memory widths.
+                if module == "wasi" && name == "thread-spawn" && self.options.threads && !self.spawn
+                    && function.params() == [ValType::I32] && function.results() == [ValType::I32] {
+                    self.spawn = true;
+                    return Ok(());
+                }
+            }
+            return Err(format!("unauthorized import or signature {module}.{name}").into());
+        }
         if let TypeRef::Memory(memory) = ty {
             let from_peer = peers.memory(self.memory_index, module, name, memory)?;
             self.memory_index += 1;
             if self.options.threads &&
                 self.options.shared.as_ref().is_some_and(|pair| pair[0] == module && pair[1] == name) {
                 if self.shared { return Err("expected exactly one declared shared memory import".into()); }
-                if !memory.shared || memory.maximum.is_none() || memory.memory64 != self.options.memory64 || memory.page_size_log2.is_some() {
+                if !memory.shared || memory.maximum.is_none() || memory.memory64 != (self.options.address_bits() == 64) || memory.page_size_log2.is_some() {
                     return Err("selected owner must be a bounded shared memory of the configured address width".into());
                 }
                 self.shared = true;
@@ -72,11 +124,6 @@ impl<'a> ImportPolicy<'a> {
             let id = types.as_ref().core_type_at_in_module(index);
             if peers.function(module, name, id)? { return Ok(()); }
             let function = types[id].unwrap_func();
-            if self.options.threads && !self.options.memory64 && !self.spawn && module == "wasi" && name == "thread-spawn" &&
-                function.params() == [ValType::I32] && function.results() == [ValType::I32] {
-                self.spawn = true;
-                return Ok(());
-            }
             if module == self.module && self.authorized.get(name).is_some_and(|s| signature_matches(function, s))
                 && self.seen.insert(name.to_owned()) {
                 return Ok(());
@@ -86,6 +133,9 @@ impl<'a> ImportPolicy<'a> {
     }
 
     pub fn finish(&self) -> Result<()> {
+        if let Some((name, _)) = self.remaining_wasip1.first_key_value() {
+            return Err(format!("selected WASIp1 import {WASIP1}.{name} is absent from the module").into());
+        }
         if self.seen != self.options.operations { return Err("the module must import each selected ROSv2 operation exactly once".into()); }
         if self.options.shared.is_some() && !self.shared { return Err("expected exactly one declared shared memory import".into()); }
         if self.spawn && !self.shared { return Err("thread-spawn requires an explicitly selected shared memory owner".into()); }

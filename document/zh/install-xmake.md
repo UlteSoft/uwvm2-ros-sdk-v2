@@ -119,7 +119,7 @@ python3 -I -B src/compilers/cc/rebuild.py --toolchain /path/to/producer \
 
 ## 配置 Xmake 目标
 
-工程引入已安装的 `tools/xmake/ros.lua`，声明 `binary` 目标、语言和源文件，提供 guest 自己定义的 `_start`。C/C++ 目标可以包含多个翻译单元，支持 `add_includedirs`、`add_defines` 和 `add_wros_exports`。Rust 输入一个 crate 根文件。WAT 输入一个文本模块，并用 `add_wros_operations` 声明其 ROS 导入。`set_wros_test_queries("abi")` 在本地测试中授予只读 ABI 查询，省略它时测试 VM 保持默认权限。
+工程引入已安装的 `tools/xmake/ros.lua`，声明 `binary` 目标、语言和源文件，提供 guest 自己定义的 `_start`。C/C++ 目标可以包含多个翻译单元，支持 `add_includedirs`、`add_defines` 和 `add_wros_exports`。Rust 输入一个 crate 根文件。WAT 输入一个文本模块，用 `add_wros_operations` 指定确切的 ROS 导入，用 `add_wros_wasip1_imports` 指定确切的 Preview 1 字段。`set_wros_test_queries("abi")` 在本地测试中授予只读 ABI 查询，省略它时测试 VM 保持默认权限。[WAT 导入名称与签名](languages/wat.md)
 
 C 系列 SDK 将 WASIp1 头文件安装在 `include/sysroot/c/`，将 libc++ 与 Herbceptions 头文件安装在 `include/sysroot/c++/`。Objective-C 系列另有 `include/sysroot/objc/` 下的 GNUstep 头文件。例如，`<stdio.h>` 对应 `include/sysroot/c/stdio.h`，`<vector>` 对应 `include/sysroot/c++/vector`。
 

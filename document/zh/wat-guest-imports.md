@@ -36,8 +36,8 @@
 将 SDK 的 `bin` 加入 `PATH`，然后汇编并运行。
 
 ```sh
-wrwat pool.wat -o pool.wasm
-wrwat reader.wat -o reader.wasm --build-receipt \
+wrwat pool.wat --target wasm32 --memory64 -o pool.wasm
+wrwat reader.wat --target wasm32 --memory64 -o reader.wasm --build-receipt \
   --guest-import app.pool pool.wasm next \
   --memory-import 0 app.pool samples pool.wasm \
   --memory-import 1 app.pool masked pool.wasm \
@@ -50,8 +50,8 @@ uwvm2-ros --wasm-policy-global parser.baseline wasm3 --wasm-policy-global parser
 
 每个 `--memory-import INDEX MODULE FIELD PEER.wasm` 按最终 Wasm 内存索引选择一项内存导入。内存索引从零开始，导入的函数使用独立的索引空间。提供方必须在本模块中定义并导出对应内存。位宽、忽略地址位数、MTE 标志、共享属性、页大小、最小页数和可选的最大页数都须一致。显式 64 KiB 页与默认页大小等价。为每个导入的内存索引重复传入选项，也可以把同一个导出绑定到两个索引。同一别名对应一个提供方文件。`app.` 后的应用标识以小写 ASCII 字母起始，可包含小写字母、数字、下划线和连字符，最长 63 个字符。
 
-Core 3 的默认目标为 `wasm64_adm16`。WAT 目标以 `wasm64` 开头时允许两种内存位宽，以 `wasm32` 开头时仅允许 32 位内存。两者均可带 `_admN` 后缀，要求 0 ≤ N < 位宽。每条 WAT 内存声明决定实际位宽、ADM 忽略位数和 MTE 标志。带标签的内存至少需要四个忽略位。请对所选内存使用 `memtag.extract`、`memtag.insert`、`memtag.tagbits` 和 `memtag.startbit` 获取或操作其实际标签布局。使用共享内存时传入 `--threads`，显式指定页大小时传入 `--custom-page-sizes`。
+Core 3 的默认目标为 `wasm64_adm16`。两种目标均可带 `_admN` 后缀，要求 0 ≤ N < 位宽。本例的 `--target wasm32` 选择 32 位导入 ABI，`--memory64` 允许模块声明两块 64 位内存。每条 WAT 内存声明决定实际位宽、ADM 忽略位数和 MTE 标志。带标签的内存至少需要四个忽略位。请对所选内存使用 `memtag.extract`、`memtag.insert`、`memtag.tagbits` 和 `memtag.startbit` 获取或操作其实际标签布局。使用共享内存时传入 `--threads`，显式指定页大小时传入 `--custom-page-sizes`。
 
-`reader.wasm.wros-wat.json` 记录所选目标、汇编结果摘要、`memories` 中全部导入及本地定义内存的实际声明、每个所选提供方的 SHA-256、导入函数的签名以及各导入索引的内存类型。部署时按此摘要绑定提供方。guest 导入可与安装版 ROS 目录及现有 wasm32 WASI 线程策略同时使用。导入 `wasi.thread-spawn` 的调用方须使用受支持的签名，并通过 `--threads --shared-memory MODULE FIELD` 选择有上限的共享内存所有者。VM 按模块检查原生导入权限。
+`reader.wasm.wros-wat.json` 的 `address_bits` 记录目标 ABI 位宽，`memory64` 记录实际特性开关。回执也记录汇编结果摘要、`memories` 中全部导入及本地定义内存的实际声明、每个所选提供方的 SHA-256、导入函数签名以及各导入索引的内存类型。部署时按此摘要绑定提供方。guest 导入可与 `--ros-operation`、`--wasip1-import` 同时使用。导入 `wasi.thread-spawn` 的调用方在两种目标上均使用签名 `(param i32) (result i32)`，并通过 `--threads --shared-memory MODULE FIELD` 选择有上限的共享内存所有者。VM 按模块检查原生导入权限。
 
 [WebAssembly 文本工程](languages/wat.md) · [English](../en/wat-guest-imports.md)

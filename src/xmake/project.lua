@@ -64,6 +64,8 @@ function configure(target, sdk)
     local operations = table.wrap(value(target, "operations"))
     assert(#operations == 0 or lang == "wat" or lang == "as" or ecmascript or lang == "py",
            "add_wros_operations selects imports for WAT, AssemblyScript, JavaScript, TypeScript and Python")
+    local wasip1_imports = table.wrap(value(target, "wasip1_imports"))
+    assert(#wasip1_imports == 0 or lang == "wat", "add_wros_wasip1_imports applies to WAT")
     local exports = table.wrap(value(target, "exports"))
     assert(#exports == 0 or cfamily, "C-family frontends accept additional link exports")
     local libraries = table.wrap(target:get("links"))
@@ -85,7 +87,8 @@ function configure(target, sdk)
     target:data_set("wros.request", {sdk = sdk, lang = lang, platform = selected.platform, abi = abi,
         core = core, memory64 = memory64, threads = threads, eh = eh, mte = mte, exports = exports, libraries = libraries,
         main_class = value(target, "main_class"), entry = value(target, "entry"), as_driver = boolean(target, "as_driver", false),
-        operations = operations, queries = queries, std = value(target, "std"), herbceptions = boolean(target, "herbceptions", true)})
+        operations = operations, wasip1_imports = wasip1_imports, queries = queries,
+        std = value(target, "std"), herbceptions = boolean(target, "herbceptions", true)})
 end
 
 function build(target)
@@ -114,6 +117,7 @@ function build(target)
         table.insert(args, "-g")
     end
     for _, name in ipairs(req.operations) do table.join2(args, {"--operation", name}) end
+    for _, name in ipairs(req.wasip1_imports) do table.join2(args, {"--wasip1-import", name}) end
     for _, name in ipairs(req.libraries) do table.join2(args, {"--link-library", name}) end
     for _, name in ipairs(req.exports) do table.join2(args, {"--export", name}) end
     for _, dir in ipairs(table.wrap(target:get("includedirs"))) do table.join2(args, {"-I", path.absolute(dir)}) end

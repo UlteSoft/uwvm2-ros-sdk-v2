@@ -72,6 +72,10 @@ function add_wros_operations(...)
     add_values("wros.operations", ...)
 end
 
+function add_wros_wasip1_imports(...)
+    add_values("wros.wasip1_imports", ...)
+end
+
 function add_wros_exports(...)
     add_values("wros.exports", ...)
 end

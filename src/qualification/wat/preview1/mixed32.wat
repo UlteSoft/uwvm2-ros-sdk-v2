@@ -1,0 +1,10 @@
+(module
+  (import "wasi_snapshot_preview1" "args_sizes_get" (func $sizes (param i32 i32) (result i32)))
+  (memory $primary 1)
+  (memory $wide i64 1)
+  (func (export "_start")
+    (if (call $sizes (i32.const 0) (i32.const 4)) (then unreachable))
+    (i32.store $wide (i64.const 16) (i32.add (i32.load $primary (i32.const 0)) (i32.const 7)))
+    (if (i32.ne (i32.load $wide (i64.const 16))
+                (i32.add (i32.load $primary (i32.const 0)) (i32.const 7)))
+      (then unreachable))))

@@ -105,6 +105,7 @@ def main():
     p.add_argument("-O", choices=list("0123sz"))
     p.add_argument("-g", action="store_true")
     p.add_argument("--operation", action="append", default=[])
+    p.add_argument("--wasip1-import", action="append", default=[])
     p.add_argument("--export", action="append", default=[])
     p.add_argument("--link-library", action="append", default=[])
     p.add_argument("-I", action="append", default=[], type=Path)
@@ -123,6 +124,8 @@ def main():
         p.error("include paths, defines, link exports, libraries and standards require a C-family frontend")
     if args.as_driver and args.language != "as":
         p.error("--as-driver applies to AssemblyScript")
+    if args.wasip1_import and args.language != "wat":
+        p.error("--wasip1-import applies to WAT")
     if args.entry and args.language not in ("js", "typescript", "py"):
         p.error("--entry applies to JavaScript, TypeScript and Python")
     if args.project_root and args.language != "py":
@@ -197,12 +200,13 @@ def main():
         if len(args.sources) != 1 or args.sources[0].suffix != ".wat" or args.O:
             p.error("wrwat takes one WAT source and does not optimize it")
         program = "wrwat"
-        # WAT describes the memory instructions itself. This wrwat option gates the memory64 grammar.
-        flags += ["--target", "wasm64" if args.memory64 else "wasm32"]
+        flags += ["--target", args.abi, "--memory64" if args.memory64 else "--no-memory64"]
         if args.threads:
             flags.append("--threads")
         for operation in args.operation:
             flags += ["--ros-operation", operation]
+        for field in args.wasip1_import:
+            flags += ["--wasip1-import", field]
     else:
         program, includedir, suffixes = CFAMILY[args.language]
         if any(source.suffix not in suffixes for source in args.sources):

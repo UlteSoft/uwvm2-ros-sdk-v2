@@ -36,8 +36,8 @@ Save the caller as `reader.wat`. Its first defined function writes and reads the
 With the SDK's `bin` on `PATH`, assemble and run the two files.
 
 ```sh
-wrwat pool.wat -o pool.wasm
-wrwat reader.wat -o reader.wasm --build-receipt \
+wrwat pool.wat --target wasm32 --memory64 -o pool.wasm
+wrwat reader.wat --target wasm32 --memory64 -o reader.wasm --build-receipt \
   --guest-import app.pool pool.wasm next \
   --memory-import 0 app.pool samples pool.wasm \
   --memory-import 1 app.pool masked pool.wasm \
@@ -50,8 +50,8 @@ Each `--guest-import MODULE PEER.wasm FUNCTIONS` selects named function exports.
 
 Each `--memory-import INDEX MODULE FIELD PEER.wasm` selects one imported memory at its final, zero-based Wasm memory index. Imported functions occupy a separate index space. The provider must define and export the selected memory. Width, ignored address bits, MTE, shared status, page size, minimum and optional maximum must agree. An explicit 64 KiB page size and an omitted page size denote the same size. Repeat the option for each memory, including two indices that bind the same export. Use one provider file per alias. The application ID after `app.` starts with a lowercase ASCII letter and can contain lowercase letters, digits, underscores and hyphens, up to 63 characters.
 
-The Core 3 default target is `wasm64_adm16`. A WAT target beginning with `wasm64` admits both widths, while `wasm32` admits 32-bit memories. Both accept an optional `_admN` suffix with 0 ≤ N < width. Each WAT memory declaration sets its actual width, ADM count and MTE flag. A tagged memory needs at least four ignored bits. Use `memtag.extract`, `memtag.insert`, `memtag.tagbits` and `memtag.startbit` on the selected memory to access its tag layout. Use `--threads` for shared memory, and `--custom-page-sizes` for an explicit page size.
+The Core 3 default target is `wasm64_adm16`. Both target widths accept an optional `_admN` suffix with 0 ≤ N < width. Here `--target wasm32` selects the 32-bit import ABI and `--memory64` admits the two 64-bit memories. Each WAT memory declaration sets its actual width, ADM count and MTE flag. A tagged memory needs at least four ignored bits. Use `memtag.extract`, `memtag.insert`, `memtag.tagbits` and `memtag.startbit` on the selected memory to access its tag layout. Use `--threads` for shared memory, and `--custom-page-sizes` for an explicit page size.
 
-`reader.wasm.wros-wat.json` records the target, the assembled module's digest, the actual declarations of all imported and defined memories under `memories`, each selected provider's SHA-256, the function signatures and the memory types by index. Use the recorded digest when binding the provider at launch. Application peer selections coexist with the installed ROS catalogue and the existing wasm32 WASI thread policy. A caller importing `wasi.thread-spawn` must select `--threads --shared-memory MODULE FIELD` with its bounded shared owner and use the supported signature. VM permissions apply to each module's native imports.
+`reader.wasm.wros-wat.json` records the target ABI width under `address_bits`, the effective `memory64` feature, the assembled module's digest, the actual declarations of all imported and defined memories under `memories`, each selected provider's SHA-256, the function signatures and the memory types by index. Use the recorded digest when binding the provider at launch. Guest selections can coexist with `--ros-operation` and `--wasip1-import`. On either target, a caller importing `wasi.thread-spawn` uses `(param i32) (result i32)` and must select its bounded shared owner with `--threads --shared-memory MODULE FIELD`. VM permissions apply to each module's native imports.
 
 [WebAssembly text projects](languages/wat.md) · [简体中文](../zh/wat-guest-imports.md)

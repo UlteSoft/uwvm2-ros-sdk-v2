@@ -119,7 +119,7 @@ For a wasm64 binary release, merge the generated files in `include/sysroot/c/` a
 
 ## Configure your Xmake target
 
-Include the installed `tools/xmake/ros.lua`. Set the target kind to `binary`, select its language, declare its source files and export a guest-defined `_start`. C and C++ targets can contain multiple translation units, use `add_includedirs`, `add_defines` and `add_wros_exports`. Rust takes one crate root. WAT takes one text module and uses `add_wros_operations` for its exact ROS imports. `set_wros_test_queries("abi")` gives the local test VM the read-only ABI query. A local test with no query requests runs without that grant.
+Include the installed `tools/xmake/ros.lua`. Set the target kind to `binary`, select its language, declare its source files and export a guest-defined `_start`. C and C++ targets can contain multiple translation units, use `add_includedirs`, `add_defines` and `add_wros_exports`. Rust takes one crate root. WAT takes one text module. Use `add_wros_operations` for exact ROS imports and `add_wros_wasip1_imports` for exact Preview 1 fields. `set_wros_test_queries("abi")` gives the local test VM the read-only ABI query. A local test with no query requests runs without that grant. [WAT import names and signatures](languages/wat.md)
 
 The C-family SDK installs the WASIp1 headers in `include/sysroot/c/`, libc++ and Herbceptions in `include/sysroot/c++/`, and the GNUstep headers for Objective-C selections in `include/sysroot/objc/`. For example, the source for `<stdio.h>` is `include/sysroot/c/stdio.h`, and the source for `<vector>` is `include/sysroot/c++/vector`.
 
