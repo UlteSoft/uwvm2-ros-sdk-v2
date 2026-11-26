@@ -117,6 +117,14 @@ def check(sdk, work):
     assemble(guest.replace('"next" (func (result i32))', '"next" (func (result i64))'), *flags,
              error="differs from its provider")
 
+    platform = json.loads((sdk / "selection.json").read_bytes())["platform"]
+    if platform != "generic":
+        example = sdk / "examples" / platform / "wat/main.wat"
+        _, receipt = assemble(example.read_text(), "--mte")
+        owner, = receipt["memories"]
+        memory = owner["memory"]
+        assert receipt["target"] == "wasm64_adm16" and receipt["authored_tag_writes"] > 0
+        assert (memory["width"], memory["adm_bits"], memory["tagged"]) == (32, 4, True)
     check_xmake_abis(sdk, work)
     print(f"{count} assembler cases and the Xmake build adapter passed")
 

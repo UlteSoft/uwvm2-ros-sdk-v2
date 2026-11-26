@@ -52,6 +52,6 @@ wrwat probe.wat --target wasm32 --memory64 --wasip1-import args_sizes_get --buil
 
 `--build-receipt` 生成的回执记录 `target`、ABI 位宽 `address_bits`、实际启用的 `memory64` 特性、按真实索引排列的 `memories` 和按名称排序的精确字段列表 `wasip1_imports`。回执也记录 `shared_memory`、`thread_spawn`、`ros_operations` 以及源码、输出和汇编器的摘要。`-g` 可生成名称和 DWARF 调试信息。源码安装包含可编辑的 `src/compilers/wrwat`、Cargo 锁、依赖源码和重建脚本。
 
-`include/u2rosv2/universal/wat/uwrosv2` 提供 38 个按域划分的模块和汇总文件 `scene.wat`。将需要的导入复制到自己的模块中，VM 即可识别调用方及其线性内存。每个导入的注释都给出操作语义、调用权限、具名参数、记录布局、内存生存期和不同返回状态下的输出行为。专用平台解码模块位于 `include/u2rosv2/platform/<platform>/wat`，可运行的工程位于 `examples/<platform>/wat`。
+`include/u2rosv2/universal/wat/uwrosv2` 提供 38 个按域划分的模块和汇总文件 `scene.wat`。将需要的导入复制到自己的模块中，VM 即可识别调用方及其线性内存。每个导入的注释都给出操作语义、调用权限、具名参数、记录布局、内存生存期和不同返回状态下的输出行为。专用平台解码模块位于 `include/u2rosv2/platform/<platform>/wat`。位于 `examples/<platform>/wat` 的可运行工程为 `memtag.claim` 和 `memtag.release` 声明带 `(adm 4) (mte)` 的 32 位私有内存。
 
 [构建导入 guest 函数、普通内存与 ADM/MTE 内存的独立工程](../wat-guest-imports.md)

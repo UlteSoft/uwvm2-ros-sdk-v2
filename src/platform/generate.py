@@ -4,7 +4,7 @@ from pathlib import Path
 from bindings import c_example, c_header, rust_example, rust_header
 from model import Record
 from script_bindings import as_example, as_module, es_example, es_module
-from wat import wat_module
+from wat import private_memory, wat_module
 
 ROOT = Path(__file__).resolve().parents[2]
 LANGUAGES = {"c": "c", "cpp": "cpp", "rust": "rs", "wat": "wat", "as": "ts", "js": "mjs", "typescript": "ts"}
@@ -170,6 +170,7 @@ if __name__ == "__main__":
         write(f"src/examples/unitree/{lang}/xmake.lua", xmake("unitree", lang, LANGUAGES[lang]))
     library = (ROOT / "include/u2rosv2/platform/unitree/wat/go2_low_state.wat").read_text()
     fixture = (ROOT / "src/platform/unitree_example.inc").read_text()
-    write("src/examples/unitree/wat/main.wat", library.rstrip().removesuffix(")") + fixture + ")\n")
+    prefix, functions = library.rstrip().removesuffix(")").split(private_memory("1 1", example=False))
+    write("src/examples/unitree/wat/main.wat", prefix + private_memory("1 1", example=True) + functions + fixture + ")\n")
     for zh in (False, True):
         write("platform/README.zh.md" if zh else "platform/README.md", index(specs, zh))

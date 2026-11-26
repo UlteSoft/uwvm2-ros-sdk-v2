@@ -1,6 +1,6 @@
 ;; Read-only turtlebot3_msgs/SensorState.
 (module
-  (memory $private (export "memory") 1)
+  (memory $private (export "memory") 1 (adm 4) (mte))
   ;; The caller supplies a readable guest range. Every offset below is bounds checked
   ;; against that range in i64 before it is converted to a wasm32 address.
   (func $obs_align (param $pos i64) (param $width i32) (param $cdr i32) (result i64)
