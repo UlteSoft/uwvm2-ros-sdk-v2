@@ -4,7 +4,7 @@
 
 测试程序为每个 SDK 用例记录源码 SHA-256、用例类别及关联的上游路径。原始上游程序各有独立条目和运行结果。[用例清单与上游版本](../cases.json)
 
-运行器从 `src/compilers/cc/rebuild.py --list-profiles` 读取 Core 3.0 发行清单。四种内存配置为普通 wasm32、普通 wasm64、关闭 MTE 的 wasm64_adm16 和开启 MTE 的 wasm64_adm16。每种分别组合线程和 EH 开关。前端默认为 `wasm64-wasip1-core3.0-eh-mte-adm16`。选择器、结果目录和预算键均使用完整的 sysroot 标识。单独挂载编译器源码时，将 `WROS_QUALIFICATION_CC` 设为其 `src/compilers/cc` 目录。
+运行器从 `src/compilers/cc/rebuild.py --list-profiles` 读取 Core 3.0 发行清单。四种内存配置为普通 wasm32、普通 wasm64、关闭 MTE 的 wasm64_adm16 和开启 MTE 的 wasm64_adm16。每种分别组合线程和 EH 开关。前端默认为 `wasm64-wasip1-core3.0-noeh-mte-adm16`。选择器、结果目录和预算键均使用完整的 sysroot 标识。单独挂载编译器源码时，将 `WROS_QUALIFICATION_CC` 设为其 `src/compilers/cc` 目录。
 
 可重复传入 `--case` 指定清单中的完整源码路径，用 `--profile` 选择一个或多个配置。所选用例在两个引擎上全部通过时，程序退出 0。退出 77 表示未完成的用例均命中已知的上游限制。`floatuntisf` 测试要求 80 位 long double，在这些目标上输出精确的 `skipped\n`。命名信号量测试需要 `sem_unlink`，链接器须仅报告这一个未定义符号。出现其他失败或未决结果时退出 1。汇总分别统计原始构建结果、引擎结果和每个源码与配置组合的验收结果。
 

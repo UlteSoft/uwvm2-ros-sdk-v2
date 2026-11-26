@@ -38,6 +38,20 @@ def check(sdk, work):
             raise AssertionError((command, result.stderr))
         return output, json.loads(receipt.read_bytes())
 
+    # An import ABI and validator features do not synthesize memories, tags or opcodes.
+    plain = "(module (func (export \"run\")))"
+    default, receipt = assemble(plain)
+    gated, _ = assemble(plain, "--no-eh", "--no-mte")
+    assert default.read_bytes() == gated.read_bytes()
+    assert receipt["target"] == "wasm64_adm16" and receipt["address_bits"] == 64
+    assert receipt["mte_requested"] and "-threads" in receipt["validation_features"].split(",")
+    assert receipt["linear_memory_free"] and not receipt["memories"] and receipt["authored_tag_writes"] == 0
+    authored = "(module (tag $failure) (func (export \"fail\") throw $failure))"
+    direct, _ = assemble(authored)
+    permitted, _ = assemble(authored, "--eh")
+    assert direct.read_bytes() == permitted.read_bytes()
+    assemble(authored, "--no-eh", error="exceptions proposal not enabled")
+
     spawn = '(import "wasi" "thread-spawn" (func (param i32) (result i32)))'
     for bits in (32, 64):
         target = ["--target", f"wasm{bits}"]
@@ -144,11 +158,13 @@ def check_xmake_abis(sdk, work):
         src = project / "guest.wat"
         src.write_text(f'(module (import "{P1}" "{field}" (func (param i{bits} i{bits}) (result i32))) (memory 1))')
         profile_abi = f'abi = "{override}", ' if override else ""
+        profile = (f'set_wros_profile({{{profile_abi}memory64 = true, mte = false, eh = false}})'
+                   if arch else "")
         (project / "xmake.lua").write_text(f'''includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 target("guest")
     set_kind("binary")
     set_language("wat")
-    set_wros_profile({{{profile_abi}memory64 = true, mte = false, eh = false}})
+    {profile}
     add_wros_wasip1_imports("{field}")
     add_files("guest.wat")
 target_end()
@@ -160,7 +176,8 @@ target_end()
         assert f"--abi {abi} " in build.stdout, build.stdout
         original = project / "direct.wasm"
         target = ["--target", abi] if arch else []
-        subprocess.run([sdk / "bin/wrwat", src, *target, "--memory64", "--no-mte", "--no-eh",
+        features = ["--memory64", "--no-mte", "--no-eh"] if arch else []
+        subprocess.run([sdk / "bin/wrwat", src, *target, *features,
                         "--wasip1-import", field, "--build-receipt", "-o", original], check=True, timeout=30)
         receipt = json.loads(original.with_suffix(".wasm.wros-wat.json").read_bytes())
         assert (receipt["target"], receipt["address_bits"], receipt["memories"][0]["memory"]["width"]) == (abi, bits, 32)

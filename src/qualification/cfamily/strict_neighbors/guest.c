@@ -74,5 +74,8 @@ int main(void) {
     check_lifecycle(4);
     check_lifecycle(5);
     libc_case();
+#ifdef __cplusplus
+    check_new_delete(0);
+#endif
     return 0;
 }

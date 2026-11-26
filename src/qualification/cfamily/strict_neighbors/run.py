@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Qualify public C-family binary selections and assemble their reviewed default routes."""
 import argparse
+from dataclasses import replace
 import hashlib
 import io
 import json
@@ -29,6 +30,7 @@ DRIVERS = {"c": "wrc", "cpp": "wrcc"}
 SETTINGS = {"optimization": "3", "debug": True}
 PROFILE = Profile()
 TARGET = Target(PROFILE.target, PROFILE)
+UNWIND = Target(PROFILE.target, replace(PROFILE, exceptions="eh"))
 ENGINES = ("int", "aot")
 PROGRAMS = ("c", "cpp", "herbceptions", "unwind")
 BUILDS = (*PROGRAMS, "bridge")
@@ -37,9 +39,11 @@ LIFECYCLE = SRC.parent / "memtag_fixtures/allocation_lifecycle.c"
 TYPED_ERROR = Path("src/examples/cpp/herbceptions/typed-error.cpp")
 VM_TARGET = Path("document/qualification/runtime-qualification.json")
 INDEX = Path("src/compilers/cc/distribution/memory-neighbors.json")
-SYSROOT = Path("share/toolchains/portable/sysroots") / PROFILE.triple / PROFILE.flavor / "sysroots.json"
+SYSROOTS = Path("share/toolchains/portable/sysroots") / PROFILE.triple
+SYSROOT = SYSROOTS / PROFILE.flavor / "sysroots.json"
+UNWIND_SYSROOT = SYSROOTS / UNWIND.profile.flavor / "sysroots.json"
 SOURCES = [SRC / n for n in ("run.py", "records.py", "measure.py", "fixtures.h", "objects.c", "guest.c",
-                            "bridge.c", "unwind.cpp")]
+                            "bridge.c", "unwind.cpp", "new_delete.cpp")]
 SOURCES += [SRC.parents[1] / "isolated.py", SRC.parent / "sysroot_suite.py", LIFECYCLE,
             LIFECYCLE.with_name("tag_access.h"), TYPED_ERROR]
 
@@ -87,7 +91,7 @@ def release_plan(commit):
             "the supplied SDK revision must identify a Git commit")
     inputs = {source_path(p) for p in q.COMMON}
     includes = {lang: Path(q.SDK_INPUTS[lang][1]) for lang in DRIVERS}
-    paths = [*SOURCES, *inputs, *includes.values(), INDEX, SYSROOT, VM_TARGET, "src/host-tools/releases.json",
+    paths = [*SOURCES, *inputs, *includes.values(), INDEX, SYSROOT, UNWIND_SYSROOT, VM_TARGET, "src/host-tools/releases.json",
              "src/compilers/cc/distribution/distribution.json",
              *(f"bin/packages/{h}/wrcc/cc-distribution.json" for h in HOSTS if h != "linux-x86_64"),
              *(f"bin/packages/{h}/manifest.json" for h in HOSTS)]
@@ -107,6 +111,8 @@ def release_plan(commit):
     target, = value(SYSROOT)["targets"]
     require(target["guest_profile"] == PROFILE.to_dict(), "wrong distribution sysroot profile")
     closure = q.canonical(target)
+    unwind_target, = value(UNWIND_SYSROOT)["targets"]
+    require(unwind_target["guest_profile"] == UNWIND.profile.to_dict(), "wrong explicit-EH sysroot profile")
     common = {p: {"": sha(files[str(source_path(p))])} for p in q.COMMON}
     bindings = {lang: {str(Path(p).relative_to(prefix)): sha(data) for p, data in files.items()
                        if Path(p).is_relative_to(prefix)} for lang, prefix in includes.items()}
@@ -133,7 +139,7 @@ def release_plan(commit):
     return dict(format="wros-strict-neighbor-plan-v1", sdk_commit=commit, profile=PROFILE.to_dict(), settings=SETTINGS,
                 vm_commit=vm["vm_commit"], vm_tree=vm["vm_tree"], sources=sources, hosts=hosts,
                 vm_target_sha256=sha(files[str(VM_TARGET)]), sysroots_sha256=sha(files[str(SYSROOT)]),
-                index_sha256=sha(files[str(INDEX)]))
+                unwind_closure_sha256=q.canonical(unwind_target), index_sha256=sha(files[str(INDEX)]))
 
 
 def measure(sdk, language, plan):
@@ -172,24 +178,29 @@ def logfiles():
     return files
 
 
-def check_artifact(out, name, inputs):
+def workload_target(name):
+    return UNWIND if name in ("bridge", "unwind") else TARGET
+
+
+def check_artifact(out, name, inputs, plan):
     wasm = artifact(out, name)
     r = read(Path(str(wasm) + ".wros-build.json"))
     lang = "c" if name in ("bridge", "c") else "cpp"
-    require(r["language"] == lang and r["profile"] == PROFILE.to_dict() and r["settings"] == SETTINGS
+    target = workload_target(name)
+    closure = plan["unwind_closure_sha256"] if target.eh else inputs[lang]["inputs"]["sysroot"]
+    require(r["language"] == lang and r["profile"] == target.profile.to_dict() and r["settings"] == SETTINGS
             and r["artifact_sha256"] == digest(wasm) and r["compiler_sha256"] == inputs[lang]["inputs"]["compiler"]
-            and r["sysroot_sha256"] == inputs[lang]["inputs"]["sysroot"] and r["mode"] in ("instrumented", "strict"),
+            and r["sysroot_sha256"] == closure and r["mode"] in ("instrumented", "strict"),
             "compile receipt differs for " + name)
     data = read_bounded(wasm)
     if name == "bridge":
         from artifacts import check_object
-        check_object(data, PROFILE.to_dict(), compiler_sha256=r["compiler_sha256"], closure_sha256=r["sysroot_sha256"])
+        check_object(data, target.profile.to_dict(), compiler_sha256=r["compiler_sha256"], closure_sha256=r["sysroot_sha256"])
         return []
     parsed = list(sections(data))
     require({".debug_info", ".debug_line"} <= {s[2] for s in parsed}, "missing linked debug information: " + name)
-    if name == "unwind":
-        require(any(data[start] == 13 for start, *_ in parsed), "linked mixed EH module lacks an exception tag")
-    return TARGET.inspect_guest(inspect, data)
+    require(any(data[start] == 13 for start, *_ in parsed) == target.eh, "unexpected Wasm tag section: " + name)
+    return target.inspect_guest(inspect, data)
 
 
 def build_commands(out, sdks, source):
@@ -197,20 +208,22 @@ def build_commands(out, sdks, source):
     lifecycle = source / LIFECYCLE
     common = [here / "guest.c", here / "objects.c", lifecycle]
     cpp = out / "cpp-src"
-    jobs = {"c": common, "cpp": [cpp / s.with_suffix(".cpp").name for s in common],
-            "bridge": ["-c", here / "bridge.c"], "unwind": [here / "unwind.cpp", cpp / "objects.cpp", artifact(out, "bridge")],
+    cpp_sources = [cpp / s.with_suffix(".cpp").name for s in common]
+    jobs = {"c": common, "cpp": [*cpp_sources, here / "new_delete.cpp"],
+            "bridge": ["-c", here / "bridge.c"], "unwind": [here / "unwind.cpp", here / "new_delete.cpp", cpp / "objects.cpp", artifact(out, "bridge")],
             "herbceptions": ["-D", "EXPECT_PTR=64", sdks["cpp"] / "examples/cpp/herbceptions/typed-error.cpp"]}
     commands = {}
     for name, sources in jobs.items():
         lang = "c" if name in ("c", "bridge") else "cpp"
-        commands[name] = [sdks[lang] / "bin" / DRIVERS[lang], "--build-receipt", "-D", "TEST_MTE=1",
+        flags = ["--eh", "-D", "EXPECT_WASM_EH"] if workload_target(name).eh else []
+        commands[name] = [sdks[lang] / "bin" / DRIVERS[lang], *flags, "--build-receipt", "-D", "TEST_MTE=1",
                           "-I", here, "-I", lifecycle.parent, "--std", "c17" if lang == "c" else "c++20",
                           *sources, "-o", artifact(out, name)]
     return commands
 
 
-def run_command(vm, engine, imports, wasm):
-    command = runtime_args(vm, engine, TARGET, imports, None, wasm)
+def run_command(vm, engine, target, imports, wasm):
+    command = runtime_args(vm, engine, target, imports, None, wasm)
     return [command[0], "--log-color", "disable", "--wasm-policy-global", "runtime.memtag-backend", "software", *command[1:]]
 
 
@@ -237,12 +250,12 @@ def build_host(out, sdks, plan, isolation):
         directory.mkdir()
         builds[name] = capture(command, directory, "compile", 1200)
         require(builds[name].get("returncode") == 0, f"{name} build failed, see {directory}/compile.err")
-        imports = check_artifact(out, name, inputs)
+        imports = check_artifact(out, name, inputs, plan)
         if name == "bridge":
             continue
         runs[name] = {}
         for engine in ENGINES:
-            command = run_command(sdks[lang] / "bin/uwvm2-ros", engine, imports, artifact(out, name))
+            command = run_command(sdks[lang] / "bin/uwvm2-ros", engine, workload_target(name), imports, artifact(out, name))
             runs[name][engine] = capture(command, directory, engine, 600)
             check_execution(out, name, engine, runs[name][engine])
     require(inputs == {lang: measure(sdk, lang, plan) for lang, sdk in sdks.items()}, "installed inputs changed")
@@ -285,11 +298,11 @@ def review(out, plan, *, exporting=False):
     for name in BUILDS:
         require(session["builds"][name] == {"returncode": 0, "argv": list(map(str, commands[name]))},
                 "compile command or exit differs for " + name)
-        imports = check_artifact(out, name, inputs)
+        imports = check_artifact(out, name, inputs, plan)
         if name in PROGRAMS:
             vm = sdks["c" if name == "c" else "cpp"] / "bin/uwvm2-ros"
             for engine in ENGINES:
-                expected = run_command(vm, engine, imports, artifact(original, name))
+                expected = run_command(vm, engine, workload_target(name), imports, artifact(original, name))
                 require(session["runs"][name][engine]["argv"] == list(map(str, expected)), "VM command differs")
     for src in (SRC / "guest.c", SRC / "objects.c", LIFECYCLE):
         require(session["files"]["cpp-src/" + src.with_suffix(".cpp").name] == plan["sources"][str(src)],
@@ -304,12 +317,8 @@ def review(out, plan, *, exporting=False):
                   for key in ("compiler-stack", "global-layout", "aggregate-pointers", "heap")}
         proofs["language"] = {engine: (runs[engine]["libc"] if lang == "c" else observed["herbceptions"][engine]["typed-error"])
                               for engine in ENGINES}
-        proofs["exception-unwind"] = observed["unwind"]
-        if lang == "cpp":
-            proofs["heap"] = {engine: {"malloc-free": runs[engine]["heap"], "new-delete": observed["unwind"][engine]["new-delete"]}
-                              for engine in ENGINES}
         for engine in ENGINES:
-            applicable = (lang, "unwind", "herbceptions") if lang == "cpp" else (lang, "unwind")
+            applicable = (lang, "herbceptions") if lang == "cpp" else (lang,)
             proofs["vm-" + engine] = {name: session["runs"][name][engine] for name in applicable}
         evidence = {}
         for key, outcomes in proofs.items():

@@ -216,8 +216,7 @@ def main():
                   "-I", str(args.sdk / "include/u2rosv2/universal" / includedir)]
         if args.platform != "generic":
             flags += ["-I", str(args.sdk / "include/u2rosv2/platform" / args.platform / includedir)]
-        if args.threads:
-            flags.append("--threads")
+        flags.append("--threads" if args.threads else "--no-threads")
         if args.std:
             flags += ["--std", args.std]
         if args.herbceptions is not None:

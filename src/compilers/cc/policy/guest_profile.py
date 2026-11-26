@@ -12,6 +12,7 @@ RUNTIME_ISA_FLAGS = ("-mno-relaxed-simd", "-mno-simd128", "-mllvm", "-wasm-disab
 # triple for its data layout and libc search directories.
 CFAMILY_TARGETS = {"wasm32": (32, 0), "wasm64": (64, 0), "wasm64_adm16": (64, 16)}
 CFAMILY_DEFAULT = "wasm64_adm16"
+DEFAULT_EXCEPTIONS = "noeh"
 
 
 def cfamily_pointer_abi(target):
@@ -31,11 +32,11 @@ class Profile:
     wasm_version: str = "3.0"
     threads: bool = False
     mte: bool | None = None
-    exceptions: str = "eh"
+    exceptions: str = DEFAULT_EXCEPTIONS
     adm_bits: int | None = None
 
     @classmethod
-    def for_target(cls, target, core="3.0", threads=False, mte=None, exceptions="eh"):
+    def for_target(cls, target, core="3.0", threads=False, mte=None, exceptions=DEFAULT_EXCEPTIONS):
         width, ignored = cfamily_pointer_abi(target)
         return cls(width, core, threads, mte, exceptions, ignored)
 
@@ -154,7 +155,7 @@ def add_arguments(parser):
     parser.add_argument("--threads", action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument("--mte", action=argparse.BooleanOptionalAction,
                         help="enable instrumentation (default: enabled with at least four ADM bits)")
-    parser.add_argument("--exceptions", choices=("noeh", "eh"), default="eh")
+    parser.add_argument("--exceptions", choices=("noeh", "eh"), default=DEFAULT_EXCEPTIONS)
 
 
 def from_arguments(args):

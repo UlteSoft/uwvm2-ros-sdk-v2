@@ -39,7 +39,7 @@ function configure(target, sdk)
     end
     local memory64 = boolean(target, "memory64", core == "3.0")
     local rust_bindings = lang == "rust" and selected.mode == "bindings"
-    local eh = boolean(target, "eh", core == "3.0" and not rust_bindings and lang ~= "as")
+    local eh = boolean(target, "eh", core == "3.0" and not cfamily and not rust_bindings and lang ~= "as")
     local adm_bits = tonumber(ignored) or 0
     local mte = boolean(target, "mte", not rust_bindings and (not cfamily or adm_bits >= 4))
     assert(not cfamily or not mte or adm_bits >= 4, "C-family MTE requires at least four ADM bits")

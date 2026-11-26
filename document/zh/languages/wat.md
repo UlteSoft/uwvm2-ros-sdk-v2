@@ -7,7 +7,7 @@
     --mte --eh --ros-operation abi -o guest.wasm
 ```
 
-每个 `--ros-operation` 从安装版 ROS 契约中选择一个确切的导入。`--target` 选择导入 ABI 和所选共享内存所有者的位宽。Core 3 的默认目标是 `wasm64_adm16`。wasm64 目标默认开启 memory64 验证，wasm32 目标默认关闭。使用 `--memory64` 或 `--no-memory64` 可单独设置该特性。每条 WAT 内存声明决定自己的位宽、ADM 与 MTE 标志。例如，wasm64 目标也能汇编无内存模块。MVP 要求 wasm32，并关闭 memory64。
+每个 `--ros-operation` 从安装版 ROS 契约中选择一个确切的导入。`--target` 选择导入 ABI 和所选共享内存所有者的位宽。Core 3 的默认导入 ABI 为 `wasm64_adm16`。汇编器编码源码中写出的指令。Core 3 校验默认允许显式编写的 ADM、MTE 和标准 EH。传入 `--no-eh` 可拒绝异常指令与异常标签，`--threads` 可允许共享内存和原子操作。未声明内存的源码会生成无内存模块，也不会插入标签指令。wasm64 目标默认开启 memory64 验证，wasm32 目标默认关闭。使用 `--memory64` 或 `--no-memory64` 可单独设置该特性。每条 WAT 内存声明决定自己的位宽、ADM 与 MTE 标志。例如，wasm64 目标也能汇编无内存模块。MVP 要求 wasm32，并关闭 memory64。
 
 ## 受限的 WASI Preview 1 导入
 

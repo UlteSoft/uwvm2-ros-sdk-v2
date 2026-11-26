@@ -10,6 +10,8 @@
 "$UWVM_ROS_SDK_ROOT/bin/wrc" --reactor --export _start --std c17 main.c -o guest.wasm
 ```
 
+`wrc` 默认选择 `wasm64_adm16`，开启 MTE 插桩，关闭线程和标准 Wasm EH。传入 `--eh` 可选择带 EH 的 sysroot。
+
 `wrc` 是内嵌编译器的 LLVM 可执行文件，与匹配的链接器、归档器及 Wasm sysroot 一起安装。`--reactor --export _start` 用于链接由 guest 实现的入口。迁移示例 `examples/c/migration/zlib` 展示在 SDK 中使用现有 C 库。
 
 驱动会自动查找随包 C 绑定和所选平台的 C 头文件。WASIp1 C 库头文件可在 `include/sysroot/c/` 中逐份查看，编译时按标准名称引用，例如 `<stdio.h>`。C++ 工程也可引入这套 C 绑定，全部 C 入口在 C++98/03 下声明为 `throw()`，从 C++11 起为 `noexcept`。

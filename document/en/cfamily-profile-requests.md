@@ -10,6 +10,15 @@ This plan uses the per-memory policies introduced in VM `eef687338`. The reviewe
 
 For every table entry, request EH on/off and threads on/off independently. Each of `wrc`, `wrcc`, `wroc` and `wrocxx` receives 24 requests on each Linux host. Each driver must emit 16 linked modules and reject the other eight requests with the ADM requirement diagnostic, exit 1 and an empty output directory apart from captured logs. Across x86_64, i686, aarch64, arm and armhf this gives 480 requests, with 320 expected builds and 160 expected rejections.
 
+For a separate check of the installed defaults, build each language without target or feature switches. The runner verifies the sysroot receipt, decodes the final Wasm and checks for tagged private memory64 with 16 ADM bits, actual MTE instructions, zero EH instructions and zero thread instructions. Each guest checks a compiler-tagged stack buffer. The C++ probe checks the Herbceptions feature macro, and both Objective-C frontends dispatch a real message. The strict C++ suite also runs the installed C++20 typed-error example. A second build passes `--eh` and exercises native exception handlers in C++, Objective-C and Objective-C++. Supplying the pinned VM runs all eight modules on INT and LLVM AOT.
+
+```sh
+python3 -I -B src/qualification/cfamily/default_profile/run.py \
+  --sdk-commit "$SDK_COMMIT" --cc-sdk /sdk/c --cxx-sdk /sdk/cpp \
+  --objc-sdk /sdk/objc --objcpp-sdk /sdk/objcpp --decoder /tools/decode-memtag \
+  --vm /tools/uwvm2-ros --vm-receipt /tools/receipt.json --work .tmp/default-profile
+```
+
 Run the following on a selected host using installed generic SDK prefixes. The Wasmtime adapter is the reviewed 42.0.1 C API host, built separately for the execution environment. Each accepted plain module and, for threads, its exact shared-memory owner must run unchanged on INT, LLVM AOT and Wasmtime. All three must produce the expected bytes and successful exit. The ADM fixture sets ignored metadata, writes through the pointer and reads in reverse order. Tagged builds also set, read and clear an allocation tag. INT and AOT must match the independently computed bytes. Wasmtime lacks these extensions. The tagged fixture uses the software backend. A missing reference or failed backend leaves execution open. [Wasmtime adapter](../../src/qualification/cfamily/wasmtime_reference/README.md)
 
 ```sh

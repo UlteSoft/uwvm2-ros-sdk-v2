@@ -14,7 +14,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "policy")]
 from compiler import confined, digest
-from guest_profile import CFAMILY_DEFAULT, CFAMILY_TARGETS, Profile, cfamily_pointer_abi
+from guest_profile import CFAMILY_DEFAULT, CFAMILY_TARGETS, DEFAULT_EXCEPTIONS, Profile, cfamily_pointer_abi
 from portable_cc import (DIRECTORY, PUBLIC_HEADERS, RECEIPT, RESOURCE_ARCHIVE, header_entries,
                          libraries, library_entries, library_key, native_host, package_directory, target_profile)
 
@@ -344,6 +344,8 @@ def build_profiles(args):
             return (value,)
         return (default, not default) if matrix else (default,)
 
+    # Preserve the published inventory order when listing both explicit EH settings.
+    eh_modes = choices(args.eh, args.core == "3.0" if matrix else DEFAULT_EXCEPTIONS == "eh")
     result = []
     for target in dict.fromkeys(targets):
         supports_mte = cfamily_pointer_abi(target)[1] >= 4
@@ -356,7 +358,7 @@ def build_profiles(args):
                 if args.threads:
                     raise ValueError("WASIp1 threads require Core 2.0 or later")
                 continue
-            for eh in choices(args.eh, args.core == "3.0"):
+            for eh in eh_modes:
                 if eh and args.core != "3.0" and args.eh is None:
                     continue
                 for mte in choices(args.mte, True) if supports_mte else (False,):

@@ -7,7 +7,7 @@ Install `--language wat`. Copy `examples/wat`, configure the environment in the 
     --mte --eh --ros-operation abi -o guest.wasm
 ```
 
-`--ros-operation` selects one exact import from the installed ROS contract. `--target` chooses the import ABI and the expected width of a selected shared owner. The Core 3 default is `wasm64_adm16`. Memory64 validation defaults on for wasm64 targets and off for wasm32 targets. Override it with `--memory64` or `--no-memory64`. Each WAT declaration sets its own width, ADM and MTE flags. For example, a wasm64 target can assemble a memory-free module. The MVP profile requires wasm32 and disables memory64.
+`--ros-operation` selects one exact import from the installed ROS contract. `--target` chooses the import ABI and the expected width of a selected shared owner. The Core 3 default import ABI is `wasm64_adm16`. The assembler encodes the instructions written in the source. Core 3 validation admits authored ADM, MTE and standard EH by default. Use `--no-eh` to reject authored exception instructions and tags, or `--threads` to admit shared memory and atomics. A memory-free source stays memory-free and receives no instrumentation. Memory64 validation defaults on for wasm64 targets and off for wasm32 targets. Override it with `--memory64` or `--no-memory64`. Each WAT declaration sets its own width, ADM and MTE flags. For example, a wasm64 target can assemble a memory-free module. The MVP profile requires wasm32 and disables memory64.
 
 ## Restricted WASI Preview 1 imports
 

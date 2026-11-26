@@ -10,6 +10,15 @@
 
 表中每格分别组合 EH 开关与线程开关。在每种 Linux 宿主上，`wrc`、`wrcc`、`wroc`、`wrocxx` 各接收 24 个请求。每个驱动应链接 16 个模块。另外 8 格必须给出 MTE 需要 ADM 的诊断，以 1 退出，输出目录内只允许捕获的日志。在 x86_64、i686、aarch64、arm 和 armhf 上合计 480 个请求，预期 320 次构建、160 次拒绝。
 
+可单独用四种已安装语言验证默认值。第一轮编译省略目标和特性开关，核对 sysroot 收据并解码最终 Wasm，检查私有 memory64、16 个 ADM 位、MTE 指令，以及 EH 和线程指令计数为零。每个程序检查编译器生成的栈缓冲区标签。C++ 用例检查 Herbceptions 特性宏，两个 Objective-C 前端均执行真实消息派发。严格 C++ 验收另会运行随包的 C++20 类型化错误示例。第二轮传入 `--eh`，在 C++、Objective-C 和 Objective-C++ 中执行原生异常处理。提供固定的 VM 即可让 INT 与 LLVM AOT 分别运行这八个模块。
+
+```sh
+python3 -I -B src/qualification/cfamily/default_profile/run.py \
+  --sdk-commit "$SDK_COMMIT" --cc-sdk /sdk/c --cxx-sdk /sdk/cpp \
+  --objc-sdk /sdk/objc --objcpp-sdk /sdk/objcpp --decoder /tools/decode-memtag \
+  --vm /tools/uwvm2-ros --vm-receipt /tools/receipt.json --work .tmp/default-profile
+```
+
 在目标宿主使用已安装的 generic SDK。Wasmtime 对照端是单独构建并固定 SHA-256 的 42.0.1 C API 程序。普通内存的每个 Wasm 及线程档配套的共享内存提供者，由 INT、LLVM AOT 和 Wasmtime 执行相同字节，核对退出码和预期输出。ADM 用例设置被忽略的高位，通过指针写入并倒序读取。带标签的用例还设置、读取、清除分配标签。两种 WROS 引擎分别与独立计算的字节核对。Wasmtime 缺少这些扩展。标签用例使用软件后端，缺少对照端或执行失败的格保留待验。[Wasmtime 对照端](../../src/qualification/cfamily/wasmtime_reference/README.md)
 
 ```sh

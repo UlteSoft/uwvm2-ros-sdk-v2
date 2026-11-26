@@ -30,7 +30,7 @@ xmake build
 xmake test -j1
 ```
 
-The per-memory ADM release provides C, C++, Objective-C, Objective-C++ and WAT on five Linux ABIs. Objective-C selections use the generic platform. Rust bindings install with `--language rust --mode bindings --no-mte` for use with an external compiler. The AssemblyScript bounded driver, Go, TinyGo, bundled Rust, Java, JavaScript, TypeScript, Python and Zig toolchains await migration from their previous compiler, runtime or pointer representation. Their source and platform bindings remain available in the repository.
+The per-memory ADM release provides C, C++, Objective-C, Objective-C++ and WAT on five Linux ABIs. The four C-family drivers default to `wasm64_adm16` with MTE instrumentation on and threads and standard Wasm EH off. Use `--eh` to enable Wasm EH. Objective-C selections use the generic platform. Rust bindings install with `--language rust --mode bindings --no-mte` for use with an external compiler. The AssemblyScript bounded driver, Go, TinyGo, bundled Rust, Java, JavaScript, TypeScript, Python and Zig toolchains await migration from their previous compiler, runtime or pointer representation. Their source and platform bindings remain available in the repository.
 
 The selected SDK commit pins the VM, its source tree and the assets for each host. Use `rebuild` for a source build. [Host tools](document/en/host-tools.md) · [Rebuild instructions](document/en/install-xmake.md#rebuild-a-compiler-from-source)
 

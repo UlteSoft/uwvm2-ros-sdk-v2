@@ -10,6 +10,8 @@ Install `--language c`. From a copy of `examples/c`, run `xmake build` and `xmak
 "$UWVM_ROS_SDK_ROOT/bin/wrc" --reactor --export _start --std c17 main.c -o guest.wasm
 ```
 
+`wrc` defaults to `wasm64_adm16` with MTE instrumentation enabled, threads off and standard Wasm EH off. Use `--eh` to select the EH sysroot.
+
 `wrc` is an LLVM executable with an embedded compiler. The matched linker, archiver and Wasm sysroot are installed with it. The `--reactor --export _start` pair links guest sources with their own `_start`. The C migration project at `examples/c/migration/zlib` exercises an existing C library with the SDK.
 
 The driver searches the installed C bindings and the selected platform's C headers automatically. The WASIp1 C library headers are available for inspection in `include/sysroot/c/`. Include them by their standard names, such as `<stdio.h>`. A C++ project can include the C bindings from this selection. All C entry points then carry `throw()` in C++98/03 and `noexcept` from C++11 onward.

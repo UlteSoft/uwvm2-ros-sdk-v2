@@ -21,7 +21,7 @@ import qualification
 from compiler import digest, make_command
 from frontend import (audit, memory_import_arguments, primary_import_flags, read_guest_contracts, read_memory_contracts,
                       shared_memory_link_flags, sysroot_link_flags)
-from guest_profile import CFAMILY_DEFAULT, Profile
+from guest_profile import CFAMILY_DEFAULT, DEFAULT_EXCEPTIONS, Profile
 from portable_cc import prepare
 from runtime import PUBLIC_INCLUDE, objc_flags, runtime_lock, verified_runtime
 
@@ -49,7 +49,7 @@ def main(language, descriptor, arguments):
     parser.add_argument("--platform", choices=["generic"], default="generic")
     parser.add_argument("--target", default=CFAMILY_DEFAULT)
     parser.add_argument("--core", choices=["3.0"], default="3.0")
-    for key, default in [("eh", True), ("mte", None), ("memory64", True), ("threads", False)]:
+    for key, default in [("eh", DEFAULT_EXCEPTIONS == "eh"), ("mte", None), ("memory64", True), ("threads", False)]:
         parser.add_argument("--" + key, action=argparse.BooleanOptionalAction, default=default)
     optional_isa.arguments(parser)
     parser.add_argument("--build-receipt", action="store_true", help="write OUTPUT.wros-build.json")

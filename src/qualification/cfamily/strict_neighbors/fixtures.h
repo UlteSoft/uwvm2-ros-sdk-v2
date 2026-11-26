@@ -3,8 +3,11 @@
 #include <stddef.h>
 #include "tag_access.h"
 
-#if !__has_feature(memtag_stack) || !__has_feature(memtag_globals) || !defined(__wasm_exception_handling__)
-#error The qualification requires automatic stack/global tagging and native Wasm EH
+#if !__has_feature(memtag_stack) || !__has_feature(memtag_globals)
+#error The qualification requires automatic stack and global tagging
+#endif
+#if defined(EXPECT_WASM_EH) != defined(__wasm_exception_handling__)
+#error The frontend selected the wrong Wasm exception mode
 #endif
 #define NOINLINE __attribute__((noinline))
 #define ALIGNED __attribute__((aligned(16)))
@@ -36,5 +39,6 @@ static inline unsigned tag(const void *pointer) {
 
 #ifdef __cplusplus
 }
+void check_new_delete(unsigned destroyed);
 #endif
 #endif

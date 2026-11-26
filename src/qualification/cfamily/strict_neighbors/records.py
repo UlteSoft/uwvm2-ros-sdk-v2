@@ -21,6 +21,8 @@ def observations(program, data):
         return {"typed-error": {"exit": 42}}
     frame = struct.Struct("<6Q")
     expected = [6] * 8 + [7] if program == "unwind" else [1] * 32 + [2] * 6 + [3, 4, 4, 5]
+    if program == "cpp":
+        expected.append(7)
     require(len(data) == len(expected) * frame.size, "incomplete guest observation stream")
     rows = list(frame.iter_unpack(data))
     require([r[0] for r in rows] == expected, "unexpected guest observation order")
@@ -31,9 +33,11 @@ def observations(program, data):
         for i, (round_, address, tag, first, last) in enumerate(groups[6]):
             require(round_ == i and aligned(address) and live(tag) and first == last == 0,
                     "native EH frame did not retire")
+    if program in ("cpp", "unwind"):
         count, address, tag, first, last = groups[7][0]
-        require(count == 8 and aligned(address) and live(tag) and first == last == 0,
+        require(count == (8 if program == "unwind" else 0) and aligned(address) and live(tag) and first == last == 0,
                 "destructor count or C++ delete[] retirement differs")
+    if program == "unwind":
         return {"exception-unwind": groups[6], "new-delete": groups[7]}
 
     for i, (round_, address, tag, first, last) in enumerate(groups[1]):
@@ -60,4 +64,5 @@ def observations(program, data):
                 "allocator live or retired shadow differs")
     require(groups[5] == [[8, 3, 7, ord("/"), ord("0")]], "libc sort, format or parse differs")
     return {"compiler-stack": groups[1], "global-layout": groups[2], "aggregate-pointers": groups[3],
-            "heap": groups[4], "libc": groups[5]}
+            "heap": {"malloc-free": groups[4], "new-delete": groups[7]} if program == "cpp" else groups[4],
+            "libc": groups[5]}
