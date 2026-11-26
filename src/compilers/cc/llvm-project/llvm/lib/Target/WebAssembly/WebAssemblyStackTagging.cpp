@@ -25,6 +25,7 @@
 #include "llvm/IR/InstIterator.h"
 #include "llvm/IR/IntrinsicInst.h"
 #include "llvm/IR/IntrinsicsWebAssembly.h"
+#include "llvm/IR/PatternMatch.h"
 #include "llvm/InitializePasses.h"
 #include "llvm/Pass.h"
 #include "llvm/Support/CommandLine.h"
@@ -95,6 +96,34 @@ inline bool canCombineStore(const memtag::AllocaInfo &Info, AllocaInst *AI,
   }
 
   return true;
+}
+
+// Clang preserves the ignored ADM bits in pointer arithmetic by joining the
+// high field of the base with the low address bits of the result. Only the
+// high field depends on the current generation of a physical stack slot.
+static bool isADMTagDerivation(const Use &U, const APInt &IgnoredBits) {
+  using namespace PatternMatch;
+  auto *Op = dyn_cast<BinaryOperator>(U.getUser());
+  if (IgnoredBits.isZero() || !Op ||
+      !Op->getType()->isIntegerTy(IgnoredBits.getBitWidth()))
+    return false;
+
+  Value *Other = Op->getOperand(1 - U.getOperandNo());
+  if (Op->getOpcode() == Instruction::And) {
+    auto *Mask = dyn_cast<ConstantInt>(Other);
+    return Mask && Mask->getValue() == IgnoredBits;
+  }
+  if (Op->getOpcode() != Instruction::Or)
+    return false;
+
+  ConstantInt *HighMask, *LowMask;
+  if (!match(U.get(), m_c_And(m_Value(), m_ConstantInt(HighMask))) ||
+      HighMask->getValue() != IgnoredBits)
+    return false;
+  if (auto *C = dyn_cast<ConstantInt>(Other))
+    return !C->getValue().intersects(IgnoredBits);
+  return match(Other, m_c_And(m_Value(), m_ConstantInt(LowMask))) &&
+         !LowMask->getValue().intersects(IgnoredBits);
 }
 
 // All physical slots must have one lifetime spanning the executable body. Plan
@@ -403,6 +432,12 @@ static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
     Value *Address;
   };
   SmallVector<Binding, 8> Bindings;
+  unsigned PtrBits = IntPtrTy->getIntegerBitWidth();
+  auto *ADM = mdconst::dyn_extract_or_null<ConstantInt>(
+      M->getModuleFlag("wasm.abi.adm.bits"));
+  APInt IgnoredBits = APInt::getHighBitsSet(
+      PtrBits, ADM ? ADM->getLimitedValue(PtrBits) : 0);
+  DenseMap<Instruction *, unsigned> SourceOperand;
   SmallVector<Value *, 8> Prepare{AI};
   while (!Prepare.empty()) {
     Value *Address = Prepare.pop_back_val();
@@ -413,9 +448,12 @@ static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
       auto *Phi = dyn_cast<PHINode>(I);
       Instruction *At = Phi ? Phi->getIncomingBlock(U)->getTerminator() : I;
       unsigned State = StateBefore(At);
-      if (!(State & Live) && U.getOperandNo() == 0 &&
-          (isa<GetElementPtrInst, BitCastInst, PtrToIntInst, IntToPtrInst,
-               ZExtInst, SExtInst, TruncInst>(I))) {
+      if (!(State & Live) &&
+          ((U.getOperandNo() == 0 &&
+            isa<GetElementPtrInst, BitCastInst, PtrToIntInst, IntToPtrInst,
+                ZExtInst, SExtInst, TruncInst>(I)) ||
+           isADMTagDerivation(U, IgnoredBits))) {
+        SourceOperand[I] = U.getOperandNo();
         Prepare.push_back(I);
         continue;
       }
@@ -523,11 +561,11 @@ static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
     for (Value *Step = Address; Step != AI;) {
       auto *I = cast<Instruction>(Step);
       Derivation.push_back(I);
-      Step = I->getOperand(0);
+      Step = I->getOperand(SourceOperand.lookup(I));
     }
     for (Instruction *I : llvm::reverse(Derivation)) {
       Instruction *Copy = I->clone();
-      Copy->setOperand(0, PtrValue);
+      Copy->setOperand(SourceOperand.lookup(I), PtrValue);
       B.Insert(Copy);
       PtrValue = Copy;
     }
@@ -536,8 +574,19 @@ static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
   }
   // These are compiler registers. They must never be addressable Wasm slots.
   DT.recalculate(*F);
-  if (!FuncletLocals)
+  if (FuncletLocals) {
+    // Wasm locals have no byte addresses. Keep whole-register accesses to
+    // the token even when a user needs only its high ADM bits. Narrowing a
+    // register read could otherwise introduce a linear stack load.
+    for (User *U : Current->users()) {
+      if (auto *Load = dyn_cast<LoadInst>(U))
+        Load->setVolatile(true);
+      else
+        cast<StoreInst>(U)->setVolatile(true);
+    }
+  } else {
     PromoteMemToReg(Registers, DT);
+  }
   // Backend stack colouring cannot overlay an outstanding reservation with
   // another physical object. Owner operations carry the complete lifetime.
   for (auto *I : Info.LifetimeStart)

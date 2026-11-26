@@ -1,0 +1,84 @@
+; RUN: llc -mtriple=wasm64 -mattr=+memtag,+reference-types,+exception-handling -wasm-enable-eh -wasm-use-legacy-eh=false -exception-model=wasm -verify-each -stop-after=wasm-stack-tagging %s -o - | FileCheck %s --check-prefix=IR
+; RUN: llc -mtriple=wasm64 -mattr=+memtag,+reference-types,+exception-handling -wasm-enable-eh -wasm-use-legacy-eh=false -exception-model=wasm -verify-machineinstrs -asm-verbose=false %s -o - | FileCheck %s --check-prefix=ASM
+
+declare void @llvm.lifetime.start.p0(ptr)
+declare void @llvm.lifetime.end.p0(ptr)
+declare void @observe_address(ptr) nounwind
+declare void @observe_bits(i64) nounwind
+declare void @may_throw(ptr)
+declare i32 @__gxx_wasm_personality_v0(...)
+
+; Each iteration publishes the same field offset of a newly live object.
+; Both the complete iterator and a separately consumed copy of its high bits
+; must use the generation of this iteration. Bits captured while live stay
+; valid integer values at the observation after the end.
+; IR-LABEL: define void @iterations(
+; IR: body:
+; IR: [[LIVE:%[^ ]+]] = call ptr @llvm.wasm.memtag.activate.i64(
+; IR: [[BITS:%[^ ]+]] = ptrtoint ptr [[LIVE]] to i64
+; IR-NEXT: [[TAG:%[^ ]+]] = and i64 [[BITS]], -281474976710656
+; IR-NEXT: [[JOIN:%[^ ]+]] = or disjoint i64 %low, [[TAG]]
+; IR-NEXT: [[FIELD:%[^ ]+]] = inttoptr i64 [[JOIN]] to ptr
+; IR-NEXT: call void @observe_address(ptr [[FIELD]])
+; IR: [[OBS_BITS:%[^ ]+]] = ptrtoint ptr [[LIVE]] to i64
+; IR-NEXT: [[OBS_TAG:%[^ ]+]] = and i64 [[OBS_BITS]], -281474976710656
+; IR-NEXT: call void @observe_bits(i64 [[OBS_TAG]])
+; IR: %captured = ptrtoint ptr [[LIVE]] to i64
+; IR: finish:
+; IR: call ptr @llvm.wasm.memtag.release.i64(
+; IR: call void @observe_bits(i64 %captured)
+define void @iterations(i1 %again) nounwind sanitize_memtag {
+entry:
+  %slot = alloca [2 x i64], align 16
+  %base = ptrtoint ptr %slot to i64
+  %high = and i64 %base, -281474976710656
+  %second = getelementptr inbounds i8, ptr %slot, i64 8
+  %address = ptrtoint ptr %second to i64
+  %low = and i64 %address, 281474976710648
+  %joined = or disjoint i64 %low, %high
+  %field = inttoptr i64 %joined to ptr
+  br label %body
+body:
+  call void @llvm.lifetime.start.p0(ptr %slot)
+  call void @observe_address(ptr %field)
+  call void @observe_bits(i64 %high)
+  %captured = ptrtoint ptr %slot to i64
+  br label %finish
+finish:
+  call void @llvm.lifetime.end.p0(ptr %slot)
+  call void @observe_bits(i64 %captured)
+  br i1 %again, label %body, label %return
+return:
+  ret void
+}
+
+; Native EH carries the current owner across funclets in a Wasm local.
+; Extracting its ADM field must read that register at pointer width.
+; IR-LABEL: define void @funclet_high_bits(
+; IR: resumed:
+; IR: [[TOKEN:%[^ ]+]] = load volatile ptr, ptr addrspace(1) %memtag.current
+; IR-NEXT: %bits = ptrtoint ptr [[TOKEN]] to i64
+; IR-NEXT: %high = and i64 %bits, -281474976710656
+; ASM-LABEL: funclet_high_bits:
+; ASM-NOT: i64.load16_u
+; ASM: call observe_bits
+; ASM-NOT: i64.load16_u
+; ASM: end_function
+define void @funclet_high_bits() sanitize_memtag personality ptr @__gxx_wasm_personality_v0 {
+entry:
+  %slot = alloca [2 x i64], align 16
+  call void @llvm.lifetime.start.p0(ptr %slot)
+  invoke void @may_throw(ptr %slot) to label %resumed unwind label %cleanup
+resumed:
+  %bits = ptrtoint ptr %slot to i64
+  %high = and i64 %bits, -281474976710656
+  call void @observe_bits(i64 %high)
+  call void @llvm.lifetime.end.p0(ptr %slot)
+  ret void
+cleanup:
+  %pad = cleanuppad within none []
+  cleanupret from %pad unwind to caller
+}
+
+!llvm.module.flags = !{!0}
+!0 = !{i32 1, !"wasm.abi.adm.bits", i32 16}
