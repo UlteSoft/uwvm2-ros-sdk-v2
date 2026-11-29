@@ -8,7 +8,7 @@ Each of the five Linux host manifests has four independent choices. Choose `c` f
 | `wasm64` | MTE off, EH on/off, threads on/off |
 | `wasm64_adm16` | MTE on/off, EH on/off, threads on/off |
 
-All sixteen profiles use Core 3.0. The C-family default is `wasm64_adm16` with MTE instrumentation enabled, threads off and standard Wasm EH off. Use `--eh` to select the corresponding EH-enabled library. Each installed `share/toolchains/portable/distribution.json` records the native and guest SDK source commits under `sdk_producers`, the local programs' SHA-256 values, the x86-64 guest producer and the per-profile resource and receipt digests. The GNUstep receipt additionally binds its profile to the hash of the C/C++ target record. [Pointer ABI and memory selection](cfamily-linear-memories.md)
+All sixteen profiles use Core 3.0. The C-family default is `wasm64_adm16` with MTE instrumentation and standard Wasm EH enabled and threads disabled. Use `--no-eh` to select the no-EH library. Each installed `share/toolchains/portable/distribution.json` records the native and guest SDK source commits under `sdk_producers`, the local programs' SHA-256 values, the x86-64 guest producer and the per-profile resource and receipt digests. The GNUstep receipt additionally binds its profile to the hash of the C/C++ target record. [Pointer ABI and memory selection](cfamily-linear-memories.md)
 
 ## Published selections
 
@@ -45,7 +45,7 @@ To construct the candidate tree locally, use a fresh index in the output directo
 
 ## Qualify the default managed C and C++ release
 
-With an empty release index, a binary install selects the shipped no-EH library and produces an instrumented receipt. Generating a strict default pin requires the matching installed policy, sysroot, VM and reviewed results on each of the five hosts. The compiler and guest producer identities in the distribution catalogs identify the builds that produced those archives.
+With an empty release index, a binary install selects the shipped EH-enabled library and produces an instrumented receipt. Generating a strict default pin requires the matching installed policy, sysroot, VM and reviewed results on each of the five hosts. The compiler and guest producer identities in the distribution catalogs identify the builds that produced those archives.
 
 Freeze the SDK containing the public binaries, VM lock, installed policy and qualification sources. Use its full published Git revision as `SDK_COMMIT`. From that checkout, generate the input plan once and hand its printed SHA-256 to the independent host operators. It binds the language-specific SDK and sysroot closure, all three native tools and the VM ELF for each host.
 
@@ -71,7 +71,7 @@ python3 -I -B "$runner" host --cc-sdk "$cc_sdk" --cxx-sdk "$cxx_sdk" \
   --plan .tmp/strict-plan.json --plan-sha256 "$PLAN_SHA256" --work .tmp/strict-host
 ```
 
-The public drivers supply the default `wasm64_adm16`, Core 3.0, MTE, single-thread, no-EH, `-O3 -g` profile. Each frontend compiles live stack generations, six independent globals, an aggregate with two interior pointers, real allocation and retirement, and libc sort/format/parse calls. The default C++ guest also checks `new[]` and `delete[]`, and the driver builds its installed Herbceptions example without enabling native EH. A separate C object and C++ guest both use explicit `--eh` to exercise native throw, catch, rethrow and destructor cleanup. Its receipt must match the independently pinned EH sysroot. The default route draws its heap and language proofs from the no-EH programs. INT and LLVM AOT execute every final module with synchronous software tag checks. A retired object's saved numeric address is used only to read its separate tag shadow. Tag values may repeat between generations.
+The public drivers supply the default `wasm64_adm16`, Core 3.0, MTE, single-thread, standard EH, `-O3 -g` profile. Each frontend compiles live stack generations, six independent globals, an aggregate with two interior pointers, real allocation and retirement, and libc sort/format/parse calls. The default C++ guest also checks `new[]` and `delete[]`, and the driver builds its installed Herbceptions example. A separate C object and C++ guest exercise native throw, catch, rethrow and destructor cleanup using the same default EH sysroot. Both strict routes require evidence of unwinding. INT and LLVM AOT execute every final module with synchronous software tag checks. A retired object's saved numeric address is used only to read its separate tag shadow. Tag values may repeat between generations.
 
 Review the commands, raw output, Wasm, build receipts and per-proof JSON in `.tmp/strict-host/evidence`. A completed host prints the SHA-256 of `candidates.json`. Transfer the complete evidence directory for each host and pass the five separately reviewed digests to the collector. It verifies the underlying files, settings, commands, observed values and required proofs again before writing the candidate index.
 
@@ -82,6 +82,6 @@ python3 -I -B "$runner" index --sdk-commit "$SDK_COMMIT" \
   --result .tmp/exports/linux-armhf "$ARMHF_SHA" --output .tmp/strict-index/memory-neighbors.json
 ```
 
-The reviewed index belongs at `src/compilers/cc/distribution/memory-neighbors.json` in a subsequent release commit. Each `defaults[language][host]` value is the canonical digest of its complete route. Archive the evidence directories and plan with that release. Install the index-bearing revision on each host, compile an application with `--build-receipt` using plain `wrc` and `wrcc`, and check the strict receipt against the approved route and deployment VM with `python3 -I -B "$sdk/install/qualification.py" --artifact "$wasm" --receipt "$wasm.wros-build.json" --vm "$sdk/bin/uwvm2-ros" --approved-receipt-sha256 "$APPROVED_RECEIPT_SHA256"`. The automatic pin applies to the exact default settings. Requests such as `-O0`, `--no-debug`, `--eh` or `--threads` use their requested profile. Adding `--require-qualified` requires an exact reviewed route.
+The reviewed index belongs at `src/compilers/cc/distribution/memory-neighbors.json` in a subsequent release commit. Each `defaults[language][host]` value is the canonical digest of its complete route. Archive the evidence directories and plan with that release. Install the index-bearing revision on each host, compile an application with `--build-receipt` using plain `wrc` and `wrcc`, and check the strict receipt against the approved route and deployment VM with `python3 -I -B "$sdk/install/qualification.py" --artifact "$wasm" --receipt "$wasm.wros-build.json" --vm "$sdk/bin/uwvm2-ros" --approved-receipt-sha256 "$APPROVED_RECEIPT_SHA256"`. The automatic pin applies to the exact default settings. Requests such as `-O0`, `--no-debug`, `--no-eh` or `--threads` use their requested profile. Adding `--require-qualified` requires an exact reviewed route.
 
 [简体中文](../zh/cfamily-release.md)

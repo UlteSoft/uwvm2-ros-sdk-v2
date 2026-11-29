@@ -111,7 +111,7 @@ python3 install.py rebuild --commit "$REV" --platform generic --language cpp \
 
 ```sh
 python3 -I -B src/compilers/cc/rebuild.py --toolchain /path/to/producer \
-    --target wasm64_adm16 --core 3.0 --no-eh --mte --no-threads --language cpp \
+    --target wasm64_adm16 --core 3.0 --eh --mte --no-threads --language cpp \
     --work "$PWD/.tmp/target-build" --prefix "$PWD/.tmp/target-release" --jobs 4
 ```
 
@@ -134,13 +134,13 @@ target("controller")
     set_language("cpp")
     set_ros_platform("generic")
     set_wros_profile({abi = "wasm64_adm16", core = "3.0", memory64 = true,
-                      mte = true, eh = false, threads = false, std = "c++20"})
+                      mte = true, eh = true, threads = false, std = "c++20"})
     add_files("controller.cpp")
     set_wros_test_queries("abi")
     add_wros_tests("int", "aot")
 target_end()
 ```
 
-C 系列默认 Core 3.0 和 `wasm64_adm16`，开启 MTE 插桩，关闭线程和标准 Wasm EH。设置 `eh = true` 可启用原生异常。C++ 驱动独立开启 Herbceptions。需要普通主内存时，选 `wasm32` 或 `wasm64` 并关闭 MTE。WAT 用各条内存声明确定实际类型。
+C 系列默认 Core 3.0 和 `wasm64_adm16`，开启 MTE 插桩和标准 Wasm EH，关闭线程。设置 `eh = false` 可关闭原生异常。C++ 驱动独立开启 Herbceptions。需要普通主内存时，选 `wasm32` 或 `wasm64` 并关闭 MTE。WAT 用各条内存声明确定实际类型。
 
 wasm32 目标在 VM 开启或关闭 memory64 时都使用 32 位 C/C++ 指针及 32 位主线性内存。wasm64 目标使用 64 位指针、`size_t` 和主线性内存地址，当前 LLVM 后端要求允许 `--memory64`，会拒绝 `--target wasm64 --no-memory64`。此目标使用 UWVM 的 Preview 1 扩展，模块名为 `wasi_snapshot_preview1`，导入名带有 `_wasm64` 后缀。运行程序需要 VM 实现该扩展并授予程序实际请求的导入。

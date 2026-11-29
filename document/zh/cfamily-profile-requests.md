@@ -10,7 +10,7 @@
 
 表中每格分别组合 EH 开关与线程开关。在每种 Linux 宿主上，`wrc`、`wrcc`、`wroc`、`wrocxx` 各接收 24 个请求。每个驱动应链接 16 个模块。另外 8 格必须给出 MTE 需要 ADM 的诊断，以 1 退出，输出目录内只允许捕获的日志。在 x86_64、i686、aarch64、arm 和 armhf 上合计 480 个请求，预期 320 次构建、160 次拒绝。
 
-可单独用四种已安装语言验证默认值。第一轮编译省略目标和特性开关，核对 sysroot 收据并解码最终 Wasm，检查私有 memory64、16 个 ADM 位、MTE 指令，以及 EH 和线程指令计数为零。每个程序检查编译器生成的栈缓冲区标签。C++ 用例检查 Herbceptions 特性宏，两个 Objective-C 前端均执行真实消息派发。严格 C++ 验收另会运行随包的 C++20 类型化错误示例。第二轮传入 `--eh`，在 C++、Objective-C 和 Objective-C++ 中执行原生异常处理。提供固定的 VM 即可让 INT 与 LLVM AOT 分别运行这八个模块。
+可单独用四种已安装语言验证默认值。第一轮编译省略目标和特性开关，核对 sysroot 收据并解码最终 Wasm，检查私有 memory64、16 个 ADM 位、MTE 指令以及线程指令计数为零。C++、Objective-C 和 Objective-C++ 程序执行原生异常处理。每个程序检查编译器生成的栈缓冲区标签。C++ 用例检查 Herbceptions 特性宏，两个 Objective-C 前端均执行真实消息派发。严格 C++ 验收另会运行随包的 C++20 类型化错误示例。第二轮传入 `--no-eh`，检查 EH 指令和异常标签计数均为零。提供固定的 VM 即可让 INT 与 LLVM AOT 分别运行这八个模块。
 
 ```sh
 python3 -I -B src/qualification/cfamily/default_profile/run.py \

@@ -49,7 +49,9 @@ def main(language, descriptor, arguments):
     parser.add_argument("--platform", choices=["generic"], default="generic")
     parser.add_argument("--target", default=CFAMILY_DEFAULT)
     parser.add_argument("--core", choices=["3.0"], default="3.0")
-    for key, default in [("eh", DEFAULT_EXCEPTIONS == "eh"), ("mte", None), ("memory64", True), ("threads", False)]:
+    parser.add_argument("--eh", action=argparse.BooleanOptionalAction, default=DEFAULT_EXCEPTIONS == "eh",
+                        help="enable standard Wasm exception handling (bundled Core 3.0 default: on)")
+    for key, default in [("mte", None), ("memory64", True), ("threads", False)]:
         parser.add_argument("--" + key, action=argparse.BooleanOptionalAction, default=default)
     optional_isa.arguments(parser)
     parser.add_argument("--build-receipt", action="store_true", help="write OUTPUT.wros-build.json")

@@ -10,7 +10,7 @@ Install `--language c`. From a copy of `examples/c`, run `xmake build` and `xmak
 "$UWVM_ROS_SDK_ROOT/bin/wrc" --reactor --export _start --std c17 main.c -o guest.wasm
 ```
 
-`wrc` defaults to `wasm64_adm16` with MTE instrumentation enabled, threads off and standard Wasm EH off. Use `--eh` to select the EH sysroot.
+`wrc` defaults to `wasm64_adm16` with MTE instrumentation and standard Wasm EH enabled and threads disabled. Use `--no-eh` to select the no-EH sysroot.
 
 `wrc` is an LLVM executable with an embedded compiler. The matched linker, archiver and Wasm sysroot are installed with it. The `--reactor --export _start` pair links guest sources with their own `_start`. The C migration project at `examples/c/migration/zlib` exercises an existing C library with the SDK.
 

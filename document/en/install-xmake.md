@@ -111,7 +111,7 @@ From a source checkout, release maintainers can rebuild just one guest target. S
 
 ```sh
 python3 -I -B src/compilers/cc/rebuild.py --toolchain /path/to/producer \
-    --target wasm64_adm16 --core 3.0 --no-eh --mte --no-threads --language cpp \
+    --target wasm64_adm16 --core 3.0 --eh --mte --no-threads --language cpp \
     --work "$PWD/.tmp/target-build" --prefix "$PWD/.tmp/target-release" --jobs 4
 ```
 
@@ -134,13 +134,13 @@ target("controller")
     set_language("cpp")
     set_ros_platform("generic")
     set_wros_profile({abi = "wasm64_adm16", core = "3.0", memory64 = true,
-                      mte = true, eh = false, threads = false, std = "c++20"})
+                      mte = true, eh = true, threads = false, std = "c++20"})
     add_files("controller.cpp")
     set_wros_test_queries("abi")
     add_wros_tests("int", "aot")
 target_end()
 ```
 
-The C-family default is Core 3.0, `wasm64_adm16`, MTE instrumentation on, threads off and standard Wasm EH off. Set `eh = true` for native exception handling. The C++ driver enables Herbceptions independently. Choose `wasm32` or `wasm64` for plain primary memory and disable MTE. WAT memory declarations specify each actual memory type.
+The C-family default is Core 3.0, `wasm64_adm16`, with MTE instrumentation and standard Wasm EH enabled and threads disabled. Set `eh = false` to disable native exception handling. The C++ driver enables Herbceptions independently. Choose `wasm32` or `wasm64` for plain primary memory and disable MTE. WAT memory declarations specify each actual memory type.
 
 On wasm32, C/C++ pointers and the primary linear memory are 32-bit with either VM memory64 setting. On wasm64, pointers, `size_t` and primary linear memory addresses are 64-bit. This LLVM backend requires `--memory64` for wasm64 and rejects `--target wasm64 --no-memory64`. This target uses UWVM's Preview 1 extension with `*_wasm64` imports under `wasi_snapshot_preview1`. Deployment requires a VM that implements the extension and grants the application's imports.

@@ -12,7 +12,7 @@ RUNTIME_ISA_FLAGS = ("-mno-relaxed-simd", "-mno-simd128", "-mllvm", "-wasm-disab
 # triple for its data layout and libc search directories.
 CFAMILY_TARGETS = {"wasm32": (32, 0), "wasm64": (64, 0), "wasm64_adm16": (64, 16)}
 CFAMILY_DEFAULT = "wasm64_adm16"
-DEFAULT_EXCEPTIONS = "noeh"
+DEFAULT_EXCEPTIONS = "eh"
 
 
 def cfamily_pointer_abi(target):
@@ -32,11 +32,11 @@ class Profile:
     wasm_version: str = "3.0"
     threads: bool = False
     mte: bool | None = None
-    exceptions: str = DEFAULT_EXCEPTIONS
+    exceptions: str | None = None
     adm_bits: int | None = None
 
     @classmethod
-    def for_target(cls, target, core="3.0", threads=False, mte=None, exceptions=DEFAULT_EXCEPTIONS):
+    def for_target(cls, target, core="3.0", threads=False, mte=None, exceptions=None):
         width, ignored = cfamily_pointer_abi(target)
         return cls(width, core, threads, mte, exceptions, ignored)
 
@@ -73,6 +73,8 @@ class Profile:
         if type(self.threads) is not bool or type(self.mte) is not bool:
             raise ValueError("threads and mte must be explicit booleans")
         self.require_source_abi()
+        if self.exceptions is None:
+            object.__setattr__(self, "exceptions", DEFAULT_EXCEPTIONS if self.wasm_version == "3.0" else "noeh")
         if self.exceptions not in ("noeh", "eh"):
             raise ValueError("exceptions must be noeh or eh")
         if self.address_bits == 64 and self.wasm_version != "3.0":
@@ -155,7 +157,7 @@ def add_arguments(parser):
     parser.add_argument("--threads", action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument("--mte", action=argparse.BooleanOptionalAction,
                         help="enable instrumentation (default: enabled with at least four ADM bits)")
-    parser.add_argument("--exceptions", choices=("noeh", "eh"), default=DEFAULT_EXCEPTIONS)
+    parser.add_argument("--exceptions", choices=("noeh", "eh"), help="exception mode (default: eh on Core 3.0, noeh on earlier Core versions)")
 
 
 def from_arguments(args):

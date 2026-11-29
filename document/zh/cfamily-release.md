@@ -8,7 +8,7 @@
 | `wasm64` | 关闭 MTE，EH 和线程分别可开关 |
 | `wasm64_adm16` | MTE、EH 和线程分别可开关 |
 
-上述十六档均使用 Core 3.0。C 系语言默认选用 `wasm64_adm16`，开启 MTE 插桩，关闭线程和标准 Wasm EH。传入 `--eh` 可选择启用 EH 的库。安装目录中的 `share/toolchains/portable/distribution.json` 在 `sdk_producers` 字段记录原生工具和 guest 库各自的 SDK 源码提交，同时列出本机程序的 SHA-256、构建 guest 的 x86-64 编译器摘要，以及每档资源和收据的摘要。GNUstep 收据另行核对相应 C/C++ target 记录的哈希。[指针 ABI 与内存选择](cfamily-linear-memories.md)
+上述十六档均使用 Core 3.0。C 系语言默认选用 `wasm64_adm16`，开启 MTE 插桩和标准 Wasm EH，关闭线程。传入 `--no-eh` 可选择关闭 EH 的库。安装目录中的 `share/toolchains/portable/distribution.json` 在 `sdk_producers` 字段记录原生工具和 guest 库各自的 SDK 源码提交，同时列出本机程序的 SHA-256、构建 guest 的 x86-64 编译器摘要，以及每档资源和收据的摘要。GNUstep 收据另行核对相应 C/C++ target 记录的哈希。[指针 ABI 与内存选择](cfamily-linear-memories.md)
 
 ## 当前发行选项
 
@@ -45,7 +45,7 @@ python3 -I -B tools/stage_cfamily.py \
 
 ## 验证 C 和 C++ 默认受管理内存发行配置
 
-发行索引为空时，二进制安装选用已分发的 no-EH 库，生成的收据记为 instrumented。严格默认路由需要五种宿主各自匹配的安装策略、sysroot、VM 和已审阅结果。分发目录中的编译器与 guest 生产者标识对应归档的实际构建。
+发行索引为空时，二进制安装选用已分发的 EH 库，生成的收据记为 instrumented。严格默认路由需要五种宿主各自匹配的安装策略、sysroot、VM 和已审阅结果。分发目录中的编译器与 guest 生产者标识对应归档的实际构建。
 
 冻结包含公开编译器、VM 锁、安装策略和资格源码的 SDK。将已发布版本的完整 Git SHA 设为 `SDK_COMMIT`，在该检出目录生成输入清单，将其打印的 SHA-256 独立交给各宿主的验收人员。清单绑定每门语言的 SDK、sysroot 闭包、三种原生工具和对应宿主的 VM ELF。
 
@@ -71,7 +71,7 @@ python3 -I -B "$runner" host --cc-sdk "$cc_sdk" --cxx-sdk "$cxx_sdk" \
   --plan .tmp/strict-plan.json --plan-sha256 "$PLAN_SHA256" --work .tmp/strict-host
 ```
 
-两个公开前端采用默认的 `wasm64_adm16`、Core 3.0、EH 关、MTE 开、单线程、`-O3 -g`。每种语言均编译并运行实际栈对象世代、六个独立全局对象、含两个内部指针的聚合、真实分配与释放，以及 libc 排序、格式化和解析。C++ 默认程序还检查 `new[]` 和 `delete[]`，驱动在原生 EH 关闭时编译随包的 Herbceptions 示例。另用显式 `--eh` 编译 C 对象和 C++ 程序，共同检验原生异常的捕获、重抛和析构，其收据须匹配单独固定的 EH sysroot。默认路由的堆和语言证据取自关闭 EH 的程序。INT 和 LLVM AOT 分别以同步软件标签检查执行每个最终模块。对象退休后只用此前保存的数值地址读取独立的标签 shadow，各世代的标签值允许重复。
+两个公开前端采用默认的 `wasm64_adm16`、Core 3.0、EH 开、MTE 开、单线程、`-O3 -g`。每种语言均编译并运行实际栈对象世代、六个独立全局对象、含两个内部指针的聚合、真实分配与释放，以及 libc 排序、格式化和解析。C++ 默认程序还检查 `new[]` 和 `delete[]`，驱动编译随包的 Herbceptions 示例。独立的 C 对象和 C++ 程序使用同一默认 EH sysroot，共同检验原生异常的捕获、重抛和析构。两种语言的严格路由均须提供异常展开证据。INT 和 LLVM AOT 分别以同步软件标签检查执行每个最终模块。对象退休后只用此前保存的数值地址读取独立的标签 shadow，各世代的标签值允许重复。
 
 审阅 `.tmp/strict-host/evidence` 中的实际命令、原始输出、Wasm、构建回执和各项证明。宿主完整通过后打印 `candidates.json` 的 SHA-256。分别转移五个宿主的完整证据目录，用独立审阅确认的五个摘要执行聚合。聚合器会再次校验证据文件、配置、实际命令、观察值和必需证明，然后写入候选索引。
 
@@ -82,6 +82,6 @@ python3 -I -B "$runner" index --sdk-commit "$SDK_COMMIT" \
   --result .tmp/exports/linux-armhf "$ARMHF_SHA" --output .tmp/strict-index/memory-neighbors.json
 ```
 
-在后续发行提交中将审阅通过的索引收录到 `src/compilers/cc/distribution/memory-neighbors.json`，其中 `defaults[language][host]` 固定对应完整路由的规范化摘要。随发行归档输入清单和五个证据目录。在每台宿主重新安装包含索引的提交，以默认 `wrc` 和 `wrcc` 加 `--build-receipt` 编译应用，再执行 `python3 -I -B "$sdk/install/qualification.py" --artifact "$wasm" --receipt "$wasm.wros-build.json" --vm "$sdk/bin/uwvm2-ros" --approved-receipt-sha256 "$APPROVED_RECEIPT_SHA256"`，核对严格回执、获准路由和部署 VM。默认路由仅对完全匹配的设置生效。`-O0`、`--no-debug`、`--eh`、`--threads` 等显式请求按所选配置构建。添加 `--require-qualified` 需要完全匹配的已审阅路由。
+在后续发行提交中将审阅通过的索引收录到 `src/compilers/cc/distribution/memory-neighbors.json`，其中 `defaults[language][host]` 固定对应完整路由的规范化摘要。随发行归档输入清单和五个证据目录。在每台宿主重新安装包含索引的提交，以默认 `wrc` 和 `wrcc` 加 `--build-receipt` 编译应用，再执行 `python3 -I -B "$sdk/install/qualification.py" --artifact "$wasm" --receipt "$wasm.wros-build.json" --vm "$sdk/bin/uwvm2-ros" --approved-receipt-sha256 "$APPROVED_RECEIPT_SHA256"`，核对严格回执、获准路由和部署 VM。默认路由仅对完全匹配的设置生效。`-O0`、`--no-debug`、`--no-eh`、`--threads` 等显式请求按所选配置构建。添加 `--require-qualified` 需要完全匹配的已审阅路由。
 
 [English](../en/cfamily-release.md)

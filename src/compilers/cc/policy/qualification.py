@@ -156,7 +156,7 @@ def frontend_profile(options, language, sdk=ROOT):
     site = local_release.site_config(sdk)
     selected = None
     bundled = False
-    defaults = dict(target=CFAMILY_DEFAULT, core="3.0", threads=False, eh=DEFAULT_EXCEPTIONS == "eh", O="3", g=True)
+    defaults = dict(target=CFAMILY_DEFAULT, core="3.0", threads=False, O="3", g=True)
     if (options.toolchain is None) != (options.sysroots is None):
         raise ValueError("select --toolchain and --sysroots together")
     if options.require_qualified and options.mte is False:
@@ -182,6 +182,8 @@ def frontend_profile(options, language, sdk=ROOT):
         if getattr(options, key) is None:
             setattr(options, key, value)
     core = "1.0" if options.core == "mvp" else options.core
+    if options.eh is None:
+        options.eh = core == "3.0" and DEFAULT_EXCEPTIONS == "eh"
     profile = Profile.for_target(options.target, core, options.threads, options.mte, "eh" if options.eh else "noeh")
     options.mte = profile.mte
     if options.require_qualified and not profile.mte:

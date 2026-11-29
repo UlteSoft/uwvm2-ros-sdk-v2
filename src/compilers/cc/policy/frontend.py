@@ -311,7 +311,7 @@ def main(language, compile_native):
                         help="allow 64-bit linear memory on the target VM (default: enabled for Core 3)")
     parser.add_argument("--core", choices=("mvp","3.0"))
     parser.add_argument("--eh", action=argparse.BooleanOptionalAction, default=None,
-                        help="enable standard Wasm exception handling (bundled default: off)")
+                        help="enable standard Wasm exception handling (bundled Core 3.0 default: on)")
     if language == "cpp":
         parser.add_argument("--herbceptions", action=argparse.BooleanOptionalAction, default=True,
                             help="enable typed error returns (default), independently of traditional C++ EH")

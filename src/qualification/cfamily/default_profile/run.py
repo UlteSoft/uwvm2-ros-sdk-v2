@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and decode real language guests with the installed defaults and explicit Wasm EH."""
+"""Build and decode real language guests with default Wasm EH and with explicit --no-eh."""
 import argparse
 import hashlib
 import json
@@ -23,7 +23,7 @@ def cell(args, sdk, frontend, target, out, inspect):
     language = frontend["language"]
     _, driver, suffix, _ = LANGUAGES[language]
     guest = out / "guest.wasm"
-    flags = ["--eh", "-D", "EXPECT_WASM_EH"] if target.eh else []
+    flags = ["-D", "EXPECT_WASM_EH"] if target.eh else ["--no-eh"]
     command = [sdk / "bin" / driver, *flags, "--build-receipt", HERE / ("probe" + suffix), "-o", guest]
     build = capture(command, out, "compile", args.timeout)
     require(build.get("returncode") == 0, f"compile failed: {out / 'compile.err'}")
@@ -53,9 +53,9 @@ def cell(args, sdk, frontend, target, out, inspect):
     require(counts["memtag_total"] > 0 and not any(counts[k] for k in ("shared_memories", "thread_spawn_imports", "threads_total")),
             "expected MTE operations and private single-threaded memory")
     if not target.eh:
-        require(counts["eh_total"] == counts["tags"] == 0, "default module contains Wasm EH")
+        require(counts["eh_total"] == counts["tags"] == 0, "--no-eh module contains Wasm EH")
     elif language != "c":
-        require(counts["eh_total"] > 0 and counts["tags"] > 0, "explicit-EH guest lacks native exception instructions or tags")
+        require(counts["eh_total"] > 0 and counts["tags"] > 0, "default EH guest lacks native exception instructions or tags")
     runs = {}
     if args.vm:
         for engine in ("int", "aot"):
@@ -96,8 +96,8 @@ def main():
     summary = dict(frontends=frontends, decoder_sha256=digest(args.decoder), vm=verified_vm(args) if args.vm else None,
                    sources={p.name: digest(p) for p in sorted(HERE.iterdir()) if p.is_file()}, results=[])
     for lang in languages:
-        for target in sorted(targets, key=lambda t: t.eh):
-            out = args.work / lang / ("eh" if target.eh else "default")
+        for target in sorted(targets, key=lambda t: not t.eh):
+            out = args.work / lang / ("default" if target.eh else "noeh")
             summary["results"].append(cell(args, sdks[lang], frontends[lang], target, out, inspect))
     (args.work / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 

@@ -345,7 +345,7 @@ def build_profiles(args):
         return (default, not default) if matrix else (default,)
 
     # Preserve the published inventory order when listing both explicit EH settings.
-    eh_modes = choices(args.eh, args.core == "3.0" if matrix else DEFAULT_EXCEPTIONS == "eh")
+    eh_modes = choices(args.eh, args.core == "3.0" and (matrix or DEFAULT_EXCEPTIONS == "eh"))
     result = []
     for target in dict.fromkeys(targets):
         supports_mte = cfamily_pointer_abi(target)[1] >= 4

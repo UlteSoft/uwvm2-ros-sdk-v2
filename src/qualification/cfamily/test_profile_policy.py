@@ -24,13 +24,13 @@ class ProfilePolicy(unittest.TestCase):
         default = Profile.for_target("wasm64_adm16")
         self.assertEqual(Profile(), default)
         self.assertEqual(request(), default)
-        self.assertEqual(default.identity, "wasm64-wasip1-core3.0-noeh-mte-adm16")
+        self.assertEqual(default.identity, "wasm64-wasip1-core3.0-eh-mte-adm16")
         self.assertTrue(default.mte)
         self.assertFalse(default.threads)
-        self.assertEqual(request("--exceptions", "eh"), Profile.for_target("wasm64_adm16", exceptions="eh"))
+        self.assertEqual(request("--exceptions", "noeh"), Profile.for_target("wasm64_adm16", exceptions="noeh"))
         for width in (32, 64):
             plain = Profile.for_target(f"wasm{width}")
-            self.assertEqual(Profile(width, "3.0", False, False, "noeh"), plain)
+            self.assertEqual(Profile(width, "3.0", False, False, "eh"), plain)
             self.assertEqual(request("--address-bits", str(width)), plain)
             self.assertFalse(plain.mte)
             self.assertIn("-mwasm-adm-bits=0", plain.llvm_feature_flags())
@@ -109,7 +109,7 @@ class ProfilePolicy(unittest.TestCase):
         rows = [dict(language=language, host=host, profile=profile.to_dict(),
                      settings=dict(optimization="3", debug=True), vm_sha256=sha,
                      inputs=dict.fromkeys(("compiler", "sysroot", "linker", "archiver", "sdk"), sha),
-                     evidence=dict.fromkeys(qualification.PROOFS, sha))
+                     evidence=dict.fromkeys(qualification.PROOFS | {"exception-unwind"}, sha))
                 for language in ("c", "cpp") for host in hosts]
         pins = {language: {r["host"]: qualification.canonical(r) for r in rows if r["language"] == language}
                 for language in ("c", "cpp")}
@@ -129,8 +129,8 @@ class ProfilePolicy(unittest.TestCase):
         for language in pins:
             for host in hosts:
                 self.assertEqual(resolve(host, language), (profile, pins[language][host]))
-                self.assertEqual(resolve(host, language, eh=False), (profile, pins[language][host]))
-            for options in (dict(O="0"), dict(g=False), dict(eh=True), dict(threads=True), dict(mte=False),
+                self.assertEqual(resolve(host, language, eh=True), (profile, pins[language][host]))
+            for options in (dict(O="0"), dict(g=False), dict(eh=False), dict(threads=True), dict(mte=False),
                             dict(target="wasm32"), dict(simd128=False), dict(bulk_memory_opt=False)):
                 with self.subTest(language=language, options=options):
                     self.assertIsNone(resolve(hosts[0], language, **options)[1])
@@ -146,12 +146,12 @@ class ProfilePolicy(unittest.TestCase):
 
         options = argparse.Namespace(O="3", g=True, require_qualified=True)
         row = rows[0]
-        eh = Profile.for_target(profile.target, exceptions="eh")
-        unwind = dict(row["evidence"], **{"exception-unwind": sha})
+        noeh = Profile.for_target(profile.target, exceptions="noeh")
+        without_unwind = {k: v for k, v in row["evidence"].items() if k != "exception-unwind"}
         self.assertTrue(qualification.complete_release(row))
-        self.assertFalse(qualification.complete_release(dict(row, profile=eh.to_dict())))
-        self.assertFalse(qualification.complete_release(dict(row, evidence=unwind)))
-        self.assertTrue(qualification.complete_release(dict(row, profile=eh.to_dict(), evidence=unwind)))
+        self.assertFalse(qualification.complete_release(dict(row, profile=noeh.to_dict())))
+        self.assertFalse(qualification.complete_release(dict(row, evidence=without_unwind)))
+        self.assertTrue(qualification.complete_release(dict(row, profile=noeh.to_dict(), evidence=without_unwind)))
         with (patch.object(qualification, "releases", return_value=rows),
               patch.object(qualification, "measure_inputs", return_value=row["inputs"])):
             admitted = qualification.admit("c", options, profile, selected_release=qualification.canonical(row))
