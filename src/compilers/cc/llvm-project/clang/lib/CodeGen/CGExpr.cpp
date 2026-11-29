@@ -442,15 +442,22 @@ pushTemporaryCleanup(CodeGenFunction &CGF, const MaterializeTemporaryExpr *M,
 
       llvm::FunctionCallee CleanupFn;
       llvm::Constant *CleanupArg;
-      if (E->getType()->isArrayType()) {
+      GlobalDecl Dtor(ReferenceTemporaryDtor, Dtor_Complete);
+      const auto &ABI = CGF.CGM.getCXXABI();
+      // __cxa_atexit and __cxa_thread_atexit call void(void *). A
+      // lifetime-extended temporary has the same callback ABI as a named
+      // static object, even when its complete destructor returns this.
+      if (E->getType()->isArrayType() ||
+          (ABI.HasThisReturn(Dtor) && !ABI.canCallMismatchedFunctionType() &&
+           (CGF.CGM.getCodeGenOpts().CXAAtExit ||
+            M->getStorageDuration() == SD_Thread))) {
         CleanupFn = CodeGenFunction(CGF.CGM).generateDestroyHelper(
             ReferenceTemporary, E->getType(), CodeGenFunction::destroyCXXObject,
             CGF.getLangOpts().Exceptions,
             dyn_cast_or_null<VarDecl>(M->getExtendingDecl()));
         CleanupArg = llvm::Constant::getNullValue(CGF.Int8PtrTy);
       } else {
-        CleanupFn = CGF.CGM.getAddrAndTypeOfCXXStructor(
-            GlobalDecl(ReferenceTemporaryDtor, Dtor_Complete));
+        CleanupFn = CGF.CGM.getAddrAndTypeOfCXXStructor(Dtor);
         CleanupArg =
             cast<llvm::Constant>(ReferenceTemporary.emitRawPointer(CGF));
       }
