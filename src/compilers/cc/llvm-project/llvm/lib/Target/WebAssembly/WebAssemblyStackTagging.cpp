@@ -156,9 +156,28 @@ static bool hasFrameLifetimes(Function &F, const memtag::StackInfo &Info,
     Ends.insert(Slot.LifetimeEnd.front());
   }
 
+  // Global tagging may place reads of defined globals before the first
+  // alloca. Keep each read (including its trap) ahead of every frame owner
+  // operation. No temporary reservation exists yet for a read to observe.
+  auto &Entry = F.getEntryBlock();
+  auto FirstFrameInst = Entry.begin();
+  for (; FirstFrameInst != Entry.end(); ++FirstFrameInst) {
+    auto *Load = dyn_cast<IntrinsicInst>(&*FirstFrameInst);
+    if (!Load || Load->getIntrinsicID() != Intrinsic::wasm_memtag_load ||
+        Load->hasOperandBundles() || Load->doesNotReturn() ||
+        Load->hasFnAttr(Attribute::ReturnsTwice))
+      break;
+    auto *Memory = dyn_cast<ConstantInt>(Load->getArgOperand(0));
+    auto *Global = dyn_cast<GlobalVariable>(Load->getArgOperand(1));
+    if (!Memory || !Memory->isZero() || !Global || !Global->hasLocalLinkage() ||
+        !Global->isTagged() || Global->isThreadLocal() ||
+        Global->getAddressSpace() != WebAssembly::WASM_ADDRESS_SPACE_DEFAULT)
+      break;
+  }
+
   // Before the last start, permit only static slots, the starts themselves
   // and bounded initialization of a slot that already has its live tag.
-  for (Instruction &I : F.getEntryBlock()) {
+  for (Instruction &I : make_range(FirstFrameInst, Entry.end())) {
     if (Starts.erase(&I)) {
       if (Starts.empty())
         break;
@@ -189,7 +208,8 @@ static bool hasFrameLifetimes(Function &F, const memtag::StackInfo &Info,
   for (BasicBlock &BB : F) {
     if (!isa<BranchInst, SwitchInst, ReturnInst>(BB.getTerminator()))
       return false;
-    for (Instruction &I : BB) {
+    auto Begin = &BB == &Entry ? FirstFrameInst : BB.begin();
+    for (Instruction &I : make_range(Begin, BB.end())) {
       auto *Call = dyn_cast<CallBase>(&I);
       if (!Call)
         continue;
