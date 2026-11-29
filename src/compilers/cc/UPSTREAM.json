@@ -31,6 +31,7 @@
     "native_entry": "llvm-project/wros/clang_driver.cpp"
   },
   "local_changes": [
+    "The Preview 1 top half provides tmpfile in a caller-authorized scratch directory.",
     "The native Clang driver and cc1 share one executable. Its wrc, wrcc, wroc and wrocxx entry points select the C, C++, Objective-C and Objective-C++ policies. The WebAssembly driver and GNUstep code generator changes are identified in ../objc/upstream.json.",
     "LLVM InstCombine checks for a legal insertion point before inverting Boolean operands. Nested exception handlers can place a PHI in a catchswitch block. The source digest is recorded in ../objc/upstream.json.",
     "The C-family frontend binds linear pointers to a static memory index, operand width and ADM ignored-bit count. Clang, the integrated assembler and LLD carry the per-memory declaration through the final link. Each WasmMTE owner places a four-bit logical tag within its ignored bits at runtime. The stack, globals, TLS and wasi-libc heap use memory zero.",

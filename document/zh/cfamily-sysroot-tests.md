@@ -54,3 +54,7 @@ python3 -I -B /repo/src/qualification/cfamily/wasmtime_reference/check_args.py \
 `results.jsonl` 每行给出源码、配置和原始资格结果。只有 Wasmtime 的 guest 正常退出且退出码为零，原 INT 和 AOT 均通过，并且三者的退出码、stdout 和 stderr 均一致，才记为 `match`。运行目录保留原始字节输出和 `host.log`。汇总报告记录实际 guest 启动与终止次数、各档和各库的状态，以及参考宿主缺少的每项导入或授权。
 
 上游明确输出跳过、链接缺少 `sem_unlink`、固定版本的上游 `lsearch` 使用过短输入记录，各有单独状态。SDK 的全宽记录移植用例独立记账。对于导入 `wasi.thread-spawn`、`clock_res_get`、`fd_pread` 或获准通过 `poll_oneoff` 执行实时时钟等待的用例，记录参考宿主缺少的导入和授权。这些项的双引擎对照状态为 `unavailable`。退出码 0 表示选中的普通内存项全部匹配。77 表示适用项全部匹配，其余项存在明确限制。1 表示存在观测差异、意外失败或验收证据错误。
+
+## 临时读写流
+
+WASIp1 的 C 库在客体环境变量 `TMPDIR` 指定的目录中实现 `tmpfile()`，默认使用客体预打开目录 `/scratch`。可将项目盘内的私有目录映射到该路径。目录需要创建、打开和删除文件的权限，子文件需要读、写、定位和查询位置的权限。调用使用 WASIp1 随机数生成文件名，独占创建文件，删除目录项后返回可定位的读写流。所需操作被拒绝时返回空指针并设置 `errno`。运行权限由 VM 授予。
