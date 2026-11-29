@@ -171,7 +171,7 @@ def reject_component_name(name):
 
 
 def inspect(data, *, memory_limits=False, memory_types=None, memory_layouts=None, defined_function_exports=None,
-            defined_memory_exports=None, memory_details=False):
+            defined_memory_exports=None, memory_details=False, owned_memories=None):
     """Return imports and optionally collect signatures of locally defined function exports."""
     source=Reader(data)
     require_core(source)
@@ -204,7 +204,10 @@ def inspect(data, *, memory_limits=False, memory_types=None, memory_layouts=None
                 raise ValueError("Component Model custom sections are prohibited: " + custom)
         elif section==5:
             for _ in range(body.count()):
-                read_memory(body)
+                index = len(memories)
+                _, detail = read_memory(body)
+                if owned_memories is not None:
+                    owned_memories.append((index, detail["maximum"]))
             body.end()
         elif section==7:
             for _ in range(body.count()):

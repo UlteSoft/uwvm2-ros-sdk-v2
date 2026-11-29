@@ -19,7 +19,7 @@ import primary_layout
 import shared_allocator
 import qualification
 from compiler import digest, make_command
-from frontend import (audit, memory_import_arguments, primary_import_flags, read_guest_contracts, read_memory_contracts,
+from frontend import (audit, memory_import_arguments, owned_memory_link_flags, primary_import_flags, read_guest_contracts, read_memory_contracts,
                       shared_memory_link_flags, sysroot_link_flags)
 from guest_profile import CFAMILY_DEFAULT, DEFAULT_EXCEPTIONS, Profile
 from portable_cc import prepare
@@ -125,6 +125,7 @@ def main(language, descriptor, arguments):
     compile_flags.extend("-I" + str(directory.resolve()) for directory in directories)
     compile_flags.extend("-D" + name for name in args.defines)
     link_flags = shared_memory_link_flags(profile, args.shared_memory_pages, wasi_crt=not args.reactor)
+    link_flags += owned_memory_link_flags(profile, args.max_memory_pages, args.shared_memory_pages, memories, args.compile_only)
     link_flags += primary_import_flags(profile, memories, args.shared_memory_pages)
     link_flags += primary_layout.link_flags(layout)
     allocator = shared_allocator.select(args, layout, memories, contracts)
@@ -177,7 +178,8 @@ def main(language, descriptor, arguments):
             if allocator:
                 shared_allocator.verify(data, allocator, layout, primary_layout.primary_import(memories), profile, contracts)
                 layout_receipt["shared_allocator"] = allocator
-            audit(data, profile, args.shared_memory_pages, memory64=args.memory64, guest_imports=contracts, memory_imports=memories)
+            audit(data, profile, args.shared_memory_pages, memory64=args.memory64, guest_imports=contracts,
+                  memory_imports=memories, max_memory_pages=args.max_memory_pages)
         result.write_bytes(data)
         build = {"format": "wros-build-receipt", "language": language, "profile": profile.to_dict(),
                  "settings": {"optimization": args.O, "debug": args.g}, "memory64": args.memory64,
@@ -191,6 +193,8 @@ def main(language, descriptor, arguments):
             build["guest_imports"] = contracts
         if memories:
             build["memory_imports"] = memories
+        if args.max_memory_pages is not None:
+            build["max_memory_pages"] = args.max_memory_pages
         if args.shared_memory_pages is not None:
             build["shared_memory_pages"] = args.shared_memory_pages
         qualification.finish(build, args, result, args.output)

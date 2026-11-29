@@ -310,16 +310,19 @@ def verify(artifact, receipt, vm, approved_sha256, sdk=ROOT):
     from frontend import audit
     from guest_profile import Profile
     content = read_bounded(artifact)
-    if "shared_memory_pages" in r and (r["language"] not in {"c", "cpp", "fortran"}
+    if "shared_memory_pages" in r and (r["language"] not in {"c", "cpp", "objc", "objcpp", "fortran"}
                                       or type(r["shared_memory_pages"]) is not int):
         raise ValueError("invalid shared memory build contract")
+    if "max_memory_pages" in r and (r["language"] not in {"c", "cpp", "objc", "objcpp"} or
+                                    type(r["max_memory_pages"]) is not int):
+        raise ValueError("invalid module-defined memory maximum")
     if "guest_imports" in r and (r["language"] not in {"c", "cpp", "objc", "objcpp"} or not isinstance(r["guest_imports"], dict)):
         raise ValueError("invalid guest function build contract")
     if "memory_imports" in r and r["language"] not in {"c", "cpp", "objc", "objcpp"}:
         raise ValueError("invalid C-family memory import contract")
     audit(content, Profile.from_receipt(profile),
           r.get("shared_memory_pages"), memory64=r.get("memory64"), guest_imports=r.get("guest_imports"),
-          memory_imports=r.get("memory_imports"))
+          memory_imports=r.get("memory_imports"), max_memory_pages=r.get("max_memory_pages"))
     if "primary_layout" in r or "primary_layout_peers" in r:
         from primary_layout import verify as verify_layout
         verify_layout(content, r.get("primary_layout"), r.get("memory_imports", []), r.get("primary_layout_peers"))

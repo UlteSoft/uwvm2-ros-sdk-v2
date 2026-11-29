@@ -121,3 +121,5 @@ UWVM 会报告示例的应用回调环。退出状态为零表示两个 reactor 
 `--target wasm32` 选择普通内存32，`--objcxx` 使用已安装的 `wrocxx`。示例的 `--threads` 选项链接线程 ABI，交换操作仍在一个线程中运行。[示例源码和构建脚本](../../src/examples/objc/shared-allocator)
 
 [English](../en/cfamily-linear-memories.md)
+
+C-family 线程程序自行定义零号内存时，默认在链接所需最小容量之上留出最多 64 MiB 的增长空间，并受地址域上限约束。这个设置只改变声明的最大页数。用 `--max-memory-pages 128` 或 `set_wros_profile({max_memory_pages = 128})` 可将总上限设为 8 MiB。如果上限容不下静态数据和栈，链接器会报错。导入零号内存时，用 `--shared-memory-pages` 或 `--memory-import` 选择提供方。

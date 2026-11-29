@@ -51,19 +51,35 @@ def sysroot_link_flags(names, compile_only):
     return flags
 
 
+def memory_maximum_bytes(profile, pages, option):
+    """Translate a 64 KiB page count to a representable Wasm linker limit."""
+    usable_bits = profile.address_bits - profile.adm_bits
+    if profile.mte:
+        usable_bits = min(usable_bits, 28 if profile.address_bits == 32 else 48)
+    limit = min((1 << 64) - 1, 1 << usable_bits) // 65536
+    if type(pages) is not int or not 1 <= pages <= limit:
+        raise ValueError(f"{option} must be between 1 and {limit}")
+    return pages * 65536
+
+
+def owned_memory_link_flags(profile, pages, imported_pages, memories, compile_only):
+    """Set the maximum of the module's own primary memory."""
+    if pages is None:
+        return []
+    if compile_only or imported_pages is not None or any(row["index"] == 0 for row in memories):
+        raise ValueError("--max-memory-pages requires a final link with module-defined primary memory")
+    size = memory_maximum_bytes(profile, pages, "--max-memory-pages")
+    return [f"-Wl,--max-memory={size}"]
+
+
 def shared_memory_link_flags(profile, pages, *, wasi_crt=False):
     """Select a bounded import from the application's own memory-only module."""
     if pages is None:
         return []
     if not profile.threads:
         raise ValueError("--shared-memory-pages requires a thread profile")
-    usable_bits = profile.address_bits - profile.adm_bits
-    if profile.mte:
-        usable_bits = min(usable_bits, 28 if profile.address_bits == 32 else 48)
-    limit = min((1 << 64) - 1, 1 << usable_bits) // 65536
-    if type(pages) is not int or not 1 <= pages <= limit:
-        raise ValueError(f"--shared-memory-pages must be between 1 and {limit}")
-    flags = ["-Wl,--import-memory", f"-Wl,--max-memory={pages * 65536}"]
+    size = memory_maximum_bytes(profile, pages, "--shared-memory-pages")
+    flags = ["-Wl,--import-memory", f"-Wl,--max-memory={size}"]
     if wasi_crt:
         # Preview1 callbacks resolve the command's own memory export. With a
         # shared owner, export the imported memory at the same index.
@@ -127,6 +143,8 @@ def read_guest_contracts(specs):
 
 def memory_import_arguments(parser):
     shared_allocator.arguments(parser)
+    parser.add_argument("--max-memory-pages", type=int, metavar="MAX",
+                        help="maximum in 64 KiB pages for module-defined primary memory (final link only)")
     parser.add_argument("--guest-import", action="append", nargs=3, default=[],
                         metavar=("MODULE", "PEER_WASM", "FUNCTIONS"),
                         help="import selected comma-separated numeric functions from a linked app.<id> guest")
@@ -215,7 +233,8 @@ def primary_import_flags(profile, contracts, shared_pages):
     return flags
 
 
-def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_imports=None, memory_imports=None):
+def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_imports=None, memory_imports=None,
+          max_memory_pages=None):
     """Allow exact ROS signatures and the selected pointer-width Preview1 ABI.
 
     Preview1 does not standardize memory64: the matching UWVM sysroot uses
@@ -263,7 +282,8 @@ def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_impor
     used_guests = set()
     memories = checked_memory_bindings(memory_imports if memory_imports is not None else [])
     used_memories = set()
-    for row in inspect(data, memory_limits=shared_memory_pages is not None,
+    owned_memories = [] if max_memory_pages is not None else None
+    for row in inspect(data, memory_limits=shared_memory_pages is not None, owned_memories=owned_memories,
                        memory_types=memory_types, memory_layouts=layouts, memory_details=True):
         if row["kind"] == 2 and row["index"] in memories:
             contract = memories[row["index"]]
@@ -292,6 +312,10 @@ def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_impor
         raise ValueError("a selected guest memory is absent from the linked imports")
     if used_guests != guests.keys():
         raise ValueError("a selected guest function is absent from the linked imports")
+    if max_memory_pages is not None:
+        owned_memory_link_flags(profile, max_memory_pages, shared_memory_pages, memory_imports or [], False)
+        if not owned_memories or owned_memories[0] != (0, max_memory_pages):
+            raise ValueError("module-defined primary memory does not match its requested maximum")
     if memory_types and memory_types[0] != profile.address_bits:
         raise ValueError("primary linear memory width differs from the selected LLVM guest ABI")
     if not layouts and profile.adm_bits:
@@ -326,7 +350,7 @@ def main(language, compile_native):
     parser.add_argument("-pthread", "--threads", action="store_true", default=None)
     parser.add_argument("--no-threads", dest="threads", action="store_false", default=None)
     parser.add_argument("--shared-memory-pages", type=int, metavar="MAX",
-                        help="import a bounded shared wasm32 env.memory (final link only)")
+                        help="import a bounded shared env.memory (final link only)")
     model = parser.add_mutually_exclusive_group()
     model.add_argument("--reactor", action="store_true", help="provide your own guest entry point")
     model.add_argument("--wasi-reactor", action="store_true", help="use the WASIp1 reactor CRT and export _initialize")
@@ -357,6 +381,7 @@ def main(language, compile_native):
         if a.compile_only and a.shared_memory_pages is not None:
             raise ValueError("--shared-memory-pages is a final-link option")
         shared_flags = shared_memory_link_flags(profile, a.shared_memory_pages, wasi_crt=not a.reactor)
+        shared_flags += owned_memory_link_flags(profile, a.max_memory_pages, a.shared_memory_pages, memories, a.compile_only)
         shared_flags += primary_import_flags(profile, memories, a.shared_memory_pages)
         layout = primary_layout.select(a, memories)
         shared_flags += primary_layout.link_flags(layout)
@@ -442,11 +467,14 @@ def main(language, compile_native):
                 if allocator:
                     shared_allocator.verify(data, allocator, layout, primary_layout.primary_import(memories), profile, contracts)
                     admission["shared_allocator"] = allocator
-                audit(data, profile, a.shared_memory_pages, memory64=a.memory64, guest_imports=contracts, memory_imports=memories)
+                audit(data, profile, a.shared_memory_pages, memory64=a.memory64, guest_imports=contracts, memory_imports=memories,
+                      max_memory_pages=a.max_memory_pages)
                 if memories:
                     admission["memory_imports"] = memories
                 if contracts:
                     admission["guest_imports"] = contracts
+                if a.max_memory_pages is not None:
+                    admission["max_memory_pages"] = a.max_memory_pages
                 if a.shared_memory_pages is not None:
                     admission["shared_memory_pages"] = a.shared_memory_pages
             staged.write_bytes(data)

@@ -97,6 +97,7 @@ def main():
     for key in ("eh", "mte", "memory64", "threads"):
         p.add_argument("--" + key, action=argparse.BooleanOptionalAction, required=True)
     p.add_argument("--herbceptions", action=argparse.BooleanOptionalAction)
+    p.add_argument("--max-memory-pages", type=int)
     p.add_argument("--sjlj", action=argparse.BooleanOptionalAction)
     p.add_argument("--as-driver", action="store_true")
     p.add_argument("--entry", type=Path)
@@ -222,6 +223,8 @@ def main():
             flags += ["--std", args.std]
         if args.herbceptions is not None:
             flags.append("--herbceptions" if args.herbceptions else "--no-herbceptions")
+        if args.max_memory_pages is not None:
+            flags += ["--max-memory-pages", str(args.max_memory_pages)]
         if args.sjlj is not None:
             flags.append("--sjlj" if args.sjlj else "--no-sjlj")
         if args.O:

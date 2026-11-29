@@ -121,3 +121,5 @@ UWVM reports the application's callback cycle. A zero exit status means that bot
 The example's `--target wasm32` selects plain memory32, and `--objcxx` selects the installed `wrocxx` driver. Its `--threads` option links the threaded ABI and keeps this particular exchange on one thread. [Example sources and build script](../../src/examples/objc/shared-allocator)
 
 [简体中文](../zh/cfamily-linear-memories.md)
+
+A threaded C-family program defining memory zero gets up to 64 MiB of growth beyond its linked minimum, capped by its address domain. This changes the declared maximum only. Use `--max-memory-pages 128` or `set_wros_profile({max_memory_pages = 128})` to set an explicit total maximum of 8 MiB. The linker rejects a maximum below the static data and stack. For an imported primary memory, select the owner with `--shared-memory-pages` or `--memory-import`.
