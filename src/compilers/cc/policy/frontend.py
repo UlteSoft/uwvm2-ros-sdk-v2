@@ -254,6 +254,7 @@ def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_impor
     # signatures. The VM independently grants descriptor rights and preopens.
     descriptor_imports = {
         "fd_close": ["i32"],
+        "fd_renumber": ["i32", "i32"],
         "fd_fdstat_get": ["i32", pointer],
         "fd_fdstat_set_flags": ["i32", "i32"],
         "fd_prestat_get": ["i32", pointer],
