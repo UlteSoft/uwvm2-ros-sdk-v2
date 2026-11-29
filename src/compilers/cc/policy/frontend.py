@@ -236,12 +236,14 @@ def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_impor
     descriptor_imports = {
         "fd_close": ["i32"],
         "fd_fdstat_get": ["i32", pointer],
+        "fd_fdstat_set_flags": ["i32", "i32"],
         "fd_prestat_get": ["i32", pointer],
         "fd_prestat_dir_name": ["i32", pointer, pointer],
         "fd_read": ["i32", pointer, pointer, pointer],
         "fd_write": ["i32", pointer, pointer, pointer],
         "fd_seek": ["i32", "i64", "i32", pointer],
         "fd_pread": ["i32", pointer, pointer, "i64", pointer],
+        "path_open": ["i32", "i32", pointer, pointer, "i32", "i64", "i64", "i32", pointer],
         "poll_oneoff": [pointer, pointer, pointer, pointer],
     }
     for name, params in descriptor_imports.items():

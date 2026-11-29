@@ -14,6 +14,8 @@
 
 采用逐内存 ADM 的版本在五种 Linux ABI 上提供 C、C++、Objective-C、Objective-C++ 和 WAT，Objective-C 系列使用 generic 平台。`--language rust --mode bindings --no-mte` 可安装配合外部编译器使用的 Rust 绑定。AssemblyScript 有界驱动、Go、TinyGo、打包的 Rust、Java、JavaScript、TypeScript、Python 与 Zig 工具链仍需迁移旧的编译器、运行时或指针表示。仓库保留其源码和平台绑定。
 
+使用 libc++ 文件流时，编译器按所选 ABI 的精确签名核对 Preview1 的 `fd_fdstat_set_flags` 和 `path_open` 导入。wasm64 的这两个名称都有 `_wasm64` 后缀。运行时打开文件需要 VM 授予相应接口、预打开的目录和足够的描述符权限。
+
 ## 生成候选
 
 在 SDK 源码目录运行发行工具。令 `RELEASE_PARENT` 为包含安装器和本次发行源码的完整 Git 提交号。下列四个目录变量使用绝对路径。原生 producer 提供 `host-ARCH/candidate.json` 及 `host-ARCH/out/{clang,wasm-ld,llvm-ar}`。打包 producer 在 `ARCH/packages.json` 旁提供三个压缩包。guest producer 提供 `evidence/{frozen-inputs,producer,sysroot-inputs}.json`、`producer/bin/` 和各档的 `work/PROFILE/{package.json,objc.json,packed/}`。输出目录应使用新路径。

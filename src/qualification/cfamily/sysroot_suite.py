@@ -29,8 +29,9 @@ PERMISSIONS = {
     "sched_yield": ["sched-yield"],
     "fd_write": ["stdout.write", "stderr.write"],
     "fd_fdstat_get": ["stdio.metadata"],
+    "fd_fdstat_set_flags": [],
     "fd_close": [], "fd_seek": [], "fd_read": [], "fd_pread": [],
-    "fd_prestat_get": [], "fd_prestat_dir_name": [],
+    "fd_prestat_get": [], "fd_prestat_dir_name": [], "path_open": [],
 }
 SHARED_MEMORY_PAGES = 128
 MAX_LLVM_IR_INSTRUCTIONS = 4194304

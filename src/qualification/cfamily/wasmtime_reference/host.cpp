@@ -47,10 +47,12 @@ constexpr Function functions[] = {
     {"sched_yield", Operation::yield, ""},
     {"poll_oneoff", Operation::denied, "pppp"},
     {"fd_close", Operation::denied, "i"},
+    {"fd_fdstat_set_flags", Operation::denied, "ii"},
     {"fd_prestat_dir_name", Operation::denied, "ipp"},
     {"fd_prestat_get", Operation::denied, "ip"},
     {"fd_read", Operation::denied, "ippp"},
     {"fd_seek", Operation::denied, "ilip"},
+    {"path_open", Operation::denied, "iippillip"},
 };
 
 struct Host {

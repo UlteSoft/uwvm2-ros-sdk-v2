@@ -8,6 +8,8 @@ Each of the five Linux host manifests has four independent choices. Choose `c` f
 | `wasm64` | MTE off, EH on/off, threads on/off |
 | `wasm64_adm16` | MTE on/off, EH on/off, threads on/off |
 
+For libc++ file streams, the compiler accepts the Preview1 `fd_fdstat_set_flags` and `path_open` imports with the selected ABI's exact signatures. On wasm64 both names take the `_wasm64` suffix. Opening a file at run time requires the corresponding VM interface, a preopened directory and sufficient descriptor rights.
+
 All sixteen profiles use Core 3.0. The C-family default is `wasm64_adm16` with MTE instrumentation and standard Wasm EH enabled and threads disabled. Use `--no-eh` to select the no-EH library. Each installed `share/toolchains/portable/distribution.json` records the native and guest SDK source commits under `sdk_producers`, the local programs' SHA-256 values, the x86-64 guest producer and the per-profile resource and receipt digests. The GNUstep receipt additionally binds its profile to the hash of the C/C++ target record. [Pointer ABI and memory selection](cfamily-linear-memories.md)
 
 ## Published selections
