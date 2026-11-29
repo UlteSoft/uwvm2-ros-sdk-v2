@@ -245,12 +245,17 @@ def guest_packages(release, args, hosts):
         require(sha(json.dumps(build, sort_keys=True).encode()) == data["build_identity"], f"build identity differs: {key}")
         guest_lib = Path("lib") / profile.triple
         archives, headers = library_entries(target), header_entries(target)
-        names = {path.name: target["files"][name] for name, path in archives.items()}
+        names = {path.name: target["files"][name] for name, path in archives.items()
+                 if path.parent == Path(profile.flavor)}
         required = {"crt1.o", "crt1-command.o", "crt1-reactor.o", "libc.a", "libc-printscan-long-double.a",
                     "libc++.a", "libc++abi.a", "libclang_rt.builtins.a", "libherbceptions.a"}
         require(required <= names.keys() and ("libunwind.a" in names) == (profile.exceptions == "eh")
+                and ("libsetjmp.a" in names) == (profile.exceptions == "eh")
                 and names["libclang_rt.builtins.a"] == target["builtins_sha256"]
                 and names["libherbceptions.a"] == target["herbceptions"]["archive_sha256"], f"missing target libraries: {key}")
+        alternates = {path.name for path in archives.values() if path.parent == Path(profile.flavor) / "sjlj"}
+        require(alternates == (set(names) if profile.mte and profile.exceptions == "eh" else set()),
+                f"incomplete managed SjLj multilib: {key}")
         public = {name: guest_lib / path for name, path in archives.items()}
         public.update(headers)
         for name, path in public.items():
@@ -259,7 +264,8 @@ def guest_packages(release, args, hosts):
         marker = runtime.receipt_path(Path(), profile)
         objc = regular(slot / "objc.json").read_bytes()
         closure = sha(json.dumps(target, sort_keys=True, separators=(",", ":")).encode())
-        producer = dict(compiler_sha256=tools["clang"], closure_sha256=closure)
+        producer = dict(compiler_sha256=tools["clang"], closure_sha256=closure,
+                        has_sjlj=target.get("wasm_sjlj") == "native-eh-v1")
         runtime_record = runtime.receipt(sdk, profile, producer)
         require(json.loads(objc) == runtime_record and (sdk / marker).read_bytes() == objc, f"GNUstep receipt differs: {key}")
         release.put(marker, objc)

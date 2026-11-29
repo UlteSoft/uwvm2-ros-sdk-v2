@@ -70,7 +70,7 @@ end
 function set_wros_profile(profile)
     for name, value in pairs(profile) do
         if name == "abi" or name == "core" or name == "memory64" or name == "eh" or name == "threads"
-            or name == "mte" or name == "herbceptions" or name == "std" or name == "as_driver" then
+            or name == "mte" or name == "sjlj" or name == "herbceptions" or name == "std" or name == "as_driver" then
             set_values("wros." .. name, tostring(value))
         else
             set_values("wros.unknown", name)

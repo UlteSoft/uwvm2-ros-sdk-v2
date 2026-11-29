@@ -8,9 +8,8 @@ extern "C" {
 #include <features.h>
 
 #ifndef __wasilibc_unmodified_upstream
-/* WASI has no setjmp */
 #if !defined(__wasm_exception_handling__)
-#error Setjmp/longjmp support requires Exception handling support, which is [not yet standardized](https://github.com/WebAssembly/proposals?tab=readme-ov-file#phase-3---implementation-phase-cg--wg). To enable it, compile with `-mllvm -wasm-enable-sjlj` and use an engine that implements the Exception handling proposal.
+#error "WASI setjmp/longjmp requires standard WebAssembly exception handling (Core 3.0 --eh)"
 #endif
 #endif
 #include <bits/setjmp.h>
@@ -27,6 +26,12 @@ typedef struct __jmp_buf_tag {
 #define __setjmp_attr
 #endif
 
+#ifdef __WROS_SJLJ_DISABLED
+#define __wros_jmp_attr __attribute__((__unavailable__("enable native setjmp/longjmp with --sjlj on every project translation unit and the final link")))
+#else
+#define __wros_jmp_attr
+#endif
+
 #if defined(_POSIX_SOURCE) || defined(_POSIX_C_SOURCE) \
  || defined(_XOPEN_SOURCE) || defined(_GNU_SOURCE) \
  || defined(_BSD_SOURCE)
@@ -37,16 +42,17 @@ _Noreturn void siglongjmp (sigjmp_buf, int);
 
 #if defined(_XOPEN_SOURCE) || defined(_GNU_SOURCE) \
  || defined(_BSD_SOURCE)
-int _setjmp (jmp_buf) __setjmp_attr;
-_Noreturn void _longjmp (jmp_buf, int);
+int _setjmp (jmp_buf) __setjmp_attr __wros_jmp_attr;
+_Noreturn void _longjmp (jmp_buf, int) __wros_jmp_attr;
 #endif
 
-int setjmp (jmp_buf) __setjmp_attr;
-_Noreturn void longjmp (jmp_buf, int);
+int setjmp (jmp_buf) __setjmp_attr __wros_jmp_attr;
+_Noreturn void longjmp (jmp_buf, int) __wros_jmp_attr;
 
 #define setjmp setjmp
 
 #undef __setjmp_attr
+#undef __wros_jmp_attr
 
 #ifdef __cplusplus
 }

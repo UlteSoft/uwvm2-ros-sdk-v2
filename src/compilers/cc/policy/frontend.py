@@ -316,6 +316,8 @@ def main(language, compile_native):
     parser.add_argument("--core", choices=("mvp","3.0"))
     parser.add_argument("--eh", action=argparse.BooleanOptionalAction, default=None,
                         help="enable standard Wasm exception handling (bundled Core 3.0 default: on)")
+    parser.add_argument("--sjlj", action=argparse.BooleanOptionalAction, default=None,
+                        help="enable native setjmp across project and runtime frames (EH default: on without MTE)")
     if language == "cpp":
         parser.add_argument("--herbceptions", action=argparse.BooleanOptionalAction, default=True,
                             help="enable typed error returns (default), independently of traditional C++ EH")
@@ -404,11 +406,12 @@ def main(language, compile_native):
             # every separately compiled input. Copy validated object bytes into
             # our private work directory so later path replacement cannot race.
             command, record = make_command(a.toolchain, a.sysroots, profile, language, args,
-                                           verify=True, herbceptions=getattr(a, "herbceptions", None))
+                                           verify=True, herbceptions=getattr(a, "herbceptions", None), sjlj=a.sjlj)
+            admission["native_sjlj"] = record["sjlj"]
             admission.update(compiler_sha256=record["compiler_sha256"], sysroot_sha256=record["closure_sha256"])
             if record["compiler_sha256"] != record["sysroot_producer_sha256"]:
                 admission["sysroot_producer_sha256"] = record["sysroot_producer_sha256"]
-            inputs = artifacts.stage_inputs(sources, Path(td), profile.to_dict(), record["compiler_sha256"], record["closure_sha256"], a.toolchain, qualification.object_releases(admission), disabled=disabled)
+            inputs = artifacts.stage_inputs(sources, Path(td), profile.to_dict(), record["compiler_sha256"], record["closure_sha256"], a.toolchain, qualification.object_releases(admission), disabled=disabled, sjlj=record["sjlj"])
             if not a.compile_only:
                 command.extend(optional_isa.link_flags(disabled, profile, record))
                 allocator_inputs = shared_allocator.link_inputs(
@@ -424,13 +427,14 @@ def main(language, compile_native):
                 # The full formatter ships in the same verified guest sysroot.
                 command.extend(library_flags)
             # Archive dependencies must precede libunwind in static link order.
-            if "-lunwind" in command:
-                command.remove("-lunwind")
-                command.append("-lunwind")
+            for library in ("-lsetjmp", "-lunwind"):
+                if library in command:
+                    command.remove(library)
+                    command.append(library)
             compile_native(command, record["compiler_sha256"])
             data = artifacts.read_bounded(staged)
             if a.compile_only:
-                data = artifacts.seal_object(data, profile.to_dict(), record["compiler_sha256"], record["closure_sha256"], admission.get("release_sha256"), disabled=disabled)
+                data = artifacts.seal_object(data, profile.to_dict(), record["compiler_sha256"], record["closure_sha256"], admission.get("release_sha256"), disabled=disabled, sjlj=record["sjlj"])
             else:
                 data = artifacts.strip_notes(data)
                 data, layout_receipt = primary_layout.finish(data, layout, a.export, memories, layout_peers)

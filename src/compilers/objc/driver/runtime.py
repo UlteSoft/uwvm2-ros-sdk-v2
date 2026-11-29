@@ -46,11 +46,18 @@ def header_hashes(objc):
     return files
 
 
-def inventory(sdk, profile, archive_dir=None):
+def archive_paths(profile, compiler):
+    names = [Path(name) for name in ARCHIVES]
+    if profile.mte and compiler.get("has_sjlj"):
+        names += [Path("sjlj") / name for name in ARCHIVES]
+    return names
+
+
+def inventory(sdk, profile, archive_dir=None, *, compiler=None):
     library = runtime_root(sdk, profile)
     files = {(PUBLIC_INCLUDE / "objc" / name).as_posix(): sha
              for name, sha in header_hashes(sdk / PUBLIC_INCLUDE / "objc").items()}
-    for name in ARCHIVES:
+    for name in archive_paths(profile, compiler or {}):
         source = (archive_dir or library) / name
         files[(library / name).relative_to(sdk).as_posix()] = digest(checked_file(source))
     return files
@@ -64,7 +71,7 @@ def receipt(sdk, profile, compiler, *, producer_sha256=None, archive_dir=None):
         "sysroot_sha256": compiler["closure_sha256"],
         "compiler_source_sha256": digest(sdk / "src/compilers/objc/upstream.json"),
         "runtime_source_sha256": digest(sdk / "src/runtimes/objc/upstream.json"),
-        "files": inventory(sdk, profile, archive_dir),
+        "files": inventory(sdk, profile, archive_dir, compiler=compiler),
     }
 
 
@@ -87,4 +94,7 @@ def verified_runtime(sdk, profile, compiler):
     # make_command has already authenticated this pairing against the host catalog.
     if json.loads(contents) != receipt(sdk, profile, compiler, producer_sha256=compiler["sysroot_producer_sha256"]):
         raise ValueError("GNUstep runtime or its toolchain differs from the guest build receipt")
-    return runtime_root(sdk, profile), sha256(contents).hexdigest()
+    root = runtime_root(sdk, profile)
+    if profile.mte and compiler.get("sjlj"):
+        root /= "sjlj"
+    return root, sha256(contents).hexdigest()

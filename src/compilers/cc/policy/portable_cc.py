@@ -52,6 +52,8 @@ def library_entries(target):
         path = PurePosixPath(name)
         if path == builtin or (path.parent == guest_lib and path.suffix in (".a", ".o")):
             result[name] = Path(profile.flavor) / path.name
+        elif path.parent == guest_lib / "sjlj" and path.suffix in (".a", ".o"):
+            result[name] = Path(profile.flavor) / "sjlj" / path.name
     if len(set(result.values())) != len(result):
         raise ValueError("the target contains colliding public library names")
     return result

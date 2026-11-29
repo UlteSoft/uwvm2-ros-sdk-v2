@@ -1,5 +1,19 @@
 # C 系前端与跨模块资格验收
 
+## 原生 setjmp 与 longjmp
+
+Core 3.0 的 EH sysroot 提供 WASI 上游的 `libsetjmp.a`。在普通 wasm32、wasm64 和关闭插桩的 wasm64 ADM16 下，`wrc`、`wrcc`、`wroc`、`wrocxx` 默认支持 ISO C 的 `setjmp` 和 `longjmp`。WasmMTE 项目需要在**每次编译和最终链接**时加 `--sjlj`。Xmake 项目可以一次设置 `set_wros_profile({sjlj = true})`。业务源码直接使用 `<setjmp.h>` 或 C++ 的 `<csetjmp>`，驱动自动链接运行库。关闭 EH 的配置会拒绝此接口。
+
+```sh
+wrc --sjlj -O2 -c bridge.c -o bridge.o
+wrc --sjlj -O2 -c main.c -o main.o
+wrc --sjlj main.o bridge.o -o application.wasm
+```
+
+带插桩的 EH 配置在同一档内提供 `sjlj/` 运行库目录，覆盖 CRT、compiler-rt、C/C++ 库以及 Objective-C 选择中的 GNUstep。其调用帧能在回调触发的跳转中释放栈对象，普通 C 的 `nounwind` 调用和独立编译的函数指针也适用。恢复到同一帧时，仍在作用域内的对象保留原分配标签，跳出的作用域会释放其中的对象，重新进入已退出的作用域时会启用新一代标签。`longjmp` 的第二个参数为零时，`setjmp` 恢复为一。最终构建收据以 `native_sjlj` 记录所选模式。
+
+项目内带插桩的静态库需要以同一开关重编。驱动逐个核对归档成员的 SDK 对象注记、编译器和 sysroot。跳转支持同线程、同一已链接模块中仍然活跃的目标函数调用。对于原始或第三方 Wasm 对象，请通过 SDK 从源码重建。独立链接的模块与宿主回调之间没有共享的跳转标签和栈归属 ABI。C++、Objective-C++ 还需遵守源码的对象生命周期规则，包括 C++ 对跳过非平凡析构函数的限定。对在 Wasm catch 处理块中直接调用 `setjmp`、无界栈分配、无法判断控制流的非局部跳转，以及同一保存位置的词法生命周期随路径变化等情形，编译器可给出具体诊断。此处支持 ISO C 接口，POSIX 信号掩码保存和恢复不在其中。
+
 本验收计划使用 VM `eef687338` 引入的逐内存策略，每次发行的候选提交和源码树以运行目标记录为准。[运行目标](../qualification/runtime-qualification.json) 下列数量均为计划数。每份实测结果单列 SDK 提交、VM 提交与源码树、可执行文件摘要、Linux 宿主 ABI 和安装模式。[English](../en/cfamily-profile-requests.md)
 
 | 公开目标 | 关闭 MTE | 开启 MTE |

@@ -99,13 +99,16 @@ def package_sysroot(staging, receipt, data, target):
     public = library_entries(target)
     headers = header_entries(target)
     resource_headers = Path(target["resource"]) / "include"
-    names = {path.name: target["files"][relative] for relative, path in public.items()}
+    names = {path.name: target["files"][relative] for relative, path in public.items()
+             if path.parent == Path(profile.flavor)}
     required = {"crt1.o", "crt1-command.o", "crt1-reactor.o", "libc.a", "libc-printscan-long-double.a",
                 "libc++.a", "libc++abi.a", "libclang_rt.builtins.a", "libherbceptions.a"}
     herb = target.get("herbceptions", {})
     bridge = herb.get("legacy_exception_bridge", {})
     eh = profile.exceptions == "eh"
-    if (not required <= names.keys() or eh != ("libunwind.a" in names)
+    sjlj = target.get("wasm_sjlj") == "native-eh-v1"
+    if (not required <= names.keys() or eh != ("libunwind.a" in names) or sjlj != ("libsetjmp.a" in names)
+            or sjlj and not eh
             or target["builtins_sha256"] != names["libclang_rt.builtins.a"]
             or herb.get("archive") != "lib/" + profile.triple + "/libherbceptions.a"
             or herb.get("archive_sha256") != names["libherbceptions.a"]
@@ -114,6 +117,9 @@ def package_sysroot(staging, receipt, data, target):
             or target["feature_flags"] != profile.llvm_feature_flags()
             or not data.get("producer_mte_codegen", {}).get(str(profile.address_bits))):
         raise ValueError("incomplete or inconsistent C/C++ runtime for " + profile.identity)
+    alternates = {path.name for path in public.values() if path.parent == Path(profile.flavor) / "sjlj"}
+    if alternates != (set(names) if sjlj and profile.mte else set()):
+        raise ValueError("incomplete native SjLj runtime for " + profile.identity)
     with tarfile.open(archive, "w:xz", format=tarfile.PAX_FORMAT, preset=4) as output:
         for relative, expected in sorted(target["files"].items()):
             source = confined(receipt.parent, relative)

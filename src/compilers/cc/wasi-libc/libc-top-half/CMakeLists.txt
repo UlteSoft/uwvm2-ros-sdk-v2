@@ -561,7 +561,8 @@ if (LTO)
 endif()
 
 foreach(obj setjmp setjmp-static)
-  target_compile_options(${obj} PRIVATE -mllvm -wasm-enable-sjlj)
+  target_compile_options(${obj} PRIVATE -fwasm-exceptions
+    "SHELL:-mllvm -wasm-use-legacy-eh=false" "SHELL:-mllvm -wasm-enable-sjlj")
   target_link_options(${obj} PRIVATE
     -Wl,--allow-undefined-file=${CMAKE_SOURCE_DIR}/linker-provided-symbols.txt)
 endforeach()

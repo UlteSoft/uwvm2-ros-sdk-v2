@@ -113,7 +113,7 @@ def complete_release(row):
 def valid_proofs(row, threads, eh=False):
     needed = PROOFS | ({"threads-tls"} if threads else set()) | ({"exception-unwind"} if eh else set())
     proofs = row.get("evidence")
-    return (isinstance(proofs, dict) and set(proofs) == needed
+    return (isinstance(proofs, dict) and (set(proofs) == needed or eh and set(proofs) == needed | {"native-sjlj"})
             and all(isinstance(v, str) and HEX.fullmatch(v) for v in proofs.values())
             and isinstance(row.get("vm_sha256"), str) and HEX.fullmatch(row["vm_sha256"]))
 
@@ -191,6 +191,7 @@ def frontend_profile(options, language, sdk=ROOT):
     if bundled:
         import optional_isa
         if (profile == Profile() and options.O == "3" and options.g
+                and not getattr(options, "sjlj", False)
                 and getattr(options, "herbceptions", True) and not optional_isa.restrictions(options, profile)):
             index = read_json(sdk / INDEX, 4 * 1024 * 1024)
             pinned = index.get("defaults", {}).get(language)
@@ -227,7 +228,8 @@ def admit(language, options, profile, sdk=ROOT, selected_release=None):
         raise ValueError("strict C++ releases require the qualified Herbceptions mode")
     rows = [row for row in releases(sdk) if row.get("language") == language
             and row.get("profile") == profile.to_dict() and row.get("settings") == settings
-            and complete_release(row) and (selected_release is None or canonical(row) == selected_release)]
+            and complete_release(row) and (selected_release is None or canonical(row) == selected_release)
+            and (not getattr(options, "sjlj", False) or "native-sjlj" in row["evidence"])]
     if not rows:
         raise ValueError("no reviewed strict-neighbor release for " + language + "/" + profile.identity)
     inputs = measure_inputs(language, options, profile, sdk)
@@ -297,6 +299,8 @@ def verify(artifact, receipt, vm, approved_sha256, sdk=ROOT):
     if not isinstance(r, dict) or r.get("language") not in LANGUAGES:
         raise ValueError("invalid language build receipt")
     profile = validate_profile(r.get("profile"))
+    if type(r.get("native_sjlj", False)) is not bool or r.get("native_sjlj") and profile["exceptions"] != "eh":
+        raise ValueError("invalid native SjLj build mode")
     suppressions = r.get("source_suppressions")
     if not isinstance(suppressions, dict) or not (
             suppressions == {"status": "not-enumerated"} or
@@ -332,7 +336,8 @@ def verify(artifact, receipt, vm, approved_sha256, sdk=ROOT):
         raise ValueError("build receipt does not qualify this artifact and VM")
     matches = [row for row in releases(sdk) if canonical(row) == r.get("release_sha256")
                and row["language"] == r["language"] and row["profile"] == r["profile"] and row["settings"] == r["settings"]
-               and row["vm_sha256"] == r["vm_sha256"] and complete_release(row)]
+               and row["vm_sha256"] == r["vm_sha256"] and complete_release(row)
+               and (not r.get("native_sjlj") or "native-sjlj" in row["evidence"])]
     if len(matches) != 1:
         raise ValueError("build receipt refers to an unrecognized release")
     return r

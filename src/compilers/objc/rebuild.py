@@ -17,7 +17,7 @@ sys.path[:0] = [str(HERE / "driver"), str(CC / "policy")]
 from compiler import compiler_environment, digest, make_command
 from guest_profile import RUNTIME_ISA_FLAGS
 from portable_cc import DIRECTORY, libraries, prepare, target_profile
-from runtime import ARCHIVES, PUBLIC_INCLUDE, header_hashes, objc_flags, receipt, receipt_path, runtime_lock, runtime_root
+from runtime import PUBLIC_INCLUDE, archive_paths, header_hashes, objc_flags, receipt, receipt_path, runtime_lock, runtime_root
 
 
 def link_or_copy(source, destination):
@@ -93,7 +93,8 @@ def publish_runtime(sdk, profile, compiler, staged):
     with runtime_lock(sdk, profile, exclusive=True):
         for snapshot in snapshots.iterdir():
             os.replace(snapshot, sources / snapshot.name)
-        for name in ARCHIVES:
+        for name in archive_paths(profile, compiler):
+            (library / name).parent.mkdir(parents=True, exist_ok=True)
             os.replace(staged / name, library / name)
         os.replace(staged / "runtime.json", marker)
 
@@ -101,8 +102,20 @@ def publish_runtime(sdk, profile, compiler, staged):
 def build_runtime(sdk, work, profile, jobs, cmake):
     profile.require_source_abi()
     tools, sysroot = prepare(sdk, language="cpp", profile=profile)
-    cc, selected = make_command(tools, [sysroot], profile, "c", ["-c"], verify=True)
-    cxx, _ = make_command(tools, [sysroot], profile, "cpp", ["-c"])
+    _, selected = make_command(tools, [sysroot], profile, "c", ["-c"], verify=True)
+    with tempfile.TemporaryDirectory(dir=sdk) as temporary:
+        archives = Path(temporary)
+        build_runtime_archives(sdk, work, profile, jobs, cmake, tools, sysroot, archives, sjlj=None)
+        if profile.mte and selected["has_sjlj"]:
+            (archives / "sjlj").mkdir()
+            build_runtime_archives(sdk, work / "sjlj", profile, jobs, cmake, tools, sysroot,
+                                   archives / "sjlj", sjlj=True)
+        publish_runtime(sdk, profile, selected, archives)
+
+
+def build_runtime_archives(sdk, work, profile, jobs, cmake, tools, sysroot, archives, *, sjlj):
+    cc, selected = make_command(tools, [sysroot], profile, "c", ["-c"], sjlj=sjlj)
+    cxx, _ = make_command(tools, [sysroot], profile, "cpp", ["-c"], sjlj=sjlj)
     work.mkdir(parents=True, exist_ok=True)
     env = compiler_environment(tools)
     # Ninja cannot track the contents of a compiler replaced at the same path.
@@ -140,12 +153,8 @@ def build_runtime(sdk, work, profile, jobs, cmake):
                         *["-I" + str(directory) for directory in includes], unit, "-o", obj],
                        check=True, env=env)
         objects.append(obj)
-    # Start each binding archive empty. Stage outside lib on the SDK filesystem.
-    with tempfile.TemporaryDirectory(dir=sdk) as temporary:
-        archives = Path(temporary)
-        shutil.copyfile(build / "libobjc.a", archives / "libobjc.a")
-        subprocess.run([tools / "bin/llvm-ar", "rcsD", archives / "libuwrosobjc.a", *objects], env=env, check=True)
-        publish_runtime(sdk, profile, selected, archives)
+    shutil.copyfile(build / "libobjc.a", archives / "libobjc.a")
+    subprocess.run([tools / "bin/llvm-ar", "rcsD", archives / "libuwrosobjc.a", *objects], env=env, check=True)
 
 
 def main():

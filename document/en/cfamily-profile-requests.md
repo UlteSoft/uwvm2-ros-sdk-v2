@@ -1,5 +1,19 @@
 # C-family frontend and cross-module qualification
 
+## Native setjmp and longjmp
+
+Core 3.0 EH sysroots ship the WASI `libsetjmp.a` runtime. In plain wasm32, wasm64 and uninstrumented wasm64 ADM16 builds, `wrc`, `wrcc`, `wroc` and `wrocxx` enable ISO C `setjmp` and `longjmp` by default. In a WasmMTE project, pass `--sjlj` on **every compile and the final link**. Xmake applies the same selection with `set_wros_profile({sjlj = true})`. The project can use the normal `<setjmp.h>` or C++ `<csetjmp>` header and the driver links the runtime. An EH-disabled profile rejects this interface.
+
+```sh
+wrc --sjlj -O2 -c bridge.c -o bridge.o
+wrc --sjlj -O2 -c main.c -o main.o
+wrc --sjlj main.o bridge.o -o application.wasm
+```
+
+The instrumented EH profile contains an alternate `sjlj/` library directory for its CRT, compiler-rt, C/C++ libraries and, in Objective-C selections, GNUstep. It supplies cleanup for frames that a callback may leave, including `nounwind` C calls and separately compiled function pointers. The same-frame handler keeps live objects' original allocation tags, retires objects in scopes the jump exits, and activates a fresh generation when execution re-enters a previously exited scope. A zero argument to `longjmp` resumes with one. The final build receipt records the choice as `native_sjlj`.
+
+Recompile instrumented project archives with the matching switch. The driver checks every member against its SDK object note, compiler and sysroot. A jump is supported within one thread and linked module while the target function invocation remains active. Raw or third-party Wasm objects need a source rebuild through the SDK. Across independently linked modules and host callbacks there is no shared jump-tag or stack-owner ABI. C++ and Objective-C++ code must also obey their language's lifetime rules, including the C++ restriction on bypassing a nontrivial destructor. A direct `setjmp` in a Wasm catch funclet, unbounded stack storage, an opaque non-local transfer, or a setjmp site with path-dependent lexical liveness can receive a compiler diagnostic. The snapshot covers the ISO C interface and does not restore POSIX signal masks.
+
 This plan uses the per-memory policies introduced in VM `eef687338`. The reviewed runtime target names the candidate for each release. [Runtime target](../qualification/runtime-qualification.json) The counts below describe requested work. A result belongs to its recorded SDK revision, VM commit and tree, executable digest, Linux host ABI and install mode. [中文](../zh/cfamily-profile-requests.md)
 
 | Public target | MTE off | MTE on |

@@ -52,6 +52,12 @@ function configure(target, sdk)
                "upstream Rust bindings support wasm32, Core 3, panic=abort, no MTE and no threads")
     end
     assert(not value(target, "herbceptions") or lang == "cpp", "herbceptions applies to C++")
+    local sjlj = value(target, "sjlj")
+    if sjlj then
+        assert(cfamily, "sjlj applies to C-family languages")
+        sjlj = boolean(target, "sjlj", false)
+        assert(not sjlj or eh, "native setjmp/longjmp requires EH")
+    end
     assert(not value(target, "std") or cfamily, "std applies to C-family languages")
     assert(not value(target, "as_driver") or lang == "as", "as_driver selects AssemblyScript bounded staging")
     assert(not value(target, "entry") or ecmascript or lang == "py", "set_wros_entry selects a JavaScript, TypeScript or Python entry")
@@ -86,7 +92,7 @@ function configure(target, sdk)
     assert(path.extension(output) == ".wasm", "guest filename must end in .wasm")
     target:set("filename", output)
     target:data_set("wros.request", {sdk = sdk, lang = lang, platform = selected.platform, abi = abi,
-        core = core, memory64 = memory64, threads = threads, eh = eh, mte = mte, exports = exports, libraries = libraries,
+        core = core, memory64 = memory64, threads = threads, eh = eh, sjlj = sjlj, mte = mte, exports = exports, libraries = libraries,
         main_class = value(target, "main_class"), entry = value(target, "entry"), as_driver = boolean(target, "as_driver", false),
         operations = operations, wasip1_imports = wasip1_imports, queries = queries,
         std = value(target, "std"), herbceptions = boolean(target, "herbceptions", true)})
@@ -103,6 +109,7 @@ function build(target)
         req.mte and "--mte" or "--no-mte", req.eh and "--eh" or "--no-eh",
         req.memory64 and "--memory64" or "--no-memory64", req.threads and "--threads" or "--no-threads"}
     if req.lang == "cpp" then table.insert(args, req.herbceptions and "--herbceptions" or "--no-herbceptions") end
+    if req.sjlj ~= nil then table.insert(args, req.sjlj and "--sjlj" or "--no-sjlj") end
     if req.as_driver then table.insert(args, "--as-driver") end
     if req.lang == "py" then table.join2(args, {"--project-root", path.absolute(target:scriptdir())}) end
     if req.entry then table.join2(args, {"--entry", path.absolute(req.entry, target:scriptdir())}) end

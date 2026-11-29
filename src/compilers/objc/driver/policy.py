@@ -51,6 +51,8 @@ def main(language, descriptor, arguments):
     parser.add_argument("--core", choices=["3.0"], default="3.0")
     parser.add_argument("--eh", action=argparse.BooleanOptionalAction, default=DEFAULT_EXCEPTIONS == "eh",
                         help="enable standard Wasm exception handling (bundled Core 3.0 default: on)")
+    parser.add_argument("--sjlj", action=argparse.BooleanOptionalAction, default=None,
+                        help="enable native setjmp across project and runtime frames (EH default: on without MTE)")
     for key, default in [("mte", None), ("memory64", True), ("threads", False)]:
         parser.add_argument("--" + key, action=argparse.BooleanOptionalAction, default=default)
     optional_isa.arguments(parser)
@@ -110,10 +112,10 @@ def main(language, descriptor, arguments):
     tools, sysroot = prepare(SDK, language="cpp", profile=profile)
     # clang++ supplies the C++ link libraries for libobjc2 in both frontends.
     # The source language for each cc1 job is selected explicitly below.
-    base, record = make_command(tools, [sysroot], profile, "cpp", [], verify=True)
+    base, record = make_command(tools, [sysroot], profile, "cpp", [], verify=True, sjlj=args.sjlj)
     if digest(Path("/proc") / str(os.getppid()) / "exe") != record["compiler_sha256"]:
         raise ValueError("the running Objective-C compiler differs from its installed receipt")
-    common = [flag for flag in base if flag != "-lunwind"]
+    common = [flag for flag in base if flag not in ("-lunwind", "-lsetjmp")]
     common.extend(optional_isa.flags(args, profile))
     compile_flags = ["-O" + args.O]
     if args.g:
@@ -138,7 +140,7 @@ def main(language, descriptor, arguments):
         runtime, language_closure = verified_runtime(SDK, profile, record)
         work = Path(temporary)
         inputs = artifacts.stage_inputs(sources, work, profile.to_dict(), record["compiler_sha256"],
-                                        language_closure, tools, disabled=disabled)
+                                        language_closure, tools, disabled=disabled, sjlj=record["sjlj"])
         result = work / ("guest.o" if args.compile_only else "guest.wasm")
         for index, source in enumerate(inputs):
             dialect = dialects.get(source.suffix)
@@ -160,12 +162,15 @@ def main(language, descriptor, arguments):
             command = [*common, *link_flags, *allocator_inputs, *inputs, runtime / "libuwrosobjc.a",
                        runtime / "libobjc.a", *library_flags]
             if profile.exceptions == "eh":
+                if record["sjlj"]:
+                    command.append("-lsetjmp")
                 command.append("-lunwind")
             compile_native(channel, [*command, "-o", result])
         data = artifacts.read_bounded(result)
         layout_receipt = {}
         if args.compile_only:
-            data = artifacts.seal_object(data, profile.to_dict(), record["compiler_sha256"], language_closure, disabled=disabled)
+            data = artifacts.seal_object(data, profile.to_dict(), record["compiler_sha256"], language_closure,
+                                         disabled=disabled, sjlj=record["sjlj"])
         else:
             data = artifacts.strip_notes(data)
             data, layout_receipt = primary_layout.finish(data, layout, args.export, memories, layout_peers)
@@ -179,7 +184,8 @@ def main(language, descriptor, arguments):
                  "mode": "instrumented" if profile.mte else "off", "vm_qualified": False,
                  "source_suppressions": {"status": "not-enumerated"},
                  "optional_isa": optional_isa.receipt(args, profile), "compiler_sha256": record["compiler_sha256"],
-                 "sysroot_sha256": record["closure_sha256"], "objc_runtime_sha256": language_closure}
+                 "sysroot_sha256": record["closure_sha256"], "objc_runtime_sha256": language_closure,
+                 "native_sjlj": record["sjlj"]}
         build.update(layout_receipt)
         if contracts:
             build["guest_imports"] = contracts

@@ -790,7 +790,9 @@ def cc_release_inputs(tree, entry):
         guest_lib = PurePosixPath(target["sysroot"]) / "lib" / triple
         for name in target["files"]:
             member = PurePosixPath(name)
-            if (member.parent == guest_lib and member.suffix in (".o", ".a")
+            if member.parent == guest_lib / "sjlj" and member.suffix in (".o", ".a"):
+                inputs.append(f"lib/{profile}/sjlj/{member.name}")
+            elif (member.parent == guest_lib and member.suffix in (".o", ".a")
                     or member.name == "libclang_rt.builtins.a"):
                 inputs.append(f"lib/{profile}/{member.name}")
     return inputs
