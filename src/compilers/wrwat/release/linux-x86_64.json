@@ -4,14 +4,14 @@
   "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
   "wire": "ff-packed-u32-v1-linear1",
   "memory_type_wire": "adm-u8-tag4-v1",
-  "binary_bytes": 3553504,
-  "binary_sha256": "9eb67266dc0f17c4e2278239f0a68623873b6c19b42210f4300e147e516942b6",
+  "binary_bytes": 3553768,
+  "binary_sha256": "284f19dab87ba745d93cedd3b264a12740aa960221ecf55f0454e3674da0c6fb",
   "host": "linux-x86_64",
   "executable": "bin/wrwat",
   "source_root": "src/compilers/wrwat",
   "package": "bin/packages/linux-x86_64/wrwat/wrwat.tar.xz",
-  "compressed_sha256": "654e3da2e18fa18e38567fe497b19a388fe14786bc8f74622382f436a3322296",
-  "compressed_bytes": 769352,
+  "compressed_sha256": "c13a3be51249bb418d1d4b920c2d312ecf6c9d4386a88725a4668832bd878b9a",
+  "compressed_bytes": 769832,
   "package_member": "wrwat",
-  "source_commit": "5a0024cae4c6c32ad6532edb494bddafa79fa539"
+  "source_commit": "1cdf628d4169c36f3e543ecf22badb95568b5100"
 }
