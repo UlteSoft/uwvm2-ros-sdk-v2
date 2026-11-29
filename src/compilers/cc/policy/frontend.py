@@ -335,7 +335,8 @@ def main(language, compile_native):
     parser.add_argument("--no-debug", dest="g", action="store_false", default=None)
     parser.add_argument("-c", "--compile-only", action="store_true")
     parser.add_argument("-I", "--include-dir", action="append", default=[], type=Path)
-    parser.add_argument("-D", "--define", action="append", default=[])
+    parser.add_argument("-D", "--define", action="append", default=[], metavar="MACRO",
+                        help="define an object-like or function-like preprocessor macro")
     parser.add_argument("--std", choices=("c11", "c17", "c23") if language == "c" else
                         ("c++98", "c++03", "c++11", "c++14", "c++17", "c++20", "c++23", "c++26"))
     if language == "cpp":
@@ -376,7 +377,8 @@ def main(language, compile_native):
             raise ValueError("expected C/C++ sources or WROS .o/.a build artifacts")
         if a.compile_only and (len(sources) != 1 or sources[0].suffix in (".o", ".a") or a.reactor or a.wasi_reactor or a.export):
             raise ValueError("-c requires one source and no final-link options")
-        if any(not re.fullmatch(r"[a-zA-Z_]\w*(?:=[^\r\n\x00]*)?", n, re.ASCII) for n in a.define):
+        if any(not re.fullmatch(r"[a-zA-Z_]\w*(?:\([^()\r\n\x00]*\))?(?:=[^\r\n\x00]*)?",
+                                n, re.ASCII) for n in a.define):
             raise ValueError("invalid preprocessor definition")
         includes = [p.resolve(strict=True) for p in a.include_dir]
         if any(not p.is_dir() for p in includes):
