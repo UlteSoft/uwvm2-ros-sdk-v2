@@ -52,6 +52,33 @@ return:
   ret void
 }
 
+; A byte cursor into an aligned object may be hoisted as an integer OR.
+; It must use the current iteration's tag even if its offset is invariant.
+; IR-LABEL: define void @aligned_byte_cursor(
+; IR: body:
+; IR: [[OWNER:%[^ ]+]] = call ptr @llvm.wasm.memtag.activate.i64(
+; IR: [[BASE:%[^ ]+]] = ptrtoint ptr [[OWNER]] to i64
+; IR-NEXT: [[BYTE:%[^ ]+]] = or disjoint i64 [[BASE]], 3
+; IR-NEXT: [[PTR:%[^ ]+]] = inttoptr i64 [[BYTE]] to ptr
+; IR-NEXT: call void @observe_address(ptr [[PTR]])
+define void @aligned_byte_cursor(i1 %again) nounwind sanitize_memtag {
+entry:
+  %slot = alloca i32, align 4
+  %base = ptrtoint ptr %slot to i64
+  %byte = or disjoint i64 %base, 3
+  %cursor = inttoptr i64 %byte to ptr
+  br label %body
+body:
+  call void @llvm.lifetime.start.p0(ptr %slot)
+  call void @observe_address(ptr %cursor)
+  br label %finish
+finish:
+  call void @llvm.lifetime.end.p0(ptr %slot)
+  br i1 %again, label %body, label %return
+return:
+  ret void
+}
+
 ; Native EH carries the current owner across funclets in a Wasm local.
 ; Extracting its ADM field must read that register at pointer width.
 ; IR-LABEL: define void @funclet_high_bits(

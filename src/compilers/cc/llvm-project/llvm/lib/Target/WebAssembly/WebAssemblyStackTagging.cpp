@@ -122,6 +122,14 @@ static bool isADMTagDerivation(const Use &U, const APInt &IgnoredBits) {
   if (Op->getOpcode() != Instruction::Or)
     return false;
 
+  // InstCombine can express a constant field offset of an aligned stack
+  // slot as a disjoint OR. If hoisted before lifetime.start, the offset
+  // must follow the generation used at the eventual field access.
+  if (auto *Offset = dyn_cast<ConstantInt>(Other);
+      Offset && cast<PossiblyDisjointInst>(Op)->isDisjoint() &&
+      !Offset->getValue().intersects(IgnoredBits))
+    return true;
+
   ConstantInt *HighMask, *LowMask;
   if (!match(U.get(), m_c_And(m_Value(), m_ConstantInt(HighMask))) ||
       HighMask->getValue() != IgnoredBits)
