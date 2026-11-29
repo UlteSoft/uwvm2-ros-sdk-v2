@@ -1,6 +1,6 @@
 {
-  "build_identity": "66d231fa42c49d1ee1e4d15aea36eba993539f5447ebdfc5d645826b1b13445e",
-  "compiler_sha256": "e1d3b9905589045a4e826e4dc743219cbbe0483879cece27235deb813f5ae25b",
+  "build_identity": "3da070aa0089ddc8e4c95bde7603bca3689cf8b8418bb11196f27f74d81e2aa7",
+  "compiler_sha256": "afa1806970606e081a02c43be4fe89516fa1cca07d60f93859f3b5b4f61c2474",
   "compiler_version": "clang version 23.1.5\nTarget: wasm32-unknown-wasip1\nThread model: posix\nInstalledDir: /out/producer/bin\nBuild config: +assertions",
   "herbceptions_runtime": true,
   "mte": false,
@@ -13,7 +13,7 @@
   "recipes_sha256": {
     "build_sysroot.py": "1403036594f2eb5fe9c5841cb5968b81543c66563b93069d5071e3986501123d",
     "herbceptions_sysroot.py": "8ec785213ea6e685350f8f4c08f86d25788186450ae361ec0fdb96a9f37d4736",
-    "policy/guest_profile.py": "717d2bbafa43a4454b88d0d68930d720dc3c92b0db94310f8eb657d8ad972b20",
+    "policy/guest_profile.py": "81b9f3ae99e6ec1874c207a30d649931fe58db4ed925c126a5d1fb7e300803e3",
     "policy/scalar_memory.c": "bed6a1a46e7e105b95390e0c9150737a7176f6a2ca2a1c028a4bef746ef084e3"
   },
   "schema": "uwvm-memtag-sysroot-build-v1",
@@ -43,7 +43,7 @@
       "url": "https://github.com/WebAssembly/wasi-libc.git"
     }
   },
-  "sources_sha256": "469a42247bf191bb5959e7f2ccb0c10ce0b545db4d660bbecb1c5aed488a5b46",
+  "sources_sha256": "a3b3e452658557e6b0f11723bd5e3c2ab2c6f9e8f28caddcd100f097ad73c5e1",
   "status": "built-awaiting-qualification",
   "targets": [
     {
@@ -2356,13 +2356,13 @@
     }
   ],
   "tool_sha256": {
-    "clang": "e1d3b9905589045a4e826e4dc743219cbbe0483879cece27235deb813f5ae25b",
-    "clang++": "e1d3b9905589045a4e826e4dc743219cbbe0483879cece27235deb813f5ae25b",
+    "clang": "afa1806970606e081a02c43be4fe89516fa1cca07d60f93859f3b5b4f61c2474",
+    "clang++": "afa1806970606e081a02c43be4fe89516fa1cca07d60f93859f3b5b4f61c2474",
     "llvm-ar": "c9f2beb7afffb177f9e263b3de6cc61b88762015ad35a86376af73876cd326d7",
     "llvm-config": "45f80e0dbd4c858b49585caae9c546f1e1447cc1231946459761bfc0c2022223",
     "llvm-nm": "4896210b6ee0ea26f34fd7a45bbc104df83eca6ad540eda207b368a55d54dbd3",
     "llvm-ranlib": "c9f2beb7afffb177f9e263b3de6cc61b88762015ad35a86376af73876cd326d7",
-    "wasm-ld": "9c88f95eedf437ee3ec949a49527eae7f12a99989248e356146964a1df0a7163"
+    "wasm-ld": "c82a85325e071e2acc268527e3e4344b1853630386c24f8c76ce544b89799913"
   },
   "wasm_version": "3.0"
 }
