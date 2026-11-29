@@ -265,6 +265,8 @@ def audit(data, profile, shared_memory_pages=None, *, memory64=None, guest_impor
         "fd_pread": ["i32", pointer, pointer, "i64", pointer],
         "path_open": ["i32", "i32", pointer, pointer, "i32", "i64", "i64", "i32", pointer],
         "path_unlink_file": ["i32", pointer, pointer],
+        "path_remove_directory": ["i32", pointer, pointer],
+        "path_rename": ["i32", pointer, pointer, "i32", pointer, pointer],
         "random_get": [pointer, pointer],
         "poll_oneoff": [pointer, pointer, pointer, pointer],
     }
