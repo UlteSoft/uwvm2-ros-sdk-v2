@@ -304,6 +304,19 @@ WebAssembly::WebAssembly(const Driver &D, const llvm::Triple &Triple,
     const std::string MultiarchTriple =
         getMultiarchTriple(getDriver(), Triple, SysRoot);
     std::string TripleLibDir = SysRoot + "/lib/" + MultiarchTriple;
+    // An instrumented SDK can provide a complete SjLj multilib inside the
+    // same pointer/EH profile. Give its CRT, compiler-rt and archives the
+    // same priority. A sysroot producer builds in an isolated flat prefix.
+    for (const Arg *A : Args.filtered(options::OPT_mllvm)) {
+      if (StringRef(A->getValue()) == "-wasm-enable-sjlj") {
+        std::string SjLjDir = TripleLibDir + "/sjlj";
+        if (getVFS().exists(SjLjDir)) {
+          getFilePaths().push_back(SjLjDir);
+          getLibraryPaths().insert(getLibraryPaths().begin(), SjLjDir);
+        }
+        break;
+      }
+    }
     // Allow sysroots to segregate objects based on whether exceptions are
     // enabled or not. This is intended to assist with distribution of pre-built
     // sysroots that contain libraries that are capable of producing binaries

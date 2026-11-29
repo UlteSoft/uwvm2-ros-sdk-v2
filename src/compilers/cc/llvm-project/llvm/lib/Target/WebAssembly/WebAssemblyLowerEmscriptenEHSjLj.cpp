@@ -606,9 +606,13 @@ Function *WebAssemblyLowerEmscriptenEHSjLj::getInvokeWrapper(CallBase *CI) {
 }
 
 static bool canLongjmp(const Value *Callee) {
-  if (auto *CalleeF = dyn_cast<Function>(Callee))
+  if (auto *CalleeF = dyn_cast<Function>(Callee)) {
     if (CalleeF->isIntrinsic())
       return false;
+  } else if (!isa<InlineAsm>(Callee)) {
+    // SSA names on indirect callees are not linker symbols.
+    return true;
+  }
 
   // Attempting to transform inline assembly will result in something like:
   //     call void @__invoke_void(void ()* asm ...)
@@ -681,6 +685,28 @@ static bool canLongjmp(const Value *Callee) {
 
   // Otherwise we don't know
   return true;
+}
+
+// The SDK may link separately compiled C callbacks and allocators. The
+// Emscripten glue exclusions do not prove those functions cannot longjmp.
+// These two private runtime helpers only inspect or write a jmp_buf.
+bool llvm::isWebAssemblyLongjmpableCall(const CallBase &Call) {
+  const auto *F = Call.getCalledFunction();
+  if (!F)
+    return !Call.isInlineAsm();
+  if (F->isIntrinsic())
+    return F->getIntrinsicID() == Intrinsic::wasm_throw ||
+           F->getIntrinsicID() == Intrinsic::wasm_rethrow;
+  StringRef Name = F->getName();
+  return Name != "setjmp" && Name != "_setjmp" && Name != "__wasm_setjmp" &&
+         Name != "__wasm_setjmp_test";
+}
+
+static bool canLongjmp(const CallBase &Call) {
+  if (WebAssembly::WasmEnableSjLj &&
+      Call.getFunction()->hasFnAttribute(Attribute::SanitizeMemTag))
+    return isWebAssemblyLongjmpableCall(Call);
+  return canLongjmp(Call.getCalledOperand());
 }
 
 static bool isEmAsmCall(const Value *Callee) {
@@ -878,7 +904,7 @@ static bool containsLongjmpableCalls(const Function *F) {
   for (const auto &BB : *F)
     for (const auto &I : BB)
       if (const auto *CB = dyn_cast<CallBase>(&I))
-        if (canLongjmp(CB->getCalledOperand()))
+        if (canLongjmp(*CB))
           return true;
   return false;
 }
@@ -942,7 +968,7 @@ bool WebAssemblyLowerEmscriptenEHSjLj::runOnModule(Module &M) {
             "longjmp and _longjmp have different function types");
     } else {
       LongjmpF = Function::Create(LongjmpF2->getFunctionType(),
-                                  GlobalValue::ExternalLinkage, "setjmp", M);
+                                  GlobalValue::ExternalLinkage, "longjmp", M);
     }
     LongjmpF2->replaceAllUsesWith(LongjmpF);
   }
@@ -1381,7 +1407,11 @@ bool WebAssemblyLowerEmscriptenEHSjLj::runSjLjOnFunction(Function &F) {
     IRB.SetInsertPoint(CI);
     Value *Args[] = {CI->getArgOperand(0), IRB.getInt32(SetjmpRetPHIs.size()),
                      FunctionInvocationId};
-    IRB.CreateCall(WasmSetjmpF, Args);
+    auto *Save = IRB.CreateCall(WasmSetjmpF, Args);
+    if (EnableWasmSjLj && F.hasFnAttribute(Attribute::SanitizeMemTag)) {
+      Save->setDoesNotThrow();
+      Save->setMetadata("wasm.sjlj.save", MDNode::get(C, {}));
+    }
     ToErase.push_back(CI);
   }
 
@@ -1686,6 +1716,8 @@ void WebAssemblyLowerEmscriptenEHSjLj::handleLongjmpableCallsForWasmSjLj(
   Value *EnvP = IRB.CreateBitCast(Env, getAddrPtrType(&M), "env.p");
   Value *Label = IRB.CreateCall(WasmSetjmpTestF, {EnvP, FunctionInvocationId},
                                 OperandBundleDef("funclet", CatchPad), "label");
+  if (F.hasFnAttribute(Attribute::SanitizeMemTag))
+    cast<CallInst>(Label)->setDoesNotThrow();
   Value *Cmp = IRB.CreateICmpEQ(Label, IRB.getInt32(0));
   IRB.CreateCondBr(Cmp, ThenBB, EndBB);
 
@@ -1715,9 +1747,23 @@ void WebAssemblyLowerEmscriptenEHSjLj::handleLongjmpableCallsForWasmSjLj(
   // switch case). 0 means a longjmp that is not ours to handle, needs a
   // rethrow. Otherwise the index is the same as the index in P+1 (to avoid
   // 0).
+  bool Managed = F.hasFnAttribute(Attribute::SanitizeMemTag);
+  if (Managed) {
+    F.removeFnAttr(Attribute::NoUnwind);
+    SI->setMetadata("wasm.sjlj.dispatch", MDNode::get(C, {}));
+  }
   for (unsigned I = 0; I < SetjmpRetPHIs.size(); I++) {
-    SI->addCase(IRB.getInt32(I + 1), SetjmpRetPHIs[I]->getParent());
-    SetjmpRetPHIs[I]->addIncoming(Val, SetjmpDispatchBB);
+    BasicBlock *Tail = SetjmpRetPHIs[I]->getParent();
+    BasicBlock *Incoming = SetjmpDispatchBB;
+    BasicBlock *Dest = Tail;
+    if (Managed) {
+      // Only the successful, same-invocation longjmp traverses this edge.
+      // Stack tagging reconciles lexical lifetimes before user code resumes.
+      Dest = Incoming = BasicBlock::Create(C, "setjmp.restore", &F, Tail);
+      UncondBrInst::Create(Tail, Dest);
+    }
+    SI->addCase(IRB.getInt32(I + 1), Dest);
+    SetjmpRetPHIs[I]->addIncoming(Val, Incoming);
   }
 
   // Convert all longjmpable call instructions to invokes that unwind to the
@@ -1729,7 +1775,7 @@ void WebAssemblyLowerEmscriptenEHSjLj::handleLongjmpableCallsForWasmSjLj(
       if (!CI)
         continue;
       const Value *Callee = CI->getCalledOperand();
-      if (!canLongjmp(Callee))
+      if (!canLongjmp(*CI))
         continue;
       if (isEmAsmCall(Callee))
         report_fatal_error("Cannot use EM_ASM* alongside setjmp/longjmp in " +
@@ -1753,7 +1799,7 @@ void WebAssemblyLowerEmscriptenEHSjLj::handleLongjmpableCallsForWasmSjLj(
     // all C functions, it can longjmp, which means it can throw a Wasm
     // exception now.
     CI->removeFnAttr(Attribute::NoUnwind);
-    if (Function *CalleeF = CI->getCalledFunction())
+    if (Function *CalleeF = CI->getCalledFunction(); CalleeF && !CalleeF->isIntrinsic())
       CalleeF->removeFnAttr(Attribute::NoUnwind);
 
     // Change it to an invoke and make it unwind to the catch.dispatch.longjmp
@@ -1800,7 +1846,8 @@ void WebAssemblyLowerEmscriptenEHSjLj::handleLongjmpableCallsForWasmSjLj(
         ToErase.push_back(CSI);
         auto *NewCSI = IRB.CreateCatchSwitch(CSI->getParentPad(),
                                              CatchDispatchLongjmpBB, 1);
-        NewCSI->addHandler(*CSI->handler_begin());
+        for (BasicBlock *Handler : CSI->handlers())
+          NewCSI->addHandler(Handler);
         NewCSI->takeName(CSI);
         CSI->replaceAllUsesWith(NewCSI);
       }

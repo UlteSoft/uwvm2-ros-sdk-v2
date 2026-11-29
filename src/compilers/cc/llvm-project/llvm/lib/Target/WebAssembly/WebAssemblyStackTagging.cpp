@@ -7,6 +7,7 @@
 //===----------------------------------------------------------------------===//
 #include "WebAssemblyStackTagging.h"
 #include "WebAssembly.h"
+#include "WebAssemblyTargetMachine.h"
 #include "Utils/WasmAddressSpaces.h"
 #include "llvm/ADT/APInt.h"
 #include "llvm/ADT/STLFunctionalExtras.h"
@@ -29,6 +30,7 @@
 #include "llvm/IR/Function.h"
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/InstIterator.h"
+#include "llvm/IR/InlineAsm.h"
 #include "llvm/IR/IntrinsicInst.h"
 #include "llvm/IR/IntrinsicsWebAssembly.h"
 #include "llvm/IR/PatternMatch.h"
@@ -46,11 +48,6 @@
 using namespace llvm;
 
 #define DEBUG_TYPE "wasm-stack-tagging"
-
-// The native Wasm EH target option is defined by WebAssemblyTargetMachine.
-namespace llvm::WebAssembly {
-extern cl::opt<bool> WasmEnableEH;
-}
 
 namespace {
 
@@ -1391,17 +1388,41 @@ static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops,
 
 } // namespace
 
+struct SjLjCheckpoints {
+  SwitchInst *Dispatch = nullptr;
+  SmallVector<std::pair<CallInst *, Instruction *>, 2> Sites;
+
+  explicit SjLjCheckpoints(Function &F) {
+    if (!WebAssembly::WasmEnableSjLj)
+      return;
+    DenseMap<uint64_t, CallInst *> Saves;
+    for (Instruction &I : instructions(F)) {
+      if (I.getMetadata("wasm.sjlj.dispatch"))
+        Dispatch = cast<SwitchInst>(&I);
+      if (I.getMetadata("wasm.sjlj.save")) {
+        auto *Save = cast<CallInst>(&I);
+        Saves[cast<ConstantInt>(Save->getArgOperand(1))->getZExtValue()] = Save;
+      }
+    }
+    if (Dispatch)
+      for (auto Case : Dispatch->cases())
+        Sites.emplace_back(Saves.lookup(Case.getCaseValue()->getZExtValue()),
+                           Case.getCaseSuccessor()->getTerminator());
+  }
+};
+
+static void reportOwnerError(Instruction &I, const Twine &Message);
+
 // Preserve the generation at which an address is passed, stored, converted,
 // or derived while live. The SSA value for an earlier such use is never
 // recovered from the current allocation tag. For pure address arithmetic
 // hoisted to a definitely dead region, materialize the arithmetic at its first
 // non-preparatory use. A loop-invariant address or integer representation
 // must observe the active generation when passed to the guest ABI.
-static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
-                                 Type *IntPtrTy, uint64_t Size,
-                                 ArrayRef<Instruction *> Exits,
-                                 SmallVectorImpl<CallInst *> &Activations,
-                                 bool SinglePrivateSlot) {
+static std::optional<bool> manageOwnerLifetimes(
+    memtag::AllocaInfo &Info, DominatorTree &DT, Type *IntPtrTy, uint64_t Size,
+    ArrayRef<Instruction *> Exits, SmallVectorImpl<CallInst *> &Activations,
+    bool SinglePrivateSlot, const SjLjCheckpoints &Checkpoints) {
   AllocaInst *AI = Info.AI;
   Function *F = AI->getFunction();
   Module *M = F->getParent();
@@ -1430,23 +1451,41 @@ static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
   auto After = [](IntrinsicInst *I) -> unsigned {
     return I->getIntrinsicID() == Intrinsic::lifetime_start ? Live : Dead;
   };
-  SmallVector<BasicBlock *, 8> Work{&F->getEntryBlock()};
   // Without any lifetime.start the alloca is initially live. A later
   // lifetime.end must still retire its issued pointer.
   bool StartsLive = Info.LifetimeStart.empty();
-  Incoming[Work.back()] = StartsLive ? Live : Dead;
-  while (!Work.empty()) {
-    auto *BB = Work.pop_back_val();
-    auto E = Events.find(BB);
-    unsigned Out = E == Events.end() ? Incoming.lookup(BB) : After(E->second.back());
-    for (auto *Succ : successors(BB)) {
-      unsigned &In = Incoming[Succ];
-      if (Out & ~In) {
-        In |= Out;
-        Work.push_back(Succ);
+  unsigned Initial = StartsLive ? Live : Dead;
+  DenseMap<Instruction *, unsigned> RestoreStates;
+  auto Propagate = [&](bool IncludeRestores) {
+    SmallVector<BasicBlock *, 8> Work{&F->getEntryBlock()};
+    Incoming.clear();
+    Incoming[Work.back()] = Initial;
+    while (!Work.empty()) {
+      auto *BB = Work.pop_back_val();
+      auto E = Events.find(BB);
+      unsigned Out = E == Events.end() ? Incoming.lookup(BB) : After(E->second.back());
+      Instruction *Term = BB->getTerminator();
+      if (unsigned Restored = RestoreStates.lookup(Term))
+        Out = Restored;
+      for (auto *Succ : successors(BB)) {
+        unsigned Edge = Out;
+        if (Term == Checkpoints.Dispatch) {
+          // Only first entry takes the default. A caught longjmp has a
+          // validated nonzero label and necessarily takes one of the cases.
+          if (Succ == Checkpoints.Dispatch->getDefaultDest())
+            Edge = Initial;
+          else if (!IncludeRestores)
+            continue;
+        }
+        unsigned &In = Incoming[Succ];
+        if (Edge & ~In) {
+          In |= Edge;
+          Work.push_back(Succ);
+        }
       }
     }
-  }
+  };
+  Propagate(false);
   auto StateBefore = [&](Instruction *Pos) {
     BasicBlock *BB = Pos->getParent();
     unsigned State = Incoming.lookup(BB);
@@ -1458,6 +1497,22 @@ static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
       }
     return State;
   };
+
+  // Determine the lexical state at each save on the source CFG, before
+  // admitting its non-local edge. Multiple live jmp_buf objects can name the
+  // same code label. A path-dependent state cannot be kept in a per-label
+  // local without confusing those objects, so diagnose it explicitly.
+  for (auto [Save, Restore] : Checkpoints.Sites) {
+    unsigned State = StateBefore(Save);
+    if (State != Live && State != Dead) {
+      reportOwnerError(*Save, "WasmMTE setjmp has path-dependent lexical "
+                              "lifetime for stack object " + AI->getName());
+      return std::nullopt;
+    }
+    RestoreStates[Restore] = State;
+  }
+  if (!RestoreStates.empty())
+    Propagate(true);
 
   // A PHI receives its incoming pointer on its incoming edge. Snapshot the
   // original uses before creating any stores, loads, or cloned GEPs.
@@ -1509,6 +1564,8 @@ static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
     States[I] = StateBefore(I);
   for (auto *I : Info.LifetimeEnd)
     States[I] = StateBefore(I);
+  for (auto [Save, Restore] : Checkpoints.Sites)
+    States[Restore] = StateBefore(Restore);
 
   // A dynamic flag is only read at a marker reached both live and dead.
   // In EH functions this is a Wasm local, beyond the reach of mem2reg.
@@ -1530,7 +1587,8 @@ static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
   // holds the entry reservation, cancel it there. A single private slot has
   // no other frame owner whose release might observe a different neighbor.
   UncondBrInst *BypassRelease = nullptr;
-  if (SinglePrivateSlot && Exits.size() == 1 && Info.LifetimeEnd.size() == 1) {
+  if (SinglePrivateSlot && Checkpoints.Sites.empty() && Exits.size() == 1 &&
+      Info.LifetimeEnd.size() == 1) {
     auto *End = Info.LifetimeEnd.front();
     auto *Other = getBypassReturnEdge(End, Exits.front());
     if (Other && States.lookup(End) == Live && StateBefore(Other) == Dead)
@@ -1583,6 +1641,31 @@ static bool manageOwnerLifetimes(memtag::AllocaInfo &Info, DominatorTree &DT,
       if (Active)
         B.CreateStore(ConstantInt::get(StateTy, 0), Active);
     }
+  }
+  // A jump within this invocation leaves surviving owners and captured
+  // pointers intact. Exiting a nested scope retires its generation. Jumping
+  // back into a previously exited (non-VLA) scope activates a fresh one.
+  for (auto [Save, Pos] : Checkpoints.Sites) {
+    unsigned Target = RestoreStates.lookup(Pos);
+    unsigned State = States.lookup(Pos);
+    if (!State || State == Target)
+      continue;
+    IRBuilder<> B(Pos);
+    if (State == (Live | Dead)) {
+      Value *WasLive = B.CreateIsNotNull(B.CreateLoad(StateTy, Active));
+      Value *Change = Target == Dead ? WasLive : B.CreateNot(WasLive);
+      B.SetInsertPoint(SplitBlockAndInsertIfThen(Change, Pos, false));
+    }
+    Value *Token = B.CreateLoad(Ptr, Current);
+    if (Target == Dead) {
+      Token = Op(Intrinsic::wasm_memtag_release, B, Token);
+      Token = Op(Intrinsic::wasm_memtag_reserve, B, Token);
+    } else {
+      Token = Op(Intrinsic::wasm_memtag_activate, B, Token);
+    }
+    B.CreateStore(Token, Current);
+    if (Active)
+      B.CreateStore(ConstantInt::get(StateTy, Target == Live), Active);
   }
   // Each path releases exactly one outstanding token before exiting.
   for (auto *Exit : Exits) {
@@ -1654,7 +1737,7 @@ static void reportOwnerError(Instruction &I, const Twine &Message) {
 // exception after the frame's current owner tokens have been released. Existing
 // typed handlers and local cleanup-to-handler edges keep their destinations.
 static bool prepareOwnerUnwind(Function &F, memtag::StackInfo &Info) {
-  SmallVector<CallInst *, 8> Calls;
+  SmallVector<std::pair<CallInst *, BasicBlock *>, 8> Calls;
   SmallVector<CatchSwitchInst *, 4> Switches;
   SmallVector<CleanupReturnInst *, 4> CleanupReturns;
   DenseMap<Instruction *, Value *> UnwindMemo;
@@ -1668,19 +1751,54 @@ static bool prepareOwnerUnwind(Function &F, memtag::StackInfo &Info) {
     return false;
   };
   for (Instruction &I : instructions(F)) {
-    if (auto *Call = dyn_cast<CallInst>(&I)) {
-      if (Call->canReturnTwice())
+    if (auto *Inv = dyn_cast<InvokeInst>(&I)) {
+      if (Inv->hasFnAttr(Attribute::ReturnsTwice))
         return reject(I);
-      if (F.doesNotThrow() || Call->doesNotThrow() || Call->isMustTailCall())
+      if (WebAssembly::WasmEnableSjLj && isWebAssemblyLongjmpableCall(*Inv)) {
+        F.removeFnAttr(Attribute::NoUnwind);
+        Inv->removeFnAttr(Attribute::NoUnwind);
+        if (auto *Callee = Inv->getCalledFunction(); Callee && !Callee->isIntrinsic())
+          Callee->removeFnAttr(Attribute::NoUnwind);
+      }
+    }
+    if (WebAssembly::WasmEnableSjLj &&
+        (isa<CallBrInst>(I) || (isa<IntrinsicInst>(I) &&
+         (cast<IntrinsicInst>(I).getIntrinsicID() == Intrinsic::eh_sjlj_setjmp ||
+          cast<IntrinsicInst>(I).getIntrinsicID() == Intrinsic::eh_sjlj_longjmp))))
+      return reject(I);
+    if (auto *Call = dyn_cast<CallInst>(&I)) {
+      if (Call->canReturnTwice()) {
+        if (auto *Callee = Call->getCalledFunction();
+            Callee && (Callee->getName() == "setjmp" || Callee->getName() == "_setjmp")) {
+          reportOwnerError(I, "WasmMTE setjmp requires native EH SjLj; use "
+                              "--sjlj for every project translation unit and the link");
+          return false;
+        }
+        return reject(I);
+      }
+      if (WebAssembly::WasmEnableSjLj && Call->isInlineAsm() &&
+          !cast<InlineAsm>(Call->getCalledOperand())->getAsmString().trim().empty()) {
+        reportOwnerError(I, "WasmMTE SjLj cannot establish the unwind edge of inline "
+                            "assembly in a function with managed stack objects");
+        return false;
+      }
+      bool CanLongjmp = WebAssembly::WasmEnableSjLj && isWebAssemblyLongjmpableCall(*Call);
+      if ((!CanLongjmp && (F.doesNotThrow() || Call->doesNotThrow())) ||
+          Call->isMustTailCall())
         continue;
       if (!WebAssembly::WasmEnableEH || Call->isInlineAsm() ||
           Call->getIntrinsicID() == Intrinsic::experimental_deoptimize ||
           Call->getIntrinsicID() == Intrinsic::experimental_guard)
         return reject(I);
-      if (auto Funclet = Call->getOperandBundle(LLVMContext::OB_funclet))
-        if (constrainedDestination(cast<Instruction>(Funclet->Inputs[0])))
+      BasicBlock *Dest = nullptr;
+      if (auto Funclet = Call->getOperandBundle(LLVMContext::OB_funclet)) {
+        Dest = constrainedDestination(cast<Instruction>(Funclet->Inputs[0]));
+        // A new exceptional predecessor would need values for existing
+        // handler PHIs. Source C funclets normally carry state in locals.
+        if (Dest && (!CanLongjmp || !Dest->phis().empty()))
           return reject(I);
-      Calls.push_back(Call);
+      }
+      Calls.emplace_back(Call, Dest);
     } else if (auto *CS = dyn_cast<CatchSwitchInst>(&I)) {
       if (CS->unwindsToCaller()) {
         if (!WebAssembly::WasmEnableEH)
@@ -1716,8 +1834,15 @@ static bool prepareOwnerUnwind(Function &F, memtag::StackInfo &Info) {
   IRBuilder<> B(Outer);
   auto *Pad = B.CreateCleanupPad(ConstantTokenNone::get(F.getContext()), {});
   B.CreateCleanupRet(Pad, nullptr);
-  for (auto *C : Calls)
-    changeToInvokeAndSplitBasicBlock(C, Outer);
+  for (auto [C, Dest] : Calls) {
+    if (WebAssembly::WasmEnableSjLj && isWebAssemblyLongjmpableCall(*C)) {
+      F.removeFnAttr(Attribute::NoUnwind);
+      C->removeFnAttr(Attribute::NoUnwind);
+      if (auto *Callee = C->getCalledFunction(); Callee && !Callee->isIntrinsic())
+        Callee->removeFnAttr(Attribute::NoUnwind);
+    }
+    changeToInvokeAndSplitBasicBlock(C, Dest ? Dest : Outer);
+  }
   for (auto *CS : Switches) {
     auto *Redirect = CatchSwitchInst::Create(CS->getParentPad(), Outer,
                                   CS->getNumHandlers(), "", CS->getIterator());
@@ -1807,7 +1932,7 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
       Sharing ? Prefix && Prefix->equalsInt(wasm::WASM_FEATURE_PREFIX_DISALLOWED)
               : PrivateMemory.getValue();
   bool UsedPrivateMemory = false;
-  if (MayUsePrivateMemory && Fn.doesNotThrow() &&
+  if (MayUsePrivateMemory && !WebAssembly::WasmEnableSjLj && Fn.doesNotThrow() &&
       !Fn.hasFnAttribute(Attribute::OptimizeNone)) {
     LoopInfo Loops(DT);
     if (!Loops.empty())
@@ -1840,6 +1965,7 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
   if (!prepareOwnerUnwind(Fn, SInfo))
     return false;
   DT.recalculate(Fn);
+  SjLjCheckpoints Checkpoints(Fn);
 
   LLVMContext &Ctx = Fn.getContext();
   Type *Int32Type = Type::getInt32Ty(Ctx);
@@ -1877,10 +2003,10 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
     }
     // A straight-line interval keeps claim and release on exactly the same
     // dynamic path, including repeated executions of that block in a loop.
-    if (FrameLifetimes ||
+    if (Checkpoints.Sites.empty() && (FrameLifetimes ||
         (canCombineStore(Info, AI, &DT) &&
          Info.LifetimeStart.front()->getParent() == Info.LifetimeEnd.front()->getParent() &&
-         Info.LifetimeStart.front()->comesBefore(Info.LifetimeEnd.front()))) {
+         Info.LifetimeStart.front()->comesBefore(Info.LifetimeEnd.front())))) {
       auto *Start = Info.LifetimeStart.front();
       auto *End = Info.LifetimeEnd.front();
       auto *Zero = !FrameLifetimes && FuseZeroInitialization
@@ -1907,9 +2033,12 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
       bool SinglePrivateSlot =
           MayUsePrivateMemory && AllocasToInstrument.size() == 1 &&
           AI->getAddressSpace() == WebAssembly::WASM_ADDRESS_SPACE_DEFAULT;
-      UsedPrivateMemory |= manageOwnerLifetimes(
-          Info, DT, IntPtrType, Size, SInfo.RetVec, Activations,
-          SinglePrivateSlot);
+      auto UsedPrivate = manageOwnerLifetimes(Info, DT, IntPtrType, Size,
+                                               SInfo.RetVec, Activations,
+                                               SinglePrivateSlot, Checkpoints);
+      if (!UsedPrivate)
+        return false;
+      UsedPrivateMemory |= *UsedPrivate;
     }
   }
 

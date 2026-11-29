@@ -625,11 +625,14 @@ void WebAssemblyPassConfig::addIRPasses() {
 
   if (getOptLevel() != CodeGenOptLevel::None) {
     addPass(createWebAssemblyOptimizeReturned());
-    addPass(createWebAssemblyOutlineByValPass());
+    // Private record specialization uses C nounwind as a no-escape proof.
+    if (!WasmEnableSjLj)
+      addPass(createWebAssemblyOutlineByValPass());
   }
 
   addPass(createWebAssemblyGlobalsTaggingPass());
-  addPass(createWebAssemblyStackTaggingPass());
+  if (!WasmEnableSjLj)
+    addPass(createWebAssemblyStackTaggingPass());
 
   // If exception handling is not enabled and setjmp/longjmp handling is
   // enabled, we lower invokes into calls and delete unreachable landingpad
@@ -650,6 +653,10 @@ void WebAssemblyPassConfig::addIRPasses() {
   // LowerEmscriptenEHSjLj pass also when Wasm SjLj is enabled.
   if (WasmEnableEmEH || WasmEnableEmSjLj || WasmEnableSjLj)
     addPass(createWebAssemblyLowerEmscriptenEHSjLj());
+  // Native longjmp has real exception edges. Build stack owners over the
+  // lowered CFG, including local resumption and rethrow to an outer frame.
+  if (WasmEnableSjLj)
+    addPass(createWebAssemblyStackTaggingPass());
 
   // Expand indirectbr instructions to switches.
   addPass(createIndirectBrExpandPass());
