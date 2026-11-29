@@ -576,14 +576,22 @@ void Writer::layoutMemory() {
 
   // If no maxMemory config was supplied but we are building with
   // shared memory, we need to pick a sensible upper limit.
-  if (ctx.arg.sharedMemory && maxMemory == 0) {
-    if (ctx.isPic)
+  if (ctx.arg.sharedMemory && maxMemory == 0 && !ctx.arg.noGrowableMemory) {
+    if (ctx.isPic) {
       maxMemory = maxMemorySetting;
-    else
+    } else if (ctx.arg.memoryImport) {
       maxMemory = memoryPtr;
+    } else {
+      // A program defining its own shared memory needs room for malloc and
+      // thread stacks after static initialization. Only the maximum changes.
+      // Clamp the extra pages to the target's address domain before adding.
+      constexpr uint64_t defaultHeapGrowth = UINT64_C(64) * 1024 * 1024;
+      uint64_t limit = alignDown(maxMemorySetting, ctx.arg.pageSize);
+      maxMemory = memoryPtr + std::min(defaultHeapGrowth, limit - memoryPtr);
+    }
   }
 
-  if (maxMemory != 0) {
+  if (maxMemory != 0 || ctx.arg.sharedMemory) {
     out.memorySec->maxMemoryPages = maxMemory / ctx.arg.pageSize;
     log("mem: max pages   = " + Twine(out.memorySec->maxMemoryPages));
   }
