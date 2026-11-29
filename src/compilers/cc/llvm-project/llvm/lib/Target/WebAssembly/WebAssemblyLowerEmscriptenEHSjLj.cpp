@@ -265,15 +265,22 @@
 #include "WebAssemblyTargetMachine.h"
 #include "llvm/ADT/MapVector.h"
 #include "llvm/ADT/StringExtras.h"
+#include "llvm/Analysis/Loads.h"
+#include "llvm/Analysis/SimplifyQuery.h"
+#include "llvm/Analysis/ValueTracking.h"
 #include "llvm/CodeGen/TargetPassConfig.h"
 #include "llvm/CodeGen/WasmEHInfo.h"
 #include "llvm/IR/DebugInfoMetadata.h"
+#include "llvm/IR/DiagnosticInfo.h"
 #include "llvm/IR/Dominators.h"
 #include "llvm/IR/IRBuilder.h"
+#include "llvm/IR/InstIterator.h"
+#include "llvm/IR/IntrinsicInst.h"
 #include "llvm/IR/IntrinsicsWebAssembly.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
+#include "llvm/Transforms/Utils/Cloning.h"
 #include "llvm/Transforms/Utils/Local.h"
 #include "llvm/Transforms/Utils/SSAUpdater.h"
 #include "llvm/Transforms/Utils/SSAUpdaterBulk.h"
@@ -700,6 +707,129 @@ bool llvm::isWebAssemblyLongjmpableCall(const CallBase &Call) {
   StringRef Name = F->getName();
   return Name != "setjmp" && Name != "_setjmp" && Name != "__wasm_setjmp" &&
          Name != "__wasm_setjmp_test";
+}
+
+// PRE can leave a load for an outer cleanup's PHI immediately before the
+// inner cleanupret. If a destructor longjmps, read the current stack field
+// after it unwinds. Restrict these reads to fixed, in-bounds stack storage.
+static bool isCleanupTailInstruction(Instruction &I) {
+  if (isa<GetElementPtrInst>(I))
+    return true;
+  if (auto *II = dyn_cast<IntrinsicInst>(&I))
+    return II->getIntrinsicID() == Intrinsic::lifetime_end &&
+           !II->hasOperandBundlesOtherThan({LLVMContext::OB_funclet});
+  auto *Load = dyn_cast<LoadInst>(&I);
+  if (!Load || !Load->isSimple())
+    return false;
+  Value *Ptr = Load->getPointerOperand();
+  auto *AI = dyn_cast<AllocaInst>(getUnderlyingObject(Ptr));
+  return AI && AI->isStaticAlloca() &&
+         isDereferenceableAndAlignedPointer(Ptr, Load->getType(),
+                                            Load->getAlign(), I.getDataLayout());
+}
+
+// The exceptional edge has no call result. Following only empty unconditional
+// branches proves that every other input to the tail is available on that
+// edge, including values used directly in the outer pad.
+static bool reachesCleanupTail(CallInst &Call, Instruction *First) {
+  if (!Call.use_empty())
+    return false;
+  SmallPtrSet<BasicBlock *, 4> Seen;
+  Instruction *Next = Call.getNextNode();
+  while (Next != First) {
+    auto *Br = dyn_cast<UncondBrInst>(Next);
+    if (!Br || !Seen.insert(Br->getParent()).second)
+      return false;
+    Next = &Br->getSuccessor()->front();
+  }
+  return true;
+}
+
+// Both the setjmp dispatcher and stack owner cleanup convert ordinary calls
+// to invokes. Give calls in a cleanup a common unwind destination with the
+// existing cleanupret before either pass introduces new exceptional edges.
+bool llvm::prepareWebAssemblySjLjCleanupPHIs(Function &F) {
+  if (!F.hasPersonalityFn())
+    return true;
+  auto Reject = [&](CallInst &Call) {
+    DiagnosticLocation Loc = Call.getDebugLoc()
+                                 ? DiagnosticLocation(Call.getDebugLoc())
+                                 : DiagnosticLocation(F.getSubprogram());
+    F.getContext().diagnose(DiagnosticInfoUnsupported(
+        F, "WasmMTE SjLj cannot establish the PHI values for this cleanup unwind",
+        Loc));
+    return false;
+  };
+  MapVector<CleanupPadInst *, SmallVector<CallInst *, 2>> Pads;
+  DenseMap<Instruction *, Value *> UnwindMemo;
+  for (Instruction &I : instructions(F)) {
+    auto *Call = dyn_cast<CallInst>(&I);
+    if (!Call || !isWebAssemblyLongjmpableCall(*Call))
+      continue;
+    auto Bundle = Call->getOperandBundle(LLVMContext::OB_funclet);
+    if (!Bundle)
+      continue;
+    auto *Pad = cast<Instruction>(Bundle->Inputs[0]);
+    auto *Dest = dyn_cast_or_null<Instruction>(
+        getScopedUnwindDestToken(Pad, UnwindMemo));
+    if (!Dest || Dest->getParent()->phis().empty())
+      continue;
+    auto *Cleanup = dyn_cast<CleanupPadInst>(Pad);
+    if (!Cleanup)
+      return Reject(*Call);
+    Pads[Cleanup].push_back(Call);
+  }
+
+  SmallVector<std::pair<CleanupReturnInst *, Instruction *>, 4> Tails;
+  for (auto &[Pad, Calls] : Pads) {
+    // Redirecting a cleanupret also changes the funclet's unwind destination.
+    // Every exit must agree. Nested funclets, other invokes and alternative
+    // cleanuprets need a separate proof of their outgoing state.
+    CleanupReturnInst *Ret = nullptr;
+    for (User *U : Pad->users()) {
+      if (isa<CallInst>(U))
+        continue;
+      if (Ret || !isa<CleanupReturnInst>(U))
+        return Reject(*Calls.front());
+      Ret = cast<CleanupReturnInst>(U);
+    }
+    if (!Ret || Ret->unwindsToCaller())
+      return Reject(*Calls.front());
+    Instruction *First = Ret;
+    while (auto *Prev = First->getPrevNode()) {
+      if (!isCleanupTailInstruction(*Prev))
+        break;
+      First = Prev;
+    }
+    for (CallInst *Call : Calls)
+      if (!reachesCleanupTail(*Call, First))
+        return Reject(*Call);
+    Tails.emplace_back(Ret, First);
+  }
+
+  for (auto [Ret, First] : Tails) {
+    BasicBlock *From = Ret->getParent();
+    BasicBlock *Dest = Ret->getUnwindDest();
+    auto *Forward = BasicBlock::Create(F.getContext(), "sjlj.cleanup", &F, Dest);
+    IRBuilder<> B(Forward);
+    B.SetCurrentDebugLocation(Ret->getDebugLoc());
+    auto *Pad = B.CreateCleanupPad(Ret->getCleanupPad()->getParentPad(), {});
+    auto *ForwardRet = B.CreateCleanupRet(Pad, Dest);
+    // Move the original reads and lifetime ends. Both paths execute them
+    // once and forward their own exception into the original PHIs/handlers.
+    for (Instruction &I : make_range(First->getIterator(), Ret->getIterator())) {
+      if (auto *End = dyn_cast<LifetimeIntrinsic>(&I))
+        End->replaceUsesOfWith(Ret->getCleanupPad(), Pad);
+      // Load metadata may describe state guaranteed only on a normal return.
+      if (isa<LoadInst>(I))
+        I.dropUnknownNonDebugMetadata();
+    }
+    Forward->splice(ForwardRet->getIterator(), From, First->getIterator(),
+                    Ret->getIterator());
+    Dest->replacePhiUsesWith(From, Forward);
+    Ret->setUnwindDest(Forward);
+  }
+  return true;
 }
 
 static bool canLongjmp(const CallBase &Call) {
@@ -1332,6 +1462,9 @@ static DebugLoc getOrCreateDebugLoc(const Instruction *InsertBefore,
 
 bool WebAssemblyLowerEmscriptenEHSjLj::runSjLjOnFunction(Function &F) {
   assert(EnableEmSjLj || EnableWasmSjLj);
+  if (EnableWasmSjLj && F.hasFnAttribute(Attribute::SanitizeMemTag) &&
+      !prepareWebAssemblySjLjCleanupPHIs(F))
+    return false;
   Module &M = *F.getParent();
   LLVMContext &C = F.getContext();
   IRBuilder<> IRB(C);

@@ -1737,6 +1737,8 @@ static void reportOwnerError(Instruction &I, const Twine &Message) {
 // exception after the frame's current owner tokens have been released. Existing
 // typed handlers and local cleanup-to-handler edges keep their destinations.
 static bool prepareOwnerUnwind(Function &F, memtag::StackInfo &Info) {
+  if (WebAssembly::WasmEnableSjLj && !prepareWebAssemblySjLjCleanupPHIs(F))
+    return false;
   SmallVector<std::pair<CallInst *, BasicBlock *>, 8> Calls;
   SmallVector<CatchSwitchInst *, 4> Switches;
   SmallVector<CleanupReturnInst *, 4> CleanupReturns;
@@ -1793,8 +1795,7 @@ static bool prepareOwnerUnwind(Function &F, memtag::StackInfo &Info) {
       BasicBlock *Dest = nullptr;
       if (auto Funclet = Call->getOperandBundle(LLVMContext::OB_funclet)) {
         Dest = constrainedDestination(cast<Instruction>(Funclet->Inputs[0]));
-        // A new exceptional predecessor would need values for existing
-        // handler PHIs. Source C funclets normally carry state in locals.
+        // Proven PHI-bearing cleanup exits have a forwarding pad by now.
         if (Dest && (!CanLongjmp || !Dest->phis().empty()))
           return reject(I);
       }

@@ -33,6 +33,7 @@ class CallBase;
 // LLVM IR passes.
 ModulePass *createWebAssemblyLowerEmscriptenEHSjLj();
 bool isWebAssemblyLongjmpableCall(const CallBase &Call);
+bool prepareWebAssemblySjLjCleanupPHIs(Function &F);
 ModulePass *createWebAssemblyAddMissingPrototypes();
 ModulePass *createWebAssemblyFixFunctionBitcasts();
 FunctionPass *createWebAssemblyOptimizeReturned();
