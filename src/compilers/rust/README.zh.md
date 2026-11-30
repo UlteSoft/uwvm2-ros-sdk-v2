@@ -8,6 +8,17 @@
 
 WASIp1 移植保留 Preview 1 的标量参数宽度。指针和长度参数采用客体 ABI 的位宽，64 位导入使用 WROS VM 注册的 `_wasm64` 名称。线程版按相应 C 运行库的 pthread 布局构建。
 
+## 可选 Wasm 指令
+
+使用 `--no-simd` 选择标量路径。`--no-bulk-memory` 关闭应用中
+`memory.copy` 和 `memory.fill` 的指令生成。线程版保留共享内存
+初始化所需的 bulk-memory 指令。
+
+使用 `--no-reference-types --no-eh` 生成兼容单表的编码，此时
+默认关闭 Wasm GC。显式开启 `--gc` 需要引用类型。用已发行运行库
+生成这种兼容编码时，链接器采用紧凑重定位并去除 DWARF。需要
+`-g` 的构建可保留默认的引用类型设置。
+
 ## 在 Linux x86-64 重建
 
 需要 Python 3.12 以上、原生 C/C++ 编译器、CMake、Ninja 和 GNU binutils。引导工具来自官方 Rust 1.97.1，摘要固定在 `upstream/src/stage0`。直接执行底层重建脚本前，先准备匹配的 SDK LLVM 和 C 运行库。源码安装器会准备这些输入。

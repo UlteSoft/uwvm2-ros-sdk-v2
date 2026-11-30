@@ -6,6 +6,7 @@ import json
 import math
 import os
 from pathlib import Path
+import random
 import re
 import shutil
 import statistics
@@ -24,6 +25,7 @@ CRATES = {
     "miniz_oxide": ("library/vendor/miniz_oxide-0.8.9", "0.8.9"),
     "memchr": ("library/vendor/memchr-2.7.6", "2.7.6"),
     "libm": ("vendor/libm-0.2.15", "0.2.15"),
+    "itoa": ("vendor/itoa-1.0.15", "1.0.15"),
 }
 
 
@@ -45,12 +47,20 @@ def resources(work, upstream):
                         for index in range(65536))
     (work / "input.bin").write_bytes(input_bytes)
     (work / "input.zlib").write_bytes(zlib.compress(input_bytes, level=6))
+    def formatted_checksum(row):
+        result = 0
+        for index in range(1024):
+            value = (index - 512) * 9_001_837_321_019 + row + index
+            for byte in str(value).encode("ascii"):
+                result = (result * 31 + byte) % (1 << 64)
+        return result
     expected = {
         "memchr": (192, 192 * sum(index + 1 for index, char in enumerate(input_bytes) if char == 254)),
         "libm": (128, sum(math.floor((math.sin(x) + math.cos(x) + math.sqrt(x) + 2) * 1048576 + 0.5)
                           for x in ((index + row) / 128.0 for row in range(128) for index in range(512)))),
         "miniz_oxide": (128, 128 * len(input_bytes) + sum(input_bytes[(i * 137) % len(input_bytes)]
                                                        for i in range(128))),
+        "itoa": (96, sum(map(formatted_checksum, range(96))) % (1 << 64)),
     }
     return source, flags, expected, sources
 
@@ -105,6 +115,8 @@ def command(vm, target, imports, owner, artifact, engine, checked, args):
                         tag_checks=checked, llvm_policy=args.aot_policy)
     extra = module_policy(**{"parser.gc": args.gc, "parser.simd": args.simd,
                              "parser.relaxed-simd": args.simd,
+                             "parser.reference-types": args.reference_types,
+                             "parser.function-references": args.reference_types,
                              "parser.bulk-memory": args.bulk_memory or target.threads})
     if target.mte:
         extra += module_policy(**{"runtime.memtag-backend": "software"})
@@ -115,14 +127,24 @@ def measure(args, artifacts, work, expected):
     sides = [(mode, engine) for mode in artifacts for engine in ("int", "aot")]
     if args.wasmtime:
         sides.extend((mode, "wasmtime") for mode in ("wasm32", "wasm64") if mode in artifacts)
+    if args.previous_vm:
+        sides.extend((mode, "previous-" + engine) for mode in ("adm16", "mte-checks-off", "mte")
+                     if mode in artifacts for engine in ("int", "aot"))
     results = {}
     for i in range(args.samples + args.warmups):
         order = sides if i % 2 == 0 else list(reversed(sides))
         for mode, engine in order:
             target, artifact, imports, owner = artifacts[mode]
             output = work / f"{i:02}-{mode}-{engine}"
-            argv = command(args.vm, target, imports, owner, artifact,
-                           "aot" if engine == "wasmtime" else engine, mode == "mte", args)
+            vm = args.previous_vm if engine.startswith("previous-") else args.vm
+            backend = "aot" if engine == "wasmtime" else engine.removeprefix("previous-")
+            argv = command(vm, target, imports, owner, artifact, backend, mode == "mte", args)
+            if args.aot_cache and engine.endswith("aot"):
+                cache = work / "aot-cache" / (mode + "-" + engine)
+                cache.mkdir(parents=True, exist_ok=True)
+                position = argv.index("--runtime-llvm-jit-cache-path")
+                argv[position:position + 2] = ["--runtime-llvm-jit-cache-path", "path", str(cache),
+                                                "--runtime-llvm-jit-cache-seal-process"]
             if engine == "wasmtime":
                 if target.threads and not args.wasmtime_feature_aware:
                     results[mode, engine] = {"unsupported": "this C API reference lacks WASI thread-spawn"}
@@ -132,7 +154,8 @@ def measure(args, artifacts, work, expected):
                 if args.wasmtime_feature_aware:
                     policy.extend(f"{name}={'on' if value else 'off'}" for name, value in (
                         ("simd", args.simd), ("bulk-memory", args.bulk_memory),
-                        ("gc", args.gc), ("thread-spawn", target.threads)))
+                        ("gc", args.gc), ("reference-types", args.reference_types),
+                        ("thread-spawn", target.threads)))
                 state = adapter.run_host(SimpleNamespace(host=args.wasmtime, timeout=args.timeout),
                                          target, artifact, owner, policy, output)
                 status = state.get("guest_exit_code")
@@ -160,6 +183,14 @@ def measure(args, artifacts, work, expected):
     return results
 
 
+def vm_identity(vm, receipt):
+    values = {field: receipt[field] for field in ("commit", "tree", "sha256")}
+    if (any(not re.fullmatch(r"[a-f0-9]{40}", values[field]) for field in ("commit", "tree"))
+            or digest(vm) != values["sha256"]):
+        raise ValueError("the VM differs from its source and binary receipt")
+    return values
+
+
 def run(args):
     sdk = args.sdk.resolve(strict=True)
     sys.path.insert(0, str(sdk / "install"))
@@ -176,13 +207,13 @@ def run(args):
     provenance = installed_frontend(sdk, "rust", "wrrs")
     provenance["compiler_support_sha256"] = {name: digest(sdk / "src/compilers/rust" / name)
                                              for name in ("driver.py", "lower.py", "profiles.py")}
-    if args.vm_receipt:
-        runtime = json.loads(args.vm_receipt.read_bytes())
-    else:
-        runtime = json.loads((sdk / "share/host-tools/origins.json").read_bytes())["uwvm2-ros"]
-    if (any(not re.fullmatch(r"[a-f0-9]{40}", runtime[field]) for field in ("commit", "tree"))
-            or digest(args.vm) != runtime["sha256"]):
-        raise ValueError("the VM differs from its source and binary receipt")
+    runtime = vm_identity(args.vm, json.loads(args.vm_receipt.read_bytes()) if args.vm_receipt else
+                         json.loads((sdk / "share/host-tools/origins.json").read_bytes())["uwvm2-ros"])
+    previous = None
+    if args.previous_vm:
+        previous = vm_identity(args.previous_vm, json.loads(args.previous_vm_receipt.read_bytes()))
+        if previous["commit"] == runtime["commit"] or previous["sha256"] == runtime["sha256"]:
+            raise ValueError("the previous VM must be a different build from the current VM")
     if args.cpu is not None:
         os.sched_setaffinity(0, {args.cpu})
     artifacts = {}
@@ -199,7 +230,8 @@ def run(args):
         wasm = directory / "guest.wasm"
         features = [] if args.unchanged_sdk else [
             "--" + ("" if value else "no-") + name for name, value in (
-                ("simd", args.simd), ("bulk-memory", args.bulk_memory), ("gc", args.gc))]
+                ("simd", args.simd), ("bulk-memory", args.bulk_memory),
+                ("reference-types", args.reference_types), ("gc", args.gc))]
         argv = [sdk / "bin/wrrs", "--target", abi, "--mte" if mte else "--no-mte",
                 "--eh" if args.eh else "--no-eh", "--threads" if args.threads else "--no-threads",
                 *features]
@@ -227,16 +259,20 @@ def run(args):
     metrics = (("wasm32", "wasm32", "wasmtime"), ("wasm64", "wasm64", "wasmtime"),
                ("adm16", "wasm64", None), ("mte-checks-off", "adm16", None), ("mte", "adm16", None))
     for engine in ("int", "aot"):
-        for numerator, denominator, reference in metrics:
+        comparisons = list(metrics)
+        if previous:
+            comparisons.extend((mode, mode, "previous-" + engine) for mode in ("adm16", "mte-checks-off", "mte"))
+        for numerator, denominator, reference in comparisons:
             current = rows.get((numerator, engine), {}).get("samples_ns", [])
             baseline = rows.get((denominator, reference or engine), {}).get("samples_ns", [])
             if len(current) == len(baseline) == args.samples:
                 controls[f"{engine}:{numerator}/{reference or engine}:{denominator}"] = {
                     library: statistics.median(n[library] / d[library] for n, d in zip(current, baseline, strict=True))
                     for library in oracle}
-    result = {"sdk": provenance, "vm": {field: runtime[field] for field in ("commit", "tree", "sha256")},
+    result = {"sdk": provenance, "vm": runtime, "previous_vm": previous,
               "wasmtime_sha256": digest(args.wasmtime) if args.wasmtime else None, "cpu": args.cpu,
-              "config": {name: getattr(args, name) for name in ("eh", "threads", "simd", "bulk_memory", "gc", "aot_policy")},
+              "config": {name: getattr(args, name) for name in (
+                  "eh", "threads", "simd", "bulk_memory", "gc", "reference_types", "aot_policy", "aot_cache")},
               "upstream": upstream, "builds": builds, "checksum": oracle,
               "observations": {"/".join(key): row for key, row in rows.items()}, "ratios": controls}
     (work / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
@@ -244,25 +280,61 @@ def run(args):
     return 1 if any("failed" in result for result in rows.values()) else 0
 
 
+def unavailable_configuration(args):
+    if not args.reference_types:
+        if args.gc:
+            return "Wasm GC requires reference types"
+        if args.eh:
+            return "Wasm exception handling requires reference types"
+    return None
+
+
+def test_unavailable(args, reason):
+    args.work.mkdir()
+    source = args.work / "rejected.rs"
+    artifact = args.work / "rejected.wasm"
+    source.write_text("fn main() {}\n")
+    command = [args.sdk / "bin/wrrs", "--target", "wasm32", "--no-mte",
+               "--eh" if args.eh else "--no-eh", "--threads" if args.threads else "--no-threads",
+               "--simd" if args.simd else "--no-simd",
+               "--bulk-memory" if args.bulk_memory else "--no-bulk-memory",
+               "--gc" if args.gc else "--no-gc", "--no-reference-types", source, "-o", artifact]
+    stage = args.work / "compile"
+    code = capture(command, stage, args.timeout)
+    diagnostic = (stage / "stderr").read_text()
+    if code != 0 and not artifact.exists() and reason in diagnostic:
+        return {"status": "inapplicable", "reason": reason, "rejection_checked": True}
+    return {"status": "failed", "error": f"compiler did not reject incompatible features: {stage}"}
+
+
 def run_matrix(args):
-    axes = ("eh", "threads", "simd", "bulk_memory", "gc")
+    axes = ("eh", "threads", "simd", "bulk_memory", "gc", "reference_types")
     root = args.work.resolve()
     root.mkdir(parents=True)
     matrix = []
-    for switches in product((False, True), repeat=len(axes)):
-        config = dict(zip(axes, switches, strict=True))
+    cells = [dict(zip(axes, switches, strict=True)) for switches in product((False, True), repeat=len(axes))]
+    random.Random(args.seed).shuffle(cells)
+    index, count = args.shard
+    selected = cells[index::count]
+    (root / "order.json").write_text(json.dumps({"seed": args.seed, "shard": args.shard,
+                                                "cells": selected}, indent=2) + "\n")
+    for config in selected:
         name = "-".join(key if enabled else "no_" + key for key, enabled in config.items())
         cell = SimpleNamespace(**(vars(args) | config | {"work": root / name}))
+        row = {"config": config}
         try:
-            status = run(cell)
-            row = {"config": config, "status": "passed" if status == 0 else "failed"}
+            reason = unavailable_configuration(cell)
+            if reason is None:
+                row["status"] = "passed" if run(cell) == 0 else "failed"
+            else:
+                row.update(test_unavailable(cell, reason))
         except (OSError, KeyError, ValueError, subprocess.SubprocessError) as error:
-            row = {"config": config, "status": "failed", "error": str(error)}
+            row.update(status="failed", error=str(error))
         row["directory"] = name
         matrix.append(row)
         (root / "matrix.json").write_text(json.dumps(matrix, indent=2) + "\n")
         print(json.dumps(row), flush=True)
-    return int(any(row["status"] != "passed" for row in matrix))
+    return int(any(row["status"] == "failed" for row in matrix))
 
 
 if __name__ == "__main__":
@@ -271,6 +343,8 @@ if __name__ == "__main__":
         parser.add_argument("--" + option, required=True, type=Path)
     parser.add_argument("--wasmtime", type=Path, help="reviewed Wasmtime C API host")
     parser.add_argument("--vm-receipt", type=Path, help="use an explicit VM source and binary receipt for a candidate")
+    parser.add_argument("--previous-vm", type=Path, help="previous WROS VM with ADM and WasmMTE support")
+    parser.add_argument("--previous-vm-receipt", type=Path, help="source and binary receipt for the comparison VM")
     parser.add_argument("--sysroot", type=Path, help="exact shared Rust/C runtime prefix under qualification")
     parser.add_argument("--mode", choices=("wasm32", "wasm64", "adm16", "mte"), action="append",
                         help="limit a diagnostic run to selected memory modes")
@@ -279,14 +353,26 @@ if __name__ == "__main__":
     parser.add_argument("--cpu", type=int)
     parser.add_argument("--samples", type=int, default=6)
     parser.add_argument("--warmups", type=int, default=1)
-    parser.add_argument("--full-matrix", action="store_true", help="cross product of EH, threads, SIMD, bulk and GC")
+    parser.add_argument("--full-matrix", action="store_true", help="cross product of EH, threads and optional instructions")
+    parser.add_argument("--seed", type=int, default=57424, help="repeatable order of feature combinations")
+    parser.add_argument("--shard", metavar=("INDEX", "COUNT"), nargs=2, type=int, default=(0, 1),
+                        help="select part of the shuffled matrix using a zero-based index")
+    parser.add_argument("--aot-cache", action="store_true", help="reuse native code across samples of the same cell")
     parser.add_argument("--timeout", type=int, default=180)
     parser.add_argument("--aot-policy", choices=("balanced", "fast-compile"), default="balanced")
     parser.add_argument("--unchanged-sdk", action="store_true", help="use the release before the ISA switches")
-    for name, value in (("eh", True), ("threads", False), ("simd", True), ("bulk-memory", True), ("gc", True)):
+    for name, value in (("eh", True), ("threads", False), ("simd", True), ("bulk-memory", True), ("gc", True),
+                        ("reference-types", True)):
         parser.add_argument("--" + name, action=argparse.BooleanOptionalAction, default=value)
     args = parser.parse_args()
     if (args.samples <= 0 or args.warmups < 0 or
             (args.unchanged_sdk and (args.full_matrix or not (args.simd and args.bulk_memory and args.gc)))):
         parser.error("choose positive samples and use the new SDK for independent ISA switches")
+    index, count = args.shard
+    if not 0 <= index < count <= 64 or (args.shard != (0, 1) and not args.full_matrix):
+        parser.error("sharding requires a full matrix and 0 <= INDEX < COUNT <= 64")
+    if bool(args.previous_vm) != bool(args.previous_vm_receipt):
+        parser.error("supply both the previous VM and its receipt")
+    if not args.full_matrix and (reason := unavailable_configuration(args)):
+        parser.error(reason)
     raise SystemExit((run_matrix if args.full_matrix else run)(args))

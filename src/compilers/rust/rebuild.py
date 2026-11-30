@@ -217,9 +217,12 @@ def main():
         rust_bin = install_stage0(args.stage0_archives, work, args.download_cache or work / "downloads",
                                     HOSTS[build_host][0])
     config = write_config(work, rust_bin, build_host, host, tools)
-    subprocess.run([sys.executable, "-B", SRC / "x.py", "build", "--config", config, "--stage", "1",
+    # An official stage0 can build the compiler for its own machine. The
+    # cross-host standard library needs the in-tree build-host compiler first.
+    stage = 1 if host == build_host else 2
+    subprocess.run([sys.executable, "-B", SRC / "x.py", "build", "--config", config, "--stage", str(stage),
                     "--jobs", str(args.jobs), "compiler/rustc"], cwd=SRC, check=True)
-    files, system = publish_runtime(work / "build" / HOSTS[host][0] / "stage1", prefix, host, args.strip)
+    files, system = publish_runtime(work / "build" / HOSTS[host][0] / f"stage{stage}", prefix, host, args.strip)
     if args.sysroots:
         subprocess.run([sys.executable, "-I", "-B", HERE / "build_sysroots.py", "--sdk", prefix,
                         "--rust-bin", rust_bin, "--work", work / "stdlib", "--output", prefix,

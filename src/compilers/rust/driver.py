@@ -79,7 +79,13 @@ def installed_platform(root):
 
 def build(args):
     profile = select(args.target, eh=args.eh, threads=args.threads, mte=args.mte, memory64=args.memory64)
-    isa = Instructions(simd=args.simd, bulk_memory=args.bulk_memory, gc=args.gc)
+    isa = Instructions(simd=args.simd, bulk_memory=args.bulk_memory,
+                       gc=args.reference_types if args.gc is None else args.gc,
+                       reference_types=args.reference_types)
+    if args.eh and not isa.reference_types:
+        raise ValueError("Wasm exception handling requires reference types")
+    if args.debug and not isa.reference_types:
+        raise ValueError("reference-types-disabled linking requires compact relocations, which cannot retain DWARF")
     if profile.threads and args.shared_memory_pages is None:
         args.shared_memory_pages = thread_limit(profile)
     link_flags(profile, args.shared_memory_pages, import_memory=args.shared_memory_pages is not None)
@@ -92,7 +98,8 @@ def build(args):
         raise ValueError(f"Rust sysroot {profile.identity} is unavailable. "
                          "Build the matching Rust and WASIp1 libraries and select their prefix with --sysroot.")
     release = closure(folder / CLOSURE, profile)
-    if isa != APPLICATION_ISA and release.get("runtime_isa") != asdict(BASELINE_ISA):
+    runtime_isa = {"reference_types": True, **(release.get("runtime_isa") or {})}
+    if isa != APPLICATION_ISA and runtime_isa != asdict(BASELINE_ISA):
         raise ValueError("independent instruction switches require the SDK scalar-baseline Rust libraries")
     target = rust_target(profile)
     sysroot_libs = folder / "lib/rustlib" / target / "lib"
@@ -181,9 +188,11 @@ def main():
     for name, default in (("memory64", None), ("eh", True), ("threads", False), ("mte", None)):
         parser.add_argument("--" + name, action=argparse.BooleanOptionalAction, default=default)
     for name, label in (("simd", "SIMD128 and relaxed SIMD"), ("bulk-memory", "bulk copy and fill lowering"),
-                        ("gc", "the Wasm GC instruction set")):
+                        ("reference-types", "reference types and multiple tables")):
         parser.add_argument("--" + name, action=argparse.BooleanOptionalAction, default=True,
                             help="select " + label)
+    parser.add_argument("--gc", action=argparse.BooleanOptionalAction, default=None,
+                        help="select Wasm GC (defaults to the reference types setting)")
     parser.add_argument("-O", choices=list("0123sz"), default="2")
     parser.add_argument("-g", "--debug", dest="debug", action="store_true")
     parser.add_argument("-o", "--output", required=True, type=Path)

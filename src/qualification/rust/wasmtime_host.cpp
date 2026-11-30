@@ -153,7 +153,8 @@ int main(int argc, char **argv) {
                 host.grants.insert(value);
             } else if (key == "guest-argv0") {
                 host.guest_argv0 = value;
-            } else if (key == "simd" || key == "bulk-memory" || key == "gc" || key == "thread-spawn") {
+            } else if (key == "simd" || key == "bulk-memory" || key == "gc" ||
+                       key == "reference-types" || key == "thread-spawn") {
                 if ((value != "on" && value != "off") || !features.emplace(key, value == "on").second)
                     throw std::runtime_error("invalid feature option");
             } else if ((key != "allow" && key != "deny") || !host.interfaces.emplace(value, key == "allow").second) {
@@ -173,7 +174,12 @@ int main(int argc, char **argv) {
         wasmtime_config_wasm_exceptions_set(config, eh == "eh");
         wasmtime_config_wasm_simd_set(config, enabled("simd", true));
         wasmtime_config_wasm_relaxed_simd_set(config, enabled("simd", true));
-        wasmtime_config_wasm_bulk_memory_set(config, enabled("bulk-memory", true) || shared);
+        const bool ref_types = enabled("reference-types", true);
+        // Wasmtime requires the bulk-memory grammar for threads and reference
+        // types. The guest audit independently verifies copy/fill lowering.
+        wasmtime_config_wasm_bulk_memory_set(config, enabled("bulk-memory", true) || shared || ref_types);
+        wasmtime_config_wasm_reference_types_set(config, ref_types);
+        wasmtime_config_wasm_function_references_set(config, ref_types);
         wasmtime_config_wasm_gc_set(config, enabled("gc", true));
         wasmtime_config_parallel_compilation_set(config, false);
         auto *engine = execution_engine(config);

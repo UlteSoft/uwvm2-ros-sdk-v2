@@ -84,6 +84,10 @@ def ld(sdk, profile, incoming, work, *, optimize="2", debug=False, pages=None, r
         else:
             args.append(item)
     flags = link_flags(profile, pages, import_memory=pages is not None, reactor=reactor)
+    if not isa.reference_types:
+        # Older sysroot objects carry an overlong relocation for the implicit
+        # table. Engines with reference types disabled expect a literal zero.
+        flags.extend(("--strip-debug", "--compress-relocations"))
     if profile.threads and not isa.bulk_memory:
         flags.extend(("-mllvm", "-wasm-scalar-bss", "--undefined=__wros_scalar_zero_bss"))
     runtime = [libs / "libc.a", libs / "libclang_rt.builtins.a"]

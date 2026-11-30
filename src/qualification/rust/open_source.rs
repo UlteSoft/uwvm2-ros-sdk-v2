@@ -1,4 +1,4 @@
-//! Exercise the unchanged upstream memchr, libm and miniz_oxide crates.
+//! Exercise unchanged upstream crates for search, math, compression and formatting.
 
 use std::hint::black_box;
 
@@ -46,9 +46,18 @@ fn workloads() {
         assert_eq!(count, data.len());
         count as u64 + u64::from(output[(round * 137) % count])
     });
+    let formatting = measure("itoa", 96, |round| {
+        let mut buffer = itoa::Buffer::new();
+        (0..1024).fold(0_u64, |checksum, index| {
+            let value = (index - 512) * 9_001_837_321_019_i64 + round as i64 + index;
+            buffer.format(black_box(value)).bytes().fold(checksum, |sum, byte| {
+                sum.wrapping_mul(31).wrapping_add(u64::from(byte))
+            })
+        })
+    });
     assert_eq!(output, INPUT);
     println!("tagged={}", u8::from(tagged));
-    for (name, items, checksum, start, stop) in [search, math, inflate] {
+    for (name, items, checksum, start, stop) in [search, math, inflate, formatting] {
         println!("{name} items={items} checksum={checksum:016x} ns={} start={start} stop={stop}", stop - start);
     }
 }

@@ -8,6 +8,18 @@ The vendored source is the Rust 1.98.0 release at commit `88d9e12ae178fab0fb5cc0
 
 The WASIp1 port preserves the scalar argument widths from Preview 1. Pointer and size arguments use the width of the guest ABI. The 64-bit imports use the `_wasm64` names registered by WROS. The C and Rust thread runtimes share the matching pthread layouts.
 
+## Optional Wasm instructions
+
+Use `--no-simd` to select the scalar path. `--no-bulk-memory` disables
+application `memory.copy` and `memory.fill` lowering. Threaded programs
+retain the bulk-memory operations needed to initialize shared memory.
+
+Use `--no-reference-types --no-eh` for the single-table compatibility
+encoding. This selection also disables Wasm GC by default. An explicit
+`--gc` requires reference types. Compatibility encoding with the
+packaged runtime uses compact relocations, which discard DWARF. Use the
+default reference-types setting to build with `-g`.
+
 ## Build on Linux x86-64
 
 Use Python 3.12+, a native C/C++ compiler, CMake, Ninja and GNU binutils. The bootstrap uses official Rust 1.97.1 components pinned by `upstream/src/stage0`. Stage the SDK's matching native LLVM tools and C libraries in the output prefix before running the low-level rebuild command. The source installer stages those inputs for you.

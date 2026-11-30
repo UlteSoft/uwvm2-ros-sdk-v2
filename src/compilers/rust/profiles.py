@@ -26,10 +26,18 @@ class Instructions:
     simd: bool = True
     bulk_memory: bool = True
     gc: bool = True
+    reference_types: bool = True
+
+    def __post_init__(self):
+        if self.gc and not self.reference_types:
+            raise ValueError("Wasm GC requires reference types")
 
     def clang_flags(self, profile):
         options = SimpleNamespace(simd128=self.simd, bulk_memory_opt=self.bulk_memory)
-        return [*optional_codegen_flags(options, profile), "-mgc" if self.gc else "-mno-gc"]
+        result = [*optional_codegen_flags(options, profile), "-mgc" if self.gc else "-mno-gc"]
+        if not self.reference_types:
+            result.extend(("-mno-reference-types", "-mno-call-indirect-overlong"))
+        return result
 
 
 APPLICATION_ISA = Instructions()
@@ -79,6 +87,8 @@ def rust_flags(profile, optimize="2", debug=False, *, internal=False, allow_feat
                 "nontrapping-fptoint", "reference-types", "tail-call", "extended-const")}
     features.update({"bulk-memory": isa.bulk_memory or profile.threads, "simd128": isa.simd,
                      "relaxed-simd": isa.simd, "exception-handling": profile.exceptions == "eh"})
+    if not isa.reference_types:
+        features.update({"reference-types": False, "call-indirect-overlong": False})
     if profile.threads:
         features["atomics"] = True
     eh = profile.exceptions == "eh"
