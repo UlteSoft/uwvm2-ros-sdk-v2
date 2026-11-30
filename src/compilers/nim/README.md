@@ -4,6 +4,8 @@
 
 `wrnim.py` compiles Nim with the pinned Nim 2.2.4 C frontend and the installed WROS C compiler. Nim and its ARC runtime are compiled from source for each application. The selected WASIp1 sysroot supplies the startup code, compiler builtins, libc and the allocator. [Upstream revision and modifications](upstream.json)
 
+Install the generic compiler with `python3 install.py --language nim --platform generic`. The installer returns the Nim prefix and the matching C toolchain prefix. Run `bin/wrnim.py app.nim -o app.wasm` from the installed Nim prefix or use the command's full path from your project.
+
 The default is wasm64 ADM16 with MTE and native Wasm exception handling. Select `--target wasm32`, `--target wasm64`, or `--target wasm64_adm16`. MTE requires ADM16 among these three targets. With `--eh`, Nim exceptions use the LLVM native Wasm setjmp and longjmp ABI. With `--no-eh`, the compiler uses Nim's goto-based propagation.
 
 `--threads` enables Nim threads and links the threaded WASIp1 sysroot. For a shared memory imported from `env.memory`, use `--shared-memory-pages` and preload a matching owner into the VM. The build requires the matching WROS binaries and WASIp1 sysroots. [WROS linear memory contracts](../../../document/en/cfamily-linear-memories.md)

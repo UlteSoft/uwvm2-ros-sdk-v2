@@ -71,10 +71,11 @@ def build(args):
 
 def main():
     prefix = Path(__file__).resolve().parents[1]
+    c_prefix = prefix if (prefix / "bin/wrc").is_file() else prefix.parent.parent / "c/binary"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("-o", "--output", required=True, type=Path)
-    parser.add_argument("--c-sdk", type=Path, default=prefix,
+    parser.add_argument("--c-sdk", type=Path, default=c_prefix,
                         help="SDK prefix containing the WROS C compiler and sysroots")
     parser.add_argument("--nim-toolchain", type=Path, default=prefix / "share/toolchains/nim",
                         help="Nim frontend, standard-library sources and WROS runtime directory")

@@ -881,7 +881,7 @@
     "upstream/compiler/wrnim_lower.nim": "db07f755fcecf2fdddf78bcf46377f721622729f9474c53cd30e51833da0b11b",
     "runtime/panicoverride.nim": "89979bce61a4725c3ce6b25f375a3047afbba1aea709ba9d6ecc1286f64a69ee",
     "runtime/entry.c": "3d9c4e4b6a8e64d157fb9150f748e445206355722b2ee43eaa7053cf87b7bedc",
-    "wrnim.py": "24f1a09c478d2c1c3d1954333a82d06dab6c7c031eb33f264a0d51547decda5c",
+    "wrnim.py": "e0227b84e83f1521454ee1ad69611677b91baac3cb1cb0c8551046cda77a0079",
     "build_host.py": "f21305c9c765a1bcbafae0e91e7d5a26e7b89d1f6adb768dc502e96548e2bd41"
   },
   "additional_release_files": {

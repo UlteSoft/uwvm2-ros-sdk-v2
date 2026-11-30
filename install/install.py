@@ -691,6 +691,11 @@ def host_manifest(tree):
 
 def selection(args):
     language = ALIASES.get(args.language, args.language)
+    if language in ("nim", "wrnim", "wrnim.py"):
+        if (args.platform != "generic" or args.action == "rebuild" or args.mode not in (None, "binary")
+                or args.no_mte or args.bootstrap or args.rust_bin):
+            raise ValueError("Nim uses the generic prebuilt selection; its source build is documented in src/compilers/nim")
+        return "nim", "binary"
     if (language not in LANGUAGES and language not in DEFERRED) or args.platform not in PLATFORMS:
         raise ValueError("unknown language or platform; use 'list' for available selections")
     if args.action == "install" and args.mode == "source":
@@ -798,7 +803,37 @@ def cc_release_inputs(tree, entry):
     return inputs
 
 
+def nim_package_plan(tree):
+    """Install the modified frontend alongside the C selection it uses."""
+    host = current_host()
+    if host not in HOSTS:
+        raise ValueError("the Nim frontend requires one of the five Linux hosts")
+    release = f"bin/packages/{host}/wrnim/release.json"
+    manifest = tree.json(release)
+    if (manifest.get("schema") != 1 or manifest.get("host") != host or
+            not re.fullmatch(r"[0-9a-f]{40}", manifest.get("source", ""))):
+        raise ValueError("invalid Nim compiler package manifest")
+    tools = "share/toolchains/nim"
+    source = "src/compilers/nim"
+    packages = native_packages(manifest, {"wrnim-lower": [tools + "/bin/wrnim-lower"]})
+    if any(not name.startswith(f"bin/packages/{host}/wrnim/") for name in packages):
+        raise ValueError("unexpected Nim compiler package location")
+    mappings = {
+        source + "/wrnim.py": "bin/wrnim.py",
+        source + "/upstream/lib": tools + "/lib",
+        source + "/runtime": tools + "/runtime",
+        source + "/upstream/copying.txt": tools + "/LICENSE",
+        source + "/upstream.json": tools + "/upstream.json",
+        source + "/README.md": "document/en/languages/nim.md",
+        source + "/README.zh.md": "document/zh/languages/nim.md",
+    }
+    files = tree.files(["LICENSE", release, *mappings, *packages])
+    return files, packages, mappings, [], {}
+
+
 def package_plan(tree, platform_name, language, mode):
+    if language == "nim":
+        return nim_package_plan(tree)
     platform_manifest = f"platform/{platform_name}/platform.json"
     roots = ["LICENSE", "src/xmake", ABI, "src/examples/" + language, platform_manifest,
              f"platform/{platform_name}/README.md", f"platform/{platform_name}/README.zh.md",
@@ -1028,6 +1063,9 @@ def install(tree, args):
         release_root = release_root / host
     destination = release_root / args.platform / language / mode
     result = dict(**identity, host_cpu=host_info(), directory=str(destination))
+    if language == "nim":
+        c_args = argparse.Namespace(**(vars(args) | {"language": "c", "mode": "binary"}))
+        result["c_toolchain"] = install(tree, c_args)["directory"]
     if args.action == "plan":
         executables = {n: p[1] for n, p in packages.items()}
         return dict(**result, files=sorted(selected), executables=executables, official_host_tools=dependencies)
@@ -1132,7 +1170,9 @@ def main():
         tree = GitTree(args.repository, args.commit)
         selections = sorted(host_manifest(tree)["selections"]) if host in HOSTS else []
         result = dict(commit=args.commit, platforms=PLATFORMS, host=host, host_cpu=host_info(),
-                      native=COMMANDS, host_selections=selections, rust_modes=["bindings"],
+                      native=COMMANDS | ({"nim": "wrnim.py"} if host in HOSTS else {}),
+                      host_selections=sorted([*selections, "nim"]) if host in HOSTS else selections,
+                      rust_modes=["bindings"],
                       bindings={"rust": "upstream wasm32-unknown-unknown with --mode bindings --no-mte"},
                       deferred_toolchains={lang: "awaiting per-memory ADM port" for lang in DEFERRED})
     else:

@@ -4,6 +4,8 @@
 
 `wrnim.py` 使用固定版本的 Nim 2.2.4 C 前端和已安装的 WROS C 编译器。每个应用从源码编译 Nim 标准库和 ARC 运行时。所选 WASIp1 sysroot 提供启动代码、编译器内建函数、libc 和分配器。[上游版本与修改](upstream.json)
 
+执行 `python3 install.py --language nim --platform generic` 安装通用编译器。安装器返回 Nim 和匹配的 C 工具链前缀。在用户工程中用完整路径执行安装所得的 `bin/wrnim.py app.nim -o app.wasm`。
+
 默认配置为 wasm64 ADM16、开启 MTE、开启原生 Wasm 异常。可选 `--target wasm32`、`--target wasm64` 或 `--target wasm64_adm16`。这三个目标中，MTE 依赖 ADM16。开启 `--eh` 时，Nim 异常使用 LLVM 原生 Wasm setjmp 和 longjmp ABI。关闭时，Nim 用 goto 传播异常。
 
 `--threads` 启用 Nim 线程并链接 WASIp1 线程版 sysroot。通过 `--shared-memory-pages` 选择导入的 `env.memory` 时，在 VM 中预加载声明匹配的内存提供模块。[WROS 线性内存契约](../../../document/zh/cfamily-linear-memories.md)
