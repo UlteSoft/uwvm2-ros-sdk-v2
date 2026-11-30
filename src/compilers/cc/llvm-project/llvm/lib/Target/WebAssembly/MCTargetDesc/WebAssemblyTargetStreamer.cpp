@@ -112,6 +112,8 @@ void WebAssemblyTargetAsmStreamer::emitGlobalType(const MCSymbolWasm *Sym) {
             static_cast<wasm::ValType>(Sym->getGlobalType().Type));
   if (!Sym->getGlobalType().Mutable)
     OS << ", immutable";
+  if (auto Bits = Sym->getGlobalInitialBits(); Bits && *Bits)
+    OS << ", init=" << static_cast<int64_t>(*Bits);
   OS << '\n';
 }
 

@@ -214,14 +214,33 @@ void WebAssemblyAsmPrinter::emitGlobalVariable(const GlobalVariable *GV) {
                                    /*Mutable=*/!GV->isConstant());
   }
 
+  if (Sym->isGlobal() && GV->hasInitializer()) {
+    const Constant *Init = GV->getInitializer();
+    // Preserve the scalar bit pattern, including signed zero and NaN payloads.
+    if (auto *CI = dyn_cast<ConstantInt>(Init)) {
+      if (CI->getBitWidth() <= 64)
+        Sym->setGlobalInitialBits(CI->getZExtValue());
+      else
+        OutContext.reportError(SMLoc(),
+                               "unsupported wide Wasm global initializer");
+    } else if (auto *CF = dyn_cast<ConstantFP>(Init)) {
+      APInt Bits = CF->getValueAPF().bitcastToAPInt();
+      if (Bits.getBitWidth() == 32 || Bits.getBitWidth() == 64)
+        Sym->setGlobalInitialBits(Bits.getZExtValue());
+      else
+        OutContext.reportError(SMLoc(),
+                               "unsupported floating Wasm global initializer");
+    } else if (!Init->isNullValue() && !isa<UndefValue>(Init)) {
+      OutContext.reportError(
+          SMLoc(), "unsupported Wasm global initializer for " + GV->getName());
+    }
+  }
   emitVisibility(Sym, GV->getVisibility(), !GV->isDeclaration());
   emitSymbolType(Sym);
   if (GV->hasInitializer()) {
     assert(getSymbolPreferLocal(*GV) == Sym);
     emitLinkage(GV, Sym);
     OutStreamer->emitLabel(Sym);
-    // TODO: Actually emit the initializer value.  Otherwise the global has the
-    // default value for its type (0, ref.null, etc).
     OutStreamer->addBlankLine();
   }
 }

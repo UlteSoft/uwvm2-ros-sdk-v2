@@ -1084,14 +1084,30 @@ public:
       // Ideally we would have gone with immutable as the default and used `mut`
       // as the modifier to match the `.wat` format.
       bool Mutable = true;
-      if (isNext(AsmToken::Comma)) {
+      std::optional<uint64_t> InitBits;
+      while (isNext(AsmToken::Comma)) {
         TypeTok = Lexer.getTok();
         auto Id = expectIdent();
         if (Id.empty())
           return ParseStatus::Failure;
-        if (Id == "immutable")
+        if (Id == "immutable" && Mutable)
           Mutable = false;
-        else
+        else if (Id == "init" && !InitBits) {
+          int64_t Bits;
+          if (expect(AsmToken::Equal, "=") ||
+              Parser.parseAbsoluteExpression(Bits))
+            return ParseStatus::Failure;
+          if (*Type != wasm::ValType::I32 && *Type != wasm::ValType::F32 &&
+              *Type != wasm::ValType::I64 && *Type != wasm::ValType::F64)
+            return error("numeric initializer requires a numeric Wasm global");
+          if (*Type == wasm::ValType::I32 || *Type == wasm::ValType::F32) {
+            if (Bits < INT32_MIN || Bits > UINT32_MAX)
+              return error("Wasm global initializer does not fit in 32 bits");
+            InitBits = static_cast<uint32_t>(Bits);
+          } else {
+            InitBits = static_cast<uint64_t>(Bits);
+          }
+        } else
           // Should we also allow `mutable` and `mut` here for clarity?
           return error("Unknown type in .globaltype modifier: ", TypeTok);
       }
@@ -1100,6 +1116,12 @@ public:
           static_cast<MCSymbolWasm *>(Ctx.getOrCreateSymbol(SymName));
       WasmSym->setType(wasm::WASM_SYMBOL_TYPE_GLOBAL);
       WasmSym->setGlobalType(wasm::WasmGlobalType{uint8_t(*Type), Mutable});
+      if (InitBits) {
+        if (WasmSym->getGlobalInitialBits() &&
+            WasmSym->getGlobalInitialBits() != InitBits)
+          return error("conflicting Wasm global initializers");
+        WasmSym->setGlobalInitialBits(*InitBits);
+      }
       // And emit the directive again.
       TOut.emitGlobalType(WasmSym);
       return expect(AsmToken::EndOfStatement, "EOL");
