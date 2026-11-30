@@ -43,3 +43,10 @@
 /bin/packages/linux-x86_64/wrcc/clang-b80a6d3bc01617d2b972.tar.xz filter=lfs diff=lfs merge=lfs -text
 /bin/packages/linux-x86_64/wrcc/llvm-ar-e6ef5a23ed66beaee542.tar.xz filter=lfs diff=lfs merge=lfs -text
 /bin/packages/linux-x86_64/wrcc/wasm-ld-48ea2938d06894b550aa.tar.xz filter=lfs diff=lfs merge=lfs -text
+
+# WROS Nim frontend
+/bin/packages/linux-aarch64/wrnim/wrnim-lower-c0d0c96b253fe450a8aa.tar.xz filter=lfs diff=lfs merge=lfs -text
+/bin/packages/linux-arm/wrnim/wrnim-lower-0d299f7d0b7d4dae503f.tar.xz filter=lfs diff=lfs merge=lfs -text
+/bin/packages/linux-armhf/wrnim/wrnim-lower-298f42e0a93de7857c1d.tar.xz filter=lfs diff=lfs merge=lfs -text
+/bin/packages/linux-i686/wrnim/wrnim-lower-24dbcedf563bd25bb179.tar.xz filter=lfs diff=lfs merge=lfs -text
+/bin/packages/linux-x86_64/wrnim/wrnim-lower-31f67e09e99642bbac7e.tar.xz filter=lfs diff=lfs merge=lfs -text

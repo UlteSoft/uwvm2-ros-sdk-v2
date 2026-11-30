@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "host": "linux-armhf",
+  "source": "dbd378461c7f7de30018abf848f9b9aa61cc8278",
+  "packages": {
+    "wrnim-lower": {
+      "format": "tar.xz",
+      "member": "wrnim-lower",
+      "compressed_bytes": 1829932,
+      "compressed_sha256": "298f42e0a93de7857c1d1a53270c9298a98116885025ad00e4447e58b1a1afd7",
+      "bytes": 6377500,
+      "sha256": "0d52b88d99fd1ded4ec0eead5de880ebc3196f079b62b834d0a80dcca3f54999",
+      "host": "linux-armhf",
+      "path": "bin/packages/linux-armhf/wrnim/wrnim-lower-298f42e0a93de7857c1d.tar.xz"
+    }
+  }
+}

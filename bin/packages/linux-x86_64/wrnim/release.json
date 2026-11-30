@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "host": "linux-x86_64",
+  "source": "dbd378461c7f7de30018abf848f9b9aa61cc8278",
+  "packages": {
+    "wrnim-lower": {
+      "format": "tar.xz",
+      "member": "wrnim-lower",
+      "compressed_bytes": 2484532,
+      "compressed_sha256": "31f67e09e99642bbac7eada3039771febffae5144dd17885f6503c8b706b3570",
+      "bytes": 8132904,
+      "sha256": "02093422ee386436b78c6b8da501ce56c0dcadd75f0f3103372e5be14aaa01d6",
+      "host": "linux-x86_64",
+      "path": "bin/packages/linux-x86_64/wrnim/wrnim-lower-31f67e09e99642bbac7e.tar.xz"
+    }
+  }
+}
