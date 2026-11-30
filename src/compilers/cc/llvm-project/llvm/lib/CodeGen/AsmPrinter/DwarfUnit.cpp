@@ -57,6 +57,14 @@ void DIEDwarfExpression::emitData1(uint8_t Value) {
   CU.addUInt(getActiveDIE(), dwarf::DW_FORM_data1, Value);
 }
 
+void DIEDwarfExpression::addWasmGlobalLocation(const MCSymbol *Symbol) {
+  assert(isUnknownLocation() || isImplicitLocation());
+  emitOp(dwarf::DW_OP_WASM_location);
+  emitUnsigned(3); // Relocatable u32 global index, including on wasm64.
+  CU.addLabel(getActiveDIE(), dwarf::DW_FORM_data4, Symbol);
+  LocationKind = Implicit;
+}
+
 void DIEDwarfExpression::emitBaseTypeRef(uint64_t Idx) {
   CU.addBaseTypeRef(getActiveDIE(), Idx);
 }
