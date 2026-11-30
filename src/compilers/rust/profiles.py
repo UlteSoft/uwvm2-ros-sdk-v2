@@ -55,7 +55,7 @@ def c_library_dir(sdk, profile):
     return sdk / "lib" / profile.triple / profile.flavor
 
 
-def rust_flags(profile, optimize="2", debug=False, *, internal=False):
+def rust_flags(profile, optimize="2", debug=False, *, internal=False, allow_features=("sanitize",)):
     features = ["bulk-memory", "mutable-globals", "multivalue", "sign-ext",
                 "nontrapping-fptoint", "reference-types", "simd128", "relaxed-simd",
                 "tail-call", "extended-const"]
@@ -75,8 +75,7 @@ def rust_flags(profile, optimize="2", debug=False, *, internal=False):
     if internal:
         flags.append("-Zforce-unstable-if-unmarked")
     else:
-        # Expose the explicit per-function instrumentation control only.
-        flags.append("-Zallow-features=sanitize")
+        flags.append("-Zallow-features=" + ",".join(allow_features))
     return flags
 
 

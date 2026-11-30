@@ -109,11 +109,11 @@ def build(args):
         native = []
         seen = set(RESERVED)
 
-        def library(name, source, edition="2021", *, internal=False):
+        def library(name, source, edition="2021", *, allow_features=("sanitize",)):
             bitcode = work / (name + ".rlib")
             suffix = name + ".wasm.rlib"
             archive = work / ("lib" + suffix)
-            opt = rust_flags(profile, args.O, args.debug, internal=True) if internal else flags
+            opt = rust_flags(profile, args.O, args.debug, allow_features=allow_features)
             subprocess.run([*rustc, *opt, *externs, "--edition", edition, "--crate-name", name,
                             "--crate-type=rlib", source.resolve(strict=True), "-o", bitcode],
                            cwd=work, env=env, check=True)
@@ -131,7 +131,8 @@ def build(args):
             if platform == "abb":
                 externs.extend(("--extern", f"abb={adapter}"))
         if args.reactor:
-            library("wros_runtime", Path(__file__).with_name("runtime.rs"), "2024", internal=True)
+            library("wros_runtime", Path(__file__).with_name("runtime.rs"), "2024",
+                    allow_features=("core_intrinsics", "lang_items"))
         for name, filename in args.library:
             if name in seen or re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) is None:
                 raise ValueError("reserved, repeated or invalid Rust crate name: " + name)
