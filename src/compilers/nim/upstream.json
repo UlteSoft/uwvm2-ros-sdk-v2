@@ -878,8 +878,19 @@
     "sdk_sha256": "af4edc9b728813deaa7065393481998e78384d9413ec804f257d7d453c576948"
   },
   "sdk_files": {
-    "upstream/compiler/wrnim_lower.nim": "660316f1e9b12bcd285b9edb82c308a004842c0513a18810f07547c3da571150",
+    "upstream/compiler/wrnim_lower.nim": "db07f755fcecf2fdddf78bcf46377f721622729f9474c53cd30e51833da0b11b",
     "runtime/panicoverride.nim": "89979bce61a4725c3ce6b25f375a3047afbba1aea709ba9d6ecc1286f64a69ee",
-    "runtime/entry.c": "f22994cf5c383e9d9036c027dab340948034fcf7b4d42ceac2ae475274185b8f"
+    "runtime/entry.c": "3d9c4e4b6a8e64d157fb9150f748e445206355722b2ee43eaa7053cf87b7bedc",
+    "wrnim.py": "24f1a09c478d2c1c3d1954333a82d06dab6c7c031eb33f264a0d51547decda5c",
+    "build_host.py": "f21305c9c765a1bcbafae0e91e7d5a26e7b89d1f6adb768dc502e96548e2bd41"
+  },
+  "additional_release_files": {
+    "doc/basicopt.txt": "510f2dc07a36ed656121e9dcd345fc2279d92f2b350cd64fb12af25f8755d0eb",
+    "doc/advopt.txt": "9a8b44f9a1ab252e0a58f609c547ce102b5c5896640eb0987eb34e5445b8edab"
+  },
+  "wasi_runtime_patch": {
+    "path": "upstream/lib/system.nim",
+    "upstream_sha256": "1903981e98276212529e16b89a34f62ff96c6989af2867abaebc660d6095a315",
+    "sdk_sha256": "940cd814ab85e626c03bad92c1b4968509105b8d949121c60206bcb9294554f0"
   }
 }

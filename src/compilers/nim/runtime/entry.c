@@ -1,3 +1,8 @@
-/* The Wasm VM invokes this entry point for a standalone Nim application. */
+/* Enter Nim through the selected WASIp1 C runtime. */
 void NimMain(void);
-void _start(void) { NimMain(); }
+
+int main(void)
+{
+    NimMain();
+    return 0;
+}

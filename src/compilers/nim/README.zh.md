@@ -1,21 +1,23 @@
-# Nim 编译器源码
+# WROS Nim 编译器
 
 [English](README.md)
 
-专用前端在用户工程上运行 Nim 的 C 后端。它按 WebAssembly 目标选择整数和指针位宽，并给出生成的 C 翻译单元。SDK 的 Wasm 编译器需要编译这些文件并链接 guest 运行时。目录含编译器、标准库、发行依赖，以及官方 Linux x86-64 引导脚本使用的 191 个 C 翻译单元。[版本与修改](upstream.json) · [官方文件摘要](release-files.sha256) · [目标选择](upstream/compiler/wrnim_lower.nim)
+`wrnim.py` 使用固定版本的 Nim 2.2.4 C 前端和已安装的 WROS C 编译器。每个应用从源码编译 Nim 标准库和 ARC 运行时。所选 WASIp1 sysroot 提供启动代码、编译器内建函数、libc 和分配器。[上游版本与修改](upstream.json)
 
-使用宿主 C 编译器构建前端时，在 SDK 源码根目录执行。引导工具和 Nim 缓存写入项目盘工作目录。
+默认配置为 wasm64 ADM16、开启 MTE、开启原生 Wasm 异常。可选 `--target wasm32`、`--target wasm64` 或 `--target wasm64_adm16`。这三个目标中，MTE 依赖 ADM16。开启 `--eh` 时，Nim 异常使用 LLVM 原生 Wasm setjmp 和 longjmp ABI。关闭时，Nim 用 goto 传播异常。
+
+`--threads` 启用 Nim 线程并链接 WASIp1 线程版 sysroot。通过 `--shared-memory-pages` 选择导入的 `env.memory` 时，在 VM 中预加载声明匹配的内存提供模块。[WROS 线性内存契约](../../../document/zh/cfamily-linear-memories.md)
+
+用官方 Nim 2.2.4 引导编译器和宿主 Clang 构建定制前端。交叉构建时，使用已配置对应 Linux ABI 的 Clang 启动器。
 
 ```sh
-mkdir -p .tmp/nim-host
-cp -a src/compilers/nim/upstream/. .tmp/nim-host/
-cd .tmp/nim-host
-mkdir -p bin work
-export TMPDIR="$PWD/work"
-export TEMP="$TMPDIR" TMP="$TMPDIR"
-sh build.sh
-bin/nim c --skipUserCfg --skipParentCfg --threads:off -d:release -d:leanCompiler -d:nimcore \
-  --lib:"$PWD/lib" --nimcache:"$PWD/work/nimcache" --out:"$PWD/bin/wrnim-lower" compiler/wrnim_lower.nim
+python3 src/compilers/nim/build_host.py --nim /path/to/nim-2.2.4/bin/nim \
+  --cc /path/to/clang --host linux-x86_64 --work .tmp/nim-host
 ```
 
-C 引导源码按官方脚本的 Linux amd64 分支选取。清单区分能逐项匹配 Git 的文件，以及按官方发行包验证的生成文件和打包依赖。guest 入口调用 NimMain，panic 处理函数在 guest 内执行 trap。公开编译器、ABI 绑定、WasmMTE 策略和外部工程运行仍待独立验收。[入口](runtime/entry.c) · [panic 处理](runtime/panicoverride.nim)
+本地使用时，将 `wrnim-lower` 置于工具链 `bin/`，将上游 `lib/` 和 SDK Nim 的 `runtime/` 分别放入工具链根目录。通过 `--c-sdk` 指向已安装的 C 语言选项。
+
+```sh
+python3 /path/to/wrnim.py --nim-toolchain /path/to/nim-toolchain \
+  --c-sdk /path/to/c/binary app.nim -o app.wasm
+```
