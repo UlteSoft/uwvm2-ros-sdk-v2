@@ -26,13 +26,13 @@ INCLUDE = "include/u2rosv2"
 LANGUAGES = {"c": "c", "cpp": "c++", "objc": "objc", "objcpp": "objc", "rust": "rust", "wat": "wat", "as": "as", "js": "js", "typescript": "typescript",
              "go": "go", "tinygo": "go", "py": "py", "java": "java"}
 CFAMILY = ("c", "cpp", "objc", "objcpp")
-DEFERRED = ("as", "go", "java", "js", "py", "rust", "tinygo", "typescript", "zig")
+DEFERRED = ("as", "go", "java", "js", "py", "tinygo", "typescript", "zig")
 ALIASES = {"objective-c": "objc", "objective-c++": "objcpp", "wroc": "objc", "wrocxx": "objcpp", "python": "py", "c++": "cpp", "rs": "rust", "wrwat": "wat", "wrzig": "zig", "assemblyscript": "as", "javascript": "js", "ts": "typescript"}
 PLATFORMS = tuple("""generic abb agibot agilex booster boston_dynamics clearpath deep_robotics dobot
 doosan elephant fanuc flexiv fourier franka hello_robot kinova kuka leju limx nvidia nvidia-groot
 nvidia-isaac-ros nvidia-isaac-sim pal realman robotis ros ros1 ros2 trossen ubtech ufactory
 unitree universal_robots wasi yaskawa""".split())
-COMMANDS = {"c": "wrc", "cpp": "wrcc", "objc": "wroc", "objcpp": "wrocxx", "wat": "wrwat"}
+COMMANDS = {"c": "wrc", "cpp": "wrcc", "objc": "wroc", "objcpp": "wrocxx", "rust": "wrrs", "wat": "wrwat"}
 VM_TARGET = "document/qualification/runtime-qualification.json"
 HOST_TOOLS = {"xmake": "https://github.com/xmake-io/xmake", "uwvm2-ros": "https://github.com/UlteSoft/uwvm2-ros"}
 HOST_RELEASES = "src/host-tools/releases.json"
@@ -716,14 +716,13 @@ def selection(args):
     elif mode == "bindings" or args.no_mte:
         raise ValueError("the --mode bindings and --no-mte install options are specific to upstream Rust")
     if language in DEFERRED and mode != "bindings":
-        detail = " The independent Rust bindings use --mode bindings --no-mte." if language == "rust" else ""
-        raise ValueError(f"{language} toolchain is not published for the per-memory ADM ABI at this revision." + detail)
+        raise ValueError(f"{language} toolchain is not published for the per-memory ADM ABI at this revision.")
     if args.bootstrap and (mode != "source" or language not in CFAMILY):
         raise ValueError("--bootstrap applies to C-family source builds")
     if args.jobs and current_host() not in HOSTS and not (mode == "source" and language in COMMANDS):
         raise ValueError("--jobs requires a native host-tool or language build")
-    if args.rust_bin and (mode != "source" or language != "wat"):
-        raise ValueError("--rust-bin applies to a native wrwat source build")
+    if args.rust_bin and (mode != "source" or language not in ("rust", "wat")):
+        raise ValueError("--rust-bin applies to a Rust or wrwat source build")
     if mode == "source" and args.prebuilt_only:
         raise ValueError("the bootstrap requires prebuilt inputs")
     return language, mode
@@ -758,7 +757,9 @@ def native_packages(manifest, artifacts, command=None):
             if type(size) is not int or not 0 < size <= MAX_BLOB or not HEX.fullmatch(package[hash_key]):
                 raise ValueError("invalid package size or digest: " + source)
         for target in targets:
-            if safe_path(target) in installed or not target.startswith(("bin/", "share/toolchains/")):
+            rust_driver = command == "wrrs" and key.startswith("wrrs-") and re.fullmatch(
+                r"lib/librustc_driver-[a-f0-9]+\.so", target)
+            if safe_path(target) in installed or not (rust_driver or target.startswith(("bin/", "share/toolchains/"))):
                 raise ValueError("invalid native package destination: " + target)
             installed.add(target)
         packages[source] = (package, targets)
@@ -800,6 +801,34 @@ def cc_release_inputs(tree, entry):
             elif (member.parent == guest_lib and member.suffix in (".o", ".a")
                     or member.name == "libclang_rt.builtins.a"):
                 inputs.append(f"lib/{profile}/{member.name}")
+    return inputs
+
+
+def rust_release_inputs(tree, mode):
+    """Select the host-independent Rust sysroot bundles and their exact WASIp1 runtime."""
+    index_path = "lib/rust/sysroots.json"
+    catalog = tree.json(index_path) if mode == "binary" else None
+    inputs = [index_path] if catalog is not None else []
+    expected = {}
+    for width, adm, tag in ((32, "", "nomte"), (64, "", "nomte"),
+                            (64, "-adm16", "nomte"), (64, "-adm16", "mte")):
+        for threads in ("", "-threads"):
+            for eh in ("eh", "noeh"):
+                triple = f"wasm{width}-wasip1{threads}"
+                flavor = f"core3.0-{eh}-{tag}{adm}"
+                folder = f"lib/rust/{triple}/{flavor}"
+                receipt = f"{folder}/sysroot.json"
+                expected[f"{triple}-{flavor}"] = receipt
+                libraries = {"libc.a", "crt1-command.o", "libclang_rt.builtins.a"}
+                if eh == "eh":
+                    libraries |= {"libunwind.a", "libc++abi.a"}
+                if catalog is not None:
+                    if set(tree.json(receipt)["c_runtime"]) != libraries:
+                        raise ValueError("unexpected WASIp1 libraries in the Rust profile " + flavor)
+                    inputs.extend((receipt, f"{folder}/sysroot.tar.xz"))
+                inputs.extend(f"lib/{triple}/{flavor}/{name}" for name in sorted(libraries))
+    if catalog is not None and (catalog["format"] != "wros-rust-stdlib-v1" or catalog["profiles"] != expected):
+        raise ValueError("expected the sixteen WROS Rust sysroot packages")
     return inputs
 
 
@@ -897,6 +926,8 @@ def package_plan(tree, platform_name, language, mode):
         resources = "share/toolchains/portable/sysroots"
         roots = [root for root in roots if root != resources and not root.startswith(resources + "/")]
         roots.extend(cc_release_inputs(tree, cc_release))
+    if language == "rust" and mode != "bindings":
+        roots.extend(rust_release_inputs(tree, mode))
     files = tree.files(roots)
     if mode == "binary" and language in ("objc", "objcpp"):
         # The archive receipts identify the source manifests from their build.
@@ -967,6 +998,13 @@ def source_build(directory, scratch, language, args):
                    "--output", directory / "bin/wrwat"]
         if args.rust_bin:
             command += ["--rust-bin", args.rust_bin]
+    elif language == "rust":
+        command = [sys.executable, "-I", "-B", directory / "src/compilers/rust/rebuild.py",
+                   "--work", scratch / "build", "--prefix", directory,
+                   "--download-cache", args.prefix / ".cache/sha256",
+                   "--jobs", str(args.jobs or 4), "--sysroots"]
+        if args.rust_bin:
+            command.extend(("--rust-bin", args.rust_bin))
     elif language in ("objc", "objcpp"):
         if not args.bootstrap:
             raise ValueError("a GNUstep source build requires --bootstrap /path/to/host-llvm")
@@ -1107,6 +1145,9 @@ def install(tree, args):
                 os.link(first, target)
         if args.action == "rebuild" and language in COMMANDS:
             source_build(stage, work, language, args)
+        if language == "rust" and mode == "binary":
+            subprocess.run([sys.executable, "-I", "-B", stage / "src/compilers/rust/bundle.py",
+                            "--sdk", stage], check=True, stdout=sys.stderr)
         if language in CFAMILY:
             # Fully validate and expand the guest sysroot before publishing a read-only installation.
             subprocess.run([sys.executable, "-I", "-B", stage / "install/portable_cc.py",
@@ -1172,7 +1213,7 @@ def main():
         result = dict(commit=args.commit, platforms=PLATFORMS, host=host, host_cpu=host_info(),
                       native=COMMANDS | ({"nim": "wrnim.py"} if host in HOSTS else {}),
                       host_selections=sorted([*selections, "nim"]) if host in HOSTS else selections,
-                      rust_modes=["bindings"],
+                      rust_modes=["binary", "source", "bindings"] if "rust" in selections else ["bindings"],
                       bindings={"rust": "upstream wasm32-unknown-unknown with --mode bindings --no-mte"},
                       deferred_toolchains={lang: "awaiting per-memory ADM port" for lang in DEFERRED})
     else:

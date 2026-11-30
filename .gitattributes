@@ -50,3 +50,23 @@
 /bin/packages/linux-armhf/wrnim/wrnim-lower-298f42e0a93de7857c1d.tar.xz filter=lfs diff=lfs merge=lfs -text
 /bin/packages/linux-i686/wrnim/wrnim-lower-24dbcedf563bd25bb179.tar.xz filter=lfs diff=lfs merge=lfs -text
 /bin/packages/linux-x86_64/wrnim/wrnim-lower-31f67e09e99642bbac7e.tar.xz filter=lfs diff=lfs merge=lfs -text
+
+# WROS Rust native compiler and guest standard-library bundles
+/bin/packages/linux-x86_64/wrrs/wrrs-0cc10dd0771a55d3f296.tar.xz filter=lfs diff=lfs merge=lfs -text
+/bin/packages/linux-x86_64/wrrs/wrrs-librustc-driver-aff9448c053be314-so-d325317e67517f21ad51.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm32-wasip1-threads/core3.0-eh-nomte/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm32-wasip1-threads/core3.0-noeh-nomte/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm32-wasip1/core3.0-eh-nomte/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm32-wasip1/core3.0-noeh-nomte/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm64-wasip1-threads/core3.0-eh-mte-adm16/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm64-wasip1-threads/core3.0-eh-nomte/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm64-wasip1-threads/core3.0-noeh-nomte/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm64-wasip1/core3.0-eh-mte-adm16/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm64-wasip1/core3.0-eh-nomte-adm16/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm64-wasip1/core3.0-eh-nomte/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm64-wasip1/core3.0-noeh-mte-adm16/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm64-wasip1/core3.0-noeh-nomte-adm16/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text
+/lib/rust/wasm64-wasip1/core3.0-noeh-nomte/sysroot.tar.xz filter=lfs diff=lfs merge=lfs -text

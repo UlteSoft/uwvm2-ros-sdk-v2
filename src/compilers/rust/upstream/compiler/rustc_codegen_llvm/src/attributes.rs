@@ -142,6 +142,11 @@ pub(crate) fn sanitize_attrs<'ll, 'tcx>(
 ) -> SmallVec<[&'ll Attribute; 4]> {
     let mut attrs = SmallVec::new();
     let enabled = tcx.sess.sanitizers() - sanitizer_fn_attr.disabled;
+    if tcx.sess.target.wasm_adm_bits() >= 4
+        && sanitizer_fn_attr.disabled.contains(SanitizerSet::MEMTAG)
+    {
+        attrs.push(llvm::CreateAttrString(cx.llcx, "wros.no_memtag"));
+    }
     if enabled.contains(SanitizerSet::ADDRESS) || enabled.contains(SanitizerSet::KERNELADDRESS) {
         attrs.push(llvm::AttributeKind::SanitizeAddress.create_attr(cx.llcx));
     }

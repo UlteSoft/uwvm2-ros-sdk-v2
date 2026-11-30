@@ -99,6 +99,7 @@ def main():
     p.add_argument("--herbceptions", action=argparse.BooleanOptionalAction)
     p.add_argument("--max-memory-pages", type=int)
     p.add_argument("--sjlj", action=argparse.BooleanOptionalAction)
+    p.add_argument("--reactor", action="store_true")
     p.add_argument("--as-driver", action="store_true")
     p.add_argument("--entry", type=Path)
     p.add_argument("--main-class")
@@ -119,7 +120,8 @@ def main():
     if args.platform != selection["platform"] or args.language != selection["language"]:
         p.error("the requested platform and language must match the installed SDK selection")
     # wrwat validates its import ABI. Each C-family driver checks the ABI against its installed sysroot.
-    if args.language not in CFAMILY and args.language != "wat" and args.abi not in ("wasm32", "wasm64"):
+    if (args.language not in (*CFAMILY, "wat") and args.abi not in ("wasm32", "wasm64")
+            and (args.language != "rust" or args.abi != "wasm64_adm16")):
         p.error("this language supports wasm32 or wasm64 guest ABIs")
     env = dict(os.environ, TMPDIR=str(args.output.parent.resolve()), PYTHONDONTWRITEBYTECODE="1")
     if args.language not in CFAMILY and (args.I or args.D or args.export or args.std or args.link_library):
@@ -187,6 +189,8 @@ def main():
         if len(args.sources) != 1 or args.sources[0].suffix != ".rs":
             p.error("native wrrs takes one Rust crate root; declare its modules with mod")
         flags = ["--platform", args.platform, "--target", args.abi, "--core", args.core]
+        if args.reactor:
+            flags.append("--reactor")
         for key in ("memory64", "eh", "mte", "threads"):
             flags.append(("--" if getattr(args, key) else "--no-") + key)
         if args.O:

@@ -1,0 +1,10 @@
+set_project("rust-stdlib")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("rust-stdlib")
+    set_kind("binary")
+    set_language("rust")
+    add_files("main.rs")
+    set_wros_test_queries("abi", "rust-runtime")
+    add_wros_tests("int", "aot")
+target_end()

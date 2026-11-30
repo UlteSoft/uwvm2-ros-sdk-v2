@@ -30,7 +30,7 @@ xmake build
 xmake test -j1
 ```
 
-采用逐内存 ADM 的版本在五种 Linux ABI 上提供 C、C++、Objective-C、Objective-C++ 和 WAT，四个 C 系驱动默认选择 `wasm64_adm16`，开启 MTE 插桩和标准 Wasm EH，关闭线程。使用 `--no-eh` 可选用关闭异常处理的 sysroot。Objective-C 系列使用 generic 平台。`--language rust --mode bindings --no-mte` 可安装配合外部编译器使用的 Rust 绑定。AssemblyScript 有界驱动、Go、TinyGo、打包的 Rust、Java、JavaScript、TypeScript、Python 与 Zig 工具链仍需迁移旧的编译器、运行时或指针表示。仓库保留其源码和平台绑定。
+采用逐内存 ADM 的版本在五种 Linux ABI 上提供 C、C++、Objective-C、Objective-C++ 和 WAT，四个 C 系驱动默认选择 `wasm64_adm16`，开启 MTE 插桩和标准 Wasm EH，关闭线程。使用 `--no-eh` 可选用关闭异常处理的 sysroot。Objective-C 系列使用 generic 平台。Linux x86-64 上，`--language rust` 安装 `wrrs` 和 16 套 WASIp1 标准库。Rust 默认目标为 `wasm64_adm16-wasip1`，开启 MTE 和 EH，关闭线程。`--language rust --mode bindings --no-mte` 可安装配合外部编译器使用的 Rust 绑定。AssemblyScript 有界驱动、Go、TinyGo、Java、JavaScript、TypeScript、Python 与 Zig 工具链仍需迁移旧的编译器、运行时或指针表示。仓库保留其源码和平台绑定。[Rust 手册](document/zh/languages/rust.md)
 
 所选 SDK 提交固定 VM、其源码树和各宿主的发行资产。源码构建使用独立命令 `rebuild`。[宿主工具](document/zh/host-tools.md) · [源码重建说明](document/zh/install-xmake.md#从源码重建编译器)
 

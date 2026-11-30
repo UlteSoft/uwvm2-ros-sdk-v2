@@ -1,30 +1,32 @@
 # Rust
 
-Current ADM SDKs provide the Rust bindings through `install --language rust --mode bindings --no-mte`. Use upstream rustc with the wasm32-unknown-unknown target. The bundled Rust compiler awaits its ADM port. [Published toolchains](../cfamily-release.md)
+The Linux x86-64 Rust selection installs `wrrs`, the matching native Rust compiler, and prebuilt WASIp1 standard libraries. It also installs the SDK's Wasm backend and the exact WASIp1 C runtime for each profile. Rust bindings are independent of the C headers.
 
-## Earlier SDK revisions
-
-The default ABB Rust selection installs native Rust 1.98.0 `wrrs`, its matching compiler library, and the SDK's Wasm Clang and LLD. The Linux x86-64 host must provide glibc with `GLIBC_2.39`, libstdc++ with `GLIBCXX_3.4.32`, libgcc and zlib. Set `revision` to the full published SDK commit containing the two Rust package entries and run the installer from your project directory.
+Download the root `install.py` from the selected SDK revision. From your project directory, run the installer with that revision's full Git commit.
 
 ```sh
-python3 -I -B install.py install --commit "$revision" --platform abb --language rust --prefix "$PWD/sdk" > selection.json
+python3 -I -B install.py install --commit "$revision" --platform generic --language rust --prefix "$PWD/sdk" > selection.json
 export UWVM_ROS_SDK_ROOT="$(python3 -c 'import json; print(json.load(open("selection.json"))["directory"])')"
+"$UWVM_ROS_SDK_ROOT/bin/wrrs" main.rs -o guest.wasm
 ```
 
-`wrrs` compiles an external `no_std` crate using built-in target specifications and the SDK's sources for `core`, its macros and compiler intrinsics. Each build creates its guest sysroot beside the output. Both pointer widths use the packaged linker. There is no Rustup setup step.
+A standard Rust program starts at `fn main()`. It can use `std`, `core`, `alloc`, and the `uwrosv2` crate. Copy `examples/rust/std` from the installation to a project directory to run `xmake build` and `xmake test`. The example requests the VM's local Rust runtime permissions and the ROS ABI query.
+
+## Profiles
+
+The default is `wasm64_adm16-wasip1`, with standard Wasm EH, MTE instrumentation and a single thread. The three shipped pointer ABIs are `wasm32`, `wasm64` and `wasm64_adm16`. The last one uses 64-bit pointers in a memory with sixteen ignored upper bits. The MTE tag occupies a four-bit field selected by the VM. To select a profile explicitly, use `--target`, `--[no-]eh`, `--[no-]threads` and `--[no-]mte`.
 
 ```sh
-"$UWVM_ROS_SDK_ROOT/bin/wrrs" main.rs -o guest.wasm
-"$UWVM_ROS_SDK_ROOT/bin/wrrs" --edition 2024 --library sensors ./sensors/lib.rs main.rs -o guest.wasm
-"$UWVM_ROS_SDK_ROOT/bin/wrrs" --target wasm64 --memory64 main.rs -o guest64.wasm
+"$UWVM_ROS_SDK_ROOT/bin/wrrs" --target wasm32 --no-eh main.rs -o guest32.wasm
+"$UWVM_ROS_SDK_ROOT/bin/wrrs" --target wasm64_adm16 --threads --no-mte main.rs -o threaded.wasm
 ```
 
-To build the compiler itself with the current SDK, use the `rebuild` action with `--jobs 8` and the selected platform and language. This selects the editable compiler and LLVM sources and the three official Rust 1.97.1 stage0 archives for x86-64 Linux. The installer verifies the Git/LFS inputs. The rebuild checks each archive against Rust's `src/stage0` lock and installs the bootstrap toolchain in its work directory. Cargo resolves its packages offline. Provide Python 3.12+, native C and C++ compilers with system development headers, CMake, Ninja, Git and GNU binutils. An explicitly supplied `--rust-bin /path/to/1.97.1/bin` uses an existing matching host toolchain and skips the three archive downloads.
+The 24-request matrix has 16 standard-library sysroots. The eight requests for MTE on plain wasm32 or wasm64 fail before compilation. EH profiles use Rust's unwinding panic runtime. The other profiles use panic abort. Threaded profiles import a bounded `env.memory` and require the VM to grant thread-spawn permission. Use `--shared-memory-pages` to select the maximum in 64 KiB pages. The local Xmake test creates a matching memory provider.
 
-Define a `#[panic_handler]` and export `_start`. Edition 2021 is the default. The universal crate is available as `uwrosv2` and `u2rosv2`. In the ABB SDK, `abb` and `wros_observation` name the same adapter. Its `ros1` module exposes the RAPID message and service types. Copy `examples/abb/rust/ros1` outside the SDK and build it with Xmake. [Xmake guide](../install-xmake.md)
+The compiler also accepts `wasm32_admM` and `wasm64_admM`, where `M` is a positive integer smaller than the pointer width. MTE requires at least four ignored bits. For an extra ABI, build the matching WASIp1 and Rust libraries and use `--sysroot` to select their prefix. Use `src/qualification/rust/adm.py` to reproduce the compiler and VM probes for `wasm32_adm1`, `wasm32_adm4`, `wasm64_adm7` and `wasm64_adm23`.
 
-The defaults are wasm32, Wasm Core 3, standard Wasm EH, WasmMTE and a single thread. `--no-eh` selects panic-abort code generation. With EH enabled rustc emits unwind-capable cleanup pads and the application supplies the panic handler. The supplied examples trap on panic. This guest environment supplies Rust core and compiler intrinsics. It has no Rust std panic catcher or allocator. `--no-mte` disables WasmMTE independently. `--memory64` gates the VM capability and `--target` selects the pointer ABI. A wasm32 `--threads` build imports a bounded shared memory. The deployment must supply its owner. Rust thread spawning and the wasm64 thread ABI are outside this profile.
+MTE covers stack and static objects through the native compiler and heap allocations through the selected WASIp1 allocator. Proven elimination of a linear-memory access also eliminates the need for a tag check on that access. The compiler preserves the applicable checks when a safe API uses unsafe operations internally.
 
-For the upstream bindings-only path, select `--mode bindings --no-mte` and provision the upstream `wasm32-unknown-unknown` target before going offline. This Xmake mode uses `WROS_RUSTC` or the upstream rustc on PATH with wasm32, single-threading and abort-on-panic. [Upstream Rust target documentation](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html)
+The Rust SDK compiles Core WebAssembly with WASIp1 imports. It rejects WASIp2, WASIp3 and Component Model targets. Guest programs request filesystem, clock, environment and thread access through VM policy.
 
-A fresh offline stage1 build from the frozen SDK reproduced both native ELF files and tar.xz archives byte for byte. Candidate ba811556 installed the binary Rust compiler directly from GitHub and compiled ABB wasm32 and wasm64 guests for INT and LLVM AOT. This candidate used external Xmake and VM for execution. [Source and binary comparison, imports and guest cases](../../qualification/abb-rust-ba811556.json)
+A freestanding `#![no_std]` crate with a panic handler and an exported `_start` can use `wrrs --reactor`. In Xmake set `set_wros_profile({reactor = true})`. Use `--library NAME ROOT.rs` to compile a local dependency and `--edition` to select the source edition. The source distributions and reproducible build instructions are recorded in the Rust compiler sources.

@@ -12,7 +12,8 @@ if os.isfile(path.join(sdk, "bin/wrwat")) then
     end
     set_defaultarchs("wasm64_adm16")
     set_allowedarchs(archs)
-elseif os.isfile(path.join(sdk, "share/toolchains/portable/distribution.json")) then
+elseif os.isfile(path.join(sdk, "bin/wrrs")) or
+    os.isfile(path.join(sdk, "share/toolchains/portable/distribution.json")) then
     -- The public C-family selection owns this catalog. Script backends keep theirs under libexec.
     set_defaultarchs("wasm64_adm16")
     set_allowedarchs("wasm32", "wasm64", "wasm64_adm16")
@@ -70,7 +71,7 @@ end
 function set_wros_profile(profile)
     for name, value in pairs(profile) do
         if name == "abi" or name == "core" or name == "memory64" or name == "eh" or name == "threads"
-            or name == "max_memory_pages" or name == "mte" or name == "sjlj" or name == "herbceptions" or name == "std" or name == "as_driver" then
+            or name == "max_memory_pages" or name == "reactor" or name == "mte" or name == "sjlj" or name == "herbceptions" or name == "std" or name == "as_driver" then
             set_values("wros." .. name, tostring(value))
         else
             set_values("wros.unknown", name)

@@ -29,8 +29,20 @@ def register(source):
         if (set(packages) != set(artifacts) or artifacts.get("wrrs") != ["bin/wrrs", "bin/rustc"]
                 or any(key != "wrrs" and not key.startswith("wrrs-") for key in packages)):
             raise ValueError("expected a complete native wrrs package descriptor")
-        owner = manifest["selections"]["rust"]
-        previous = set(owner["artifacts"])
+        scripts = "src/compilers/rust"
+        licenses = {f"{scripts}/upstream/{name}": f"share/licenses/rust/{name}" for name in (
+            "COPYRIGHT", "LICENSE-APACHE", "LICENSE-MIT", "LICENSES", "license-metadata.json")}
+        owner = {"support_roots": [f"{scripts}/{name}" for name in (
+                    "driver.py", "profiles.py", "lower.py", "bundle.py", "runtime.rs", "wasi_signatures.py", "UPSTREAM.json")]
+                 + ["src/compilers/cc/policy", *licenses],
+                 "source_roots": [f"{scripts}/{name}" for name in (
+                    "upstream", "rebuild.py", "build_sysroots.py")]
+                 + ["src/compilers/package_native.py", "src/compilers/official_dist.py"],
+                 "support_map": {"src/compilers/cc/policy": "install", **licenses},
+                 "host_tools": {name: [f"share/toolchains/portable/bin/{name}"]
+                                for name in ("clang", "llvm-ar", "wasm-ld")}}
+        previous = set(manifest["selections"].get("rust", {}).get("artifacts", {}))
+        manifest["selections"]["rust"] = owner
         if (set(manifest["packages"]) - previous) & set(packages):
             raise ValueError("Rust package key collides with a different release")
         for key in previous:

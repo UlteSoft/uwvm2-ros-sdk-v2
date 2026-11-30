@@ -30,8 +30,9 @@ function configure(target, sdk)
     assert(core == "3.0" or core == "mvp", "core must be 3.0 or mvp")
     local abi = value(target, "abi") or target:arch()
     local width, ignored = abi:match("^wasm(%d+)_adm(%d+)$")
+    local rust_native = lang == "rust" and selected.mode ~= "bindings"
     if width then
-        assert((cfamily or lang == "wat") and (width == "32" or width == "64")
+        assert((cfamily or lang == "wat" or (rust_native and abi == "wasm64_adm16")) and (width == "32" or width == "64")
                and tostring(tonumber(ignored)) == ignored and tonumber(ignored) < tonumber(width),
                "invalid WasmADM pointer ABI")
     else
@@ -41,8 +42,11 @@ function configure(target, sdk)
     local rust_bindings = lang == "rust" and selected.mode == "bindings"
     local eh = boolean(target, "eh", core == "3.0" and not rust_bindings and lang ~= "as")
     local adm_bits = tonumber(ignored) or 0
-    local mte = boolean(target, "mte", not rust_bindings and (not cfamily or adm_bits >= 4))
-    assert(not cfamily or not mte or adm_bits >= 4, "C-family MTE requires at least four ADM bits")
+    local per_memory_mte = cfamily or rust_native
+    local mte = boolean(target, "mte", not rust_bindings and (not per_memory_mte or adm_bits >= 4))
+    assert(not per_memory_mte or not mte or adm_bits >= 4, "MTE requires at least four ADM bits")
+    assert(not value(target, "reactor") or lang == "rust", "reactor selects a Rust no_std entry")
+    local reactor = rust_native and boolean(target, "reactor", false)
     local threaded_platform = target:plat() == "wasm-wasip1-threads"
     local threads = boolean(target, "threads", threaded_platform)
     assert(not threaded_platform or threads, "the threaded Xmake platform requires threads")
@@ -83,6 +87,7 @@ function configure(target, sdk)
     local queries = table.wrap(value(target, "queries"))
     for _, query in ipairs(queries) do
         assert(query == "abi" or query == "realtime-clock" or (query == "python-runtime" and lang == "py")
+               or (query == "rust-runtime" and rust_native)
                or (query == "go-runtime" and (lang == "go" or lang == "tinygo")), "unknown local test query: " .. tostring(query))
     end
     for _, setting in ipairs({"syslinks", "linkdirs", "cxflags", "cflags", "cxxflags", "ldflags",
@@ -98,7 +103,7 @@ function configure(target, sdk)
         core = core, memory64 = memory64, max_memory_pages = max_memory_pages, threads = threads, eh = eh, sjlj = sjlj, mte = mte, exports = exports, libraries = libraries,
         main_class = value(target, "main_class"), entry = value(target, "entry"), as_driver = boolean(target, "as_driver", false),
         operations = operations, wasip1_imports = wasip1_imports, queries = queries,
-        std = value(target, "std"), herbceptions = boolean(target, "herbceptions", true)})
+        reactor = reactor, std = value(target, "std"), herbceptions = boolean(target, "herbceptions", true)})
 end
 
 function build(target)
@@ -128,6 +133,7 @@ function build(target)
         assert(sym == "debug", "unsupported debug option")
         table.insert(args, "-g")
     end
+    if req.reactor then table.insert(args, "--reactor") end
     for _, name in ipairs(req.operations) do table.join2(args, {"--operation", name}) end
     for _, name in ipairs(req.wasip1_imports) do table.join2(args, {"--wasip1-import", name}) end
     for _, name in ipairs(req.libraries) do table.join2(args, {"--link-library", name}) end
@@ -145,6 +151,7 @@ function run(target, engine, istest)
     local args = {"-I", "-B", path.join(req.sdk, "tools/xmake/run_guest.py"), path.absolute(target:targetfile()),
         "--engine", engine, "--core", req.core, req.mte and "--mte" or "--no-mte", req.eh and "--eh" or "--no-eh",
         req.memory64 and "--memory64" or "--no-memory64", req.threads and "--threads" or "--no-threads"}
+    if req.abi:match("_adm[1-9]%d*$") then table.insert(args, "--adm") end
     for _, query in ipairs(req.queries) do table.join2(args, {"--query", query}) end
     if istest then
         return os.execv("python3", args, {try = true}) == 0

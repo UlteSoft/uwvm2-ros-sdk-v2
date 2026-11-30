@@ -178,7 +178,7 @@ s! {
     }
 
     pub struct pthread_attr_t {
-        size: [c_long; 9],
+        size: [c_long; if size_of::<c_long>() == 8 { 7 } else { 9 }],
     }
 
     pub struct pthread_mutexattr_t {
@@ -198,19 +198,19 @@ s! {
     }
 
     pub struct pthread_cond_t {
-        size: [*mut c_void; 12],
+        size: [*mut c_void; if size_of::<c_long>() == 8 { 6 } else { 12 }],
     }
 
     pub struct pthread_mutex_t {
-        size: [*mut c_void; 6],
+        size: [*mut c_void; if size_of::<c_long>() == 8 { 5 } else { 6 }],
     }
 
     pub struct pthread_rwlock_t {
-        size: [*mut c_void; 8],
+        size: [*mut c_void; if size_of::<c_long>() == 8 { 7 } else { 8 }],
     }
 
     pub struct pthread_barrier_t {
-        size: [*mut c_void; 5],
+        size: [*mut c_void; if size_of::<c_long>() == 8 { 4 } else { 5 }],
     }
 }
 

@@ -80,7 +80,7 @@ python3 install.py install --commit "$REV" --platform unitree --language cpp --p
 
 `generic` 安装通用场景 ABI。`unitree` 额外提供 Go2 低层状态只读契约与 `examples/unitree/<language>`。示例在 guest 内存中解码一份录制的驱动返回值。采集实时遥测需要部署方提供匹配的驱动及能力授权。安装后的平台手册位于 `platform/<platform>/README.zh.md`。[固定版本的 Unitree 提供方契约](https://github.com/UlteSoft/wasmros-deployer/blob/69e5e1be8fe3d669af962e5f63c147959ec45ad7/tests/support/unitree_low_state_contract.txt)
 
-采用逐内存 ADM 的版本在五种 Linux ABI 上提供 C、C++、Objective-C、Objective-C++ 和 WAT，Objective-C 系列使用 generic 平台。`--language rust --mode bindings --no-mte` 可安装配合外部编译器使用的 Rust 绑定。AssemblyScript 有界驱动、Go、TinyGo、打包的 Rust、Java、JavaScript、TypeScript、Python 与 Zig 工具链仍需迁移旧的编译器、运行时或指针表示。仓库保留其源码和平台绑定。
+采用逐内存 ADM 的版本在五种 Linux ABI 上提供 C、C++、Objective-C、Objective-C++ 和 WAT，Objective-C 系列使用 generic 平台。Linux x86-64 上，`--language rust` 安装原生 `wrrs` 和预编译 WASIp1 标准库。`--language rust --mode bindings --no-mte` 可安装配合外部编译器使用的 Rust 绑定。AssemblyScript 有界驱动、Go、TinyGo、Java、JavaScript、TypeScript、Python 与 Zig 工具链仍需迁移旧的编译器、运行时或指针表示。仓库保留其源码和平台绑定。
 
 厂商绑定放在 `include/u2rosv2/platform`，通用接口放在 `include/u2rosv2/universal`。
 

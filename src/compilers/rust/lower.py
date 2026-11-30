@@ -1,64 +1,112 @@
-"""Lower a wrrs crate graph with the SDK's native LLVM and check the final guest imports."""
-import argparse
+#!/usr/bin/python3
+"""Run the SDK WebAssembly backend on Rust bitcode before linking a guest."""
 from pathlib import Path
+import os
 import subprocess
 import sys
+import tempfile
 
-SDK = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(SDK / "install"))
-from artifacts import read_bounded
-from compiler import compiler_environment
-from frontend import audit, shared_memory_link_flags
-from guest_profile import Profile
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from profiles import SDK, c_library_dir, link_flags, select
+from compiler import compiler_environment, expand_responses
+
+TOOLS = Path("share/toolchains/portable/bin")
+BITCODE_MAGICS = (b"BC\xc0\xde", b"\xde\xc0\x17\x0b")
+WASM_MAGIC = b"\0asm"
 
 
-def lower(args):
-    profile = Profile(int(args.target[4:]), "1.0" if args.core == "mvp" else "3.0",
-                      args.shared_memory_pages is not None, args.mte, "eh" if args.eh else "noeh")
-    profile.memory64_enabled(args.memory64)
-    tools = SDK / "share/toolchains/portable"
-    clang = tools / "bin/clang"
-    linker = tools / "bin/wasm-ld"
-    if not clang.is_file() or not linker.is_file():
-        raise ValueError("the Rust selection requires its packaged native Clang and wasm-ld")
-    env = compiler_environment(tools)
-    common = [clang, "--no-default-config", "--target=" + profile.triple, *profile.llvm_feature_flags(),
-              "-fsanitize=memtag" if profile.mte else "-fno-sanitize=memtag"]
-    if args.eh:
-        common += ["-fwasm-exceptions", "-mllvm", "-wasm-use-legacy-eh=false"]
+def magic(path):
+    with path.open("rb") as stream:
+        return stream.read(4)
+
+
+def lower_bitcode(sdk, profile, source, output, *, optimize="2", debug=False):
+    tools = sdk / TOOLS
+    flags = ["--no-default-config", "--target=" + profile.triple,
+             *profile.llvm_feature_flags(), "-O" + optimize]
+    # rustc has already marked functions and globals. Clang input is LLVM IR.
+    if profile.exceptions == "eh":
+        flags.extend(("-fwasm-exceptions", "-mllvm", "-wasm-use-legacy-eh=false"))
     else:
-        common += ["-fno-exceptions", "-mno-exception-handling"]
-    objects = []
-    for bitcode in args.crates:
-        obj = bitcode.with_suffix(".o")
-        subprocess.run([*common, "-O" + args.O, *(["-g"] if args.g else []),
-                        "-c", bitcode, "-o", obj], env=env, check=True)
-        objects.append(obj)
-    link = [*common, "-fuse-ld=" + str(linker), "-nostdlib", "-Wl,--no-entry,--export=_start",
-            *shared_memory_link_flags(profile, args.shared_memory_pages), *objects]
-    # Rust provides core and compiler_builtins for every selected profile. Pull in
-    # additional WASI/C++ ABI unwinding helpers only when their exact SDK profile exists.
-    if profile.mte and args.eh and not profile.threads and profile.wasm_version == "3.0":
-        lib = SDK / "lib" / profile.triple / "core3.0-eh-mte"
-        link.extend(lib / name for name in ("libc++abi.a", "libunwind.a", "libc.a", "libclang_rt.builtins.a"))
-    if not args.g:
-        link.append("-Wl,--strip-debug")
-    output = Path("guest.wasm")
-    subprocess.run([*link, "-o", output], env=env, check=True)
-    audit(read_bounded(output), profile, args.shared_memory_pages, memory64=args.memory64)
+        flags.extend(("-fno-exceptions", "-mno-exception-handling"))
+    if debug:
+        flags.append("-g")
+    subprocess.run([tools / "clang", *flags, "-x", "ir", "-c", source, "-o", output],
+                   env=compiler_environment(tools.parent), check=True)
+    if magic(output) != WASM_MAGIC:
+        raise ValueError("Rust bitcode lowering did not produce a Wasm object")
+
+
+def lower_rlib(sdk, profile, source, output, work):
+    """Retain rustc metadata and rebuild the archive index over native Wasm objects."""
+    tools = sdk / TOOLS
+    ar = tools / "llvm-ar"
+    with tempfile.TemporaryDirectory(prefix="rlib-", dir=work) as temp:
+        work = Path(temp)
+        members = subprocess.check_output([ar, "t", source], text=True).splitlines()
+        if not members or len(members) != len(set(members)) or any(
+                Path(name).name != name or name in ("", ".", "..") for name in members):
+            raise ValueError("invalid Rust library member names")
+        subprocess.run([ar, "x", source], cwd=work, check=True)
+        for name in members:
+            member = work / name
+            kind = magic(member)
+            if kind in BITCODE_MAGICS:
+                compiled = work / "lowered"
+                lower_bitcode(sdk, profile, member, compiled)
+                compiled.replace(member)
+            elif name != "lib.rmeta" and kind != WASM_MAGIC:
+                raise ValueError("unexpected non-Wasm Rust library member: " + name)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run([ar, "rcsD", output, *members], cwd=work, check=True)
+
+
+def ld(sdk, profile, incoming, work, *, optimize="2", debug=False, pages=None, reactor=False, runtime_root=None):
+    libs = c_library_dir(Path(runtime_root) if runtime_root else sdk, profile)
+    tools = sdk / TOOLS
+    args = []
+    expanded = expand_responses(incoming, Path.cwd())
+    if expanded[:2] == ["-flavor", "wasm"]:
+        expanded = expanded[2:]
+    for item in expanded:
+        # Normalize upstream Rust's provisional WASI threads linker options.
+        # The exact memory flags below come from the selected WROS profile.
+        if item in ("--import-memory", "--export-memory", "--shared-memory") or item.startswith(
+                ("--max-memory=", "--memory-adm-bits=")):
+            continue
+        path = Path(item)
+        if not item.startswith("-") and path.is_file() and magic(path) in BITCODE_MAGICS:
+            output = work / f"{len(args)}.o"
+            lower_bitcode(sdk, profile, path, output, optimize=optimize, debug=debug)
+            args.append(output)
+        else:
+            args.append(item)
+    flags = link_flags(profile, pages, import_memory=pages is not None, reactor=reactor)
+    runtime = [libs / "libc.a", libs / "libclang_rt.builtins.a"]
+    if profile.exceptions == "eh":
+        runtime.extend(libs / name for name in ("libunwind.a", "libc++abi.a"))
+    if not reactor:
+        args.insert(0, libs / "crt1-command.o")
+    subprocess.run([tools / "wasm-ld", "-m", "wasm" + str(profile.address_bits),
+                    "-L" + str(libs), *flags, *args, *runtime],
+                   env=compiler_environment(tools.parent), check=True)
+
+
+def main():
+    # Only wrrs sets this private subprocess contract. The public driver checks
+    # the profile before allowing rustc to call the linker.
+    import json
+
+    options = json.loads(os.environ["WROS_RUST_LINK"])
+    profile = select(**options.pop("profile"))
+    work = Path(os.environ["TMPDIR"])
+    with tempfile.TemporaryDirectory(prefix="link-", dir=work) as temp:
+        ld(SDK, profile, sys.argv[1:], Path(temp), **options)
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--target", required=True, choices=("wasm32", "wasm64"))
-    cli.add_argument("--core", required=True, choices=("3.0", "mvp"))
-    for flag in ("eh", "mte", "memory64"):
-        cli.add_argument("--" + flag, required=True, action=argparse.BooleanOptionalAction)
-    cli.add_argument("--shared-memory-pages", type=int)
-    cli.add_argument("-O", choices=list("0123sz"), required=True)
-    cli.add_argument("-g", action="store_true")
-    cli.add_argument("crates", type=Path, nargs="+")
     try:
-        lower(cli.parse_args())
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        sys.exit(f"wrrs: {error}")
+        main()
+    except (KeyError, OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(f"wrrs linker: {error}")

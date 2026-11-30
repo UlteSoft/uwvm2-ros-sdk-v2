@@ -1,0 +1,117 @@
+{
+  "archive": {
+    "bytes": 16055848,
+    "sha256": "13423ad2cecda390dfe37787baea42bd4e875bd06d49c73d93d9df339e18c1e3"
+  },
+  "c_runtime": {
+    "crt1-command.o": {
+      "bytes": 1860,
+      "sha256": "33e1735bc74218fc8f30a3af3451c2442cf56d6ff237f1066c26bc606b4401b6"
+    },
+    "libc.a": {
+      "bytes": 3493298,
+      "sha256": "79337db58e33c5a6b5ada9c9bf5de3d73a44a908e58563f996cbffe561373404"
+    },
+    "libclang_rt.builtins.a": {
+      "bytes": 482206,
+      "sha256": "a034a31a5869a522389906c57fb8fe6caabdc5f3c04cee5c4cebc2d7152eb56a"
+    }
+  },
+  "format": "wros-rust-stdlib-v1",
+  "libraries": {
+    "liballoc-667c4715f19d3078.rlib": {
+      "bytes": 7185712,
+      "sha256": "aee76af0ca8b440c885997cfdc15627697ceae4aa94ff6a70487375e55dcfe5f"
+    },
+    "libcfg_if-e7bc45fe92b83550.rlib": {
+      "bytes": 6506,
+      "sha256": "45968aa594a340dcf45903ebdde731388f370bc7d9269f298b7e003f7c9f5c0a"
+    },
+    "libcompiler_builtins-b5dda2dacb4c54cf.rlib": {
+      "bytes": 2289144,
+      "sha256": "e4003701051082963a2654467ed56351e3b8b40473ed2ba1e6ec074950f6b67e"
+    },
+    "libcore-8313342b3386adce.rlib": {
+      "bytes": 43436264,
+      "sha256": "035b4dffde9ea9693b7a3619cb7b4b7fc91943ae3e849532e53c654ed94c8263"
+    },
+    "libgetopts-5fa8b03536d7a265.rlib": {
+      "bytes": 238168,
+      "sha256": "2eb5567c2da44bd992d15e5ce454336a530e43504b29bff886b7aeddf7a65b90"
+    },
+    "libhashbrown-67ed835678f5e772.rlib": {
+      "bytes": 1678398,
+      "sha256": "7ec8d4212fe786d2728d24f550139665862f3a6dba7463a40ee457df71e1947c"
+    },
+    "liblibc-51bad92aacc1536e.rlib": {
+      "bytes": 366998,
+      "sha256": "6448426b876cdd0899827c115f72bcbe2e8ef6720da4c433787d62c30488c5d9"
+    },
+    "libpanic_abort-0dd4fa11b61b83de.rlib": {
+      "bytes": 4432,
+      "sha256": "64c1813a6cc71ee6fd1ac17cadf4afe60b86587378a229695dd190bf3017fa53"
+    },
+    "libproc_macro-b90601acd66ce669.rlib": {
+      "bytes": 1465760,
+      "sha256": "4c0dce76797507c49f3b874d4277a9c7a62e99d8386c17f47945c0eb33e47216"
+    },
+    "librustc_demangle-741136b67b318bb8.rlib": {
+      "bytes": 159760,
+      "sha256": "8c113cb71ccdd49438db214524d2f34dae13975f6d6a058950f87f7b4ed801e6"
+    },
+    "librustc_literal_escaper-97578788af1ff2b3.rlib": {
+      "bytes": 122844,
+      "sha256": "aeff35019172e6362a6760818ef1d50cba5258748efc8c04755cee5abc4cd8d5"
+    },
+    "librustc_std_workspace_alloc-cf64a6e6939f33a1.rlib": {
+      "bytes": 3054,
+      "sha256": "6ff4700aad29490875f8543e8e1e0b1b2e48f908f954bf852e0b11835514ec1f"
+    },
+    "librustc_std_workspace_core-0e745d7b3c2f5e43.rlib": {
+      "bytes": 6794,
+      "sha256": "65413086ae974429e75d09313b15887505dce131ff2650d2e39682c2fa19c758"
+    },
+    "librustc_std_workspace_std-fd1933f3cdc213fe.rlib": {
+      "bytes": 7678,
+      "sha256": "45b9b178ec97e6f96f6928f4a98663fe5bb310a9b01fdb2db5166ae55e311dac"
+    },
+    "libstd.rlib": {
+      "bytes": 7743788,
+      "sha256": "762eff20c60c1ba1705b11a24f46c7db0796332ca076957438cf1e84ac7f800f"
+    },
+    "libstd_detect-78fec09fb8cfa79d.rlib": {
+      "bytes": 221062,
+      "sha256": "03fb9ac3e6d0986a9e8b643d42bd99697559a4dcda1be723367b02c9380f0b5e"
+    },
+    "libtest-f65905a44bb004e2.rlib": {
+      "bytes": 1532100,
+      "sha256": "f37e8644de1a23392466455b2b228095207b6e067eaf8b30164c2346a2d43320"
+    },
+    "libunwind-e090a4906c5cfb72.rlib": {
+      "bytes": 15686,
+      "sha256": "5f76bb211b8c8f3e8c4367e4bf21021390666dcefa13d9cdcb81e6146f80b36d"
+    },
+    "libwasip1-99b00785c5435d45.rlib": {
+      "bytes": 330246,
+      "sha256": "669f13b6b6e7a0a500ad2508a6f6d58e530d4003fc2529361e0620bc5da2840d"
+    }
+  },
+  "profile": {
+    "abi": "uwvm-preview1-memory64-extension",
+    "address_bits": 64,
+    "adm_bits": 16,
+    "exceptions": "noeh",
+    "extensions": [
+      "wasmadm",
+      "threads"
+    ],
+    "memtag_wire": null,
+    "mte": false,
+    "threads": true,
+    "triple": "wasm64-wasip1-threads",
+    "wasm_version": "3.0"
+  },
+  "rust_commit": "88d9e12ae178fab0fb5cc050a94da85685d449ea",
+  "rust_release": "1.98.0",
+  "rust_target": "wasm64-wasip1-adm16-threads"
+}

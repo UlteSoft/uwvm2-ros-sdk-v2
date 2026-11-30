@@ -210,7 +210,7 @@ def main():
     parser.add_argument("--no-mte", action="store_true", help="select compatibility bindings built by an external Rust compiler")
     parser.add_argument("--prefix", type=Path, default=Path.home() / ".local/share/wros-sdk")
     parser.add_argument("--bootstrap", type=Path, help="host LLVM installation for a C-family source build")
-    parser.add_argument("--rust-bin", type=Path, help="use an installed official Rust 1.98.0 host toolchain to rebuild wrwat")
+    parser.add_argument("--rust-bin", type=Path, help="use the pinned official host toolchain bin directory for a Rust or WAT rebuild")
     parser.add_argument("--jobs", type=int, metavar="N", help="parallel jobs for source rebuilds")
     args = parser.parse_args()
     if args.action == "install" and args.mode == "source":

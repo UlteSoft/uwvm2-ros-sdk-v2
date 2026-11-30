@@ -177,6 +177,8 @@ def main():
     group.add_argument("--rust-bin", type=Path, help="an installed official stage0 bin directory")
     parser.add_argument("--download-cache", type=Path, help="verified upstream distribution cache")
     parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--sysroots", action="store_true",
+                        help="also build and install the sixteen Rust standard libraries")
     parser.add_argument("--packages", type=Path, help="also write verified single-ELF release archives and a manifest fragment")
     args = parser.parse_args()
     if sys.platform != "linux" or platform.machine().lower() not in ("amd64", "x86_64"):
@@ -199,6 +201,11 @@ def main():
     subprocess.run([sys.executable, "-B", SRC / "x.py", "build", "--config", config, "--stage", "1",
                     "--jobs", str(args.jobs), "compiler/rustc"], cwd=SRC, check=True)
     files, system = publish_runtime(work / "build" / HOST / "stage1", prefix)
+    if args.sysroots:
+        subprocess.run([sys.executable, "-I", "-B", HERE / "build_sysroots.py", "--sdk", prefix,
+                        "--rust-bin", rust_bin, "--work", work / "stdlib", "--output", prefix,
+                        "--matrix", "--jobs", str(args.jobs)], check=True)
+        subprocess.run([sys.executable, "-I", "-B", HERE / "bundle.py", "--sdk", prefix], check=True)
     if args.packages:
         target = args.packages.resolve()
         target.mkdir(parents=True, exist_ok=True)
