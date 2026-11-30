@@ -42,6 +42,24 @@
       "sha256": "7711c8a3992700945dd9e282522205bf3f6dfd1787b69784f5624186424aad62",
       "host": "linux-aarch64",
       "path": "bin/packages/linux-aarch64/wrcc/wasm-ld-7fb2b2273800b9e1eb46.tar.xz"
+    },
+    "wrrs": {
+      "bytes": 13064,
+      "compressed_bytes": 4852,
+      "compressed_sha256": "3d2da0f6fe650aacd1659737488ecce786ab1ed888d61022171603f3be856c6b",
+      "format": "tar.xz",
+      "member": "wrrs",
+      "path": "bin/packages/linux-aarch64/wrrs/wrrs-3d2da0f6fe650aacd165.tar.xz",
+      "sha256": "a5f3e5e3ec6bca92b42901831939604e0f64860151a0c2a9eae4ce5575926a59"
+    },
+    "wrrs-librustc-driver-42ae3d52d70bb86f-so": {
+      "bytes": 139144792,
+      "compressed_bytes": 32717976,
+      "compressed_sha256": "ebe308c8e36c154e788bc8aa321298e2aaf6901f6fbf1bda8ac8191017049b2a",
+      "format": "tar.xz",
+      "member": "wrrs-librustc-driver-42ae3d52d70bb86f-so",
+      "path": "bin/packages/linux-aarch64/wrrs/wrrs-librustc-driver-42ae3d52d70bb86f-so-ebe308c8e36c154e788b.tar.xz",
+      "sha256": "d2a6f058e91f94b4e1d62aa46be3f7cfa0c16f48d81d57adae0fff846ae00f61"
     }
   },
   "selections": {
@@ -459,6 +477,65 @@
         "share/uwros/objc/wasm64-wasip1/core3.0-noeh-mte-adm16/runtime.json",
         "share/uwros/objc/wasm64-wasip1/core3.0-noeh-nomte-adm16/runtime.json",
         "share/uwros/objc/wasm64-wasip1/core3.0-noeh-nomte/runtime.json"
+      ]
+    },
+    "rust": {
+      "support_roots": [
+        "src/compilers/rust/driver.py",
+        "src/compilers/rust/profiles.py",
+        "src/compilers/rust/lower.py",
+        "src/compilers/rust/bundle.py",
+        "src/compilers/rust/runtime.rs",
+        "src/compilers/rust/wasi_signatures.py",
+        "src/compilers/rust/UPSTREAM.json",
+        "src/compilers/cc/policy",
+        "src/compilers/rust/upstream/COPYRIGHT",
+        "src/compilers/rust/upstream/LICENSE-APACHE",
+        "src/compilers/rust/upstream/LICENSE-MIT",
+        "src/compilers/rust/upstream/LICENSES",
+        "src/compilers/rust/upstream/license-metadata.json"
+      ],
+      "source_roots": [
+        "src/compilers/rust/upstream",
+        "src/compilers/rust/rebuild.py",
+        "src/compilers/rust/build_sysroots.py",
+        "src/compilers/rust/hosts.py",
+        "src/compilers/package_native.py",
+        "src/compilers/official_dist.py"
+      ],
+      "support_map": {
+        "src/compilers/cc/policy": "install",
+        "src/compilers/rust/upstream/COPYRIGHT": "share/licenses/rust/COPYRIGHT",
+        "src/compilers/rust/upstream/LICENSE-APACHE": "share/licenses/rust/LICENSE-APACHE",
+        "src/compilers/rust/upstream/LICENSE-MIT": "share/licenses/rust/LICENSE-MIT",
+        "src/compilers/rust/upstream/LICENSES": "share/licenses/rust/LICENSES",
+        "src/compilers/rust/upstream/license-metadata.json": "share/licenses/rust/license-metadata.json"
+      },
+      "host_tools": {
+        "clang": [
+          "share/toolchains/portable/bin/clang"
+        ],
+        "llvm-ar": [
+          "share/toolchains/portable/bin/llvm-ar"
+        ],
+        "wasm-ld": [
+          "share/toolchains/portable/bin/wasm-ld"
+        ]
+      },
+      "artifacts": {
+        "wrrs": [
+          "bin/wrrs",
+          "bin/rustc"
+        ],
+        "wrrs-librustc-driver-42ae3d52d70bb86f-so": [
+          "lib/librustc_driver-42ae3d52d70bb86f.so"
+        ]
+      },
+      "system_libraries": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6"
       ]
     }
   }

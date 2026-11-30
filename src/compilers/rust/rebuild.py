@@ -162,7 +162,7 @@ def package_release(files, prefix, output, system, host="linux-x86_64"):
         else:
             key, targets = "wrrs-" + re.sub("[^a-z0-9+-]", "-", Path(path).name.lower()), [path]
         archive = output / (key + ".tar.xz")
-        metadata = package(prefix / path, key, archive)
+        metadata = package(prefix / path, key, archive, host=host)
         immutable = output / (key + "-" + metadata["compressed_sha256"][:20] + ".tar.xz")
         os.replace(archive, immutable)
         packages[key] = dict(metadata, path=f"bin/packages/{host}/wrrs/{immutable.name}")
