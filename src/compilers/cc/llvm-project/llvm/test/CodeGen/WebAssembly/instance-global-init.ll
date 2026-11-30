@@ -9,6 +9,12 @@
 @negzero = addrspace(1) global float -0.0
 @payload = addrspace(1) constant double 0x7FF800000000000B
 
+; The text assembler must see the type before a function reads this global.
+define i32 @read_counter() {
+  %value = load volatile i32, ptr addrspace(1) @counter
+  ret i32 %value
+}
+
 ; CHECK: Type: GLOBAL
 ; CHECK: Opcode: I32_CONST
 ; CHECK-NEXT: Value: 2

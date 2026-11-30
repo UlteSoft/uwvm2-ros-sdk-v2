@@ -183,6 +183,27 @@ MCSymbolWasm *WebAssemblyAsmPrinter::getMCSymbolForFunction(
   return WasmSym;
 }
 
+MCSymbolWasm *
+WebAssemblyAsmPrinter::getInstanceGlobalSymbol(const GlobalVariable &GV) {
+  auto *Sym = static_cast<MCSymbolWasm *>(getSymbol(&GV));
+  if (!Sym->getType()) {
+    SmallVector<MVT, 1> VTs;
+    Type *GlobalVT = GV.getValueType();
+    // Function-specific subtargets are not needed here: WebAssembly
+    // coalesces features before isel, so use the TargetMachine's
+    // module-wide subtarget to compute legal value types.
+    auto &WasmTM = static_cast<const WebAssemblyTargetMachine &>(TM);
+    const WebAssemblySubtarget *ST = WasmTM.getSubtargetImpl();
+    const WebAssemblyTargetLowering &TLI = *ST->getTargetLowering();
+    computeLegalValueVTs(TLI, GV.getParent()->getContext(), GV.getDataLayout(),
+                         GlobalVT, VTs);
+
+    WebAssembly::wasmSymbolSetType(Sym, GlobalVT, VTs,
+                                   /*Mutable=*/!GV.isConstant());
+  }
+  return Sym;
+}
+
 void WebAssemblyAsmPrinter::emitGlobalVariable(const GlobalVariable *GV) {
   if (GV->hasCommonLinkage()) {
     OutContext.reportError(SMLoc(),
@@ -197,23 +218,7 @@ void WebAssemblyAsmPrinter::emitGlobalVariable(const GlobalVariable *GV) {
   }
 
   assert(!GV->isThreadLocal());
-  auto *Sym = static_cast<MCSymbolWasm *>(getSymbol(GV));
-  if (!Sym->getType()) {
-    SmallVector<MVT, 1> VTs;
-    Type *GlobalVT = GV->getValueType();
-    // Function-specific subtargets are not needed here: WebAssembly
-    // coalesces features before isel, so use the TargetMachine's
-    // module-wide subtarget to compute legal value types.
-    auto &WasmTM = static_cast<const WebAssemblyTargetMachine &>(TM);
-    const WebAssemblySubtarget *ST = WasmTM.getSubtargetImpl();
-    const WebAssemblyTargetLowering &TLI = *ST->getTargetLowering();
-    computeLegalValueVTs(TLI, GV->getParent()->getContext(),
-                         GV->getDataLayout(), GlobalVT, VTs);
-
-    WebAssembly::wasmSymbolSetType(Sym, GlobalVT, VTs,
-                                   /*Mutable=*/!GV->isConstant());
-  }
-
+  auto *Sym = getInstanceGlobalSymbol(*GV);
   if (Sym->isGlobal() && GV->hasInitializer()) {
     const Constant *Init = GV->getInitializer();
     // Preserve the scalar bit pattern, including signed zero and NaN payloads.
@@ -425,6 +430,15 @@ void WebAssemblyAsmPrinter::emitDecls(const Module &M) {
       // emitFunctionType in the loop below?
       getTargetStreamer()->emitFunctionType(WasmSym);
     }
+  }
+
+  // The assembly parser type-checks global.get/set as it reads a function.
+  // Definitions (and their scalar initializers) are printed after the code.
+  if (OutStreamer->hasRawTextSupport()) {
+    for (const GlobalVariable &GV : M.globals())
+      if (!GV.use_empty() &&
+          WebAssembly::isWasmVarAddressSpace(GV.getAddressSpace()))
+        getInstanceGlobalSymbol(GV);
   }
 
   for (auto &It : OutContext.getSymbols()) {
