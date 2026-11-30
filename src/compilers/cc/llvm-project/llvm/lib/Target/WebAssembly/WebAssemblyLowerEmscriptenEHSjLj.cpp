@@ -713,7 +713,7 @@ bool llvm::isWebAssemblyLongjmpableCall(const CallBase &Call) {
 // inner cleanupret. If a destructor longjmps, read the current stack field
 // after it unwinds. Restrict these reads to fixed, in-bounds stack storage.
 static bool isCleanupTailInstruction(Instruction &I) {
-  if (isa<GetElementPtrInst>(I))
+  if (isa<GetElementPtrInst, TruncInst>(I))
     return true;
   if (auto *II = dyn_cast<IntrinsicInst>(&I))
     return II->getIntrinsicID() == Intrinsic::lifetime_end &&
@@ -823,6 +823,11 @@ bool llvm::prepareWebAssemblySjLjCleanupPHIs(Function &F) {
       // Load metadata may describe state guaranteed only on a normal return.
       if (isa<LoadInst>(I))
         I.dropUnknownNonDebugMetadata();
+      // A moved projection of a stack field can run after an interrupted
+      // call as well. The original range proof for trunc nuw/nsw need not
+      // hold on that edge.
+      if (isa<TruncInst>(I))
+        I.dropPoisonGeneratingFlags();
     }
     Forward->splice(ForwardRet->getIterator(), From, First->getIterator(),
                     Ret->getIterator());

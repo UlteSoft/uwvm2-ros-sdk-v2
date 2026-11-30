@@ -67,9 +67,10 @@ outer:
 ; CHECK-NEXT: to label %{{[^ ]+}} unwind label %sjlj.cleanup
 ; CHECK: sjlj.cleanup:
 ; CHECK: %loaded = load i32, ptr
+; CHECK-NEXT: %owns = trunc i32 %loaded to i1
 ; CHECK: cleanupret from {{%[^ ]+}} unwind label %outer
 ; CHECK: outer:
-; CHECK-NEXT: %value = phi i32 {{.*}}[ %loaded, %sjlj.cleanup ]
+; CHECK-NEXT: %value = phi i1 {{.*}}[ %owns, %sjlj.cleanup ]
 ; CHECK: cleanupret from %outer.pad unwind label %catch.dispatch.longjmp
 define i32 @with_setjmp(ptr %env) sanitize_memtag personality ptr @__gxx_wasm_personality_v0 {
 entry:
@@ -84,11 +85,13 @@ inner:
   %inner.pad = cleanuppad within none []
   call void @destroy(ptr %state) [ "funclet"(token %inner.pad) ]
   %loaded = load i32, ptr %state, align 4
+  %owns = trunc nuw i32 %loaded to i1
   cleanupret from %inner.pad unwind label %outer
 outer:
-  %value = phi i32 [ 7, %entry ], [ %loaded, %inner ]
+  %value = phi i1 [ false, %entry ], [ %owns, %inner ]
   %outer.pad = cleanuppad within none []
-  call void @observe(i32 %value, i32 0) [ "funclet"(token %outer.pad) ]
+  %flag = zext i1 %value to i32
+  call void @observe(i32 %flag, i32 0) [ "funclet"(token %outer.pad) ]
   cleanupret from %outer.pad unwind to caller
 }
 
