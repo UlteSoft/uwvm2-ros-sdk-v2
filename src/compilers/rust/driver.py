@@ -1,5 +1,6 @@
 """Compile a Rust command or reactor using the SDK's prebuilt WASIp1 standard library."""
 import argparse
+from dataclasses import asdict
 import json
 import os
 from pathlib import Path
@@ -12,7 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from bundle import CLOSURE, closure
 from lower import ld, lower_rlib
-from profiles import SDK, c_library_dir, link_flags, profile_dir, rust_flags, rust_target, select, thread_limit
+from profiles import (APPLICATION_ISA, BASELINE_ISA, SDK, Instructions, c_library_dir, link_flags, profile_dir,
+                      rust_flags, rust_target, select, thread_limit)
 from wasi_signatures import PARAMETERS
 from artifacts import read_bounded
 from imports import inspect
@@ -77,6 +79,7 @@ def installed_platform(root):
 
 def build(args):
     profile = select(args.target, eh=args.eh, threads=args.threads, mte=args.mte, memory64=args.memory64)
+    isa = Instructions(simd=args.simd, bulk_memory=args.bulk_memory, gc=args.gc)
     if profile.threads and args.shared_memory_pages is None:
         args.shared_memory_pages = thread_limit(profile)
     link_flags(profile, args.shared_memory_pages, import_memory=args.shared_memory_pages is not None)
@@ -89,6 +92,8 @@ def build(args):
         raise ValueError(f"Rust sysroot {profile.identity} is unavailable. "
                          "Build the matching Rust and WASIp1 libraries and select their prefix with --sysroot.")
     release = closure(folder / CLOSURE, profile)
+    if isa != APPLICATION_ISA and release.get("runtime_isa") != asdict(BASELINE_ISA):
+        raise ValueError("independent instruction switches require the SDK scalar-baseline Rust libraries")
     target = rust_target(profile)
     sysroot_libs = folder / "lib/rustlib" / target / "lib"
     if not all((sysroot_libs / name).is_file() for name in release["libraries"]):
@@ -103,21 +108,21 @@ def build(args):
         work = Path(directory)
         env = compiler_env(work)
         libs = c_library_dir(runtime_root, profile)
-        rustc = [SDK / "bin/rustc", "--sysroot", folder, "--target", target, "-Lnative=" + str(libs)]
-        flags = rust_flags(profile, args.O, args.debug)
+        rustc = [SDK / "bin/rustc", "--sysroot", folder, "--target", target, "-Lnative=" + str(libs),
+                 "-Ldependency=" + str(work)]
+        flags = rust_flags(profile, args.O, args.debug, isa=isa)
         externs = []
         native = []
         seen = set(RESERVED)
 
         def library(name, source, edition="2021", *, allow_features=("sanitize",)):
             bitcode = work / (name + ".rlib")
-            suffix = name + ".wasm.rlib"
-            archive = work / ("lib" + suffix)
-            opt = rust_flags(profile, args.O, args.debug, allow_features=allow_features)
+            archive = work / ("lib" + name + ".rlib")
+            opt = rust_flags(profile, args.O, args.debug, allow_features=allow_features, isa=isa)
             subprocess.run([*rustc, *opt, *externs, "--edition", edition, "--crate-name", name,
                             "--crate-type=rlib", source.resolve(strict=True), "-o", bitcode],
                            cwd=work, env=env, check=True)
-            lower_rlib(SDK, profile, bitcode, archive, work)
+            lower_rlib(SDK, profile, bitcode, archive, work, optimize=args.O, debug=args.debug, isa=isa)
             native.append(archive)
             externs.extend(("--extern", f"{name}={archive}"))
             return archive
@@ -146,11 +151,13 @@ def build(args):
             subprocess.run([*compile_app, "--crate-type=rlib", "--emit=llvm-bc", "-o", bitcode],
                            cwd=work, env=env, check=True)
             ld(SDK, profile, [str(bitcode), *map(str, native), *map(str, sysroot_libs.glob("*.rlib")), "-o", str(guest)],
-               work, optimize=args.O, debug=args.debug, pages=args.shared_memory_pages, reactor=True, runtime_root=runtime_root)
+               work, optimize=args.O, debug=args.debug, pages=args.shared_memory_pages, reactor=True,
+               runtime_root=runtime_root, isa=isa)
         else:
             env["WROS_RUST_LINK"] = json.dumps(
                 dict(profile=dict(target=profile.target, eh=args.eh, threads=args.threads, mte=profile.mte),
-                     optimize=args.O, debug=args.debug, pages=args.shared_memory_pages, runtime_root=str(runtime_root)))
+                     optimize=args.O, debug=args.debug, pages=args.shared_memory_pages, runtime_root=str(runtime_root),
+                     isa=asdict(isa)))
             subprocess.run([*compile_app, "-Clink-self-contained=no", "-Clinker=" + str(Path(__file__).with_name("lower.py")),
                             "-o", guest], cwd=work, env=env, check=True)
         audit(SDK, guest, profile, args.shared_memory_pages)
@@ -173,6 +180,10 @@ def main():
     parser.add_argument("--library", nargs=2, metavar=("NAME", "ROOT.rs"), action="append", default=[])
     for name, default in (("memory64", None), ("eh", True), ("threads", False), ("mte", None)):
         parser.add_argument("--" + name, action=argparse.BooleanOptionalAction, default=default)
+    for name, label in (("simd", "SIMD128 and relaxed SIMD"), ("bulk-memory", "bulk copy and fill lowering"),
+                        ("gc", "the Wasm GC instruction set")):
+        parser.add_argument("--" + name, action=argparse.BooleanOptionalAction, default=True,
+                            help="select " + label)
     parser.add_argument("-O", choices=list("0123sz"), default="2")
     parser.add_argument("-g", "--debug", dest="debug", action="store_true")
     parser.add_argument("-o", "--output", required=True, type=Path)

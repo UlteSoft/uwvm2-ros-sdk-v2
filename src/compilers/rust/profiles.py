@@ -1,7 +1,9 @@
 """Rust's WROS target, C ABI and prebuilt standard-library selection."""
+from dataclasses import dataclass
 from pathlib import Path
 from itertools import product
 import sys
+from types import SimpleNamespace
 
 SDK = Path(__file__).resolve().parents[3]
 policy = SDK / "install"
@@ -11,11 +13,27 @@ sys.path.insert(0, str(policy))
 
 from frontend import memory_maximum_bytes
 from guest_profile import CFAMILY_DEFAULT, Profile
+from optional_isa import flags as optional_codegen_flags
 
 TARGETS = ("wasm32", "wasm64", "wasm64_adm16")
 PROFILE_ROOT = Path("lib/rust")
 INDEX = PROFILE_ROOT / "sysroots.json"
 THREAD_LIMIT = 16384  # 1 GiB, in 64 KiB pages.
+
+
+@dataclass(frozen=True)
+class Instructions:
+    simd: bool = True
+    bulk_memory: bool = True
+    gc: bool = True
+
+    def clang_flags(self, profile):
+        options = SimpleNamespace(simd128=self.simd, bulk_memory_opt=self.bulk_memory)
+        return [*optional_codegen_flags(options, profile), "-mgc" if self.gc else "-mno-gc"]
+
+
+APPLICATION_ISA = Instructions()
+BASELINE_ISA = Instructions(simd=False, bulk_memory=False, gc=False)
 
 
 def select(target=CFAMILY_DEFAULT, *, eh=True, threads=False, mte=None, memory64=None):
@@ -55,15 +73,16 @@ def c_library_dir(sdk, profile):
     return sdk / "lib" / profile.triple / profile.flavor
 
 
-def rust_flags(profile, optimize="2", debug=False, *, internal=False, allow_features=("sanitize",)):
-    features = ["bulk-memory", "mutable-globals", "multivalue", "sign-ext",
-                "nontrapping-fptoint", "reference-types", "simd128", "relaxed-simd",
-                "tail-call", "extended-const"]
+def rust_flags(profile, optimize="2", debug=False, *, internal=False, allow_features=("sanitize",),
+               isa=APPLICATION_ISA):
+    features = {name: True for name in ("mutable-globals", "multivalue", "sign-ext",
+                "nontrapping-fptoint", "reference-types", "tail-call", "extended-const")}
+    features.update({"bulk-memory": isa.bulk_memory or profile.threads, "simd128": isa.simd,
+                     "relaxed-simd": isa.simd, "exception-handling": profile.exceptions == "eh"})
     if profile.threads:
-        features.append("atomics")
+        features["atomics"] = True
     eh = profile.exceptions == "eh"
-    target_features = ",".join(["+" + feature for feature in features]
-                               + ["+exception-handling" if eh else "-exception-handling"])
+    target_features = ",".join(("+" if enabled else "-") + name for name, enabled in features.items())
     ir = "plain"
     if profile.mte:
         ir = "mte" if debug else "mte-strip-debug"

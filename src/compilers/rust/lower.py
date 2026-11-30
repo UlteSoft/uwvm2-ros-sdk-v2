@@ -8,7 +8,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from profiles import SDK, c_library_dir, link_flags, select
+from profiles import APPLICATION_ISA, SDK, Instructions, c_library_dir, link_flags, select
 from compiler import compiler_environment, expand_responses
 
 TOOLS = Path("share/toolchains/portable/bin")
@@ -21,10 +21,10 @@ def magic(path):
         return stream.read(4)
 
 
-def lower_bitcode(sdk, profile, source, output, *, optimize="2", debug=False):
+def lower_bitcode(sdk, profile, source, output, *, optimize="2", debug=False, isa=APPLICATION_ISA):
     tools = sdk / TOOLS
     flags = ["--no-default-config", "--target=" + profile.triple,
-             *profile.llvm_feature_flags(), "-O" + optimize]
+             *profile.llvm_feature_flags(), *isa.clang_flags(profile), "-O" + optimize]
     # rustc has already marked functions and globals. Clang input is LLVM IR.
     if profile.exceptions == "eh":
         flags.extend(("-fwasm-exceptions", "-mllvm", "-wasm-use-legacy-eh=false"))
@@ -38,7 +38,7 @@ def lower_bitcode(sdk, profile, source, output, *, optimize="2", debug=False):
         raise ValueError("Rust bitcode lowering did not produce a Wasm object")
 
 
-def lower_rlib(sdk, profile, source, output, work):
+def lower_rlib(sdk, profile, source, output, work, *, optimize="2", debug=False, isa=APPLICATION_ISA):
     """Retain rustc metadata and rebuild the archive index over native Wasm objects."""
     tools = sdk / TOOLS
     ar = tools / "llvm-ar"
@@ -54,7 +54,7 @@ def lower_rlib(sdk, profile, source, output, work):
             kind = magic(member)
             if kind in BITCODE_MAGICS:
                 compiled = work / "lowered"
-                lower_bitcode(sdk, profile, member, compiled)
+                lower_bitcode(sdk, profile, member, compiled, optimize=optimize, debug=debug, isa=isa)
                 compiled.replace(member)
             elif name != "lib.rmeta" and kind != WASM_MAGIC:
                 raise ValueError("unexpected non-Wasm Rust library member: " + name)
@@ -62,7 +62,8 @@ def lower_rlib(sdk, profile, source, output, work):
         subprocess.run([ar, "rcsD", output, *members], cwd=work, check=True)
 
 
-def ld(sdk, profile, incoming, work, *, optimize="2", debug=False, pages=None, reactor=False, runtime_root=None):
+def ld(sdk, profile, incoming, work, *, optimize="2", debug=False, pages=None, reactor=False,
+       runtime_root=None, isa=APPLICATION_ISA):
     libs = c_library_dir(Path(runtime_root) if runtime_root else sdk, profile)
     tools = sdk / TOOLS
     args = []
@@ -78,11 +79,13 @@ def ld(sdk, profile, incoming, work, *, optimize="2", debug=False, pages=None, r
         path = Path(item)
         if not item.startswith("-") and path.is_file() and magic(path) in BITCODE_MAGICS:
             output = work / f"{len(args)}.o"
-            lower_bitcode(sdk, profile, path, output, optimize=optimize, debug=debug)
+            lower_bitcode(sdk, profile, path, output, optimize=optimize, debug=debug, isa=isa)
             args.append(output)
         else:
             args.append(item)
     flags = link_flags(profile, pages, import_memory=pages is not None, reactor=reactor)
+    if profile.threads and not isa.bulk_memory:
+        flags.extend(("-mllvm", "-wasm-scalar-bss", "--undefined=__wros_scalar_zero_bss"))
     runtime = [libs / "libc.a", libs / "libclang_rt.builtins.a"]
     if profile.exceptions == "eh":
         runtime.extend(libs / name for name in ("libunwind.a", "libc++abi.a"))
@@ -100,9 +103,10 @@ def main():
 
     options = json.loads(os.environ["WROS_RUST_LINK"])
     profile = select(**options.pop("profile"))
+    isa = Instructions(**options.pop("isa"))
     work = Path(os.environ["TMPDIR"])
     with tempfile.TemporaryDirectory(prefix="link-", dir=work) as temp:
-        ld(SDK, profile, sys.argv[1:], Path(temp), **options)
+        ld(SDK, profile, sys.argv[1:], Path(temp), isa=isa, **options)
 
 
 if __name__ == "__main__":

@@ -9,14 +9,19 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "install"))
+from hosts import HOSTS
 from install import digest, native_packages, unpack_executable
 
 
 def register(source):
     source = source.resolve(strict=True)
     descriptor = json.loads((source / "rust-packages.json").read_bytes())
-    directory = ROOT / "bin/packages/linux-x86_64"
+    host = descriptor.get("host", "linux-x86_64")
+    if host not in HOSTS:
+        raise ValueError("unsupported native Rust package host")
+    directory = ROOT / "bin/packages" / host
     catalog = directory / "manifest.json"
     directory = directory / "wrrs"
     directory.mkdir(exist_ok=True)
@@ -25,6 +30,8 @@ def register(source):
     with (scratch / "lock").open("a") as lock, tempfile.TemporaryDirectory(dir=scratch) as work:
         fcntl.flock(lock, fcntl.LOCK_EX)
         manifest = json.loads(catalog.read_bytes())
+        if manifest["host"] != host:
+            raise ValueError("Rust descriptor and host catalog identify different platforms")
         packages, artifacts = descriptor["packages"], descriptor["artifacts"]
         if (set(packages) != set(artifacts) or artifacts.get("wrrs") != ["bin/wrrs", "bin/rustc"]
                 or any(key != "wrrs" and not key.startswith("wrrs-") for key in packages)):
@@ -36,7 +43,7 @@ def register(source):
                     "driver.py", "profiles.py", "lower.py", "bundle.py", "runtime.rs", "wasi_signatures.py", "UPSTREAM.json")]
                  + ["src/compilers/cc/policy", *licenses],
                  "source_roots": [f"{scripts}/{name}" for name in (
-                    "upstream", "rebuild.py", "build_sysroots.py")]
+                    "upstream", "rebuild.py", "build_sysroots.py", "hosts.py")]
                  + ["src/compilers/package_native.py", "src/compilers/official_dist.py"],
                  "support_map": {"src/compilers/cc/policy": "install", **licenses},
                  "host_tools": {name: [f"share/toolchains/portable/bin/{name}"]
@@ -59,7 +66,7 @@ def register(source):
                 raise ValueError("expected content-addressed package below the host catalog")
             archive = Path(work) / dest.name
             shutil.copyfile(source / dest.name, archive)
-            unpack_executable(archive, metadata, Path(work) / metadata["member"])
+            unpack_executable(archive, metadata, Path(work) / metadata["member"], host=host)
             if dest.exists():
                 if digest(dest) != metadata["compressed_sha256"]:
                     raise ValueError("previous file differs at immutable package path " + str(dest))

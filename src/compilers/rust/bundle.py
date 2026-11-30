@@ -1,5 +1,6 @@
 """Package and expand the commit-pinned Rust sysroot archives."""
 import argparse
+from dataclasses import asdict
 import hashlib
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ import tarfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from profiles import INDEX, c_library_dir, matrix, profile_dir, rust_target, select
+from profiles import BASELINE_ISA, INDEX, c_library_dir, matrix, profile_dir, rust_target, select
 
 FORMAT = "wros-rust-stdlib-v1"
 BUNDLE = "sysroot.tar.xz"
@@ -80,6 +81,7 @@ def publish(destination, sdk, profile, libraries, work):
         names.extend(("libunwind.a", "libc++abi.a"))
     rustc = subprocess.check_output([sdk / "bin/rustc", "-vV"], text=True)
     closure = {"format": FORMAT, "profile": profile.to_dict(), "rust_target": rust_target(profile),
+               "runtime_isa": asdict(BASELINE_ISA),
                "rust_release": next(line[9:] for line in rustc.splitlines() if line.startswith("release: ")),
                "rust_commit": next(line[13:] for line in rustc.splitlines() if line.startswith("commit-hash: ")),
                "archive": identity(archive), "libraries": {p.name: identity(p) for p in members},

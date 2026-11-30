@@ -23,6 +23,8 @@ export UWVM_ROS_SDK_ROOT="$(python3 -c 'import json; print(json.load(open("selec
 
 24 格请求包含 16 套可链接标准库。普通 wasm32、wasm64 请求 MTE 的八格会在编译前被拒绝。EH 版使用 Rust panic 展开，关闭 EH 的版本使用 panic abort。线程版会导入带上限的 `env.memory`，线程创建权限由 VM 授予。`--shared-memory-pages` 以 64 KiB 页为单位设置上限。本地 Xmake 测试会生成匹配的内存提供模块。
 
+编译器接受 `--[no-]simd`、`--[no-]bulk-memory` 和 `--[no-]gc`。关闭批量复制和填充后，线程档仍使用 WASIp1 线程初始化所需的被动数据段和初始化指令。Rust 对象使用线性内存。
+
 编译器还接受 `wasm32_admM` 和 `wasm64_admM`，其中 `M` 是小于指针位宽的正整数。MTE 要求至少四个 ADM 位。额外 ABI 可先构建相匹配的 WASIp1 与 Rust 库，再用 `--sysroot` 选择其安装前缀。`wasm32_adm1`、`wasm32_adm4`、`wasm64_adm7` 和 `wasm64_adm23` 可用 `src/qualification/rust/adm.py` 复验编译和 VM 执行。
 
 MTE 通过编译器处理栈对象和静态对象，通过相应档位的 WASIp1 分配器处理堆对象。能证明已经消除的线性内存访问自然无需标签检查。安全封装内部的 `unsafe` 操作保留适用的检查。

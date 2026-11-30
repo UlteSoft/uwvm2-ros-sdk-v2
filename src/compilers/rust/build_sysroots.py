@@ -19,12 +19,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from bundle import publish, verify_index
 from lower import lower_rlib
-from profiles import profile_dir, rust_flags, rust_target, select, matrix
+from profiles import BASELINE_ISA, profile_dir, rust_flags, rust_target, select, matrix
 
 HERE = Path(__file__).resolve().parent
 
 
-def cargo_libraries(sdk, profile, rust_bin, work, jobs):
+def cargo_libraries(sdk, profile, rust_bin, work, jobs, *, isa=BASELINE_ISA):
     target = rust_target(profile)
     compiler = sdk / "bin/rustc"
     env = dict(os.environ, RUSTC=str(rust_bin / "rustc"), RUSTC_BOOTSTRAP="1",
@@ -32,7 +32,7 @@ def cargo_libraries(sdk, profile, rust_bin, work, jobs):
                WROS_GUEST_RUSTC=str(compiler), CARGO_NET_OFFLINE="true",
                CARGO_HOME=str(work / "cargo-home"), CARGO_TARGET_DIR=str(work / "cargo"),
                TMPDIR=str(work), TMP=str(work), TEMP=str(work),
-               CARGO_ENCODED_RUSTFLAGS="\x1f".join(rust_flags(profile, internal=True)),
+               CARGO_ENCODED_RUSTFLAGS="\x1f".join(rust_flags(profile, internal=True, isa=isa)),
                CARGO_INCREMENTAL="0", SOURCE_DATE_EPOCH="1787011200", LC_ALL="C", TZ="UTC")
     # No location-dependent paths in the resulting library metadata.
     library = HERE / "upstream/library"
@@ -65,7 +65,7 @@ def build(sdk, profile, rust_bin, destination, scratch, jobs):
         output = work / "built"
         output.mkdir()
         for name, path in sorted(artifacts.items()):
-            lower_rlib(sdk, profile, path, output / name, work)
+            lower_rlib(sdk, profile, path, output / name, work, isa=BASELINE_ISA)
         publish(destination, sdk, profile, output, work)
 
 

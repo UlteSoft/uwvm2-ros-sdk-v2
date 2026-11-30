@@ -679,8 +679,8 @@ def official_host_plan(tree, host, mode):
     return result
 
 
-def host_manifest(tree):
-    host = current_host()
+def host_manifest(tree, host=None):
+    host = host or current_host()
     if host is None:
         raise ValueError("native SDK packages require Linux")
     manifest = tree.json(f"bin/packages/{host}/manifest.json")
@@ -888,9 +888,13 @@ def package_plan(tree, platform_name, language, mode):
     cc_release = None
     if mode != "bindings":
         manifest = host_manifest(tree)
-        if language not in manifest["selections"]:
+        if language in manifest["selections"]:
+            entry = manifest["selections"][language]
+        elif language == "rust" and mode == "source":
+            # Use the shared Rust source recipe with the current host's tools.
+            entry = host_manifest(tree, "linux-x86_64")["selections"]["rust"]
+        else:
             raise ValueError(f"this SDK revision has no {language} {mode} selection for {manifest['host']}")
-        entry = manifest["selections"][language]
         if mode == "binary" and language in COMMANDS and not entry.get("artifacts"):
             raise ValueError(f"no published {COMMANDS[language]} binary for {manifest['host']} at this SDK revision")
         binary_only = set(entry.get("binary_support_roots", [])) if mode == "source" else set()

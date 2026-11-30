@@ -497,6 +497,7 @@
         "src/compilers/rust/upstream",
         "src/compilers/rust/rebuild.py",
         "src/compilers/rust/build_sysroots.py",
+        "src/compilers/rust/hosts.py",
         "src/compilers/package_native.py",
         "src/compilers/official_dist.py"
       ],

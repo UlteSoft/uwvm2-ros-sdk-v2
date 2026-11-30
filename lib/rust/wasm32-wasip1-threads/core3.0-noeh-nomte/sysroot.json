@@ -1,7 +1,7 @@
 {
   "archive": {
-    "bytes": 15998876,
-    "sha256": "d8d35e49d08ce31069665c13c1fad6de9339e640abad3a506e609f70f02c19e2"
+    "bytes": 16005380,
+    "sha256": "e56626d7d7fde41456b391cfa1303996d9662eef6050f8d1472d34a6379e57e8"
   },
   "c_runtime": {
     "crt1-command.o": {
@@ -20,80 +20,80 @@
   "format": "wros-rust-stdlib-v1",
   "libraries": {
     "liballoc-3df334a39d15f825.rlib": {
-      "bytes": 7163866,
-      "sha256": "75d66d4c2986127f574ad26930826ce677aaa0015967712304d3131eb63727af"
+      "bytes": 7165142,
+      "sha256": "ff7ff65050adc753ca8631192b87ad993abbefc023332e1b23cb4bc9da116670"
     },
     "libcfg_if-6ac9bf1907831bae.rlib": {
-      "bytes": 6404,
-      "sha256": "62feaea26ae4e6fa38abb51d84a1b304286716ffc0c1514b1b4eaa1b31be0deb"
+      "bytes": 6376,
+      "sha256": "dbf8444f72722c1dc59aa6d83a64bfc1f78955b3617657b437437a59025648c4"
     },
     "libcompiler_builtins-07ea64016df195ca.rlib": {
-      "bytes": 2260760,
-      "sha256": "dbb63e21b353decfef5696d5cb01aee6c3540887d5077a041ebaf9b1327d28a2"
+      "bytes": 2262268,
+      "sha256": "13f4170984fb1e6dad6d176e0e04b91d438bcc8e771851f14407e071013c9f05"
     },
     "libcore-6d0a2568b34098c0.rlib": {
-      "bytes": 43291592,
-      "sha256": "95fd0c1f93b27e24fdc17a584b207084370cf4a4fdad33b56002b4d704262d4d"
+      "bytes": 43290818,
+      "sha256": "347f12b72ecf56f1fb11dbe6f353fe55b22066413cda7ebcb5659bea1219c72f"
     },
     "libgetopts-d59f4eccc432ed06.rlib": {
-      "bytes": 232686,
-      "sha256": "589f0c65ba922c6ef92384f6417836876db821a0c25faef1bcf08b1e3ed6d21e"
+      "bytes": 232682,
+      "sha256": "64db386e5fff08d24de3fe6ad685ddbef2e165cb1615b6bbb695ab9bdbbee709"
     },
     "libhashbrown-bd953f62de45279b.rlib": {
-      "bytes": 1673944,
-      "sha256": "0160f68749ec5ce467fa9d159e3820689703ab13160cf6163ec9e5ae4afafa59"
+      "bytes": 1673918,
+      "sha256": "73aec6c1a70aabf6afa6faf8b6dcf68402e22bace28f88744f75a0f2c4a6ce1b"
     },
     "liblibc-0182a42903f5f41a.rlib": {
-      "bytes": 366590,
-      "sha256": "46c6d6ae6f06efdcf3e80b33d74300bc1aca0aae36afedb64d728b6ad2e4f55b"
+      "bytes": 366562,
+      "sha256": "49b9399986a67d21306ae408e8155d7bbf76b9d57fab2482435ce21796be6732"
     },
     "libpanic_abort-8f0c9016ca7773e2.rlib": {
-      "bytes": 4308,
-      "sha256": "01d7c6c9d61b1b85d11c81eabb565d57fcbb770136e0d54fc431f6e3fa943bab"
+      "bytes": 4282,
+      "sha256": "04f16cc3855dca1600973be95143d9ddd1c0bd4efe7be3c25eb68c4aec2fe518"
     },
     "libproc_macro-5dce058dec2b42b9.rlib": {
-      "bytes": 1423436,
-      "sha256": "6bbf5ba8cf0d922cdbc06475cdfa89257d5ce7b098ac09e3383f817332939ac2"
+      "bytes": 1429056,
+      "sha256": "58cd0a5735f6943571d83c3c4e6de88125f33878aaeb93e12fa509d93ce18e48"
     },
     "librustc_demangle-b9c441ed17a7d1ce.rlib": {
-      "bytes": 152802,
-      "sha256": "3695d87c7d6ffc5ff305aeb0b7ab1a52eca9d1259bd1f895e82bc050e3b58653"
+      "bytes": 152918,
+      "sha256": "8335536f859aa3149f98d9bfe7737ffc8c239f0bb2264e7edcc0a3876a25327b"
     },
     "librustc_literal_escaper-3266a043cb61733b.rlib": {
-      "bytes": 122372,
-      "sha256": "63d2c2bb3b85e3e4f8b9cc97f6c12ed2aa5ecff6de5f75b6d49e3ee522a44b5e"
+      "bytes": 122344,
+      "sha256": "1de3f0acd0c896dcd9d85a09b15e2bfadf6da74ac2d5f2c614363e42e5d4bbd4"
     },
     "librustc_std_workspace_alloc-b20600e1b7b8864d.rlib": {
-      "bytes": 2950,
-      "sha256": "d569ca96fb8412502625f822cf5910b0f7e0f30f1405d28754b6b788709d1db3"
+      "bytes": 2922,
+      "sha256": "176e0c603041581255cd1ea45ebd009fea749b86d794c2c4b8d58da09c4e7035"
     },
     "librustc_std_workspace_core-585f81c8221b8ac8.rlib": {
-      "bytes": 6692,
-      "sha256": "38e517a6c5947e97f95ed4a66ee1c455c9da5402da56ef33143a95ddedb96a25"
+      "bytes": 6664,
+      "sha256": "9c14d9db589c98623951c7337641b103a531c71c848236b33a25da51110f2d17"
     },
     "librustc_std_workspace_std-76d13bf02335611b.rlib": {
-      "bytes": 7576,
-      "sha256": "24bffd376a88c3ae1bd29aef731b7aa882fb7d62d7d74218f413017648b2a193"
+      "bytes": 7548,
+      "sha256": "1d683c92e55de79b1bc481c7061a4bd9e4d428bb0edf02c75310dce0e68e48a3"
     },
     "libstd.rlib": {
-      "bytes": 7701444,
-      "sha256": "2732641836c9cbae93653f65059354be5d04f32a93b05ab6a299af775f99cfde"
+      "bytes": 7701382,
+      "sha256": "0a9e8c26479ab998e73d0d71582b0ef20b1cbd07382862019ed5c2394c02ca8e"
     },
     "libstd_detect-e92b25d69af87e9f.rlib": {
-      "bytes": 220908,
-      "sha256": "4a8302cd450c795882bd9dac0c429716670212c38f80ac528ea5861b8b4ba58e"
+      "bytes": 220880,
+      "sha256": "ac41ba2a10ecb29b0b206d7cac8143d9fd10acd1f15e5b9c159261eecb410650"
     },
     "libtest-8610d8d18ecab2af.rlib": {
-      "bytes": 1471266,
-      "sha256": "a425d670f514ff8dbeff21012c31461e19a53f7a076bedfd27c4416fe74f9fc6"
+      "bytes": 1474914,
+      "sha256": "421b5b52afa9e3ecef0a67af2bde52210b5ab9a26fa448dd18fdaea293a2d88f"
     },
     "libunwind-cf33538a974dedb0.rlib": {
-      "bytes": 15532,
-      "sha256": "48130769fead975a2ce24bc754fd5d56bba8e36e21dadabf42d1853ffb12d218"
+      "bytes": 15506,
+      "sha256": "757b4c2725834149ee40adae5dbcdb0a3ac10765e1221f5ed4787ed288fd246e"
     },
     "libwasip1-55ebac6073ac079f.rlib": {
-      "bytes": 326068,
-      "sha256": "50ce732f41ba5ce7a3737feb3c109d246bba6be56113d18f3c43a5d246ae2194"
+      "bytes": 326114,
+      "sha256": "77f5fed3e3a9181d9ac601eb06b65e488e57f8346cbd5d1338fd183f2cc9577b"
     }
   },
   "profile": {
@@ -109,6 +109,11 @@
     "threads": true,
     "triple": "wasm32-wasip1-threads",
     "wasm_version": "3.0"
+  },
+  "runtime_isa": {
+    "bulk_memory": false,
+    "gc": false,
+    "simd": false
   },
   "rust_commit": "88d9e12ae178fab0fb5cc050a94da85685d449ea",
   "rust_release": "1.98.0",
