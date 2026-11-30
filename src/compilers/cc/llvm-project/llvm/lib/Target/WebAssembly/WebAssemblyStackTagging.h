@@ -8,8 +8,11 @@
 #ifndef LLVM_LIB_TARGET_WEBASSEMBLY_WEBASSEMBLYSTACKTAGGING_H
 #define LLVM_LIB_TARGET_WEBASSEMBLY_WEBASSEMBLYSTACKTAGGING_H
 namespace llvm {
+class Module;
 class FunctionPass;
 class PassRegistry;
+bool canUseWebAssemblyPrivateMemtag(const Module &M);
+void requireWebAssemblyPrivateMemtag(Module &M);
 FunctionPass *createWebAssemblyStackTaggingPass();
 void initializeWebAssemblyStackTaggingPass(PassRegistry &);
 }

@@ -72,3 +72,25 @@ define i1 @weak_null() sanitize_memtag {
   %present = icmp ne ptr @optional_data, null
   ret i1 %present
 }
+
+; One status query guards two independently resolved addresses. Preserve both
+; memory.size reads, the weak-null guard, and both checked symbol tag loads.
+; CHECK-LABEL: define i32 @two_externals(
+; CHECK: [[MODE:%.*]] = call i32 @llvm.wasm.memtag.status.i32(i32 0)
+; CHECK-NEXT: [[EN:%.*]] = icmp ne i32 [[MODE]], 0
+; CHECK-NEXT: br i1 [[EN]]
+; CHECK: call i32 @llvm.wasm.memory.size.i32(i32 0)
+; CHECK: icmp ne ptr @optional_data, null
+; CHECK: call ptr @llvm.wasm.memtag.load(i32 0, ptr @optional_data)
+; CHECK-NOT: call i32 @llvm.wasm.memtag.status
+; CHECK: br i1 [[EN]]
+; CHECK: call i32 @llvm.wasm.memory.size.i32(i32 0)
+; CHECK: call ptr @llvm.wasm.memtag.load(i32 0, ptr @external_data)
+; CHECK: load volatile i32
+; CHECK: load volatile i32
+define i32 @two_externals() sanitize_memtag {
+  %a = load volatile i32, ptr @external_data
+  %b = load volatile i32, ptr @optional_data
+  %sum = add i32 %a, %b
+  ret i32 %sum
+}

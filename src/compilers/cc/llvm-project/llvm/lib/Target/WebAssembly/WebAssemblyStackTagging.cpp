@@ -57,7 +57,7 @@ static cl::opt<bool> FuseZeroInitialization(
 
 static cl::opt<bool> PrivateMemory(
     "wasm-memtag-private-memory", cl::Hidden, cl::init(false),
-    cl::desc("Allow private-memory stack owner fusion and disallow shared linking"));
+    cl::desc("Allow private-memory memtag optimizations and disallow shared linking"));
 
 struct WebAssemblyStackTagging : public FunctionPass {
   static char ID;
@@ -1388,6 +1388,19 @@ static bool materializeLoopByValSource(AllocaInst &AI, const LoopInfo &Loops,
 
 } // namespace
 
+bool llvm::canUseWebAssemblyPrivateMemtag(const Module &M) {
+  if (auto *Sharing = M.getModuleFlag("wasm-feature-shared-mem")) {
+    auto *Prefix = mdconst::dyn_extract<ConstantInt>(Sharing);
+    return Prefix && Prefix->equalsInt(wasm::WASM_FEATURE_PREFIX_DISALLOWED);
+  }
+  return PrivateMemory;
+}
+
+void llvm::requireWebAssemblyPrivateMemtag(Module &M) {
+  M.setModuleFlag(Module::Error, "wasm-feature-shared-mem",
+                  wasm::WASM_FEATURE_PREFIX_DISALLOWED);
+}
+
 struct SjLjCheckpoints {
   SwitchInst *Dispatch = nullptr;
   SmallVector<std::pair<CallInst *, Instruction *>, 2> Sites;
@@ -1927,11 +1940,7 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
 
   DominatorTree DT(Fn);
   Module &M = *Fn.getParent();
-  auto *Sharing = M.getModuleFlag("wasm-feature-shared-mem");
-  auto *Prefix = mdconst::dyn_extract_or_null<ConstantInt>(Sharing);
-  const bool MayUsePrivateMemory =
-      Sharing ? Prefix && Prefix->equalsInt(wasm::WASM_FEATURE_PREFIX_DISALLOWED)
-              : PrivateMemory.getValue();
+  const bool MayUsePrivateMemory = canUseWebAssemblyPrivateMemtag(M);
   bool UsedPrivateMemory = false;
   if (MayUsePrivateMemory && !WebAssembly::WasmEnableSjLj && Fn.doesNotThrow() &&
       !Fn.hasFnAttribute(Attribute::OptimizeNone)) {
@@ -2074,8 +2083,7 @@ bool WebAssemblyStackTagging::runOnFunction(Function &Fn) {
   }
   // Even another linker invocation must honor the private-memory proof.
   if (UsedPrivateMemory)
-    M.setModuleFlag(Module::Error, "wasm-feature-shared-mem",
-                    wasm::WASM_FEATURE_PREFIX_DISALLOWED);
+    requireWebAssemblyPrivateMemtag(M);
   return true;
 }
 

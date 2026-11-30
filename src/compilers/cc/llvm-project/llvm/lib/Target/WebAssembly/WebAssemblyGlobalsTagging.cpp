@@ -14,6 +14,7 @@
 #include "llvm/ADT/DenseSet.h"
 #include "llvm/IR/Attributes.h"
 #include "llvm/IR/Constants.h"
+#include "llvm/IR/Dominators.h"
 #include "llvm/IR/Function.h"
 #include "llvm/IR/GlobalAlias.h"
 #include "llvm/IR/GlobalValue.h"
@@ -134,6 +135,16 @@ public:
       : F(F), TaggedGlobals(TaggedGlobals), MemtagLoad(MemtagLoad) {}
 
   void run() {
+    // Check the original entry before external-address guards split it.
+    auto *Branch = dyn_cast<CondBrInst>(F.getEntryBlock().getTerminator());
+    if (Branch && F.hasFnAttribute(Attribute::SanitizeMemTag) &&
+        canUseWebAssemblyPrivateMemtag(*F.getParent()) &&
+        llvm::none_of(F.getEntryBlock(), [](const Instruction &I) {
+          return isa<CallBase, AllocaInst>(I) || I.isAtomic() ||
+                 I.mayHaveSideEffects();
+        }))
+      EntryBranch = Branch;
+
     // Materialization can split the entry block and create PHIs. Visit only
     // original instructions: rewriting a generated fallback pointer would
     // otherwise turn the new PHI into its own incoming value.
@@ -143,9 +154,34 @@ public:
         Worklist.push_back(&I);
     for (Instruction *I : Worklist)
       rewriteOperands(*I);
+    if (!BranchLoads.empty())
+      sinkBranchLoads();
   }
 
 private:
+  void sinkBranchLoads() {
+    DominatorTree DT(F);
+    // A single incoming edge from the original entry executes at most once,
+    // even if a later use is in a loop. Capture the original allocation tag
+    // before any instruction on that edge can change it.
+    for (BasicBlock *Succ : EntryBranch->successors()) {
+      if (Succ->getSinglePredecessor() != EntryBranch->getParent() ||
+          Succ->isEHPad())
+        continue;
+      for (CallInst *Load : BranchLoads) {
+        if (!llvm::all_of(Load->uses(), [&](const Use &U) {
+              auto *User = cast<Instruction>(U.getUser());
+              auto *Phi = dyn_cast<PHINode>(User);
+              return DT.dominates(Succ, Phi ? Phi->getIncomingBlock(U)
+                                            : User->getParent());
+            }))
+          continue;
+        Load->moveBefore(*Succ, Succ->getFirstInsertionPt());
+        requireWebAssemblyPrivateMemtag(*F.getParent());
+      }
+    }
+  }
+
   Value *getTaggedPtr(GlobalValue *G) {
     auto It = TaggedPtrs.find(G);
     if (It != TaggedPtrs.end())
@@ -157,6 +193,13 @@ private:
       IRBuilder<> Builder(&*Entry.getFirstInsertionPt());
       CallInst *TaggedPtr =
           Builder.CreateCall(MemtagLoad, {Builder.getInt32(0), G});
+      // Only a local, nonempty linear-memory definition guarantees that the
+      // omitted lookup on the other edge could never trap.
+      if (EntryBranch && Variable->hasLocalLinkage() &&
+          !Variable->hasSection() && !Variable->isThreadLocal() &&
+          Variable->getAddressSpace() == 0 &&
+          !F.getDataLayout().getTypeAllocSize(Variable->getValueType()).isZero())
+        BranchLoads.push_back(TaggedPtr);
       TaggedPtrs.insert({G, TaggedPtr});
       return TaggedPtr;
     }
@@ -188,12 +231,20 @@ private:
     // outside this guard prevents a runtime that erases MTE from eliminating
     // the unused query. status folds to zero when instrumentation is disabled;
     // an enabled runtime still performs the complete bounds/null guard.
-    Function *Status = Intrinsic::getOrInsertDeclaration(
-        F.getParent(), Intrinsic::wasm_memtag_status, {IntPtrTy});
-    Value *Enabled = Builder.CreateICmpNE(
-        Builder.CreateCall(Status, {Builder.getInt32(0)}),
-        ConstantInt::get(IntPtrTy, 0));
-    Builder.CreateCondBr(Enabled, Check, Continue);
+    // Each new guard splits the original entry. Keep the pure memory-zero
+    // mode query in the outermost guard so that it dominates all of them.
+    // The per-symbol memory.size and shadow loads stay in their original order.
+    if (ModeCheck) {
+      ModeQuery->moveBefore(Entry, Entry.end());
+      ModeCheck->moveBefore(Entry, Entry.end());
+    } else {
+      Function *Status = Intrinsic::getOrInsertDeclaration(
+          F.getParent(), Intrinsic::wasm_memtag_status, {IntPtrTy});
+      ModeQuery = Builder.CreateCall(Status, {Builder.getInt32(0)});
+      ModeCheck = cast<ICmpInst>(Builder.CreateICmpNE(
+          ModeQuery, ConstantInt::get(IntPtrTy, 0)));
+    }
+    Builder.CreateCondBr(ModeCheck, Check, Continue);
     Builder.SetInsertPoint(Check);
     Value *Address = Builder.CreatePtrToInt(G, IntPtrTy);
     Function *MemorySize = Intrinsic::getOrInsertDeclaration(
@@ -333,6 +384,10 @@ private:
   Function &F;
   const DenseSet<const GlobalValue *> &TaggedGlobals;
   Function *MemtagLoad;
+  CondBrInst *EntryBranch = nullptr;
+  SmallVector<CallInst *, 4> BranchLoads;
+  CallInst *ModeQuery = nullptr;
+  ICmpInst *ModeCheck = nullptr;
   DenseMap<GlobalValue *, Value *> TaggedPtrs;
 };
 
