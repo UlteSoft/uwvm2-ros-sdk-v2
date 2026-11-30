@@ -14,57 +14,57 @@
       }
     },
     "uwvm2-ros": {
-      "commit": "7c526bf1edf5588d203dea455f8bbf0178755905",
+      "commit": "9095e38c16103986e01f830e7e1332bc08b60ab4",
       "hosts": {
         "linux-aarch64": {
-          "tag": "wros-vm-7c526bf1edf5",
+          "tag": "wros-vm-9095e38c1610",
           "asset": "uwvm2-ros-linux-aarch64.tar.xz",
           "format": "tar.xz",
           "member": "uwvm2-ros",
-          "compressed_bytes": 28956120,
-          "compressed_sha256": "017e99ea9d599ebf36cc67834ee9ede804e5a932366849122283f0493ac7e149",
-          "bytes": 138315312,
-          "sha256": "ed4cb77d3b562374d441030607af22c3b97f946da3ab95cec4a0c1741909fd0d"
+          "compressed_bytes": 29068040,
+          "compressed_sha256": "ee311eae3f4e1f8befde350f549113a7b17e3f0a0745bc11fcd7b47136b5a6d9",
+          "bytes": 139348000,
+          "sha256": "8fff322a79224de17b1bc94b726c2af03fdb1cf3f3f3f88a5eb405bfd4114491"
         },
         "linux-arm": {
-          "tag": "wros-vm-7c526bf1edf5",
+          "tag": "wros-vm-9095e38c1610",
           "asset": "uwvm2-ros-linux-arm.tar.xz",
           "format": "tar.xz",
           "member": "uwvm2-ros",
-          "compressed_bytes": 27867892,
-          "compressed_sha256": "319dc43d1e343c09b8ed0814ff880042917d8ef9e5230fec257e3ddde499dee6",
-          "bytes": 117265840,
-          "sha256": "2dc814392d85620ce13918a06f85ac3fcb4030aabc19fd358709f96f053eb2ad"
+          "compressed_bytes": 27978968,
+          "compressed_sha256": "cff9010dbc56aab922f16ea8eafd2c6a8081ca70c3743c85c32a6b2b6ff3e31b",
+          "bytes": 118158120,
+          "sha256": "71281c2a67bbfd9a48ad051e278e3a813097b779b39bf1d9d00672eb367635a5"
         },
         "linux-armhf": {
-          "tag": "wros-vm-7c526bf1edf5",
+          "tag": "wros-vm-9095e38c1610",
           "asset": "uwvm2-ros-linux-armhf.tar.xz",
           "format": "tar.xz",
           "member": "uwvm2-ros",
-          "compressed_bytes": 28094660,
-          "compressed_sha256": "f7f1f568ae4bbd435626df52bf2d071b2b9ec184d9ab3a4cf6ed227c03e71df2",
-          "bytes": 117008288,
-          "sha256": "8ec3e7ef43d4e63f8c0146cb79526815008193577223365b4df91a120f1c89c0"
+          "compressed_bytes": 28204960,
+          "compressed_sha256": "5d3c0617ce4573e7f4682b6fbf921e3e4a34bf507618288c2ee090ec8bdb5faa",
+          "bytes": 117893516,
+          "sha256": "80661203f36c95990fd8d1b24bc2a86083c9ae66b8df8c8e76d13c9d2d189ee5"
         },
         "linux-i686": {
-          "tag": "wros-vm-7c526bf1edf5",
+          "tag": "wros-vm-9095e38c1610",
           "asset": "uwvm2-ros-linux-i686.tar.xz",
           "format": "tar.xz",
           "member": "uwvm2-ros",
-          "compressed_bytes": 34867308,
-          "compressed_sha256": "ab2131813edc19fecc2d689cf4c61ee5e5305036bd96cb36a136b8f90667c601",
-          "bytes": 147682616,
-          "sha256": "b5454a83b22b1db28b9b591fb03578000e8012347aa18e4d9fb855cb49749c00"
+          "compressed_bytes": 34999736,
+          "compressed_sha256": "67652ca7cd86b00cd23d75c44dbc013823e07667cd3d0f1177c91822366a4b4a",
+          "bytes": 148534796,
+          "sha256": "5632694ef02230585430e0f5b04210c52c4a4cd8b670acf9601cf2a9f4e5b555"
         },
         "linux-x86_64": {
-          "tag": "wros-vm-7c526bf1edf5",
+          "tag": "wros-vm-9095e38c1610",
           "asset": "uwvm2-ros-linux-x86_64.tar.xz",
           "format": "tar.xz",
           "member": "uwvm2-ros",
-          "compressed_bytes": 30887348,
-          "compressed_sha256": "64eece3469771f28bd20babb9cc05d3db23bd6466c6f6c0b9a299f6778f81764",
-          "bytes": 135722336,
-          "sha256": "b0e795f4da1dbd9d255249a72421057a85a3be6a707cbf6ce7156161827499de"
+          "compressed_bytes": 31014856,
+          "compressed_sha256": "ecf9f958bfc8abf219635e913a3ed49eae00d6b66f512ec3b393c8e3ec09d156",
+          "bytes": 136720992,
+          "sha256": "0533f25c0326d71cbd45e57df7e5ae61e436f8a4123eb204657fb58cef3d0bf0"
         }
       }
     }
