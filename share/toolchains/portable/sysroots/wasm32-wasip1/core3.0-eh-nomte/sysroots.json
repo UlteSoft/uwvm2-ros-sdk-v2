@@ -1,6 +1,6 @@
 {
-  "build_identity": "1c46027c3bbd6a06dcf04e4f20241a38cca3638c90f0f52539723a80ae82243c",
-  "compiler_sha256": "afa1806970606e081a02c43be4fe89516fa1cca07d60f93859f3b5b4f61c2474",
+  "build_identity": "be9b2b7fcde60478a12c7b9726f0614fff876936c35e0a0dc04b632c493d551d",
+  "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
   "compiler_version": "clang version 23.1.5\nTarget: wasm32-unknown-wasip1\nThread model: posix\nInstalledDir: /out/producer/bin\nBuild config: +assertions",
   "herbceptions_runtime": true,
   "mte": false,
@@ -11,7 +11,7 @@
   },
   "qualified": false,
   "recipes_sha256": {
-    "build_sysroot.py": "1403036594f2eb5fe9c5841cb5968b81543c66563b93069d5071e3986501123d",
+    "build_sysroot.py": "989e0d6c25aa100b25e8e762ee6802426126b890663408eaf16029bfe51bfa0e",
     "herbceptions_sysroot.py": "8ec785213ea6e685350f8f4c08f86d25788186450ae361ec0fdb96a9f37d4736",
     "policy/guest_profile.py": "81b9f3ae99e6ec1874c207a30d649931fe58db4ed925c126a5d1fb7e300803e3",
     "policy/scalar_memory.c": "bed6a1a46e7e105b95390e0c9150737a7176f6a2ca2a1c028a4bef746ef084e3"
@@ -43,7 +43,7 @@
       "url": "https://github.com/WebAssembly/wasi-libc.git"
     }
   },
-  "sources_sha256": "a3b3e452658557e6b0f11723bd5e3c2ab2c6f9e8f28caddcd100f097ad73c5e1",
+  "sources_sha256": "28e280f1392bbe18f26a3a65511edd7937d2a4b8ac64f489ab9c5bb07ea97686",
   "status": "built-awaiting-qualification",
   "targets": [
     {
@@ -2214,13 +2214,13 @@
         "output/eh/wasm32-wasip1/include/wasm32-wasip1/sched.h": "1881d4047a880c90aa2a6d71ec3558f6753fbe926150e99ca406da5a7a8cbe01",
         "output/eh/wasm32-wasip1/include/wasm32-wasip1/search.h": "fd1e900bedd1b91d98772ead5624a0f1f23efa70fc8272b1dac1d47e9ba2617e",
         "output/eh/wasm32-wasip1/include/wasm32-wasip1/semaphore.h": "c20f266e552137e6827b6622f2ddf60cf09f08175cf0c34f673910cb14a0cc05",
-        "output/eh/wasm32-wasip1/include/wasm32-wasip1/setjmp.h": "28f24e8729f04e4498115586a60a58fdffddb60c8893bb095d6e004a0c60243f",
+        "output/eh/wasm32-wasip1/include/wasm32-wasip1/setjmp.h": "f55b7596d86c865c6c1e5d88fe23d0fa18c719b4ad33239935d629ce2e704ca7",
         "output/eh/wasm32-wasip1/include/wasm32-wasip1/signal.h": "ddf64d2de878c581a9eec8bcbcfa81e310b89d96389504f9de3a7d31b446eea5",
         "output/eh/wasm32-wasip1/include/wasm32-wasip1/stdalign.h": "54289e3284182b1a521dd7f8bdd8e9f4b2a85879b8da761b4ad8c421598a12f1",
         "output/eh/wasm32-wasip1/include/wasm32-wasip1/stdbool.h": "5cd1f701b5e927e4e39bcc69f4b7e437a98c8821168e69171c626502a6fc13d9",
         "output/eh/wasm32-wasip1/include/wasm32-wasip1/stdc-predef.h": "92e5ff5d4e37556d9eaab2a0e6069650a7e56bacf7f43f093b0bef69b0776bb5",
         "output/eh/wasm32-wasip1/include/wasm32-wasip1/stdint.h": "b6e77f1611e56cf499233172cab8bc09c0f7d937f3daa5ad552e1712fc6663e5",
-        "output/eh/wasm32-wasip1/include/wasm32-wasip1/stdio.h": "68af96bf70fb6d22c853050366feb94ea22e700a497aa642867e9dc1b07821c7",
+        "output/eh/wasm32-wasip1/include/wasm32-wasip1/stdio.h": "a53d6e7044395fd6c9a35544421677ef6058af77513ccf2fe402a5757aa7004f",
         "output/eh/wasm32-wasip1/include/wasm32-wasip1/stdio_ext.h": "d16a5f865a20b7ed68803f3da8fdc5011989e6fb1ecae31049654423899e4ffd",
         "output/eh/wasm32-wasip1/include/wasm32-wasip1/stdlib.h": "38c9f91ab4e32210d42bee4ba946f237fe130ec837d993dde1d3538417092185",
         "output/eh/wasm32-wasip1/include/wasm32-wasip1/stdnoreturn.h": "f5a2d37ef43395cd433e95b238a27f9be5bf20355ffaea66afe7df90fab04f50",
@@ -2281,12 +2281,12 @@
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/crt1-command.o": "6b23eff946cc856ef60b11cb1d5f97e0d22e66c34203919c2f2809223213b5ce",
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/crt1-reactor.o": "f3e66e78027d6e597e68f4a6674652d47bddd8368e487c74ed7c982762dc0948",
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/crt1.o": "6b23eff946cc856ef60b11cb1d5f97e0d22e66c34203919c2f2809223213b5ce",
-        "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libc++.a": "1ff31a6142944a6a2765f110f344173680b4af48eca2f6a71a2bc668c73ae43c",
-        "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libc++abi.a": "94a560e32c793d0ceb1e2f540f83b66cca574546686b2356303caedcffc45724",
-        "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libc++experimental.a": "475aafc89ca9074a36c0bfe2179f93142f748644a0ec7b259dfdf46375a32e3b",
+        "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libc++.a": "e2a14cbb94f79adf20233a1f6fcdd8079041f4a1449c1aac11f583f2ab521b9e",
+        "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libc++abi.a": "f308bd5512b6dcd908d300486a7f7eae82fc1ee4da6a025b02f1fa65bfb812b7",
+        "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libc++experimental.a": "ff436209b685f25e7d9f9b81f3b2889d81dd70d98c4c90e0d924b27e43aba538",
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libc-printscan-long-double.a": "be85cf72b05613a417645fd485676f1a8e891cb769ff6c07a30aadf36d466f2f",
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libc-printscan-no-floating-point.a": "242666a35971954de32975b161759535078c0c2e93e2be191e101dcefb3e9fe9",
-        "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libc.a": "b3aff7454a4f736f82bbc4211aff39669e0984337963ba270b317e3b59e92a37",
+        "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libc.a": "0482a2319ac6ff3237c79cc4218fa46e9cdf5ade922369dcea737af065db4b36",
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libcrypt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libdl.a": "b8c34cd33002af7aa081bd50256fcb481051365d1afd2547e67dff43a333fdfe",
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libherbceptions.a": "4445de0de9b79d95c7d2e922151aa11ecec365aeb0d6df25f36759c71b902de8",
@@ -2294,6 +2294,7 @@
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libpthread.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libresolv.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libsetjmp.a": "a8f675198223114b48918a4d63e61bff437f773b232e462f8d117834072c1e0d",
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libunwind.a": "ea8002bf82a121c0a61ffa4ed5b653438a95a4556673736e3570840bed015bbd",
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libutil.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
         "output/eh/wasm32-wasip1/lib/wasm32-wasip1/libwasi-emulated-getpid.a": "242bfbe3dc657a0961be8a89e44382320c8a95c7eefc30cd5e3b6933c8294d6d",
@@ -2332,7 +2333,7 @@
             "__cxa_error_domain_itanium_exception_ptr": 1
           },
           "enabled": true,
-          "sha256": "94a560e32c793d0ceb1e2f540f83b66cca574546686b2356303caedcffc45724"
+          "sha256": "f308bd5512b6dcd908d300486a7f7eae82fc1ee4da6a025b02f1fa65bfb812b7"
         },
         "members": [
           "posix.cpp.obj",
@@ -2360,17 +2361,18 @@
       ],
       "sysroot": "output/eh/wasm32-wasip1",
       "threads": false,
-      "triple": "wasm32-wasip1"
+      "triple": "wasm32-wasip1",
+      "wasm_sjlj": "native-eh-v1"
     }
   ],
   "tool_sha256": {
-    "clang": "afa1806970606e081a02c43be4fe89516fa1cca07d60f93859f3b5b4f61c2474",
-    "clang++": "afa1806970606e081a02c43be4fe89516fa1cca07d60f93859f3b5b4f61c2474",
-    "llvm-ar": "c9f2beb7afffb177f9e263b3de6cc61b88762015ad35a86376af73876cd326d7",
+    "clang": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+    "clang++": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+    "llvm-ar": "0240fab62d9b2c36f4cb64445a36e41e532305d7b752c06c305d0a9a66544791",
     "llvm-config": "45f80e0dbd4c858b49585caae9c546f1e1447cc1231946459761bfc0c2022223",
-    "llvm-nm": "4896210b6ee0ea26f34fd7a45bbc104df83eca6ad540eda207b368a55d54dbd3",
-    "llvm-ranlib": "c9f2beb7afffb177f9e263b3de6cc61b88762015ad35a86376af73876cd326d7",
-    "wasm-ld": "c82a85325e071e2acc268527e3e4344b1853630386c24f8c76ce544b89799913"
+    "llvm-nm": "4baa9da5ad8d3a28ec37df0a8c0ecb8c97fce56f5b0240cb88845fc02731b923",
+    "llvm-ranlib": "0240fab62d9b2c36f4cb64445a36e41e532305d7b752c06c305d0a9a66544791",
+    "wasm-ld": "85f7642cf61e6d73d09ac39c377c5dfd00418c4d69d4d93e11736da2a3de764e"
   },
   "wasm_version": "3.0"
 }

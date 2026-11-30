@@ -1,5 +1,5 @@
 {
-  "compiler_sha256": "afa1806970606e081a02c43be4fe89516fa1cca07d60f93859f3b5b4f61c2474",
+  "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
   "compiler_source_sha256": "0847bc2b8ff0f61c806784b0e81b39df4f7f40cf51295b24a6a14b9930c16afd",
   "files": {
     "include/sysroot/objc/Availability.h": "be633a26832062b5d9eb4c2ee37b4dd60190ac068a40686df02b03d8cedb0a0c",
@@ -26,7 +26,9 @@
     "include/sysroot/objc/slot.h": "0ec3ea994411076d762510ddb3a62f6daf293e4fe92b5b803b20b50846fc8dae",
     "include/sysroot/objc/toydispatch.h": "3bc440c1686a0b3a5e8ed8205b40ac7f2a6cc6e5d2dab8c8e02817f8f9b258a8",
     "lib/wasm64-wasip1/core3.0-eh-mte-adm16/libobjc.a": "3471846571b251363e667ea2c44815d727d111f70b514a6475b04522c101e4d0",
-    "lib/wasm64-wasip1/core3.0-eh-mte-adm16/libuwrosobjc.a": "abcfc636ff60372fac339a30a2c8363ffb944a589f65d896fd7da322540c271d"
+    "lib/wasm64-wasip1/core3.0-eh-mte-adm16/libuwrosobjc.a": "abcfc636ff60372fac339a30a2c8363ffb944a589f65d896fd7da322540c271d",
+    "lib/wasm64-wasip1/core3.0-eh-mte-adm16/sjlj/libobjc.a": "dd643b48258c8e1470b589f77fd8ca154dfd40909bff83a2638c988f37f8c7c6",
+    "lib/wasm64-wasip1/core3.0-eh-mte-adm16/sjlj/libuwrosobjc.a": "abcfc636ff60372fac339a30a2c8363ffb944a589f65d896fd7da322540c271d"
   },
   "format": "uwros-gnustep-guest-v2",
   "profile": {
@@ -45,5 +47,5 @@
     "wasm_version": "3.0"
   },
   "runtime_source_sha256": "b2e6286f0d0f4aae42baa45abfe4933a999bdc60a98ba3586873c69417e0fb92",
-  "sysroot_sha256": "051fbaef367d44e85b395ab7c440d8e03f9899c4a5670a23c65a5ba0fc8e7c4e"
+  "sysroot_sha256": "8acdcbc965067d5bca0a2a8739105df3e30db1b40af711a16dcaa9cf17ea032b"
 }
