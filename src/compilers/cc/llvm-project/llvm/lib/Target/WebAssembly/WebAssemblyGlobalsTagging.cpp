@@ -8,6 +8,7 @@
 //===----------------------------------------------------------------------===//
 //===----------------------------------------------------------------------===//
 
+#include "Utils/WasmAddressSpaces.h"
 #include "WebAssembly.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/DenseSet.h"
@@ -359,7 +360,19 @@ char WebAssemblyGlobalsTagging::ID = 0;
 bool WebAssemblyGlobalsTagging::runOnModule(Module &M) {
   // No mutating the globals in-place, or iterator invalidation occurs.
   std::vector<GlobalVariable *> GlobalsToTag;
+  bool Changed = false;
   for (GlobalVariable &G : M.globals()) {
+    // Core globals and tables have no linear address or allocation granule.
+    // Frontends may apply sanitize_memtag to an entire translation unit.
+    if (!WebAssembly::isDefaultAddressSpace(G.getAddressSpace())) {
+      if (G.isTagged()) {
+        auto Meta = G.getSanitizerMetadata();
+        Meta.Memtag = false;
+        G.setSanitizerMetadata(Meta);
+        Changed = true;
+      }
+      continue;
+    }
     if (G.isDeclaration() || !shouldTagGlobal(G))
       continue;
 
@@ -380,14 +393,15 @@ bool WebAssemblyGlobalsTagging::runOnModule(Module &M) {
   // not linear-memory pointers and must never enter this path.
   DenseSet<const GlobalValue *> InstrumentedGlobals(TaggedGlobals);
   for (GlobalVariable &G : M.globals())
-    if (G.isDeclaration() &&
+    if (G.isDeclaration() && WebAssembly::isDefaultAddressSpace(G.getAddressSpace()) &&
         !G.getName().starts_with("llvm."))
       InstrumentedGlobals.insert(&G);
   for (GlobalAlias &A : M.aliases())
-    if (!A.getValueType()->isFunctionTy())
+    if (WebAssembly::isDefaultAddressSpace(A.getAddressSpace()) &&
+        !A.getValueType()->isFunctionTy())
       InstrumentedGlobals.insert(&A);
 
-  bool Changed = !TaggedGlobals.empty();
+  Changed |= !TaggedGlobals.empty();
   Function *MemtagLoad = nullptr;
   for (Function &F : M) {
     if (F.isDeclaration())
