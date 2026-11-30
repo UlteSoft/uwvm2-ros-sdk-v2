@@ -4815,11 +4815,11 @@ static void dlfree_internal(void* mem, int thread_backing) {
       check_inuse_chunk(fm, p);
       if (RTCHECK(ok_address(fm, p) && ok_inuse(p))) {
         size_t psize = chunksize(p);
+#if defined(__wasilibc_dlmalloc_enable_memtag)
         /* The heap lock protects the header through consolidation. Releasing
            the user extent changes its tag and ownership. The thread-backing
            path clears FLAG4. Both preserve the header's two in-use bits. */
         const size_t inuse_bits = p->head & INUSE_BITS;
-#if defined(__wasilibc_dlmalloc_enable_memtag)
         if (!!flag4inuse(p) != thread_backing) {
           USAGE_ERROR_ACTION(fm, p);
           goto postaction;
@@ -4830,9 +4830,17 @@ static void dlfree_internal(void* mem, int thread_backing) {
           mem = __builtin_wasm_memtag_release(0, mem, psize - CHUNK_OVERHEAD);
 #endif
         mchunkptr next = chunk_plus_offset(p, psize);
+#if defined(__wasilibc_dlmalloc_enable_memtag)
         if (!(inuse_bits & PINUSE_BIT)) {
+#else
+        if (!pinuse(p)) {
+#endif
           size_t prevsize = p->prev_foot;
+#if defined(__wasilibc_dlmalloc_enable_memtag)
           if (inuse_bits == 0) {
+#else
+          if (is_mmapped(p)) {
+#endif
             psize += prevsize + MMAP_FOOT_PAD;
             if (CALL_MUNMAP((char*)p - prevsize, psize) == 0)
               fm->footprint -= psize;
