@@ -2,6 +2,22 @@
 #include <time.h>
 #include <errno.h>
 
+#ifdef __WASM_MEMTAG__
+/* Address space 1 denotes a Core Wasm global. Each worker instance owns its
+ * flag even when the workers share linear memory. Typed global.get/set leave
+ * the SjLj unwinding behavior of the surrounding clock calls visible. */
+volatile int32_t __attribute__((address_space(1))) __wasilibc_use_busy_futex = 0;
+
+static inline int32_t __wasilibc_use_busy_futex_get(void)
+{
+    return __wasilibc_use_busy_futex;
+}
+
+static inline void __wasilibc_use_busy_futex_set(int32_t value)
+{
+    __wasilibc_use_busy_futex = value;
+}
+#else
 #define DEFINE_GLOBAL_GETTER(name, core_type, c_type) \
     static inline c_type name##_get(void) { \
         c_type val; \
@@ -31,6 +47,7 @@
     DEFINE_GLOBAL_SETTER(name, core_type, c_type)
 
 DEFINE_RW_GLOBAL(__wasilibc_use_busy_futex, i32, int32_t)
+#endif
 
 void __wasilibc_enable_futex_busywait_on_current_thread(void)
 {
