@@ -18,6 +18,7 @@
 #include "OutputSections.h"
 
 #include "llvm/ADT/StringMap.h"
+#include "llvm/BinaryFormat/WasmMemoryContract.h"
 #include "llvm/BinaryFormat/WasmTraits.h"
 #include <optional>
 
@@ -210,11 +211,25 @@ class MemorySection : public SyntheticSection {
 public:
   MemorySection() : SyntheticSection(llvm::wasm::WASM_SEC_MEMORY) {}
 
-  bool isNeeded() const override { return !ctx.arg.memoryImport.has_value(); }
+  bool isNeeded() const override {
+    return !ctx.arg.memoryImport.has_value() || !definitions.empty();
+  }
+  void collectContracts();
+  std::vector<llvm::wasm::MemoryContract> imports, definitions, records;
   void writeBody() override;
 
+  llvm::wasm::WasmLimits primaryLimits() const;
   uint64_t numMemoryPages = 0;
   uint64_t maxMemoryPages = 0;
+};
+
+class MemoryContractsSection : public SyntheticSection {
+public:
+  MemoryContractsSection()
+      : SyntheticSection(llvm::wasm::WASM_SEC_CUSTOM,
+                         llvm::wasm::MemoryContractSection.str()) {}
+  bool isNeeded() const override;
+  void writeBody() override;
 };
 
 // The tag section contains a list of declared wasm tags associated with the

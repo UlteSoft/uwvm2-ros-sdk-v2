@@ -1,0 +1,11 @@
+set_project("php-composer-semver")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("versions")
+    set_kind("binary")
+    set_language("php")
+    set_wros_entry("main.php")
+    add_files("main.php", "vendor/composer/semver/src/**.php")
+    set_wros_test_queries("php-runtime")
+    add_wros_tests("int", "aot")
+target_end()

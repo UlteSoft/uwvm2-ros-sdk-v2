@@ -1,0 +1,8 @@
+#!/bin/sh
+# Run the publisher's ELF with the ABI-matched host libraries in this selection.
+set -eu
+launcher=$(readlink -f -- "$0")
+bindir=${launcher%/*}
+libdir=${bindir%/*}/libexec/uwvm2-ros/lib
+export LD_LIBRARY_PATH="$libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$bindir/uwvm2-ros" "$@"

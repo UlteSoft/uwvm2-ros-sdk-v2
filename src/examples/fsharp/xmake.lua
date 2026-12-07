@@ -1,0 +1,10 @@
+set_project("fsharp-samples")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("samples")
+    set_kind("binary")
+    set_language("fsharp")
+    add_files("SampleTotals.fsi", "SampleTotals.fs", "Program.fs")
+    set_wros_test_queries("dotnet-runtime")
+    add_wros_tests("int", "aot")
+target_end()

@@ -780,6 +780,7 @@ mono_array_new_n_icall (MonoMethod *cm, gint32 pcount, intptr_t *params)
 	g_assert (pcount);
 	g_assert (params);
 	intptr_t *lower_bounds = NULL;
+	intptr_t zero_lower_bounds [UINT8_MAX];
 
 	const int pcount_sig = mono_method_signature_internal (cm)->param_count;
 	const int rank = m_class_get_rank (cm->klass);
@@ -795,7 +796,7 @@ mono_array_new_n_icall (MonoMethod *cm, gint32 pcount, intptr_t *params)
 		if (rank == pcount) {
 			/* Only lengths provided. */
 			if (m_class_get_byval_arg (cm->klass)->type == MONO_TYPE_ARRAY) {
-				lower_bounds = g_newa (intptr_t, rank);
+				lower_bounds = zero_lower_bounds;
 				memset (lower_bounds, 0, sizeof (intptr_t) * rank);
 			}
 		} else {

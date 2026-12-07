@@ -102,7 +102,7 @@ class DescriptorAddendum {
 public:
   explicit RT_API_ATTRS DescriptorAddendum(
       const typeInfo::DerivedType *dt = nullptr)
-      : derivedType_{dt}, len_{0} {}
+      : derivedType_{dt}, len_{} {}
   RT_API_ATTRS DescriptorAddendum(const DescriptorAddendum &that) {
     *this = that;
   }
@@ -120,7 +120,13 @@ public:
   RT_API_ATTRS std::size_t LenParameters() const;
 
   RT_API_ATTRS typeInfo::TypeParameterValue LenParameterValue(int which) const {
+#if defined(__wasm32__)
+    typeInfo::TypeParameterValue value;
+    std::memcpy(&value, len_[which].words, sizeof value);
+    return value;
+#else
     return len_[which];
+#endif
   }
   static constexpr RT_API_ATTRS std::size_t SizeInBytes(int lenParameters) {
     // TODO: Don't waste that last word if lenParameters == 0
@@ -131,14 +137,27 @@ public:
 
   RT_API_ATTRS void SetLenParameterValue(
       int which, typeInfo::TypeParameterValue x) {
+#if defined(__wasm32__)
+    std::memcpy(len_[which].words, &x, sizeof x);
+#else
     len_[which] = x;
+#endif
   }
 
   void Dump(FILE * = stdout) const;
 
 private:
   const typeInfo::DerivedType *derivedType_;
+#if defined(__wasm32__)
+  // A rank-dependent array of CFI dimensions can end on any four-byte
+  // boundary. Keep the addendum aligned to the same boundary.
+  struct LenParameterStorage {
+    std::uint32_t words[2];
+  };
+  LenParameterStorage len_[1]; // must be the last component
+#else
   typeInfo::TypeParameterValue len_[1]; // must be the last component
+#endif
   // The LEN type parameter values can also include captured values of
   // specification expressions that were used for bounds and for LEN type
   // parameters of components.  The values have been truncated to the LEN
@@ -619,6 +638,11 @@ public:
       Descriptor::SizeInBytes(maxRank, hasAddendum, maxLengthTypeParameters)};
   static_assert(byteSize <=
       MaxDescriptorSizeInBytes(maxRank, hasAddendum, maxLengthTypeParameters));
+#if defined(__wasm32__)
+  static_assert(alignof(Descriptor) == wasm32DescriptorAlignment);
+  static_assert(byteSize ==
+      Wasm32DescriptorSizeInBytes(maxRank, hasAddendum, maxLengthTypeParameters));
+#endif
   RT_OFFLOAD_VAR_GROUP_END
 
   RT_API_ATTRS Descriptor &descriptor() {

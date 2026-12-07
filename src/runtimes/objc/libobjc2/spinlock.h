@@ -28,7 +28,11 @@ extern int spinlocks[spinlock_count];
  */
 static inline volatile int *lock_for_pointer(const void *ptr)
 {
+#if defined(__wasm_adm_bits__) && __wasm_adm_bits__ > 0
+	uintptr_t hash = __builtin_wasm_memory_offset(ptr);
+#else
 	intptr_t hash = (intptr_t)ptr;
+#endif
 	// Most properties will be pointers, so disregard the lowest few bits
 	hash >>= sizeof(void*) == 4 ? 2 : 8;
 	intptr_t low = hash & spinlock_mask;

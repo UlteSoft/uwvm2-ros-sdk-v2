@@ -40,12 +40,12 @@ template <> struct FlagParserDataType<bool> {
 };
 
 template <> struct FlagParserDataType<cl::boolOrDefault> {
-  static cl::boolOrDefault true_val() { return cl::BOU_TRUE; }
-  static cl::boolOrDefault false_val() { return cl::BOU_FALSE; }
+  static cl::boolOrDefault true_val() { return cl::boolOrDefault::BOU_TRUE; }
+  static cl::boolOrDefault false_val() { return cl::boolOrDefault::BOU_FALSE; }
 };
 
 inline bool getFlagOrDefault(cl::boolOrDefault value, bool defaultValue) {
-  return value == cl::BOU_UNSET ? defaultValue : value == cl::BOU_TRUE;
+  return value == cl::boolOrDefault::BOU_UNSET ? defaultValue : value == cl::boolOrDefault::BOU_TRUE;
 }
 
 template <> struct FlagParserDataType<CHECKENABLE> {
@@ -183,16 +183,24 @@ public:
 class ImportPathsAdapter {
   const char *name;
   Array<ImportPathInfo> *arrp;
+  bool isExternal;
 
 public:
-  ImportPathsAdapter(const char *name_, Array<ImportPathInfo> &arr) {
+  ImportPathsAdapter(const char *name_, Array<ImportPathInfo> &arr, bool isExternal_) {
     name = name_;
     arrp = &arr;
+    isExternal = isExternal_;
     assert(name);
   }
 
   void push_back(const char *cstr);
 
+  void push_back(const std::string &str) { push_back(str.c_str()); }
+};
+
+class EditionsAdapter {
+public:
+  void push_back(const char *cstr);
   void push_back(const std::string &str) { push_back(str.c_str()); }
 };
 }

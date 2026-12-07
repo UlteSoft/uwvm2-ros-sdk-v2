@@ -51,6 +51,10 @@
 
 using namespace dmd;
 
+static llvm::cl::opt<bool> wrosWasiThreads(
+    "wros-wasi-threads", llvm::cl::desc("Enable WASIp1 shared-memory guest TLS"),
+    llvm::cl::init(false));
+
 llvm::cl::opt<llvm::GlobalVariable::ThreadLocalMode> clThreadModel(
     "fthread-model", llvm::cl::ZeroOrMore, llvm::cl::desc("Thread model"),
     llvm::cl::init(llvm::GlobalVariable::GeneralDynamicTLSModel),
@@ -71,6 +75,10 @@ llvm::cl::opt<llvm::GlobalVariable::ThreadLocalMode> clThreadModel(
 bool isTargetWindowsMSVC() {
   return global.params.targetTriple->isWindowsMSVCEnvironment();
 }
+bool isTargetWasm() {
+  return global.params.targetTriple->isWasm();
+}
+
 
 /******************************************************************************
  * Global context
@@ -123,7 +131,7 @@ void DtoDeleteArray(Loc loc, DValue *arr) {
   // the TypeInfo argument must be null if the type has no dtor
   Type *elementType = arr->type->nextOf();
   bool hasDtor = (elementType->toBasetype()->ty == TY::Tstruct &&
-                  elementType->needsDestruction());
+                  needsDestruction(elementType));
   LLValue *typeInfo = !hasDtor ? getNullPtr()
                                : DtoTypeInfoOf(loc, elementType);
 
@@ -136,13 +144,13 @@ void DtoDeleteArray(Loc loc, DValue *arr) {
  ******************************************************************************/
 
 unsigned DtoAlignment(Type *type) {
-  const auto alignment = type->alignment();
+  const auto alignment = dmd::alignment(type);
   if (!alignment.isDefault() && !alignment.isPack())
     return alignment.get();
 
   auto ts = type->toBasetype()->isTypeStruct();
   return ts && !ts->sym->members ? 0 // opaque struct
-                                 : type->alignsize();
+                                 : dmd::alignsize(type);
 }
 
 unsigned DtoAlignment(VarDeclaration *vd) {
@@ -174,7 +182,7 @@ llvm::AllocaInst *DtoArrayAlloca(Type *type, unsigned arraysize,
   LLType *lltype = DtoType(type);
   auto ai = new llvm::AllocaInst(
       lltype, gIR->module.getDataLayout().getAllocaAddrSpace(),
-      DtoConstUint(arraysize), name, gIR->topallocapoint());
+      DtoConstUint(arraysize), name, gIR->nextAllocaPos());
   if (auto alignment = DtoAlignment(type)) {
     ai->setAlignment(llvm::Align(alignment));
   }
@@ -185,7 +193,7 @@ llvm::AllocaInst *DtoRawAlloca(LLType *lltype, size_t alignment,
                                const char *name) {
   auto ai = new llvm::AllocaInst(
       lltype, gIR->module.getDataLayout().getAllocaAddrSpace(), name,
-      gIR->topallocapoint());
+      gIR->nextAllocaPos());
   if (alignment) {
     ai->setAlignment(llvm::Align(alignment));
   }
@@ -281,7 +289,7 @@ void DtoCAssert(Module *M, Loc loc, LLValue *msg) {
   const auto fn = getCAssertFunction(loc, gIR->module);
 
   llvm::SmallVector<LLValue *, 4> args;
-  if (triple.isOSDarwin()) {
+  if (triple.isOSDarwin() || triple.isOSFreeBSD()) {
     const auto irFunc = gIR->func();
     const auto funcName =
         irFunc && irFunc->decl ? irFunc->decl->toPrettyChars() : "";
@@ -289,7 +297,7 @@ void DtoCAssert(Module *M, Loc loc, LLValue *msg) {
     args.push_back(file);
     args.push_back(line);
     args.push_back(msg);
-  } else if (triple.isOSSolaris() || triple.isMusl() ||
+  } else if (triple.isOSSolaris() || triple.isMusl() || triple.isOSWASI() ||
              global.params.isUClibcEnvironment ||
              triple.isGNUEnvironment()) {
     const auto irFunc = gIR->func();
@@ -418,7 +426,7 @@ void DtoAssign(Loc loc, DValue *lhs, DValue *rhs, EXP op,
       Logger::cout() << "r : " << *r << '\n';
     }
     DtoStore(r, l);
-  } else if (t->isComplex()) {
+  } else if (isComplex(t)) {
     LLValue *dst = DtoLVal(lhs);
     LLValue *src = DtoRVal(DtoCast(loc, rhs, lhs->type));
     DtoStore(src, dst);
@@ -461,7 +469,7 @@ DValue *DtoNullValue(Type *type, Loc loc) {
   LLType *lltype = DtoType(basetype);
 
   // complex, needs to be first since complex are also floating
-  if (basetype->isComplex()) {
+  if (isComplex(basetype)) {
     LLType *basefp = DtoComplexBaseType(basetype);
     LLValue *res = DtoAggrPair(DtoType(type), LLConstant::getNullValue(basefp),
                                LLConstant::getNullValue(basefp));
@@ -469,7 +477,7 @@ DValue *DtoNullValue(Type *type, Loc loc) {
   }
   // integer, floating, pointer, assoc array, delegate and class have no special
   // representation
-  if (basetype->isIntegral() || basetype->isFloating() ||
+  if (isIntegral(basetype) || isFloating(basetype) ||
       basety == TY::Tpointer || basety == TY::Tnull || basety == TY::Tclass ||
       basety == TY::Tdelegate || basety == TY::Taarray) {
     return new DNullValue(type, LLConstant::getNullValue(lltype));
@@ -493,7 +501,7 @@ DValue *DtoCastInt(Loc loc, DValue *val, Type *_to) {
 
   Type *to = _to->toBasetype();
   Type *from = val->type->toBasetype();
-  assert(from->isIntegral());
+  assert(isIntegral(from));
 
   LLValue *rval = DtoRVal(val);
   if (rval->getType() == tolltype) {
@@ -506,7 +514,7 @@ DValue *DtoCastInt(Loc loc, DValue *val, Type *_to) {
   if (to->ty == TY::Tbool) {
     LLValue *zero = LLConstantInt::get(rval->getType(), 0, false);
     rval = gIR->ir->CreateICmpNE(rval, zero);
-  } else if (to->isIntegral()) {
+  } else if (isIntegral(to)) {
     if (fromsz < tosz || from->ty == TY::Tbool) {
       IF_LOG Logger::cout() << "cast to: " << *tolltype << '\n';
       if (isLLVMUnsigned(from) || from->ty == TY::Tbool) {
@@ -519,10 +527,10 @@ DValue *DtoCastInt(Loc loc, DValue *val, Type *_to) {
     } else {
       rval = DtoBitCast(rval, tolltype);
     }
-  } else if (to->isComplex()) {
+  } else if (isComplex(to)) {
     return DtoComplex(loc, to, val);
-  } else if (to->isFloating()) {
-    if (from->isUnsigned()) {
+  } else if (isFloating(to)) {
+    if (isUnsigned(from)) {
       rval = new llvm::UIToFPInst(rval, tolltype, "", gIR->scopebb());
     } else {
       rval = new llvm::SIToFPInst(rval, tolltype, "", gIR->scopebb());
@@ -561,7 +569,7 @@ DValue *DtoCastPtr(Loc loc, DValue *val, Type *to) {
     LLValue *src = DtoRVal(val);
     LLValue *zero = LLConstant::getNullValue(src->getType());
     rval = gIR->ir->CreateICmpNE(src, zero);
-  } else if (totype->isIntegral()) {
+  } else if (isIntegral(totype)) {
     rval = new llvm::PtrToIntInst(DtoRVal(val), tolltype, "", gIR->scopebb());
   } else {
     error(loc, "invalid cast from `%s` to `%s`", val->type->toChars(),
@@ -581,7 +589,7 @@ DValue *DtoCastFloat(Loc loc, DValue *val, Type *to) {
 
   Type *totype = to->toBasetype();
   Type *fromtype = val->type->toBasetype();
-  assert(fromtype->isFloating());
+  assert(isFloating(fromtype));
 
   size_t fromsz = size(fromtype);
   size_t tosz = size(totype);
@@ -592,9 +600,9 @@ DValue *DtoCastFloat(Loc loc, DValue *val, Type *to) {
     rval = DtoRVal(val);
     LLValue *zero = LLConstant::getNullValue(rval->getType());
     rval = gIR->ir->CreateFCmpUNE(rval, zero);
-  } else if (totype->isComplex()) {
+  } else if (isComplex(totype)) {
     return DtoComplex(loc, to, val);
-  } else if (totype->isFloating()) {
+  } else if (isFloating(totype)) {
     if (fromsz == tosz) {
       rval = DtoRVal(val);
       assert(rval->getType() == tolltype);
@@ -607,8 +615,8 @@ DValue *DtoCastFloat(Loc loc, DValue *val, Type *to) {
             to->toChars());
       fatal();
     }
-  } else if (totype->isIntegral()) {
-    if (totype->isUnsigned()) {
+  } else if (isIntegral(totype)) {
+    if (isUnsigned(totype)) {
       rval = new llvm::FPToUIInst(DtoRVal(val), tolltype, "", gIR->scopebb());
     } else {
       rval = new llvm::FPToSIInst(DtoRVal(val), tolltype, "", gIR->scopebb());
@@ -673,6 +681,15 @@ DValue *DtoCastStruct(Loc loc, DValue *val, Type *to) {
     return new DLValue(to, lval);
   }
 
+  // A cast between fat values is possible only when the sizes match.
+  // https://github.com/ldc-developers/ldc/issues/4993
+  if (totype->ty == TY::Tsarray) {
+    if (size(totype) == size(val->type->toBasetype())) {
+      llvm::Value *lval = DtoLVal(val);
+      return new DLValue(to, lval);
+    }
+  }
+
   error(loc, "Internal Compiler Error: Invalid struct cast from `%s` to `%s`",
         val->type->toChars(), to->toChars());
   fatal();
@@ -715,13 +732,13 @@ DValue *DtoCast(Loc loc, DValue *val, Type *to) {
     // First, handle vector types (which can also be isIntegral()).
     return DtoCastVector(loc, val, to);
   }
-  if (fromtype->isIntegral()) {
+  if (isIntegral(fromtype)) {
     return DtoCastInt(loc, val, to);
   }
-  if (fromtype->isComplex()) {
+  if (isComplex(fromtype)) {
     return DtoCastComplex(loc, val, to);
   }
-  if (fromtype->isFloating()) {
+  if (isFloating(fromtype)) {
     return DtoCastFloat(loc, val, to);
   }
 
@@ -878,16 +895,19 @@ void DtoVarDeclaration(VarDeclaration *vd) {
   } else if (gIR->func()->sretArg &&
              ((gIR->func()->decl->isNRVO() &&
                gIR->func()->decl->nrvo_var == vd) ||
-              (vd->isResult() && !isSpecialRefVar(vd)))) {
+              (vd->isResult() && vd->nrvo()))) {
     // Named Return Value Optimization (NRVO):
     // T f() {
     //   T ret;        // &ret == hidden pointer
     //   ret = ...
     //   return ret;    // NRVO.
     // }
+    IF_LOG Logger::println("is an NRVO alias for the hidden return value");
     assert(!isSpecialRefVar(vd) && "Can this happen?");
-    getIrLocal(vd, true)->value = gIR->func()->sretArg;
-    gIR->DBuilder.EmitLocalVariable(gIR->func()->sretArg, vd);
+    IrLocal *irLocal = getIrLocal(vd, true);
+    // use the hidden sret pointer directly as lvalue
+    irLocal->value = gIR->func()->sretArg;
+    gIR->DBuilder.EmitLocalVariable(irLocal->value, vd);
   } else {
     // normal stack variable, allocate storage on the stack if it has not
     // already been done
@@ -897,27 +917,18 @@ void DtoVarDeclaration(VarDeclaration *vd) {
 
     // We also allocate a variable for zero-sized variables, because they are technically not `null` when loaded.
     // The x86_64 ABI "loads" zero-sized function arguments, and without an allocation ASan will report an error (Github #4816).
-    llvm::Value *allocainst;
-    bool isRealAlloca = false;
     LLType *lltype = DtoType(type); // void for noreturn
     if (lltype->isVoidTy()) {
-      allocainst = getNullPtr();
-    } else if (type != vd->type) {
-      allocainst = DtoAlloca(type, vd->toChars());
-      isRealAlloca = true;
+      irLocal->value = getNullPtr();
     } else {
-      allocainst = DtoAlloca(vd, vd->toChars());
-      isRealAlloca = true;
-    }
+      auto allocainst = type != vd->type ? DtoAlloca(type, vd->toChars())
+                                         : DtoAlloca(vd, vd->toChars());
 
-    irLocal->value = allocainst;
-
-    if (!lltype->isVoidTy())
+      irLocal->value = allocainst;
       gIR->DBuilder.EmitLocalVariable(allocainst, vd);
 
-    // Lifetime annotation is only valid on alloca.
-    if (isRealAlloca) {
-      // The lifetime of a stack variable starts from the point it is declared
+      // The lifetime of a stack variable starts from the
+      // point it is declared
       gIR->funcGen().localVariableLifetimeAnnotator.addLocalVariable(
           allocainst, DtoConstUlong(size(type)));
     }
@@ -935,63 +946,63 @@ void DtoVarDeclaration(VarDeclaration *vd) {
   }
 }
 
-DValue *DtoDeclarationExp(Dsymbol *declaration) {
+void DtoDeclarationExp(Dsymbol *declaration) {
   IF_LOG Logger::print("DtoDeclarationExp: %s\n", declaration->toChars());
   LOG_SCOPE;
 
-  if (VarDeclaration *vd = declaration->isVarDeclaration()) {
+  if (auto vd = declaration->isVarDeclaration()) {
     Logger::println("VarDeclaration");
 
-    // if aliasTuple is set, this VarDecl is redone as an alias to another symbol
-    // this seems to be done to rewrite Tuple!(...) v;
-    // as a TupleDecl that contains a bunch of individual VarDecls
     if (vd->aliasTuple) {
-      return DtoDeclarationExp(vd->aliasTuple);
+      Logger::println("aliasTuple");
+      DtoDeclarationExp(toAlias(vd));
+      return;
     }
 
-    if (vd->storage_class & STCmanifest) {
-      IF_LOG Logger::println("Manifest constant, nothing to do.");
-      return nullptr;
+    if (!vd->canTakeAddressOf()) {
+      Logger::println("Manifest constant, nothing to do.");
+      return;
     }
 
-    // static
-    if (vd->isDataseg()) {
+    if (vd->isDataseg()) { // global variable
       Declaration_codegen(vd);
-    } else {
+    } else { // local variable
       DtoVarDeclaration(vd);
-    }
-    return makeVarDValue(vd->type, vd);
-  }
-
-  if (StructDeclaration *s = declaration->isStructDeclaration()) {
-    Logger::println("StructDeclaration");
-    Declaration_codegen(s);
-  } else if (FuncDeclaration *f = declaration->isFuncDeclaration()) {
-    Logger::println("FuncDeclaration");
-    Declaration_codegen(f);
-  } else if (ClassDeclaration *e = declaration->isClassDeclaration()) {
-    Logger::println("ClassDeclaration");
-    Declaration_codegen(e);
-  } else if (AttribDeclaration *a = declaration->isAttribDeclaration()) {
-    Logger::println("AttribDeclaration");
-    // choose the right set in case this is a conditional declaration
-    if (auto d = include(a, nullptr)) {
-      for (unsigned i = 0; i < d->length; ++i) {
-        DtoDeclarationExp((*d)[i]);
+      if (vd->needsScopeDtor()) {
+        gIR->funcGen().scopes.pushVarDtorCleanup(vd);
       }
     }
-  } else if (TemplateMixin *m = declaration->isTemplateMixin()) {
-    Logger::println("TemplateMixin");
-    for (Dsymbol *mdsym : *m->members) {
-      DtoDeclarationExp(mdsym);
+  } else if (auto cd = declaration->isClassDeclaration()) {
+    Logger::println("ClassDeclaration");
+    Declaration_codegen(cd);
+  } else if (auto sd = declaration->isStructDeclaration()) {
+    Logger::println("StructDeclaration");
+    Declaration_codegen(sd);
+  } else if (auto fd = declaration->isFuncDeclaration()) {
+    Logger::println("FuncDeclaration");
+    Declaration_codegen(fd);
+  } else if (auto ad = declaration->isAttribDeclaration()) {
+    Logger::println("AttribDeclaration");
+    // choose the right set in case this is a conditional declaration
+    if (auto d = include(ad, nullptr)) {
+      for (auto sym : *d) {
+        DtoDeclarationExp(sym);
+      }
     }
-  } else if (TupleDeclaration *tupled = declaration->isTupleDeclaration()) {
+  } else if (auto tm = declaration->isTemplateMixin()) {
+    Logger::println("TemplateMixin");
+    for (auto sym : *tm->members) {
+      DtoDeclarationExp(sym);
+    }
+  } else if (auto td = declaration->isTupleDeclaration()) {
     Logger::println("TupleDeclaration");
-    assert(tupled->isexp && "Non-expression tuple decls not handled yet.");
-    assert(tupled->objects);
-    for (unsigned i = 0; i < tupled->objects->length; ++i) {
-      auto exp = static_cast<DsymbolExp *>((*tupled->objects)[i]);
-      DtoDeclarationExp(exp->s);
+    // mimicking `foreachVar()`
+    for (auto o : *td->objects) {
+      if (auto e = isExpression(o)) {
+        if (auto ve = e->isVarExp()) {
+          DtoDeclarationExp(ve->var);
+        }
+      }
     }
   } else {
     // Do nothing for template/alias/enum declarations and static
@@ -999,8 +1010,6 @@ DValue *DtoDeclarationExp(Dsymbol *declaration) {
     // even bother to check.
     IF_LOG Logger::println("Ignoring Symbol: %s", declaration->kind());
   }
-
-  return nullptr;
 }
 
 // does pretty much the same as DtoDeclarationExp, except it doesn't initialize,
@@ -1134,11 +1143,7 @@ LLConstant *DtoConstExpInit(Loc loc, Type *targetType, Expression *exp) {
   // extend i1 to i8
   if (llType->isIntegerTy(1)) {
     llType = LLType::getInt8Ty(gIR->context());
-#if LDC_LLVM_VER < 1800
-    val = llvm::ConstantExpr::getZExt(val, llType);
-#else
     val = llvm::ConstantFoldCastOperand(llvm::Instruction::ZExt, val, llType, *gDataLayout);
-#endif
   }
 
   if (llType == targetLLType)
@@ -1155,7 +1160,7 @@ LLConstant *DtoConstExpInit(Loc loc, Type *targetType, Expression *exp) {
     baseValType = stripModifiers(baseValType);
     LLSmallVector<size_t, 4> dims; // { 3, 2 }
     for (auto t = baseTargetType; t->ty == TY::Tsarray;) {
-      dims.push_back(static_cast<TypeSArray *>(t)->dim->toUInteger());
+      dims.push_back(toUInteger(static_cast<TypeSArray *>(t)->dim));
       auto elementType = stripModifiers(t->nextOf()->toBasetype());
       if (elementType->equals(baseValType))
         break;
@@ -1181,7 +1186,7 @@ LLConstant *DtoConstExpInit(Loc loc, Type *targetType, Expression *exp) {
     TypeVector *tv = static_cast<TypeVector *>(baseTargetType);
     assert(tv->basetype->ty == TY::Tsarray);
     dinteger_t elemCount =
-        static_cast<TypeSArray *>(tv->basetype)->dim->toInteger();
+        toInteger(static_cast<TypeSArray *>(tv->basetype)->dim);
     const auto elementCount = llvm::ElementCount::getFixed(elemCount);
     return llvm::ConstantVector::getSplat(elementCount, val);
   }
@@ -1198,11 +1203,7 @@ LLConstant *DtoConstExpInit(Loc loc, Type *targetType, Expression *exp) {
            "On initializer integer type mismatch, the target should be wider "
            "than the source.");
 
-#if LDC_LLVM_VER < 1800
-    return llvm::ConstantExpr::getZExtOrBitCast(val, target);
-#else
     return llvm::ConstantFoldCastOperand(llvm::Instruction::ZExt, val, target, *gDataLayout);
-#endif
   }
 
   Logger::println("Unhandled type mismatch, giving up.");
@@ -1240,9 +1241,9 @@ static char *DtoOverloadedIntrinsicName(TemplateInstance *ti,
   Type *T = static_cast<Type *>(ti->tdtypes[0]);
 
   char prefix;
-  if (T->isFloating() && !T->isComplex()) {
+  if (isFloating(T) && !isComplex(T)) {
     prefix = 'f';
-  } else if (T->isIntegral()) {
+  } else if (isIntegral(T)) {
     prefix = 'i';
   } else {
     error(ti->loc, "%s `%s` has invalid template parameter for intrinsic: `%s`",
@@ -1335,29 +1336,6 @@ LLValue *makeLValue(Loc loc, DValue *value) {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void callPostblit(Loc loc, Expression *exp, LLValue *val) {
-  Type *tb = exp->type->toBasetype();
-  if ((exp->op == EXP::variable || exp->op == EXP::dotVariable ||
-       exp->op == EXP::star || exp->op == EXP::this_ ||
-       exp->op == EXP::index) &&
-      tb->ty == TY::Tstruct) {
-    StructDeclaration *sd = static_cast<TypeStruct *>(tb)->sym;
-    if (sd->postblit) {
-      FuncDeclaration *fd = sd->postblit;
-      if (fd->storage_class & STCdisable) {
-        error(loc,
-              "%s `%s` is not copyable because it is annotated with `@disable`",
-              sd->kind(), sd->toPrettyChars());
-      }
-      Expressions args;
-      DFuncValue dfn(fd, DtoCallee(fd), val);
-      DtoCallFunction(loc, Type::tvoid, &dfn, &args);
-    }
-  }
-}
-
-////////////////////////////////////////////////////////////////////////////////
-
 bool isSpecialRefVar(VarDeclaration *vd) {
   return (vd->storage_class & (STCref | STCparameter)) == STCref;
 }
@@ -1365,7 +1343,7 @@ bool isSpecialRefVar(VarDeclaration *vd) {
 ////////////////////////////////////////////////////////////////////////////////
 
 bool isLLVMUnsigned(Type *t) {
-  return t->isUnsigned() || t->ty == TY::Tpointer;
+  return isUnsigned(t) || t->ty == TY::Tpointer;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1374,7 +1352,11 @@ void printLabelName(std::ostream &target, const char *func_mangle,
                     const char *label_name) {
   // note: quotes needed for Unicode
   target << '"'
+#if LLVM_VERSION_MAJOR >= 23
+         << gTargetMachine->getMCAsmInfo().getInternalSymbolPrefix().str()
+#else
          << gTargetMachine->getMCAsmInfo()->getPrivateGlobalPrefix().str()
+#endif
          << func_mangle << "_" << label_name << '"';
 }
 
@@ -1439,6 +1421,24 @@ LLValue *createIPairCmp(EXP op, LLValue *lhs1, LLValue *lhs2, LLValue *rhs1,
                                             : gIR->ir->CreateOr(r1, r2));
 
   return r;
+}
+
+llvm::Instruction *createBranch(LLValue* cond,
+                                llvm::BasicBlock * _if,
+                                llvm::BasicBlock * _else,
+                                llvm::BasicBlock *insertAfter) {
+#if LLVM_VERSION_MAJOR >= 23
+  return llvm::CondBrInst::Create(cond, _if, _else, insertAfter);
+#else
+  return llvm::BranchInst::Create(_if, _else, cond, insertAfter);
+#endif
+}
+llvm::Instruction *createBranch(llvm::BasicBlock *label, llvm::BasicBlock *insertAfter) {
+#if LLVM_VERSION_MAJOR >= 23
+  return llvm::UncondBrInst::Create(label, insertAfter);
+#else
+  return llvm::BranchInst::Create(label, insertAfter);
+#endif
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -1676,25 +1676,35 @@ static bool isDefaultLibSymbol(Dsymbol *sym) {
             (md->packages.length > 1 && md->packages.ptr[1] == Id::io)));
 }
 
+static bool isExplicitlyOutOfBinary(Dsymbol *sym) {
+  if (auto mod = sym->getModule())
+    return mod->isExplicitlyOutOfBinary;
+  return false;
+}
+
 bool defineOnDeclare(Dsymbol *sym, bool isFunction) {
   // -linkonce-templates: all instantiated symbols
   if (global.params.linkonceTemplates != LinkonceTemplates::no)
     return sym->isInstantiated();
 
-  // -dllimport=defaultLibsOnly: all data symbols instantiated from
-  // druntime/Phobos templates
+  // -dllimport=externalOnly|defaultLibsOnly: all data symbols instantiated from
+  // binary-external modules, e.g., druntime/Phobos templates
   // see https://github.com/ldc-developers/ldc/issues/3931
-  return !isFunction && global.params.dllimport == DLLImport::defaultLibsOnly &&
-         sym->isInstantiated() && isDefaultLibSymbol(sym);
+  const auto di = global.params.dllimport;
+  return !isFunction && sym->isInstantiated() &&
+         ((di == DLLImport::externalOnly && isExplicitlyOutOfBinary(sym)) ||
+          (di == DLLImport::defaultLibsOnly &&
+           (isExplicitlyOutOfBinary(sym) || isDefaultLibSymbol(sym))));
 }
 
 bool dllimportDataSymbol(Dsymbol *sym) {
   if (!global.params.targetTriple->isOSWindows())
     return false;
 
-  if (sym->isExport() || global.params.dllimport == DLLImport::all ||
-      (global.params.dllimport == DLLImport::defaultLibsOnly &&
-       isDefaultLibSymbol(sym))) {
+  const auto di = global.params.dllimport;
+  if (sym->isExport() || di == DLLImport::all ||
+      (di >= DLLImport::externalOnly && isExplicitlyOutOfBinary(sym)) ||
+      (di == DLLImport::defaultLibsOnly && isDefaultLibSymbol(sym))) {
     // Okay, this symbol is a candidate. Use dllimport unless we have a
     // guaranteed-codegen'd definition in a root module.
     if (auto mod = sym->isModule())
@@ -1716,11 +1726,10 @@ llvm::GlobalVariable *declareGlobal(Loc loc, llvm::Module &module,
                                     llvm::StringRef mangledName,
                                     bool isConstant, bool isThreadLocal,
                                     bool useDLLImport) {
-  // No TLS support for WebAssembly and AVR; spare users from having to add
-  // __gshared everywhere.
-  const auto arch = global.params.targetTriple->getArch();
-  if (arch == llvm::Triple::wasm32 || arch == llvm::Triple::wasm64 ||
-      arch == llvm::Triple::avr)
+  const auto &triple = *global.params.targetTriple;
+  const auto arch = triple.getArch();
+  const bool wasmThreads = triple.isWasm() && triple.isOSWASI() && wrosWasiThreads;
+  if ((triple.isWasm() && !wasmThreads) || arch == llvm::Triple::avr)
     isThreadLocal = false;
 
   llvm::GlobalVariable *existing =
@@ -1753,7 +1762,8 @@ llvm::GlobalVariable *declareGlobal(Loc loc, llvm::Module &module,
   // command line.
   const auto tlsModel =
       isThreadLocal
-          ? (arch == llvm::Triple::ppc ? llvm::GlobalVariable::LocalExecTLSModel
+          ? (wasmThreads || arch == llvm::Triple::ppc
+                 ? llvm::GlobalVariable::LocalExecTLSModel
                                        : clThreadModel.getValue())
           : llvm::GlobalVariable::NotThreadLocal;
 

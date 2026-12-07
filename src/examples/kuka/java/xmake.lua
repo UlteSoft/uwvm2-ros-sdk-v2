@@ -1,0 +1,12 @@
+set_project("kuka-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("kuka-observation")
+    set_kind("binary")
+    set_language("java")
+    set_ros_platform("kuka")
+    set_wros_main_class("example.Main")
+    add_files("Main.java")
+    set_wros_test_queries("realtime-clock", "java-runtime")
+    add_wros_tests("int", "aot")
+target_end()

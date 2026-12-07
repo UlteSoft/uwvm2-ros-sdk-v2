@@ -17,6 +17,7 @@
 #include "CodeGenFunction.h"
 #include "CodeGenModule.h"
 #include "ConstantEmitter.h"
+#include "SanitizerMetadata.h"
 #include "TargetInfo.h"
 #include "clang/AST/APValue.h"
 #include "clang/AST/ASTContext.h"
@@ -34,6 +35,7 @@
 #include "llvm/IR/Function.h"
 #include "llvm/IR/GlobalVariable.h"
 #include "llvm/Support/SipHash.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 #include <optional>
 using namespace clang;
 using namespace CodeGen;
@@ -1076,6 +1078,12 @@ tryEmitGlobalCompoundLiteral(ConstantEmitter &emitter,
       CGM.getContext().getTargetAddressSpace(addressSpace));
   emitter.finalize(GV);
   GV->setAlignment(Align.getAsAlign());
+  CGM.getSanitizerMetadata()->reportGlobal(
+      GV, E->getBeginLoc(), "<compound literal>", E->getType());
+  if (CGM.getTriple().isWasm() && GV->isTagged() && GV->hasInitializer() &&
+      !GV->hasSection() && GV->getAddressSpace() == 0)
+    GV->setMetadata("wasm.memtag.object",
+                    llvm::MDNode::get(CGM.getLLVMContext(), {}));
   CGM.setAddrOfConstantCompoundLiteral(E, GV);
   return ConstantAddress(GV, GV->getValueType(), Align);
 }
@@ -1257,6 +1265,16 @@ public:
       if (!C)
         return nullptr;
       llvm::Type *destTy = ConvertType(E->getType());
+      // Only an absolute representable offset can cross owners in a static
+      // initializer. Dynamic initialization goes through the checked cast.
+      if (CGM.getTriple().isWasm() && C->getType()->isPointerTy() &&
+          destTy->isPointerTy() && !C->isNullValue()) {
+        unsigned Src = C->getType()->getPointerAddressSpace();
+        unsigned Dst = destTy->getPointerAddressSpace();
+        if (Src != Dst && (llvm::wasm::isTypedMemoryAddressSpace(Src) ||
+                           llvm::wasm::isTypedMemoryAddressSpace(Dst)))
+          return nullptr;
+      }
       return CGM.performAddrSpaceCast(C, destTy);
     }
 

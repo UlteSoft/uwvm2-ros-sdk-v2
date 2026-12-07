@@ -36,6 +36,49 @@ TEXT memeqbody<>(SB), NOSPLIT, $0-0
 		Return
 	End
 
+#ifdef GOWASM_simd128
+	Block
+vectorLoop:
+		Loop
+			Get R2
+			I64Const $16
+			I64LtU
+			BrIf $1
+
+			Get R0
+#ifndef GOWASM_memory64
+			I32WrapI64
+#endif
+			V128Load $0
+			Get R1
+#ifndef GOWASM_memory64
+			I32WrapI64
+#endif
+			V128Load $0
+			V128Xor
+			V128AnyTrue
+			If
+				I64Const $0
+				Return
+			End
+
+			Get R0
+			I64Const $16
+			I64Add
+			Set R0
+			Get R1
+			I64Const $16
+			I64Add
+			Set R1
+			Get R2
+			I64Const $16
+			I64Sub
+			Set R2
+			Br vectorLoop
+		End
+	End
+#endif
+
 loop:
 	Loop
 		Get R2
@@ -46,10 +89,14 @@ loop:
 		End
 
 		Get R0
+#ifndef GOWASM_memory64
 		I32WrapI64
+#endif
 		I64Load8U $0
 		Get R1
+#ifndef GOWASM_memory64
 		I32WrapI64
+#endif
 		I64Load8U $0
 		I64Ne
 		If

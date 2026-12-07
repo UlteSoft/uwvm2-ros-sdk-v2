@@ -10,7 +10,7 @@
     "upstream/Zend/LICENSE",
     "upstream/TSRM/LICENSE"
   ],
-  "selected_files": 805,
+  "selected_files": 840,
   "local_source_modifications": {
     "Zend/zend_fibers.h": {
       "upstream_sha256": "bbb59432efe483d740085f8417ece5a83eb0c2e5f6ce1340ad332f7217ab5474",
@@ -23,6 +23,42 @@
     "ext/random/random.c": {
       "upstream_sha256": "eca0363c1739011d7023336a86d3db98fcbecf7378ed4e79d540ba174afefe4d",
       "modified_sha256": "497363828b4af9d8aec1e4f9d5f7896f5dfdd3edd35a474a23c752eeb2918a28"
+    },
+    "ext/standard/basic_functions.c": {
+      "upstream_sha256": "701902c9af1b989b0893345a357db8f8bdfc996ad0ba0931db28745f3d04a2c6",
+      "modified_sha256": "ae4bb23ce02b4b9c8546fa709f1c085f6e97663461590f372e24a1ee6ae38719"
+    },
+    "ext/standard/flock_compat.c": {
+      "upstream_sha256": "0f0f21991f1d2e114e8fa78b4112a3bb114062f41ab4af7f9acaf0c1b6fb42eb",
+      "modified_sha256": "ea20bb6142a93398fbd3c7c67b3e616f1d4b6f1614d39320ba302be62e864b1e"
+    },
+    "ext/standard/microtime.c": {
+      "upstream_sha256": "f1f6eb048fc08bc80bd10cf8b440e9e49fb6399c29f301361c051ed9f4e85759",
+      "modified_sha256": "fcdadb29e1479f06a82f39e6ec606d20df89dd5a0144cbbaeaa06a3c2a3e5e3a"
+    },
+    "main/php_open_temporary_file.c": {
+      "upstream_sha256": "3c2775e72946917c558de656ebdd4331d9b5115665de2b98f99923143b9c7661",
+      "modified_sha256": "62278990bc1a3029aaf32bb1ffb81adc187ae96ebc88ea92a16f3dd20adf8baa"
+    },
+    "Zend/zend_portability.h": {
+      "upstream_sha256": "afb55f214d5d6a50d16cce62849fba0048012ab658437e56e70b4849b2c6fc32",
+      "modified_sha256": "70eea20b4d48c1e90995b24091d8d9d4ef7cfd310b37de889b6558519637cbf9"
+    },
+    "Zend/zend_fibers.c": {
+      "upstream_sha256": "01b3654c3ae30da9a3494e7338c5e2b2dd91cea0ba399df0741acecbdcb40adb",
+      "modified_sha256": "b6346f64f7ebf40fd7ed4b16bc8263887c2ad16300840fa177fa2edbbf02c158"
+    },
+    "ext/pcre/pcre2lib/pcre2_compile.c": {
+      "upstream_sha256": "d04c25db2493f3f06d8e44e06ea313cc8fdbedbde344b82b912573a0c9169b34",
+      "modified_sha256": "a6c846ca442b09a350b06c55f5f1799c1e2c711f5924173a3b7f1bfc5aeec519"
+    },
+    "configure": {
+      "upstream_sha256": "793c93c70095fbb902ab5fcb5ef4a021fef916926cb9b1a764d46bba78f09729",
+      "modified_sha256": "d7c48a06fd8117bec14967c9960bf7b0ab5adf6ac629921cc4ccfbd165430424"
+    },
+    "configure.ac": {
+      "upstream_sha256": "232133e465f17eedc794b9d0db9325e8e0848fd15531e86c543708e70ff121bc",
+      "modified_sha256": "0d90bf687c72cb98952d12251c0aded0bd60640c906c1cd6006ba7235bcee08f"
     }
   },
   "legacy_source_commit": "466ec1647ae8577bc2c16bd4f8df8162636817f4",

@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "host": "linux-arm",
+  "producer": {
+    "host": "linux-arm",
+    "binaryen": "fba5005a132d85d578be5bd010e0487ed8e2ce3e",
+    "source_sha256": "b2b7051277f30f8f05b6351e606caca3a923d3b3a501a9568dcde9ee09c9c202",
+    "cmake_sha256": "f3460e689ba4a0a67c1e68f7407acf47e4b1c13d755ef51bf28c02bb534fc3c2",
+    "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "clang_target": "armv7-linux-gnueabi",
+    "static": true,
+    "binaryen_manifest_sha256": "fee054291501c6c2ffa573fa8749b36a76801a44abc90b58894d2d46aa424522",
+    "bytes": 16772400,
+    "sha256": "01fd9b0d679b9f6dca57df0ff7c9d36beb8d82891f7027c840406d43b6dc9c26"
+  },
+  "packages": {
+    "wras-memory": {
+      "format": "tar.xz",
+      "member": "wras-memory",
+      "compressed_bytes": 3443004,
+      "compressed_sha256": "3963e0396b7daaef05df44187a009f251fa7f85a115bebd5fb373298d68fe8e4",
+      "bytes": 16772400,
+      "sha256": "01fd9b0d679b9f6dca57df0ff7c9d36beb8d82891f7027c840406d43b6dc9c26",
+      "path": "bin/packages/linux-arm/wras/wras-memory.tar.xz"
+    },
+    "wras-node-builtins": {
+      "format": "tar.xz",
+      "member": "wras-node-builtins",
+      "compressed_bytes": 2464,
+      "compressed_sha256": "cba7bd16beb0efb771fde7f44c863a1ed903a0300d20de1aa10da9a1844860fd",
+      "bytes": 6484,
+      "sha256": "527b748146785bdeabd1bf5d4ce6ab17ac7f37a72a7dca5e460ca7dc832752fa",
+      "path": "bin/packages/linux-arm/wras/wras-node-builtins.tar.xz"
+    }
+  },
+  "locator_source_sha256": "1393af08d883d8da8cb97d138995353e1d007f4cbddc27af6e260d475812537d"
+}

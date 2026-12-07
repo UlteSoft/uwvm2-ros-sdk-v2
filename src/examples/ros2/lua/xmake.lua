@@ -1,0 +1,12 @@
+set_project("ros2-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("ros2-observation")
+    set_kind("binary")
+    set_language("lua")
+    set_ros_platform("ros2")
+    set_wros_entry("main.lua")
+    add_files("main.lua")
+    set_wros_test_queries("lua-runtime")
+    add_wros_tests("int", "aot")
+target_end()

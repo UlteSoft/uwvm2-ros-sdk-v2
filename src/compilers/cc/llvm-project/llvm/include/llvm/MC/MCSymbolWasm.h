@@ -28,6 +28,7 @@ class MCSymbolWasm : public MCSymbol {
   std::optional<StringRef> ExportName;
   wasm::WasmSignature *Signature = nullptr;
   std::optional<wasm::WasmGlobalType> GlobalType;
+  std::optional<uint64_t> GlobalInitialBits;
   std::optional<wasm::WasmTableType> TableType;
 
   /// An expression describing how to calculate the size of a symbol. If a
@@ -141,6 +142,10 @@ public:
     return *GlobalType;
   }
   void setGlobalType(wasm::WasmGlobalType GT) { GlobalType = GT; }
+  std::optional<uint64_t> getGlobalInitialBits() const {
+    return GlobalInitialBits;
+  }
+  void setGlobalInitialBits(uint64_t Bits) { GlobalInitialBits = Bits; }
 
   bool hasTableType() const { return TableType.has_value(); }
   const wasm::WasmTableType &getTableType() const {

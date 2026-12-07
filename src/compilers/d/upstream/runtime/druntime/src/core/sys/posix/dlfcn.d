@@ -189,8 +189,7 @@ version (CRuntime_Glibc)
         void* dli_saddr;
     }
 }
-else
-version (CRuntime_Musl)
+else version (CRuntime_Musl)
 {
     enum RTLD_LAZY   = 1;
     enum RTLD_NOW    = 2;
@@ -220,6 +219,23 @@ version (CRuntime_Musl)
     }
     int dladdr(const(void) *, Dl_info *);
     int dlinfo(void *, int, void *);
+}
+else version (CRuntime_WASI)
+{
+    enum RTLD_LAZY   = 1;
+    enum RTLD_NOW    = 2;
+    enum RTLD_NOLOAD = 4;
+    enum RTLD_NODELETE = 4096;
+    enum RTLD_GLOBAL = 256;
+    enum RTLD_LOCAL  = 8;
+
+    enum RTLD_NEXT    = cast(void *)-1;
+    enum RTLD_DEFAULT = cast(void *)0;
+
+    int    dlclose(void *);
+    char  *dlerror();
+    void  *dlopen(const(char) *, int);
+    void  *dlsym(void *__restrict, const(char) *__restrict);
 }
 else version (Darwin)
 {
@@ -394,30 +410,6 @@ else version (CRuntime_Bionic)
     void*        dlopen(const scope char*, int);
     void*        dlsym(void*, const scope char*);
 
-    struct Dl_info
-    {
-        const(char)* dli_fname;
-        void*        dli_fbase;
-        const(char)* dli_sname;
-        void*        dli_saddr;
-    }
-}
-else version (CRuntime_Musl)
-{
-    enum {
-        RTLD_LAZY     = 1,
-        RTLD_NOW      = 2,
-        RTLD_NOLOAD   = 4,
-        RTLD_NODELETE = 4096,
-        RTLD_GLOBAL   = 256,
-        RTLD_LOCAL    = 0,
-    }
-    int          dlclose(void*);
-    const(char)* dlerror();
-    void*        dlopen(const scope char*, int);
-    void*        dlsym(void*, const scope char*);
-
-    int dladdr(scope const void *addr, Dl_info *info);
     struct Dl_info
     {
         const(char)* dli_fname;

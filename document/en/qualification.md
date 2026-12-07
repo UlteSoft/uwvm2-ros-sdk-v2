@@ -1,16 +1,38 @@
 # Review results
 
+[24 frontend requests and typed cross-module qualification](cfamily-profile-requests.md)
+
 [简体中文](../zh/qualification.md)
 
 Each entry identifies the revision that produced the result. Tests used Linux x86-64, a clean home and cache, a mount namespace and nested cgroups with a 64 GiB aggregate limit and zero swap. Guest execution and the independent offline rebuilds used a separate network namespace. The development checkouts, host temporary directory and shared-memory directory were unavailable for writes.
 
+## Wasm32 legacy addresses and ADM4
+
+This case qualifies the installed `wrwat` assembler and VM with two wasm32 memory owners. The public C-family sysroots provide MTE through `wasm64_adm16`. Here the WAT declares ADM4 directly on the second memory. The reader takes the scalar `i32` argument `0x10001234`. The ordinary owner stores it between two guard words in a 12-byte record, copies the record with `memory.copy`, checks both guards and returns the field at byte offset 4. The reader checks that the returned word is still `0x10001234` and uses it in ordinary `i32.load` instructions.
+
+| Reader memory | Expected four-byte values |
+| --- | --- |
+| 0, ordinary wasm32, 4,097 pages | `0x1234` holds `0x11223344` and `0x10001234` holds `0x55667788`. Both addresses are in bounds. |
+| 1, wasm32 ADM4, one page | A store through `0x10001234` writes `0x99aabbcc` at effective address `0x1234`. An independent load uses base zero (`0x10000000` when tagged) and immediate offset `0x1234` to check the same word. |
+
+The tagged owner sets and reads back allocation tag 1 on the 16-byte granule starting at `0x1230`. Every reader access to that granule carries logical tag 1. INT and LLVM AOT each run the untagged ADM4 case once and the same tagged modules twice, with synchronous software tag checks on and off. [WAT fixtures and runner](../../src/qualification/wat/legacy_addresses)
+
+From the SDK source checkout, supply the installed WAT binary selection directory and a new results directory.
+
+```sh
+python3 -I -B src/qualification/wat/legacy_addresses/run.py \
+  --wat-sdk /sdk/wat --work .tmp/wat-legacy-addresses
+```
+
+Expect six successful VM invocations per host. `summary.json` records the SDK and VM identities, decoded memory declarations and instruction operands, commands, module hashes and results. The directory also contains the assembled Wasm, wrwat build receipts and captured output for each invocation.
+
 ## C-family execution comparisons
 
-The release matrix covers C, C++, Objective-C and Objective-C++ on Linux x86_64, i686, aarch64, arm soft-float and arm hard-float. Each MTE setting has sixteen cases per language and host, formed by crossing the wasm32/wasm64 ABI, EH, threads and scalar/SIMD. This gives 320 untagged and 320 tagged cases before counting individual open-source workloads. This section defines the acceptance criteria. Historical results below identify the revision and subset actually measured.
+The release matrix covers C, C++, Objective-C and Objective-C++ on Linux x86_64, i686, aarch64, arm soft-float and arm hard-float. Each language and host has 32 cases. Plain wasm32, plain wasm64, untagged wasm64_adm16 and tagged wasm64_adm16 each run with EH, threads and SIMD independently on or off. Of the 640 cells, 320 have plain memory, 160 have untagged ADM16 memory and 160 have tagged ADM16 memory. This section defines the acceptance criteria. Historical results below identify the revision and subset actually measured.
 
-For each case, build outside a GitHub-installed binary SDK. Record the selected sysroot, frontend arguments, Wasm digest, decoded features, input and expected result. Execute that same binary in WROS INT and LLVM AOT. Compare the untagged binary with Wasmtime and the tagged binary with the WROS wire-format port of WAVM mt-2. Record each runner's host architecture and engine. A missing backend, unsupported import or unavailable ownership operation leaves the corresponding comparison open. Report a replay on another architecture separately from native or same-system-QEMU timings.
+Build each workload outside a GitHub-installed binary SDK and record its sysroot, frontend arguments, Wasm digest, decoded features, input and independent numerical oracle. WROS INT and LLVM AOT must execute the same Wasm and each return the expected item count, checksum and tag witness. Plain wasm32 and wasm64 also require a matching result from Wasmtime on that Wasm. The stock CLI handles private wasm32, while the C API adapter can bind the SDK's wasm64 interfaces and supply the shared memory owner. A missing executable, unavailable native backend or unsupported import is recorded against the relevant Wasmtime interface. Either compatible interface can supply the functional reference. Both ADM16 layouts use WROS INT and AOT as their complete set of required engines. Report uninstrumented ADM16 and tagged ADM16 separately.
 
-Use the same inputs and check observable results before accepting execution timings. Warm each engine, alternate sample order on the same CPU, and measure the workload with a monotonic clock inside the guest. Report the median of paired ratios and sample spread. Compilation, instantiation, startup and output formatting fall outside the timed interval. For software MTE, also compare checking enabled and disabled on the identical tagged binary. The target for this last ratio is at most 1.5. Track optional bulk-memory and SIMD fallback checks and other instruction combinations alongside the release profiles.
+With `--correctness-only`, completion depends on the required numerical results. The workload omits its clock reads and elapsed-time output. For timed runs, warm each engine, alternate launch order on the same CPU, and measure the workload with the guest monotonic clock. Plain-memory rounds compare both WROS engines with a verified native Wasmtime reference. For each WROS engine, one MTE round executes the same tagged Wasm with ordinary access checks on and off, then compares both with the matching uninstrumented ADM16 workload. The order rotates and reverses across rounds. Report three median paired ratios per engine. Checked over uninstrumented measures the total MTE cost, checked over unchecked isolates the ordinary access checks, and unchecked over uninstrumented measures the remaining instrumentation cost. Each median must be at most 1.5×. Compilation, instantiation, startup and output validation fall outside the guest interval. Report functional replays under user-mode QEMU separately from native or same-system-QEMU timings. [Runner, measurements and exit codes](../../src/qualification/cfamily/execution_performance/README.md)
 
 On x86_64, VM candidate `d1a44a22` and Wasmtime 42.0.1 executed identical untagged C++20 modules with EH and threads disabled. Across ten paired measurements per workload, the median WROS AOT / Wasmtime time ratio for libc++ sort was 0.979 on wasm32 and 1.026 on wasm64. For fast_float v8.0.2 the ratios were 0.967 and 0.943. Wasmtime used its stock CLI for wasm32 and its C API with the SDK WASIp1 imports for wasm64. The receipt includes the raw paired execution times, native ELF comparison and checksums. [C++ execution measurements](../qualification/cfamily-cpp-wasmtime-execution.json)
 

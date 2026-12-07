@@ -299,7 +299,8 @@ private:
   uint32_t StartFunction = -1;
   bool HasLinkingSection = false;
   bool HasDylinkSection = false;
-  bool HasMemory64 = false;
+  uint32_t NumImportedMemories = 0;
+  bool HasMemory64 = false; // Index type of the primary linear memory.
   bool HasUnmodeledTypes = false;
   wasm::WasmLinkingData LinkingData;
   uint32_t NumImportedGlobals = 0;

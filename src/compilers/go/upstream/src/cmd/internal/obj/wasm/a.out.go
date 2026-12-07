@@ -243,7 +243,15 @@ const (
 
 	AMemtagClaimZ
 	AMemtagRelease
+	AMemtagClaim
+	AMemtagLoad
+	AMemtagExtract
+	AMemtagInsert
+	AMemtagUntag
 	AGoPanicThrow
+	AV128Load
+	AV128Xor
+	AV128AnyTrue
 
 	ALast // Sentinel: End of low-level WebAssembly instructions.
 

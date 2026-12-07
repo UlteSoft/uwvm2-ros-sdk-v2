@@ -570,6 +570,11 @@ void ObjFile::parse(bool ignoreComdats) {
 
   // Populate `Segments`.
   for (const WasmSegment &s : wasmObj->dataSegments()) {
+    if ((s.Data.InitFlags & WASM_DATA_SEGMENT_HAS_MEMINDEX) &&
+        s.Data.MemoryIndex)
+      fatal(toString(this) +
+            ": a relocatable data segment in a secondary "
+            "memory cannot be placed in the C static data layout");
     InputChunk *seg;
     if (shouldMerge(s))
       seg = make<MergeInputChunk>(s, this);

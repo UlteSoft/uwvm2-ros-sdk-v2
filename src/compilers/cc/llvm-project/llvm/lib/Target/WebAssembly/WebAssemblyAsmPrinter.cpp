@@ -39,6 +39,8 @@
 #include "llvm/IR/DataLayout.h"
 #include "llvm/IR/DebugInfoMetadata.h"
 #include "llvm/IR/GlobalVariable.h"
+#include "llvm/IR/Instructions.h"
+#include "llvm/IR/IntrinsicsWebAssembly.h"
 #include "llvm/IR/Metadata.h"
 #include "llvm/IR/Module.h"
 #include "llvm/MC/MCContext.h"
@@ -50,6 +52,8 @@
 #include "llvm/Support/Compiler.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/raw_ostream.h"
+#include <set>
+#include <tuple>
 
 using namespace llvm;
 
@@ -179,6 +183,27 @@ MCSymbolWasm *WebAssemblyAsmPrinter::getMCSymbolForFunction(
   return WasmSym;
 }
 
+MCSymbolWasm *
+WebAssemblyAsmPrinter::getInstanceGlobalSymbol(const GlobalVariable &GV) {
+  auto *Sym = static_cast<MCSymbolWasm *>(getSymbol(&GV));
+  if (!Sym->getType()) {
+    SmallVector<MVT, 1> VTs;
+    Type *GlobalVT = GV.getValueType();
+    // Function-specific subtargets are not needed here: WebAssembly
+    // coalesces features before isel, so use the TargetMachine's
+    // module-wide subtarget to compute legal value types.
+    auto &WasmTM = static_cast<const WebAssemblyTargetMachine &>(TM);
+    const WebAssemblySubtarget *ST = WasmTM.getSubtargetImpl();
+    const WebAssemblyTargetLowering &TLI = *ST->getTargetLowering();
+    computeLegalValueVTs(TLI, GV.getParent()->getContext(), GV.getDataLayout(),
+                         GlobalVT, VTs);
+
+    WebAssembly::wasmSymbolSetType(Sym, GlobalVT, VTs,
+                                   /*Mutable=*/!GV.isConstant());
+  }
+  return Sym;
+}
+
 void WebAssemblyAsmPrinter::emitGlobalVariable(const GlobalVariable *GV) {
   if (GV->hasCommonLinkage()) {
     OutContext.reportError(SMLoc(),
@@ -193,31 +218,34 @@ void WebAssemblyAsmPrinter::emitGlobalVariable(const GlobalVariable *GV) {
   }
 
   assert(!GV->isThreadLocal());
-  auto *Sym = static_cast<MCSymbolWasm *>(getSymbol(GV));
-  if (!Sym->getType()) {
-    SmallVector<MVT, 1> VTs;
-    Type *GlobalVT = GV->getValueType();
-    // Function-specific subtargets are not needed here: WebAssembly
-    // coalesces features before isel, so use the TargetMachine's
-    // module-wide subtarget to compute legal value types.
-    auto &WasmTM = static_cast<const WebAssemblyTargetMachine &>(TM);
-    const WebAssemblySubtarget *ST = WasmTM.getSubtargetImpl();
-    const WebAssemblyTargetLowering &TLI = *ST->getTargetLowering();
-    computeLegalValueVTs(TLI, GV->getParent()->getContext(),
-                         GV->getDataLayout(), GlobalVT, VTs);
-
-    WebAssembly::wasmSymbolSetType(Sym, GlobalVT, VTs,
-                                   /*Mutable=*/!GV->isConstant());
+  auto *Sym = getInstanceGlobalSymbol(*GV);
+  if (Sym->isGlobal() && GV->hasInitializer()) {
+    const Constant *Init = GV->getInitializer();
+    // Preserve the scalar bit pattern, including signed zero and NaN payloads.
+    if (auto *CI = dyn_cast<ConstantInt>(Init)) {
+      if (CI->getBitWidth() <= 64)
+        Sym->setGlobalInitialBits(CI->getZExtValue());
+      else
+        OutContext.reportError(SMLoc(),
+                               "unsupported wide Wasm global initializer");
+    } else if (auto *CF = dyn_cast<ConstantFP>(Init)) {
+      APInt Bits = CF->getValueAPF().bitcastToAPInt();
+      if (Bits.getBitWidth() == 32 || Bits.getBitWidth() == 64)
+        Sym->setGlobalInitialBits(Bits.getZExtValue());
+      else
+        OutContext.reportError(SMLoc(),
+                               "unsupported floating Wasm global initializer");
+    } else if (!Init->isNullValue() && !isa<UndefValue>(Init)) {
+      OutContext.reportError(
+          SMLoc(), "unsupported Wasm global initializer for " + GV->getName());
+    }
   }
-
   emitVisibility(Sym, GV->getVisibility(), !GV->isDeclaration());
   emitSymbolType(Sym);
   if (GV->hasInitializer()) {
     assert(getSymbolPreferLocal(*GV) == Sym);
     emitLinkage(GV, Sym);
     OutStreamer->emitLabel(Sym);
-    // TODO: Actually emit the initializer value.  Otherwise the global has the
-    // default value for its type (0, ref.null, etc).
     OutStreamer->addBlankLine();
   }
 }
@@ -310,6 +338,86 @@ void WebAssemblyAsmPrinter::emitDecls(const Module &M) {
     return;
   signaturesEmitted = true;
 
+  // One preamble serves both the object writer and textual assembly. In
+  // particular, a translation unit can use a memory owned by another object.
+  std::set<std::tuple<unsigned, unsigned, unsigned, unsigned>> Uses;
+  auto PointerUse = [&](Type *T) {
+    if (!T->isPointerTy())
+      return;
+    unsigned AS = T->getPointerAddressSpace();
+    if (wasm::isTypedMemoryAddressSpace(AS))
+      Uses.emplace(wasm::getTypedMemoryIndex(AS),
+                   wasm::getTypedMemoryPointerWidth(AS),
+                   wasm::getTypedMemoryAdmBits(AS), 0);
+  };
+  if (auto *Pointers = M.getNamedMetadata("wasm.memory.pointers")) {
+    for (auto *Node : Pointers->operands()) {
+      auto *V =
+          Node->getNumOperands() == 1
+              ? mdconst::dyn_extract_or_null<ConstantInt>(Node->getOperand(0))
+              : nullptr;
+      if (!V || V->getValue().ugt(0xffffff) ||
+          !wasm::isTypedMemoryAddressSpace(V->getZExtValue())) {
+        M.getContext().emitError("invalid Wasm linear memory pointer metadata");
+        continue;
+      }
+      PointerUse(PointerType::get(M.getContext(), V->getZExtValue()));
+    }
+  }
+  for (const auto &G : M.globals()) {
+    if (wasm::isTypedMemoryAddressSpace(G.getAddressSpace()))
+      M.getContext().emitError(
+          "static C object storage belongs to ABI memory zero; "
+          "access secondary memory through a typed offset");
+    PointerUse(G.getValueType());
+  }
+  unsigned ABIWidth = M.getDataLayout().getPointerSizeInBits();
+  if (auto *K = mdconst::dyn_extract_or_null<ConstantInt>(
+          M.getModuleFlag("wasm.abi.adm.bits")))
+    Uses.emplace(0, ABIWidth, K->getZExtValue(), 0);
+  for (const Function &F : M) {
+    PointerUse(F.getReturnType());
+    for (const Argument &A : F.args())
+      PointerUse(A.getType());
+    for (const BasicBlock &BB : F)
+      for (const Instruction &I : BB) {
+        PointerUse(I.getType());
+        for (const Use &Op : I.operands())
+          PointerUse(Op->getType());
+        auto *Call = dyn_cast<CallBase>(&I);
+        if (!Call || !Call->getCalledFunction())
+          continue;
+        auto ID = Call->getIntrinsicID();
+        bool Tag = Call->getCalledFunction()->getName().starts_with(
+            "llvm.wasm.memtag.");
+        if (!Tag && ID != Intrinsic::wasm_memory_size &&
+            ID != Intrinsic::wasm_memory_grow)
+          continue;
+        auto *Idx = dyn_cast<ConstantInt>(Call->getArgOperand(0));
+        if (!Idx || Idx->getValue().ugt(wasm::MaxTypedMemoryIndex)) {
+          M.getContext().emitError(
+              "linear memory index must be a representable constant");
+          continue;
+        }
+        // Void-returning stores and pointer-returning legacy MTE intrinsics
+        // use the enclosing pointer ABI. Integer-returning operations carry W.
+        unsigned W = I.getType()->isIntegerTy()
+                         ? I.getType()->getIntegerBitWidth()
+                         : ABIWidth;
+        unsigned Index = Idx->getZExtValue();
+        if (Index || W != ABIWidth || Tag)
+          Uses.emplace(Index, W, wasm::MemoryContract::UnknownAdmBits, Tag);
+      }
+  }
+  for (const auto &[Index, W, K, Flags] : Uses) {
+    wasm::MemoryContract R;
+    R.Index = Index;
+    R.Width = W;
+    R.AdmBits = K;
+    R.Flags = Flags;
+    getTargetStreamer()->emitMemoryContract(R);
+  }
+
   // Normally symbols for globals get discovered as the MI gets lowered,
   // but we need to know about them ahead of time. This will however,
   // only find symbols that have been used. Unused symbols from globals will
@@ -322,6 +430,15 @@ void WebAssemblyAsmPrinter::emitDecls(const Module &M) {
       // emitFunctionType in the loop below?
       getTargetStreamer()->emitFunctionType(WasmSym);
     }
+  }
+
+  // The assembly parser type-checks global.get/set as it reads a function.
+  // Definitions (and their scalar initializers) are printed after the code.
+  if (OutStreamer->hasRawTextSupport()) {
+    for (const GlobalVariable &GV : M.globals())
+      if (!GV.use_empty() &&
+          WebAssembly::isWasmVarAddressSpace(GV.getAddressSpace()))
+        getInstanceGlobalSymbol(GV);
   }
 
   for (auto &It : OutContext.getSymbols()) {

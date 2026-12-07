@@ -23,7 +23,7 @@ struct NVPTXTargetABI : TargetABI {
       return llvm::CallingConv::PTX_Device;
   }
   llvm::CallingConv::ID callingConv(FuncDeclaration *fdecl) override {
-    return hasKernelAttr(fdecl) ? llvm::CallingConv::PTX_Kernel
+    return getKernelAttr(fdecl) ? llvm::CallingConv::PTX_Kernel
                                 : llvm::CallingConv::PTX_Device;
   }
   bool passByVal(TypeFunction *, Type *t) override {
@@ -38,7 +38,7 @@ struct NVPTXTargetABI : TargetABI {
       return;
 
     Type *ty = arg.type->toBasetype();
-    llvm::Optional<DcomputePointer> ptr;
+    std::optional<DcomputePointer> ptr;
     if (ty->ty == TY::Tstruct &&
         (ptr = toDcomputePointer(static_cast<TypeStruct *>(ty)->sym))) {
       pointerRewite.applyTo(arg);

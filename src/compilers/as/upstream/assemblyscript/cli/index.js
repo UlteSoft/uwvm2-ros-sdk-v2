@@ -298,6 +298,7 @@ export async function main(argv, options) {
   let program, runtime, uncheckedBehavior;
   const compilerOptions = assemblyscript.newOptions();
   switch (opts.runtime) {
+    case "wros-tagged-stub":
     case "stub": runtime = 0; break;
     case "minimal": runtime = 1; break;
     /* incremental */
@@ -309,7 +310,13 @@ export async function main(argv, options) {
     case "never": uncheckedBehavior = 1; break;
     case "always": uncheckedBehavior = 2; break;
   }
-  assemblyscript.setTarget(compilerOptions, 0);
+  if (opts.addressBits !== 32 && opts.addressBits !== 64) {
+    return prepareResult(Error("addressBits must be 32 or 64."));
+  }
+  const memory64 = opts.addressBits === 64;
+  assemblyscript.setTarget(compilerOptions, memory64 ? assemblyscript.TARGET_WASM64 : assemblyscript.TARGET_WASM32);
+  if (memory64) assemblyscript.setFeature(compilerOptions, assemblyscript.FEATURE_MEMORY64, true);
+  assemblyscript.setStaticTags(compilerOptions, !!opts.wrosStaticTags);
   assemblyscript.setDebugInfo(compilerOptions, !!opts.debug);
   assemblyscript.setRuntime(compilerOptions, runtime);
   assemblyscript.setNoAssert(compilerOptions, opts.noAssert);
@@ -370,6 +377,7 @@ export async function main(argv, options) {
     if (typeof features === "string") features = features.split(",");
     for (let i = 0, k = features.length; i < k; ++i) {
       let name = features[i].trim();
+      if (memory64 && name === "memory64") return prepareResult(Error("64-bit addresses require memory64."));
       let flag = assemblyscript[`FEATURE_${toUpperSnakeCase(name)}`];
       if (!flag) return prepareResult(Error(`Feature '${name}' is unknown.`));
       assemblyscript.setFeature(compilerOptions, flag, false);

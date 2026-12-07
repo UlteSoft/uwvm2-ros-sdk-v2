@@ -23,11 +23,17 @@ unittest
     import std.experimental.allocator.building_blocks.null_allocator : NullAllocator;
     import std.experimental.allocator.mallocator : Mallocator;
     import std.experimental.allocator.gc_allocator : GCAllocator;
-    import std.experimental.allocator.mmap_allocator : MmapAllocator;
+
+    version (WebAssembly) {}
+    else import std.experimental.allocator.mmap_allocator : MmapAllocator;
+
     static assert(isAllocator!NullAllocator);
     static assert(isAllocator!Mallocator);
     static assert(isAllocator!GCAllocator);
-    static assert(isAllocator!MmapAllocator);
+
+    version (WebAssembly) {}
+    else static assert(isAllocator!MmapAllocator);
+
     static assert(!isAllocator!int);
 }
 
@@ -63,8 +69,7 @@ unittest
     class C2 { char c; }
     static assert(stateSize!C2 == 4 * size_t.sizeof);
     static class C3 { char c; }
-    // Uncomment test after dmd issue closed https://github.com/dlang/dmd/issues/21065
-    //static assert(stateSize!C3 == 3 * size_t.sizeof);
+    static assert(stateSize!C3 == 2 * size_t.sizeof + char.sizeof);
 }
 
 /**
@@ -89,13 +94,18 @@ unittest
     import std.experimental.allocator.building_blocks.null_allocator : NullAllocator;
     import std.experimental.allocator.mallocator : Mallocator;
     import std.experimental.allocator.gc_allocator : GCAllocator;
-    import std.experimental.allocator.mmap_allocator : MmapAllocator;
+
+    version (WebAssembly) {}
+    else import std.experimental.allocator.mmap_allocator : MmapAllocator;
+
     struct S
     {
         mixin AllocatorState!NullAllocator n;
         mixin AllocatorState!GCAllocator g;
         mixin AllocatorState!Mallocator m;
-        mixin AllocatorState!MmapAllocator p;
+
+        version (WebAssembly) {}
+        else mixin AllocatorState!MmapAllocator p;
     }
     static assert(S.sizeof == 1);
 }

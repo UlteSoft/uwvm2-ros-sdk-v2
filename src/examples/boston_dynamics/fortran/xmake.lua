@@ -1,0 +1,11 @@
+set_project("boston_dynamics-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("boston_dynamics-observation")
+    set_kind("binary")
+    set_language("fortran")
+    set_ros_platform("boston_dynamics")
+    add_files("main.f90")
+    set_wros_test_queries("fortran-runtime")
+    add_wros_tests("int", "aot")
+target_end()

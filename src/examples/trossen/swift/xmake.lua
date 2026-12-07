@@ -1,0 +1,11 @@
+set_project("trossen-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("trossen-observation")
+    set_kind("binary")
+    set_language("swift")
+    set_ros_platform("trossen")
+    add_files("main.swift", "main.c")
+    set_wros_test_queries("swift-runtime")
+    add_wros_tests("int", "aot")
+target_end()

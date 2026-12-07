@@ -1,0 +1,14 @@
+{
+  "project": "p2c",
+  "url": "https://github.com/FranklinChen/p2c",
+  "tag": "2.02.1",
+  "commit": "e31094677becbc98dbdded6139ad944a98ef50a8",
+  "source_archive_sha256": "ff5a5cab913a8366dd5d2c5d5c2134c3ceeac9ae3f5bea5a1b7ed418cdbb7e3d",
+  "license": "GPL-2.0-or-later for the translator. The runtime files retain their unrestricted copying notices.",
+  "translator_changes": "Describe wasm32 and wasm64 C data layouts explicitly and allow the reproducible package build to supply a placeholder configuration directory. The installed driver supplies the relocated directory.",
+  "runtime_changes": "Exclude the setjmp header, saved jump state and longjmp path when the upstream FAKE_TRY mode is selected for a Wasm no-EH build.",
+  "runtime_sha256": {
+    "runtime/p2clib.c": "f151bab0ff6f20ad0100c5c743193763de1499d7cace5a0551fe7ecf8574f48d",
+    "runtime/p2c/p2c.h": "a55e2d6522395e48ff77ab6fab937c96da98ce47d90dd81ee0fb8f4c823b616c"
+  }
+}

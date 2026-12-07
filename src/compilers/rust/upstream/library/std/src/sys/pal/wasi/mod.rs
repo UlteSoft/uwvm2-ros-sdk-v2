@@ -1,8 +1,7 @@
 //! System bindings for the WASI platforms.
 //!
 //! This module contains the facade (aka platform-specific) implementations of
-//! OS level functionality for WASI. Currently this includes both WASIp1 and
-//! WASIp2.
+//! OS level functionality for the WROS WASI Preview 1 core-module ABI.
 
 use crate::io;
 
@@ -15,7 +14,7 @@ pub mod stack_overflow;
 pub mod time;
 
 #[cfg(not(target_env = "p1"))]
-mod cabi_realloc;
+compile_error!("WROS Rust standard libraries require WASI Preview 1 core modules");
 
 #[path = "../unsupported/common.rs"]
 #[deny(unsafe_op_in_unsafe_fn)]

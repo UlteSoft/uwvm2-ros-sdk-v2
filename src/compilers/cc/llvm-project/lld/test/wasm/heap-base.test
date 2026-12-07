@@ -1,0 +1,15 @@
+RUN: llvm-mc -filetype=obj -triple=wasm32-unknown-unknown %p/Inputs/start.s -o %t.o
+RUN: wasm-ld %t.o -o %t.wasm --stack-first -z stack-size=65536 --heap-base=131072 --export=__heap_base --export=__stack_pointer
+RUN: obj2yaml %t.wasm | FileCheck %s
+CHECK:      Type:            GLOBAL
+CHECK:      Mutable:         true
+CHECK:      Value:           65536
+CHECK:      Mutable:         false
+CHECK:      Value:           131072
+RUN: not wasm-ld %t.o -o %t.wasm --heap-base=65535 2>&1 | FileCheck %s --check-prefix BOUNDS
+RUN: not wasm-ld %t.o -o %t.wasm --heap-base=16 2>&1 | FileCheck %s --check-prefix BOUNDS
+BOUNDS: --heap-base must be 16-byte aligned and follow static data and stack
+RUN: not wasm-ld %t.o -o %t.wasm --heap-base=131088 --initial-memory=131072 2>&1 | FileCheck %s --check-prefix INITIAL
+INITIAL: initial memory too small
+RUN: not wasm-ld -r %t.o -o %t.wasm --heap-base=0 2>&1 | FileCheck %s --check-prefix LINK
+LINK: --heap-base requires a final, non-PIC link

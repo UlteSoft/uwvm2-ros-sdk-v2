@@ -4,11 +4,11 @@
   "launcher": {
     "format": "tar.xz",
     "member": "wrjava",
-    "compressed_bytes": 11548,
-    "compressed_sha256": "621f7686894cf228f34f2a7a39a155a100d5f1e22e27754386dba606d7d66ac9",
-    "bytes": 23024,
-    "sha256": "e675cf39e84c2dd25c8bd060175c5b98735a4ab1eb61164dba438903a3fe0e3c",
-    "path": "bin/packages/linux-arm/wrjava/java/wrjava-e675cf39e84c2dd25c8b.tar.xz"
+    "compressed_bytes": 11572,
+    "compressed_sha256": "90af7ef4110402bab6009aad5da8e66e67a9472697a83171595ec2f773ed93e9",
+    "bytes": 23096,
+    "sha256": "afeaaf057198b4bbc3509f4acd39ec184c54fcb4af570e97c27ff3e16fe7600e",
+    "path": "bin/packages/linux-arm/wrjava/java/wrjava-afeaaf057198b4bbc350.tar.xz"
   },
   "jdk_lock": "src/compilers/jvm/openjdk/debian/upstream.json"
 }

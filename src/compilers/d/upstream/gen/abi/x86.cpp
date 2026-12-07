@@ -113,7 +113,7 @@ struct X86TargetABI : TargetABI {
       return false;
 
     // complex numbers
-    if (rt->isComplex()) {
+    if (isComplex(rt)) {
       // extern(D): let LLVM return them directly as LL aggregates
       if (externD)
         return false;
@@ -135,8 +135,7 @@ struct X86TargetABI : TargetABI {
     }
 
     // force sret for non-POD structs
-    const bool excludeStructsWithCtor = isMSVCpp;
-    if (!isPOD(rt, excludeStructsWithCtor))
+    if (!isPOD(rt, isMSVCpp))
       return true;
 
     // return aggregates of a power-of-2 size <= 8 bytes in register(s),
@@ -210,7 +209,7 @@ struct X86TargetABI : TargetABI {
         } else {
           Type *firstTy = first.type->toBasetype();
           auto sz = size(firstTy);
-          if (!firstTy->isFloating() && (sz == 1 || sz == 2 || sz == 4)) {
+          if (!isFloating(firstTy) && (sz == 1 || sz == 2 || sz == 4)) {
             // rewrite aggregates as integers to make inreg work
             if (firstTy->ty == TY::Tstruct || firstTy->ty == TY::Tsarray) {
               integerRewrite.applyTo(first);
@@ -234,16 +233,17 @@ struct X86TargetABI : TargetABI {
 
     size_t i = 0;
     while (i < fty.args.size()) {
-      Type *type = fty.args[i]->type->toBasetype();
-      if (type->ty == TY::Tstruct) {
-        // Do not pass empty structs at all for C++ ABI compatibility.
-        // Tests with clang reveal that more complex "empty" types, for
-        // example a struct containing an empty struct, are not
-        // optimized in the same way.
-        auto sd = static_cast<TypeStruct *>(type)->sym;
-        if (sd->fields.empty()) {
-          fty.args.erase(fty.args.begin() + i);
-          continue;
+      auto arg = fty.args[i];
+      if (!arg->byref) {
+        if (auto ts = arg->type->toBasetype()->isTypeStruct()) {
+          // Do not pass empty structs at all for C++ ABI compatibility.
+          // Tests with clang reveal that more complex "empty" types, for
+          // example a struct containing an empty struct, are not
+          // optimized in the same way.
+          if (ts->sym->fields.empty()) {
+            fty.args.erase(fty.args.begin() + i);
+            continue;
+          }
         }
       }
       ++i;

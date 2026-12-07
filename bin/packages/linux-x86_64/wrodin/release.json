@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "host": "linux-x86_64",
+  "source": "2f9be0d6b73eeb554b7b4192e01a5f0bb34f5d42",
+  "packages": {
+    "odin": {
+      "format": "tar.xz",
+      "member": "odin",
+      "compressed_bytes": 1471228,
+      "compressed_sha256": "7a85ba77eedd9dffd06f4ef156a3974997a6302422144624db8a2083b6cf1854",
+      "bytes": 5157176,
+      "sha256": "e6ab3ebe01a6241ead3738694088041abade093e9d390099a618be606dbd83c1",
+      "host": "linux-x86_64",
+      "path": "bin/packages/linux-x86_64/wrodin/odin-7a85ba77eedd9dffd06f.tar.xz"
+    },
+    "wros-odin-prepare-ir": {
+      "format": "tar.xz",
+      "member": "wros-odin-prepare-ir",
+      "compressed_bytes": 3650352,
+      "compressed_sha256": "cd1bf3fb58f95b7132d39193a2c7319c397d065c8b2054c1fae089719fb1b9b9",
+      "bytes": 15051432,
+      "sha256": "fda66bf04fadd6dd65f047bd039f480ab8ccdfc591f9ee2a110053cffe128a55",
+      "host": "linux-x86_64",
+      "path": "bin/packages/linux-x86_64/wrodin/wros-odin-prepare-ir-cd1bf3fb58f95b7132d3.tar.xz"
+    }
+  }
+}

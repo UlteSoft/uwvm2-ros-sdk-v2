@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the non-MTE Objective-C matrix with the reviewed Wasmtime C API host."""
+"""Replay the plain-memory Objective-C matrix with the reviewed Wasmtime C API host."""
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -15,15 +15,14 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import matrix
-from sysroot_suite import (PERMISSIONS, SHARED_MEMORY_PAGES, Target, add_vm_identity_options, capture, digest,
-                           runtime_args, verified_vm)
+from sysroot_suite import (PERMISSIONS, SHARED_MEMORY_PAGES, add_vm_identity_options, capture, check_owner, digest,
+                           owner_command, owner_wat, release_inputs, release_targets, runtime_args, verified_vm)
 
 ENGINES = ("int", "aot")
 WASMTIME_VERSION = "42.0.1"
 WASMTIME_COMMIT = "6844a83b530f86ad13a65175282fe2dbcd33cad1"
 EVIDENCE_ERRORS = (AttributeError, IndexError, KeyError, OSError, TypeError, ValueError)
-PROFILES = {t.name: t for t in (Target(bits, threads, False, eh) for bits, threads, eh in
-                                itertools.product((32, 64), (False, True), (False, True)))}
+PROFILES = {t.name: t for t in release_targets() if t.plain}
 
 
 def require(condition, message):
@@ -77,21 +76,18 @@ def tool_path(tools, name):
 
 @cache
 def runtime_receipt(sdk, target):
-    triple = f"wasm{target.bits}-wasip1" + ("-threads" if target.threads else "")
-    eh = "eh" if target.eh else "noeh"
-    flavor = f"core3.0-{eh}-nomte"
+    profile = target.profile.to_dict()
+    triple, flavor = target.profile.triple, target.profile.flavor
     path = sdk / "share/uwros/objc" / triple / flavor / "runtime.json"
     receipt = read_json(path)
-    profile = {"address_bits": target.bits, "wasm_version": "3.0", "threads": target.threads, "mte": False,
-               "exceptions": eh, "triple": triple, "memtag_wire": None, "extensions": ["threads"] if target.threads else [],
-               "abi": "wasi_snapshot_preview1" if target.bits == 32 else "uwvm-preview1-memory64-extension"}
     require(receipt["format"] == "uwros-gnustep-guest-v2" and receipt["profile"] == profile,
             f"Objective-C runtime receipt disagrees with {target.name}")
     archives = {}
     for name in ("libobjc.a", "libuwrosobjc.a"):
         archive = Path("lib") / triple / flavor / name
         archives[name] = checked_hash(sdk / archive, receipt["files"][str(archive)])
-    return {"runtime_receipt_sha256": digest(path), "runtime_archives": archives, "abi": profile["abi"]}
+    return {"runtime_receipt_sha256": digest(path), "runtime_archives": archives,
+            "sysroot_sha256": receipt["sysroot_sha256"], "abi": profile["abi"]}
 
 
 def stage_captures(original, row, stage):
@@ -143,10 +139,9 @@ def build_evidence(args, row, case, target, original, negative):
                 f"missing expected {status} diagnostic")
     else:
         pages = ["--shared-memory-pages", str(SHARED_MEMORY_PAGES)] if target.threads else []
-        check_stage("link", [*base, *pages, *sources, "-o", directory / "guest.wasm"])
+        check_stage("link", [*base, *pages, "--build-receipt", *sources, "-o", directory / "guest.wasm"])
         if target.threads:
-            check_stage("memory-owner", [tool_path(tools, "wrwat"), directory / "owner.wat", "--target",
-                        f"wasm{target.bits}", "--core", "3.0", "--threads", "-o", directory / "owner.wasm"])
+            check_stage("memory-owner", owner_command(tool_path(tools, "wrwat"), directory, target))
     return directory
 
 
@@ -164,7 +159,7 @@ def verify_owner(reader, data, limits):
         require(section in (5, 7) and section not in seen and payload.uint() == 1, "unexpected memory owner section")
         seen.add(section)
         if section == 5:
-            require(list(payload.limits()) == limits, "owner and guest memory limits differ")
+            require(list(payload.limits(memory=True)) == limits, "owner and guest memory limits differ")
         else:
             require(payload.name() == "memory" and payload.byte() == 2 and payload.uint() == 0,
                     "owner must export memory index zero")
@@ -175,30 +170,32 @@ def verify_owner(reader, data, limits):
 def inspect_guest(args, row, case, target, original, out, result):
     guest = original / "guest.wasm"
     result["wasm_sha256"] = checked_hash(guest, row["wasm_sha256"])
-    widths = []
-    imports = args.reader.inspect(guest.read_bytes(), memory_types=widths, memory_limits=True)
+    path = guest.with_suffix(".wasm.wros-build.json")
+    result["build_receipt_sha256"] = checked_hash(path, row["build_receipt_sha256"])
+    receipt = read_json(path)
+    require(receipt["artifact_sha256"] == row["wasm_sha256"] and receipt["profile"] == target.profile.to_dict()
+            and receipt["language"] == case["language"] and receipt["sysroot_sha256"] == row["sysroot_sha256"]
+            and receipt["objc_runtime_sha256"] == row["runtime_receipt_sha256"], "linked guest receipt differs")
+    imports = target.inspect_guest(args.reader.inspect, guest.read_bytes())
     for entry in imports:
         if "limits" in entry:
             entry["limits"] = list(entry["limits"])
         if entry["module"] == "wasi_snapshot_preview1":
             require(entry["kind"] == 0 and entry["name"].endswith("_wasm64") == (target.bits == 64),
                     f"incorrect Preview1 ABI for {entry['name']}")
-    require(widths == [target.bits] and imports == row["imports"], "actual memory width or imports disagree with receipt")
+    require(imports == row["imports"], "actual memory width or imports disagree with receipt")
     result["imports"] = imports
     owner = None
     memories = [entry for entry in imports if entry["kind"] == 2]
     if target.threads:
         require(len(memories) == 1, "threaded guest must import one shared memory")
         memory, = memories
-        limits = memory["limits"]
-        flags, minimum, maximum = limits
-        require((memory["module"], memory["name"]) == ("env", "memory") and flags == (7 if target.bits == 64 else 3)
-                and 0 < minimum <= maximum == SHARED_MEMORY_PAGES, "unexpected shared memory import")
         owner = original / "owner.wasm"
         result["memory_owner_sha256"] = checked_hash(owner, row["memory_owner_sha256"])
-        verify_owner(args.reader, owner.read_bytes(), limits)
-        width = "i64 " if target.bits == 64 else ""
-        require((original / "owner.wat").read_text() == f'(module (memory (export "memory") {width}{minimum} {maximum} shared))\n',
+        data = owner.read_bytes()
+        verify_owner(args.reader, data, memory["limits"])
+        check_owner(args.reader.inspect, data, memory)
+        require((original / "owner.wat").read_text() == owner_wat(memory),
                 "owner WAT differs from guest memory declaration")
     else:
         require(not memories and "memory-owner" not in row["stages"] and "memory_owner_sha256" not in row,
@@ -328,7 +325,7 @@ def replay(args, cases, records, key):
             require(row["vm"] == args.vm_identity and all(row[k] == result[k] for k in ("language", "kind", "project"))
                     and row["requires_eh"] == case.get("requires_eh", False), "original cell identity mismatch")
             runtime = runtime_receipt(args.sdks[case["language"]], target)
-            require(all(row[k] == runtime[k] for k in ("runtime_receipt_sha256", "runtime_archives")),
+            require(all(row[k] == runtime[k] for k in ("runtime_receipt_sha256", "runtime_archives", "sysroot_sha256")),
                     "original runtime hashes disagree with installed SDK")
             result.update(runtime)
             if not negative and "wasm_sha256" not in row:
@@ -369,6 +366,7 @@ def main():
     inputs_file, results_file = (args.results / f for f in ("inputs.json", "results.jsonl"))
     inputs = read_json(inputs_file)
     args.vm_identity = verified_vm(args)
+    require(inputs["release_profiles"] == release_inputs(), "original release profile inventory differs")
     require(inputs["vm"] == args.vm_identity, "original VM commit, tree, executable or receipt differs")
     checked_hash(HERE / "matrix.py", inputs["runner_sha256"])
     checked_hash(HERE / "cases.json", inputs["cases_sha256"])
@@ -386,7 +384,7 @@ def main():
     args.reader = imports
     plan = list(itertools.product(dict.fromkeys(args.case or cases), dict.fromkeys(args.profile or PROFILES)))
     original_plan = [tuple(key) for key in inputs["planned_cases"]]
-    all_profiles = {*PROFILES, *(p.removesuffix("-nomte") + "-mte" for p in PROFILES)}
+    all_profiles = {t.name for t in release_targets()}
     declared = set(original_plan)
     require(len(declared) == len(original_plan) and all(case in cases and profile in all_profiles for case, profile in declared),
             "duplicate or unknown case/profile in original plan")

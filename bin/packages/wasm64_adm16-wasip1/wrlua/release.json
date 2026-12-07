@@ -1,0 +1,181 @@
+{
+  "adm_bits": 16,
+  "archive": "wrlua-5.4.9-dcfe08fb5d7bcd892277.tar.xz",
+  "bytes": 309156,
+  "language": "lua",
+  "members": {
+    "shared/wasm64-wasip1-threads/core3.0-eh-mte-adm16/lua.wasm": {
+      "bytes": 470054,
+      "closure_sha256": "6b27c6aef42b92ad5711eb99fed11a1d50037dac7a9cc4a98fc793859dbc2066",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "eh",
+        "extensions": [
+          "wasmadm",
+          "wasmmte",
+          "threads"
+        ],
+        "memtag_wire": "adm-tag4-v1",
+        "mte": true,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "7924509d8bec13d343c496fe282311486912d3bfb1bfd8737c88524bed52f25b"
+    },
+    "shared/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/lua.wasm": {
+      "bytes": 423820,
+      "closure_sha256": "d1e5dcccf505f635aa6ed0650faa064c3dce5eb20203521c8c3bd2f422b46a35",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "eh",
+        "extensions": [
+          "wasmadm",
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "48c1a9bade50a844aad7e6370d6e6e6589721f45145371ff5b680fa5b3e113ca"
+    },
+    "shared/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/lua.wasm": {
+      "bytes": 405672,
+      "closure_sha256": "d7305d8e92739f4f2fc3cbce6ec4070a9fce61e7408404e2476b5e8b74fce310",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "noeh",
+        "extensions": [
+          "wasmadm",
+          "wasmmte",
+          "threads"
+        ],
+        "memtag_wire": "adm-tag4-v1",
+        "mte": true,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "58905f4e5d5a6106ae3b57808b5796f90b80a7aa5f95278468ba875822fdee53"
+    },
+    "shared/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/lua.wasm": {
+      "bytes": 383352,
+      "closure_sha256": "eeb0e9e3436e453349b20d4553d583ee3bde6a260e5ea15913ca8f0bed2ff2a8",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "noeh",
+        "extensions": [
+          "wasmadm",
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "161e157ea6b37dcc19b98f9cb331c2dd40d68c1e59867cba6e5f8d6f6af720f9"
+    },
+    "shared/wasm64-wasip1/core3.0-eh-mte-adm16/lua.wasm": {
+      "bytes": 460349,
+      "closure_sha256": "8acdcbc965067d5bca0a2a8739105df3e30db1b40af711a16dcaa9cf17ea032b",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "eh",
+        "extensions": [
+          "wasmadm",
+          "wasmmte"
+        ],
+        "memtag_wire": "adm-tag4-v1",
+        "mte": true,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "736ff660291964d3b623e8136b864d5763630f74ea1a9204472ec895935abe84"
+    },
+    "shared/wasm64-wasip1/core3.0-eh-nomte-adm16/lua.wasm": {
+      "bytes": 417887,
+      "closure_sha256": "96dac7718208240236c5ffb63fac7d44dbd7eaab6a37ab5591fa0fdfd48c2259",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "eh",
+        "extensions": [
+          "wasmadm"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "f121cae773214eebf2cd8bbc898db48df25edd40659dbf02fb613172f78a8492"
+    },
+    "shared/wasm64-wasip1/core3.0-noeh-mte-adm16/lua.wasm": {
+      "bytes": 394684,
+      "closure_sha256": "34bbf10f4886c11008624f11dc6b44ecc692cf0b91da98910834378bf14d3626",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "noeh",
+        "extensions": [
+          "wasmadm",
+          "wasmmte"
+        ],
+        "memtag_wire": "adm-tag4-v1",
+        "mte": true,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "af0a2568f7947aec6f637a357d1605c79956bc8af1de500b5535494414679610"
+    },
+    "shared/wasm64-wasip1/core3.0-noeh-nomte-adm16/lua.wasm": {
+      "bytes": 377427,
+      "closure_sha256": "eadcdf4da47c9ec0a119f856f8c2871402fe213a862580f8be1a1faad45e308e",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "noeh",
+        "extensions": [
+          "wasmadm"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "754b568fc8b465498c986411a751c2233a4bb0f054a64462ce0da422e6dd7b5d"
+    }
+  },
+  "schema": 2,
+  "sha256": "dcfe08fb5d7bcd892277b605ed1808fc42785c08ea4836bb09e3786124d27f83",
+  "source_index_sha256": "80492583a45ca122ce76ce1a01bc3f8d7114cb167f1628a790cf2d9c7afc494f",
+  "version": "5.4.9",
+  "width": 64
+}

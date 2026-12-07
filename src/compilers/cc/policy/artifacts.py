@@ -69,17 +69,12 @@ def strip_notes(data):
 
 def validate_profile(value):
     from guest_profile import Profile
-    if not isinstance(value, dict):
-        raise ValueError("invalid object profile")
-    profile = Profile(**{key: value[key] for key in Profile.__dataclass_fields__})
-    if value != profile.to_dict():
-        raise ValueError("inconsistent object profile")
-    return value
+    return Profile.from_receipt(value).to_dict()
 
 
-def seal_object(data, profile, compiler_sha256, closure_sha256, release=None, *, disabled=()):
+def seal_object(data, profile, compiler_sha256, closure_sha256, release=None, *, disabled=(), sjlj=False):
     """Append one digest-bound note to a compiler-produced relocatable object."""
-    validate_profile(profile)
+    profile = validate_profile(profile)
     if not re.fullmatch(r"[0-9a-f]{64}", compiler_sha256):
         raise ValueError("invalid compiler digest")
     if not re.fullmatch(r"[0-9a-f]{64}", closure_sha256):
@@ -103,6 +98,8 @@ def seal_object(data, profile, compiler_sha256, closure_sha256, release=None, *,
         note["neighbor_release"] = release
     if disabled:
         note["disabled_codegen"] = sorted(disabled)
+    if sjlj:
+        note["native_sjlj"] = True
     payload = NOTE.encode()
     payload = uleb(len(payload)) + payload + json.dumps(note, sort_keys=True, separators=(",", ":")).encode()
     result = data + b"\0" + uleb(len(payload)) + payload
@@ -120,7 +117,7 @@ def unique_object(pairs):
     return result
 
 
-def check_object(data, profile=None, compiler_sha256=None, closure_sha256=None, releases=None, *, disabled=()):
+def check_object(data, profile=None, compiler_sha256=None, closure_sha256=None, releases=None, *, disabled=(), sjlj=None):
     """Check the entire object against its final note and optional expected ABI."""
     inspect(data)
     notes, linking = [], 0
@@ -138,8 +135,10 @@ def check_object(data, profile=None, compiler_sha256=None, closure_sha256=None, 
             except (UnicodeError, RecursionError, json.JSONDecodeError) as error:
                 raise ValueError("invalid object build note") from error
             fields = {"schema", "profile", "compiler_sha256", "closure_sha256", "object_sha256"}
-            if not isinstance(note, dict) or not fields <= note.keys() <= (fields | {"neighbor_release", "disabled_codegen"}):
+            if not isinstance(note, dict) or not fields <= note.keys() <= (fields | {"neighbor_release", "disabled_codegen", "native_sjlj"}):
                 raise ValueError("invalid build note fields")
+            if "native_sjlj" in note and note["native_sjlj"] is not True:
+                raise ValueError("invalid native SjLj build note")
             restrictions = note.get("disabled_codegen", [])
             if (not isinstance(restrictions, list) or any(key not in ("simd128", "bulk_memory_opt") for key in restrictions)
                     or restrictions != sorted(set(restrictions))):
@@ -153,7 +152,7 @@ def check_object(data, profile=None, compiler_sha256=None, closure_sha256=None, 
                 raise ValueError("input object lacks a matching reviewed neighbor release")
             if note["schema"] != NOTE or note["object_sha256"] != hashlib.sha256(data[:start]).hexdigest():
                 raise ValueError("object digest mismatch")
-            validate_profile(note["profile"])
+            note["profile"] = validate_profile(note["profile"])
             if not isinstance(note["compiler_sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", note["compiler_sha256"]):
                 raise ValueError("invalid compiler digest")
             if not isinstance(note["closure_sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", note["closure_sha256"]):
@@ -162,8 +161,10 @@ def check_object(data, profile=None, compiler_sha256=None, closure_sha256=None, 
     if linking != 1 or len(notes) != 1:
         raise ValueError("expected one relocatable linking section and WROS build note")
     note = notes[0]
-    if profile is not None and note["profile"] != profile:
+    if profile is not None and note["profile"] != validate_profile(profile):
         raise ValueError("object guest profile mismatch")
+    if sjlj is not None and sjlj != note.get("native_sjlj", False) and (note["profile"]["mte"] or not sjlj):
+        raise ValueError("native SjLj object mismatch: compile all WasmMTE objects and archives with the link's --sjlj setting")
     if compiler_sha256 is not None and note["compiler_sha256"] != compiler_sha256:
         raise ValueError("object compiler digest mismatch")
     if closure_sha256 is not None and note["closure_sha256"] != closure_sha256:
@@ -229,7 +230,7 @@ def archive(toolchain, output, members, work):
     subprocess.run([str(archiver), "--format=gnu", "rcsD", str(output), *map(str, paths)], check=True)
 
 
-def stage_inputs(sources, work, profile, compiler_sha256, closure_sha256, toolchain, releases=None, *, disabled=()):
+def stage_inputs(sources, work, profile, compiler_sha256, closure_sha256, toolchain, releases=None, *, disabled=(), sjlj=None):
     """Snapshot every object/archive; refuse ABI mixtures before linking."""
     result, total, count = [], 0, 0
     for index, source in enumerate(sources):
@@ -245,7 +246,7 @@ def stage_inputs(sources, work, profile, compiler_sha256, closure_sha256, toolch
         if count > MAX_MEMBERS:
             raise ValueError("too many input object members")
         for member in members:
-            check_object(member, profile, compiler_sha256, closure_sha256, releases, disabled=disabled)
+            check_object(member, profile, compiler_sha256, closure_sha256, releases, disabled=disabled, sjlj=sjlj)
         path = work / (f"input{index}" + source.suffix)
         if source.suffix == ".a":
             archive(toolchain, path, members, work / f"archive{index}")

@@ -706,18 +706,24 @@ decode_type (MonoAotModule *module, guint8 *buf, guint8 **endbuf, MonoError *err
 
 		/* Try not to blow up the stack. See comment on MONO_MAX_EXPECTED_CMODS */
 		g_assert (count < MONO_MAX_EXPECTED_CMODS);
-		MonoAggregateModContainer *cm = g_alloca (mono_sizeof_aggregate_modifiers (count));
+		MonoAggregateModContainer *cm = g_malloc (mono_sizeof_aggregate_modifiers (count));
 		cm->count = count;
 		for (uint8_t i = 0; i < count; ++i) {
 			MonoSingleCustomMod *cmod = &cm->modifiers [i];
 			cmod->required = decode_value (p, &p);
 			cmod->type = decode_type (module, p, &p, error);
-			goto_if_nok (error, fail);
+			if (!is_ok (error)) {
+				for (uint8_t parsed = 0; parsed < i; ++parsed)
+					mono_metadata_free_type (cm->modifiers [parsed].type);
+				g_free (cm);
+				goto fail;
+			}
 		}
 
 		mono_type_set_amods (t, mono_metadata_get_canonical_aggregate_modifiers (cm));
 		for (uint8_t i = 0; i < count; ++i)
 			mono_metadata_free_type (cm->modifiers [i].type);
+		g_free (cm);
 	} else {
 		t = (MonoType *) g_malloc0 (MONO_SIZEOF_TYPE);
 	}
@@ -1907,7 +1913,6 @@ register_methods_in_jinfo (MonoAotModule *amodule)
 	MonoAssembly *assembly = amodule->assembly;
 	int i;
 	static MonoBitSet *registered;
-	static int registered_len;
 
 	/*
 	 * Register the methods in AMODULE in the jit info table. There are 2 issues:
@@ -1927,14 +1932,14 @@ register_methods_in_jinfo (MonoAotModule *amodule)
 	for (i = 0; i < amodule->sorted_methods_len; ++i)
 		max = MAX (max, GPOINTER_TO_INT (amodule->sorted_methods [i]));
 	g_assert (max != -1);
+	/* The method index is inclusive and can fall on a bitset word boundary. */
+	guint32 required_size = (guint32)max + 1;
 	if (registered == NULL) {
-		registered = mono_bitset_new (max, 0);
-		registered_len = max;
-	} else if (max > registered_len) {
-		MonoBitSet *new_registered = mono_bitset_clone (registered, max);
+		registered = mono_bitset_new (required_size, 0);
+	} else if (required_size > mono_bitset_size (registered)) {
+		MonoBitSet *new_registered = mono_bitset_clone (registered, required_size);
 		mono_bitset_free (registered);
 		registered = new_registered;
-		registered_len = max;
 	}
 
 #if 0
@@ -3193,6 +3198,8 @@ decode_exception_debug_info (MonoAotModule *amodule,
 		int len;
 		MonoJitExceptionInfo *clauses;
 		GSList **nesting;
+		MonoJitExceptionInfo small_clauses [16];
+		GSList *small_nesting [G_N_ELEMENTS (small_clauses)];
 
 		if (has_clauses)
 			num_clauses = decode_value (p, &p);
@@ -3204,9 +3211,9 @@ decode_exception_debug_info (MonoAotModule *amodule,
 		 * section.
 		 */
 		if (async) {
-			if (num_clauses < 16) {
-				clauses = g_newa (MonoJitExceptionInfo, num_clauses);
-				nesting = g_newa (GSList*, num_clauses);
+			if (num_clauses < (int)G_N_ELEMENTS (small_clauses)) {
+				clauses = small_clauses;
+				nesting = small_nesting;
 			} else {
 				clauses = alloc0_jit_info_data (mem_manager, sizeof (MonoJitExceptionInfo) * num_clauses, TRUE);
 				nesting = alloc0_jit_info_data (mem_manager, sizeof (GSList*) * num_clauses, TRUE);

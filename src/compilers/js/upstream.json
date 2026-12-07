@@ -1,0 +1,19 @@
+{
+  "repository": "https://github.com/bellard/quickjs",
+  "tag": "2026-06-04",
+  "git_tag": null,
+  "commit": "3d5e064e9dd67c70f7962836505a7fa067bf0a4e",
+  "archive_url": "https://bellard.org/quickjs/quickjs-2026-06-04.tar.xz",
+  "archive_sha256": "b376e839b322978313d929fd20663b11ba58b75df5a46c126dd19ea2fa70ad2a",
+  "license": "MIT",
+  "license_files": [
+    "quickjs/LICENSE"
+  ],
+  "file_hashes": "quickjs/official-source.json",
+  "local_changes": [
+    "Use separate WASIp1 allocations for individually managed QuickJS allocation lifetimes.",
+    "Build the interpreter and standalone module loader for each selected WROS memory and thread ABI.",
+    "Bind the application byte sources and its requested ROS import list at project build time.",
+    "Enable QuickJS Atomics on WASIp1 only for guests compiled with Wasm atomics and shared memory."
+  ]
+}

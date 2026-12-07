@@ -33,6 +33,7 @@ private:
   void writeRelocSection(raw_ostream &OS, WasmYAML::Section &Sec,
                          uint32_t SectionIndex);
 
+  void writeLimits(const WasmYAML::Limits &Lim, raw_ostream &OS);
   void writeInitExpr(raw_ostream &OS, const WasmYAML::InitExpr &InitExpr);
 
   void writeSectionContent(raw_ostream &OS, WasmYAML::CustomSection &Section);
@@ -114,12 +115,21 @@ static int writeStringRef(const StringRef &Str, raw_ostream &OS) {
   return 0;
 }
 
-static int writeLimits(const WasmYAML::Limits &Lim, raw_ostream &OS) {
+void WasmWriter::writeLimits(const WasmYAML::Limits &Lim, raw_ostream &OS) {
   writeUint8(OS, Lim.Flags);
+  if (Lim.Flags & wasm::WASM_LIMITS_FLAG_HAS_ADM)
+    writeUint8(OS, Lim.AdmBits);
   encodeULEB128(Lim.Minimum, OS);
   if (Lim.Flags & wasm::WASM_LIMITS_FLAG_HAS_MAX)
     encodeULEB128(Lim.Maximum, OS);
-  return 0;
+  if (Lim.Flags & wasm::WASM_LIMITS_FLAG_HAS_PAGE_SIZE) {
+    const uint32_t PageSize = Lim.PageSize;
+    if (PageSize != 1 && PageSize != wasm::WasmDefaultPageSize) {
+      reportError("Wasm page size must be 1 or 65536 bytes");
+      return;
+    }
+    encodeULEB128(PageSize == 1 ? 0 : 16, OS);
+  }
 }
 
 void WasmWriter::reportError(const Twine &Msg) {

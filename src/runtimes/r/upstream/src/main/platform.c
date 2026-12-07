@@ -2035,6 +2035,10 @@ void R_CleanTempDir(void)
 	/* On Solaris the working directory must be outside this one */
 	chdir(R_HomeDir());
 #endif
+#ifdef __wasi__
+	/* Preview 1 exposes directory operations through the guest preopen. */
+	R_unlink(Sys_TempDir, 1, 1);
+#else
 	char *special = "'\\`$\"\n";
 	int hasspecial = 0;
 	for(int i = 0; special[i] != '\0'; i++)
@@ -2054,6 +2058,7 @@ void R_CleanTempDir(void)
 	    R_system(buf);
 	} else
 	    R_unlink(Sys_TempDir, 1, 1); /* recursive=TRUE, force=TRUE */
+#endif
     }
 }
 #endif

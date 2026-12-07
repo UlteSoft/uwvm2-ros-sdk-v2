@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.20)
+project(wros_d_prepare_ir LANGUAGES C CXX)
+
+find_package(LLVM REQUIRED CONFIG)
+if(NOT LLVM_VERSION_MAJOR EQUAL 23)
+  message(FATAL_ERROR "The D IR helper requires the SDK's LLVM 23 development tree")
+endif()
+llvm_map_components_to_libnames(llvm_libraries Analysis IRReader BitWriter TransformUtils)
+
+add_executable(wros-d-prepare-ir prepare_ir.cpp)
+target_compile_features(wros-d-prepare-ir PRIVATE cxx_std_17)
+target_include_directories(wros-d-prepare-ir SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
+separate_arguments(llvm_definitions NATIVE_COMMAND "${LLVM_DEFINITIONS}")
+target_compile_options(wros-d-prepare-ir PRIVATE ${llvm_definitions})
+target_link_libraries(wros-d-prepare-ir PRIVATE ${llvm_libraries})
+install(TARGETS wros-d-prepare-ir RUNTIME DESTINATION bin)

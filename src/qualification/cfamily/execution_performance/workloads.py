@@ -5,11 +5,10 @@ import hashlib
 import itertools
 import json
 from pathlib import Path
-import re
 import struct
 
-from optional_isa_suite import ISA_KEYS, LANGUAGES, PROFILE_KEYS, fields, memory_owner
-from sysroot_suite import SHARED_MEMORY_PAGES, capture, digest, vm_elf_host
+from optional_isa_suite import ISA_KEYS, LANGUAGES, PROFILE_KEYS, decode_log, fields, memory_owner
+from sysroot_suite import SHARED_MEMORY_PAGES, capture, digest, installed_frontend
 
 HERE = Path(__file__).resolve().parent
 CFAMILY = HERE.parent
@@ -41,14 +40,24 @@ WORKLOADS = {
                        preamble="chromium-scoped-objc-swizzler-ok\n"),
 }
 
+CJSON = Workload("cjson", "cjson", (HERE / "cjson.c", CFAMILY / "upstream/cjson/cJSON.c"),
+                 (CFAMILY / "upstream/cjson",))
+NAMED_WORKLOADS = {workload.name: (language, workload) for language, workload in WORKLOADS.items()}
+NAMED_WORKLOADS[CJSON.name] = ("c", CJSON)
+
+
+def select_workloads(language, name):
+    choices = (NAMED_WORKLOADS[name],) if name else WORKLOADS.items()
+    return {lang: workload for lang, workload in choices if not language or language == lang}
+
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
 
 
-def public_inputs(language):
-    workload = WORKLOADS[language]
+def public_inputs(language, workload=None):
+    workload = workload or WORKLOADS[language]
     if workload.client:
         directory, manifest = OBJC, OBJC / "upstreams.json"
         record = json.loads(manifest.read_bytes())[workload.project]
@@ -81,8 +90,16 @@ def hash_words(words):
 
 
 @cache
-def expected(language):
-    if language == "c":
+def expected(language, workload=None):
+    workload = workload or WORKLOADS[language]
+    if workload == CJSON:
+        documents = ((17, 5, True, "alpha"), (23, 8, False, "bravo"),
+                     (31, 34, True, "charlie"), (47, 144, False, "delta"))
+        words = [100000 * number + 100 * third + 10 * alive + ord(name[0])
+                 for number, third, alive, name in documents]
+        count = 8192
+        checksum = hash_words(itertools.islice(itertools.cycle(words), count))
+    elif language == "c":
         data = (i % 71 + block + ((i >> 8) & 15) for block in range(16) for i in range(16384))
         count, checksum = 32 * 16 * 16384, hash_words(data)
     elif language == "cpp":
@@ -105,37 +122,33 @@ def expected(language):
     else:
         count = 4096
         checksum = sum(3 * (i % 32) + 2 * ((i % 32) + 7) for i in range(count))
-    return {"language": language, "workload": WORKLOADS[language].name, "items": count, "checksum": f"{checksum:016x}"}
+    return {"language": language, "workload": workload.name, "items": count, "checksum": f"{checksum:016x}"}
 
 
 def sdk_identity(sdk, language):
-    name = LANGUAGES[language][1]
-    driver = sdk / "bin" / name
-    selection = sdk / "selection.json"
-    config = json.loads(selection.read_bytes())
-    frontend_hash = digest(driver)
-    require(config["language"] == language and config["mode"] == "binary" and config["platform"] == "generic"
-            and re.fullmatch("[0-9a-f]{40}", config["commit"]), f"expected installed generic binary {language} SDK: {sdk}")
-    require(config["files"]["bin/" + name]["sha256"] == frontend_hash and config["host"] == vm_elf_host(driver),
-            f"frontend differs from installed binary SDK receipt: {driver}")
-    return {"root": str(sdk), "selection_sha256": digest(selection), "commit": config["commit"], "host": config["host"],
-            "frontend_sha256": frontend_hash, "imports_reader_sha256": digest(sdk / "install/imports.py"),
-            "artifact_reader_sha256": digest(sdk / "install/artifacts.py")}
+    record = installed_frontend(sdk, language, LANGUAGES[language][1])
+    require(record["mode"] == "binary", f"expected a binary SDK selection for production timing: {sdk}")
+    return record
 
 
 def build(args, row, out, target, simd, inspect, uleb):
     language = row["language"]
-    sdk, workload = args.sdks[language], WORKLOADS[language]
+    sdk, workload = args.sdks[language], args.workloads[language]
     _, driver, _, standard = LANGUAGES[language]
     guest = out / "guest.wasm"
-    command = [sdk / "bin" / driver, "--target", f"wasm{target.bits}", "--core", "3.0", "--std", standard,
+    command = [sdk / "bin" / driver, "--target", target.image, "--core", "3.0", "--std", standard,
                "-O3", "--build-receipt", "--mte" if target.mte else "--no-mte", "--eh" if target.eh else "--no-eh",
                "--threads" if target.threads else "--no-threads", "-msimd128" if simd else "-mno-simd128"]
+    bulk = getattr(args, "bulk_opt", None)
+    if bulk is not None:
+        command.append("-mbulk-memory-opt" if bulk else "-mno-bulk-memory-opt")
     if target.threads:
         command += ["--shared-memory-pages", str(SHARED_MEMORY_PAGES)]
     for inc in workload.includes:
         command += ["-I", inc]
     defines = workload.defines + (("EXECUTION_TAGGED",) if target.mte else ())
+    if not args.measure:
+        defines += ("EXECUTION_CORRECTNESS_ONLY",)
     for define in defines:
         command += ["-D", define]
     command += [*workload.units, "-o", guest]
@@ -144,31 +157,36 @@ def build(args, row, out, target, simd, inspect, uleb):
     receipt_path = guest.with_suffix(".wasm.wros-build.json")
     receipt = json.loads(receipt_path.read_bytes())
     profile = receipt["profile"]
-    wanted = {"address_bits": target.bits, "wasm_version": "3.0", "threads": target.threads, "mte": target.mte,
-              "exceptions": "eh" if target.eh else "noeh",
-              "abi": "wasi_snapshot_preview1" if target.bits == 32 else "uwvm-preview1-memory64-extension"}
     guest_hash = digest(guest)
     require(receipt["language"] == language and receipt["artifact_sha256"] == guest_hash and
             receipt["compiler_sha256"] == args.sdk_receipts[language]["frontend_sha256"] and
-            all(profile.get(k) == v for k, v in wanted.items()) and
+            profile == target.profile.to_dict() and
             all(receipt["optional_isa"].get(k) is simd for k in ("simd128", "relaxed_simd")),
             "SDK receipt differs from requested compiler, profile or artifact")
+    require(bulk is None or receipt["optional_isa"].get("bulk_memory_opt") is bulk,
+            "SDK receipt differs from requested copy/fill lowering")
     row.update(wasm_sha256=guest_hash, receipt_sha256=digest(receipt_path), sdk_profile=profile,
                optional_isa=receipt["optional_isa"], sysroot_sha256=receipt["sysroot_sha256"])
     if "objc_runtime_sha256" in receipt:
         row["objc_runtime_sha256"] = receipt["objc_runtime_sha256"]
-    widths = []
-    row["imports"] = imports = inspect(guest.read_bytes(), memory_types=widths, memory_limits=True)
-    require(widths == [target.bits], f"unexpected linear memory widths {widths}")
+    row["imports"] = imports = target.inspect_guest(inspect, guest.read_bytes())
     wasi = [i for i in imports if i["module"] == "wasi_snapshot_preview1"]
-    require(all(i["kind"] == 0 and i["name"].endswith("_wasm64") == (target.bits == 64) for i in wasi)
-            and any(i["name"].removesuffix("_wasm64") == "clock_time_get" for i in wasi), "incorrect guest clock or ABI")
-    owner = memory_owner(out, target, imports, uleb) if target.threads else None
+    require(all(i["kind"] == 0 and i["name"].endswith("_wasm64") == (target.bits == 64) for i in wasi),
+            "incorrect guest WASIp1 ABI")
+    if args.measure:
+        require(any(i["name"].removesuffix("_wasm64") == "clock_time_get" for i in wasi), "missing guest clock")
+    owner = memory_owner(out, target, imports, uleb, inspect) if target.threads else None
     if owner:
         row["owner_sha256"] = digest(owner)
     else:
         require(all(i["kind"] != 2 for i in imports), "private guest imports memory")
-    record = row["decode"] = capture([args.decoder, guest], out, "decode", args.compile_timeout)
+    decode(args, row, out, guest, target, simd, bulk)
+    return guest, owner
+
+
+def decode(args, row, out, guest, target, simd, bulk):
+    record = row["decode"] = capture([args.decoder, *(["--functions"] if bulk is False else []), guest],
+                                    out, "decode", args.compile_timeout)
     require(record.get("returncode") == 0, "linked instruction decoding failed; see decode.err")
     with (out / "decode.out").open() as stream:
         header = stream.readline().rstrip("\n")
@@ -179,4 +197,10 @@ def build(args, row, out, target, simd, inspect, uleb):
             (target.threads or not (counts["threads_total"] or counts["thread_spawn_imports"])) and
             (target.eh or not (counts["eh_total"] or counts["tags"])) and
             (simd or not (counts["simd_total"] or counts["relaxed_simd_total"])), "linked opcodes contradict profile")
-    return guest, owner
+    if bulk is False:
+        requirements = {}
+        decode_log(out / "decode.out", bulk_requirements=requirements)
+        require(not (counts["memory_copy"] or counts["memory_fill"]), "scalar build contains memory.copy or memory.fill")
+        row["vm_bulk_memory"] = {"enabled": bool(requirements), "requirements_beyond_copy_fill": requirements}
+    elif bulk:
+        row["vm_bulk_memory"] = {"enabled": True}

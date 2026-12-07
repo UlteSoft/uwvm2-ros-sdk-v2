@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "suite": "bookworm",
+  "hosts": {
+    "linux-x86_64": [
+      {
+        "package": "libgcc-s1",
+        "version": "12.2.0-14+deb12u1",
+        "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libgcc-s1_12.2.0-14+deb12u1_amd64.deb",
+        "size": 49856,
+        "sha256": "3016e62cb4b7cd8038822870601f5ed131befe942774d0f745622cc77d8a88f7",
+        "members": {
+          "lib/x86_64-linux-gnu/libgcc_s.so.1": {
+            "installed": "libgcc_s.so.1",
+            "sha256": "2bd1552c47799ef67e701e81d4383061fd76059868e446e63560f0dd0d5ec14e"
+          }
+        }
+      },
+      {
+        "package": "libicu72",
+        "version": "72.1-3+deb12u1",
+        "url": "https://deb.debian.org/debian/pool/main/i/icu/libicu72_72.1-3+deb12u1_amd64.deb",
+        "size": 9376124,
+        "sha256": "f7f6f99c6d7b025914df2447fc93e11d22c44c0c8bdd8b6f36691c9e7ddcef88",
+        "members": {
+          "usr/lib/x86_64-linux-gnu/libicudata.so.72.1": {
+            "installed": "libicudata.so.72",
+            "sha256": "5f572a055d6410ab50fc45770d529109dcc4fe8888f3b2834f76730ff19ebf58"
+          },
+          "usr/lib/x86_64-linux-gnu/libicuuc.so.72.1": {
+            "installed": "libicuuc.so.72",
+            "sha256": "6ae74e03d74c29774be16f877aeba4b8c347ea83d8cb43b730fd283e205b375e"
+          }
+        }
+      },
+      {
+        "package": "liblzma5",
+        "version": "5.4.1-1+deb12u1",
+        "url": "https://deb.debian.org/debian/pool/main/x/xz-utils/liblzma5_5.4.1-1+deb12u1_amd64.deb",
+        "size": 205732,
+        "sha256": "f96d8876b53ec89d76a992bc199679b818cf518225a768954d9451fb556a4eb7",
+        "members": {
+          "lib/x86_64-linux-gnu/liblzma.so.5.4.1": {
+            "installed": "liblzma.so.5",
+            "sha256": "983464a4e0e840f85b519cb7b6153b60c75d6473f4d4c32a5a37b3f9894c52c3"
+          }
+        }
+      },
+      {
+        "package": "libstdc++6",
+        "version": "12.2.0-14+deb12u1",
+        "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libstdc++6_12.2.0-14+deb12u1_amd64.deb",
+        "size": 612604,
+        "sha256": "5cd3171216d4ab0fc911cfe9c35509bf2dd8f47761c43b7f6a4296701551a24d",
+        "members": {
+          "usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.30": {
+            "installed": "libstdc++.so.6",
+            "sha256": "e7848e32af4932840ba775169041759a2a8dd5a008af360e5c55bce506eebcf4"
+          }
+        }
+      },
+      {
+        "package": "libtinfo6",
+        "version": "6.4-4",
+        "url": "https://deb.debian.org/debian/pool/main/n/ncurses/libtinfo6_6.4-4_amd64.deb",
+        "size": 331352,
+        "sha256": "072d908f38f51090ca28ca5afa3b46b2957dc61fe35094c0b851426859a49a51",
+        "members": {
+          "lib/x86_64-linux-gnu/libtinfo.so.6.4": {
+            "installed": "libtinfo.so.6",
+            "sha256": "5c19747909b3815b996ac20b94bccb1faf1c6ff1ad240b05792ee4feab733a88"
+          }
+        }
+      },
+      {
+        "package": "libxml2",
+        "version": "2.9.14+dfsg-1.3~deb12u6",
+        "url": "https://deb.debian.org/debian/pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3~deb12u6_amd64.deb",
+        "size": 688760,
+        "sha256": "4460e39dda10a815881374217cde08474747cfa018358cd8612c14b390eff53b",
+        "members": {
+          "usr/lib/x86_64-linux-gnu/libxml2.so.2.9.14": {
+            "installed": "libxml2.so.2",
+            "sha256": "c05750a6f1c9a90c254df313a9dda9b4c958c0a768b0faf4c15e04b3515c7d93"
+          }
+        }
+      },
+      {
+        "package": "libzstd1",
+        "version": "1.5.4+dfsg2-5",
+        "url": "https://deb.debian.org/debian/pool/main/libz/libzstd/libzstd1_1.5.4+dfsg2-5_amd64.deb",
+        "size": 290036,
+        "sha256": "6315b5ac38b724a710fb96bf1042019398cb656718b1522279a5185ed39318fa",
+        "members": {
+          "usr/lib/x86_64-linux-gnu/libzstd.so.1.5.4": {
+            "installed": "libzstd.so.1",
+            "sha256": "37412b7ac11063c25a375bdff6f4fdb340362f926cd9c3a55962e8a9c9bc702e"
+          }
+        }
+      },
+      {
+        "package": "zlib1g",
+        "version": "1:1.2.13.dfsg-1",
+        "url": "https://deb.debian.org/debian/pool/main/z/zlib/zlib1g_1.2.13.dfsg-1_amd64.deb",
+        "size": 86684,
+        "sha256": "d7dd1d1411fedf27f5e27650a6eff20ef294077b568f4c8c5e51466dc7c08ce4",
+        "members": {
+          "lib/x86_64-linux-gnu/libz.so.1.2.13": {
+            "installed": "libz.so.1",
+            "sha256": "7e2a72b4c4b38c61e6962de6e3f4a5e9ae692e732c68deead10a7ce2135a7f68"
+          }
+        }
+      }
+    ]
+  }
+}

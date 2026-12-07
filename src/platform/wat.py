@@ -105,8 +105,13 @@ def fixture_calls(record, data):
     return lines
 
 
+def private_memory(limits, *, example):
+    attributes = " (adm 4) (mte)" if example else ""
+    return f'  (memory $private (export "memory") {limits}{attributes})'
+
+
 def wat_module(record, *, example):
-    lines = [f";; Read-only {record.spec['type']}.", "(module", '  (memory $private (export "memory") 1)',
+    lines = [f";; Read-only {record.spec['type']}.", "(module", private_memory("1", example=example),
              COMMON.read_text().rstrip(), project(record), accessors(record)]
     if example:
         data = record.example()

@@ -89,6 +89,18 @@ public void accumulate(string file, uint line, string funcname, string type, ulo
     }
 }
 
+public ulong accumulatePure(string file, int line, string funcname, string name, ulong size) @nogc nothrow pure
+{
+    static ulong impureBypass(string file, int line, string funcname, string name, ulong size) @nogc nothrow
+    {
+        accumulate(file, line, funcname, name, size);
+        return size;
+    }
+
+    auto func = cast(ulong function(string file, int line, string funcname, string name, ulong size) @nogc nothrow pure)&impureBypass;
+    return func(file, line, funcname, name, size);
+}
+
 // Merge thread local newCounts into globalNewCounts
 static ~this()
 {
@@ -151,7 +163,7 @@ shared static ~this()
     {
         qsort(counts.ptr, counts.length, Result.sizeof, &Result.qsort_cmp);
 
-        FILE* fp = logfilename == "\0" ? stdout : fopen((logfilename).ptr, "w");
+        FILE* fp = logfilename == "\0" ? cast()stdout : fopen((logfilename).ptr, "w");
         if (fp)
         {
             fprintf(fp, "bytes allocated, allocations, type, function, file:line\n");
@@ -167,7 +179,7 @@ shared static ~this()
         else
         {
             const err = errno;
-            fprintf(stderr, "cannot write profilegc log file '%.*s' (errno=%d)",
+            fprintf(cast()stderr, "cannot write profilegc log file '%.*s' (errno=%d)",
                 cast(int) logfilename.length,
                 logfilename.ptr,
                 cast(int) err);

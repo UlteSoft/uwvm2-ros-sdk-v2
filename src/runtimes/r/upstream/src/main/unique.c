@@ -2172,17 +2172,14 @@ attribute_hidden SEXP do_makeunique(SEXP call, SEXP op, SEXP args, SEXP env)
     }
     if(n > 1) {
 	/* +2 for terminator and rounding error */
-	size_t sz = maxlen + (int) strlen(csep)
-	    + (int) (log((double)n)/log(10.0)) + 2;
-	char buf[sz];
-	if(n < 10000) {
-	    R_CheckStack2((size_t)n * sizeof(int));
-	    cnts = (int *) alloca(((size_t) n) * sizeof(int));
-	} else {
-	    /* This is going to be slow so use expensive allocation
-	       that will be recovered if interrupted. */
-	    cnts = (int *) R_alloc((size_t) n,	sizeof(int));
-	}
+	size_t base = (size_t) maxlen + strlen(csep);
+	size_t suffix = (size_t) (log((double)n)/log(10.0)) + 2;
+	if (base > SIZE_MAX - suffix)
+	    error(_("result would exceed 2^31-1 bytes"));
+	size_t sz = base + suffix;
+	const void *scratch = vmaxget();
+	char *buf = R_alloc(sz, sizeof(char));
+	cnts = (int *) R_alloc(n, sizeof(int));
 	for(i = 0; i < n; i++) cnts[i] = 1;
 	data.nomatch = 0;
 	PROTECT(newx = allocVector(STRSXP, 1));
@@ -2204,6 +2201,7 @@ attribute_hidden SEXP do_makeunique(SEXP call, SEXP op, SEXP args, SEXP env)
 	    cnts[dp - 1] = cnt+1; /* cache the first unused cnt value */
 	    vmaxset(vmax);
 	}
+	vmaxset(scratch);
 	UNPROTECT(3);
     }
     UNPROTECT(1);

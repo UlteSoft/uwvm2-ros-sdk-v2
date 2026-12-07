@@ -5946,10 +5946,13 @@ RValue CodeGenFunction::EmitCall(const CGFunctionInfo &CallInfo,
                // slot is the destination object itself, which may be smaller
                // than E.)
                (!CallInfo.hasThrowsDiscOnlyReturn() ||
-                CGM.getDataLayout().getTypeStoreSize(
-                    CallInfo.getHerbceptionSlotType()) <=
-                    CGM.getDataLayout().getTypeStoreSize(
-                        ReturnValue.getAddress().getElementType()))) {
+                (CGM.getDataLayout().getTypeStoreSize(
+                     CallInfo.getHerbceptionSlotType()) <=
+                     CGM.getDataLayout().getTypeStoreSize(
+                         ReturnValue.getAddress().getElementType()) &&
+                 CGM.getDataLayout().getABITypeAlign(
+                     CallInfo.getHerbceptionSlotType()) <=
+                     ReturnValue.getAddress().getAlignment().getAsAlign()))) {
       SRetPtr = ReturnValue.getAddress();
     } else {
       SRetPtr =
@@ -6856,8 +6859,11 @@ RValue CodeGenFunction::EmitCall(const CGFunctionInfo &CallInfo,
       case ABIArgInfo::InAlloca:
       case ABIArgInfo::Indirect: {
         // A void throws function's throws_sret buffer holds only the error;
-        // there is no payload to materialize.
-        if (RetTy->isVoidType() && CallInfo.hasThrowsDiscOnlyReturn()) {
+        // there is no payload to materialize. Likewise, EmitHerbceptionTry and
+        // EmitHerbceptionCatchReturnFailure ignore this RValue and read
+        // throws_sret only after checking the discriminant.
+        if (CallInfo.hasThrowsDiscOnlyReturn() &&
+            (RetTy->isVoidType() || (InHerbceptionOperand && callOrInvoke != nullptr))) {
           if (NeedSRetLifetimeEnd)
             PopCleanupBlock();
           return GetUndefRValue(RetTy);

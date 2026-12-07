@@ -1,0 +1,22 @@
+{
+  "repo": "composer/semver",
+  "tag": "3.4.4",
+  "commit": "198166618906cb2de69b95d7d47e5fa8aa1b2b95",
+  "archive_sha256": "371c0bd4f663930fca8ebf53b6626344328acaf249006018ea45adb23719659f",
+  "files": {
+    "LICENSE": "6bb16991cf366c84116c5f6a4d5078f7113ebc47d1f245ea9b57b8c10abd7479",
+    "composer.json": "f5ee4141e9b33ca16fc5cb413b2c5b4b473e0f83fea7c076ba456d4acb6f393f",
+    "src/Comparator.php": "1dbe4098f833b303a83ee97b0e55877e01caae763f5e990da8ee360944d4cb84",
+    "src/CompilingMatcher.php": "27f1b421292396860ba79ab42a01a7df1a3d3cc07e160e954d544fbeeb35d072",
+    "src/Constraint/Bound.php": "6b5a983b5270636aaf31d82dcb4bee4746fcaff04ebd1479cb95acc2d19d08b3",
+    "src/Constraint/Constraint.php": "c2bd5e262421153d902330d523370412b46f63d5c50b9fc9962f802dd641cedf",
+    "src/Constraint/ConstraintInterface.php": "510bb348c73ed1dac38e011cda1dd13bf1878664235bb1d3e9271ae88cb3ae16",
+    "src/Constraint/MatchAllConstraint.php": "d63c11744a5b2488d03023dfd58c65bca10e0884d77a3c21c22180101445fe1a",
+    "src/Constraint/MatchNoneConstraint.php": "991d9ebf578d763ea7328201bddbb53b5a9bb017e54f080f0f12d36fbb28ebec",
+    "src/Constraint/MultiConstraint.php": "a7502ce953cd0e7311c5763ffa6ef535870402b7c88778bc991ce6597eac5478",
+    "src/Interval.php": "cfc2bf169917cc33bb0df72a55cb3bb3ca1956ef6f98cd0dfa96d618d51c0667",
+    "src/Intervals.php": "2e8f5cc54506f59f6ad864cc206f729cb24f8cd9d5758182f0732e4ad2cc64c1",
+    "src/Semver.php": "83ebfc1abf994399041b75a1bbaddbae308220f4cc1af01c5ed7f0c5356922a2",
+    "src/VersionParser.php": "63311ae28a20ca266fb0d9599cbb39c60aed64f69aadc59052b34b9b32043e17"
+  }
+}

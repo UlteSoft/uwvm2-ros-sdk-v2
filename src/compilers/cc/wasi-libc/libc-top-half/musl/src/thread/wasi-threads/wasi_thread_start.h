@@ -1,5 +1,4 @@
-/* In tagged memory64, a 256-byte-aligned startup record leaves eight low
- * bits free in its 32-bit shared-memory offset. The parent's pointer tag
- * travels in those bits until the child restores it before its first load. */
-#define WASI_THREAD_START_ALIGNMENT 256
-#define WASI_THREAD_START_TAG_SHIFT 56
+/* The wasm64 thread-spawn i32 carries the memory-zero record offset and
+ * its four-bit logical tag in the low bits left free by alignment. */
+#define WASI_THREAD_START_ALIGNMENT 16
+#define WASI_THREAD_START_TAG_MASK 15

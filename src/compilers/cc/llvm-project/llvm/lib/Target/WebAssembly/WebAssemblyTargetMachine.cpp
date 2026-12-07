@@ -29,13 +29,18 @@
 #include "llvm/CodeGen/RegAllocRegistry.h"
 #include "llvm/CodeGen/TargetPassConfig.h"
 #include "llvm/IR/Function.h"
+#include "llvm/IR/IRBuilder.h"
+#include "llvm/IR/InstIterator.h"
+#include "llvm/IR/IntrinsicInst.h"
 #include "llvm/InitializePasses.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Support/Compiler.h"
 #include "llvm/Target/TargetOptions.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 #include "llvm/Transforms/Scalar.h"
 #include "llvm/Transforms/Scalar/LowerAtomicPass.h"
 #include "llvm/Transforms/Utils.h"
+#include "llvm/Transforms/Utils/BasicBlockUtils.h"
 #include <optional>
 using namespace llvm;
 
@@ -121,6 +126,7 @@ LLVMInitializeWebAssemblyTarget() {
   initializeWebAssemblyMCLowerPrePassPass(PR);
   initializeWebAssemblyFixBrTableDefaultsPass(PR);
   initializeWebAssemblyDAGToDAGISelLegacyPass(PR);
+  initializeWebAssemblyOutlineByValPass(PR);
   initializeWebAssemblyStackTaggingPass(PR);
   initializeWebAssemblyGlobalsTaggingPass(PR);
 }
@@ -255,6 +261,125 @@ WebAssemblyTargetMachine::getSubtargetImpl(const Function &F) const {
 }
 
 namespace {
+
+// addrspacecast between different memories transfers an untagged byte offset.
+// Dropping owner-specific metadata or narrowing an out-of-range address traps.
+class LowerLinearMemory final : public FunctionPass {
+public:
+  static char ID;
+  LowerLinearMemory() : FunctionPass(ID) {}
+  // The generic libc and bulk-memory lowering assumes the primary memory.
+  // Keep both address spaces on loads and stores, including LLVM-generated
+  // aggregate copies. Offset order works for aliased memory imports too.
+  static void expandMemoryOperation(MemIntrinsic *MI, unsigned PrimaryK) {
+    IRBuilder<> B(MI);
+    const DataLayout &DL = MI->getDataLayout();
+    Value *Len = MI->getLength();
+    Value *Dest = MI->getRawDest();
+    Value *Src = nullptr;
+    Value *Reverse = B.getFalse();
+    if (auto *Xfer = dyn_cast<MemTransferInst>(MI)) {
+      Src = Xfer->getRawSource();
+      if (isa<MemMoveInst>(MI)) {
+        auto Offset = [&](Value *P) {
+          unsigned AS = P->getType()->getPointerAddressSpace();
+          auto *IT = DL.getIntPtrType(MI->getContext(), AS);
+          Value *I = B.CreatePtrToInt(P, IT);
+          unsigned K = wasm::isTypedMemoryAddressSpace(AS)
+                           ? wasm::getTypedMemoryAdmBits(AS)
+                           : PrimaryK;
+          if (K)
+            I = B.CreateAnd(I, APInt::getLowBitsSet(IT->getBitWidth(),
+                                                    IT->getBitWidth() - K));
+          return B.CreateZExtOrTrunc(I, B.getInt64Ty());
+        };
+        Reverse = B.CreateICmpUGT(Offset(Dest), Offset(Src));
+      }
+    }
+    BasicBlock *Before = MI->getParent();
+    BasicBlock *After = Before->splitBasicBlock(MI, "wasm.copy.done");
+    BasicBlock *Loop = BasicBlock::Create(MI->getContext(), "wasm.copy",
+                                          MI->getFunction(), After);
+    Before->getTerminator()->eraseFromParent();
+    B.SetInsertPoint(Before);
+    B.CreateCondBr(B.CreateIsNull(Len), After, Loop);
+    B.SetInsertPoint(Loop);
+    auto *Pos = B.CreatePHI(Len->getType(), 2);
+    Pos->addIncoming(ConstantInt::get(Len->getType(), 0), Before);
+    Value *Next = B.CreateAdd(Pos, ConstantInt::get(Len->getType(), 1));
+    Value *Index = Src && isa<MemMoveInst>(MI)
+                       ? B.CreateSelect(Reverse, B.CreateSub(Len, Next), Pos)
+                       : Pos;
+    Value *Byte;
+    if (Src)
+      Byte = B.CreateAlignedLoad(B.getInt8Ty(),
+                                 B.CreateGEP(B.getInt8Ty(), Src, Index),
+                                 Align(1), MI->isVolatile());
+    else
+      Byte = cast<MemSetInst>(MI)->getValue();
+    B.CreateAlignedStore(Byte, B.CreateGEP(B.getInt8Ty(), Dest, Index),
+                         Align(1), MI->isVolatile());
+    Pos->addIncoming(Next, Loop);
+    B.CreateCondBr(B.CreateICmpEQ(Next, Len), After, Loop);
+    MI->eraseFromParent();
+  }
+
+  bool runOnFunction(Function &F) override {
+    SmallVector<AddrSpaceCastInst *> Casts;
+    SmallVector<MemIntrinsic *> MemoryOps;
+    for (Instruction &I : instructions(F)) {
+      if (auto *C = dyn_cast<AddrSpaceCastInst>(&I)) {
+        if (wasm::isTypedMemoryAddressSpace(C->getSrcAddressSpace()) ||
+            wasm::isTypedMemoryAddressSpace(C->getDestAddressSpace()))
+          Casts.push_back(C);
+      } else if (auto *MI = dyn_cast<MemIntrinsic>(&I)) {
+        auto *X = dyn_cast<MemTransferInst>(MI);
+        if (wasm::isTypedMemoryAddressSpace(MI->getDestAddressSpace()) ||
+            (X && wasm::isTypedMemoryAddressSpace(X->getSourceAddressSpace())))
+          MemoryOps.push_back(MI);
+      }
+    }
+    if (Casts.empty() && MemoryOps.empty())
+      return false;
+    auto *ABI = mdconst::dyn_extract_or_null<ConstantInt>(
+        F.getParent()->getModuleFlag("wasm.abi.adm.bits"));
+    for (auto *MI : MemoryOps)
+      expandMemoryOperation(MI, ABI ? ABI->getZExtValue() : 0);
+    const DataLayout &DL = F.getDataLayout();
+    auto Usable = [&](unsigned AS) -> unsigned {
+      unsigned K = AS ? wasm::getTypedMemoryAdmBits(AS)
+                      : (ABI ? ABI->getZExtValue() : 0);
+      return DL.getPointerSizeInBits(AS) - K;
+    };
+    for (auto *C : Casts) {
+      unsigned Src = C->getSrcAddressSpace(), Dst = C->getDestAddressSpace();
+      if ((Src && !wasm::isTypedMemoryAddressSpace(Src)) ||
+          (Dst && !wasm::isTypedMemoryAddressSpace(Dst))) {
+        F.getContext().emitError("cannot transfer a linear memory offset to a "
+                                 "non-linear address space");
+        continue;
+      }
+      IRBuilder<> B(C);
+      auto *SI = DL.getIntPtrType(F.getContext(), Src);
+      auto *DI = DL.getIntPtrType(F.getContext(), Dst);
+      Value *Bits = B.CreatePtrToInt(C->getPointerOperand(), SI);
+      unsigned Allowed = std::min(Usable(Src), Usable(Dst));
+      if (Allowed < SI->getBitWidth()) {
+        Value *Bad = B.CreateICmpUGT(
+            Bits, ConstantInt::get(
+                      SI, APInt::getLowBitsSet(SI->getBitWidth(), Allowed)));
+        Instruction *Trap = SplitBlockAndInsertIfThen(Bad, C, true);
+        IRBuilder<>(Trap).CreateIntrinsic(Intrinsic::trap, ArrayRef<Value *>{});
+        B.SetInsertPoint(C);
+      }
+      Value *P = B.CreateIntToPtr(B.CreateZExtOrTrunc(Bits, DI), C->getType());
+      C->replaceAllUsesWith(P);
+      C->eraseFromParent();
+    }
+    return true;
+  }
+};
+char LowerLinearMemory::ID;
 
 class CoalesceFeaturesAndStripAtomics final : public ModulePass {
   // Take the union of all features used in the module and use it for each
@@ -487,6 +612,7 @@ FunctionPass *WebAssemblyPassConfig::createTargetRegisterAllocator(bool) {
 //===----------------------------------------------------------------------===//
 
 void WebAssemblyPassConfig::addIRPasses() {
+  addPass(new LowerLinearMemory());
   // Add signatures to prototype-less function declarations
   addPass(createWebAssemblyAddMissingPrototypes());
 
@@ -497,12 +623,16 @@ void WebAssemblyPassConfig::addIRPasses() {
   // to match.
   addPass(createWebAssemblyFixFunctionBitcasts());
 
-  // Optimize "returned" function attributes.
-  if (getOptLevel() != CodeGenOptLevel::None)
+  if (getOptLevel() != CodeGenOptLevel::None) {
     addPass(createWebAssemblyOptimizeReturned());
+    // Private record specialization uses C nounwind as a no-escape proof.
+    if (!WasmEnableSjLj)
+      addPass(createWebAssemblyOutlineByValPass());
+  }
 
   addPass(createWebAssemblyGlobalsTaggingPass());
-  addPass(createWebAssemblyStackTaggingPass());
+  if (!WasmEnableSjLj)
+    addPass(createWebAssemblyStackTaggingPass());
 
   // If exception handling is not enabled and setjmp/longjmp handling is
   // enabled, we lower invokes into calls and delete unreachable landingpad
@@ -523,6 +653,10 @@ void WebAssemblyPassConfig::addIRPasses() {
   // LowerEmscriptenEHSjLj pass also when Wasm SjLj is enabled.
   if (WasmEnableEmEH || WasmEnableEmSjLj || WasmEnableSjLj)
     addPass(createWebAssemblyLowerEmscriptenEHSjLj());
+  // Native longjmp has real exception edges. Build stack owners over the
+  // lowered CFG, including local resumption and rethrow to an outer frame.
+  if (WasmEnableSjLj)
+    addPass(createWebAssemblyStackTaggingPass());
 
   // Expand indirectbr instructions to switches.
   addPass(createIndirectBrExpandPass());

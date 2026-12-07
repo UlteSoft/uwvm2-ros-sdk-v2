@@ -8,8 +8,15 @@
 #include <stdint.h>
 #include <string.h>
 #include "quickjs.h"
+#if !defined(WROS_JS_COMMAND) || defined(WROS_JS_OPERATIONS)
 #include <uwrosv2/scene.h>
+#endif
+#ifdef WROS_JS_COMMAND
+#include <stdio.h>
+#include "embedded.h"
+#else
 #include "application.inc"
+#endif
 
 #define HEAP_LIMIT (8u * 1024 * 1024)
 #define BUFFER_LIMIT (1024u * 1024)
@@ -20,7 +27,12 @@ typedef struct {
     unsigned argc, i64_mask;
     uint32_t (*call)(const uint64_t *);
 } RawMethod;
+#if defined(WROS_JS_COMMAND) && !defined(WROS_JS_OPERATIONS)
+static const RawMethod raw_methods[] = {{NULL, 0, 0, NULL}};
+static const Method methods[] = {{NULL, NULL, 0}};
+#else
 #include "operations.inc"
+#endif
 
 typedef struct { uint64_t token; int closed; } Handle;
 static JSClassID handle_class;
@@ -178,6 +190,33 @@ static int add(JSContext *ctx, JSValueConst target, const char *name, JSValue me
     return JS_DefinePropertyValueStr(ctx, target, name, method, JS_PROP_ENUMERABLE);
 }
 
+#ifdef WROS_JS_COMMAND
+static JSValue print_line(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv) {
+    (void)self;
+    for (int i = 0; i < argc; ++i) {
+        size_t length;
+        const char *text = JS_ToCStringLen(ctx, &length, argv[i]);
+        if (!text) return JS_EXCEPTION;
+        int failed = (i && fputc(' ', stdout) == EOF) || fwrite(text, 1, length, stdout) != length;
+        JS_FreeCString(ctx, text);
+        if (failed) return JS_ThrowInternalError(ctx, "cannot write standard output");
+    }
+    if (fputc('\n', stdout) == EOF) return JS_ThrowInternalError(ctx, "cannot write standard output");
+    return JS_UNDEFINED;
+}
+
+static int install_console(JSContext *ctx, JSValueConst global) {
+    JSValue console = JS_NewObject(ctx);
+    if (JS_IsException(console)) return -1;
+    if (add(ctx, console, "log", JS_NewCFunction(ctx, print_line, "log", 1)) < 0) {
+        JS_FreeValue(ctx, console);
+        return -1;
+    }
+    if (add(ctx, global, "console", console) < 0) return -1;
+    return add(ctx, global, "print", JS_NewCFunction(ctx, print_line, "print", 1));
+}
+#endif
+
 static int install(JSContext *ctx) {
     static const JSClassDef class_def = {.class_name="WrosCapability", .finalizer=dispose_handle};
     JS_NewClassID(&handle_class);
@@ -211,6 +250,9 @@ static int install(JSContext *ctx) {
     }
     JSValue global = JS_GetGlobalObject(ctx);
     int ret = add(ctx, global, "wros", api);
+#ifdef WROS_JS_COMMAND
+    if (ret >= 0) ret = install_console(ctx, global);
+#endif
     JS_FreeValue(ctx, global);
     return ret;
 fail:
@@ -220,10 +262,17 @@ fail:
 
 static JSModuleDef *load_module(JSContext *ctx, const char *name, void *opaque) {
     (void)opaque;
+#ifdef WROS_JS_COMMAND
+    struct wrjs_source source;
+    if (wrjs_project_find(name, &source)) {
+        JSValue unit = JS_Eval(ctx, source.text, source.size, name,
+                               JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
+#else
     for (size_t i = 0; i < sizeof(modules) / sizeof(modules[0]); ++i) {
         if (strcmp(name, modules[i].name)) continue;
         JSValue unit = JS_Eval(ctx, modules[i].source, modules[i].length, name,
                                JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
+#endif
         if (JS_IsException(unit)) return NULL;
         JSModuleDef *module = JS_VALUE_GET_PTR(unit);
         JS_FreeValue(ctx, unit);
@@ -233,10 +282,12 @@ static JSModuleDef *load_module(JSContext *ctx, const char *name, void *opaque) 
     return NULL;
 }
 
-void _start(void) {
+static int evaluate(const char *code, size_t length, const char *name, int is_module) {
     JSRuntime *rt = JS_NewRuntime();
-    if (!rt) __builtin_trap();
+    if (!rt) return 1;
+#ifndef WROS_JS_COMMAND
     JS_SetMaxStackSize(rt, 32 * 1024);
+#endif
     JS_SetMemoryLimit(rt, HEAP_LIMIT);
     JS_SetModuleLoaderFunc(rt, NULL, load_module, NULL);
     JSContext *ctx = JS_NewContext(rt);
@@ -244,8 +295,8 @@ void _start(void) {
     if (ctx) {
         failed = install(ctx) < 0;
         if (!failed) {
-            int module = application_is_module || JS_DetectModule(application, sizeof(application) - 1);
-            JSValue result = JS_Eval(ctx, application, sizeof(application) - 1, application_name,
+            int module = is_module || JS_DetectModule(code, length);
+            JSValue result = JS_Eval(ctx, code, length, name,
                                      module ? JS_EVAL_TYPE_MODULE : JS_EVAL_TYPE_GLOBAL);
             failed = JS_IsException(result);
             if (module && !failed) {
@@ -253,12 +304,44 @@ void _start(void) {
                 while (JS_PromiseState(ctx, result) == JS_PROMISE_PENDING && JS_IsJobPending(rt)) {
                     if (JS_ExecutePendingJob(rt, &job_ctx) < 0) { failed = 1; break; }
                 }
-                failed |= JS_PromiseState(ctx, result) != JS_PROMISE_FULFILLED;
+                if (!failed && JS_PromiseState(ctx, result) == JS_PROMISE_REJECTED) {
+                    JS_Throw(ctx, JS_PromiseResult(ctx, result));
+                    failed = 1;
+                } else {
+                    failed |= JS_PromiseState(ctx, result) != JS_PROMISE_FULFILLED;
+                }
             }
             JS_FreeValue(ctx, result);
         }
+#ifdef WROS_JS_COMMAND
+        if (failed && JS_HasException(ctx)) {
+            JSValue exception = JS_GetException(ctx);
+            const char *message = JS_ToCString(ctx, exception);
+            if (message) {
+                fprintf(stderr, "QuickJS: %s\n", message);
+                JS_FreeCString(ctx, message);
+            }
+            JS_FreeValue(ctx, exception);
+        }
+#endif
         JS_FreeContext(ctx);
     }
     JS_FreeRuntime(rt);
-    if (failed) __builtin_trap();
+    return failed;
 }
+
+#ifdef WROS_JS_COMMAND
+int main(void) {
+    struct wrjs_source entry;
+    if (!wrjs_project_open(&entry)) return 1;
+    const char *extension = strrchr(entry.name, '.');
+    int result = evaluate(entry.text, entry.size, entry.name, extension && !strcmp(extension, ".mjs"));
+    wrjs_project_close();
+    return result;
+}
+#else
+void _start(void) {
+    if (evaluate(application, sizeof(application) - 1, application_name, application_is_module))
+        __builtin_trap();
+}
+#endif

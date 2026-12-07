@@ -35,6 +35,7 @@
 #include "llvm/IR/Assumptions.h"
 #include "llvm/IR/DataLayout.h"
 #include "llvm/IR/InlineAsm.h"
+#include "llvm/IR/IntrinsicInst.h"
 #include "llvm/IR/Intrinsics.h"
 #include "llvm/IR/MDBuilder.h"
 #include "llvm/Support/SaveAndRestore.h"
@@ -2193,7 +2194,8 @@ static bool isDiscOnlyThrowsCall(llvm::CallBase *CB, unsigned &SretArgNo) {
   return false;
 }
 
-RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E) {
+RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E,
+                                           ReturnValueSlot DestSlot) {
   // A try() can appear in a non-throws function through a default argument
   // (which is emitted in the caller's context): there the error path follows
   // the bare-call rule -- an enclosing `catch throws` handler takes it, main()
@@ -2203,6 +2205,32 @@ RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E) {
   const CallExpr *Call = getHerbceptionWrappedCall(E->getSubExpr());
   QualType CallTy = Call->getType();
 
+  // In discriminant-only mode (e.g. WebAssembly), avoid creating a fresh stack
+  // alloca per try() when we can safely forward either the caller's aggregate
+  // destination (DestSlot) or the enclosing scalar/void throws function's own
+  // herbthrows_sret slot (ReturnValue). Forwarding ReturnValue is only valid
+  // when ReturnValue cannot hold a live NRVO/partially-constructed object
+  // (guaranteed for void and scalar returns), no catch-throws scope intercepts
+  // the error, the error type matches without conversion, and the callee's
+  // success value is void or immediately loaded into a scalar register.
+  llvm::Type *CallErrTy = nullptr;
+  bool SameErrorType = false;
+  if (CurFnInfo->hasThrowsDiscOnlyReturn()) {
+    CallErrTy = getHerbceptionCallErrorType(*this, Call);
+    SameErrorType =
+        CallErrTy && CallErrTy == CurFnInfo->getHerbceptionErrorType();
+  }
+  ReturnValueSlot PassSlot = DestSlot;
+  if (PassSlot.isNull() && CurFnInfo->hasThrowsDiscOnlyReturn() &&
+      SameErrorType && HerbceptionCatchScopes.empty() &&
+      !E->getErrorDomain() && ReturnValue.isValid() &&
+      (FnRetTy->isVoidType() || getEvaluationKind(FnRetTy) == TEK_Scalar) &&
+      (CallTy->isVoidType() || getEvaluationKind(CallTy) == TEK_Scalar)) {
+    PassSlot = ReturnValueSlot(ReturnValue, /*IsVolatile=*/false,
+                               /*IsUnused=*/false,
+                               /*IsExternallyDestructed=*/true);
+  }
+
   // Emit the call. It returns {T, i1}; capture the raw call so we can read
   // both the success value and the discriminant. Suppress routing to an
   // enclosing herbception catch scope: this expression handles the
@@ -2210,7 +2238,7 @@ RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E) {
   llvm::CallBase *CallOrInvoke = nullptr;
   {
     SaveAndRestore<bool> SaveInOperand(InHerbceptionOperand, true);
-    EmitCallExpr(Call, ReturnValueSlot(), &CallOrInvoke);
+    EmitCallExpr(Call, PassSlot, &CallOrInvoke);
   }
   assert(CallOrInvoke && "throws call did not produce a call instruction");
 
@@ -2224,7 +2252,7 @@ RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E) {
            CallOrInvoke->getType()->getStructNumElements() == 2)) &&
          "throws call must return {T, i1} or a discriminant i1");
 
-  llvm::Value *Success;
+  llvm::Value *Success = nullptr;
   llvm::Value *Disc;
   if (DiscOnly) {
     Disc = CallOrInvoke;
@@ -2247,6 +2275,8 @@ RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E) {
   // likewise holds the error on failure and the payload on success.
   bool PayloadIsIndirect = SretArgNo != ~0u;
   Address IndirectPayload = Address::invalid();
+  bool ForwardedCallerReturn = false;
+  llvm::AllocaInst *TempSRetAlloca = nullptr;
   if (PayloadIsIndirect) {
     llvm::Type *PayloadEltTy =
         CallTy->isVoidType()
@@ -2260,12 +2290,32 @@ RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E) {
     IndirectPayload = Address(CallOrInvoke->getArgOperand(SretArgNo),
                               PayloadEltTy, PayloadAlign);
     if (DiscOnly) {
-      // The error path needs the error value, which the callee wrote into
-      // the low bytes of the union slot.
-      llvm::Type *ErrTy = getHerbceptionCallErrorType(*this, Call);
-      assert(ErrTy && "throws call must have a resolvable error type");
-      Success =
-          Builder.CreateLoad(IndirectPayload.withElementType(ErrTy));
+      ForwardedCallerReturn =
+          CurFnInfo->hasThrowsDiscOnlyReturn() && SameErrorType &&
+          HerbceptionCatchScopes.empty() && !E->getErrorDomain() &&
+          ReturnValue.isValid() &&
+          IndirectPayload.getBasePointer() == ReturnValue.getBasePointer();
+      // Attach lifetime markers to a fresh non-forwarded throws_sret temp so
+      // StackColoring and WasmMTE stack tagging can share/narrow its slot.
+      bool UsedPassSlot =
+          !PassSlot.isNull() &&
+          IndirectPayload.getBasePointer() ==
+              PassSlot.getAddress().getBasePointer();
+      if (!UsedPassSlot && isa<llvm::CallInst>(CallOrInvoke)) {
+        if (auto *AI =
+                dyn_cast<llvm::AllocaInst>(IndirectPayload.getBasePointer())) {
+          bool HasLifetime = llvm::any_of(AI->users(), [](const llvm::User *U) {
+            return isa<llvm::LifetimeIntrinsic>(U);
+          });
+          if (!HasLifetime && !CGM.getCodeGenOpts().DisableLifetimeMarkers &&
+              CGM.getCodeGenOpts().OptimizationLevel > 0) {
+            CGBuilderTy::InsertPointGuard IPG(Builder);
+            Builder.SetInsertPoint(CallOrInvoke);
+            if (EmitLifetimeStart(AI))
+              TempSRetAlloca = AI;
+          }
+        }
+      }
     }
   }
 
@@ -2344,6 +2394,18 @@ RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E) {
   {
     RunCleanupsScope CleanupScope(*this);
 
+    // Load the error from the discriminant-only slot only on the cold error
+    // path, and skip loading/copying altogether when the callee wrote directly
+    // into our own ReturnValue slot.
+    if (DiscOnly && PayloadIsIndirect && !ForwardedCallerReturn) {
+      llvm::Type *ErrTy =
+          CallErrTy ? CallErrTy : getHerbceptionCallErrorType(*this, Call);
+      assert(ErrTy && "throws call must have a resolvable error type");
+      Success = Builder.CreateLoad(IndirectPayload.withElementType(ErrTy));
+      if (TempSRetAlloca)
+        EmitLifetimeEnd(TempSRetAlloca);
+    }
+
     bool EmittedErrorReturn = false;
     if (CurFnInfo->hasThrowsReturn()) {
       // If this is a `return_failure{E}` call being auto-propagated into a `throws`
@@ -2356,8 +2418,10 @@ RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E) {
           CGM.getLLVMContext(),
           {CGM.VoidPtrTy,
            CGM.getDataLayout().getIntPtrType(CGM.getLLVMContext())});
-      if (E->getErrorDomain() &&
-          CurFnInfo->getHerbceptionErrorType() == StdErrIRTy) {
+      if (ForwardedCallerReturn) {
+        // Callee already wrote the matching error directly into ReturnValue.
+      } else if (E->getErrorDomain() &&
+                 CurFnInfo->getHerbceptionErrorType() == StdErrIRTy) {
         llvm::Value *StdErr = EmitFailsErrorToStdError(E, Success);
         if (StdErr) {
           if (!DiscOnly) {
@@ -2499,7 +2563,7 @@ RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E) {
     // in it, and NRVO aliases a local into it), so writing the callee's
     // error-sized value here would corrupt that object. Only a void throws
     // function's return slot is guaranteed to be pure error storage.
-    if (CurFnInfo->hasThrowsReturn() && FnRetTy->isVoidType()) {
+    if (!DiscOnly && CurFnInfo->hasThrowsReturn() && FnRetTy->isVoidType()) {
       llvm::Value *Coerced = CoerceToSlot(Success, ReturnValue);
       auto *I = Builder.CreateStore(Coerced, ReturnValue);
       addInstToCurrentSourceAtom(I, I->getValueOperand());
@@ -2507,8 +2571,11 @@ RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E) {
   }
 
   // A statement-level call has no value to materialize.
-  if (CallTy->isVoidType())
+  if (CallTy->isVoidType()) {
+    if (TempSRetAlloca)
+      EmitLifetimeEnd(TempSRetAlloca);
     return RValue::getIgnored();
+  }
 
   if (getEvaluationKind(CallTy) == TEK_Scalar) {
     // EmitLoadOfScalar rather than a raw load: the in-memory payload type
@@ -2519,6 +2586,8 @@ RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E) {
             ? EmitLoadOfScalar(IndirectPayload, /*Volatile=*/false, CallTy,
                                E->getExprLoc())
             : Success;
+    if (TempSRetAlloca)
+      EmitLifetimeEnd(TempSRetAlloca);
     if (PayloadTy == ConvertType(CallTy))
       return RValue::get(SuccessValue);
     // The payload is wider than the scalar success value; reinterpret it
@@ -2534,6 +2603,8 @@ RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E) {
   if (getEvaluationKind(CallTy) == TEK_Complex) {
     if (PayloadIsIndirect) {
       llvm::Value *V = Builder.CreateLoad(IndirectPayload);
+      if (TempSRetAlloca)
+        EmitLifetimeEnd(TempSRetAlloca);
       return RValue::getComplex(std::make_pair(
           Builder.CreateExtractValue(V, 0), Builder.CreateExtractValue(V, 1)));
     }
@@ -2543,8 +2614,14 @@ RValue CodeGenFunction::EmitHerbceptionTry(const CXXTryExpr *E) {
     // The payload was built directly into the storage the callee was handed,
     // so it is already an aggregate in its own type: hand that address back
     // rather than copying element 0 (which holds the error) through a temp.
-    if (PayloadIsIndirect)
+    if (PayloadIsIndirect) {
+      if (TempSRetAlloca)
+        pushFullExprCleanup<CallLifetimeEnd>(
+            NormalEHLifetimeMarker,
+            RawAddress(TempSRetAlloca, TempSRetAlloca->getAllocatedType(),
+                       IndirectPayload.getAlignment()));
       return RValue::getAggregate(IndirectPayload);
+    }
     // Aggregate: materialize the payload into a temp and return it as an
     // aggregate RValue. The payload may be wider than the aggregate success
     // type, so go through a payload-typed temp and reinterpret the address.

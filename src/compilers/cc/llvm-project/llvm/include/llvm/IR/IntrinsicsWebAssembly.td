@@ -420,6 +420,23 @@ def int_wasm_memtag_copy :
 def int_wasm_memtag_sub :
   DefaultAttrsIntrinsic<[llvm_anyint_ty], [llvm_i32_ty, llvm_ptr_ty, llvm_ptr_ty], [IntrNoMem]>;
 
+// The operands are the full register representation of the two pointers.
+// The selected memory, rather than the module's default pointer type,
+// determines their width.
+def int_wasm_memtag_sub_typed :
+  DefaultAttrsIntrinsic<[llvm_anyint_ty],
+                        [llvm_i32_ty, LLVMMatchType<0>, LLVMMatchType<0>],
+                        [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+
+foreach op = ["extract", "untag"] in
+  def int_wasm_memtag_#op#_typed :
+    DefaultAttrsIntrinsic<[llvm_anyint_ty], [llvm_i32_ty, LLVMMatchType<0>],
+                          [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_wasm_memtag_insert_typed :
+  DefaultAttrsIntrinsic<[llvm_anyint_ty],
+                        [llvm_i32_ty, LLVMMatchType<0>, LLVMMatchType<0>],
+                        [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+
 def int_wasm_memtag_load :
   DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_i32_ty, llvm_ptr_ty], [IntrReadMem]>;
 

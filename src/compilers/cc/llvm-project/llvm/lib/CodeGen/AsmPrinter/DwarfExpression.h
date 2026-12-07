@@ -29,6 +29,7 @@ class DwarfCompileUnit;
 class DIELoc;
 class TargetRegisterInfo;
 class MachineLocation;
+class MCSymbol;
 
 /// Base class containing the logic for constructing DWARF expressions
 /// independently of whether they are emitted into a DIE or into a .debug_loc
@@ -371,6 +372,9 @@ class DIEDwarfExpression final : public DwarfExpression {
 
 public:
   DIEDwarfExpression(const AsmPrinter &AP, DwarfCompileUnit &CU, DIELoc &DIE);
+
+  /// Describe a value held in an indexed WebAssembly global.
+  void addWasmGlobalLocation(const MCSymbol *Symbol);
 
   DIELoc *finalize() {
     DwarfExpression::finalize();

@@ -50,6 +50,18 @@ typedef void *mrb_jmpbuf_impl;
 # error "need to be compiled with C++ compiler"
 # endif  /* __cplusplus */
 
+#elif defined(MRB_WROS_STATUS_UNWIND)
+
+/* Core profiles without Wasm EH lower these markers into ordinary returns
+   and branches to each of mruby's original C catch blocks. */
+int wrruby_enter(void *frame);
+void wrruby_raise(void *frame);
+#define MRB_TRY(buf) if (wrruby_enter(buf) == 0) {
+#define MRB_CATCH(buf) } else {
+#define MRB_END_EXC(buf) }
+#define MRB_THROW(buf) wrruby_raise(buf)
+typedef unsigned char mrb_jmpbuf_impl;
+
 #else
 
 #include <setjmp.h>

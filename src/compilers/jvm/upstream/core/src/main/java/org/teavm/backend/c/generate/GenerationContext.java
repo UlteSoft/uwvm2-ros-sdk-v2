@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.function.Predicate;
 import org.teavm.backend.c.generators.Generator;
 import org.teavm.backend.c.intrinsic.Intrinsic;
@@ -54,6 +55,8 @@ public class GenerationContext {
     private boolean vmAssertions;
     private boolean heapDump;
     private boolean obfuscated;
+    private boolean nativeExceptions = true;
+    private Map<String, String> debugSources = Map.of();
 
     public GenerationContext(VirtualTableProvider virtualTableProvider, Characteristics characteristics,
             DependencyInfo dependencies, StringPool stringPool, NameProvider names, FileNameProvider fileNames,
@@ -85,6 +88,30 @@ public class GenerationContext {
 
     public void addIntrinsic(Intrinsic intrinsic) {
         intrinsics.add(intrinsic);
+    }
+
+    public void setNativeExceptions(boolean nativeExceptions) {
+        this.nativeExceptions = nativeExceptions;
+    }
+
+    public boolean hasNativeExceptions() {
+        return nativeExceptions;
+    }
+
+    public void setDebugSources(Properties sources) {
+        String prefix = "wros.c.debugSource.";
+        Map<String, String> paths = new HashMap<>();
+        for (String key : sources.stringPropertyNames()) {
+            if (key.startsWith(prefix)) {
+                paths.put(key.substring(prefix.length()), sources.getProperty(key));
+            }
+        }
+        debugSources = paths;
+    }
+
+    /** Resolve a bytecode source identity to the input file used for this compilation. */
+    public String debugSource(String name) {
+        return debugSources.getOrDefault(name, name);
     }
 
     public void addGenerator(Generator generator) {

@@ -1362,17 +1362,18 @@ attribute_hidden SEXP do_formatPOSIXlt(SEXP call, SEXP op, SEXP args, SEXP env)
 	       IANA's tcode.  It might be safe enough to translate to
 	       UTF-8 and use strftime -- this is only looking to
 	       replace short ASCII character sequences. */
+	    const void *vmax = vmaxget();
 	    const char *q = translateChar(STRING_ELT(sformat, i%m));
-	    int nn = (int) strlen(q) + 50;
-	    char buf2[nn];
-	    const char *p;
-	    strcpy(buf2, q);
-
-	    p = strstr(q, "%OS");
+	    const char *fmt = q;
+	    const char *p = strstr(q, "%OS");
 	    if(p) {
 		int ns, nused = 4;
-		char *p2 = strstr(buf2, "%OS");
+		size_t size = strlen(q) + 50, prefix = (size_t)(p - q);
+		char *buf2 = R_alloc(size, sizeof(char));
+		char *p2 = buf2 + prefix;
+		memcpy(buf2, q, prefix);
 		*p2 = '\0';
+		fmt = buf2;
 		ns = *(p + 3) - '0';
 		if(ns < 0 || ns > 9) { /* not a digit */
 		    if (ns0 == -1) {
@@ -1387,7 +1388,7 @@ attribute_hidden SEXP do_formatPOSIXlt(SEXP call, SEXP op, SEXP args, SEXP env)
 		    /* truncate to avoid nuisances such as PR#14579 */
 		    double s = tm.tm_sec + (secs - fsecs), t = Rexp10((double) ns);
 		    s = ((int) (s*t))/t;
-		    snprintf(p2, sizeof(buf2) - (p2 - buf2), "%0*.*f",
+		    snprintf(p2, size - prefix, "%0*.*f",
 			     ns+3, ns, s);
 		    strcat(buf2, p+nused);
 		} else {
@@ -1400,7 +1401,7 @@ attribute_hidden SEXP do_formatPOSIXlt(SEXP call, SEXP op, SEXP args, SEXP env)
 	    if(have_zone) {  // so not in UTC
 		// Got coerced if necessary above
 		int tmp = INTEGER(VECTOR_ELT(x, 10))[i%nlen[10]];
-		if (tmp == NA_INTEGER && strstr(buf2, "%z")) { // only need it for %z
+		if (tmp == NA_INTEGER && strstr(fmt, "%z")) { // only need it for %z
 		    tm.tm_gmtoff = 0;
 # ifdef USE_INTERNAL_MKTIME
 		    R_mktime(&tm);
@@ -1416,14 +1417,14 @@ attribute_hidden SEXP do_formatPOSIXlt(SEXP call, SEXP op, SEXP args, SEXP env)
 	    char buff[2049];
 	    size_t res;
 #ifdef USE_INTERNAL_MKTIME
-	    res = R_strftime(buff, 2049, buf2, &tm);
+	    res = R_strftime(buff, 2049, fmt, &tm);
 #else
-	    res = strftime(buff, 2049, buf2, &tm);
+	    res = strftime(buff, 2049, fmt, &tm);
 #endif
 	    if (res == 0 // overflow for at least internal and glibc
 	        // if not from a format string that may give zero bytes
-	        && strcmp(buf2, "%Z") && strcmp(buf2, "%z")
-	        && strcmp(buf2, "%P") && strcmp(buf2, "%p")) {
+	        && strcmp(fmt, "%Z") && strcmp(fmt, "%z")
+	        && strcmp(fmt, "%P") && strcmp(fmt, "%p")) {
 		Rf_error("output string exceeded 2048 bytes");
 	    }
 
@@ -1446,6 +1447,7 @@ attribute_hidden SEXP do_formatPOSIXlt(SEXP call, SEXP op, SEXP args, SEXP env)
 		}
 	    }
 	    SET_STRING_ELT(ans, i, mkChar(buff));
+	    vmaxset(vmax);
 	}
     }
 
@@ -1771,7 +1773,10 @@ static SEXP balancePOSIXlt(SEXP x, bool fill_only, bool do_class)
     int n_comp = LENGTH(x);
 
     bool need_fill = false;
-    R_xlen_t n = 0, nlen[n_comp];
+    const void *vmax = vmaxget();
+    R_xlen_t n = 0, small[11];
+    R_xlen_t *nlen = n_comp <= 11 ? small :
+	(R_xlen_t *) R_alloc(n_comp, sizeof(*nlen));
     for(int i = 0; i < n_comp; i++) {
 	if((nlen[i] = XLENGTH(VECTOR_ELT(x, i))) > n)
 	    n = nlen[i];
@@ -1783,6 +1788,7 @@ static SEXP balancePOSIXlt(SEXP x, bool fill_only, bool do_class)
 	setAttrib(x, lt_balancedSymbol, _filled_); /* not there; checked above*/
 	if(!do_class)
 	    setAttrib(x, R_ClassSymbol, R_NilValue);
+	vmaxset(vmax);
 	UNPROTECT(1);
 	return(x);
     }
@@ -1848,6 +1854,7 @@ static SEXP balancePOSIXlt(SEXP x, bool fill_only, bool do_class)
 	}
 	if(!do_class) setAttrib(x, R_ClassSymbol, R_NilValue);
 	setAttrib(x, lt_balancedSymbol, _filled_);
+	vmaxset(vmax);
 	UNPROTECT(1);
 	return(x);
     }
@@ -1970,6 +1977,7 @@ static SEXP balancePOSIXlt(SEXP x, bool fill_only, bool do_class)
 	UNPROTECT(2); // nm, nmN
     }
     setAttrib(ans, lt_balancedSymbol, _balanced_);
+    vmaxset(vmax);
     UNPROTECT(3);
     return ans;
 }

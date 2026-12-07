@@ -25,9 +25,11 @@
 #include "clang/AST/MatrixUtils.h"
 #include "clang/AST/RecordLayout.h"
 #include "clang/CodeGen/CGFunctionInfo.h"
+#include "llvm/IR/Constants.h"
 #include "llvm/IR/DataLayout.h"
 #include "llvm/IR/DerivedTypes.h"
 #include "llvm/IR/Module.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 
 using namespace clang;
 using namespace CodeGen;
@@ -623,6 +625,14 @@ llvm::Type *CodeGenTypes::ConvertType(QualType T) {
       break;
     }
     unsigned AS = getTargetAddressSpace(ETy);
+    if (Target.getTriple().isWasm() &&
+        llvm::wasm::isTypedMemoryAddressSpace(AS)) {
+      auto &C = TheModule.getContext();
+      auto *Value = llvm::ConstantInt::get(llvm::Type::getInt32Ty(C), AS);
+      TheModule.getOrInsertNamedMetadata("wasm.memory.pointers")
+          ->addOperand(
+              llvm::MDNode::get(C, llvm::ConstantAsMetadata::get(Value)));
+    }
     ResultType = llvm::PointerType::get(getLLVMContext(), AS);
     break;
   }

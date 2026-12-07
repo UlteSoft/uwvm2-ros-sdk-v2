@@ -66,9 +66,8 @@ typedef struct TeaVM_StackFrame {
 
     #define TEAVM_ALLOC_STACK_DEF(sz, cs) \
         struct { TeaVM_StackFrame header; void* data[(sz)]; } teavm_shadowStack; \
-        teavm_shadowStack.header.next = teavm_stackTop; \
-        teavm_shadowStack.header.callSites = (cs); \
-        teavm_shadowStack.header.size = (sz); \
+        teavm_shadowStack.header = (TeaVM_StackFrame){ \
+            .next = teavm_stackTop, .callSites = (cs), .size = (sz), .callSiteId = -1 }; \
         teavm_stackTop = &teavm_shadowStack.header
 
     #define TEAVM_STACK_HEADER_ADD_SIZE 1
@@ -77,8 +76,7 @@ typedef struct TeaVM_StackFrame {
 
     #define TEAVM_ALLOC_STACK(sz) \
         struct { TeaVM_StackFrame header; void* data[(sz)]; } teavm_shadowStack; \
-        teavm_shadowStack.header.next = teavm_stackTop; \
-        teavm_shadowStack.header.size = (sz); \
+        teavm_shadowStack.header = (TeaVM_StackFrame){ .next = teavm_stackTop, .size = (sz), .callSiteId = -1 }; \
         teavm_stackTop = &teavm_shadowStack.header
 
     #define TEAVM_STACK_HEADER_ADD_SIZE 0

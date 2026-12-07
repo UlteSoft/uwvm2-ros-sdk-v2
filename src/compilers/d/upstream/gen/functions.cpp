@@ -54,6 +54,7 @@
 #include "ir/irfunction.h"
 #include "ir/irmodule.h"
 #include "llvm/IR/Intrinsics.h"
+#include "llvm/IR/InstrTypes.h"
 #include "llvm/IR/CFG.h"
 #include "llvm/Target/TargetMachine.h"
 #include "llvm/Target/TargetOptions.h"
@@ -216,6 +217,10 @@ llvm::FunctionType *DtoFunctionType(Type *type, IrFuncTy &irFty, Type *thistype,
         attrs.addDereferenceableAttr(size(loweredDType));
       }
     } else {
+      // skip 0-sized value parameters (0-length static arrays, noreturn)
+      if (size(loweredDType) == 0)
+        continue;
+
       if (abi->passByVal(f, loweredDType)) {
         // LLVM ByVal parameters are pointers to a copy in the function
         // parameters stack. The caller needs to provide a pointer to the
@@ -534,7 +539,7 @@ void DtoDeclareFunction(FuncDeclaration *fdecl, const bool willDefine) {
       const bool semaSuccess = functionSemantic3(fdecl);
       (void)semaSuccess;
       assert(semaSuccess);
-      Module::runDeferredSemantic3();
+      runDeferredSemantic3();
     }
     defineAtEnd = true;
   } else if (defineAsExternallyAvailable(*fdecl)) {
@@ -649,9 +654,10 @@ void DtoDeclareFunction(FuncDeclaration *fdecl, const bool willDefine) {
     irFunc->setNeverInline();
   } else {
     if (fdecl->inlining == PINLINE::always) {
-      // If the function contains DMD-style inline assembly.
-      if (fdecl->hasInlineAsm()) {
-        // The presence of DMD-style inline assembly in a function causes that
+      if (fdecl->isUnitTestDeclaration()) {
+        // makes no sense: https://github.com/ldc-developers/ldc/issues/5210
+      } else if (fdecl->hasInlineAsm()) {
+        // The presence of *DMD-style* inline assembly in a function causes that
         // function to become never-inline. So, if this function contains DMD-style
         // inline assembly we'll emit an error as it can't be made always-inline.
         // However, we'll make an exception for C functions, as the C standard doesn't
@@ -763,22 +769,6 @@ void DtoDeclareFunction(FuncDeclaration *fdecl) {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-static LinkageWithCOMDAT lowerFuncLinkage(FuncDeclaration *fdecl) {
-  // Intrinsics are always external.
-  if (DtoIsIntrinsic(fdecl)) {
-    return LinkageWithCOMDAT(LLGlobalValue::ExternalLinkage, false);
-  }
-
-  // A body-less declaration always needs to be marked as external in LLVM
-  // (also e.g. naked template functions which would otherwise be weak_odr,
-  // but where the definition is in module-level inline asm).
-  if (!fdecl->fbody || fdecl->isNaked()) {
-    return LinkageWithCOMDAT(LLGlobalValue::ExternalLinkage, false);
-  }
-
-  return DtoLinkage(fdecl);
-}
-
 // LDC has the same problem with destructors of struct arguments in closures
 // as DMD, so we copy the failure detection
 void verifyScopedDestructionInClosure(FuncDeclaration *fd) {
@@ -856,6 +846,44 @@ void defineParameters(IrFuncTy &irFty, VarDeclarations &parameters) {
   }
 }
 
+// For @restrict slice parameters, emit llvm.assume["separate_storage"]
+// to indicate the slice data pointers do not alias.
+void emitRestrictSeparateStorage(FuncDeclaration *fd, IrFuncTy &irFty) {
+  llvm::SmallVector<LLValue *, 4> restrictPtrs;
+
+  auto &args = irFty.args;
+  for (auto *arg : args) {
+    if (!arg->isRestrictSlice)
+      continue;
+
+    auto paramIdx = arg->parametersIdx;
+    if (paramIdx >= fd->parameters->length)
+      continue;
+    auto param = (*fd->parameters)[paramIdx];
+
+    auto *irparam = getIrParameter(param);
+    LLValue *allocaVal = irparam->value;
+    LLValue *ptrGEP = DtoGEP(DtoType(param->type->toBasetype()),
+                             allocaVal, 0, 1, ".restrict.ptr.gep");
+    LLValue *ptr = DtoLoad(getOpaquePtrType(), ptrGEP, ".restrict.ptr");
+    restrictPtrs.push_back(ptr);
+  }
+
+  if (restrictPtrs.size() < 2)
+    return;
+
+  auto *assumeFn = GET_INTRINSIC_DECL(assume, {});
+  auto *trueVal = llvm::ConstantInt::getTrue(gIR->context());
+
+  for (size_t i = 0; i < restrictPtrs.size(); i++) {
+    for (size_t j = i + 1; j < restrictPtrs.size(); j++) {
+      LLValue *ptrs[] = {restrictPtrs[i], restrictPtrs[j]};
+      llvm::OperandBundleDef ob("separate_storage", ptrs);
+      gIR->ir->CreateCall(assumeFn, {trueVal}, {ob});
+    }
+  }
+}
+
 void emitDMDStyleFunctionTrace(IRState &irs, FuncDeclaration *fd,
                                FuncGenState &funcGen) {
   /* DMD-style profiling: wrap the entire function body in:
@@ -906,10 +934,6 @@ bool eraseDummyAfterReturnBB(llvm::BasicBlock *bb) {
  * to be found.
  */
 void emulateWeakAnyLinkageForMSVC(IrFunction *irFunc, LINK linkage) {
-#if LDC_LLVM_VER >= 1800
-  #define startswith starts_with
-#endif
-
   LLFunction *func = irFunc->getLLVMFunc();
 
   const bool isWin32 = global.params.targetTriple->isArch32Bit();
@@ -926,18 +950,18 @@ void emulateWeakAnyLinkageForMSVC(IrFunction *irFunc, LINK linkage) {
 
   std::string finalWeakMangle = finalMangle.str();
   if (linkage == LINK::cpp) {
-    assert(finalMangle.startswith("?"));
+    assert(finalMangle.starts_with("?"));
     // prepend `__weak_` to first identifier
-    size_t offset = finalMangle.startswith("??$") ? 3 : 1;
+    size_t offset = finalMangle.starts_with("??$") ? 3 : 1;
     finalWeakMangle.insert(offset, "__weak_");
   } else if (linkage == LINK::d) {
     const size_t offset = isWin32 ? 1 : 0;
-    assert(finalMangle.substr(offset).startswith("_D"));
+    assert(finalMangle.substr(offset).starts_with("_D"));
     // prepend a `__weak` package
     finalWeakMangle.insert(offset + 2, "6__weak");
   } else {
     // prepend `__weak_`
-    const size_t offset = isWin32 && finalMangle.startswith("_") ? 1 : 0;
+    const size_t offset = isWin32 && finalMangle.starts_with("_") ? 1 : 0;
     finalWeakMangle.insert(offset, "__weak_");
   }
 
@@ -961,10 +985,6 @@ void emulateWeakAnyLinkageForMSVC(IrFunction *irFunc, LINK linkage) {
   // declaration
   irFunc->setLLVMFunc(newFunc);
   func->replaceNonMetadataUsesWith(newFunc);
-
-#if LDC_LLVM_VER >= 1800
-  #undef startswith
-#endif
 }
 
 } // anonymous namespace
@@ -988,9 +1008,7 @@ void DtoDefineFunction(FuncDeclaration *fd, bool linkageAvailableExternally) {
     if (!linkageAvailableExternally &&
         (func->getLinkage() == llvm::GlobalValue::AvailableExternallyLinkage)) {
       // Fix linkage and visibility
-      const auto lwc = lowerFuncLinkage(fd);
-      setLinkage(lwc, func);
-      setVisibility(fd, func);
+      setLinkageAndVisibility(fd, func);
     }
     return;
   }
@@ -1064,7 +1082,7 @@ void DtoDefineFunction(FuncDeclaration *fd, bool linkageAvailableExternally) {
     }
   }
 
-  if (fd->needsClosure())
+  if (fd->requiresClosure)
     verifyScopedDestructionInClosure(fd);
 
   assert(fd->ident != Id::empty);
@@ -1123,12 +1141,6 @@ void DtoDefineFunction(FuncDeclaration *fd, bool linkageAvailableExternally) {
     gIR->funcGenStates.pop_back();
   };
 
-  // if this function is naked, we take over right away! no standard processing!
-  if (fd->isNaked()) {
-    DtoDefineNakedFunction(fd);
-    return;
-  }
-
   SCOPE_EXIT {
     if (irFunc->isDynamicCompiled()) {
       defineDynamicCompiledFunction(gIR, irFunc);
@@ -1143,17 +1155,16 @@ void DtoDefineFunction(FuncDeclaration *fd, bool linkageAvailableExternally) {
   const auto f = static_cast<TypeFunction *>(fd->type->toBasetype());
   IrFuncTy &irFty = irFunc->irFty;
 
-  const auto lwc = lowerFuncLinkage(fd);
+  setLinkageAndVisibility(fd, func);
   if (linkageAvailableExternally) {
-    func->setLinkage(llvm::GlobalValue::AvailableExternallyLinkage);
-    func->setDLLStorageClass(llvm::GlobalValue::DefaultStorageClass);
     // Assert that we are not overriding a linkage type that disallows inlining
-    assert(lwc.first != llvm::GlobalValue::WeakAnyLinkage &&
-           lwc.first != llvm::GlobalValue::ExternalWeakLinkage &&
-           lwc.first != llvm::GlobalValue::LinkOnceAnyLinkage);
-  } else {
-    setLinkage(lwc, func);
-    setVisibility(fd, func);
+    assert(func->getLinkage() != llvm::GlobalValue::WeakAnyLinkage &&
+           func->getLinkage() != llvm::GlobalValue::ExternalWeakLinkage &&
+           func->getLinkage() != llvm::GlobalValue::LinkOnceAnyLinkage);
+
+    func->setLinkage(llvm::GlobalValue::AvailableExternallyLinkage);
+    func->setComdat(nullptr);
+    func->setDLLStorageClass(llvm::GlobalValue::DefaultStorageClass);
   }
 
   // function attributes
@@ -1168,6 +1179,10 @@ void DtoDefineFunction(FuncDeclaration *fd, bool linkageAvailableExternally) {
       func->addFnAttr(LLAttribute::SanitizeAddress);
     }
 
+    if (opts::isSanitizerEnabled(opts::FuzzSanitizer)) {
+      func->addFnAttr(LLAttribute::OptForFuzzing);
+    }
+    
     if (opts::isSanitizerEnabled(opts::MemorySanitizer & noSanitizeMask)) {
       func->addFnAttr(LLAttribute::SanitizeMemory);
     }
@@ -1186,7 +1201,9 @@ void DtoDefineFunction(FuncDeclaration *fd, bool linkageAvailableExternally) {
   if (opts::isUsingSampleBasedPGOProfile()) {
     func->addFnAttr("use-sample-profile");
   }
-
+  if (opts::noBuiltIn) {
+    func->addFnAttr("no-builtins");
+  }
   if (fd->hasInlineAsm()) {
     // disable frame-pointer-elimination for functions with DMD-style inline asm
     func->addFnAttr("frame-pointer", "all");
@@ -1206,36 +1223,26 @@ void DtoDefineFunction(FuncDeclaration *fd, bool linkageAvailableExternally) {
   gIR->ir->setFastMathFlags(irFunc->FMF);
   gIR->DBuilder.EmitFuncStart(fd);
 
-  // @naked: emit body and return, no prologue/epilogue
-  if (func->hasFnAttribute(llvm::Attribute::Naked)) {
-    Statement_toIR(fd->fbody, gIR);
-    const bool wasDummy = eraseDummyAfterReturnBB(gIR->scopebb());
-    if (!wasDummy && !gIR->scopereturned()) {
-      // this is what clang does to prevent LLVM complaining about
-      // non-terminated function
-      gIR->ir->CreateUnreachable();
-    }
-    return;
+  if (fd->isNaked()) { // DMD-style `asm { naked; }`
+    func->addFnAttr(llvm::Attribute::Naked);
   }
 
-  // create alloca point
-  // this gets erased when the function is complete, so alignment etc does not
-  // matter at all
-  llvm::Instruction *allocaPoint =
-      new llvm::AllocaInst(LLType::getInt32Ty(gIR->context()),
-                           0, // Address space
-                           "alloca_point", beginbb);
-  funcGen.allocapoint = allocaPoint;
+  // @naked: emit body and return, no prologue/epilogue
+  const bool isNaked = func->hasFnAttribute(llvm::Attribute::Naked);
+
+  // create temporary allocas block
+  funcGen.allocasBlock =
+      llvm::BasicBlock::Create(gIR->context(), "allocas", func);
 
   emitInstrumentationFnEnter(fd);
 
   if (global.params.trace && fd->emitInstrumentation && !fd->isCMain() &&
-      !fd->isNaked()) {
+      !isNaked) {
     emitDMDStyleFunctionTrace(*gIR, fd, funcGen);
   }
 
   // give the 'this' parameter (an lvalue) storage and debug info
-  if (irFty.arg_this) {
+  if (!isNaked && irFty.arg_this) {
     LLValue *thisvar = irFunc->thisArg;
     assert(thisvar);
 
@@ -1257,8 +1264,11 @@ void DtoDefineFunction(FuncDeclaration *fd, bool linkageAvailableExternally) {
   }
 
   // define all explicit parameters
-  if (fd->parameters)
+  if (!isNaked && fd->parameters)
     defineParameters(irFty, *fd->parameters);
+
+  // Emit separate_storage assumes for @restrict slice params
+  emitRestrictSeparateStorage(fd, irFty);
 
   // Initialize PGO state for this function
   funcGen.pgo.assignRegionCounters(fd, func);
@@ -1323,7 +1333,10 @@ void DtoDefineFunction(FuncDeclaration *fd, bool linkageAvailableExternally) {
 
     // pass the previous block into this block
     gIR->DBuilder.EmitStopPoint(fd->endloc);
-    if (func->getReturnType() == LLType::getVoidTy(gIR->context())) {
+
+    if (isNaked) {
+      gIR->ir->CreateUnreachable();
+    } else if (func->getReturnType() == LLType::getVoidTy(gIR->context())) {
       gIR->ir->CreateRetVoid();
     } else if (isAnyMainFunction(fd)) {
       gIR->ir->CreateRet(LLConstant::getNullValue(func->getReturnType()));
@@ -1335,16 +1348,17 @@ void DtoDefineFunction(FuncDeclaration *fd, bool linkageAvailableExternally) {
     }
   }
 
-  // erase alloca point
-  if (allocaPoint->getParent()) {
-    funcGen.allocapoint = nullptr;
-    allocaPoint->eraseFromParent();
-    allocaPoint = nullptr;
-  }
+  // move allocas from temporary block to the start of the function
+  beginbb->splice(beginbb->begin(), funcGen.allocasBlock);
+  funcGen.allocasBlock->eraseFromParent();
+  funcGen.allocasBlock = nullptr;
 
-  if (gIR->dcomputetarget && hasKernelAttr(fd)) {
-    auto fn = gIR->module.getFunction(fd->mangleString);
-    gIR->dcomputetarget->addKernelMetadata(fd, fn);
+  if (gIR->dcomputetarget) {
+    auto kernAttr = getKernelAttr(fd);
+    if (kernAttr) {
+      auto fn = gIR->module.getFunction(fd->mangleString);
+      gIR->dcomputetarget->addKernelMetadata(fd, fn, kernAttr);
+    }
   }
 
   if (func->getLinkage() == LLGlobalValue::WeakAnyLinkage &&

@@ -39,6 +39,18 @@ createWebAssemblyWasmObjectWriter(bool Is64Bit, bool IsEmscripten);
 
 namespace WebAssembly {
 
+// In MI and MC the two components share the existing memarg operand. The
+// encoder writes the two ULEBs separately, before the optional atomic order.
+inline constexpr uint64_t makeMemarg(uint32_t P2Align, uint32_t MemoryIndex) {
+  return uint64_t(MemoryIndex) << 32 | P2Align;
+}
+inline constexpr uint32_t getMemargP2Align(uint64_t Memarg) {
+  return uint32_t(Memarg);
+}
+inline constexpr uint32_t getMemargMemoryIndex(uint64_t Memarg) {
+  return uint32_t(Memarg >> 32);
+}
+
 enum OperandType {
   /// Basic block label in a branch construct.
   OPERAND_BASIC_BLOCK = MCOI::OPERAND_FIRST_TARGET,

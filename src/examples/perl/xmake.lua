@@ -1,0 +1,10 @@
+set_project("perl-readings")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("readings")
+    set_kind("binary")
+    set_language("perl")
+    set_wros_entry("main.pl")
+    add_files("main.pl", "lib/Readings.pm")
+    add_wros_tests("int", "aot")
+target_end()

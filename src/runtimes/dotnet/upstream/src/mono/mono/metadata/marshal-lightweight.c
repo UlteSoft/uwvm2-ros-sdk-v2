@@ -926,8 +926,8 @@ emit_native_wrapper_ilgen (MonoImage *image, MonoMethodBuilder *mb, MonoMethodSi
 		mono_marshal_shared_mb_emit_exception_marshal_directive(mb, g_strdup("Setting SetLastError=true is not supported when runtime marshalling is disabled."));
 
 	/* we first do all conversions */
-	tmp_locals = g_newa (int, sig->param_count);
-	m.orig_conv_args = g_newa (int, sig->param_count + 1);
+	tmp_locals = g_new (int, sig->param_count);
+	m.orig_conv_args = g_new (int, sig->param_count + 1);
 
 	for (i = 0; i < sig->param_count; i ++) {
 		tmp_locals [i] = mono_emit_marshal (&m, i + param_shift, sig->params [i], mspecs [i + 1], 0, &csig->params [i], MARSHAL_ACTION_CONV_IN);
@@ -1087,6 +1087,8 @@ emit_native_wrapper_ilgen (MonoImage *image, MonoMethodBuilder *mb, MonoMethodSi
 		mono_mb_emit_ldloc (mb, 3);
 
 	mono_mb_emit_byte (mb, CEE_RET);
+	g_free (m.orig_conv_args);
+	g_free (tmp_locals);
 }
 
 /*
@@ -2829,7 +2831,7 @@ emit_managed_wrapper_ilgen (MonoMethodBuilder *mb, MonoMethodSignature *invoke_s
 	gc_unsafe_transition_builder_emit_enter(&gc_unsafe_builder);
 
 	/* we first do all conversions */
-	tmp_locals = g_newa (int, sig->param_count);
+	tmp_locals = g_new (int, sig->param_count);
 	for (i = 0; i < sig->param_count; i ++) {
 		MonoType *t = sig->params [i];
 		MonoMarshalSpec *spec = mspecs [i + 1];
@@ -3010,6 +3012,7 @@ emit_managed_wrapper_ilgen (MonoMethodBuilder *mb, MonoMethodSignature *invoke_s
 		mono_mb_emit_byte (mb, CEE_RET);
 	}
 
+	g_free (tmp_locals);
 	if (closed)
 		g_free (sig);
 }

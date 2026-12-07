@@ -1,0 +1,11 @@
+set_project("unitree-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("unitree-observation")
+    set_kind("binary")
+    set_language("nim")
+    set_ros_platform("unitree")
+    add_files("main.nim")
+    set_wros_test_queries("nim-runtime")
+    add_wros_tests("int", "aot")
+target_end()

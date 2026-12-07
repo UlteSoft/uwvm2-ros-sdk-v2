@@ -602,8 +602,8 @@ int64_t getExpectedNumberOfCompare(int NumCaseCluster) {
 }
 
 // The Wasm stack tagger reserves a physical slot at function entry when its
-// lifetime markers span blocks. Passing its address to a surviving external
-// call keeps the slot in linear memory.
+// lifetime markers span blocks. Passing its address to an out-of-line call
+// can keep the slot in linear memory.
 static bool hasCrossBlockWasmMemTagLifetime(const Value *Arg) {
   if (!Arg->getType()->isPointerTy())
     return false;
@@ -761,9 +761,14 @@ class InlineCostCallAnalyzer final : public CallAnalyzer {
   }
   void onLoweredCall(Function *F, CallBase &Call,
                      bool IsIndirectCall) override {
-    if (AllocatedSize && !HasCrossBlockWasmMemTagSlot && F->isDeclaration() &&
+    // A call to a visible definition can also keep the slot addressable after
+    // inlining its caller. Leave straight-line and forced-inline
+    // definitions to the ordinary cost model.
+    if (AllocatedSize && !HasCrossBlockWasmMemTagSlot &&
         this->F.hasFnAttribute(Attribute::SanitizeMemTag) &&
         Call.getModule()->getTargetTriple().isWasm() &&
+        (F->isDeclaration() ||
+         (!hasSingleElement(*F) && !Call.hasFnAttr(Attribute::AlwaysInline))) &&
         llvm::any_of(Call.args(), hasCrossBlockWasmMemTagLifetime))
       HasCrossBlockWasmMemTagSlot = true;
 

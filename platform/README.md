@@ -6,7 +6,6 @@ Each guide identifies the input encoding, fields and pinned upstream files. Vend
 The per-platform development and full upstream acceptance requirements are in the [platform qualification guide](../document/en/platform-qualification.md).
 
 - Common scene ABI. [generic](generic/README.md)
-- Go provides typed ROS 1 bodies for 25 ABB messages, 22 service request/response pairs and Header. [ABB](abb/README.md)
 - Go provides 43 Unitree ROS 2 message types and both-endian Go2 and HG LowState codecs. [unitree](unitree/README.md)
 - C, C++ and Rust encode and decode 25 ABB ROS 1 messages, 22 service request/response pairs and the shared Header. [abb](abb/README.md)
 - aimdk_msgs/JointState. [agibot](agibot/README.md)
@@ -21,7 +20,7 @@ The per-platform development and full upstream acceptance requirements are in th
 - fanuc_msgs/ForceSensor. [fanuc](fanuc/README.md)
 - flexiv_msgs/Digital. [flexiv](flexiv/README.md)
 - simulator_pub_msg. [fourier](fourier/README.md)
-- C, C++ and Rust encode and decode 137 ROS 2 XCDRv1 records for the Franka arm, gripper, spine and their standard dependencies. [franka](franka/README.md)
+- C, C++, Rust and Go (standard Go and TinyGo) encode and decode 137 ROS 2 XCDRv1 records for the Franka arm, gripper, spine and their standard dependencies. [franka](franka/README.md)
 - Wacc_Protocol_P0.unpack_status. [hello_robot](hello_robot/README.md)
 - kortex_driver/ActuatorCyclic_Feedback. [kinova](kinova/README.md)
 - kuka_driver_interfaces/KssStatus. [kuka](kuka/README.md)
@@ -40,6 +39,6 @@ The per-platform development and full upstream acceptance requirements are in th
 - interbotix_xs_msgs/JointTemps. [trossen](trossen/README.md)
 - grab_demo_msgs/GraspCandidate. [ubtech](ubtech/README.md)
 - xarm_msgs/IOState. [ufactory](ufactory/README.md)
-- ur_dashboard_msgs/SafetyStatus. [universal_robots](universal_robots/README.md)
+- C, C++ and Rust provide typed XCDRv1 codecs for all eight ur_dashboard_msgs messages from Universal Robots ROS 2 Driver 7.3.0. Independent qualification is pending. [universal_robots](universal_robots/README.md)
 - __wasi_fdstat_t. [wasi](wasi/README.md)
 - motoros2_interfaces/ErrorInfo. [yaskawa](yaskawa/README.md)

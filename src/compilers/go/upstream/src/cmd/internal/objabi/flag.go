@@ -113,6 +113,11 @@ func (versionFlag) Set(s string) error {
 	// build ID of the binary, so that if the compiler is changed and
 	// rebuilt, we notice and rebuild all packages.
 	if s == "full" {
+		// Keep WASIp1 package caches distinct from those produced by
+		// the earlier WROS compiler with the same upstream version.
+		if name == "compile" && buildcfg.GOOS == "wasip1" && buildcfg.GOARCH == "wasm" {
+			p += " wros-wasip1-loads=1"
+		}
 		if strings.HasPrefix(buildcfg.Version, "devel") {
 			p += " buildID=" + buildID
 		}

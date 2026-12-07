@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "host": "linux-aarch64",
+  "packages": {
+    "wrzig": {
+      "format": "tar.xz",
+      "member": "wrzig",
+      "compressed_bytes": 1534076,
+      "compressed_sha256": "bbdbaf3712e8a33d34342b38a15b4556689510de330abaf5720c7eb463d5f169",
+      "bytes": 3918248,
+      "sha256": "feace9160b5fbc550beada7d527d401beb32d3ff141ad75da1ef6807bc386c33",
+      "path": "bin/packages/linux-aarch64/wrzig/wrzig-feace9160b5fbc550bea.tar.xz",
+      "host": "linux-aarch64"
+    },
+    "wros-zig-mte": {
+      "format": "tar.xz",
+      "member": "wros-zig-mte",
+      "compressed_bytes": 3414864,
+      "compressed_sha256": "a72a5a4fedc66ffd09c3dc364747638a69d47210259f0f7832bcc17b345d5d52",
+      "bytes": 13031160,
+      "sha256": "72333c97858c03cf2d9f8cb6c101f0b7d1efa22811f6f5317a5b51486b85f2db",
+      "path": "bin/packages/linux-aarch64/wrzig/wros-zig-mte-72333c97858c03cf2d9f.tar.xz",
+      "host": "linux-aarch64"
+    }
+  }
+}

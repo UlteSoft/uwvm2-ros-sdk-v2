@@ -1744,9 +1744,21 @@ CodeGenFunction::EmitAutoVarAlloca(const VarDecl &D) {
     EmitVarAnnotations(&D, address.emitRawPointer(*this));
 
   // Make sure we call @llvm.lifetime.end.
-  if (emission.useLifetimeMarkers())
+  if (emission.useLifetimeMarkers()) {
+    bool HasEnclosingCatch = false;
+    if (CGM.getLangOpts().Sanitize.has(SanitizerKind::MemtagStack)) {
+      for (EHScopeStack::iterator I = EHStack.begin(), E = EHStack.end();
+           I != E; ++I) {
+        if (isa<EHCatchScope>(*I)) {
+          HasEnclosingCatch = true;
+          break;
+        }
+      }
+    }
     EHStack.pushCleanup<CallLifetimeEnd>(
-        NormalEHLifetimeMarker, emission.getOriginalAllocatedAddress());
+        HasEnclosingCatch ? NormalAndEHCleanup : NormalEHLifetimeMarker,
+        emission.getOriginalAllocatedAddress());
+  }
 
   // Analogous to lifetime markers, we use a 'cleanup' to emit fake.use
   // calls for local variables. We are exempting volatile variables and

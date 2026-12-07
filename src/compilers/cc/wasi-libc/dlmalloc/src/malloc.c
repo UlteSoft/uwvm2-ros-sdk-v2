@@ -4599,6 +4599,13 @@ static void* memtag_new_allocation(void* mem, size_t bytes, int zero) {
   return zero ? __builtin_wasm_memtag_claimz(0, mem, bytes)
               : __builtin_wasm_memtag_claim(0, mem, bytes);
 }
+
+static void memtag_check_allocation(unsigned whichfunc, void* mem) {
+  void* tagged = __builtin_wasm_memtag_load(0, mem);
+  /* ADM pointer equality compares offsets. Check the allocation's tag. */
+  if (__builtin_wasm_memtag_extract(0, mem) != __builtin_wasm_memtag_extract(0, tagged))
+    __dlmalloc_memtag_verbose_abort(whichfunc, mem, tagged);
+}
 #endif
 
 static void* dlmalloc_common_internal(size_t bytes, int flag) {
@@ -4787,10 +4794,7 @@ static void dlfree_internal(void* mem, int thread_backing) {
 
   if (mem != 0) {
 #if defined(__wasilibc_dlmalloc_enable_memtag)
-    void* taginmem = __builtin_wasm_memtag_load(0, mem);
-    if (taginmem != mem) {
-      __dlmalloc_memtag_verbose_abort(0, mem, taginmem);
-    }
+    memtag_check_allocation(0, mem);
 #endif
     mchunkptr p  = mem2chunk(mem);
 #if defined(__wasilibc_dlmalloc_enable_memtag)
@@ -4812,6 +4816,10 @@ static void dlfree_internal(void* mem, int thread_backing) {
       if (RTCHECK(ok_address(fm, p) && ok_inuse(p))) {
         size_t psize = chunksize(p);
 #if defined(__wasilibc_dlmalloc_enable_memtag)
+        /* The heap lock protects the header through consolidation. Releasing
+           the user extent changes its tag and ownership. The thread-backing
+           path clears FLAG4. Both preserve the header's two in-use bits. */
+        const size_t inuse_bits = p->head & INUSE_BITS;
         if (!!flag4inuse(p) != thread_backing) {
           USAGE_ERROR_ACTION(fm, p);
           goto postaction;
@@ -4822,9 +4830,17 @@ static void dlfree_internal(void* mem, int thread_backing) {
           mem = __builtin_wasm_memtag_release(0, mem, psize - CHUNK_OVERHEAD);
 #endif
         mchunkptr next = chunk_plus_offset(p, psize);
+#if defined(__wasilibc_dlmalloc_enable_memtag)
+        if (!(inuse_bits & PINUSE_BIT)) {
+#else
         if (!pinuse(p)) {
+#endif
           size_t prevsize = p->prev_foot;
+#if defined(__wasilibc_dlmalloc_enable_memtag)
+          if (inuse_bits == 0) {
+#else
           if (is_mmapped(p)) {
+#endif
             psize += prevsize + MMAP_FOOT_PAD;
             if (CALL_MUNMAP((char*)p - prevsize, psize) == 0)
               fm->footprint -= psize;
@@ -5036,17 +5052,27 @@ static void* internal_memalign(mstate m, size_t alignment, size_t bytes) {
     while (a < alignment) a <<= 1;
     alignment = a;
   }
+#if defined(__wasilibc_dlmalloc_enable_memtag)
+  if (alignment >= MAX_REQUEST - (MIN_CHUNK_SIZE << 1) ||
+      bytes >= MAX_REQUEST - alignment - (MIN_CHUNK_SIZE << 1)) {
+#else
   if (bytes >= MAX_REQUEST - alignment) {
+#endif
     if (m != 0)  { /* Test isn't needed but avoids compiler warning */
       MALLOC_FAILURE_ACTION;
     }
   }
   else {
     size_t nb = request2size(bytes);
-    size_t req = nb + alignment + MIN_CHUNK_SIZE - CHUNK_OVERHEAD;
 #if defined(__wasilibc_dlmalloc_enable_memtag)
+    /* Reserve enough extra room so that even the worst-case leader split
+       (alignment + MIN_CHUNK_SIZE - MALLOC_ALIGNMENT) leaves a splittable
+       trailing remainder (>= MIN_CHUNK_SIZE) instead of inflating the
+       tagged allocation beyond the requested granule-rounded size. */
+    size_t req = nb + alignment + (MIN_CHUNK_SIZE << 1) - CHUNK_OVERHEAD;
     mem = dlmalloc_common_internal(req, 2);
 #else
+    size_t req = nb + alignment + MIN_CHUNK_SIZE - CHUNK_OVERHEAD;
     mem = internal_malloc(m, req);
 #endif
     if (mem != 0) {
@@ -5086,7 +5112,11 @@ static void* internal_memalign(mstate m, size_t alignment, size_t bytes) {
       /* Give back spare room at the end */
       if (!is_mmapped(p)) {
         size_t size = chunksize(p);
+#if defined(__wasilibc_dlmalloc_enable_memtag)
+        if (size >= nb + MIN_CHUNK_SIZE) {
+#else
         if (size > nb + MIN_CHUNK_SIZE) {
+#endif
           size_t remainder_size = size - nb;
           mchunkptr remainder = chunk_plus_offset(p, nb);
           set_inuse(m, p, nb);
@@ -5396,9 +5426,7 @@ static void* memtag_resize(void* oldmem, size_t bytes, int in_place) {
     return 0;
   }
 #endif
-  void* tagged = __builtin_wasm_memtag_load(0, oldmem);
-  if (tagged != oldmem)
-    __dlmalloc_memtag_verbose_abort(in_place ? 2 : 1, oldmem, tagged);
+  memtag_check_allocation(in_place ? 2 : 1, oldmem);
   mchunkptr p = mem2chunk(__builtin_wasm_memtag_untag(0, oldmem));
   if (PREACTION(gm))
     return 0;
@@ -5660,10 +5688,7 @@ int dlmallopt(int param_number, int value) {
 size_t dlmalloc_usable_size(void* mem) {
   if (mem != 0) {
 #if defined(__wasilibc_dlmalloc_enable_memtag)
-    void *taginmem = __builtin_wasm_memtag_load(0, mem);
-    if (mem != taginmem) {
-      __dlmalloc_memtag_verbose_abort(4, mem, taginmem);
-    }
+    memtag_check_allocation(4, mem);
     mem = __builtin_wasm_memtag_untag(0, mem);
 #endif
     mchunkptr p = mem2chunk(mem);
@@ -6031,10 +6056,7 @@ void* mspace_realloc(mspace msp, void* oldmem, size_t bytes) {
   else {
     void* oldmemtemp = oldmem;
 #if defined(__wasilibc_dlmalloc_enable_memtag)
-    void* oldmemtag = __builtin_wasm_memtag_load(0, oldmem);
-    if (oldmemtag != oldmem) {
-      __dlmalloc_memtag_verbose_abort(5, oldmem, oldmemtag);
-    }
+    memtag_check_allocation(5, oldmem);
     oldmem = __builtin_wasm_memtag_untag(0, oldmem);
 #endif
     size_t nb = request2size(bytes);
@@ -6077,10 +6099,7 @@ void* mspace_realloc_in_place(mspace msp, void* oldmem, size_t bytes) {
     else {
       void* oldmemtemp = oldmem;
 #if defined(__wasilibc_dlmalloc_enable_memtag)
-      void* oldmemtag = __builtin_wasm_memtag_load(0, oldmem);
-      if (oldmemtag != oldmem) {
-        __dlmalloc_memtag_verbose_abort(6, oldmem, oldmemtag);
-      }
+      memtag_check_allocation(6, oldmem);
       oldmem = __builtin_wasm_memtag_untag(0, oldmem);
 #endif
       size_t nb = request2size(bytes);

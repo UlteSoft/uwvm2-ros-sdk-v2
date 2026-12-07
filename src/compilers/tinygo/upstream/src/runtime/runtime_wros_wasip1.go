@@ -26,16 +26,17 @@ func os_runtime_args() []string {
 	if args == nil {
 		// Read the number of args (argc) and the buffer size required to store
 		// all these args (argv).
-		var argc, argv_buf_size uint32
-		args_sizes_get(&argc, &argv_buf_size)
-		if argc == 0 {
+		var argc, argv_buf_size uint
+		if args_sizes_get(&argc, &argv_buf_size) != 0 || argc == 0 || argv_buf_size == 0 {
 			return nil
 		}
 
 		// Obtain the command line arguments
 		argsSlice := make([]unsafe.Pointer, argc)
 		buf := make([]byte, argv_buf_size)
-		args_get(&argsSlice[0], unsafe.Pointer(&buf[0]))
+		if args_get(&argsSlice[0], unsafe.Pointer(&buf[0])) != 0 {
+			return nil
+		}
 
 		// Convert the array of C strings to an array of Go strings.
 		args = make([]string, argc)
@@ -75,7 +76,7 @@ var (
 		},
 	}
 	sleepTicksResult  = __wasi_event_t{}
-	sleepTicksNEvents uint32
+	sleepTicksNEvents uint
 )
 
 func sleepTicks(d timeUnit) {
@@ -93,17 +94,17 @@ func ticks() timeUnit {
 
 // Implementations of WASI APIs
 
-//go:wasmimport wasi_snapshot_preview1 args_get
+//export __wasi_args_get
 func args_get(argv *unsafe.Pointer, argv_buf unsafe.Pointer) (errno uint16)
 
-//go:wasmimport wasi_snapshot_preview1 args_sizes_get
-func args_sizes_get(argc *uint32, argv_buf_size *uint32) (errno uint16)
+//export __wasi_args_sizes_get
+func args_sizes_get(argc *uint, argv_buf_size *uint) (errno uint16)
 
-//go:wasmimport wasi_snapshot_preview1 clock_time_get
+//export __wasi_clock_time_get
 func clock_time_get(clockid uint32, precision uint64, time *uint64) (errno uint16)
 
-//go:wasmimport wasi_snapshot_preview1 poll_oneoff
-func poll_oneoff(in *__wasi_subscription_t, out *__wasi_event_t, nsubscriptions uint32, nevents *uint32) (errno uint16)
+//export __wasi_poll_oneoff
+func poll_oneoff(in *__wasi_subscription_t, out *__wasi_event_t, nsubscriptions uint, nevents *uint) (errno uint16)
 
 type __wasi_eventtype_t = uint8
 

@@ -1,0 +1,89 @@
+{
+  "adm_bits": 0,
+  "archive": "wrlua-5.4.9-751e8a746dbc8560f59e.tar.xz",
+  "bytes": 175312,
+  "language": "lua",
+  "members": {
+    "shared/wasm32-wasip1-threads/core3.0-eh-nomte/lua.wasm": {
+      "bytes": 336807,
+      "closure_sha256": "be793b8195b5d04b9b3b351cdf3fc064a0df795f487e9cc2db9e2d243081bb6f",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm32-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "c6e42940e1696858c3943f5805f4f5ac8e3e5b6ae941072abdc246198e861b6e"
+    },
+    "shared/wasm32-wasip1-threads/core3.0-noeh-nomte/lua.wasm": {
+      "bytes": 312159,
+      "closure_sha256": "6cfad514686d0def4d0cf5a55bff539eedbc506793f870759faa94ca7ff051e2",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "noeh",
+        "extensions": [
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm32-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "4fdd8d17e8ad1a1016bb0c97507e0dd0cbbb8ae9ce926678362f6dd5e65ed7fc"
+    },
+    "shared/wasm32-wasip1/core3.0-eh-nomte/lua.wasm": {
+      "bytes": 331633,
+      "closure_sha256": "cdd68ce397491f96d22e4be22bd0cd0fbeb9698c7634cc2a9d5df90343d922b0",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm32-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "e5cc038457d09e3caaabad1f19cb9ddf3f392a93d3c4b43f93b2644b12d6732b"
+    },
+    "shared/wasm32-wasip1/core3.0-noeh-nomte/lua.wasm": {
+      "bytes": 306999,
+      "closure_sha256": "59c0c09ef42ef7500c17cb3c2b49b44103dc7d76308f398136a96f78861bec04",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "noeh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm32-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "5ef5ed839f0488b0f6e9d0fb2728f9de04d4de00606759dc2b90975d964fe521"
+    }
+  },
+  "schema": 2,
+  "sha256": "751e8a746dbc8560f59ef12155a0e123b437e3979dda696b6bddb7f563c513cb",
+  "source_index_sha256": "80492583a45ca122ce76ce1a01bc3f8d7114cb167f1628a790cf2d9c7afc494f",
+  "version": "5.4.9",
+  "width": 32
+}

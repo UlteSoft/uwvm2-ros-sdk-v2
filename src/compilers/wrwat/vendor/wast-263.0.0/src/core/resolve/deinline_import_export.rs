@@ -58,6 +58,8 @@ pub fn run(fields: &mut Vec<ModuleField>) {
                         is64,
                         ref data,
                         page_size_log2,
+                        adm_bits,
+                        memtag,
                     } => {
                         let len = data.iter().map(|l| l.len()).sum::<usize>() as u64;
                         let page_size = match page_size_log2 {
@@ -73,6 +75,8 @@ pub fn run(fields: &mut Vec<ModuleField>) {
                             },
                             shared: false,
                             page_size_log2,
+                            adm_bits,
+                            memtag,
                         });
                         let data = match mem::replace(&mut m.kind, kind) {
                             MemoryKind::Inline { data, .. } => data,

@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "snapshot": "https://snapshot.debian.org/archive/debian/20260112T000000Z/",
+  "inrelease_sha256": "59bcb7bc2e221c6e7d2361adf8f82dfbd28ad8d755f2fe42f56d3be42fd25a4c",
+  "signing_fingerprints": [
+    "41587F7DB8C774BCCF131416762F67A0B2C39DE4",
+    "4CB50190207B4758A3F73A796ED0E7B82643E131",
+    "B8E5F13176D2A7A75220028078DBA3BC47EF2265"
+  ],
+  "version": "2025.04.26-1",
+  "hosts": {
+    "linux-x86_64": {
+      "architecture": "amd64",
+      "multiarch": "x86_64-linux-gnu",
+      "loader": "ld-linux-x86-64.so.2",
+      "index_sha256": "d103f0fd4603869384a7486be3682dd00de0ac665b86a44c3b550ad21306d23d",
+      "packages": {
+        "quickjs": {
+          "pool_path": "pool/main/q/quickjs/quickjs_2025.04.26-1_amd64.deb",
+          "sha256": "6e24ef9fd5736fd445d19b31f03c982342270ea86b5bf1cc94197c63b1d25766",
+          "size": 440108,
+          "version": "2025.04.26-1"
+        },
+        "libc6": {
+          "pool_path": "pool/main/g/glibc/libc6_2.41-12+deb13u1_amd64.deb",
+          "sha256": "0a51c7ba7c59b3c664b836fe33c5184e6f5a869f57e86613381e954d74282b66",
+          "size": 2850692,
+          "version": "2.41-12+deb13u1"
+        }
+      },
+      "members": {
+        "quickjs": {
+          "usr/bin/qjs": "bin/qjs",
+          "usr/share/doc/quickjs/copyright": "licenses/quickjs/copyright"
+        },
+        "libc6": {
+          "usr/lib/{multiarch}/{loader}": "lib/{loader}",
+          "usr/lib/{multiarch}/libc.so.6": "lib/libc.so.6",
+          "usr/lib/{multiarch}/libm.so.6": "lib/libm.so.6",
+          "usr/share/doc/libc6/copyright": "licenses/libc6/copyright"
+        }
+      },
+      "elf_sha256": "90a12d1bafd8a760496aa2ea46e3f3af6b4904563f4701715080024ce3d8adb2",
+      "required": [
+        "libm.so.6",
+        "libc.so.6"
+      ]
+    },
+    "linux-i686": {
+      "architecture": "i386",
+      "multiarch": "i386-linux-gnu",
+      "loader": "ld-linux.so.2",
+      "index_sha256": "78c3ee668526052a8920c0c2bafdd60fbb96b284fc358518a56e5cf6e39be352",
+      "packages": {
+        "quickjs": {
+          "pool_path": "pool/main/q/quickjs/quickjs_2025.04.26-1_i386.deb",
+          "sha256": "9a84f3fab3e65490a0bee135672a87f3ae5847bcac119d40f2e9d4a7d2094a35",
+          "size": 449964,
+          "version": "2025.04.26-1"
+        },
+        "libc6": {
+          "pool_path": "pool/main/g/glibc/libc6_2.41-12+deb13u1_i386.deb",
+          "sha256": "15c9d74dcedb1f274fae2ab803615c1f384f4bb3830ca77088354d20c6b71dbc",
+          "size": 2723672,
+          "version": "2.41-12+deb13u1"
+        }
+      },
+      "members": {
+        "quickjs": {
+          "usr/bin/qjs": "bin/qjs",
+          "usr/share/doc/quickjs/copyright": "licenses/quickjs/copyright"
+        },
+        "libc6": {
+          "usr/lib/{multiarch}/{loader}": "lib/{loader}",
+          "usr/lib/{multiarch}/libc.so.6": "lib/libc.so.6",
+          "usr/lib/{multiarch}/libm.so.6": "lib/libm.so.6",
+          "usr/share/doc/libc6/copyright": "licenses/libc6/copyright"
+        }
+      },
+      "elf_sha256": "9eff47a9b224b8ae781a6bd5141ed0a28c4ffb24d0a1b0871136fbe7dfd37868",
+      "required": [
+        "libm.so.6",
+        "libc.so.6"
+      ]
+    },
+    "linux-aarch64": {
+      "architecture": "arm64",
+      "multiarch": "aarch64-linux-gnu",
+      "loader": "ld-linux-aarch64.so.1",
+      "index_sha256": "e1aa214ae4d80852f567a3081fa0a300abff8165c3eed0119380ff457277eaaf",
+      "packages": {
+        "quickjs": {
+          "pool_path": "pool/main/q/quickjs/quickjs_2025.04.26-1_arm64.deb",
+          "sha256": "88bbfffd721a9ee31910a7cc0820b1b3f84bb0a3a72e6fb810fecd26bee4f9f3",
+          "size": 390992,
+          "version": "2025.04.26-1"
+        },
+        "libc6": {
+          "pool_path": "pool/main/g/glibc/libc6_2.41-12+deb13u1_arm64.deb",
+          "sha256": "19c43436854a1207a9bf0cea32fa3c0a069fd26f82ab23302d20b0574b635395",
+          "size": 2484088,
+          "version": "2.41-12+deb13u1"
+        }
+      },
+      "members": {
+        "quickjs": {
+          "usr/bin/qjs": "bin/qjs",
+          "usr/share/doc/quickjs/copyright": "licenses/quickjs/copyright"
+        },
+        "libc6": {
+          "usr/lib/{multiarch}/{loader}": "lib/{loader}",
+          "usr/lib/{multiarch}/libc.so.6": "lib/libc.so.6",
+          "usr/lib/{multiarch}/libm.so.6": "lib/libm.so.6",
+          "usr/share/doc/libc6/copyright": "licenses/libc6/copyright"
+        }
+      },
+      "elf_sha256": "079eaf9a57c409fe0bca6a94105e23d6a279db9b1ae5d0eff350d339b946ef6e",
+      "required": [
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    "linux-arm": {
+      "architecture": "armel",
+      "multiarch": "arm-linux-gnueabi",
+      "loader": "ld-linux.so.3",
+      "index_sha256": "0bc406b97700e4b86a498642fc4ae71681749f76b6a67123f49f30f67fb8a005",
+      "packages": {
+        "quickjs": {
+          "pool_path": "pool/main/q/quickjs/quickjs_2025.04.26-1_armel.deb",
+          "sha256": "b80e6f6b48898328f8fefd7f7735e31cabc6e4ecca0d09aef0929efbf287698f",
+          "size": 347120,
+          "version": "2025.04.26-1"
+        },
+        "libc6": {
+          "pool_path": "pool/main/g/glibc/libc6_2.41-12+deb13u1_armel.deb",
+          "sha256": "12744834ca733d893589e906f4cdb8dbac8a59627a1a27cd69c8b5abf97eaee6",
+          "size": 2262708,
+          "version": "2.41-12+deb13u1"
+        },
+        "libatomic1": {
+          "pool_path": "pool/main/g/gcc-14/libatomic1_14.2.0-19_armel.deb",
+          "sha256": "133a0a2dbaeff15a8264b15b13c557f23fcd67cdc85c001c9bfc04ecaef953b3",
+          "size": 9572,
+          "version": "14.2.0-19"
+        }
+      },
+      "members": {
+        "quickjs": {
+          "usr/bin/qjs": "bin/qjs",
+          "usr/share/doc/quickjs/copyright": "licenses/quickjs/copyright"
+        },
+        "libc6": {
+          "usr/lib/{multiarch}/{loader}": "lib/{loader}",
+          "usr/lib/{multiarch}/libc.so.6": "lib/libc.so.6",
+          "usr/lib/{multiarch}/libm.so.6": "lib/libm.so.6",
+          "usr/share/doc/libc6/copyright": "licenses/libc6/copyright"
+        },
+        "libatomic1": {
+          "usr/lib/{multiarch}/libatomic.so.1.2.0": "lib/libatomic.so.1"
+        }
+      },
+      "elf_sha256": "1766d60e42e802d2b1f8eb09269e5445ceffd5ac561ccfcd911f9def5a4357b5",
+      "required": [
+        "libm.so.6",
+        "libatomic.so.1",
+        "libc.so.6",
+        "ld-linux.so.3"
+      ]
+    },
+    "linux-armhf": {
+      "architecture": "armhf",
+      "multiarch": "arm-linux-gnueabihf",
+      "loader": "ld-linux-armhf.so.3",
+      "index_sha256": "77bb2808f076960e084a6845857a449d4e2ec86e28c83506952ac003e8762274",
+      "packages": {
+        "quickjs": {
+          "pool_path": "pool/main/q/quickjs/quickjs_2025.04.26-1_armhf.deb",
+          "sha256": "b81ae455538aae3c853dc5d857d32943f0276787b3192b8c2f7f52444231d74a",
+          "size": 348480,
+          "version": "2025.04.26-1"
+        },
+        "libc6": {
+          "pool_path": "pool/main/g/glibc/libc6_2.41-12+deb13u1_armhf.deb",
+          "sha256": "72e88cc59f686fa80c4b718ef2c5d36ea680f80c76770eb4bac25da99ac3ae2b",
+          "size": 2251520,
+          "version": "2.41-12+deb13u1"
+        }
+      },
+      "members": {
+        "quickjs": {
+          "usr/bin/qjs": "bin/qjs",
+          "usr/share/doc/quickjs/copyright": "licenses/quickjs/copyright"
+        },
+        "libc6": {
+          "usr/lib/{multiarch}/{loader}": "lib/{loader}",
+          "usr/lib/{multiarch}/libc.so.6": "lib/libc.so.6",
+          "usr/lib/{multiarch}/libm.so.6": "lib/libm.so.6",
+          "usr/share/doc/libc6/copyright": "licenses/libc6/copyright"
+        }
+      },
+      "elf_sha256": "f942f583d9a827dfa8ba8c184e5f6b8f5e458136b49634573128830f1d61b66d",
+      "required": [
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-armhf.so.3"
+      ]
+    }
+  }
+}

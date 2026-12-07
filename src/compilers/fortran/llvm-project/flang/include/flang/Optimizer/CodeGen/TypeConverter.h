@@ -116,6 +116,7 @@ private:
   std::unique_ptr<CodeGenSpecifics> specifics;
   std::unique_ptr<TBAABuilder> tbaaBuilder;
   const mlir::DataLayout *dataLayout;
+  const bool isWasm32;
 };
 
 } // namespace fir

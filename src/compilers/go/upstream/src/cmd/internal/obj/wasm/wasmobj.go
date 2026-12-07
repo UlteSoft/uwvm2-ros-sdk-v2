@@ -12,6 +12,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"internal/abi"
+	"internal/buildcfg"
 	"io"
 	"math"
 )
@@ -244,7 +245,9 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 		p = appendp(p, AIf)
 
 		p = appendp(p, AGet, regAddr(REG_SP))
-		p = appendp(p, AI64ExtendI32U)
+		if !buildcfg.GOWASM.Memory64 {
+			p = appendp(p, AI64ExtendI32U)
+		}
 		p = appendp(p, AI64Const, constAddr(framesize+8))
 		p = appendp(p, AI64Add)
 		p = appendp(p, AI64Load, panicargp)
@@ -260,8 +263,8 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 	if framesize > 0 && s.Func().WasmExport == nil { // genWasmExportWrapper has its own prologue generation
 		p := s.Func().Text
 		p = appendp(p, AGet, regAddr(REG_SP))
-		p = appendp(p, AI32Const, constAddr(framesize))
-		p = appendp(p, AI32Sub)
+		p = appendp(p, memoryOp(AI32Const, AI64Const), constAddr(framesize))
+		p = appendp(p, memoryOp(AI32Sub, AI64Sub))
 		p = appendp(p, ASet, regAddr(REG_SP))
 		p.Spadj = int32(framesize)
 	}
@@ -281,8 +284,8 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 		// Save REGCTXT on the stack.
 		const tempFrame = 8
 		p = appendp(p, AGet, regAddr(REG_SP))
-		p = appendp(p, AI32Const, constAddr(tempFrame))
-		p = appendp(p, AI32Sub)
+		p = appendp(p, memoryOp(AI32Const, AI64Const), constAddr(tempFrame))
+		p = appendp(p, memoryOp(AI32Sub, AI64Sub))
 		p = appendp(p, ASet, regAddr(REG_SP))
 		p.Spadj = tempFrame
 		ctxtp := obj.Addr{
@@ -303,8 +306,8 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 		// Restore REGCTXT.
 		p = appendp(p, AMOVD, ctxtp, regAddr(REGCTXT))
 		p = appendp(p, AGet, regAddr(REG_SP))
-		p = appendp(p, AI32Const, constAddr(tempFrame))
-		p = appendp(p, AI32Add)
+		p = appendp(p, memoryOp(AI32Const, AI64Const), constAddr(tempFrame))
+		p = appendp(p, memoryOp(AI32Add, AI64Add))
 		p = appendp(p, ASet, regAddr(REG_SP))
 		p.Spadj = -tempFrame
 
@@ -386,9 +389,11 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 
 			p = appendp(p, AGet, regAddr(REG_SP))
 			p = appendp(p, AGet, regAddr(REGG))
-			p = appendp(p, AI32WrapI64)
-			p = appendp(p, AI32Load, constAddr(2*int64(ctxt.Arch.PtrSize))) // G.stackguard0
-			p = appendp(p, AI32LeU)
+			if !buildcfg.GOWASM.Memory64 {
+				p = appendp(p, AI32WrapI64)
+			}
+			p = appendp(p, memoryOp(AI32Load, AI64Load), constAddr(2*int64(ctxt.Arch.PtrSize))) // G.stackguard0
+			p = appendp(p, memoryOp(AI32LeU, AI64LeU))
 		} else {
 			// large stack: SP-framesize <= stackguard-StackSmall
 			//              SP <= stackguard+(framesize-StackSmall)
@@ -402,11 +407,13 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 
 			p = appendp(p, AGet, regAddr(REG_SP))
 			p = appendp(p, AGet, regAddr(REGG))
-			p = appendp(p, AI32WrapI64)
-			p = appendp(p, AI32Load, constAddr(2*int64(ctxt.Arch.PtrSize))) // G.stackguard0
-			p = appendp(p, AI32Const, constAddr(framesize-abi.StackSmall))
-			p = appendp(p, AI32Add)
-			p = appendp(p, AI32LeU)
+			if !buildcfg.GOWASM.Memory64 {
+				p = appendp(p, AI32WrapI64)
+			}
+			p = appendp(p, memoryOp(AI32Load, AI64Load), constAddr(2*int64(ctxt.Arch.PtrSize))) // G.stackguard0
+			p = appendp(p, memoryOp(AI32Const, AI64Const), constAddr(framesize-abi.StackSmall))
+			p = appendp(p, memoryOp(AI32Add, AI64Add))
+			p = appendp(p, memoryOp(AI32LeU, AI64LeU))
 		}
 		// TODO(neelance): handle wraparound case
 
@@ -496,8 +503,8 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 
 			// SP -= 8
 			p = appendp(p, AGet, regAddr(REG_SP))
-			p = appendp(p, AI32Const, constAddr(8))
-			p = appendp(p, AI32Sub)
+			p = appendp(p, memoryOp(AI32Const, AI64Const), constAddr(8))
+			p = appendp(p, memoryOp(AI32Sub, AI64Sub))
 			p = appendp(p, ASet, regAddr(REG_SP))
 
 			// write return address to Go stack
@@ -558,8 +565,8 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 			if framesize > 0 {
 				// SP += framesize
 				p = appendp(p, AGet, regAddr(REG_SP))
-				p = appendp(p, AI32Const, constAddr(framesize))
-				p = appendp(p, AI32Add)
+				p = appendp(p, memoryOp(AI32Const, AI64Const), constAddr(framesize))
+				p = appendp(p, memoryOp(AI32Add, AI64Add))
 				p = appendp(p, ASet, regAddr(REG_SP))
 				// TODO(neelance): This should theoretically set Spadj, but it only works without.
 				// p.Spadj = int32(-framesize)
@@ -577,8 +584,8 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 
 			// SP += 8
 			p = appendp(p, AGet, regAddr(REG_SP))
-			p = appendp(p, AI32Const, constAddr(8))
-			p = appendp(p, AI32Add)
+			p = appendp(p, memoryOp(AI32Const, AI64Const), constAddr(8))
+			p = appendp(p, memoryOp(AI32Add, AI64Add))
 			p = appendp(p, ASet, regAddr(REG_SP))
 
 			if ret.As == ARETUNWIND {
@@ -622,7 +629,7 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 					p = appendp(p, AI64Const, get.From)
 				case obj.NAME_AUTO, obj.NAME_PARAM:
 					p = appendp(p, AGet, regAddr(get.From.Reg))
-					if get.From.Reg == REG_SP {
+					if get.From.Reg == REG_SP && !buildcfg.GOWASM.Memory64 {
 						p = appendp(p, AI64ExtendI32U)
 					}
 					if get.From.Offset != 0 {
@@ -634,7 +641,7 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 				}
 			}
 
-		case AI32Load, AI64Load, AF32Load, AF64Load, AI32Load8S, AI32Load8U, AI32Load16S, AI32Load16U, AI64Load8S, AI64Load8U, AI64Load16S, AI64Load16U, AI64Load32S, AI64Load32U:
+		case AI32Load, AI64Load, AF32Load, AF64Load, AI32Load8S, AI32Load8U, AI32Load16S, AI32Load16U, AI64Load8S, AI64Load8U, AI64Load16S, AI64Load16U, AI64Load32S, AI64Load32U, AV128Load:
 			if p.From.Type == obj.TYPE_MEM {
 				as := p.As
 				from := p.From
@@ -642,7 +649,7 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 				p.As = AGet
 				p.From = regAddr(from.Reg)
 
-				if from.Reg != REG_SP {
+				if from.Reg != REG_SP && !buildcfg.GOWASM.Memory64 {
 					p = appendp(p, AI32WrapI64)
 				}
 
@@ -679,7 +686,7 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 					switch mov.From.Name {
 					case obj.NAME_NONE, obj.NAME_PARAM, obj.NAME_AUTO:
 						p = appendp(p, AGet, regAddr(mov.From.Reg))
-						if mov.From.Reg == REG_SP {
+						if mov.From.Reg == REG_SP && !buildcfg.GOWASM.Memory64 {
 							p = appendp(p, AI64ExtendI32U)
 						}
 						p = appendp(p, AI64Const, constAddr(mov.From.Offset))
@@ -692,13 +699,13 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 
 				case obj.TYPE_REG:
 					p = appendp(p, AGet, mov.From)
-					if mov.From.Reg == REG_SP {
+					if mov.From.Reg == REG_SP && !buildcfg.GOWASM.Memory64 {
 						p = appendp(p, AI64ExtendI32U)
 					}
 
 				case obj.TYPE_MEM:
 					p = appendp(p, AGet, regAddr(mov.From.Reg))
-					if mov.From.Reg != REG_SP {
+					if mov.From.Reg != REG_SP && !buildcfg.GOWASM.Memory64 {
 						p = appendp(p, AI32WrapI64)
 					}
 					p = appendp(p, loadAs, constAddr(mov.From.Offset))
@@ -711,7 +718,7 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 			switch mov.To.Type {
 			case obj.TYPE_REG:
 				appendValue()
-				if mov.To.Reg == REG_SP {
+				if mov.To.Reg == REG_SP && !buildcfg.GOWASM.Memory64 {
 					p = appendp(p, AI32WrapI64)
 				}
 				p = appendp(p, ASet, mov.To)
@@ -720,11 +727,11 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 				switch mov.To.Name {
 				case obj.NAME_NONE, obj.NAME_PARAM:
 					p = appendp(p, AGet, regAddr(mov.To.Reg))
-					if mov.To.Reg != REG_SP {
+					if mov.To.Reg != REG_SP && !buildcfg.GOWASM.Memory64 {
 						p = appendp(p, AI32WrapI64)
 					}
 				case obj.NAME_EXTERN:
-					p = appendp(p, AI32Const, obj.Addr{Type: obj.TYPE_ADDR, Name: obj.NAME_EXTERN, Sym: mov.To.Sym})
+					p = appendp(p, memoryOp(AI32Const, AI64Const), obj.Addr{Type: obj.TYPE_ADDR, Name: obj.NAME_EXTERN, Sym: mov.To.Sym})
 				default:
 					panic("bad MOV name")
 				}
@@ -855,7 +862,7 @@ func genWasmImportWrapper(s *obj.LSym, appendp func(p *obj.Prog, as obj.As, args
 			case obj.WasmF64:
 				p = appendp(p, AF64Load, constAddr(loadOffset))
 			case obj.WasmPtr:
-				p = appendp(p, AI32Load, constAddr(loadOffset))
+				p = appendp(p, memoryOp(AI32Load, AI64Load), constAddr(loadOffset))
 			case obj.WasmBool:
 				p = appendp(p, AI32Load8U, constAddr(loadOffset))
 			default:
@@ -904,7 +911,9 @@ func genWasmImportWrapper(s *obj.LSym, appendp func(p *obj.Prog, as obj.As, args
 				p = appendp(p, AGet, regAddr(REG_F16))
 				p = appendp(p, AF64Store, constAddr(storeOffset))
 			case obj.WasmPtr:
-				p = appendp(p, AI64ExtendI32U)
+				if !buildcfg.GOWASM.Memory64 {
+					p = appendp(p, AI64ExtendI32U)
+				}
 				p = appendp(p, ASet, regAddr(REG_R0))
 				p = appendp(p, AGet, regAddr(REG_SP))
 				p = appendp(p, AGet, regAddr(REG_R0))
@@ -940,7 +949,7 @@ func genWasmExportWrapper(s *obj.LSym, appendp func(p *obj.Prog, as obj.As, args
 	// Detect and error out if called before runtime initialization
 	// SP is 0 if not initialized
 	p = appendp(p, AGet, regAddr(REG_SP))
-	p = appendp(p, AI32Eqz)
+	p = appendp(p, memoryOp(AI32Eqz, AI64Eqz))
 	p = appendp(p, AIf)
 	p = appendp(p, ACall, obj.Addr{Type: obj.TYPE_MEM, Name: obj.NAME_EXTERN, Sym: runtimeNotInitialized})
 	p = appendp(p, AEnd)
@@ -948,8 +957,8 @@ func genWasmExportWrapper(s *obj.LSym, appendp func(p *obj.Prog, as obj.As, args
 	// Now that we've checked the SP, generate the prologue
 	if framesize > 0 {
 		p = appendp(p, AGet, regAddr(REG_SP))
-		p = appendp(p, AI32Const, constAddr(framesize))
-		p = appendp(p, AI32Sub)
+		p = appendp(p, memoryOp(AI32Const, AI64Const), constAddr(framesize))
+		p = appendp(p, memoryOp(AI32Sub, AI64Sub))
 		p = appendp(p, ASet, regAddr(REG_SP))
 		p.Spadj = int32(framesize)
 	}
@@ -968,7 +977,9 @@ func genWasmExportWrapper(s *obj.LSym, appendp func(p *obj.Prog, as obj.As, args
 		case obj.WasmF64:
 			p = appendp(p, AF64Store, constAddr(f.Offset))
 		case obj.WasmPtr:
-			p = appendp(p, AI64ExtendI32U)
+			if !buildcfg.GOWASM.Memory64 {
+				p = appendp(p, AI64ExtendI32U)
+			}
 			p = appendp(p, AI64Store, constAddr(f.Offset))
 		case obj.WasmBool:
 			p = appendp(p, AI32Store8, constAddr(f.Offset))
@@ -982,8 +993,8 @@ func genWasmExportWrapper(s *obj.LSym, appendp func(p *obj.Prog, as obj.As, args
 	// Go calling convention expects we push a return PC before call.
 	// SP -= 8
 	p = appendp(p, AGet, regAddr(REG_SP))
-	p = appendp(p, AI32Const, constAddr(8))
-	p = appendp(p, AI32Sub)
+	p = appendp(p, memoryOp(AI32Const, AI64Const), constAddr(8))
+	p = appendp(p, memoryOp(AI32Sub, AI64Sub))
 	p = appendp(p, ASet, regAddr(REG_SP))
 	// write return address to Go stack
 	p = appendp(p, AGet, regAddr(REG_SP))
@@ -1028,7 +1039,7 @@ func genWasmExportWrapper(s *obj.LSym, appendp func(p *obj.Prog, as obj.As, args
 		case obj.WasmF64:
 			p = appendp(p, AF64Load, constAddr(f.Offset))
 		case obj.WasmPtr:
-			p = appendp(p, AI32Load, constAddr(f.Offset))
+			p = appendp(p, memoryOp(AI32Load, AI64Load), constAddr(f.Offset))
 		case obj.WasmBool:
 			p = appendp(p, AI32Load8U, constAddr(f.Offset))
 		default:
@@ -1040,11 +1051,20 @@ func genWasmExportWrapper(s *obj.LSym, appendp func(p *obj.Prog, as obj.As, args
 	if framesize > 0 {
 		// SP += framesize
 		p = appendp(p, AGet, regAddr(REG_SP))
-		p = appendp(p, AI32Const, constAddr(framesize))
-		p = appendp(p, AI32Add)
+		p = appendp(p, memoryOp(AI32Const, AI64Const), constAddr(framesize))
+		p = appendp(p, memoryOp(AI32Add, AI64Add))
 		p = appendp(p, ASet, regAddr(REG_SP))
 	}
 	p = appendp(p, AReturn)
+}
+
+// memoryOp selects the index width of the primary memory. Table and resume
+// indices keep their Core Wasm i32 representation for both WASI ABIs.
+func memoryOp(narrow, wide obj.As) obj.As {
+	if buildcfg.GOWASM.Memory64 {
+		return wide
+	}
+	return narrow
 }
 
 func constAddr(value int64) obj.Addr {
@@ -1190,6 +1210,26 @@ func assemble(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 		}
 	}
 
+	var bulkStart uint64
+	if buildcfg.GOWASM.NoBulkMemory {
+		for p := s.Func().Text; p != nil; p = p.Link {
+			if p.As != AMemoryCopy && p.As != AMemoryFill {
+				continue
+			}
+			if !hasLocalSP {
+				ctxt.Diag("scalar bulk lowering requires the Go calling convention in %s", s.Name)
+				return
+			}
+			bulkStart = 1 // Normal Go WebAssembly functions have one parameter.
+			for _, decl := range varDecls {
+				bulkStart += decl.count
+			}
+			varDecls = append(varDecls, &varDecl{count: 3, typ: regType(REG_SP)},
+				&varDecl{count: 1, typ: i64})
+			break
+		}
+	}
+
 	w := new(bytes.Buffer)
 
 	writeUleb128(w, uint64(len(varDecls)))
@@ -1277,6 +1317,12 @@ func assemble(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 		case obj.ANOP, obj.ATEXT, obj.AFUNCDATA, obj.APCDATA:
 			// ignore
 			continue
+
+		case AMemoryCopy, AMemoryFill:
+			if bulkStart != 0 {
+				writeScalarBulk(w, p.As, bulkStart)
+				continue
+			}
 		}
 
 		writeOpcode(w, p.As)
@@ -1363,14 +1409,14 @@ func assemble(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 			binary.LittleEndian.PutUint64(b, math.Float64bits(p.From.Val.(float64)))
 			w.Write(b)
 
-		case AI32Load, AI64Load, AF32Load, AF64Load, AI32Load8S, AI32Load8U, AI32Load16S, AI32Load16U, AI64Load8S, AI64Load8U, AI64Load16S, AI64Load16U, AI64Load32S, AI64Load32U:
+		case AI32Load, AI64Load, AF32Load, AF64Load, AI32Load8S, AI32Load8U, AI32Load16S, AI32Load16U, AI64Load8S, AI64Load8U, AI64Load16S, AI64Load16U, AI64Load32S, AI64Load32U, AV128Load:
 			if p.From.Offset < 0 {
 				panic("negative offset for *Load")
 			}
 			if p.From.Type != obj.TYPE_CONST {
 				panic("bad type for *Load")
 			}
-			if p.From.Offset > math.MaxUint32 {
+			if !buildcfg.GOWASM.Memory64 && p.From.Offset > math.MaxUint32 {
 				ctxt.Diag("bad offset in %v", p)
 			}
 			writeUleb128(w, align(p.As))
@@ -1380,7 +1426,7 @@ func assemble(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 			if p.To.Offset < 0 {
 				panic("negative offset")
 			}
-			if p.From.Offset > math.MaxUint32 {
+			if !buildcfg.GOWASM.Memory64 && p.To.Offset > math.MaxUint32 {
 				ctxt.Diag("bad offset in %v", p)
 			}
 			writeUleb128(w, align(p.As))
@@ -1422,17 +1468,39 @@ func writeOpcode(w *bytes.Buffer, as obj.As) {
 		w.WriteByte(byte(as - ALocalGet + 0x20))
 	case as < AI32TruncSatF32S:
 		w.WriteByte(byte(as - AI32Load + 0x28))
-	case as == AMemtagClaimZ || as == AMemtagRelease:
-		op := uint64(0x01010041) // WasmMTE v1, linear memory, claimz
-		if as == AMemtagRelease {
-			op = 0x01010044
+	case as >= AMemtagClaimZ && as <= AMemtagUntag:
+		var operation uint64
+		switch as {
+		case AMemtagClaimZ:
+			operation = 0x41
+		case AMemtagRelease:
+			operation = 0x44
+		case AMemtagClaim:
+			operation = 0x40
+		case AMemtagLoad:
+			operation = 0x27
+		case AMemtagExtract:
+			operation = 0x21
+		case AMemtagInsert:
+			operation = 0x22
+		case AMemtagUntag:
+			operation = 0x28
 		}
 		w.WriteByte(0xff)
-		writeUleb128(w, op)
+		writeUleb128(w, 0x01010000|operation)
 		w.WriteByte(0) // memory index
 	case as == AGoPanicThrow:
 		w.WriteByte(0x08) // Core exception handling: throw tag 0
 		w.WriteByte(0)
+	case as == AV128Load:
+		w.WriteByte(0xfd)
+		writeUleb128(w, 0x00)
+	case as == AV128Xor:
+		w.WriteByte(0xfd)
+		writeUleb128(w, 0x51)
+	case as == AV128AnyTrue:
+		w.WriteByte(0xfd)
+		writeUleb128(w, 0x53)
 	case as < AMemtagClaimZ:
 		w.WriteByte(0xFC)
 		w.WriteByte(byte(as - AI32TruncSatF32S + 0x00))
@@ -1453,6 +1521,9 @@ const (
 func regType(reg int16) valueType {
 	switch {
 	case reg == REG_SP:
+		if buildcfg.GOWASM.Memory64 {
+			return i64
+		}
 		return i32
 	case reg >= REG_R0 && reg <= REG_R15:
 		return i64
@@ -1467,7 +1538,7 @@ func regType(reg int16) valueType {
 
 func align(as obj.As) uint64 {
 	switch as {
-	case AI32Load8S, AI32Load8U, AI64Load8S, AI64Load8U, AI32Store8, AI64Store8:
+	case AI32Load8S, AI32Load8U, AI64Load8S, AI64Load8U, AI32Store8, AI64Store8, AV128Load:
 		return 0
 	case AI32Load16S, AI32Load16U, AI64Load16S, AI64Load16U, AI32Store16, AI64Store16:
 		return 1

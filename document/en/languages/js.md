@@ -1,13 +1,31 @@
-# JavaScript guests
+# JavaScript with QuickJS
 
-Install `--language js` and copy `examples/js` to a writable project. The installed `bin/wrjs` uses a private wasm32 C backend to compile the adapted QuickJS interpreter and bundle your modules into a Core Wasm guest. The binary selection includes the runtime and toolchain inputs this build consumes.
+Select `js` or `javascript` to install QuickJS 2026-06-04. The binary installation downloads a prebuilt interpreter for each of the 16 guest profiles and the matching C toolchain for project-specific ROS imports. Set `WROS_SDK_COMMIT` to the full published SDK commit you want to install.
 
 ```sh
-"$UWVM_ROS_SDK_ROOT/bin/wrjs" main.mjs --ros-operation abi -o guest.wasm
+mkdir -p js-work && cd js-work
+curl -fL "https://raw.githubusercontent.com/UlteSoft/uwvm2-ros-sdk-v2/$WROS_SDK_COMMIT/install.py" -o install.py
+python3 install.py install --commit "$WROS_SDK_COMMIT" --language js --platform generic \
+  --prefix "$PWD/sdk" > install.json
+export UWVM_ROS_SDK_ROOT="$(python3 -c 'import json; print(json.load(open("install.json"))["directory"])')"
+export PATH="$UWVM_ROS_SDK_ROOT/bin:$PATH"
+mkdir app && cd app
+printf '%s\n' 'console.log("wros-js", 7n * 6n)' > main.mjs
+wrjs.py main.mjs -o app.wasm
+wrjs.py main.mjs --run int
+```
+
+Use the installed Xmake example to build a project that imports the real ROS ABI version.
+
+```sh
+cp -R "$UWVM_ROS_SDK_ROOT/examples/js" scene && cd scene
+xmake f -c
 xmake build
 xmake test -j1
 ```
 
-Import functions such as `wr_abi` from `uwrosv2/capability`. Pass one `--ros-operation` per required host operation, or use `add_wros_operations` in Xmake. The guest represents i64 operands as `bigint`. For a raw address, retain its backing `ArrayBuffer` and obtain the tagged address using `addressOf` from `uwrosv2/memory`. QuickJS uses the WASIp1 real-time clock. The example explicitly requests `"realtime-clock"` in its local test configuration.
+The default is `wasm64_adm16` with EH and MTE enabled and threads disabled. Use `--target wasm32` or `--target wasm64` for ordinary memories. Each target has EH and thread switches. ADM16 also supports `--no-mte`. To run the same instrumented image with different VM tag policies, select `--memtag-mode no`, `unchecked` or `checked` with `--run`. Threaded interpreters expose QuickJS `Atomics` on typed arrays backed by a `SharedArrayBuffer`.
 
-Copy `examples/<platform>/js` to run the selected platform's offline decoder. For example, the ABB guest imports `uwrosv2/platform/abb/observation` and passes it a `Uint8Array`. Its Xmake project builds without selecting a ROS host operation. Additional project modules can be passed as `--module sub/math.mjs=path/to/math.mjs` and imported by their relative virtual names. With Xmake, declare the files with `add_files` and choose the application module with `set_wros_entry`. [Installation and Xmake](../install-xmake.md)
+`wrjs.py` embeds UTF-8 modules in a passive data segment. An application may supply up to 127 extra modules with `--module sub/math.mjs=src/math.mjs`. Import them with normal ES module paths. In Xmake use `add_files` and `set_wros_entry`. The guest can call `console.log` and `print`. Its module loader resolves the files packaged in the application.
+
+For ROS calls, import a domain such as `uwrosv2/capability` and select the individual functions with `--ros-operation abi` or `add_wros_operations("abi")`. The project link uses the matched prebuilt QuickJS archive and checks the emitted function signatures against the SDK contract. The host grants access to the resulting imports separately. An i64 operand is a JavaScript `bigint`. Keep the backing `ArrayBuffer` alive when passing an address obtained through `uwrosv2/memory`. A platform installation also supplies its own decoder and project under `examples/<platform>/js`. [Installation and Xmake](../install-xmake.md)

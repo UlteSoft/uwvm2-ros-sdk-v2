@@ -1,0 +1,264 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm32-unknown-wasi
+P SS
+
+RN
+RV NO_ACCESS_SUBPROGRAMS
+RV NO_ALLOCATORS
+RV NO_DISPATCH
+RV NO_DISPATCHING_CALLS
+RV NO_ENUMERATION_MAPS
+RV NO_FINALIZATION
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LOCAL_ALLOCATORS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_UNCHECKED_ACCESS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_ATTRIBUTES
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+RV NO_ELABORATION_CODE
+
+U system.finalization_masters%b  s-finmas.adb	35769444 OL PK
+W system%s		system.ads		system.ali
+W system.address_image%s  s-addima.adb		s-addima.ali
+W system.htable%s	s-htable.adb		s-htable.ali
+W system.io%s		s-io.adb		s-io.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+W system.soft_links%s	s-soflin.adb		s-soflin.ali
+W system.storage_elements%s  s-stoele.ads	s-stoele.ali
+
+U system.finalization_masters%s  s-finmas.ads	28d9446b EE OL PF PR PK
+W ada%s			ada.ads			ada.ali
+W ada.finalization%s	a-finali.ads		a-finali.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W system%s		system.ads		system.ali
+Z system.put_images%s	s-putima.adb		s-putima.ali
+W system.storage_elements%s  s-stoele.ads	s-stoele.ali
+W system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
+
+D ada.ads		20000101000000 76789da1 ada%s
+D a-except.ads		20000101000000 c2853d17 ada.exceptions%s
+D a-finali.ads		20000101000000 bf4f806b ada.finalization%s
+D a-stream.ads		20000101000000 119b8fb3 ada.streams%s
+D a-string.ads		20000101000000 90ac6797 ada.strings%s
+D a-sttebu.ads		20000101000000 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20000101000000 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20000101000000 9eaa38c6 ada.tags%s
+D a-unccon.ads		20000101000000 0e9b276f ada.unchecked_conversion%s
+D a-uncdea.ads		20000101000000 c3a8ac65 ada.unchecked_deallocation%s
+D interfac.ads		20000101000000 44f60a17 interfaces%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-addima.ads		20000101000000 a1ec9d3a system.address_image%s
+D s-finmas.ads		20000101000000 28987ac5 system.finalization_masters%s
+D s-finmas.adb		20000101000000 29de3bf1 system.finalization_masters%b
+D s-finroo.ads		20000101000000 4ff27390 system.finalization_root%s
+D s-htable.ads		20000101000000 81d958eb system.htable%s
+D s-htable.adb		20000101000000 51a5f568 system.htable%b
+D s-io.ads		20000101000000 9e42f74f system.io%s
+D s-parame.ads		20000101000000 eada5532 system.parameters%s
+D s-putima.ads		20000101000000 17291fe4 system.put_images%s
+D s-secsta.ads		20000101000000 578279f5 system.secondary_stack%s
+D s-soflin.ads		20000101000000 46993306 system.soft_links%s
+D s-stoele.ads		20000101000000 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20000101000000 e9fa2dd8 system.storage_pools%s
+D s-strhas.ads		20000101000000 269cd894 system.string_hash%s
+D s-unstyp.ads		20000101000000 fa2a7f59 system.unsigned_types%s
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [attach_unprotected system__finalization_masters 74 14 none]
+G c Z s b [delete_finalize_address_unprotected system__finalization_masters 79 14 none]
+G c Z s b [detach_unprotected system__finalization_masters 83 14 none]
+G c Z s b [finalize system__finalization_masters 86 25 none]
+G c Z s b [finalize_address system__finalization_masters 91 13 none]
+G c Z s b [finalize_address_unprotected system__finalization_masters 96 13 none]
+G c Z s b [finalization_started system__finalization_masters 101 13 none]
+G c Z s b [header_size system__finalization_masters 104 13 none]
+G c Z s b [is_homogeneous system__finalization_masters 107 13 none]
+G c Z s b [objects system__finalization_masters 110 13 none]
+G c Z s b [print_master system__finalization_masters 113 14 none]
+G c Z s b [set_finalize_address system__finalization_masters 116 14 none]
+G c Z s b [set_finalize_address_unprotected system__finalization_masters 122 14 none]
+G c Z s b [set_heterogeneous_finalize_address_unprotected system__finalization_masters 127 14 none]
+G c Z s b [set_is_heterogeneous system__finalization_masters 135 14 none]
+G c Z s b [add_offset_to_address system__finalization_masters 179 13 none]
+G c Z s b [base_pool system__finalization_masters 183 13 none]
+G c Z s b [initialize system__finalization_masters 188 25 none]
+G c Z s b [set_base_pool system__finalization_masters 191 14 none]
+G c Z s s [fm_nodeIP system__finalization_masters 141 9 none]
+G c Z s s [finalization_masterDF system__finalization_masters 151 9 none]
+G c Z s s [finalization_masterIP system__finalization_masters 151 9 none]
+G c Z b b [hash system__finalization_masters 53 13 none]
+G c Z b b [set system__finalization_masters__finalize_address_table 70 17 57_4]
+G c Z b b [reset system__finalization_masters__finalize_address_table 74 17 57_4]
+G c Z b b [get system__finalization_masters__finalize_address_table 77 16 57_4]
+G c Z b b [remove system__finalization_masters__finalize_address_table 81 17 57_4]
+G c Z b b [get_first system__finalization_masters__finalize_address_table 85 16 57_4]
+G c Z b b [get_next system__finalization_masters__finalize_address_table 90 16 57_4]
+G c Z b b [get_first system__finalization_masters__finalize_address_table 96 17 57_4]
+G c Z b b [get_next system__finalization_masters__finalize_address_table 103 17 57_4]
+G c Z b b [element_wrapperIP system__finalization_masters__finalize_address_table 230 12 57_4]
+G c Z b b [free system__finalization_masters__finalize_address_table 236 17 57_4]
+G c Z b b [set_next system__finalization_masters__finalize_address_table 239 17 57_4]
+G c Z b b [next system__finalization_masters__finalize_address_table 240 17 57_4]
+G c Z b b [get_key system__finalization_masters__finalize_address_table 241 17 57_4]
+G c Z b b [reset system__finalization_masters__finalize_address_table__tab 168 17 243_7_57_4]
+G c Z b b [set system__finalization_masters__finalize_address_table__tab 177 17 243_7_57_4]
+G c Z b b [get system__finalization_masters__finalize_address_table__tab 180 16 243_7_57_4]
+G c Z b b [present system__finalization_masters__finalize_address_table__tab 184 16 243_7_57_4]
+G c Z b b [set_if_not_present system__finalization_masters__finalize_address_table__tab 187 16 243_7_57_4]
+G c Z b b [remove system__finalization_masters__finalize_address_table__tab 192 17 243_7_57_4]
+G c Z b b [get_first system__finalization_masters__finalize_address_table__tab 196 16 243_7_57_4]
+G c Z b b [get_next system__finalization_masters__finalize_address_table__tab 201 16 243_7_57_4]
+G c Z b b [TtableBIP system__finalization_masters__finalize_address_table__tab 43 7 243_7_57_4]
+G c Z b b [get_non_null system__finalization_masters__finalize_address_table__tab 49 16 243_7_57_4]
+X 1 ada.ads
+16K9*Ada 20e8 14|32r6 66r10 152r10
+X 3 a-finali.ads
+40K13*Finalization 68e21 14|32w10 66r14 152r14
+50H9*Limited_Controlled<16|40R9> 66e55 14|66r27 152r27
+X 12 system.ads
+65K9*System 173e11 14|33r6 34r6 36r9 45r57 57r13 79r57 97r13 104r32 128r22
+. 180r16 181r16 181r63 196r5 15|38r6 39r6 39r35 40r6 40r35 41r6 41r35 42r6
+. 42r35 44r14 53r25 61r21 70r16 71r16 71r63 74r14 107r57 270r13 291r25 302r32
+. 509r22 531r5
+91M9*Address 14|45r64 79r64 97r20 128r29 180r23 181r70 15|53r32 61r28 70r23
+. 71r70 107r64 134r18 270r20 291r32 509r29
+96N4*Storage_Unit 15|304r29
+106V14*"="{boolean} 15|63r22
+X 13 s-addima.ads
+39V17*Address_Image{string} 15|38w13 356s17 365s20 372s20 430s15 445s23 453s23
+X 14 s-finmas.ads
+36K16*Finalization_Masters 12|65k9 14|141E9 196l12 196e32 15|44b21 531l12
+. 531t32
+45P9*Finalize_Address_Ptr 45>51 92r44 97r36 118r22 124r22 129r22 166r26 15|59r21
+. 131r18 259r44 270r36 478r22 496r22 510r22
+45m51 Obj{12|91M9}
+49R9*FM_Node 50r35 141c9 144e14 162r25 15|304r14
+50P9*FM_Node_Ptr(49R9) 51r31 75r20 76r20 83r47 110r59 142r14 143r14 15|82r20
+. 83r20 116r47 132r18 137r44 144r44 332r59 342r28 344r19
+56P9*Any_Storage_Pool_Ptr(25|42R9) 58r8 158r19 184r44 193r18 15|97r44 466r18
+65R9*Finalization_Master<3|50R9> 71r47 86P25 86r51 91p13 92r16 101p13 101r44
+. 107p13 107r38 110p13 110r31 113p14 113r37 116p14 117r29 122p14 123r29 135p14
+. 135r52 151c9 174e14 183p13 184r16 188P25 188r53 191p14 192r25 15|97r16
+. 130r51 259r16 281r16 311r53 323r38 332r31 341r37 465r25 477r29 495r29 520r52
+. 16|42p14
+71P9*Finalization_Master_Ptr(65R9) 72r8
+74U14*Attach_Unprotected 75>7 76>7 15|81b14 90l8 90t26
+75p7 N{50P9} 15|82b7 86r22 87r7 88r17 89r7
+76p7 L{50P9} 15|83b7 86r7 87r17 88r7 89r17
+79U14*Delete_Finalize_Address_Unprotected 79>51 15|107b14 110l8 110t43 240s13
+79m51 Obj{12|91M9} 15|107b51 109r38
+83U14*Detach_Unprotected 83>34 15|116b14 124l8 124t26 186s10
+83p34 N{50P9} 15|116b34 118r10 118r34 119r10 119r25 120r10 120r25 121r10
+. 122r10
+86U25*Finalize<3|54p14> 86=35 15|130b25 252l8 252t16
+86r35 Master{65R9} 15|130b35 158r10 178m7 180m32 180r32 181r22 200r13 206r24
+. 234r17
+91V13*Finalize_Address{45P9} 92>7 15|258b13 263l8 263t24
+92r7 Master{65R9} 15|259b7 262r14
+96V13*Finalize_Address_Unprotected{45P9} 97>7 15|213s24 269b13 274l8 274t36
+97m7 Obj{12|91M9} 15|270b7 273r42
+101V13*Finalization_Started{boolean} 101>35 15|280b13 285l8 285t28
+101r35 Master{65R9} 15|281b7 284r14
+104V13*Header_Size{24|53I12} 15|191s45 302b13 305l8 305t19
+107V13*Is_Homogeneous{boolean} 107>29 15|323b13 326l8 326t22
+107r29 Master{65R9} 15|323b29 325r14
+110V13*Objects{50P9} 110>22 15|332b13 335l8 335t15
+110r22 Master{65R9} 15|332b22 334r14
+113U14*Print_Master 113>28 15|341b14 458l8 458t20
+113r28 Master{65R9} 15|341b28 342r43 356r32 359r17 362r10 365r35 369r10 372r35
+. 376r17
+116U14*Set_Finalize_Address 117=7 118>7 15|476b14 488l8 488t28
+117r7 Master{65R9} 15|477b7 486m41
+118p7 Fin_Addr_Ptr{45P9} 15|478b7 486r49
+122U14*Set_Finalize_Address_Unprotected 123=7 124>7 15|486s7 494b14 502l8
+. 502t40
+123r7 Master{65R9} 15|495b7 499r10 500m10
+124p7 Fin_Addr_Ptr{45P9} 15|496b7 500r37
+127U14*Set_Heterogeneous_Finalize_Address_Unprotected 128>7 129>7 15|508b14
+. 514l8 514t54
+128m7 Obj{12|91M9} 15|509b7 513r35
+129p7 Fin_Addr_Ptr{45P9} 15|510b7 513r40
+135U14*Set_Is_Heterogeneous 135=36 15|520b14 529l8 529t28
+135r36 Master{65R9} 15|520b36 527m7
+142p7*Prev{50P9} 15|86m14 89m9 118r12 119r12 120m17 120r27 121m12 146r39
+. 316m22 413r19 418r22 442r19 445r44
+143p7*Next{50P9} 15|86r9 87m9 87r19 88m9 118r36 119m17 119r27 120r12 122m12
+. 146r19 181r37 315m22 418r27 450r19 453r44 456r25
+154b7 Is_Homogeneous{boolean} 15|200r20 234r24 325r21 359r24 527m14
+158p7 Base_Pool{56P9} 15|100r21 362r17 365m42 469m14
+162r7 Objects{49R9} 15|180m39 181r29 315m14 315m37 316m14 316m37 334m21 342m50
+166p7 Finalize_Address{45P9} 15|206r31 262r21 369r17 372m42 499r17 500m17
+170b7 Finalization_Started{boolean} 15|158r17 178m14 284r21 376r24
+179V13 Add_Offset_To_Address{12|91M9} 180>7 181>7 15|69b13 75l8 75t29
+180m7 Addr{12|91M9} 15|70b7 74r43
+181i7 Offset{24|51I9} 15|71b7 74r49
+183V13 Base_Pool{56P9} 184>7 15|96b13 101l8 101t17
+184r7 Master{65R9} 15|97b7 100r14
+188U25 Initialize<3|53p14> 188=37 15|311b25 317l8 317t18
+188r37 Master{65R9} 15|311b37 315m7 315m30 315r30 316m7 316m30 316r30
+191U14 Set_Base_Pool 192=7 193>7 15|464b14 470l8 470t21
+192r7 Master{65R9} 15|465b7 469m7
+193p7 Pool_Ptr{56P9} 15|466b7 469r27
+X 15 s-finmas.adb
+51I9 Header_Num<short_short_integer> 53r48 58r21 291r48 294r9 295r50
+53V13 Hash{51I9} 53>19 62r21 291b13 296l8 296t12
+53m19 Key{12|91M9} 291b19 295r24
+57K12 Finalize_Address_Table[17|68] 109r7 273r14 513r7
+131p7 Cleanup{14|45P9} 206m13 213m13 217r13
+132p7 Curr_Ptr{14|50P9} 181m10 186r30 191r22
+134m7 Obj_Addr{12|91M9} 191m10 213r54 217r22 240r50
+137V16 Is_Empty_List{boolean} 137>31 144b16 147l11 147t24 180s17
+137p31 L{14|50P9} 144b31 146r17 146r26 146r37 146r46
+342p7 Head{14|50P9} 397r16 404r21 434r21
+343b7 Head_Seen{boolean} 405r23 407m13
+344p7 N_Ptr{14|50P9} 397m7 398r13 404r13 413r13 418r16 418r34 430r30 434r13
+. 442r13 445r38 450r13 453r38 456m10 456r19
+X 16 s-finroo.ads
+42U14*Adjust
+X 17 s-htable.ads
+40K16*HTable 15|39w13 39r42 17|220e18
+54I12 Header_Num 15|58r7
+57+12 Element 15|59r7
+60*7 No_Element{57+12} 15|60r7
+64+12 Key 15|61r7
+65V21 Hash{54I12} 15|62r7
+66V21 Equal{boolean} 15|63r7
+68k12*Simple_HTable 15|57r42 17|111e21
+70U17 Set 15|513s30[57]
+77V16 Get{14|45P9} 15|273s37[57]
+81U17 Remove 15|109s30[57]
+X 19 s-io.ads
+37K16*IO 15|40w13 40r42 19|64e14
+44U14*Put 15|355s7 358s7 361s7 368s7 375s7 429s10 430s10 440s10 448s10
+45U14*Put_Line 15|356s7 359s7 363s10 365s10 370s10 372s10 376s7 399s10 414s13
+. 419s13 424s13 435s13 437s13 443s13 445s13 451s13 453s13
+X 23 s-soflin.ads
+50K16*Soft_Links 15|41w13 41r42 23|421e22
+67P9*No_Param_Proc
+192p4*Lock_Task{67P9} 15|152r7 485r7 526r7
+202p4*Unlock_Task{67P9} 15|159r10 244r7 487r7 528r7
+X 24 s-stoele.ads
+40K16*Storage_Elements 14|33w13 104r39 181r23 15|42w13 42r42 71r23 74r21
+. 302r39 24|90e28
+51I9*Storage_Offset<integer> 14|181r40 15|71r40
+53I12*Storage_Count{51I9} 14|104r56 15|302r56
+67V14*"+"{12|91M9} 15|74r37 74r39 191r43
+68V14*"+"{12|91M9} 15|74r39
+82M9*Integer_Address 15|295r33
+87V13*To_Integer{82M9} 15|295s12
+X 25 s-stopoo.ads
+39K16*Storage_Pools 14|34w13 57r20 25|100e25
+42H9*Root_Storage_Pool<3|50R9> 14|57r34 25|67e62
+

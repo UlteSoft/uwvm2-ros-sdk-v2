@@ -1,0 +1,11 @@
+set_project("trossen-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("trossen-observation")
+    set_kind("binary")
+    set_language("py")
+    set_ros_platform("trossen")
+    add_files("main.py")
+    set_wros_test_queries("python-runtime")
+    add_wros_tests("int", "aot")
+target_end()

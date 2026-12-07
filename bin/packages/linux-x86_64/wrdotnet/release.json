@@ -1,0 +1,315 @@
+{
+  "cross": {
+    "compiler_sha256": "8a71b616eede2d54c69bfd3a377c02ac7fcafe25e600967a0a3532af37e22a39",
+    "host": "linux-x64",
+    "layout_sha256": "27cd2be16c60cccd5614913aed90b10f044ad8c91b4256a069fa1a0ca3f08c73",
+    "llvm_pack_sha256": "0ab321b6a5b4a7cb159b12c5c1e14daa034a50bfae3afecd0b8737649b4811cc",
+    "modified_sources": {
+      "src/mono/CMakeLists.txt": "5b4d0009e59c474a0e797f6c66756dcffbebd0f66f28866130babb8a140c9d08",
+      "src/mono/cmake/config.h.in": "144c8a78eaf87296e988e21c85ac4cf20c1e6a894448132eabec67556c4c2077",
+      "src/mono/mono/metadata/abi.c": "7883bfbd4919e87788fe369fb80f633ef55884fdaaac5f84f5b80db12d19be8a",
+      "src/mono/mono/metadata/class-init.c": "a9d3fe206b2a4714e1892d7d588e8bb2bd78a483068a0df4e6e5507b177a10ad",
+      "src/mono/mono/metadata/class.c": "7add0f89cca61e5a761f4ffb86cf56a48db3886cc36d4f0f8e4d289ea830c243",
+      "src/mono/mono/metadata/icall.c": "a3150ee4148d51c46650be325ada739b41a5a9c826fac6d35c4f401f48283081",
+      "src/mono/mono/metadata/marshal-lightweight.c": "5721dee756a96caba595c6eca94d8d68fd9fdacbcd777d05354936d56d496037",
+      "src/mono/mono/metadata/marshal.c": "f4aa9f4c5f846099bcfa3c4e0d64272ce2378420f70bbfa7c9c4b25ec6d08540",
+      "src/mono/mono/metadata/memory-manager.c": "1d95f1077f550d0c744dd57f1685568252ac7e567d902d1f13aba87dee7b127b",
+      "src/mono/mono/metadata/metadata.c": "c9e1c5e89aabb5d2b589529205809be81b1c6ebd5144aab7c5608df485db500c",
+      "src/mono/mono/metadata/native-library.c": "de6c90b966e6e9c58a4837fd821397e6cd4b6f615da8006c46bc7a4be8e374af",
+      "src/mono/mono/metadata/object.c": "7084ead71926bb9595c4c0322b069b7618d6970bb73a5061778ed395b3f492e9",
+      "src/mono/mono/metadata/reflection.c": "afecefaa8cd20c1fbe67fa73642e7540b6341895bd9a22c55fcc22f2695a8c95",
+      "src/mono/mono/metadata/sgen-mono.c": "e277674c4cec7b55575ac3d3e33843f34d877027bd0d3fba8bc0f9ed5380f868",
+      "src/mono/mono/mini/CMakeLists.txt": "6c1e2bc7840c7370af6c0222d9ef0985c99c6200c918dcabc4274d7af6e7e5dc",
+      "src/mono/mono/mini/aot-compiler.c": "786c3de5d69d62ed0cfeb4bd66935807bf3ef9e46f9ee8467c1d90befe5384a0",
+      "src/mono/mono/mini/aot-runtime.c": "c1a1608a7f8b279a3b3586f1549e121453a8c66b503d05c89de33856a6a6754d",
+      "src/mono/mono/mini/interp/interp.c": "4fc652cb7f1f341ab607b3f7a9d7e2928024fd2419d4a67210d9750892db56a6",
+      "src/mono/mono/mini/jit-icalls.c": "62bfa7c28f7b08dce358d55294619f61141ea030099664b73000e4d6d2f2856f",
+      "src/mono/mono/mini/llvm-runtime.cpp": "966c36280c0c567fee2edd15515111ed1c0e5f50b81d052a3ddc1906475bf1fa",
+      "src/mono/mono/mini/method-to-ir.c": "16122ebf4bb4113a5173e439419dcab2039503c592eaf962b27359f9b7cad35f",
+      "src/mono/mono/mini/mini-generic-sharing.c": "2af1af337dfce56d13ca1d24e2a263f81b8037d2904a0dd15496a666f4e5d09e",
+      "src/mono/mono/mini/mini-llvm-cpp.cpp": "92185901da9f37efb5b8f1dd0c846045127a4f1da5d807e0ff6fd8c544dda733",
+      "src/mono/mono/mini/mini-llvm-cpp.h": "94761b0376e2c5ff7353a7873f1df41ef58b309961f9613064b23b8cce703c8f",
+      "src/mono/mono/mini/mini-llvm.c": "e1dedd1d5043a96d5b0f43eeaafc51a45b680e33385a23d71248c866499f4834",
+      "src/mono/mono/mini/mini-llvm.h": "02fd6f015d6fe50677ff8abb4a0d5dc3a727669678f0ecde073e350f3bdbe553",
+      "src/mono/mono/mini/mini-runtime.c": "456429bec4ae59b0ba09616dbeb04e0e5d284d1f4185463902aec4732c75e11a",
+      "src/mono/mono/mini/mini-wasm.h": "97d83f9e33aee24317dd6a77b0deb6ac5720037538f9436970d23ba0887bf76c",
+      "src/mono/mono/mini/mini.h": "8d0a9f2c6ab6945c9efdd513df3b057b2a870f5acedff5a37953f60c4441318e",
+      "src/mono/mono/sgen/sgen-marksweep.c": "f67c26b920f4df9bf5b8e1025f0ea54e78e87a7184a77ec92dd617e13278f9f6",
+      "src/mono/mono/sgen/sgen-qsort.c": "55086864e856a74e575c5bdd58f8c18259df532f65a35ed2817b1cf55037cb0d",
+      "src/mono/mono/utils/lock-free-alloc.c": "759913877f115762eb5fc8b5edbd19aeed3397c567fea5d01a2c75c4a51023a2",
+      "src/mono/mono/utils/mono-mmap-wasm.c": "1c3128df4333f483ac6d94931fb2edfe6bdc57e10e825e8d6173bdc8f99a52f5",
+      "src/mono/mono/utils/mono-mmap.h": "4e7ffa3e3df0346fbe54fbb602f2b8b79ffee9d2b59a79efb2cc6442a5b2510d",
+      "src/mono/mono/utils/mono-threads-wasm.S": "ea3959f7362b9dff079ef3fdc87e170f96a9d813d457bca0a9f49d62686aa3aa",
+      "src/mono/wasi/runtime/stubs.c": "56e35bcd4645af2cc4c85897d69be3d5b3d30b1530f78dc1a2d4605fdda810ec",
+      "src/native/external/zlib-ng/cmake/detect-arch.cmake": "a3c0f3b146ffd33d3da568e3aecbb1f464c5cd70ab71c9cbade3e9ef1eadc6f4",
+      "src/native/libs/CMakeLists.txt": "2eab6412fd8066a000db130dad40077bfd5c8e27bde150f75caa539fa251e4f0",
+      "src/native/libs/Common/pal_error_common.h": "3f3a1da9618ede61895f7d82ce18c15c6b7d507903adacf5a6c8510f4e723c66",
+      "src/native/libs/System.Native/CMakeLists.txt": "8adaf8c4328c2ff7da14460a205bcf3646e4f568060d2faeed40465ebcdd9bac"
+    },
+    "mono_commit": "a3788b71495457354b64ca8040b6ded5ff6ca4f9",
+    "sysroot_sha256": "f7118151b510d35119186cf3044ce3009cd5cec2ce57c43082449033561f5481",
+    "triple": "wasm64-unknown-wasip1"
+  },
+  "cross_libraries": {
+    "libc++.so.1": "9233ff02fd30aba191b9a936eeb351d78682616fce2db29c08bbd1c3a581ca9c",
+    "libc++abi.so.1": "80bef63649f325c706768ecf9f29598429c712721b58c990117e86c826dbe534"
+  },
+  "frontends": {
+    "csharp": "wrcs.py",
+    "fsharp": "wrfs.py",
+    "visual-basic": "wrvb.py"
+  },
+  "guests": {
+    "wasm64-wasip1": {
+      "bytes": 6180044,
+      "format": "tar.xz",
+      "members": {
+        "lib/dotnet/managed64/System.Private.CoreLib.dll": {
+          "bytes": 4817920,
+          "sha256": "3b5576d5d02f1c0418656b256bcd80ab926c4e2b69a22744393509af7420f9ae"
+        },
+        "lib/dotnet/managed64/corelib.json": {
+          "bytes": 169,
+          "sha256": "3e4517ab18dcbf80db36b1cb10acfa8254d6fe95877fe35f570666a864b290f7"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libSystem.IO.Compression.Native.a": {
+          "bytes": 2848,
+          "sha256": "59f888624404d87aeaecfd799094eb3ce51dda1c32011496100118db9eecb986"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libSystem.Native.a": {
+          "bytes": 45460,
+          "sha256": "08fa90cd14605e2112cf6ca7effd0c545b84aa9d2f610bcb78ad811af4dc1d26"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libbrotlicommon.a": {
+          "bytes": 135976,
+          "sha256": "3e883c9c8de150ff4faed1cfa5c04a1f9333ea097971df453f6e63bc52ed50d7"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libbrotlidec.a": {
+          "bytes": 57386,
+          "sha256": "4f45a7c1ab5b81e2820f538c6ea9239bf42ade9f9b31f77f57b90bf509611870"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libbrotlienc.a": {
+          "bytes": 711082,
+          "sha256": "1b777a8f90854080c7fe41b0493a95f9840737cf861127357374e0668fa0ebfc"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libmono-component-debugger-stub-static.a": {
+          "bytes": 70662,
+          "sha256": "93952311b0d884831d937986ebd87fb81edab7e29ed0ea4c9a785a1c9417023e"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libmono-component-diagnostics_tracing-stub-static.a": {
+          "bytes": 26302,
+          "sha256": "6c4839af05d3a892caae1fcf13a34b7fb3253a9a670b6606c48052fd970fee53"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libmono-component-hot_reload-stub-static.a": {
+          "bytes": 44032,
+          "sha256": "25b75f920a1860e31e62cc8ce2516fe7c1ee6843430ccc5c3e28d86e28c279ca"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libmono-component-marshal-ilgen-stub-static.a": {
+          "bytes": 65556,
+          "sha256": "f4062c19cba9aaa63359139b7570059d46dc13299a0b1306f09f8e5279c494bd"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libmono-ee-interp.a": {
+          "bytes": 1823626,
+          "sha256": "3d5b4adcebfb65527b12b27fd17236b291f530687a7fbb5c3490330ff601f62d"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libmono-icall-table.a": {
+          "bytes": 93008,
+          "sha256": "e8e10f776fc99cfdd24f09f4510e18917b81109bcec1fdfd0ef510d3702270b2"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libmono-wasm-eh-wasm.a": {
+          "bytes": 4186,
+          "sha256": "a5118fdd7c544bd8839c45baaf19267a810d5dcf2a783aff85cb74748af029d9"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libmono-wasm-nosimd.a": {
+          "bytes": 3040,
+          "sha256": "acc88563f959675f71bfabbe6b132cbe0b67fcf2eb5f70f7e1d8d8e51744ec57"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libmonosgen-2.0.a": {
+          "bytes": 15577718,
+          "sha256": "572f1af9573e56461c5964aa51b487d4693ade54438713dda20370ba9c7b55d4"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/libz.a": {
+          "bytes": 158620,
+          "sha256": "093712bd3c2233c977f01c89cfe05860f40f8699e3def7650e949df3599f8788"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte/runtime.json": {
+          "bytes": 6532,
+          "sha256": "85939ea09ee699b7e4eb7674756f2d38590363813b7758b41092432b32fcb729"
+        }
+      },
+      "path": "bin/packages/wasm64-wasip1/wrdotnet/mono-ba97814188dc80d54a60.tar.xz",
+      "sha256": "ba97814188dc80d54a60905d85569c17495efc66a02c64feea30c3646835f6f7"
+    },
+    "wasm64_adm16-wasip1": {
+      "bytes": 10121704,
+      "format": "tar.xz",
+      "members": {
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libSystem.IO.Compression.Native.a": {
+          "bytes": 3158,
+          "sha256": "67dff8a4a44935efc7b2bc4769de90a2c80f0df6d4ea465fc58023106d53cbc3"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libSystem.Native.a": {
+          "bytes": 47994,
+          "sha256": "b8f2f2ad915d09b7e83efa416503fe7d71fc6905150f6ef64e8276d25c3cbf80"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libbrotlicommon.a": {
+          "bytes": 136186,
+          "sha256": "2ce2ee7f4d45c2a9bf8854f3c1845fbd991aee9054622f2aa13a7f6538c53946"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libbrotlidec.a": {
+          "bytes": 70086,
+          "sha256": "918bba01899813198c18ac10c90ea660bb51e295e99c6cb5954549f4a99636dd"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libbrotlienc.a": {
+          "bytes": 767628,
+          "sha256": "b75bc9d9e17dc86e3e0ffd80080fdf7847e7422020df128a15ad30f41400155c"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libmono-component-debugger-stub-static.a": {
+          "bytes": 70730,
+          "sha256": "9ebd3f8e4eec3a5491640b41d9252015a0f3655c224acb3623c439496ce06467"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libmono-component-diagnostics_tracing-stub-static.a": {
+          "bytes": 26454,
+          "sha256": "8ea4715adb03566fb63e1efc807fb767a0333b264abb8b2d61ce2c6c724791a7"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libmono-component-hot_reload-stub-static.a": {
+          "bytes": 44104,
+          "sha256": "9b663f14f4a0c63ba44d6cc7a76cb4dee093a842ec57a4111356ed9e92a29f69"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libmono-component-marshal-ilgen-stub-static.a": {
+          "bytes": 65770,
+          "sha256": "2dec69ecc4eec0986b1b44a8ff55a17cbadc5d2c910b663bbb3da9391b4bcdab"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libmono-ee-interp.a": {
+          "bytes": 1834728,
+          "sha256": "f388707d16d36db3d760d468426979dd53fa9d1b4dd182e733cdd06f35303bf9"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libmono-icall-table.a": {
+          "bytes": 93394,
+          "sha256": "e66375a5f69249235254818f9a445a8e1d36fc5e3efba38eacaf0f62afb1d300"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libmono-wasm-eh-wasm.a": {
+          "bytes": 4384,
+          "sha256": "a3782e35b7a0e20aaff18b1102a2a7b152ac5b9f548fff98f037e40bac43d745"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libmono-wasm-nosimd.a": {
+          "bytes": 3092,
+          "sha256": "a5e86f026aeb65326e3ae2f62018ac7f27df1cec705b216de52aadce14253735"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libmonosgen-2.0.a": {
+          "bytes": 15758212,
+          "sha256": "5430ba08de4051a7a8d42fe467d1bc18c5a14ec3d0a8f9a3c976953c7bb64217"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/libz.a": {
+          "bytes": 174776,
+          "sha256": "132e203a3469a77d834738b363ca8892c62154a396a3b15466e2a901613fc26f"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-mte-adm16/runtime.json": {
+          "bytes": 6579,
+          "sha256": "f5b8129def6e52cd958608ddc3648a18049040dba5387c3c3d77c1dcc073421e"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libSystem.IO.Compression.Native.a": {
+          "bytes": 3140,
+          "sha256": "ea3b19d565a1683458962deb0ebd5e97ef375968e838c5f5e98a965522352d15"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libSystem.Native.a": {
+          "bytes": 46116,
+          "sha256": "9d0493534e68592e75d1e581b1ec0a31de28f657f69fb37d5693605b49c74de1"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libbrotlicommon.a": {
+          "bytes": 136000,
+          "sha256": "2424739f6d16a76c63b2c7ea30803143cb70581f0140b679dba9b321ef929672"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libbrotlidec.a": {
+          "bytes": 67206,
+          "sha256": "297e99fc10a329cde3b2ec8bc63b0119de2194c049fa7ed88e6059983c937d6c"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libbrotlienc.a": {
+          "bytes": 758924,
+          "sha256": "dc640acb0875a2de6fc3f0f1ab2c3dce49178328de168c0d9507713af1eeafee"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libmono-component-debugger-stub-static.a": {
+          "bytes": 70694,
+          "sha256": "960efe0dc44364a4f65e8182b005c423a2f4e257f6ba82eaadfb27f1ad166aac"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libmono-component-diagnostics_tracing-stub-static.a": {
+          "bytes": 26334,
+          "sha256": "6fa9101589bfd19a1d749930c097495773e7440b28673cbb837148477501d55e"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libmono-component-hot_reload-stub-static.a": {
+          "bytes": 44058,
+          "sha256": "129501271a29f1bfa5057f69a552eed6f5eea1713721fb934d116e25ffa17203"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libmono-component-marshal-ilgen-stub-static.a": {
+          "bytes": 65724,
+          "sha256": "f6340f00bd1bc2734f9dc0d13d91adda110976de6713ab90f5edd7bdff7072fe"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libmono-ee-interp.a": {
+          "bytes": 1836400,
+          "sha256": "577b3a860c1908fa334a18dcd7ce243bb973ae487178b7edb3d25caeb8891797"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libmono-icall-table.a": {
+          "bytes": 93266,
+          "sha256": "78f6b7ed452955399824d6a6f2354e221deea43badfb1811ebef7f95f7730441"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libmono-wasm-eh-wasm.a": {
+          "bytes": 4208,
+          "sha256": "7da8f19a0f2e42333ce870639a1a0ce66fa28a5da0c51a7e30ba21b7ce1822a5"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libmono-wasm-nosimd.a": {
+          "bytes": 3056,
+          "sha256": "e9e67a3e254009eec68dd9be89d83eabf5785d5691792fc59ef3536e661b736f"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libmonosgen-2.0.a": {
+          "bytes": 15699166,
+          "sha256": "ace331cbbb2d1890077299f27d8076d76c4e6e078e911ab11e4c976af561e2f8"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/libz.a": {
+          "bytes": 171774,
+          "sha256": "f72c4c1f44586dcb99de552d8b1ed1eff932506cf45d97464ea4c908a4c5ca3e"
+        },
+        "lib/dotnet/wasm64-wasip1/core3.0-eh-nomte-adm16/runtime.json": {
+          "bytes": 6554,
+          "sha256": "5ed0a9668ef9228063b771c7afee24224038648adf71d36ca4ba0137206874f8"
+        }
+      },
+      "path": "bin/packages/wasm64_adm16-wasip1/wrdotnet/mono-da757b7fe4c09ed0d6b6.tar.xz",
+      "sha256": "da757b7fe4c09ed0d6b6dcfc8aa258b286df321841b90937a371c80b84cb1f41"
+    }
+  },
+  "host": "linux-x86_64",
+  "install_map": {
+    "src/xmake": "tools/xmake"
+  },
+  "install_roots": [
+    "bin/packages/wasm64-wasip1/wrdotnet/mono-ba97814188dc80d54a60.tar.xz",
+    "bin/packages/wasm64_adm16-wasip1/wrdotnet/mono-da757b7fe4c09ed0d6b6.tar.xz",
+    "src/compilers/official_dist.py",
+    "src/host-tools/xmake/debian.py",
+    "src/runtimes/dotnet/upstream.json",
+    "src/runtimes/dotnet/official.json",
+    "src/runtimes/dotnet/install_assets.py",
+    "src/runtimes/dotnet/build_wasip1.py",
+    "src/runtimes/dotnet/ManagedAbi.cs",
+    "src/runtimes/dotnet/command.c",
+    "src/runtimes/dotnet/README.md",
+    "src/runtimes/dotnet/README.zh.md",
+    "src/runtimes/dotnet/upstream/src/mono/wasi/runtime/stubs.c"
+  ],
+  "official_sha256": "988d12cb1b701dcc103b2de5695da71f796b33d5c61d3070780add2bab8a8118",
+  "packages": {
+    "mono-aot-cross": {
+      "bytes": 15621624,
+      "compressed_bytes": 4662424,
+      "compressed_sha256": "9daa8079d9e611dff4348e94f5a482da07bf23f45bc7a0bf5dddeb03dfc56073",
+      "format": "tar.xz",
+      "host": "linux-x86_64",
+      "member": "mono-aot-cross",
+      "path": "bin/packages/linux-x86_64/wrdotnet/mono-aot-cross-9daa8079d9e611dff434.tar.xz",
+      "sha256": "8a71b616eede2d54c69bfd3a377c02ac7fcafe25e600967a0a3532af37e22a39"
+    }
+  },
+  "platform": "generic",
+  "schema": 2,
+  "upstream_sha256": "ae2e0891465b09f9d546135b8bc59a80dd70fe6d6242f15a922838d8e19b8af5"
+}

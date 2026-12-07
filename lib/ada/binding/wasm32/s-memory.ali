@@ -1,0 +1,76 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm32-unknown-wasi
+P
+
+RN
+RV NO_EXCEPTIONS
+RV NO_IMPLICIT_CONDITIONALS
+
+U system.memory%b	s-memory.adb		ae841209 NE OL PK
+Z ada.exceptions%s	a-except.adb		a-except.ali
+W system%s		system.ads		system.ali
+
+U system.memory%s	s-memory.ads		82bedbef EB NE OL PK
+W system%s		system.ads		system.ali
+
+D ada.ads		20000101000000 76789da1 ada%s
+D a-except.ads		20000101000000 c2853d17 ada.exceptions%s
+D a-stream.ads		20000101000000 119b8fb3 ada.streams%s
+D a-string.ads		20000101000000 90ac6797 ada.strings%s
+D a-sttebu.ads		20000101000000 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20000101000000 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20000101000000 9eaa38c6 ada.tags%s
+D a-unccon.ads		20000101000000 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20000101000000 44f60a17 interfaces%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-memory.ads		20000101000000 18949c1a system.memory%s
+D s-memory.adb		20000101000000 b6108e13 system.memory%b
+D s-putima.ads		20000101000000 17291fe4 system.put_images%s
+D s-stoele.ads		20000101000000 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20000101000000 fa2a7f59 system.unsigned_types%s
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [alloc system__memory 51 13 none]
+G c Z s b [free system__memory 66 14 none]
+G c Z s b [realloc system__memory 74 13 none]
+G c Z b b [c_malloc system__memory 37 13 none]
+G c Z b b [c_free system__memory 40 14 none]
+G c Z b b [c_realloc system__memory 43 13 none]
+G c Z b b [allocation_size system__memory 46 13 none]
+X 10 system.ads
+65K9*System 173e11 11|43r9 51r42 66r26 75r14 76r29 105r5 12|35r14 77r5
+91M9*Address 11|51r49 66r33 75r21 76r36 12|37r45 40r28 43r30 43r61 54r42
+. 55r25 63r26 68r28 68r59 69r25
+94m4*Null_Address{91M9} 12|57r19 71r19
+98N4*Memory_Size 11|46r23
+106V14*"="{boolean} 12|57r17 71r17
+X 11 s-memory.ads
+43K16*Memory 10|65k9 11|101E31 105l12 105e18 12|35b21 77l12 77t18
+46M9*size_t 51r27 76r14 12|37r30 43r46 46r37 46r52 48r17 51r14 54r27 68r44
+51V13*Alloc{10|91M9} 51>20 101i<c,__gnat_malloc>22 12|54b13 61l8 61t13
+51m20 Size{46M9} 12|54b20 55r63
+66U14*Free 66>20 102i<c,__gnat_free>22 12|63b14 66l8 66t12
+66m20 Ptr{10|91M9} 12|63b20 65r15
+74V13*Realloc{10|91M9} 75>7 76>7 103i<c,__gnat_realloc>22 12|68b13 75l8 75t15
+75m7 Ptr{10|91M9} 12|68b22 69r47
+76m7 Size{46M9} 12|68b37 69r69
+X 12 s-memory.adb
+37V13 C_Malloc{10|91M9} 37>23 55s36
+37m23 Size{11|46M9}
+40U14 C_Free 40>22 65s7
+40m22 Ptr{10|91M9}
+43V13 C_Realloc{10|91M9} 43>24 43>39 69s36
+43m24 Ptr{10|91M9}
+43m39 Size{11|46M9}
+46V13 Allocation_Size{11|46M9} 46b13 46>30 52l8 52t23 55s46 69s52
+46m30 Size{11|46M9} 48r10 51r26
+55m7 Result{10|91M9} 57r10 60r14
+69m7 Result{10|91M9} 71r10 74r14
+

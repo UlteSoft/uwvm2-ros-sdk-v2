@@ -75,7 +75,7 @@
 
 /* define to include Atomics.* operations which depend on the OS
    threads */
-#if !defined(__EMSCRIPTEN__) && !defined(__wasi__)
+#if !defined(__EMSCRIPTEN__) && (!defined(__wasi__) || defined(__wasm_atomics__))
 #define CONFIG_ATOMICS
 #endif
 

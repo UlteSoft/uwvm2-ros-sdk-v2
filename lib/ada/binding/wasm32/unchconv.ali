@@ -1,0 +1,25 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm32-unknown-wasi
+P
+
+RN
+
+U unchecked_conversion%s  unchconv.ads		ca2f9e18 NE OL PU GE
+
+D system.ads		20000101000000 9a2a47f5 system%s
+D unchconv.ads		20000101000000 ca2f9e18 unchecked_conversion%s
+D wasip1.atp		20000101000000 00000000
+G a e
+X 2 unchconv.ads
+17+9 Source 20r36
+18+9 Target 20r51
+20v10*Unchecked_Conversion 20>32 21b27 22r14
+20*32 S{17+9}
+

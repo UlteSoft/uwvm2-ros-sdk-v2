@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import platform
 import re
 import shutil
 import subprocess
@@ -15,8 +14,10 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "upstream"
 sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE))
+from hosts import HOSTS, current_host
+from install import require_host
 from official_dist import fetch_archive
-HOST = "x86_64-unknown-linux-gnu"
 
 
 def stage0_lock():
@@ -24,13 +25,13 @@ def stage0_lock():
                 if line and not line.startswith("#"))
 
 
-def install_stage0(archives, work, cache):
+def install_stage0(archives, work, cache, build_triple):
     lock = stage0_lock()
     root = work / "stage0"
     # Always check the three official archives, even on a retry after a partial installation.
-    with tempfile.TemporaryDirectory(dir=work) as directory:
-        for component in ("rustc", "rust-std", "cargo"):
-            name = f"{component}-{lock['compiler_version']}-{HOST}"
+    for component in ("rustc", "rust-std", "cargo"):
+        with tempfile.TemporaryDirectory(dir=work) as directory:
+            name = f"{component}-{lock['compiler_version']}-{build_triple}"
             filename = name + ".tar.xz"
             relative = f"dist/{lock['compiler_date']}/{filename}"
             archive = (archives / filename if archives else
@@ -47,23 +48,26 @@ def install_stage0(archives, work, cache):
     return root / "bin"
 
 
-def write_config(work, rust_bin):
+def write_config(work, rust_bin, build_host, compiler_host, tools):
     config = work / "bootstrap.toml"
     compiler = rust_bin / "rustc"
     cargo = rust_bin / "cargo"
     identity = subprocess.check_output([compiler, "-vV"], text=True).splitlines()
     lock = stage0_lock()
-    if f"commit-hash: {lock['compiler_git_commit_hash']}" not in identity or f"host: {HOST}" not in identity:
-        raise ValueError(f"expected official {HOST} rustc {lock['compiler_version']} and its host standard library")
+    build_triple, build_llvm = HOSTS[build_host]
+    target_triple, target_llvm = HOSTS[compiler_host]
+    llvm_arches = ";".join(dict.fromkeys((build_llvm, target_llvm, "WebAssembly")))
+    if f"commit-hash: {lock['compiler_git_commit_hash']}" not in identity or f"host: {build_triple}" not in identity:
+        raise ValueError(f"expected official {build_triple} rustc {lock['compiler_version']} and its host standard library")
     cargo_version = subprocess.check_output([cargo, "-V"], text=True).split()
     if cargo_version[:2] != ["cargo", lock["compiler_version"]]:
         raise ValueError(f"expected cargo {lock['compiler_version']} in the bootstrap bin directory")
     config.write_text(f"""change-id = "ignore"
 
 [build]
-build = "{HOST}"
-host = ["{HOST}"]
-target = ["{HOST}"]
+build = "{build_triple}"
+host = ["{target_triple}"]
+target = ["{target_triple}"]
 rustc = {json.dumps(str(compiler))}
 cargo = {json.dumps(str(cargo))}
 build-dir = {json.dumps(str(work / "build"))}
@@ -78,7 +82,7 @@ optimized-compiler-builtins = false
 download-ci-llvm = false
 ninja = true
 link-shared = false
-targets = "X86;WebAssembly"
+targets = "{llvm_arches}"
 experimental-targets = ""
 tests = false
 assertions = false
@@ -98,9 +102,9 @@ llvm-bitcode-linker = false
 deny-warnings = false
 remap-debuginfo = true
 
-[target.{HOST}]
+[target.{target_triple}]
 default-linker-linux-override = "off"
-""")
+""" + "".join(f"{name} = {json.dumps(str(path))}\n" for name, path in tools.items()))
     return config
 
 
@@ -109,10 +113,10 @@ def needed(path):
     return re.findall(r"\(NEEDED\).*?\[([^\]]+)\]", dynamic)
 
 
-def publish_runtime(stage, prefix):
+def publish_runtime(stage, prefix, host="linux-x86_64", strip="strip"):
     # Stage1 may use a shared compiler and/or shared host std. Follow the native
     # loader dependencies, including indirect deps, to produce a relocatable pair.
-    libdirs = (stage / "lib", stage / "lib/rustlib" / HOST / "lib")
+    libdirs = (stage / "lib", stage / "lib/rustlib" / HOSTS[host][0] / "lib")
     files = {"bin/wrrs": stage / "bin/rustc"}
     pending = list(files.values())
     seen = set()
@@ -136,7 +140,8 @@ def publish_runtime(stage, prefix):
             target = staging / dest
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
-            subprocess.run(["strip", "--strip-unneeded", target], check=True)
+            require_host(target, host)
+            subprocess.run([strip, "--strip-unneeded", target], check=True)
             target.chmod(0o755)
         os.link(staging / "bin/wrrs", staging / "bin/rustc")
         for item in [*files, "bin/rustc"]:
@@ -146,7 +151,7 @@ def publish_runtime(stage, prefix):
     return files, sorted(system)
 
 
-def package_release(files, prefix, output, system):
+def package_release(files, prefix, output, system, host="linux-x86_64"):
     sys.path.insert(0, str(HERE.parent))
     from package_native import package
 
@@ -157,13 +162,13 @@ def package_release(files, prefix, output, system):
         else:
             key, targets = "wrrs-" + re.sub("[^a-z0-9+-]", "-", Path(path).name.lower()), [path]
         archive = output / (key + ".tar.xz")
-        metadata = package(prefix / path, key, archive)
+        metadata = package(prefix / path, key, archive, host=host)
         immutable = output / (key + "-" + metadata["compressed_sha256"][:20] + ".tar.xz")
         os.replace(archive, immutable)
-        packages[key] = dict(metadata, path=f"bin/packages/linux-x86_64/wrrs/{immutable.name}")
+        packages[key] = dict(metadata, path=f"bin/packages/{host}/wrrs/{immutable.name}")
         artifacts[key] = targets
     descriptor = output / "rust-packages.json"
-    descriptor.write_text(json.dumps(dict(packages=packages, artifacts=artifacts, system_libraries=system),
+    descriptor.write_text(json.dumps(dict(host=host, packages=packages, artifacts=artifacts, system_libraries=system),
                                      indent=2, sort_keys=True) + "\n")
     print(descriptor)
 
@@ -176,11 +181,26 @@ def main():
     group.add_argument("--stage0-archives", type=Path, help="use previously downloaded official rustc, rust-std and Cargo archives")
     group.add_argument("--rust-bin", type=Path, help="an installed official stage0 bin directory")
     parser.add_argument("--download-cache", type=Path, help="verified upstream distribution cache")
+    parser.add_argument("--host", choices=HOSTS, help="native package ABI (defaults to the build machine)")
+    for name in ("cc", "cxx", "ar", "linker"):
+        parser.add_argument("--target-" + name, type=Path, help="tool for the selected compiler host")
+    parser.add_argument("--strip", default="strip", help="native or cross-platform strip executable")
     parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--sysroots", action="store_true",
+                        help="also build and install the sixteen Rust standard libraries")
     parser.add_argument("--packages", type=Path, help="also write verified single-ELF release archives and a manifest fragment")
     args = parser.parse_args()
-    if sys.platform != "linux" or platform.machine().lower() not in ("amd64", "x86_64"):
-        parser.error("the native wrrs source build currently targets x86-64 Linux")
+    build_host = current_host()
+    if build_host not in HOSTS:
+        parser.error("the wrrs source build requires a supported Linux host")
+    host = args.host or build_host
+    tools = {name: path.resolve(strict=True) for name in ("cc", "cxx", "ar", "linker")
+             if (path := getattr(args, "target_" + name)) is not None}
+    if build_host != host:
+        if args.sysroots:
+            parser.error("build the shared guest sysroots on a host that can execute wrrs")
+        if set(tools) != {"cc", "cxx", "ar", "linker"}:
+            parser.error("a cross build needs --target-cc, --target-cxx, --target-ar and --target-linker")
     work, prefix = args.work.resolve(), args.prefix.resolve()
     if work.is_relative_to(SRC) or prefix.is_relative_to(SRC) or args.jobs < 1:
         parser.error("use positive --jobs and stage build artifacts outside the editable Rust source")
@@ -194,15 +214,24 @@ def main():
     if args.rust_bin:
         rust_bin = args.rust_bin.resolve()
     else:
-        rust_bin = install_stage0(args.stage0_archives, work, args.download_cache or work / "downloads")
-    config = write_config(work, rust_bin)
-    subprocess.run([sys.executable, "-B", SRC / "x.py", "build", "--config", config, "--stage", "1",
+        rust_bin = install_stage0(args.stage0_archives, work, args.download_cache or work / "downloads",
+                                    HOSTS[build_host][0])
+    config = write_config(work, rust_bin, build_host, host, tools)
+    # An official stage0 can build the compiler for its own machine. The
+    # cross-host standard library needs the in-tree build-host compiler first.
+    stage = 1 if host == build_host else 2
+    subprocess.run([sys.executable, "-B", SRC / "x.py", "build", "--config", config, "--stage", str(stage),
                     "--jobs", str(args.jobs), "compiler/rustc"], cwd=SRC, check=True)
-    files, system = publish_runtime(work / "build" / HOST / "stage1", prefix)
+    files, system = publish_runtime(work / "build" / HOSTS[host][0] / f"stage{stage}", prefix, host, args.strip)
+    if args.sysroots:
+        subprocess.run([sys.executable, "-I", "-B", HERE / "build_sysroots.py", "--sdk", prefix,
+                        "--rust-bin", rust_bin, "--work", work / "stdlib", "--output", prefix,
+                        "--matrix", "--jobs", str(args.jobs)], check=True)
+        subprocess.run([sys.executable, "-I", "-B", HERE / "bundle.py", "--sdk", prefix], check=True)
     if args.packages:
         target = args.packages.resolve()
         target.mkdir(parents=True, exist_ok=True)
-        package_release(files, prefix, target, system)
+        package_release(files, prefix, target, system, host)
 
 
 if __name__ == "__main__":

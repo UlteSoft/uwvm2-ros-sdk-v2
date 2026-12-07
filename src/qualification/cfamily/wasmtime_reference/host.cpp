@@ -1,4 +1,4 @@
-// Qualification host for the external C/C++ corpus. Build with the v42.0.1 C API.
+// Qualification host for WASIp1 workloads. Build with the v42.0.1 C API.
 #include <wasmtime.h>
 
 #include <algorithm>
@@ -17,6 +17,7 @@
 #include <string_view>
 #include <vector>
 #include <sched.h>
+#include <sys/random.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -27,7 +28,8 @@ using std::string_view;
 
 enum Errno { success = 0, bad_fd = 8, fault = 21, invalid = 28, io = 29,
              overflow = 61, not_capable = 76 };
-enum class Operation { args, args_sizes, clock, environ, environ_sizes, fdstat, write, exit, yield, denied };
+enum class Operation { args, args_sizes, clock, environ, environ_sizes, fdstat, write, exit, yield,
+                       random, poll_timer, prestat, denied };
 
 struct Function {
     string_view name;
@@ -45,12 +47,15 @@ constexpr Function functions[] = {
     {"fd_write", Operation::write, "ippp"},
     {"proc_exit", Operation::exit, "i"},
     {"sched_yield", Operation::yield, ""},
-    {"poll_oneoff", Operation::denied, "pppp"},
+    {"random_get", Operation::random, "pp"},
+    {"poll_oneoff", Operation::poll_timer, "pppp"},
     {"fd_close", Operation::denied, "i"},
+    {"fd_fdstat_set_flags", Operation::denied, "ii"},
     {"fd_prestat_dir_name", Operation::denied, "ipp"},
-    {"fd_prestat_get", Operation::denied, "ip"},
+    {"fd_prestat_get", Operation::prestat, "ip"},
     {"fd_read", Operation::denied, "ippp"},
     {"fd_seek", Operation::denied, "ilip"},
+    {"path_open", Operation::denied, "iippillip"},
 };
 
 struct Host {
@@ -62,6 +67,7 @@ struct Host {
     wasmtime_sharedmemory_t *shared = nullptr;
     bool exited = false;
     uint32_t exit_code = 0;
+    std::map<string_view, bool> features;
 
     bool has(string_view grant) const { return grants.count(grant) != 0; }
     bool writable(uint32_t fd) const {
@@ -170,6 +176,34 @@ static Errno store_sizes(Memory memory, unsigned width, uint64_t count_ptr, uint
     return success;
 }
 
+// The qualification profile grants timers and owns no pollable file descriptors.
+static Errno poll_timer(const Host &host, Memory memory, uint64_t input, uint64_t output,
+                        uint64_t count, uint64_t result_count) {
+    constexpr unsigned subscription_size = 48, event_size = 32;
+    if (count != 1 || input % 8 || output % 8 || result_count % host.width) return invalid;
+    if (!memory.contains(input, subscription_size) || !memory.contains(output, event_size) ||
+        !memory.contains(result_count, host.width)) return fault;
+    if (memory.load(input + 8, 1) != 0) return not_capable;
+    const auto clock = memory.load(input + 16, 4);
+    if (clock > 1 || !host.has(clock == 1 ? "monotonic-timer" : "realtime-timer")) return not_capable;
+    const auto flags = memory.load(input + 40, 2);
+    if (flags > 1) return invalid;
+    const auto cookie = memory.load(input, 8);
+    const auto ns = memory.load(input + 24, 8);
+    timespec delay{static_cast<time_t>(ns / 1000000000), static_cast<long>(ns % 1000000000)};
+    if (delay.tv_sec < 0 || uint64_t(delay.tv_sec) != ns / 1000000000) return overflow;
+    int status;
+    do {
+        status = clock_nanosleep(clock == 1 ? CLOCK_MONOTONIC : CLOCK_REALTIME,
+                                 flags ? TIMER_ABSTIME : 0, &delay, flags ? nullptr : &delay);
+    } while (status == EINTR);
+    if (status != 0) return io;
+    std::memset(memory.data + output, 0, event_size);
+    memory.store(output, 8, cookie);
+    memory.store(result_count, host.width, 1);
+    return success;
+}
+
 static Errno hostcall(const Binding &binding, wasmtime_caller_t *caller,
                       const wasmtime_val_t *args) {
     auto &host = binding.host;
@@ -196,15 +230,30 @@ static Errno hostcall(const Binding &binding, wasmtime_caller_t *caller,
     case Operation::args_sizes:
         return store_sizes(memory, host.width, a, b, 1, host.guest_argv0.size() + 1);
     case Operation::clock: {
+        constexpr clockid_t clocks[]{CLOCK_REALTIME, CLOCK_MONOTONIC, CLOCK_PROCESS_CPUTIME_ID, CLOCK_THREAD_CPUTIME_ID};
+        constexpr string_view permissions[]{"realtime-clock", "monotonic-clock", "process-clock", "thread-clock"};
         const auto result = integer(args[2]);
         if (!memory.contains(result, 8)) return fault;
         if (result % 8 || a > 3) return invalid;
-        if (a != 1 || !host.has("monotonic-clock")) return not_capable;
+        if (!host.has(permissions[a])) return not_capable;
         timespec ts;
-        if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) return io;
+        if (clock_gettime(clocks[a], &ts) != 0) return io;
         uint64_t ns = uint64_t(ts.tv_sec) * 1000000000 + ts.tv_nsec;
         memory.store(result, 8, ns);
-        std::fprintf(host.report, "clock_monotonic_ns %llu\n", static_cast<unsigned long long>(ns));
+        constexpr const char *clock_names[]{"realtime", "monotonic", "process", "thread"};
+        std::fprintf(host.report, "clock_%s_ns %llu\n", clock_names[a],
+                     static_cast<unsigned long long>(ns));
+        return success;
+    }
+    case Operation::random: {
+        if (!host.has("random")) return not_capable;
+        if (!memory.contains(a, b)) return fault;
+        for (uint64_t done = 0; done < b;) {
+            auto count = getrandom(memory.data + a + done, std::min<uint64_t>(b - done, 1 << 20), 0);
+            if (count < 0 && errno == EINTR) continue;
+            if (count <= 0) return io;
+            done += count;
+        }
         return success;
     }
     case Operation::environ:
@@ -213,15 +262,20 @@ static Errno hostcall(const Binding &binding, wasmtime_caller_t *caller,
     case Operation::environ_sizes:
         if (!host.has("environ")) return not_capable;
         return store_sizes(memory, host.width, a, b, 0, 0);
+    case Operation::poll_timer:
+        return poll_timer(host, memory, a, b, integer(args[2]), integer(args[3]));
+    case Operation::prestat:
+        return bad_fd; // The qualification host has no preopened directories.
     case Operation::fdstat:
-        if (a <= 2 && (!host.writable(a) || !host.has("stdio.metadata"))) return not_capable;
+        if (a <= 2 && (!(a == 0 ? host.has("stdin.read") : host.writable(a)) ||
+                       !host.has("stdio.metadata"))) return not_capable;
         if (!memory.contains(b, 24)) return fault;
         if (b % 8) return invalid;
         if (a > 2) return bad_fd;
-        // Captures are regular output files. Preview1 fdstat is 24 bytes at both widths.
+        // Input is /dev/null and captures are regular files.
         std::memset(memory.data + b, 0, 24);
-        memory.data[b] = 4; // regular file
-        memory.store(b + 8, 8, (1u << 6) | (1u << 21)); // FD_WRITE | FD_FILESTAT_GET
+        memory.data[b] = a == 0 ? 2 : 4; // character device or regular file
+        memory.store(b + 8, 8, (1u << (a == 0 ? 1 : 6)) | (1u << 21)); // FD_READ/WRITE | FD_FILESTAT_GET
         return success;
     case Operation::write:
         return fd_write(host, memory, a, b, integer(args[2]), integer(args[3]));
@@ -318,6 +372,19 @@ static void run(Host &host, bool eh, const char *guest, const char *owner) {
     wasmtime_config_wasm_threads_set(config, shared);
     wasmtime_config_shared_memory_set(config, shared);
     wasmtime_config_wasm_exceptions_set(config, eh);
+    for (const auto &[feature, enabled] : host.features) {
+        if (feature == "simd") {
+            wasmtime_config_wasm_simd_set(config, enabled);
+            wasmtime_config_wasm_relaxed_simd_set(config, enabled);
+        } else if (feature == "bulk-memory") {
+            wasmtime_config_wasm_bulk_memory_set(config, enabled);
+        } else if (feature == "reference-types") {
+            wasmtime_config_wasm_reference_types_set(config, enabled);
+        } else if (feature == "gc") {
+            wasmtime_config_wasm_gc_set(config, enabled);
+            wasmtime_config_wasm_function_references_set(config, enabled);
+        }
+    }
     wasmtime_config_parallel_compilation_set(config, false);
     auto *engine = wasm_engine_new_with_config(config);
     if (!engine) throw std::runtime_error("Wasmtime engine configuration rejected");
@@ -362,8 +429,9 @@ static void run(Host &host, bool eh, const char *guest, const char *owner) {
         if (module_name != "wasi_snapshot_preview1")
             throw std::runtime_error("unexpected import " + module_name + "." + name);
         auto mode = host.interfaces.find(name);
-        if (mode == host.interfaces.end() || !used.insert(name).second)
-            throw std::runtime_error("missing or ambiguous interface policy for " + name);
+        if (mode == host.interfaces.end())
+            throw std::runtime_error("missing interface policy for " + name);
+        used.insert(name);
         const auto &function = function_for(name, host.width);
         if (function.operation == Operation::denied && mode->second)
             throw std::runtime_error("only the denied profile is implemented for " + name);
@@ -431,13 +499,19 @@ int main(int argc, char **argv) {
             auto key = option.substr(0, pos), value = option.substr(pos + 1);
             if (key == "grant") {
                 static const std::set<string_view> supported{
-                    "args", "environ", "monotonic-clock", "proc-exit", "sched-yield", "stderr.write", "stdio.metadata", "stdout.write"};
+                    "args", "environ", "monotonic-clock", "realtime-clock", "random",
+                    "process-clock", "thread-clock",
+                    "monotonic-timer", "realtime-timer", "proc-exit", "sched-yield",
+                    "stdin.read", "stderr.write", "stdio.metadata", "stdout.write"};
                 if (!supported.count(value) || !host.grants.insert(value).second)
                     throw std::runtime_error("unknown or duplicate grant");
             } else if (key == "guest-argv0") {
                 if (!host.guest_argv0.empty() || value.empty() || value.front() != '/')
                     throw std::runtime_error("expected one absolute producer guest path");
                 host.guest_argv0 = value;
+            } else if (key == "simd" || key == "bulk-memory" || key == "reference-types" || key == "gc") {
+                if ((value != "on" && value != "off") || !host.features.emplace(key, value == "on").second)
+                    throw std::runtime_error("invalid or duplicate feature option");
             } else if ((key != "allow" && key != "deny") ||
                        !host.interfaces.emplace(value, key == "allow").second) {
                 throw std::runtime_error("unknown or duplicate interface option");

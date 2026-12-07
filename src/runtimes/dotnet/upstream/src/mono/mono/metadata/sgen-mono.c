@@ -1551,6 +1551,40 @@ get_aligned_stack_start (SgenThreadInfo *info)
 	return aligned_stack_start;
 }
 
+typedef void (*NativeStackRangeVisit) (void **start, void **end, gpointer data);
+
+static void
+visit_native_stack_ranges (void *aligned_start, SgenThreadInfo *info, NativeStackRangeVisit visit, gpointer data)
+{
+#if defined(WROS_MONO_WASM_MTE)
+	// A suspended thread's linear stack covers multiple, separately tagged
+	// native objects. Scan its registered bounds using each granule's own tag.
+	const uintptr_t address_mask = UINTPTR_MAX >> __wasm_adm_bits__;
+	uintptr_t current = (uintptr_t)aligned_start & address_mask;
+	const uintptr_t limit = (uintptr_t)info->client_info.info.stack_end & address_mask;
+	while (current < limit) {
+		const uintptr_t next = MIN (limit, (current & ~(uintptr_t)15) + 16);
+		void **first = (void **)__builtin_wasm_memtag_load (0, (void*)current);
+		visit (first, first + ((next - current) / sizeof (gpointer)), data);
+		current = next;
+	}
+#else
+	visit ((void **)aligned_start, (void **)info->client_info.info.stack_end, data);
+#endif
+}
+
+typedef struct {
+	GCRootReport *report;
+	void *address;
+} NativeStackReport;
+
+static void
+report_native_stack_range (void **start, void **end, gpointer data)
+{
+	NativeStackReport *report = (NativeStackReport *)data;
+	report_conservative_roots (report->report, report->address, start, end);
+}
+
 static void
 report_stack_roots (void)
 {
@@ -1572,7 +1606,8 @@ report_stack_roots (void)
 		aligned_stack_start = get_aligned_stack_start (info);
 		g_assert (info->client_info.suspend_done);
 
-		report_conservative_roots (&report, aligned_stack_start, (void **)aligned_stack_start, (void **)info->client_info.info.stack_end);
+		NativeStackReport native_stack = { &report, aligned_stack_start };
+		visit_native_stack_ranges (aligned_stack_start, info, report_native_stack_range, &native_stack);
 		report_conservative_roots (&report, aligned_stack_start, (void**)&info->client_info.ctx, (void**)(&info->client_info.ctx + 1));
 
 		report_handle_stack_roots (&report, info, FALSE);
@@ -2067,6 +2102,13 @@ pin_handle_stack_interior_ptrs (void **ptr_slot, void *user_data)
 	sgen_conservatively_pin_objects_from (ptr_slot, ptr_slot+1, ud->start_nursery, ud->end_nursery, PIN_TYPE_STACK);
 }
 
+static void
+pin_native_stack_range (void **start, void **end, gpointer data)
+{
+	PinHandleStackInteriorPtrData *bounds = (PinHandleStackInteriorPtrData *)data;
+	sgen_conservatively_pin_objects_from (start, end, bounds->start_nursery, bounds->end_nursery, PIN_TYPE_STACK);
+}
+
 /*
  * Mark from thread stacks and registers.
  */
@@ -2129,7 +2171,8 @@ sgen_client_scan_thread_data (void *start_nursery, void *end_nursery, gboolean p
 					conservative_stack_mark = TRUE;
 				}
 				//FIXME we should eventually use the new stack_mark from coop
-				sgen_conservatively_pin_objects_from ((void **)aligned_stack_start, (void **)info->client_info.info.stack_end, start_nursery, end_nursery, PIN_TYPE_STACK);
+				PinHandleStackInteriorPtrData bounds = { (void**)start_nursery, (void**)end_nursery };
+				visit_native_stack_ranges (aligned_stack_start, info, pin_native_stack_range, &bounds);
 			}
 
 			if (!precise) {

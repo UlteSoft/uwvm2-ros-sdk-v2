@@ -1,0 +1,19 @@
+{
+  "archive_sha256": "b3f6a139669baef3455529778a09fa07021c64c2f04241a057a87014ecdddb27",
+  "c_sysroot_sha256": "40a27cf455c43e24f5596516db304e2136f0c2ec1a0ebec664e9b82ecc7a7b61",
+  "profile": {
+    "abi": "uwvm-preview1-memory64-extension",
+    "address_bits": 64,
+    "adm_bits": 0,
+    "exceptions": "noeh",
+    "extensions": [
+      "threads"
+    ],
+    "memtag_wire": null,
+    "mte": false,
+    "threads": true,
+    "triple": "wasm64-wasip1-threads",
+    "wasm_version": "3.0"
+  },
+  "source_sha256": "3d9c4e4b6a8e64d157fb9150f748e445206355722b2ee43eaa7053cf87b7bedc"
+}

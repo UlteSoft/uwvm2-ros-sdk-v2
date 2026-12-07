@@ -221,7 +221,7 @@ void DtoFinalizeScopeClass(Loc loc, DValue *dval,
   const auto hasMonitor =
       gIR->ir->CreateICmp(llvm::CmpInst::ICMP_NE, monitor,
                           getNullValue(monitor->getType()), ".hasMonitor");
-  llvm::BranchInst::Create(ifbb, endbb, hasMonitor, gIR->scopebb());
+  createBranch(hasMonitor, ifbb, endbb, gIR->scopebb());
 
   gIR->ir->SetInsertPoint(ifbb);
   DtoFinalizeClass(loc, inst);
@@ -252,7 +252,7 @@ DValue *DtoCastClass(Loc loc, DValue *val, Type *_to) {
     return new DImValue(_to, gIR->ir->CreateICmpNE(llval, zero));
   }
   // class -> integer
-  if (to->isIntegral()) {
+  if (dmd::isIntegral(to)) {
     IF_LOG Logger::println("to %s", to->toChars());
 
     // get class ptr
@@ -276,6 +276,12 @@ DValue *DtoCastClass(Loc loc, DValue *val, Type *_to) {
   // from type
   Type *from = val->type->toBasetype();
   TypeClass *fc = static_cast<TypeClass *>(from);
+
+  // Qualifier-only casts are semantic no-ops; avoid dynamic cast routing.
+  if (dmd::equivalent(from, to)) {
+    IF_LOG Logger::println("qualifier-only cast");
+    return new DImValue(_to, DtoRVal(val));
+  }
 
   // copy DMD logic:
   // if to isBaseOf from with offset:   (to ? to + offset : null)
@@ -335,7 +341,7 @@ bool DtoIsObjcLinkage(Type *_to) {
     DtoResolveClass(to->sym);
     return to->sym->classKind == ClassKind::objc;
   }
-  
+
   return false;
 }
 
@@ -378,27 +384,11 @@ DValue *DtoDynamicCastObject(Loc loc, DValue *val, Type *_to) {
     return new DImValue(_to, ret);
   }
 
-  // call:
-  // Object _d_dynamic_cast(Object o, ClassInfo c)
-  llvm::Function *func =
-      getRuntimeFunction(loc, gIR->module, "_d_dynamic_cast");
-  [[maybe_unused]] LLFunctionType *funcTy = func->getFunctionType();
-
-  // Object o
-  LLValue *obj = DtoRVal(val);
-  assert(funcTy->getParamType(0) == obj->getType());
-
-  // ClassInfo c
-  TypeClass *to = static_cast<TypeClass *>(_to->toBasetype());
-  DtoResolveClass(to->sym);
-
-  LLValue *cinfo = getIrAggr(to->sym)->getClassInfoSymbol();
-  assert(funcTy->getParamType(1) == cinfo->getType());
-
-  // call it
-  LLValue *ret = gIR->CreateCallOrInvoke(func, obj, cinfo);
-
-  return new DImValue(_to, ret);
+  error(loc,
+        "Internal Compiler Error: dynamic cast to `%s` should have been "
+        "lowered by the frontend",
+        _to->toChars());
+  fatal();
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -411,7 +401,7 @@ DValue *DtoDynamicCastInterface(Loc loc, DValue *val, Type *_to) {
   // In this case we want to call the Objective-C runtime to first
   // get a Class object from the `id`.
   // Then check if class_conformsToProtocol returns true,
-  // if it does, then we can cast and return the casted value, 
+  // if it does, then we can cast and return the casted value,
   // otherwise return null.
   if (DtoIsObjcLinkage(_to)) {
     llvm::Function *getClassFunc =
@@ -420,10 +410,10 @@ DValue *DtoDynamicCastInterface(Loc loc, DValue *val, Type *_to) {
     llvm::Function *kindOfProtocolFunc =
       getRuntimeFunction(loc, gIR->module, "class_conformsToProtocol");
 
-    // id -> Class 
+    // id -> Class
     LLValue *obj = DtoRVal(val);
     LLValue *objClass = gIR->CreateCallOrInvoke(getClassFunc, obj);
-    
+
     // Get prototype_t handle
     LLValue *protoTy = getNullPtr();
     if (auto ifhndl = _to->isClassHandle()->isInterfaceDeclaration()) {
@@ -433,29 +423,17 @@ DValue *DtoDynamicCastInterface(Loc loc, DValue *val, Type *_to) {
     // Class && kindOfProtocolFunc(Class) ? id : null
     LLValue *ret = gIR->ir->CreateSelect(
       gIR->CreateCallOrInvoke(kindOfProtocolFunc, objClass, protoTy),
-      obj, 
+      obj,
       getNullPtr()
     );
     return new DImValue(_to, ret);
   }
 
-  // call:
-  // Object _d_interface_cast(void* p, ClassInfo c)
-  llvm::Function *func =
-      getRuntimeFunction(loc, gIR->module, "_d_interface_cast");
-
-  // void* p
-  LLValue *ptr = DtoRVal(val);
-
-  // ClassInfo c
-  TypeClass *to = static_cast<TypeClass *>(_to->toBasetype());
-  DtoResolveClass(to->sym);
-  LLValue *cinfo = getIrAggr(to->sym)->getClassInfoSymbol();
-
-  // call it
-  LLValue *ret = gIR->CreateCallOrInvoke(func, ptr, cinfo);
-
-  return new DImValue(_to, ret);
+  error(loc,
+        "Internal Compiler Error: dynamic cast to `%s` should have been "
+        "lowered by the frontend",
+        _to->toChars());
+  fatal();
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -483,7 +461,7 @@ DtoVirtualFunctionPointer(DValue *inst, FuncDeclaration *fdecl) {
   // get the vtbl for objects
   vtable = DtoGEP(irtc->getMemoryLLType(), vthis, 0u, 0);
   // load vtbl ptr
-  vtable = DtoLoad(LLPointerType::getUnqual(vtblType), vtable);
+  vtable = DtoLoad(LLPointerType::get(getGlobalContext(), 0), vtable);
   // index vtbl
   const std::string name = fdecl->toChars();
   const auto vtblname = name + "@vtbl";

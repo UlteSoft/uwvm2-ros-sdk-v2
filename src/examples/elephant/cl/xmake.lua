@@ -1,0 +1,12 @@
+set_project("elephant-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("elephant-observation")
+    set_kind("binary")
+    set_language("cl")
+    set_ros_platform("elephant")
+    set_wros_entry("main.lisp")
+    add_files("main.lisp")
+    set_wros_test_queries("cl-runtime")
+    add_wros_tests("int", "aot")
+target_end()

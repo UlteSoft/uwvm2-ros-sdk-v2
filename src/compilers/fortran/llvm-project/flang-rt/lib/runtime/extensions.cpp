@@ -149,6 +149,8 @@ gid_t RTNAME(GetGID)() {
 #ifdef _WIN32
   // Group IDs don't exist on Windows, return 1 to avoid errors
   return 1;
+#elif defined(__wasi__)
+  return static_cast<gid_t>(-1);
 #else
   return getgid();
 #endif
@@ -158,6 +160,8 @@ uid_t RTNAME(GetUID)() {
 #ifdef _WIN32
   // User IDs don't exist on Windows, return 1 to avoid errors
   return 1;
+#elif defined(__wasi__)
+  return static_cast<uid_t>(-1);
 #else
   return getuid();
 #endif
@@ -230,7 +234,7 @@ void FORTRAN_PROCEDURE_NAME(getarg)(
 
 // CALL GETLOG(USRNAME)
 void FORTRAN_PROCEDURE_NAME(getlog)(char *arg, std::int64_t length) {
-#if _REENTRANT || _POSIX_C_SOURCE >= 199506L
+#if !defined(__wasi__) && (_REENTRANT || _POSIX_C_SOURCE >= 199506L)
   if (length >= 1 && getlogin_r(arg, length) == 0) {
     auto loginLen{runtime::strlen(arg)};
     runtime::memset(

@@ -206,7 +206,7 @@ public:
     b.push_typeinfo(tc->nextOf());
 
     // length
-    b.push(DtoConstSize_t(static_cast<size_t>(tc->dim->toUInteger())));
+    b.push(DtoConstSize_t(static_cast<size_t>(toUInteger(tc->dim))));
 
     // finish
     b.finalize(gvar);
@@ -233,6 +233,12 @@ public:
 
     // entry typeinfo (key-value pair)
     b.push_typeinfo(decl->entry);
+
+    // xopEquals function pointer
+    b.push_funcptr(decl->xopEqual->isFuncDeclaration());
+
+    // xtoHash function pointer
+    b.push_funcptr(decl->xtoHash->isFuncDeclaration());
 
     // finish
     b.finalize(gvar);
@@ -450,7 +456,8 @@ void buildTypeInfo(TypeInfoDeclaration *decl) {
     // immutable on the D side, and e.g. synchronized() can be used on the
     // implicit monitor.
     const bool isConstant = false;
-    bool useDLLImport = isBuiltin && global.params.dllimport != DLLImport::none;
+    const bool useDLLImport =
+        isBuiltin && global.params.dllimport >= DLLImport::defaultLibsOnly;
     gvar = declareGlobal(decl->loc, gIR->module, type, irMangle, isConstant,
                          false, useDLLImport);
   }
@@ -473,7 +480,7 @@ void buildTypeInfo(TypeInfoDeclaration *decl) {
   // define the TypeInfo global
   DefineVisitor v(gvar);
   decl->accept(&v);
-  setLinkage({TYPEINFO_LINKAGE_TYPE, needsCOMDAT()}, gvar);
+  setLinkOnceODRLinkageAndVisibility(gvar);
 }
 
 /* ========================================================================= */
@@ -496,7 +503,6 @@ class DeclareOrDefineVisitor : public Visitor {
     }
 
     irstruct->getTypeInfoSymbol(/*define=*/true);
-    ti->setLinkage(TYPEINFO_LINKAGE_TYPE); // override
   }
 
   // Only declare class TypeInfos. They are defined once in their owning module

@@ -1,0 +1,131 @@
+{
+  "archive": {
+    "bytes": 16049668,
+    "sha256": "c569f7eba53f2f01f584850acb04bca4c9effcc54ee51da74b6c1948c89d8310"
+  },
+  "c_runtime": {
+    "crt1-command.o": {
+      "bytes": 1754,
+      "sha256": "6b23eff946cc856ef60b11cb1d5f97e0d22e66c34203919c2f2809223213b5ce"
+    },
+    "libc++abi.a": {
+      "bytes": 1771760,
+      "sha256": "f308bd5512b6dcd908d300486a7f7eae82fc1ee4da6a025b02f1fa65bfb812b7"
+    },
+    "libc.a": {
+      "bytes": 3075340,
+      "sha256": "0482a2319ac6ff3237c79cc4218fa46e9cdf5ade922369dcea737af065db4b36"
+    },
+    "libclang_rt.builtins.a": {
+      "bytes": 439354,
+      "sha256": "3c7bd5ca1f258eac4b1f326cd48ca16b8a799b4f3fd3cea7de6ad31a3e369ecd"
+    },
+    "libunwind.a": {
+      "bytes": 11072,
+      "sha256": "ea8002bf82a121c0a61ffa4ed5b653438a95a4556673736e3570840bed015bbd"
+    }
+  },
+  "format": "wros-rust-stdlib-v1",
+  "libraries": {
+    "liballoc-de3d844f9a502573.rlib": {
+      "bytes": 7155578,
+      "sha256": "572b8473801d0c4ace9c4302d5183a3a4808a415cf4abec8e8abb4477e5e9e21"
+    },
+    "libcfg_if-6fac225a285cc7a4.rlib": {
+      "bytes": 6348,
+      "sha256": "e567b506d9afbe701ad885d5db7e1c20c307b320fbe9c5cd4459432fd297d458"
+    },
+    "libcompiler_builtins-34ad33ad003cd8d3.rlib": {
+      "bytes": 2273828,
+      "sha256": "ec4cce7a6f1f3592e15037e83e517adf90f54d2e4b4e60893aaa0724a8f702ac"
+    },
+    "libcore-569a6a2b260cfefc.rlib": {
+      "bytes": 43343756,
+      "sha256": "f3c3d197cc71864f340426c5fe311b1af68211c7b6e5e2cd3957c67119fcc993"
+    },
+    "libgetopts-16f48339ffb182b8.rlib": {
+      "bytes": 234434,
+      "sha256": "7698c8b78c740425f100458e0c7e7a1f48e0813d131e8d62b54a3a1fc675c127"
+    },
+    "libhashbrown-1cb1bc159d8d6d3c.rlib": {
+      "bytes": 1651820,
+      "sha256": "8905447c891b57b8a05b3d05ec54fc9e0267d0d0c19be0685f1553d1fa8f6438"
+    },
+    "liblibc-729412de68561e5c.rlib": {
+      "bytes": 365768,
+      "sha256": "972c5e90974befacd3f9e885ee679cff9c0f155dced4eaef81f619e7aa9c0b5d"
+    },
+    "libpanic_abort-72cef96ce7589062.rlib": {
+      "bytes": 4446,
+      "sha256": "bb351bf99f656c5386d031baa8d6ae7f23421fc8d0fc288468d6f35497862a17"
+    },
+    "libpanic_unwind-d79e48b287aaad9d.rlib": {
+      "bytes": 10010,
+      "sha256": "be12be419a6c4edda0054216a76defbaed86dfc78174c6089c398d081654efa1"
+    },
+    "libproc_macro-edbdf657b4cf3de1.rlib": {
+      "bytes": 1480342,
+      "sha256": "b717dc9b94943f161f3e890c9cdca4d2c22ed76715226d072979d60c3a4e827a"
+    },
+    "librustc_demangle-6e7cae6b338cf978.rlib": {
+      "bytes": 153088,
+      "sha256": "c282f98235200e18ee19a6589dc7e9bdfbac0e77c47742041d2726dfe39422fe"
+    },
+    "librustc_literal_escaper-606857a2cab01657.rlib": {
+      "bytes": 122018,
+      "sha256": "baf4111af6ffa47119c6eaf39ed5bcdeab88f7eead7ac16399fa8208077c8d37"
+    },
+    "librustc_std_workspace_alloc-4b516bea2f5457eb.rlib": {
+      "bytes": 2896,
+      "sha256": "b062117e154eb9cf4b781bb6082a2dff6698d71ba71df40a5e7cfa5df7e9d9da"
+    },
+    "librustc_std_workspace_core-e5dbd2a0c1d7beb4.rlib": {
+      "bytes": 6636,
+      "sha256": "1f959605349fb8a5491417a437fdc615b9af29fe5a6fade7d1f65fcc5dbcbf09"
+    },
+    "librustc_std_workspace_std-1952690fc45dbf11.rlib": {
+      "bytes": 7522,
+      "sha256": "1e21a085ebb2d7325859cbacd08ae51451dc12da095b5ae37b9e300cb3104b45"
+    },
+    "libstd.rlib": {
+      "bytes": 7635672,
+      "sha256": "993996004f26a60b1355b6603d55b24edfbf9af524bcd7af52fe96748a87e510"
+    },
+    "libstd_detect-2cc01c51fc61c7c2.rlib": {
+      "bytes": 220818,
+      "sha256": "8d75c75141aef80948081ad5067555b4c5ff0e270edfdd6d2ae1d8bbeacfccb5"
+    },
+    "libtest-27361d8710ff6ca3.rlib": {
+      "bytes": 1599270,
+      "sha256": "8b6fa13e374fbada3867058fa52145ebca06b7ff14d4bad34f407df6d964ade6"
+    },
+    "libunwind-43fd76737556dbfd.rlib": {
+      "bytes": 20476,
+      "sha256": "0a81525b78384c39aa1c0694bbf14f876c3904b3dc5bb9a9a1739e8723075ba4"
+    },
+    "libwasip1-194cdd0753b8e53e.rlib": {
+      "bytes": 325660,
+      "sha256": "09ad3f651dc11827e62e6f74213ee771ab27159bb2776900d0c5f29b81e63e50"
+    }
+  },
+  "profile": {
+    "abi": "wasi_snapshot_preview1",
+    "address_bits": 32,
+    "adm_bits": 0,
+    "exceptions": "eh",
+    "extensions": [],
+    "memtag_wire": null,
+    "mte": false,
+    "threads": false,
+    "triple": "wasm32-wasip1",
+    "wasm_version": "3.0"
+  },
+  "runtime_isa": {
+    "bulk_memory": false,
+    "gc": false,
+    "simd": false
+  },
+  "rust_commit": "88d9e12ae178fab0fb5cc050a94da85685d449ea",
+  "rust_release": "1.98.0",
+  "rust_target": "wasm32-wasip1"
+}

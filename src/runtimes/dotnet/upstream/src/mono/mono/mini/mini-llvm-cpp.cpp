@@ -556,6 +556,57 @@ mono_llvm_add_instr_byval_attr (LLVMValueRef val, int index, LLVMTypeRef type)
 	unwrap<CallBase> (val)->addParamAttr (index - 1, Attribute::getWithByValType (*unwrap (LLVMGetGlobalContext ()), unwrap (type)));
 }
 
+#ifdef TARGET_WASM
+/*
+ * Wasm passes a by-value struct as a pointer to a caller-owned copy.
+ * SelectionDAG normally creates that copy after IR memory tagging has run.
+ * Materialize it in the caller's static frame before emitting the bitcode.
+ */
+void
+mono_llvm_materialize_wasm_byval (LLVMModuleRef module_ref)
+{
+	Module &module = *unwrap (module_ref);
+	const DataLayout &layout = module.getDataLayout ();
+	for (Function &caller : module) {
+		if (caller.isDeclaration ())
+			continue;
+		IRBuilder<> entry (&*caller.getEntryBlock ().getFirstInsertionPt ());
+		for (BasicBlock &block : caller) {
+			for (Instruction &ins : block) {
+				auto *call = dyn_cast<CallBase> (&ins);
+				if (!call)
+					continue;
+				for (unsigned i = 0; i < call->arg_size (); ++i) {
+					// Also resolves a typed attribute inherited from a direct callee.
+					Type *type = call->getParamByValType (i);
+					if (!type)
+						continue;
+					auto align = call->getParamAlign (i).valueOrOne ();
+					if (Function *callee = call->getCalledFunction ())
+						align = std::max (align, callee->getParamAlign (i).valueOrOne ());
+					call->removeParamAttr (i, Attribute::ByVal);
+					uint64_t bytes = layout.getTypeAllocSize (type).getFixedValue ();
+					if (!bytes)
+						continue;
+					AllocaInst *copy = entry.CreateAlloca (type, nullptr, "wasm.byval");
+					copy->setAlignment (std::max (layout.getABITypeAlign (type), align));
+					IRBuilder<> site (call);
+					site.CreateMemCpy (copy, copy->getAlign (), call->getArgOperand (i), align, bytes);
+					call->setArgOperand (i, copy);
+					if (auto *invoke = dyn_cast<CallInst> (call))
+						invoke->setTailCallKind (CallInst::TCK_NoTail);
+				}
+			}
+		}
+	}
+	// All call sites have seen the original function attributes at this point.
+	for (Function &func : module)
+		for (Argument &arg : func.args ())
+			if (arg.hasByValAttr ())
+				func.removeParamAttr (arg.getArgNo (), Attribute::ByVal);
+}
+#endif
+
 void*
 mono_llvm_create_di_builder (LLVMModuleRef module)
 {

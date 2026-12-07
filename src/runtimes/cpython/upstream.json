@@ -17,6 +17,16 @@
       "path": "Modules/timemodule.c",
       "upstream_sha256": "52506a84546eaada5bab24d22233834e3db9fc69e4aeff9233ab21ea4d3ad9f8",
       "change": "Convert WASI opaque pointer-width clock IDs through intptr_t, including memory64 compilation."
+    },
+    {
+      "path": "configure",
+      "upstream_sha256": "a023c4555bf0d683f27bf250cda5e120f1163357ee883fe1376fc6a990671815",
+      "change": "Use the configured pointer width for WASIp1 pthreads and fit the initial memory and stack into its 64 MiB limit."
+    },
+    {
+      "path": "configure.ac",
+      "upstream_sha256": "8f15a97f8b294c90ebd0bb7c1eb4c99c6074302c77f7e8edbec47a7bf8091e70",
+      "change": "Use the configured pointer width for WASIp1 pthreads and fit the initial memory and stack into its 64 MiB limit."
     }
   ],
   "selected_files": 2010,

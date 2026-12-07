@@ -13,35 +13,53 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from link import CONFIG, LIBDIR, PRODUCER, SHARED, backend, link, preopen_source_hashes
-import wasip1
+from link import RuntimeLayout, backend, guest_profile, link
 
-BUILTINS = {"math", "array", "_struct", "binascii", "_json", "cmath", "_heapq", "_bisect",
-            "_random", "_statistics", "_contextvars"}
+BUILTINS = {
+    "array", "binascii", "cmath", "math", "unicodedata",
+    "_bisect", "_blake2", "_contextvars", "_csv", "_decimal", "_heapq", "_hmac",
+    "_json", "_md5", "_pickle", "_queue", "_random", "_sha1", "_sha2", "_sha3",
+    "_statistics", "_struct",
+}
 
 
-def cold_archive(sdk, work, jobs, cc_sdk=None):
+def cold_archive(sdk, work, jobs, cc_sdk, profile, freezer):
     """Build the matching native freezer and target libpython with the installed WasmMTE compiler."""
-    cc, producer, tools, env = backend(sdk, cc_sdk)
+    cc, producer, tools, env = backend(sdk, cc_sdk, profile)
+    layout = RuntimeLayout(profile)
+    runtime = sdk / "src/runtimes/cpython"
     source = work / "Python-3.14.8"
-    shutil.copytree(sdk / "src/runtimes/cpython/upstream", source)
+    shutil.copytree(runtime / "upstream", source)
+    source_index = (runtime / "upstream.sha256").read_bytes()
+    locked = {name: checksum for checksum, name in (line.split("  ", 1) for line in source_index.decode().splitlines())}
+    actual = {p.relative_to(source).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+              for p in source.rglob("*") if p.is_file()}
+    if actual != locked:
+        raise ValueError("the CPython source tree differs from its release index")
     native, target = work / "native", work / "target"
-    native.mkdir()
     (target / "Modules").mkdir(parents=True)
     env.update(TMPDIR=str(work), SOURCE_DATE_EPOCH="1790812800", PYTHONDONTWRITEBYTECODE="1")
     host = dict(env, PATH="/usr/bin:/bin", CC="/usr/bin/cc", AR="/usr/bin/ar",
                 RANLIB="/usr/bin/ranlib", CFLAGS="-O2")
     configure = ["/bin/sh", source / "configure", "--without-ensurepip", "--disable-test-modules"]
-    subprocess.run(configure, cwd=native, env=host, check=True)
-    subprocess.run(["make", f"-j{jobs}", "python"], cwd=native, env=host, check=True)
-    freezer = native / "python"
+    if freezer is None:
+        native.mkdir()
+        subprocess.run(configure, cwd=native, env=host, check=True)
+        subprocess.run(["make", f"-j{jobs}", "python"], cwd=native, env=host, check=True)
+        freezer = native / "python"
+    version = subprocess.check_output([freezer, "-IB", "-c", "import sys; print(sys.version.split()[0])"],
+                                      env=host, cwd=work, text=True).strip()
+    if version != "3.14.8":
+        raise ValueError("the CPython release requires a 3.14.8 build interpreter")
     modules = re.findall(r"^@MODULE_\w+_TRUE@(\w+) ", (source / "Modules/Setup.stdlib.in").read_text(), re.M)
     if not {"_socket", "_ctypes"} <= set(modules):
         raise ValueError("unexpected upstream extension inventory")
     (target / "Modules/Setup.local").write_text("*disabled*\n" + "\n".join(sorted(set(modules) - BUILTINS)) + "\n")
-    flags = ["-O3", "-g", "-DUWROS_WASM_MTE=1", f"-ffile-prefix-map={sdk}=/wros/sdk",
+    flags = ["-O3", "-g", "-Wno-unused-command-line-argument", f"-ffile-prefix-map={sdk}=/wros/sdk",
              f"-ffile-prefix-map={work}=/wros/build", f"-ffile-prefix-map={tools}=/wros/toolchain",
              "-fdebug-compilation-dir=/wros/build"]
+    if profile.mte:
+        flags.append("-DUWROS_WASM_MTE=1")
     for option, logical in (("--sysroot=", "/wros/sysroot"), ("-resource-dir=", "/wros/resource")):
         actual = next(arg[len(option):] for arg in cc if arg.startswith(option))
         flags.append(f"-ffile-prefix-map={actual}={logical}")
@@ -49,10 +67,10 @@ def cold_archive(sdk, work, jobs, cc_sdk=None):
                  RANLIB=shlex.join([str(tools / "bin/llvm-ar"), "s"]), READELF="/usr/bin/readelf",
                  CONFIG_SITE=str(source / "Tools/wasm/wasi/config.site-wasm32-wasi"),
                  PKG_CONFIG_LIBDIR="/nonexistent", CFLAGS=shlex.join(flags), ac_cv_func_dlopen="no",
-                 LDFLAGS="-Wl,-z,stack-size=8388608 -Wl,--max-memory=268435456 -Wl,--threads=1")
+                 LDFLAGS="-Wl,-z,stack-size=8388608 -Wl,--threads=1")
     machine = subprocess.check_output(["/usr/bin/cc", "-dumpmachine"], env=host, text=True).strip()
-    subprocess.run([*configure, "--host=wasm32-unknown-wasip1", "--build=" + machine,
-                    "--with-build-python=" + str(freezer), "--disable-wasm-pthreads", "--without-pymalloc",
+    subprocess.run([*configure, f"--host=wasm{profile.address_bits}-unknown-wasip1", "--build=" + machine,
+                    "--with-build-python=" + str(freezer), "--enable-wasm-pthreads" if profile.threads else "--disable-wasm-pthreads", "--without-pymalloc",
                     "--without-mimalloc", "--prefix=/wros/python"], cwd=target, env=guest, check=True)
     subprocess.run(["make", f"-j{jobs}", "-f", "Makefile", "-f", HERE / "runtime_paths.mk",
                     "UWVM_PYTHON_LOGICAL_SOURCE=/wros/python", "libpython3.14.a"], cwd=target, env=guest, check=True)
@@ -60,52 +78,38 @@ def cold_archive(sdk, work, jobs, cc_sdk=None):
                     "--out", target / "frozen.h"], cwd=target, env=host, check=True)
     products = {}
     for name in ("libpython3.14.a", "pyconfig.h", "frozen.h"):
-        out = sdk / (LIBDIR if name.endswith(".a") else CONFIG) / name
+        out = sdk / (layout.lib if name.endswith(".a") else layout.config) / name
         out.parent.mkdir(parents=True, exist_ok=True)
         products[name] = hashlib.sha256((target / name).read_bytes()).hexdigest()
         # Replace each staged inode. Installer inputs may be hard-linked to its immutable cache.
         os.replace(target / name, out)
-    snapshot = (sdk / "src/runtimes/cpython/upstream.sha256").read_bytes()
-    receipt = {"source_index_sha256": hashlib.sha256(snapshot).hexdigest(),
+    receipt = {"source_index_sha256": hashlib.sha256(source_index).hexdigest(),
                "compiler_sha256": producer["compiler_sha256"], "closure_sha256": producer["closure_sha256"],
                "profile": producer["profile"], "extracted": products}
     pending = work / "producer.json"
     pending.write_text(json.dumps(receipt, indent=2) + "\n")
-    (sdk / PRODUCER).parent.mkdir(parents=True, exist_ok=True)
-    os.replace(pending, sdk / PRODUCER)
+    (sdk / layout.producer).parent.mkdir(parents=True, exist_ok=True)
+    os.replace(pending, sdk / layout.producer)
 
 
-def check_shared(sdk, cc_sdk, directory):
-    """Inspect the release bytes and distinguish the historical module from a relink."""
-    sys.path.insert(0, str((cc_sdk or sdk / "libexec/cpython-c") / "install"))
-    from guest_profile import Profile
+def check_shared(sdk, cc_sdk, directory, profile):
+    """Verify that the installed shared guest was built from this profile and compiler."""
+    from compiler import digest
     from imports import inspect
-    guest = directory / SHARED.name
-    blob = guest.read_bytes()
+    layout = RuntimeLayout(profile)
+    guest = directory / layout.shared.name
     record = json.loads(guest.with_suffix(".json").read_bytes())
-    digest = hashlib.sha256(blob).hexdigest()
-    memories = []
-    imports = inspect(blob, memory_types=memories)
-    library = json.loads((sdk / PRODUCER).read_bytes())
-    if (record["sha256"] != digest or record["bytes"] != len(blob) or record["imports"] != imports or
-            record["profile"] != Profile().to_dict() or memories != [32] or
-            record["libpython_sha256"] != library["extracted"]["libpython3.14.a"]):
+    layouts = []
+    imports = inspect(guest.read_bytes(), memory_layouts=layouts)
+    _, producer, _, _ = backend(sdk, cc_sdk, profile)
+    library = json.loads((sdk / layout.producer).read_bytes())
+    if (record["sha256"] != digest(guest) or record["bytes"] != guest.stat().st_size or record["imports"] != imports
+            or layouts != [(profile.address_bits, profile.adm_bits, profile.mte, 16)]
+            or producer["profile"] != library["profile"] or record["profile"] != library["profile"]
+            or record["link_closure_sha256"] != producer["closure_sha256"]
+            or record["libpython_sha256"] != library["extracted"]["libpython3.14.a"]):
         raise ValueError("shared CPython differs from its module or library receipt")
-    names = set()
-    for row in imports:
-        name = row["name"]
-        if (row["module"] != "wasi_snapshot_preview1" or row["kind"] != 0 or
-                row["params"] != wasip1.SIGNATURES.get(name) or row["results"] != ([] if name == "proc_exit" else ["i32"])):
-            raise ValueError("unexpected shared CPython import: " + name)
-        names.add(name)
-    sources = record.get("libc_preopen_sources_sha256")
-    if sources is None and "fd_readdir" not in names:
-        state = "awaiting-relink"
-    elif sources == preopen_source_hashes() and wasip1.SHARED_ONLY <= names:
-        state = "linked"
-    else:
-        raise ValueError("shared CPython preopen sources or directory imports differ from this SDK")
-    return {"read_only_directory": state, "sha256": digest}
+    return {"sha256": record["sha256"], "profile": record["profile"]}
 
 
 def main():
@@ -113,6 +117,11 @@ def main():
     parser.add_argument("--sdk", type=Path, required=True, help="isolated SDK staging prefix")
     parser.add_argument("--cc-sdk", type=Path, help="standalone verified C SDK, default SDK/libexec/cpython-c")
     parser.add_argument("--work", type=Path, help="private build directory")
+    parser.add_argument("--target", choices=("wasm32", "wasm64", "wasm64_adm16"), default="wasm64_adm16")
+    parser.add_argument("--eh", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--threads", action=argparse.BooleanOptionalAction, default=False)
+    parser.add_argument("--mte", action=argparse.BooleanOptionalAction)
+    parser.add_argument("--build-python", type=Path, help="existing native release-matched freezer")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--from-source", action="store_true", help="build libpython and config headers in --sdk before linking")
     mode.add_argument("--check-shared", type=Path, metavar="DIR", help="verify a shared Wasm and JSON receipt and report link status")
@@ -123,10 +132,12 @@ def main():
         parser.error("--jobs must be positive")
     sdk = opts.sdk.resolve()
     cc_sdk = opts.cc_sdk.resolve() if opts.cc_sdk else None
+    profile = guest_profile(sdk, cc_sdk, opts.target, opts.threads, opts.mte, opts.eh)
+    layout = RuntimeLayout(profile)
     if opts.check_shared:
         if opts.output_dir:
             parser.error("--output-dir is a build option")
-        print(json.dumps(check_shared(sdk, cc_sdk, opts.check_shared)))
+        print(json.dumps(check_shared(sdk, cc_sdk, opts.check_shared, profile)))
         return
     if opts.work is None:
         parser.error("--work is required for a build")
@@ -134,13 +145,14 @@ def main():
     with tempfile.TemporaryDirectory(dir=opts.work.resolve(), prefix="cpython-") as scratch:
         work = Path(scratch)
         if opts.from_source:
-            cold_archive(sdk, work, opts.jobs, cc_sdk)
-        destination = opts.output_dir.resolve() if opts.output_dir else (sdk / SHARED).parent
+            cold_archive(sdk, work, opts.jobs, cc_sdk, profile,
+                         opts.build_python.resolve(strict=True) if opts.build_python else None)
+        destination = opts.output_dir.resolve() if opts.output_dir else (sdk / layout.shared).parent
         destination.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".cpython-") as staging:
             release = Path(staging) / "release"
-            guest = release / SHARED.name
-            record = link(sdk, guest, "generic", cc_sdk=cc_sdk)
+            guest = release / layout.shared.name
+            record = link(sdk, guest, "generic", cc_sdk=cc_sdk, profile=profile)
             receipt = guest.with_suffix(".json")
             receipt.write_text(json.dumps(record, indent=2) + "\n")
             if opts.output_dir or not destination.exists():

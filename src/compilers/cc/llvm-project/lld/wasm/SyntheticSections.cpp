@@ -14,10 +14,14 @@
 
 #include "InputChunks.h"
 #include "InputElement.h"
+#include "InputFiles.h"
 #include "OutputSegment.h"
 #include "SymbolTable.h"
+#include "llvm/ADT/StringSet.h"
 #include "llvm/BinaryFormat/Wasm.h"
+#include "llvm/Support/DataExtractor.h"
 #include "llvm/Support/Path.h"
+#include <map>
 #include <optional>
 
 using namespace llvm;
@@ -180,7 +184,8 @@ void TypeSection::writeBody() {
 
 uint32_t ImportSection::getNumImports() const {
   assert(isSealed);
-  uint32_t numImports = importedSymbols.size() + gotSymbols.size();
+  uint32_t numImports =
+      importedSymbols.size() + gotSymbols.size() + out.memorySec->imports.size();
   if (ctx.arg.memoryImport.has_value())
     ++numImports;
   return numImports;
@@ -263,20 +268,16 @@ void ImportSection::writeBody() {
     import.Module = ctx.arg.memoryImport->first;
     import.Field = ctx.arg.memoryImport->second;
     import.Kind = WASM_EXTERNAL_MEMORY;
-    import.Memory.Flags = 0;
-    import.Memory.Minimum = out.memorySec->numMemoryPages;
-    if (out.memorySec->maxMemoryPages != 0 || ctx.arg.sharedMemory) {
-      import.Memory.Flags |= WASM_LIMITS_FLAG_HAS_MAX;
-      import.Memory.Maximum = out.memorySec->maxMemoryPages;
-    }
-    if (ctx.arg.sharedMemory)
-      import.Memory.Flags |= WASM_LIMITS_FLAG_IS_SHARED;
-    if (is64)
-      import.Memory.Flags |= WASM_LIMITS_FLAG_IS_64;
-    if (ctx.arg.pageSize != WasmDefaultPageSize) {
-      import.Memory.Flags |= WASM_LIMITS_FLAG_HAS_PAGE_SIZE;
-      import.Memory.PageSize = ctx.arg.pageSize;
-    }
+    import.Memory = out.memorySec->primaryLimits();
+    imports.push_back(import);
+  }
+
+  for (const auto &m : out.memorySec->imports) {
+    WasmImport import{};
+    import.Module = m.Module;
+    import.Field = m.Field;
+    import.Kind = WASM_EXTERNAL_MEMORY;
+    import.Memory = m.limits();
     imports.push_back(import);
   }
 
@@ -315,6 +316,7 @@ void ImportSection::writeBody() {
     imports.push_back(import);
   }
 
+  assert(imports.size() == numImports);
   bool hasCompactImports = out.targetFeaturesSec->isUsed("compact-imports");
   uint32_t i = 0;
   while (i < numImports) {
@@ -402,26 +404,191 @@ void TableSection::assignIndexes() {
     t->assignIndex(tableNumber++);
 }
 
-void MemorySection::writeBody() {
-  raw_ostream &os = bodyOutputStream;
+// Read fixed-index contracts from every selected object or archive member.
+// Keep all use records on -r, including ones whose owner is linked later.
+void MemorySection::collectContracts() {
+  std::map<uint32_t, MemoryContract> owners, uses;
+  auto add = [&](MemoryContract m, ObjFile *file) {
+    auto reject = [&](const Twine &why) {
+      error(toString(file) + ": memory " + Twine(m.Index) + ": " + why);
+    };
+    if (const char *why = m.validate()) {
+      reject(why);
+      return;
+    }
+    if (m.isUse()) {
+      auto [it, fresh] = uses.try_emplace(m.Index, m);
+      MemoryContract &use = it->second;
+      if (!fresh && (use.Width != m.Width ||
+                     (use.AdmBits != MemoryContract::UnknownAdmBits &&
+                      m.AdmBits != MemoryContract::UnknownAdmBits &&
+                      use.AdmBits != m.AdmBits)))
+        reject("incompatible pointer types for one memory index");
+      if (m.AdmBits != MemoryContract::UnknownAdmBits)
+        use.AdmBits = m.AdmBits;
+      use.Flags |= m.Flags;
+    } else {
+      auto [it, fresh] = owners.try_emplace(m.Index, m);
+      const auto &prev = it->second;
+      if (!fresh &&
+          (!prev.isImport() || !m.isImport() || prev.Module != m.Module ||
+           prev.Field != m.Field || !(prev.limits() == m.limits())))
+        reject("duplicate or conflicting linear memory owner");
+    }
+  };
 
-  bool hasMax = maxMemoryPages != 0 || ctx.arg.sharedMemory;
-  writeUleb128(os, 1, "memory count");
-  unsigned flags = 0;
-  if (hasMax)
-    flags |= WASM_LIMITS_FLAG_HAS_MAX;
+  for (ObjFile *file : ctx.objectFiles) {
+    auto &obj = *file->getWasmObj();
+    for (InputChunk *sec : file->customSections) {
+      if (sec->name != MemoryContractSection || sec->discarded)
+        continue;
+      DataExtractor data(sec->getInputData(), true);
+      DataExtractor::Cursor c(0);
+      while (c && c.tell() < data.size()) {
+        MemoryContract m;
+        m.Kind = static_cast<MemoryContractKind>(data.getU8(c));
+        m.Width = data.getU8(c);
+        m.AdmBits = data.getU8(c);
+        m.Flags = data.getU8(c);
+        m.Index = data.getU32(c);
+        if (!m.isUse()) {
+          m.PageShift = data.getU8(c);
+          m.Minimum = data.getU64(c);
+          m.Maximum = data.getU64(c);
+          m.Module = data.getBytes(c, data.getU32(c));
+          m.Field = data.getBytes(c, data.getU32(c));
+        }
+        if (c)
+          add(m, file);
+      }
+      if (Error err = c.takeError())
+        error(toString(file) + ": malformed linear memory contract: " +
+              llvm::toString(std::move(err)));
+    }
+    // Also accept a relocatable producer that writes real secondary
+    // import/memory entries. Its first memory is the ordinary ABI placeholder.
+    unsigned idx = 0;
+    auto fromLimits = [&](const WasmLimits &l, const WasmImport *im) {
+      unsigned i = idx++;
+      if (!i)
+        return;
+      MemoryContract m;
+      m.Kind = im ? MemoryContractKind::Import : MemoryContractKind::Define;
+      m.Index = i;
+      m.Width = l.Flags & WASM_LIMITS_FLAG_IS_64 ? 64 : 32;
+      m.AdmBits = l.AdmBits;
+      m.Flags = ((l.Flags & WASM_LIMITS_FLAG_HAS_MEMTAG) ? 1 : 0) |
+                ((l.Flags & WASM_LIMITS_FLAG_IS_SHARED) ? 2 : 0);
+      m.PageShift =
+          l.Flags & WASM_LIMITS_FLAG_HAS_PAGE_SIZE ? Log2_32(l.PageSize) : 16;
+      m.Minimum = l.Minimum;
+      m.Maximum = l.Flags & WASM_LIMITS_FLAG_HAS_MAX ? l.Maximum : UINT64_MAX;
+      if (im) {
+        m.Module = im->Module;
+        m.Field = im->Field;
+      } else {
+        for (const auto &e : obj.exports())
+          if (e.Kind == WASM_EXTERNAL_MEMORY && e.Index == i) {
+            if (!m.Field.empty())
+              error(toString(file) +
+                    ": multiple names for one secondary memory export");
+            m.Field = e.Name;
+          }
+      }
+      add(m, file);
+    };
+    for (const auto &im : obj.imports())
+      if (im.Kind == WASM_EXTERNAL_MEMORY)
+        fromLimits(im.Memory, &im);
+    for (const auto &l : obj.memories())
+      fromLimits(l, nullptr);
+  }
+
+  for (const auto &[idx, use] : uses) {
+    if (!idx) {
+      if (use.AdmBits != MemoryContract::UnknownAdmBits &&
+          !ctx.arg.memoryAdmBitsExplicit)
+        ctx.arg.memoryAdmBits = use.AdmBits;
+      if (use.Width != (ctx.arg.is64.value_or(false) ? 64 : 32) ||
+          (use.AdmBits != MemoryContract::UnknownAdmBits &&
+           use.AdmBits != ctx.arg.memoryAdmBits) ||
+          (!ctx.arg.relocatable && (use.Flags & 1) && !ctx.arg.memtagMemory))
+        error(
+            "ABI memory zero conflicts with input pointer or tag requirements");
+    } else if (auto it = owners.find(idx); it != owners.end()) {
+      const auto &owner = it->second;
+      if (use.Width != owner.Width ||
+          (use.AdmBits != MemoryContract::UnknownAdmBits &&
+           use.AdmBits != owner.AdmBits) ||
+          (use.Flags & ~owner.Flags))
+        error("memory " + Twine(idx) +
+              " conflicts with its pointer or tag requirements");
+    } else if (!ctx.arg.relocatable) {
+      error("no definition or import for linear memory " + Twine(idx));
+    }
+    records.push_back(use);
+  }
+
+  if (ctx.arg.memtagMemory && ctx.arg.memoryAdmBits < 4)
+    error("tagged ABI memory requires at least four primary ADM bits");
+  unsigned next = 1;
+  for (const auto &[idx, owner] : owners) {
+    records.push_back(owner);
+    if (ctx.arg.relocatable)
+      continue;
+    if (idx != next)
+      error("fixed linear memory indices must be consecutive from 1");
+    next = idx + 1;
+    if (owner.isImport()) {
+      if (!ctx.arg.memoryImport || !definitions.empty())
+        error("secondary imports require imported ABI memory zero "
+              "(--import-memory) "
+              "and must precede every defined memory");
+      imports.push_back(owner);
+    } else {
+      definitions.push_back(owner);
+    }
+  }
+}
+
+bool MemoryContractsSection::isNeeded() const {
+  return ctx.arg.relocatable && !out.memorySec->records.empty();
+}
+
+void MemoryContractsSection::writeBody() {
+  for (const auto &m : out.memorySec->records)
+    m.write(bodyOutputStream);
+}
+
+WasmLimits MemorySection::primaryLimits() const {
+  WasmLimits limits{};
+  limits.Minimum = numMemoryPages;
+  limits.Maximum = maxMemoryPages;
+  limits.PageSize = ctx.arg.pageSize;
+  limits.AdmBits = ctx.arg.memoryAdmBits;
+  if (maxMemoryPages != 0 || ctx.arg.sharedMemory)
+    limits.Flags |= WASM_LIMITS_FLAG_HAS_MAX;
   if (ctx.arg.sharedMemory)
-    flags |= WASM_LIMITS_FLAG_IS_SHARED;
+    limits.Flags |= WASM_LIMITS_FLAG_IS_SHARED;
   if (ctx.arg.is64.value_or(false))
-    flags |= WASM_LIMITS_FLAG_IS_64;
+    limits.Flags |= WASM_LIMITS_FLAG_IS_64;
   if (ctx.arg.pageSize != WasmDefaultPageSize)
-    flags |= WASM_LIMITS_FLAG_HAS_PAGE_SIZE;
-  writeUleb128(os, flags, "memory limits flags");
-  writeUleb128(os, numMemoryPages, "initial pages");
-  if (hasMax)
-    writeUleb128(os, maxMemoryPages, "max pages");
-  if (ctx.arg.pageSize != WasmDefaultPageSize)
-    writeUleb128(os, llvm::Log2_64(ctx.arg.pageSize), "page size");
+    limits.Flags |= WASM_LIMITS_FLAG_HAS_PAGE_SIZE;
+  if (limits.AdmBits)
+    limits.Flags |= WASM_LIMITS_FLAG_HAS_ADM;
+  if (ctx.arg.memtagMemory)
+    limits.Flags |= WASM_LIMITS_FLAG_HAS_MEMTAG;
+  return limits;
+}
+
+void MemorySection::writeBody() {
+  writeUleb128(bodyOutputStream,
+               definitions.size() + (ctx.arg.memoryImport ? 0 : 1),
+               "memory count");
+  if (!ctx.arg.memoryImport)
+    writeLimits(bodyOutputStream, primaryLimits());
+  for (const auto &m : definitions)
+    writeLimits(bodyOutputStream, m.limits());
 }
 
 void TagSection::writeBody() {
@@ -600,8 +767,12 @@ void ExportSection::writeBody() {
   raw_ostream &os = bodyOutputStream;
 
   writeUleb128(os, exports.size(), "export count");
-  for (const WasmExport &export_ : exports)
+  llvm::StringSet<> names;
+  for (const WasmExport &export_ : exports) {
+    if (!names.insert(export_.Name).second)
+      error("duplicate WebAssembly export: " + export_.Name);
     writeExport(os, export_);
+  }
 }
 
 bool StartSection::isNeeded() const { return ctx.sym.startFunction != nullptr; }

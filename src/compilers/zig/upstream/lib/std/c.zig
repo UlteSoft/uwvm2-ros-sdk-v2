@@ -290,10 +290,23 @@ pub const timerfd_clockid_t = switch (native_os) {
     else => clockid_t,
 };
 
-pub const CLOCK = clockid_t;
+// WASIp1 libc takes a pointer to a clock descriptor. The Preview 1 imports
+// themselves still take the uint32 identifier declared in std.os.wasi.
+const WasiLibcClock = extern struct {
+    id: c_int,
+
+    extern "c" const _CLOCK_REALTIME: WasiLibcClock;
+    extern "c" const _CLOCK_MONOTONIC: WasiLibcClock;
+    pub const REALTIME = &_CLOCK_REALTIME;
+    pub const MONOTONIC = &_CLOCK_MONOTONIC;
+    pub const PROCESS_CPUTIME_ID: *const WasiLibcClock = &.{ .id = @intFromEnum(wasi.clockid_t.PROCESS_CPUTIME_ID) };
+    pub const THREAD_CPUTIME_ID: *const WasiLibcClock = &.{ .id = @intFromEnum(wasi.clockid_t.THREAD_CPUTIME_ID) };
+};
+
+pub const CLOCK = if (native_os == .wasi) WasiLibcClock else clockid_t;
 pub const clockid_t = switch (native_os) {
     .linux, .emscripten => linux.clockid_t,
-    .wasi => wasi.clockid_t,
+    .wasi => *const WasiLibcClock,
     .driverkit, .ios, .maccatalyst, .macos, .tvos, .visionos, .watchos => enum(u32) {
         REALTIME = 0,
         MONOTONIC = 6,
@@ -8078,6 +8091,8 @@ pub const pthread_rwlock_t = switch (native_os) {
 };
 
 pub const pthread_attr_t = switch (native_os) {
+    // WASI libc's bits/alltypes.h sizes and aligns the opaque union using unsigned long.
+    .wasi => extern struct { __storage: [if (@sizeOf(c_ulong) == 8) 7 else 9]c_ulong },
     .linux, .emscripten, .dragonfly => extern struct {
         __size: [56]u8,
         __align: c_long,

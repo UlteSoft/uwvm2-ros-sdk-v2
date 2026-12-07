@@ -878,8 +878,41 @@
     "sdk_sha256": "af4edc9b728813deaa7065393481998e78384d9413ec804f257d7d453c576948"
   },
   "sdk_files": {
-    "upstream/compiler/wrnim_lower.nim": "660316f1e9b12bcd285b9edb82c308a004842c0513a18810f07547c3da571150",
+    "upstream/compiler/wrnim_lower.nim": "db07f755fcecf2fdddf78bcf46377f721622729f9474c53cd30e51833da0b11b",
     "runtime/panicoverride.nim": "89979bce61a4725c3ce6b25f375a3047afbba1aea709ba9d6ecc1286f64a69ee",
-    "runtime/entry.c": "f22994cf5c383e9d9036c027dab340948034fcf7b4d42ceac2ae475274185b8f"
+    "runtime/entry.c": "3d9c4e4b6a8e64d157fb9150f748e445206355722b2ee43eaa7053cf87b7bedc",
+    "wrnim.py": "cfbd3b5a26c536240409bad2cdbf715617c4298932321621e41a80246e020441",
+    "build_host.py": "f21305c9c765a1bcbafae0e91e7d5a26e7b89d1f6adb768dc502e96548e2bd41"
+  },
+  "additional_release_files": {
+    "doc/basicopt.txt": "510f2dc07a36ed656121e9dcd345fc2279d92f2b350cd64fb12af25f8755d0eb",
+    "doc/advopt.txt": "9a8b44f9a1ab252e0a58f609c547ce102b5c5896640eb0987eb34e5445b8edab"
+  },
+  "wasi_runtime_patch": {
+    "path": "upstream/lib/system.nim",
+    "upstream_sha256": "1903981e98276212529e16b89a34f62ff96c6989af2867abaebc660d6095a315",
+    "sdk_sha256": "940cd814ab85e626c03bad92c1b4968509105b8d949121c60206bcb9294554f0"
+  },
+  "wasi_library_patches": {
+    "upstream/lib/pure/json.nim": {
+      "upstream_sha256": "c90342627c8fe5c00e1c5b99bac28899728b0b9ca54a491b6176a677a17667c1",
+      "sdk_sha256": "97b285e81166b7933e40dfba225b47ca7ab81593f76362fc06deb6ff8abb05a6"
+    },
+    "upstream/lib/pure/os.nim": {
+      "upstream_sha256": "506684e6679fae93e94553d36660ebc1cb13c88737e416adec9144815ea7a682",
+      "sdk_sha256": "f3c3c4bbed2b13e76b948b770c72a699aa31a309435c2665882a0dd94a556caa"
+    },
+    "upstream/lib/std/private/oscommon.nim": {
+      "upstream_sha256": "c986ab4ef165bcf237e8dfa17cbcfeff531ed21c764d57091fd3fa40b6dadf26",
+      "sdk_sha256": "a9792d378259dde1287263ed0fcd140d2d71383b38d46b32fa863a42d8fe9b81"
+    },
+    "upstream/lib/std/private/osfiles.nim": {
+      "upstream_sha256": "53343cea36ae5167dd6c0e84696c585e50c3ceab1bdb9582541be9cd6e7da0b9",
+      "sdk_sha256": "281dd933db8892201d684b7d97ca6110d92ba5f929212c5f76037cccc0694b75"
+    },
+    "upstream/lib/std/sysrand.nim": {
+      "upstream_sha256": "a9a561e279ac759c17210dbd18b44667efe213689b375b6ee6ec2acf3fae728e",
+      "sdk_sha256": "44a9cf6d7f70ebf776d3cc0acf8cb24c3e19bb6445322f69049b10d97244eb68"
+    }
   }
 }

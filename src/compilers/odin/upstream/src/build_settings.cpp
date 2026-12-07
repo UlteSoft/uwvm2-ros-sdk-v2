@@ -899,6 +899,13 @@ gb_global TargetMetrics target_freestanding_wasm64 = {
 	str_lit("wasm64-unknown-unknown"),
 };
 
+gb_global TargetMetrics target_wasi_wasm64 = {
+	TargetOs_wasi,
+	TargetArch_wasm64,
+	8, 8, 16, 512,
+	str_lit("wasm64-unknown-wasi"),
+};
+
 gb_global TargetMetrics target_js_wasm64p32 = {
 	TargetOs_js,
 	TargetArch_wasm64p32,
@@ -997,6 +1004,7 @@ gb_global NamedTargetMetrics named_targets[] = {
 	{ str_lit("freestanding_wasm64"),    &target_freestanding_wasm64 },
 	{ str_lit("js_wasm64p32"),           &target_js_wasm64p32 },
 	{ str_lit("wasi_wasm64p32"),         &target_wasi_wasm64p32 },
+	{ str_lit("wasi_wasm64"),            &target_wasi_wasm64 },
 
 	{ str_lit("freestanding_amd64_sysv"),  &target_freestanding_amd64_sysv },
 	{ str_lit("freestanding_amd64_win64"), &target_freestanding_amd64_win64 },

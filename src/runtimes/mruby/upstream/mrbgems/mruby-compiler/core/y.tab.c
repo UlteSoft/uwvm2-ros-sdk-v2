@@ -71,7 +71,9 @@
 #ifdef PARSER_DEBUG
 # define YYDEBUG 1
 #endif
+#ifndef YYSTACK_USE_ALLOCA
 #define YYSTACK_USE_ALLOCA 1
+#endif
 
 #include <ctype.h>
 #include <stddef.h>

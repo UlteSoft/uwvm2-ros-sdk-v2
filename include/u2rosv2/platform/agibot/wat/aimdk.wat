@@ -1,0 +1,12 @@
+(module
+  (import "uwvm_ros_v2.platform_extension.agibot.v1" "version" (func $version (result i32)))
+  (import "uwvm_ros_v2.platform_extension.agibot.v1" "cdr.decode" (func $decode (param i64 i32 i64 i64 i64 i64 i64) (result i32)))
+  (import "uwvm_ros_v2.platform_extension.agibot.v1" "cdr.encode" (func $encode (param i64 i32 i64 i64 i64 i64 i64) (result i32)))
+  (type $io (func (param i64 i32 i64 i64 i64 i64 i64) (result i32)))
+  (import "uwvm_ros_v2.platform_extension.agibot.v1" "feedback.submit" (func $fs (type $io)))
+  (import "uwvm_ros_v2.platform_extension.agibot.v1" "feedback.take" (func $ft (type $io)))
+  (import "uwvm_ros_v2.platform_extension.agibot.v1" "command.submit" (func $cs (type $io)))
+  (import "uwvm_ros_v2.platform_extension.agibot.v1" "command.result" (func $cr (type $io)))
+  (export "feedback.submit" (func $fs)) (export "feedback.take" (func $ft))
+  (export "command.submit" (func $cs)) (export "command.result" (func $cr))
+  (export "version" (func $version)) (export "decode" (func $decode)) (export "encode" (func $encode)))

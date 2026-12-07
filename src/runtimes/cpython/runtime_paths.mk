@@ -11,3 +11,10 @@ $(error The locked logical CPython source prefix must be supplied explicitly)
 endif
 
 Modules/getpath.o: private VPATH := $(UWVM_PYTHON_LOGICAL_SOURCE)
+
+# These extensions normally pass companion libraries to the Python executable
+# at link time. SDK clients link libpython directly, so include the same target
+# objects in it. The HMAC dependency list also covers the standalone hashes.
+UWVM_PYTHON_EXTENSION_OBJS = $(LIBMPDEC_OBJS) $(LIBHACL_HMAC_OBJS)
+LIBRARY_OBJS += $(UWVM_PYTHON_EXTENSION_OBJS)
+$(LIBRARY): $(UWVM_PYTHON_EXTENSION_OBJS)

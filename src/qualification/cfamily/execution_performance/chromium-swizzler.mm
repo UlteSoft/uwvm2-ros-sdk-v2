@@ -28,10 +28,11 @@ int main()
     if (!object || dispatch(target, object, 32) != 2928)
         abort();
     const unsigned count = 4096;
-    uint64_t start = bench_tick();
+    struct bench_interval interval;
+    bench_start(&interval);
     uint64_t sum = dispatch(target, object, count);
-    uint64_t end = bench_tick();
+    bench_stop(&interval);
     object_dispose(object);
-    bench_result("objcpp workload=chromium-swizzler", count, sum, start, end);
+    bench_result("objcpp workload=chromium-swizzler", count, sum, &interval);
     return 0;
 }

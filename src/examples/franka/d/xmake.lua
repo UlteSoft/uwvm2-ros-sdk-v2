@@ -1,0 +1,11 @@
+set_project("franka-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("franka-observation")
+    set_kind("binary")
+    set_language("d")
+    set_ros_platform("franka")
+    add_files("main.d")
+    set_wros_test_queries("d-runtime")
+    add_wros_tests("int", "aot")
+target_end()

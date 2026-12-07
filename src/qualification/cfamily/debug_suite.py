@@ -21,8 +21,8 @@ from typing import NamedTuple
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import debug_live as live
-from sysroot_suite import (SHARED_MEMORY_PAGES, Target, add_vm_identity_options, capture,
-                           digest, runtime_args, verified_vm, vm_elf_host)
+from sysroot_suite import (SHARED_MEMORY_PAGES, add_vm_identity_options, capture, check_owner, digest,
+                           owner_command, owner_wat, release_inputs, release_targets, runtime_args, verified_vm, vm_elf_host)
 
 PROTOCOL_SOURCE_COMMIT = "454a19a3c8c1ea388472d44589a126554067ef8b"
 SUPPORT = {
@@ -31,7 +31,7 @@ SUPPORT = {
     "test/0017.runtime/run_signed_update_boundaries.py": "121c640ffa9f15af367cae3379a72c943493c19b0797b84aac4eaf90f87298f7",
 }
 CAPABILITIES = ("source-debug", "full-dump-restore", "signed-hot-update")
-PROFILES = [Target(*v) for v in itertools.product((32, 64), (False, True), (False, True), (False, True))]
+PROFILES = release_targets()
 
 
 class Frontend(NamedTuple):
@@ -81,12 +81,11 @@ def installed_sdk(prefix, language):
             "selection_sha256": digest(selection), "frontend_sha256": actual}
 
 
-def inspect_wasm(path, api, profile, source_function):
+def inspect_wasm(path, api, target, source_function):
     from artifacts import sections
     data = path.read_bytes()
-    widths = []
-    imports = list(api.inspect(data, memory_limits=True, memory_types=widths))
-    live.need(widths == [profile.address_bits], f"wrong Wasm memory width: {widths}")
+    profile = target.profile
+    imports = target.inspect_guest(api.inspect, data)
     metadata = {}
     exports = {}
     function_names = {}
@@ -149,15 +148,14 @@ def inspect_wasm(path, api, profile, source_function):
 
 def build_pair(args, target, language, out, api):
     from artifacts import check_object, read_bounded
-    from guest_profile import Profile
     sdk = args.sdks[language]
     config = LANGUAGES[language]
     src = HERE / "debug_fixtures" / ("probe." + config.extension)
     frontend = sdk / "bin" / config.driver
     objc = language in ("objc", "objcpp")
     hosted_threads = objc and target.threads
-    profile = Profile(target.bits, "3.0", target.threads, target.mte, "eh" if target.eh else "noeh")
-    base = [frontend, "--target", f"wasm{target.bits}", "--core", "3.0", "--std", config.standard, "-O0", "-g",
+    profile = target.profile
+    base = [frontend, "--target", target.image, "--core", "3.0", "--std", config.standard, "-O0", "-g",
             "--mte" if target.mte else "--no-mte", "--eh" if target.eh else "--no-eh",
             "--threads" if target.threads else "--no-threads"]
     link = [] if hosted_threads else ["--reactor", "--export", "_start"]
@@ -197,7 +195,7 @@ def build_pair(args, target, language, out, api):
                 result = capture([*base, *link, obj, "-o", path], out, f"link-{n}", args.compile_timeout)
                 build.setdefault("link", []).append(result)
                 live.need(result.get("returncode") == 0, f"generation {n} link failed: {result}")
-            image, layout, functions = inspect_wasm(path, api, profile, config.source_function)
+            image, layout, functions = inspect_wasm(path, api, target, config.source_function)
             if hosted_threads:
                 live.need(any(i["module"] == "wasi" and i["name"] == "thread-spawn" for i in image["imports"]),
                           "threaded Objective-C fixture lacks wasi.thread-spawn")
@@ -225,18 +223,13 @@ def build_pair(args, target, language, out, api):
                                   "same_function_count": len(bodies[0]) == len(bodies[1]), "changed_local_bodies": changed}
         build["owner"] = None
         if target.threads:
-            memory, = [item for item in build["imports"] if item["kind"] == 2]
-            flags, minimum, maximum = memory["limits"]
-            live.need((memory["module"], memory["name"], flags, maximum) ==
-                      ("env", "memory", 7 if target.bits == 64 else 3, SHARED_MEMORY_PAGES),
-                      "invalid shared memory import")
+            memory = target.shared_import(build["imports"])
             wat, owner = out / "owner.wat", out / "owner.wasm"
-            width = "i64 " if target.bits == 64 else ""
-            wat.write_text(f'(module (memory (export "memory") {width}{minimum} {maximum} shared))\n')
-            assembly = capture([args.wrwat, wat, "--target", f"wasm{target.bits}", "--core", "3.0", "--threads",
-                                "-o", owner], out, "assemble-owner", args.compile_timeout)
+            wat.write_text(owner_wat(memory))
+            assembly = capture(owner_command(args.wrwat, out, target), out, "assemble-owner", args.compile_timeout)
             build["assemble_owner"] = assembly
             live.need(assembly.get("returncode") == 0, f"shared memory owner assembly failed: {assembly}")
+            check_owner(api.inspect, owner.read_bytes(), memory)
             build.update(owner=str(owner), owner_sha256=digest(owner))
         build["status"] = "built"
     except Exception as exc:
@@ -256,16 +249,19 @@ def classify_launch_failure(row, target, log):
     if row["engine"] == "int" and row["capability"] == "signed-hot-update":
         patterns.append(("interpreter-signed-update-unsupported", "update requires LLVM full, key/contract/scope and an independent direct-parent Unix stream"))
     if row["engine"] == "aot" and row["capability"] == "signed-hot-update" and row.get("operations") == []:
-        diagnostic = "uwvm: [error] production update profile requires a single owned module without a start section"
-        if diagnostic in clean.splitlines():
-            if target.threads and "--wasm-preload-library" in row.get("argv", ()):
-                limitation = "production-update-requires-single-owned-module"
-            elif row.get("launch_start_section") is not None:
-                limitation = "production-update-requires-no-start-section"
-            else:
-                return None
-            row["vm_diagnostic"] = diagnostic
-            return limitation
+        legacy = "uwvm: [error] production update profile requires a single owned module without a start section"
+        if target.threads and "--wasm-preload-library" in row.get("argv", ()):
+            limits = (legacy, "uwvm: [error] production update profile requires a single owned module")
+            limitation = "production-update-requires-single-owned-module"
+        elif row.get("launch_start_section") is not None and row.get("unsupported_start_shape"):
+            limits = (legacy, "uwvm: [error] production update profile refuses an executable start section")
+            limitation = "production-update-requires-declarative-start"
+        else:
+            limits = ()
+        for diagnostic in limits:
+            if diagnostic in clean.splitlines():
+                row["vm_diagnostic"] = diagnostic
+                return limitation
     for code, expected in patterns:
         for line in clean.splitlines():
             if expected in line:
@@ -291,15 +287,12 @@ def run_cell(args, target, language, engine, capability, build, out, support):
     snapshot, launch, protocol = support
     try:
         base = list(map(str, runtime_args(args.vm, engine, target, build["imports"], build["owner"],
-                                          build["generations"][0]["wasm"])))
+                                          build["generations"][0]["wasm"],
+                                          llvm_policy="fast-compile" if capability == "signed-hot-update" else None)))
         if capability == "full-dump-restore" and not any(i["module"] == "wasi_snapshot_preview1" for i in build["imports"]):
             # A visible WASIp1 environment needs a source-bound builtin import
             # to be captured. This guest and its optional memory-only owner have none.
             base[base.index("--wasip1-single-enable")] = "--wasip1-single-disable"
-        if engine == "aot" and capability != "signed-hot-update":
-            # Use the VM's diagnostic defaults, as the upstream restore and stepping runners do.
-            i = base.index("--runtime-llvm-jit-policy")
-            del base[i:i + 2]
         if capability == "signed-hot-update":
             live.update_probe(args, row, build, base, folder, protocol)
             layout = build["update_layout"]
@@ -435,7 +428,7 @@ def main():
     args.selections = {lang: installed_sdk(sdk, lang) for lang, sdk in args.sdks.items()}
     support = support_modules(args.vm_support)
     planned = len(targets) * len(languages) * len(args.engines) * len(args.capabilities)
-    metadata = {"schema": "wros-cfamily-debug-v1", "round": args.round_id,
+    metadata = {"schema": "wros-cfamily-debug-v1", "release_profiles": release_inputs(), "round": args.round_id,
                 "started_utc": datetime.now(timezone.utc).isoformat(), "vm": args.identity, "host": args.host,
                 "isolation": isolation_receipt(), "runner": args.runner, "support_sha256": SUPPORT,
                 "protocol_source_commit": PROTOCOL_SOURCE_COMMIT, "installed_selections": args.selections,

@@ -28,9 +28,12 @@ namespace llvm {
 class WebAssemblyTargetMachine;
 class ModulePass;
 class FunctionPass;
+class CallBase;
 
 // LLVM IR passes.
 ModulePass *createWebAssemblyLowerEmscriptenEHSjLj();
+bool isWebAssemblyLongjmpableCall(const CallBase &Call);
+bool prepareWebAssemblySjLjCleanupPHIs(Function &F);
 ModulePass *createWebAssemblyAddMissingPrototypes();
 ModulePass *createWebAssemblyFixFunctionBitcasts();
 FunctionPass *createWebAssemblyOptimizeReturned();
@@ -81,6 +84,9 @@ FunctionPass *createWebAssemblyVecReduce();
 FunctionPass *createWebAssemblyDebugFixup();
 FunctionPass *createWebAssemblyPeephole();
 ModulePass *createWebAssemblyMCLowerPrePass();
+
+ModulePass *createWebAssemblyOutlineByValPass();
+void initializeWebAssemblyOutlineByValPass(PassRegistry &);
 
 ModulePass *createWebAssemblyGlobalsTaggingPass();
 void initializeWebAssemblyGlobalsTaggingPass(PassRegistry &);

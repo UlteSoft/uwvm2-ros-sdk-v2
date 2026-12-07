@@ -370,6 +370,8 @@ void MappingTraits<WasmYAML::LocalDecl>::mapping(
 void MappingTraits<WasmYAML::Limits>::mapping(IO &IO,
                                               WasmYAML::Limits &Limits) {
   IO.mapOptional("Flags", Limits.Flags, 0);
+  if (Limits.Flags & wasm::WASM_LIMITS_FLAG_HAS_ADM)
+    IO.mapRequired("AdmBits", Limits.AdmBits);
   IO.mapRequired("Minimum", Limits.Minimum);
   if (!IO.outputting() || Limits.Flags & wasm::WASM_LIMITS_FLAG_HAS_MAX)
     IO.mapOptional("Maximum", Limits.Maximum);
@@ -556,6 +558,8 @@ void ScalarBitSetTraits<WasmYAML::LimitFlags>::bitset(
   BCase(IS_SHARED);
   BCase(IS_64);
   BCase(HAS_PAGE_SIZE);
+  BCase(HAS_ADM);
+  BCase(HAS_MEMTAG);
 #undef BCase
 }
 

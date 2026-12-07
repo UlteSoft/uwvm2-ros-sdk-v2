@@ -684,14 +684,14 @@ func Build(pkgName, outpath, tmpdir string, config *compileopts.Config) (BuildRe
 	ldflags := append(config.LDFlags(), "-o", result.Executable)
 
 	if config.Options.BuildMode == "c-shared" {
-		if !strings.HasPrefix(config.Triple(), "wasm32-") {
+		if !config.IsWasm() {
 			return result, fmt.Errorf("buildmode c-shared is only supported on wasm at the moment")
 		}
 		ldflags = append(ldflags, "--no-entry")
 	}
 
 	if config.Options.BuildMode == "wasi-legacy" {
-		if !strings.HasPrefix(config.Triple(), "wasm32-") {
+		if !config.IsWasm() {
 			return result, fmt.Errorf("buildmode wasi-legacy is only supported on wasm")
 		}
 

@@ -1,0 +1,116 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm32-unknown-wasi
+P
+
+RN
+RV NO_DISPATCHING_CALLS
+RV NO_EXCEPTIONS
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_ELABORATION_CODE
+
+U system.pool_global%b	s-pooglo.adb		3f686d0f NE OL PK
+W system%s		system.ads		system.ali
+W system.memory%s	s-memory.adb		s-memory.ali
+W system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
+
+U system.pool_global%s	s-pooglo.ads		2e7e33e4 EB EE OL PF PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W system%s		system.ads		system.ali
+Z system.put_images%s	s-putima.adb		s-putima.ali
+W system.storage_elements%s  s-stoele.ads	s-stoele.ali
+W system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
+
+D ada.ads		20000101000000 76789da1 ada%s
+D a-except.ads		20000101000000 c2853d17 ada.exceptions%s
+D a-finali.ads		20000101000000 bf4f806b ada.finalization%s
+D a-stream.ads		20000101000000 119b8fb3 ada.streams%s
+D a-string.ads		20000101000000 90ac6797 ada.strings%s
+D a-sttebu.ads		20000101000000 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20000101000000 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20000101000000 9eaa38c6 ada.tags%s
+D a-unccon.ads		20000101000000 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20000101000000 44f60a17 interfaces%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-finroo.ads		20000101000000 4ff27390 system.finalization_root%s
+D s-memory.ads		20000101000000 18949c1a system.memory%s
+D s-pooglo.ads		20000101000000 91708d21 system.pool_global%s
+D s-pooglo.adb		20000101000000 5f7651ec system.pool_global%b
+D s-putima.ads		20000101000000 17291fe4 system.put_images%s
+D s-stoele.ads		20000101000000 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20000101000000 e9fa2dd8 system.storage_pools%s
+D s-unstyp.ads		20000101000000 fa2a7f59 system.unsigned_types%s
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [storage_size system__pool_global 55 24 none]
+G c Z s b [allocate system__pool_global 59 25 none]
+G c Z s b [deallocate system__pool_global 65 25 none]
+G c Z s s [unbounded_no_reclaim_poolDF system__pool_global 52 9 none]
+G c Z s s [unbounded_no_reclaim_poolIP system__pool_global 52 9 none]
+X 3 a-finali.ads
+53U14*Initialize<12|44p14>
+54U14*Finalize<12|43p14>
+X 11 system.ads
+65K9*System 173e11 14|35r6 36r6 38r9 53r6 57r14 61r26 62r22 63r22 67r22 68r22
+. 69r22 78r5 15|32r6 32r32 33r6 35r14 37r24 45r26 53r25 54r25 85r29 89r34
+. 107r22 111r11 125r29 128r41 156r5
+91M9*Address 14|61r33 67r29 15|45r33 53r32 54r32 85r36 89r41 107r29 125r36
+. 128r48
+94m4*Null_Address{91M9} 15|67r22
+96N4*Storage_Unit 15|89r56 128r63
+106V14*"="{boolean} 15|67r20
+X 12 s-finroo.ads
+42U14*Adjust
+X 13 s-memory.ads
+43K16*Memory 105e18 15|33w13 61r20 61r34 130r13 134r10
+46M9*size_t 15|61r41
+51V13*Alloc{11|91M9} 101i<c,__gnat_malloc>22 15|61s27
+66U14*Free 102i<c,__gnat_free>22 15|130s20 134s17
+74V13*Realloc{11|91M9} 103i<c,__gnat_realloc>22
+X 14 s-pooglo.ads
+38K16*Pool_Global 11|65k9 14|78l12 78e23 15|35b21 156l12 156t23
+52R9*Unbounded_No_Reclaim_Pool<18|42R9> 3|53P14 54P14 12|42p14 14|53e61 55P24
+. 56r14 59P25 60r29 65P25 66r29 76r33 15|44r29 106r29 143r15
+55V24*Storage_Size{17|53I12}<18|60p13> 56>7 15|142b24 154l8 154t20
+56r7 Pool{52R9} 15|143b7 146r29
+59U25*Allocate<18|46p14> 60=7 61<7 62>7 63>7 15|43b25 99l8 99t16
+60r7 Pool{52R9} 15|44b7 50r29
+61m7 Address{11|91M9} 15|45b7 94m10 97m10
+62i7 Storage_Size{17|53I12} 15|46b7 52r42
+63i7 Alignment{17|53I12} 15|47b7 57r10 58r41 74r10 79r55 80r62
+65U25*Deallocate<18|53p14> 66=7 67>7 68>7 69>7 15|105b25 136l8 136t18
+66r7 Pool{52R9} 15|106b7 112r29
+67m7 Address{11|91M9} 15|107b7 128r15 134r23
+68i7 Storage_Size{17|53I12} 15|108b7 113r29
+69i7 Alignment{17|53I12} 15|109b7 120r10
+76r4*Global_Pool_Object{52R9}
+X 15 s-pooglo.adb
+37K12 SSE=37:31 46r22 47r22 49r11 108r22 109r22 144r15 153r14
+52i7 Aligned_Size{17|53I12} 58m10 58r26 61r49
+53m7 Aligned_Address{11|91M9} 78m10 88r16 94r21
+54m7 Allocated{11|91M9} 61m7 67r10 79r25 80r30 91r30 97r21
+85m13 Saved_Address{11|91M9} 86m33 86r33 87m17 87r17 91m13
+125m13 Saved_Address{11|91M9} 126m33 126r33 127m17 127r17 130r26
+X 17 s-stoele.ads
+40K16*Storage_Elements 14|36w13 57r21 62r29 63r29 68r29 69r29 15|37r31 111r18
+. 17|90e28
+51I9*Storage_Offset<integer> 15|89r18 128r25
+53I12*Storage_Count{51I9} 14|57r38 62r46 63r46 68r46 69r46 15|46r26 47r26
+. 52r25 108r26 109r26 144r19 153r18
+71V14*"-"{11|91M9} 15|89r16 128r23
+82M9*Integer_Address 15|79r38 80r45
+84V13*To_Address{11|91M9} 15|78s29
+87V13*To_Integer{82M9} 15|79s13 80s18
+X 18 s-stopoo.ads
+39K16*Storage_Pools 14|35w13 53r13 15|32w13 32r39 18|100e25
+42H9*Root_Storage_Pool<3|50R9> 14|53r27 18|67e62
+

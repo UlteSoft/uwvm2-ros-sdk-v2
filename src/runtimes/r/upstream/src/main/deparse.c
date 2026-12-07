@@ -1612,7 +1612,8 @@ static void vector2buff(SEXP vector, LocalParseData *d)
 {
     // Known here:  TYPEOF(vector)  is one of the 6 atomic *SXPs
     const char *strp;
-    char *buff = 0, hex[64]; // 64 is more than enough
+    const void *vmax = vmaxget();
+    char *buff = NULL, hex[64]; // 64 is more than enough
     int i, d_opts_in = d->opts,
 	tlen = length(vector),
 	quote = isString(vector) ? '"' : 0;
@@ -1763,7 +1764,7 @@ static void vector2buff(SEXP vector, LocalParseData *d)
 	    } else if(TYPEOF(vector) == CPLXSXP &&
 		      (ISNAN(COMPLEX(vector)[i].r) || !R_FINITE(COMPLEX(vector)[i].i)) ) {
 		if (!buff)
-		    buff = alloca(NB2);
+		    buff = R_alloc(NB2, sizeof(char));
 		strp = EncodeNonFiniteComplexElement(COMPLEX(vector)[i], buff);
 	    } else if (allNA && TYPEOF(vector) == STRSXP &&
 		       STRING_ELT(vector, i) == NA_STRING) {
@@ -1823,6 +1824,7 @@ static void vector2buff(SEXP vector, LocalParseData *d)
 	if(need_c  ) print2buff(")", d);
 	if(surround) print2buff(")", d);
     }
+    vmaxset(vmax);
     if(attr >= STRUC_ATTR) attr2(vector, d, (attr == STRUC_ATTR));
     if (STR_names) d->opts = d_opts_in;
     UNPROTECT(1); /* nv */

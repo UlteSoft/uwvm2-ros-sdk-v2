@@ -470,7 +470,7 @@ public class CodeGenerationVisitor implements ExprVisitor, StatementVisitor {
     }
 
     private boolean needsCallSiteId() {
-        return managed;
+        return context.hasNativeExceptions() && managed;
     }
 
     @Override
@@ -1637,7 +1637,7 @@ public class CodeGenerationVisitor implements ExprVisitor, StatementVisitor {
             if (location.getFileName() == null) {
                 writer.nosource();
             } else {
-                writer.source(location.getFileName(), location.getLine());
+                writer.source(context.debugSource(location.getFileName()), location.getLine());
             }
         }
         locationStack.push(new LocationStackEntry(location));
@@ -1654,7 +1654,7 @@ public class CodeGenerationVisitor implements ExprVisitor, StatementVisitor {
                 if (entry.location.getFileName() == null) {
                     writer.nosource();
                 } else {
-                    writer.source(entry.location.getFileName(), entry.location.getLine());
+                    writer.source(context.debugSource(entry.location.getFileName()), entry.location.getLine());
                 }
             }
         } else {

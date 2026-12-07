@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "host": "linux-armhf",
+  "packages": {
+    "wrzig": {
+      "format": "tar.xz",
+      "member": "wrzig",
+      "compressed_bytes": 1461608,
+      "compressed_sha256": "5f0df05fe35f28713d496676f2e2601a43814aeac4ee95c8dc2390b1cdaaa5ec",
+      "bytes": 4303284,
+      "sha256": "03c6ac37b07be26d73e6a7b62f8789433ad9ee2fbe019ae5a44ae89606d1248c",
+      "path": "bin/packages/linux-armhf/wrzig/wrzig-03c6ac37b07be26d73e6.tar.xz",
+      "host": "linux-armhf"
+    },
+    "wros-zig-mte": {
+      "format": "tar.xz",
+      "member": "wros-zig-mte",
+      "compressed_bytes": 3388360,
+      "compressed_sha256": "99d764ae50e1ac1971b40e8448d73999920e323240c42f6bc694d94dd45cad6f",
+      "bytes": 11754224,
+      "sha256": "c4d4f4473a41b7c49e7a203b96e7210dbc608b0e26b461737c1d65c33184d476",
+      "path": "bin/packages/linux-armhf/wrzig/wros-zig-mte-c4d4f4473a41b7c49e7a.tar.xz",
+      "host": "linux-armhf"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "tinygo-frontend": {
+    "bytes": 9890372,
+    "compressed_bytes": 2770364,
+    "compressed_sha256": "fd1b3a1f5eaa337d6d143c7ac99369c6438a51e7b304dbfdeeb9f05f52f3b12b",
+    "format": "tar.xz",
+    "host": "linux-arm",
+    "member": "frontend",
+    "path": "bin/packages/linux-arm/wrgo/tinygo/frontend-fd1b3a1f5eaa337d6d14.tar.xz",
+    "sha256": "e909bf2bd41ed16b471093a419fb28065767609525f9a68a992bd3666957e070"
+  },
+  "tinygo-prepare-ir": {
+    "bytes": 18936,
+    "compressed_bytes": 6324,
+    "compressed_sha256": "c528c8e25497f01b2db1e85720da8d83d6d5332a4d2a2da5dbcfdd6590e77a72",
+    "format": "tar.xz",
+    "host": "linux-arm",
+    "member": "prepare-ir",
+    "path": "bin/packages/linux-arm/wrgo/tinygo/prepare-ir-c528c8e25497f01b2db1.tar.xz",
+    "sha256": "ac7915a5b189563c0409e0c8f569baa8dc3e66672656a739e2fa31b958bfc075"
+  }
+}

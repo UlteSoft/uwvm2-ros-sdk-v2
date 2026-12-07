@@ -82,9 +82,7 @@ func Readlinkat(dirfd int, path string, buf []byte) (int, error) {
 
 }
 
-type (
-	size = uint32
-)
+type ()
 
 //go:wasmimport wasi_snapshot_preview1 path_readlink
 //go:noescape

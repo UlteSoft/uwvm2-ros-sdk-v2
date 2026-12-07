@@ -9,14 +9,331 @@
   },
   "archive_sha256": "df3899ce646abce8486600eb7fc91dc6076d663e0f126c3dd35c7d3af939c06d",
   "upstream_blob_index": "upstream.git-blobs",
-  "selected_text_files": 1196,
+  "selected_text_files": 1201,
+  "host_toolchain": {
+    "linux-x86_64": {
+      "dotnet_sdk": {
+        "repository": "https://github.com/dotnet/sdk",
+        "version": "10.0.404",
+        "build_commit": "2ab2854867733112c84ac12c4273d7970ac3afdf",
+        "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
+        "sha256": "c0610757a818fde4b960d27a0ac421f273068a05dc5ec7abafc01dbf84e9cb4d"
+      },
+      "mono_runtime_pack": "Microsoft.NETCore.App.Runtime.Mono.wasi-wasm/10.0.15",
+      "mono_aot_cross_pack": "Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.wasi-wasm/10.0.15",
+      "illink": {
+        "version": "10.0.15",
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.net.illink.tasks/10.0.15/microsoft.net.illink.tasks.10.0.15.nupkg",
+        "sha256": "214a4264933e9143fc1c39ba31e37640d03b6b71b4ec834c21d2bc07987f2ed9",
+        "managed_build_files": {
+          "illink.dll": "3b0c1912dff4f762ca4a83233fa5d04ea5b38220e78aa50f7ebba59d15762691",
+          "ILLink.Tasks.dll": "83e835227784e2176e7eeb2b115c418a2b7c03ddc84bf0b39bb9d056b3fa5ac0"
+        }
+      },
+      "mono_llvm_sdk": {
+        "repository": "https://github.com/dotnet/llvm-project",
+        "commit": "2cfe42ea4a7fe364dcb197beca469af8edec0ad6",
+        "license": "Apache-2.0 WITH LLVM-exception",
+        "version": "19.1.0-alpha.1.25461.1",
+        "host": "linux-x64",
+        "url": "https://pkgs.dev.azure.com/dnceng/9ee6d478-d288-47f7-aacc-f6e6d082ae6d/_packaging/299b99f1-f3f1-4630-81e2-4fb223c52e70/nuget/v3/flat2/runtime.linux-x64.microsoft.netcore.runtime.mono.llvm.sdk/19.1.0-alpha.1.25461.1/runtime.linux-x64.microsoft.netcore.runtime.mono.llvm.sdk.19.1.0-alpha.1.25461.1.nupkg",
+        "sha256": "0ab321b6a5b4a7cb159b12c5c1e14daa034a50bfae3afecd0b8737649b4811cc"
+      }
+    }
+  },
   "local_source_modifications": [
+    {
+      "path": "src/mono/CMakeLists.txt",
+      "upstream_blob": "781cddbfd54685501045bab70967531ccfd75a0f",
+      "modified_sha256": "5b4d0009e59c474a0e797f6c66756dcffbebd0f66f28866130babb8a140c9d08",
+      "description": "Select native wasm64 widths and match the WASI collector policy to the cross AOT compiler."
+    },
+    {
+      "path": "src/mono/cmake/config.h.in",
+      "upstream_blob": "b5224211265cdb079d3bad288f4f64b48aedcd09",
+      "modified_sha256": "144c8a78eaf87296e988e21c85ac4cf20c1e6a894448132eabec67556c4c2077",
+      "description": "Identify the Core WASIp1 LLVM target requested by the Mono AOT build."
+    },
+    {
+      "path": "src/mono/mono/metadata/abi.c",
+      "upstream_blob": "b910aeebfb62f2f4f305407075fcc787c396e41f",
+      "modified_sha256": "7883bfbd4919e87788fe369fb80f633ef55884fdaaac5f84f5b80db12d19be8a",
+      "description": "Read wasm64 cross-compiler field alignments from the generated guest offsets."
+    },
+    {
+      "path": "src/mono/mono/metadata/class-init.c",
+      "upstream_blob": "77edf8616b5582bd0444842b817798d65a5734e5",
+      "modified_sha256": "a9d3fe206b2a4714e1892d7d588e8bb2bd78a483068a0df4e6e5507b177a10ad",
+      "description": "Use fixed fast-path scratch and owned storage for larger variance dispatch tables."
+    },
+    {
+      "path": "src/mono/mono/metadata/class.c",
+      "upstream_blob": "5600f3dc75dd45f1f47259964639a0a0fa19e2a7",
+      "modified_sha256": "7add0f89cca61e5a761f4ffb86cf56a48db3886cc36d4f0f8e4d289ea830c243",
+      "description": "Give aggregated custom modifiers owned temporary storage until their canonical copy is stored."
+    },
+    {
+      "path": "src/mono/mono/metadata/icall.c",
+      "upstream_blob": "182ede96e90dc5d05e07e868911a17bdbe4e99cd",
+      "modified_sha256": "a3150ee4148d51c46650be325ada739b41a5a9c826fac6d35c4f401f48283081",
+      "description": "Bound native array dimension scratch and give temporary type and field metadata owned storage."
+    },
+    {
+      "path": "src/mono/mono/metadata/marshal-lightweight.c",
+      "upstream_blob": "54e8db81929eb3367ff6b1920c1ebdd799ad5f42",
+      "modified_sha256": "5721dee756a96caba595c6eca94d8d68fd9fdacbcd777d05354936d56d496037",
+      "description": "Use owned native scratch for conversion-local indices during wrapper emission."
+    },
+    {
+      "path": "src/mono/mono/metadata/marshal.c",
+      "upstream_blob": "9a14986eda883de23e65c7d22f45b1b90e748227",
+      "modified_sha256": "f4aa9f4c5f846099bcfa3c4e0d64272ce2378420f70bbfa7c9c4b25ec6d08540",
+      "description": "Own the temporary Swift argument maps until managed wrapper emission completes."
+    },
+    {
+      "path": "src/mono/mono/metadata/memory-manager.c",
+      "upstream_blob": "e7a234661db5a3b115e650ea2c786c88a27732b6",
+      "modified_sha256": "1d95f1077f550d0c744dd57f1685568252ac7e567d902d1f13aba87dee7b127b",
+      "description": "Use fixed fast-path scratch and owned storage for larger assembly context lists."
+    },
+    {
+      "path": "src/mono/mono/metadata/metadata.c",
+      "upstream_blob": "181466118222a4929e6365b744c5f024e2bf2b20",
+      "modified_sha256": "c9e1c5e89aabb5d2b589529205809be81b1c6ebd5144aab7c5608df485db500c",
+      "description": "Give generic instantiations and modifier lists owned temporary storage."
+    },
+    {
+      "path": "src/mono/mono/metadata/native-library.c",
+      "upstream_blob": "4da97338201752f2cd555ac8517f5458612d7c17",
+      "modified_sha256": "de6c90b966e6e9c58a4837fd821397e6cd4b6f615da8006c46bc7a4be8e374af",
+      "description": "Guard null internal_module before reading internal_module->handle on WASI where __Internal lookup may return NULL."
+    },
+    {
+      "path": "src/mono/mono/metadata/object.c",
+      "upstream_blob": "01c225b3928d21f03f342125372867f74239b1d8",
+      "modified_sha256": "7084ead71926bb9595c4c0322b069b7618d6970bb73a5061778ed395b3f492e9",
+      "description": "Bound array copy and reflection call scratch. Register temporary invocation data that can contain managed references with the collector."
+    },
+    {
+      "path": "src/mono/mono/metadata/reflection.c",
+      "upstream_blob": "ea3d4bb282787ec2e28971433588f6eaf464cfd5",
+      "modified_sha256": "afecefaa8cd20c1fbe67fa73642e7540b6341895bd9a22c55fcc22f2695a8c95",
+      "description": "Keep temporary generic type lists in owned storage until normalization completes."
+    },
+    {
+      "path": "src/mono/mono/metadata/sgen-mono.c",
+      "upstream_blob": "e7611b1b98deb428cd2d0e3af2c8c2bc4a1fa70a",
+      "modified_sha256": "e277674c4cec7b55575ac3d3e33843f34d877027bd0d3fba8bc0f9ed5380f868",
+      "description": "Scan the registered native stack of suspended Wasm threads in separate MTE granules for both pinning and root reporting."
+    },
+    {
+      "path": "src/mono/mono/mini/CMakeLists.txt",
+      "upstream_blob": "23b8d15bf708f163078d9f6c6396571c552161a6",
+      "modified_sha256": "6c1e2bc7840c7370af6c0222d9ef0985c99c6200c918dcabc4274d7af6e7e5dc",
+      "description": "Build the native Wasm exception wrapper archive for WASI."
+    },
+    {
+      "path": "src/mono/mono/mini/aot-compiler.c",
+      "upstream_blob": "9598e9d3f20f62434a7069c9b1060c8e51b3b0b8",
+      "modified_sha256": "38e1ab4a4d0c9248553d3354c3990315922db460dbb8ceb7ebf9f8bd6d1c50c5",
+      "description": "Select ADM and MTE for Wasm AOT and serialize cached class metadata after vtable setup for encodable types."
+    },
+    {
+      "path": "src/mono/mono/mini/aot-runtime.c",
+      "upstream_blob": "71e32ebc3b8b563f6625044d85f1719cc82220b3",
+      "modified_sha256": "c1a1608a7f8b279a3b3586f1549e121453a8c66b503d05c89de33856a6a6754d",
+      "description": "Bound asynchronous exception metadata scratch, own decoded type modifiers until canonicalization, and include the largest Wasm table slot in the AOT registration bitmap."
+    },
+    {
+      "path": "src/mono/mono/mini/interp/interp.c",
+      "upstream_blob": "0a12875dcce179f6b9735edce8e22ad253cdd655",
+      "modified_sha256": "4fc652cb7f1f341ab607b3f7a9d7e2928024fd2419d4a67210d9750892db56a6",
+      "description": "Bound Wasm interpreter native frame storage and preserve exception reentry. Own temporary array and marshal metadata buffers."
+    },
+    {
+      "path": "src/mono/mono/mini/jit-icalls.c",
+      "upstream_blob": "a62f6959f2b2b78747eb31bd8c54ed3e5a6b796e",
+      "modified_sha256": "62bfa7c28f7b08dce358d55294619f61141ea030099664b73000e4d6d2f2856f",
+      "description": "Use the metadata array rank type to bound zero lower bounds on the stack."
+    },
+    {
+      "path": "src/mono/mono/mini/llvm-runtime.cpp",
+      "upstream_blob": "b57a442578e2e699b36e1b04b4523593ec1d4943",
+      "modified_sha256": "966c36280c0c567fee2edd15515111ed1c0e5f50b81d052a3ddc1906475bf1fa",
+      "description": "Use the portable C++ exception wrappers in WASI builds. Keep Emscripten annotations and browser callbacks scoped to the browser target."
+    },
+    {
+      "path": "src/mono/mono/mini/method-to-ir.c",
+      "upstream_blob": "c1ace95e11c54e1c53acc05baa766d98492c4cea",
+      "modified_sha256": "16122ebf4bb4113a5173e439419dcab2039503c592eaf962b27359f9b7cad35f",
+      "description": "Identify the synchronous two-word context passed to LLVM-only Wasm delegate adapters."
+    },
+    {
+      "path": "src/mono/mono/mini/mini-generic-sharing.c",
+      "upstream_blob": "8ae3d2cc42006e7dd06175d5e6583637f7d1d025",
+      "modified_sha256": "2af1af337dfce56d13ca1d24e2a263f81b8037d2904a0dd15496a666f4e5d09e",
+      "description": "Keep short generic argument lists on the stack and own storage for longer lists. Resolve LLVM interpreter-entry delegate wrappers through the constructed delegate class."
+    },
+    {
+      "path": "src/mono/mono/mini/mini-llvm-cpp.cpp",
+      "upstream_blob": "80d99c341c6802929424c3f7b173d059be805e32",
+      "modified_sha256": "92185901da9f37efb5b8f1dd0c846045127a4f1da5d807e0ff6fd8c544dda733",
+      "description": "Materialize the caller-owned Wasm value-type argument in tagged LLVM IR before target lowering."
+    },
+    {
+      "path": "src/mono/mono/mini/mini-llvm-cpp.h",
+      "upstream_blob": "9f40accf3043ac81b3f9ef001663b2f33a50c588",
+      "modified_sha256": "94761b0376e2c5ff7353a7873f1df41ef58b309961f9613064b23b8cce703c8f",
+      "description": "Declare the Wasm value-type argument materialization helper."
+    },
+    {
+      "path": "src/mono/mono/mini/mini-llvm.c",
+      "upstream_blob": "f310f7364f5d883c3c5ef58c7e533cb402ad5293",
+      "modified_sha256": "e1dedd1d5043a96d5b0f43eeaafc51a45b680e33385a23d71248c866499f4834",
+      "description": "Record Wasm ADM and select LLVM function instrumentation. Hoist bounded constant non-loop OP_LOCALLOC/OP_LOCALLOC_IMM into the static entry frame, elide sanitize_memtag on proven-pure managed methods without raw pointers or global references, preserve typed by-value struct parameters across Wasm unboxing trampolines, and materialize Wasm by-value copies before stack tagging. Allocate synchronous delegate call descriptors in the tagged entry frame, including in multicast loops."
+    },
+    {
+      "path": "src/mono/mono/mini/mini-llvm.h",
+      "upstream_blob": "5eaa8d309e48a555b8352ecf50d4a353c9b0a4cc",
+      "modified_sha256": "02fd6f015d6fe50677ff8abb4a0d5dc3a727669678f0ecde073e350f3bdbe553",
+      "description": "Pass the selected Wasm ADM and MTE ABI when emitting LLVM bitcode."
+    },
+    {
+      "path": "src/mono/mono/mini/mini-runtime.c",
+      "upstream_blob": "7cf63847ff61b9ceb2f43269fceb4638d550240a",
+      "modified_sha256": "456429bec4ae59b0ba09616dbeb04e0e5d284d1f4185463902aec4732c75e11a",
+      "description": "Use target SIMD feature bits for scalar runs, bound LLVM invocation scratch, and keep large managed return values rooted."
+    },
+    {
+      "path": "src/mono/mono/mini/mini-wasm.h",
+      "upstream_blob": "a3c1c56f506533ccdc15a19ab1bcd04c041f39c0",
+      "modified_sha256": "97d83f9e33aee24317dd6a77b0deb6ac5720037538f9436970d23ba0887bf76c",
+      "description": "Set LLVM's wasm64 WASIp1 triple and target layout for the 64-bit native integer ABI."
+    },
+    {
+      "path": "src/mono/mono/mini/mini.h",
+      "upstream_blob": "65b38b751e8c454ab848feb14df047768efd4627",
+      "modified_sha256": "8d0a9f2c6ab6945c9efdd513df3b057b2a870f5acedff5a37953f60c4441318e",
+      "description": "Record the lifetime of call-local delegate adapter descriptors in Mono IR."
+    },
+    {
+      "path": "src/mono/mono/sgen/sgen-marksweep.c",
+      "upstream_blob": "c74ff69af7f8e0bea8a9a20b4c831f2562fad4cf",
+      "modified_sha256": "f67c26b920f4df9bf5b8e1025f0ea54e78e87a7184a77ec92dd617e13278f9f6",
+      "description": "Bound Wasm card-table scratch by the Mono allocation granule and keep variable diagnostic counters in owned storage."
+    },
     {
       "path": "src/mono/mono/sgen/sgen-qsort.c",
       "upstream_blob": "dfcc9371d02271f69b82f5aa8567b7d98540b9a1",
-      "modified_sha256": "646f0eb65c04f3f97a4c07855a3ae775fdee27e921f7dae313fca649ed97ff68",
-      "description": "Use wasi-libc qsort for bounded SGen scratch storage on wasm32 WASI."
+      "modified_sha256": "55086864e856a74e575c5bdd58f8c18259df532f65a35ed2817b1cf55037cb0d",
+      "description": "Use wasi-libc qsort for bounded SGen scratch storage on both Wasm pointer widths."
+    },
+    {
+      "path": "src/mono/mono/utils/lock-free-alloc.c",
+      "upstream_blob": "193b3d6aed3f74ff59cbead166c1c190739f7dd9",
+      "modified_sha256": "759913877f115762eb5fc8b5edbd19aeed3397c567fea5d01a2c75c4a51023a2",
+      "description": "Give allocator diagnostics zeroed owned storage and stop at the first invalid free-list index."
+    },
+    {
+      "path": "src/mono/mono/utils/mono-mmap-wasm.c",
+      "upstream_blob": "b2ca24cd64024323ae6ab473275b77034058cf8d",
+      "modified_sha256": "1c3128df4333f483ac6d94931fb2edfe6bdc57e10e825e8d6173bdc8f99a52f5",
+      "description": "Share the fixed Mono Wasm allocation granule with the collector."
+    },
+    {
+      "path": "src/mono/mono/utils/mono-mmap.h",
+      "upstream_blob": "5a49853b0474f7fa356f9b3c89d396bf767d423b",
+      "modified_sha256": "4e7ffa3e3df0346fbe54fbb602f2b8b79ffee9d2b59a79efb2cc6442a5b2510d",
+      "description": "Define the Mono Wasm allocation granule independently of the VM memory page size."
+    },
+    {
+      "path": "src/mono/mono/utils/mono-threads-wasm.S",
+      "upstream_blob": "8752b03f124b780358698294299810c58cec0b6f",
+      "modified_sha256": "ea3959f7362b9dff079ef3fdc87e170f96a9d813d457bca0a9f49d62686aa3aa",
+      "description": "Use the runtime's pointer width for the WebAssembly stack bounds helpers."
+    },
+    {
+      "path": "src/mono/wasi/runtime/stubs.c",
+      "upstream_blob": "b5978c9c0e72586a8c779d0bfcc68b71e45d373f",
+      "modified_sha256": "56e35bcd4645af2cc4c85897d69be3d5b3d30b1530f78dc1a2d4605fdda810ec",
+      "description": "Use the WASIp1 libc POSIX semaphore and errno implementations for both pointer widths."
+    },
+    {
+      "path": "src/native/external/zlib-ng/cmake/detect-arch.cmake",
+      "upstream_blob": "f80ee4a05a72cf4581a78df33b834ee32b8bb1ee",
+      "modified_sha256": "a3c0f3b146ffd33d3da568e3aecbb1f464c5cd70ab71c9cbade3e9ef1eadc6f4",
+      "description": "Select the generic zlib-ng implementation for wasm64."
+    },
+    {
+      "path": "src/native/libs/CMakeLists.txt",
+      "upstream_blob": "cf8b2b47fbd67b53f88d57206ecf198069f3b2ee",
+      "description": "Build the invariant WASIp1 PAL without the ICU-dependent globalization library.",
+      "modified_sha256": "2eab6412fd8066a000db130dad40077bfd5c8e27bde150f75caa539fa251e4f0"
+    },
+    {
+      "path": "src/native/libs/Common/pal_error_common.h",
+      "upstream_blob": "7541132da7b188187fe28af4773eede0047642e2",
+      "modified_sha256": "3f3a1da9618ede61895f7d82ce18c15c6b7d507903adacf5a6c8510f4e723c66",
+      "description": "Keep POSIX errno conversion available when WROS WASIp1 provides no name-resolution header."
+    },
+    {
+      "path": "src/native/libs/System.Native/CMakeLists.txt",
+      "upstream_blob": "1407d50e04d2c33f522111e73d761ad3fee73908",
+      "modified_sha256": "8adaf8c4328c2ff7da14460a205bcf3646e4f568060d2faeed40465ebcdd9bac",
+      "description": "Exclude POSIX network PAL implementations from WROS WASIp1."
     }
   ],
-  "qualification": "pending"
+  "qualification": "pending",
+  "managed_build_packages": {
+    "humanizer.core/2.14.1/humanizer.core.2.14.1.nupkg": "117be88dd74fbbef492a0386f4d4908144df5aad51a4e630eda7710cf28327aa",
+    "microsoft.bcl.asyncinterfaces/9.0.0/microsoft.bcl.asyncinterfaces.9.0.0.nupkg": "06c5cd3961207c5ab7633ed54ed2ba9bfa2fe3f7ab46ac81ce2796488a667355",
+    "microsoft.codeanalysis/4.14.0/microsoft.codeanalysis.4.14.0.nupkg": "11963e6e139a7b60df6523a64f134b1fa2998152f40b06ceec3a93f3bb466b61",
+    "microsoft.codeanalysis.analyzers/5.0.0-2.26461.103/microsoft.codeanalysis.analyzers.5.0.0-2.26461.103.nupkg": "8708a5efee3f0460e8b05382fd8ae16e1107ccf483572d7ada3a5be735f3b94f",
+    "microsoft.codeanalysis.common/4.14.0/microsoft.codeanalysis.common.4.14.0.nupkg": "9deff3c47dc6aa8181e0e7a69c4f28244946e666a2fbfebb01268aab098bd811",
+    "microsoft.codeanalysis.csharp/4.14.0/microsoft.codeanalysis.csharp.4.14.0.nupkg": "e4cce3dd791860b9300d6875eebd4d11749b5f0c166103e23a6912325828d496",
+    "microsoft.codeanalysis.csharp.codestyle/4.14.0/microsoft.codeanalysis.csharp.codestyle.4.14.0.nupkg": "6fb78401fb00cbc30d93b132b1c4da71328e7fedddddd38dfe0d261be2a5fb73",
+    "microsoft.codeanalysis.csharp.workspaces/4.14.0/microsoft.codeanalysis.csharp.workspaces.4.14.0.nupkg": "68d6d5d5ad32601b347e941ac06e8b5dc6f2a04f1e9fe6054a9579bdc604e09e",
+    "microsoft.codeanalysis.netanalyzers/10.0.113/microsoft.codeanalysis.netanalyzers.10.0.113.nupkg": "76b2145813a91d09fc0c13fe29a7028789ccd9cb8aa747e3d04fb3bf6131c507",
+    "microsoft.codeanalysis.visualbasic/4.14.0/microsoft.codeanalysis.visualbasic.4.14.0.nupkg": "c5e6495f0d5ed2a72b03a76991af2c397baa57b77bb46554e15188a28473affd",
+    "microsoft.codeanalysis.visualbasic.workspaces/4.14.0/microsoft.codeanalysis.visualbasic.workspaces.4.14.0.nupkg": "e86fdc020978ff9d4a857487fec220ab33a576f1b58e5f8d055c2eaa6cfb18c3",
+    "microsoft.codeanalysis.workspaces.common/4.14.0/microsoft.codeanalysis.workspaces.common.4.14.0.nupkg": "d187de6897b4d560549bd6afcb86bc15a710257035364a670e9897bb8cb3f3c2",
+    "microsoft.dotnet.apicompat.task/10.0.113/microsoft.dotnet.apicompat.task.10.0.113.nupkg": "6a39b6af48e89a5bb4c2e9e3a1b7359712bebf4e3ab48d7617c4449df0cee568",
+    "microsoft.dotnet.arcade.sdk/10.0.0-beta.26461.103/microsoft.dotnet.arcade.sdk.10.0.0-beta.26461.103.nupkg": "04cdbe4d8cc308b2575742635fd148b3cb1bbd72b34f644d11c9b8a970d1d446",
+    "microsoft.dotnet.build.tasks.targetframework/10.0.0-beta.26461.103/microsoft.dotnet.build.tasks.targetframework.10.0.0-beta.26461.103.nupkg": "8a5e52d8e810bf7465fc5d6e9bedd9e1495330a2dd6b4b9b22ac833f3e1927be",
+    "microsoft.dotnet.codeanalysis/10.0.0-beta.26461.103/microsoft.dotnet.codeanalysis.10.0.0-beta.26461.103.nupkg": "8f31788550561864c162696b858080a2bebc23b4112eda65cd56cf6c06c4ca00",
+    "microsoft.dotnet.genapi/10.0.0-beta.26461.103/microsoft.dotnet.genapi.10.0.0-beta.26461.103.nupkg": "8b780c20423d1e2d40c3d8ab2dd5fb2338484d99037e2c007398fe3ce9e77ec7",
+    "microsoft.dotnet.xlifftasks/10.0.0-beta.26461.103/microsoft.dotnet.xlifftasks.10.0.0-beta.26461.103.nupkg": "04d32a3d20a32df2f77287acd3a5c4ab4ba1293c277af738c12eadd57eeceaab",
+    "microsoft.net.compilers.toolset/5.0.0-2.26461.103/microsoft.net.compilers.toolset.5.0.0-2.26461.103.nupkg": "79413bc117a175867890ebbb9f403dc8c45964ad70fd462de1d3c9a682dac5b7",
+    "microsoft.net.illink.tasks/10.0.15/microsoft.net.illink.tasks.10.0.15.nupkg": "214a4264933e9143fc1c39ba31e37640d03b6b71b4ec834c21d2bc07987f2ed9",
+    "microsoft.netcore.platforms/1.1.0/microsoft.netcore.platforms.1.1.0.nupkg": "15e338d24b5c39b4099389cc612841eb51ff13c07bb4829f97d39b27420e7023",
+    "netstandard.library/2.0.3/netstandard.library.2.0.3.nupkg": "3eb87644f79bcffb3c0331dbdac3c7837265f2cdf58a7bfd93e431776f77c9ba",
+    "stylecop.analyzers/1.2.0-beta.556/stylecop.analyzers.1.2.0-beta.556.nupkg": "f7b61841caf9bd9c53be2dfaeb4f1e524035c1beb1965650ed47176e3ad821f5",
+    "stylecop.analyzers.unstable/1.2.0.556/stylecop.analyzers.unstable.1.2.0.556.nupkg": "695a29edaf6bf97d91b191138278019b7a903c42223c15a01f389c1924c4ca67",
+    "system.buffers/4.5.1/system.buffers.4.5.1.nupkg": "c30b3dd2c7e2f4cee4b823d692fd42118309b42ab1f5007f923d329a5b0d6b12",
+    "system.collections.immutable/9.0.0/system.collections.immutable.9.0.0.nupkg": "fbaab954c7a87396e6e1616ca15ea705703d755e696bf3b8c96fa039d8bcc9a7",
+    "system.composition/9.0.0/system.composition.9.0.0.nupkg": "15e84e910daed69f26434ff09f7719fb6e078e14cb75c93c55961603509c81b3",
+    "system.composition.attributedmodel/9.0.0/system.composition.attributedmodel.9.0.0.nupkg": "6bbcbb1face3fa499892594d1c0e34d83a157d8f486aa0b73a8cacf15ce5db83",
+    "system.composition.convention/9.0.0/system.composition.convention.9.0.0.nupkg": "b70e2f13925143ad2e6d36416f1a0c3e1b63390082dd7a031541fb3473bba3c5",
+    "system.composition.hosting/9.0.0/system.composition.hosting.9.0.0.nupkg": "a0ec54f833c411f302b8d2e05bac12919a74258e6062de381493675adfbdebbb",
+    "system.composition.runtime/9.0.0/system.composition.runtime.9.0.0.nupkg": "03221ef9d8b54eac1405b489fec27c43cb73b274cdf9505d270e0af31673e37b",
+    "system.composition.typedparts/9.0.0/system.composition.typedparts.9.0.0.nupkg": "1797e94d4b3746bef23ff372233afe5e7e4d7535d7a7caeb8c19c5f540415288",
+    "system.io.pipelines/9.0.0/system.io.pipelines.9.0.0.nupkg": "bdbd0dacf8df11aa3791f674b5abe9d89ff6f579ec4132605efdffa9a030c33d",
+    "system.memory/4.5.5/system.memory.4.5.5.nupkg": "10f43da352a29fb2b3188e4edd4dcf5100194c8b526e4f61fe2e2b5623775a22",
+    "system.numerics.vectors/4.4.0/system.numerics.vectors.4.4.0.nupkg": "6ae5d02b67e52ff2699c1feb11c01c526e2f60c09830432258e0809486aabb65",
+    "system.numerics.vectors/4.5.0/system.numerics.vectors.4.5.0.nupkg": "a9d49320581fda1b4f4be6212c68c01a22cdf228026099c20a8eabefcf90f9cf",
+    "system.reflection.metadata/9.0.0/system.reflection.metadata.9.0.0.nupkg": "6af1166dc0a1ed7829b127ac9d1dff4a0c568bfe82e4ec6347cf497ff49f4634",
+    "system.runtime.compilerservices.unsafe/4.5.3/system.runtime.compilerservices.unsafe.4.5.3.nupkg": "96764c52a44ee1161151e48ef07489f72047a851cb55b99e9f01d6908536d1a9",
+    "system.runtime.compilerservices.unsafe/6.0.0/system.runtime.compilerservices.unsafe.6.0.0.nupkg": "6c41b53e70e9eee298cff3a02ce5acdd15b04125589be0273f0566026720a762",
+    "system.text.encoding.codepages/7.0.0/system.text.encoding.codepages.7.0.0.nupkg": "782293570ba60f4e7564472825c0d54469c8180b04bcaa5f1f7c9d2a5b87c66a",
+    "system.threading.channels/7.0.0/system.threading.channels.7.0.0.nupkg": "0aed208d0b0b211f18be1d01e1c38f252615ab5d1afb717da55cff0b8dc235e3",
+    "system.threading.tasks.extensions/4.5.4/system.threading.tasks.extensions.4.5.4.nupkg": "a304a963cc0796c5179f9c6b7d8022bbce3b2fa7c029eb6196f631f7b462d678"
+  },
+  "managed_source_modifications": [
+    {
+      "path": "eng/illink.targets",
+      "upstream_blob": "29dd3dd83bf76a2ce5894bb090a101c4bd5ea968",
+      "modified_sha256": "b25a117a3271ec6fe2bbdd7070a92d7c8fab41dd0d579922a0af4849678a2e53",
+      "description": "Run the pinned ILLink MSBuild tasks in the .NET SDK process in an offline WASI CoreLib build."
+    }
+  ]
 }

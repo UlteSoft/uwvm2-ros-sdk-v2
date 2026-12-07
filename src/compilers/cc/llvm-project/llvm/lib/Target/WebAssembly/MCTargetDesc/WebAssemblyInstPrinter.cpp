@@ -379,10 +379,13 @@ void WebAssemblyInstPrinter::printBrList(const MCInst *MI, unsigned OpNo,
 void WebAssemblyInstPrinter::printWebAssemblyP2AlignOperand(
     const MCInst *MI, unsigned OpNo, const MCSubtargetInfo &STI,
     raw_ostream &O) {
-  int64_t Imm = MI->getOperand(OpNo).getImm();
-  if (Imm == WebAssembly::GetDefaultP2Align(MI->getOpcode()))
-    return;
-  O << ":p2align=" << Imm;
+  uint64_t Memarg = MI->getOperand(OpNo).getImm();
+  uint32_t Align = WebAssembly::getMemargP2Align(Memarg);
+  uint32_t Index = WebAssembly::getMemargMemoryIndex(Memarg);
+  if (Align != WebAssembly::GetDefaultP2Align(MI->getOpcode()))
+    O << ":p2align=" << Align;
+  if (Index)
+    O << ":memory=" << Index;
 }
 
 void WebAssemblyInstPrinter::printWebAssemblyMemOrderOperand(

@@ -1,0 +1,33 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm32-unknown-wasi
+P
+
+RN
+RV NO_FLOATING_POINT
+
+U system.powten_llf%s	s-powllf.ads		01b3afb6 NE OL PU PK
+W system%s		system.ads		system.ali
+
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-powllf.ads		20000101000000 9b99e843 system.powten_llf%s
+D wasip1.atp		20000101000000 00000000
+G a e
+X 1 system.ads
+65K9*System 173e11 2|34r9 170r5
+X 2 s-powllf.ads
+34K16*Powten_LLF 1|65k9 2|170l12 170e22
+37N4*Maxpow_Exact 44r25
+44N4*Maxpow
+47a4*Powfive(long_long_float)
+104a4*Powfive_100(long_long_float)
+107a4*Powfive_200(long_long_float)
+110a4*Powfive_300(long_long_float)
+113a4*Powten(long_long_float)
+

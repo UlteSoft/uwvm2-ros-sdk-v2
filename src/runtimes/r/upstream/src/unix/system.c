@@ -161,6 +161,15 @@ extern uintptr_t dummy_ii(void);
 static int num_initialized = 0;
 
 static char* unescape_arg(char *p, char* avp) {
+#ifdef __wasi__
+    /* The project packager supplies the literal entry pathname without a shell. */
+    extern char *wros_r_project_entry;
+    if (avp == wros_r_project_entry) {
+        size_t len = strlen(avp);
+        memcpy(p, avp, len);
+        return p + len;
+    }
+#endif
     /* Undo the escaping done in the front end */
     char *q;
     for(q = avp; *q; q++) {

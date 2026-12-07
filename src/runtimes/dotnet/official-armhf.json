@@ -1,0 +1,86 @@
+{
+  "sdk_version": "10.0.404",
+  "runtime_version": "10.0.15",
+  "host": "linux-armhf",
+  "archives": {
+    "dotnet-sdk": {
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-arm.tar.gz",
+      "bytes": 236301987,
+      "sha256": "1b6bbf3cdeb11e944c51ebbd599eb43cd3d575acca7dc90e5928e425547b404a",
+      "sha512": "8842c932018ecd242a27128183a89f9729671c07fd3b5a0ea6a1149289abfd110572a5a488ebfa4da6b9b6212ba94dc085ac7c606dd4e7d504b8a4a6c54cf741"
+    },
+    "Microsoft.NET.Runtime.WebAssembly.Wasi.Sdk": {
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.net.runtime.webassembly.wasi.sdk/10.0.15/microsoft.net.runtime.webassembly.wasi.sdk.10.0.15.nupkg",
+      "bytes": 4624198,
+      "sha256": "4f6cd3e6fcd39b212c953101614c7a219b7fc17e17663265fccfcc24d9d19091"
+    },
+    "Microsoft.NETCore.App.Runtime.Mono.wasi-wasm": {
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.mono.wasi-wasm/10.0.15/microsoft.netcore.app.runtime.mono.wasi-wasm.10.0.15.nupkg",
+      "bytes": 25678230,
+      "sha256": "2f455dd7678427ce8ed83f9e3d99fcaa32c09a10809552190d2bac67c6c4f1b3"
+    },
+    "Microsoft.NET.ILLink.Tasks": {
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.net.illink.tasks/10.0.15/microsoft.net.illink.tasks.10.0.15.nupkg",
+      "bytes": 1533411,
+      "sha256": "214a4264933e9143fc1c39ba31e37640d03b6b71b4ec834c21d2bc07987f2ed9"
+    }
+  },
+  "mono_llvm_sdk": {
+    "repository": "https://github.com/dotnet/llvm-project",
+    "commit": "2cfe42ea4a7fe364dcb197beca469af8edec0ad6",
+    "license": "Apache-2.0 WITH LLVM-exception",
+    "version": "19.1.0-alpha.1.25461.1",
+    "host": "linux-arm",
+    "url": "https://pkgs.dev.azure.com/dnceng/9ee6d478-d288-47f7-aacc-f6e6d082ae6d/_packaging/299b99f1-f3f1-4630-81e2-4fb223c52e70/nuget/v3/flat2/runtime.linux-arm.microsoft.netcore.runtime.mono.llvm.sdk/19.1.0-alpha.1.25461.1/runtime.linux-arm.microsoft.netcore.runtime.mono.llvm.sdk.19.1.0-alpha.1.25461.1.nupkg",
+    "bytes": 235464019,
+    "sha256": "f778975a8a86a7772cd9657a9df1b5eaec4f1a1211a997dc004fdefea9d1e760"
+  },
+  "host_icu": {
+    "package": "libicu72",
+    "version": "72.1-3+deb12u1",
+    "debian_arch": "armhf",
+    "url": "https://deb.debian.org/debian/pool/main/i/icu/libicu72_72.1-3+deb12u1_armhf.deb",
+    "bytes": 9043672,
+    "sha256": "fbb0b414ecf8054b07ff927fd4dca94f21ac6856dcc6fd41a077367032616693",
+    "members": {
+      "usr/lib/arm-linux-gnueabihf/libicudata.so.72.1": {
+        "destination": "libicudata.so.72",
+        "sha256": "a1759285bd299f844540bf7dc46096c34649a31164fc418d9c7388230c913014"
+      },
+      "usr/lib/arm-linux-gnueabihf/libicui18n.so.72.1": {
+        "destination": "libicui18n.so.72",
+        "sha256": "915de2483b4d00151260cf08b1b05748ee2736417e5e2edc8a25c348733a3ec1"
+      },
+      "usr/lib/arm-linux-gnueabihf/libicuuc.so.72.1": {
+        "destination": "libicuuc.so.72",
+        "sha256": "996f654e4980978878b9f7377f7230add9780845b3a854f92393c8796c6c2f7a"
+      },
+      "usr/share/doc/libicu72/copyright": {
+        "destination": "COPYRIGHT",
+        "sha256": "5bbff5f646ce750ac0a347e7f91793279b7422a1119820b5f75d98879c201c68"
+      }
+    }
+  },
+  "host_llvm_runtime": {
+    "url": "https://pkgs.dev.azure.com/dnceng/9ee6d478-d288-47f7-aacc-f6e6d082ae6d/_packaging/299b99f1-f3f1-4630-81e2-4fb223c52e70/nuget/v3/flat2/runtime.linux-arm.microsoft.netcore.runtime.mono.llvm.tools/19.1.0-alpha.1.25461.1/runtime.linux-arm.microsoft.netcore.runtime.mono.llvm.tools.19.1.0-alpha.1.25461.1.nupkg",
+    "bytes": 47012488,
+    "sha256": "3a1ec404dd8624f47332c81ae098fe5087610641db38774ee721d5aed2203fbe",
+    "members": {
+      "libc++.so.1": {
+        "member": "tools/linux-arm/lib/libc++.so.1",
+        "sha256": "0e5639eec2c77e0ddf24c74071bec1a5986d4c72eb27e1a0b390717227a8a045",
+        "bytes": 1148312
+      },
+      "libc++abi.so.1": {
+        "member": "tools/linux-arm/lib/libc++abi.so.1",
+        "sha256": "f49a5f81160a93f5dc5febd79aa8eadbcbd9e57cf98047708557df2b66dc9689",
+        "bytes": 217284
+      },
+      "LICENSE.TXT": {
+        "member": "LICENSE.TXT",
+        "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+        "bytes": 15141
+      }
+    }
+  }
+}

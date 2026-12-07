@@ -149,7 +149,7 @@ func (c Cleanup) Stop() {
 	mp := acquirem()
 	span.ensureSwept()
 
-	offset := uintptr(unsafe.Pointer(c.ptr)) - span.base()
+	offset := wasmHeapAddress(c.ptr) - span.base()
 
 	var found *special
 	lock(&span.speciallock)

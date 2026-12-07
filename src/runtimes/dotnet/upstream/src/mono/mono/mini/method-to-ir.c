@@ -11701,6 +11701,9 @@ mono_ldptr:
 					 * ADDR points to a gsharedvt-out wrapper, have to pass <callee, arg> as an extra arg.
 					 */
 					MONO_INST_NEW (cfg, ins, OP_LOCALLOC_IMM);
+#ifdef TARGET_WASM
+					ins->flags |= MONO_INST_DELEGATE_CALL_DESCRIPTOR;
+#endif
 					ins->dreg = alloc_preg (cfg);
 					ins->inst_imm = 2 * TARGET_SIZEOF_VOID_P;
 					MONO_ADD_INS (cfg->cbb, ins);
@@ -11746,6 +11749,9 @@ mono_ldptr:
 					 * ADDR points to a gsharedvt-in wrapper, have to pass <callee, arg> as an extra arg.
 					 */
 					MONO_INST_NEW (cfg, ins, OP_LOCALLOC_IMM);
+#ifdef TARGET_WASM
+					ins->flags |= MONO_INST_DELEGATE_CALL_DESCRIPTOR;
+#endif
 					ins->dreg = alloc_preg (cfg);
 					ins->inst_imm = 2 * TARGET_SIZEOF_VOID_P;
 					MONO_ADD_INS (cfg->cbb, ins);

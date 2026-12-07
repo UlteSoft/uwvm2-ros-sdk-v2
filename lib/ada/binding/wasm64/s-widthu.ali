@@ -1,0 +1,70 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm64-unknown-wasi
+P
+
+RN
+RV NO_EXCEPTIONS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U system.width_u%b	s-widthu.adb		dea8c233 NE OL PK GE
+W system%s		system.ads		system.ali
+
+U system.width_u%s	s-widthu.ads		18fa18b6 BN NE OL PU PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+W ada.numerics.big_numbers%s  a-nubinu.ads	a-nubinu.ali
+W system%s		system.ads		system.ali
+
+D ada.ads		20000101000000 76789da1 ada%s
+D a-assert.ads		20000101000000 ba465f5c ada.assertions%s
+D a-except.ads		20000101000000 c2853d17 ada.exceptions%s
+D a-numeri.ads		20000101000000 84bea7a3 ada.numerics%s
+D a-nubinu.ads		20000101000000 93f1f3d1 ada.numerics.big_numbers%s
+D a-nbnbig.ads		20000101000000 31ff4aa1 ada.numerics.big_numbers.big_integers_ghost%s
+D a-nbnbig.adb		20000101000000 e7f9abf0 ada.numerics.big_numbers.big_integers_ghost%b
+D a-stream.ads		20000101000000 119b8fb3 ada.streams%s
+D a-string.ads		20000101000000 90ac6797 ada.strings%s
+D a-sttebu.ads		20000101000000 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20000101000000 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20000101000000 9eaa38c6 ada.tags%s
+D a-unccon.ads		20000101000000 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20000101000000 44f60a17 interfaces%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-assert.ads		20000101000000 9c4520c7 system.assertions%s
+D s-putima.ads		20000101000000 17291fe4 system.put_images%s
+D s-stoele.ads		20000101000000 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20000101000000 fa2a7f59 system.unsigned_types%s
+D s-widthu.ads		20000101000000 b32f15e2 system.width_u%s
+D s-widthu.adb		20000101000000 6d87d7d1 system.width_u%b
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [width_u system 53 16 none]
+X 1 ada.ads
+16K9*Ada 20e8 20|47r6 56r29
+X 4 a-numeri.ads
+16K13*Numerics 35e17 20|47r10 56r33
+X 5 a-nubinu.ads
+16K22*Big_Numbers 21e29 20|47r19 56r42
+X 15 system.ads
+65K9*System 173e11 20|53r9 85r35 93r5 21|32r14 180r5
+X 20 s-widthu.ads
+51M9 Uns 63r48 65r24 68r42 72r12 81r29 21|44r29 65r47 94r47 124r11 130r25
+. 130r32 145r15
+53k16*Width_U 15|65k9 20|51z9 85r42 93l12 93e19 21|32b21 180l12 180t19
+81V13*Width{natural} 81>20 81>24 85r50 21|44b13 178l8 178t13
+81*20 Lo{51M9} 87r15 90r28 21|44b20 130r41 135r10 145r24
+81*24 Hi{51M9} 87r20 91r28 21|44b24 130r45 135r15 145r28
+85i11 W{natural} 87r28 88r17 89r23 90r45 91r45
+X 21 s-widthu.adb
+123i7 W{natural} 141m10 151r55 154m13 154r18 157r36 158r53 164r52 173r52
+. 176r17
+124*7 T{20|51M9} 145m10 149r16 150r36 153m13 153r18 159r41 160r47
+

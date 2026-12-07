@@ -15,6 +15,60 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from official_dist import fetch_archive
 
 
+def install_standard_library(sdk, cache):
+    """Install the official Zig library and replace the authenticated WROS source files."""
+    root = sdk / "src/compilers/zig"
+    pin = json.loads((root / "upstream.json").read_bytes())
+    release = pin["standard_library"]
+    git_fallback = os.environ.get("WROS_ZIG_STDLIB_GIT", "")
+    destination = sdk / "share/toolchains/zig"
+    overlays = pin["standard_library_overlays"]
+    installed = set()
+    git_proc = None
+    if not (Path(cache) / release["sha256"]).is_file() and git_fallback and (Path(git_fallback) / ".git").is_dir():
+        git_proc = subprocess.Popen(
+            ["git", "-C", git_fallback, "archive", "--format=tar", f"--prefix={release['top_level']}/", pin["tag"], "lib", "LICENSE"],
+            stdout=subprocess.PIPE,
+        )
+        tar_ctx = tarfile.open(fileobj=git_proc.stdout, mode="r|")
+    else:
+        archive = fetch_archive(release["url"], release["sha256"], cache, size=release["bytes"])
+        tar_ctx = tarfile.open(archive, "r|xz")
+    try:
+        with tar_ctx as source:
+            for member in source:
+                path = PurePosixPath(member.name)
+                if path.is_absolute() or ".." in path.parts or path.parts[0] != release["top_level"]:
+                    raise ValueError("invalid path in the Zig source archive")
+                if member.isdir() or len(path.parts) < 2 or path.parts[1] not in ("lib", "LICENSE"):
+                    continue
+                if not member.isfile():
+                    raise ValueError("unexpected member in the Zig standard library: " + member.name)
+                relative = PurePosixPath(*path.parts[1:])
+                target = destination / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with source.extractfile(member) as contents, target.open("xb") as out:
+                    name = relative.as_posix()
+                    if name in overlays:
+                        row = overlays[name]
+                        if file_digest(contents, "sha256").hexdigest() != row["upstream_sha256"]:
+                            raise ValueError("unexpected original Zig library source: " + name)
+                        with (root / "upstream" / relative).open("rb") as patched:
+                            if file_digest(patched, "sha256").hexdigest() != row["sha256"]:
+                                raise ValueError("modified Zig library source failed verification: " + name)
+                            patched.seek(0)
+                            shutil.copyfileobj(patched, out)
+                        installed.add(name)
+                    else:
+                        shutil.copyfileobj(contents, out)
+                target.chmod(0o644)
+    finally:
+        if git_proc is not None and git_proc.wait() != 0:
+            raise ValueError("git archive failed for local Zig standard library")
+    if installed != overlays.keys() or not (destination / "lib/std/std.zig").is_file() or not (destination / "LICENSE").is_file():
+        raise ValueError("incomplete Zig standard library")
+
+
 def unpack(archive, destination, *, bootstrap):
     release = "zig-x86_64-linux-0.16.0"
     # Match the official release index recorded with the editable source.
@@ -67,11 +121,12 @@ def main():
     a = p.parse_args()
     sdk, work = a.sdk.resolve(), a.work.resolve()
     native = sdk / "share/toolchains/zig"
-    release = json.loads((sdk / "src/compilers/zig/upstream.json").read_bytes())["bootstrap"]
-    archive = fetch_archive(release["url"], release["sha256"], os.environ.get("WROS_DIST_CACHE", work / "downloads"), size=release["bytes"])
+    cache = os.environ.get("WROS_DIST_CACHE", work / "downloads")
     if a.mode == "binary":
-        unpack(archive, native, bootstrap=False)
+        install_standard_library(sdk, cache)
     else:
+        release = json.loads((sdk / "src/compilers/zig/upstream.json").read_bytes())["bootstrap"]
+        archive = fetch_archive(release["url"], release["sha256"], cache, size=release["bytes"])
         producer = work / "zig-bootstrap"
         unpack(archive, producer, bootstrap=True)
         source = sdk / "src/compilers/zig/upstream"

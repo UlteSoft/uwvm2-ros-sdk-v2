@@ -39,6 +39,12 @@ func (c *Config) Triple() string {
 	return c.Target.Triple
 }
 
+// IsWasm reports whether the target uses a WebAssembly linear memory.
+func (c *Config) IsWasm() bool {
+	arch := CanonicalArchName(c.Triple())
+	return arch == "wasm32" || arch == "wasm64"
+}
+
 // CPU returns the LLVM CPU name, like atmega328p or arm7tdmi. It may return an
 // empty string if the CPU name is not known.
 func (c *Config) CPU() string {
@@ -310,7 +316,7 @@ func (c *Config) LibraryPath(name string) string {
 // .exe, .wasm, or no extension (depending on the target).
 func (c *Config) DefaultBinaryExtension() string {
 	parts := strings.Split(c.Triple(), "-")
-	if parts[0] == "wasm32" {
+	if c.IsWasm() {
 		// WebAssembly files always have the .wasm file extension.
 		return ".wasm"
 	}

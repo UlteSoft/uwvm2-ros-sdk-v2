@@ -21,9 +21,23 @@
 int Rf_initialize_R(int ac, char **av); /* in ../unix/system.c */
 
 #include <Rinterface.h>
+#ifdef __wasi__
+# include <stdio.h>
+# include <stdlib.h>
+extern int wros_r_prepare_project(int *, char ***);
+#endif
 
 int main(int ac, char **av)
 {
+#ifdef __wasi__
+    if (setenv("R_HOME", "/wros/R", 0) || setenv("TMPDIR", "/scratch", 0) ||
+	setenv("R_DEFAULT_PACKAGES", "NULL", 0) || setenv("R_ENABLE_JIT", "0", 0))
+	return 1;
+    if (wros_r_prepare_project(&ac, &av)) {
+	perror("cannot open embedded R project");
+	return 1;
+    }
+#endif
     R_running_as_main_program = 1;
     Rf_initialize_R(ac, av);
     Rf_mainloop(); /* does not return */

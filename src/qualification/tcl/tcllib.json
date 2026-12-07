@@ -1,0 +1,14 @@
+{
+  "project": "Tcllib",
+  "repository": "https://github.com/tcltk/tcllib",
+  "tag": "tcllib-2-0",
+  "commit": "2a63bf212cc6423efb7a39958596ae2a2333c266",
+  "files": {
+    "modules/csv/csv.tcl": "0747b76dcc049d2ac0c2d5c1ac6ce598b59c36c24a63ead6b680950b8cd1a676",
+    "modules/csv/pkgIndex.tcl": "ee3ee2c759d97a6dbe71f745b78bba08424f0e30281049a6df20935765013e63",
+    "modules/base64/base64.tcl": "91bbcb71834f93a5a8a0027f9d5ccb960fbf76ce72415b72f3b5617c59d40450",
+    "modules/base64/pkgIndex.tcl": "4b2707cfa2d2ce37db0ee92f2e45b6b432356ecdcb3aa5a1c9b64822931a9290",
+    "modules/sha1/sha256.tcl": "f99b5719523bd0505efd50e0f0b1f088f2e63e38e7881fdf075316a4148bd1eb",
+    "modules/sha1/pkgIndex.tcl": "66cf741997400bf75320005b3e4d22841e8e3ec73b5828c5971cce557298bf40"
+  }
+}

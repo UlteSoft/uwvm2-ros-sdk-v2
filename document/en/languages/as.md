@@ -1,15 +1,31 @@
 # AssemblyScript guests
 
-Install `--language as`. The SDK includes Linux x64 Node.js 22.22.3 at `share/toolchains/node/bin/node`. To use another copy of that pinned executable, set `WROS_NODE` to its path. The installed `bin/wras` checks the host executable and its pinned AssemblyScript 0.28.20, Binaryen and long packages. Copy `examples/as` to a writable project for the scalar example.
+The AssemblyScript driver emits Core Wasm from a TypeScript-like `.ts` source file. An application exports `_start(): void` and can import SDK operations from `./uwrosv2/<domain>`. The compiler checks the module, name and signature of each imported function in the output.
+
+## Build an application
+
+Choose `--language as` at installation on a host for which the pinned SDK revision lists AssemblyScript. Set `UWVM_ROS_SDK_ROOT` to the installed prefix and copy its `examples/as` directory into your own project. In that directory, run:
 
 ```sh
-"$UWVM_ROS_SDK_ROOT/bin/wras" main.ts --ros-abi -g -o guest.wasm
-xmake build
-xmake test -j1
+"$UWVM_ROS_SDK_ROOT/bin/wras.py" main.ts --ros-abi --build-receipt -o guest.wasm
+"$UWVM_ROS_SDK_ROOT/bin/xmake" build
+"$UWVM_ROS_SDK_ROOT/bin/xmake" test -j1
 ```
 
-Import scalar ABI functions from `./uwrosv2/<domain>`. The declarations in `include/u2rosv2/universal/as/uwrosv2` describe all 163 registered imports. The scalar frontend emits a memory-free wasm32 guest with a user-defined `_start(): void`. Its optional host import is `abi`.
+The default target is `wasm64_adm16`, with MTE and EH enabled and threads disabled. The build receipt records the emitted memory profile, the compiler digest, the guest digest and actual imports. To build with 64-bit references and plain memory, use:
 
-Copy `examples/<platform>/as` for a dedicated platform. Compile its `main.ts` with `wras main.ts --ros-driver -o guest.wasm`, or use its Xmake project. It selects `set_wros_profile({as_driver = true})` and reads the observation from bounded staging. The 512-byte request buffer is populated through `./wros`. The platform module can also read a successful driver reply. The supplied samples run offline. An application calling the driver can pass repeated `--ros-operation` options to check its precise import set.
+```sh
+"$UWVM_ROS_SDK_ROOT/bin/wras.py" main.ts --target wasm64 --no-mte --ros-abi -o plain.wasm
+```
 
-The raw import modules document the VM contract. Linkage and application execution evidence are recorded by revision. [Installation and Xmake](../install-xmake.md)
+`--target wasm32` selects 32-bit references. The ADM spelling is `wasmN_admM`, where N is the pointer width and M is the number of ignored address bits. The `--memory64` switch enables the instruction set independently of a wasm32 reference ABI. AssemblyScript's current runtime supports single-threaded guests. Its EH switch enables the Wasm feature. Source-level `try/catch` and ADM source maps remain unsupported.
+
+## Platform drivers
+
+Copy `examples/<platform>/as` for a driver using the SDK's bounded request and reply buffers. Its Xmake project selects `wasm32`, plain memory and `as_driver = true`. From that project directory you can also run:
+
+```sh
+"$UWVM_ROS_SDK_ROOT/bin/wras.py" main.ts --target wasm32 --no-mte --ros-driver -o guest.wasm
+```
+
+The fixed staging window occupies one private page. Use a general application profile for source-defined data, heap objects and ADM memory. The release status for a given revision depends on installation and execution of the matching host package. [Installation and Xmake](../install-xmake.md)

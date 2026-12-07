@@ -36,7 +36,10 @@ std::string translateTemplate(GccAsmStatement *stmt) {
       result += "$$"; // escape for LLVM: $ => $$
       break;
     case '%':
-      if (i < N - 1 && insn[i + 1] == '%') { // unescape for LLVM: %% => %
+      if (i < N - 1 && insn[i + 1] == '=') { // unique ID: %= => ${:uid}
+        result += "${:uid}";
+        ++i;
+      } else if (i < N - 1 && insn[i + 1] == '%') { // unescape for LLVM: %% => %
         result += '%';
         ++i;
       } else {
@@ -60,10 +63,6 @@ class ConstraintsBuilder {
   // Appends a constraint string expression with an optional prefix.
   // Returns true if the string describes an indirect operand.
   bool append(Expression *e, char prefix = 0) {
-#if LDC_LLVM_VER >= 1800
-    #define startswith starts_with
-#endif
-
     auto se = e->isStringExp();
     assert(se);
     llvm::StringRef code = peekString(se);
@@ -78,10 +77,10 @@ class ConstraintsBuilder {
 
     // commit any modifier and strip from `code`
     bool isIndirect = false;
-    if (code.startswith("&")) { // early clobber
+    if (code.starts_with("&")) { // early clobber
       str << '&';
       code = code.substr(1);
-    } else if (code.startswith("*")) { // indirect in/output
+    } else if (code.starts_with("*")) { // indirect in/output
       isIndirect = true; // delay the commit
       code = code.substr(1);
     }
@@ -94,10 +93,6 @@ class ConstraintsBuilder {
     str << ',';
 
     return isIndirect;
-
-#if LDC_LLVM_VER >= 1800
-    #undef startswith
-#endif
   }
 
   // Might set `isIndirect` to true (but never resets to false).
@@ -218,7 +213,7 @@ void GccAsmStatement_toIR(GccAsmStatement *stmt, IRState *irs) {
       const bool isIndirect = constraintsBuilder.isIndirectOperand(i);
 
       if (isOutput) {
-        assert(e->isLvalue() && "should have been caught by front-end");
+        assert(dmd::isLvalue(e) && "should have been caught by front-end");
         LLValue *lval = DtoLVal(e);
         if (isIndirect) {
           operands.push_back(lval);
@@ -228,7 +223,7 @@ void GccAsmStatement_toIR(GccAsmStatement *stmt, IRState *irs) {
           outputTypes.push_back(DtoType(e->type));
         }
       } else {
-        if (isIndirect && !e->isLvalue()) {
+        if (isIndirect && !dmd::isLvalue(e)) {
           error(e->loc,
                 "indirect `\"m\"` input operands require an lvalue, but `%s` "
                 "is an rvalue",

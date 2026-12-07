@@ -20,6 +20,12 @@ namespace opts {
 // This vector is filled by parseCommandLine in main.cpp.
 llvm::SmallVector<const char *, 32> allArguments;
 
+cl::opt<bool> noBuiltIn(
+    "fno-builtin",
+    cl::desc("Disable implicit builtin knowledge of functions"),
+    cl::ZeroOrMore
+);
+
 cl::OptionCategory linkingCategory("Linking options");
 
 // Positional options first, in order:
@@ -62,13 +68,13 @@ static cl::opt<bool, true>
 cl::opt<SymbolVisibility> symbolVisibility(
     "fvisibility", cl::ZeroOrMore, cl::desc("Default visibility of symbols"),
     cl::init(SymbolVisibility::default_),
-    cl::values(
-        clEnumValN(
-            SymbolVisibility::default_, "default",
-            "Hidden for Windows targets without -shared, otherwise public"),
-        clEnumValN(SymbolVisibility::hidden, "hidden",
-                   "Only export symbols marked with 'export'"),
-        clEnumValN(SymbolVisibility::public_, "public", "Export all symbols")));
+    cl::values(clEnumValN(SymbolVisibility::default_, "default",
+                          "Hidden for Windows (without -shared) and "
+                          "WebAssembly targets, otherwise public"),
+               clEnumValN(SymbolVisibility::hidden, "hidden",
+                          "Only export symbols marked with 'export'"),
+               clEnumValN(SymbolVisibility::public_, "public",
+                          "Export all symbols")));
 
 cl::opt<DLLImport, true> dllimport(
     "dllimport", cl::ZeroOrMore, cl::location(global.params.dllimport),
@@ -77,9 +83,13 @@ cl::opt<DLLImport, true> dllimport(
     cl::values(
         clEnumValN(DLLImport::none, "none",
                    "None (default with -link-defaultlib-shared=false)"),
+        clEnumValN(
+            DLLImport::externalOnly, "externalOnly",
+            "Only symbols from modules imported from an -extI import root"),
         clEnumValN(DLLImport::defaultLibsOnly, "defaultLibsOnly",
-                   "Only druntime/Phobos symbols (default with "
-                   "-link-defaultlib-shared and -fvisibility=hidden)."),
+                   "Only druntime/Phobos symbols and symbols from modules "
+                   "imported from an -extI import root (default with "
+                   "-link-defaultlib-shared and -fvisibility=hidden)"),
         clEnumValN(DLLImport::all, "all",
                    "All (default with -link-defaultlib-shared and "
                    "-fvisibility=public)")));
@@ -218,6 +228,28 @@ static cl::opt<unsigned char, true> debugInfo(
 cl::opt<bool> emitDwarfDebugInfo(
     "gdwarf", cl::ZeroOrMore,
     cl::desc("Emit DWARF debuginfo (instead of CodeView) for MSVC targets"));
+
+// Prefix map for filenames in DWARF debuginfo
+llvm::SmallVector<std::pair<std::string, std::string>, 0> debugPrefixMap;
+
+struct DwarfPrefixParser : public cl::parser<std::string> {
+  explicit DwarfPrefixParser(cl::Option &O) : cl::parser<std::string>(O) {}
+
+  bool parse(cl::Option &O, llvm::StringRef /*ArgName*/, llvm::StringRef Arg,
+             std::string & /*Val*/) {
+    auto [from, to] = Arg.split('=');
+    if (from.empty() || to.empty()) {
+      return O.error("invalid debug prefix map: " + Arg);
+    }
+    debugPrefixMap.emplace_back(from.str(), to.str());
+    return false;
+  }
+};
+
+static cl::opt<std::string, false, DwarfPrefixParser> fdebugPrefixMap(
+    "fdebug-prefix-map", cl::ZeroOrMore,
+    cl::desc("Prefix map for filenames in DWARF debuginfo"),
+    cl::value_desc("<old>=<new>"));
 
 cl::opt<bool> noAsm("noasm", cl::desc("Disallow use of inline assembler"),
                     cl::ZeroOrMore);
@@ -551,7 +583,9 @@ llvm::FastMathFlags defaultFMF;
 void setDefaultMathOptions(llvm::TargetOptions &targetOptions) {
   if (fFastMath) {
     defaultFMF.setFast();
+#if LLVM_VERSION_MAJOR < 22
     targetOptions.UnsafeFPMath = true;
+#endif
   }
 }
 
@@ -577,6 +611,12 @@ cl::opt<bool> fNoModuleInfo("fno-moduleinfo", cl::ZeroOrMore,
 
 cl::opt<bool> fNoRTTI("fno-rtti", cl::ZeroOrMore,
                       cl::desc("Disable generation of TypeInfos"));
+
+cl::opt<bool> fNoModuleInfoLocalClasses(
+    "fno-moduleinfo-localclasses", cl::ZeroOrMore,
+    cl::desc("Disable population of `localClasses` in ModuleInfos. Allows "
+             "better DCE, but breaks e.g. `Object.factory`. Enabled by default "
+             "for wasm targets."));
 
 cl::opt<bool>
     fSplitStack("fsplit-stack", cl::ZeroOrMore,
@@ -717,7 +757,15 @@ cl::opt<unsigned>
                    cl::desc("Warn for stack size bigger than the given number"),
                    cl::value_desc("threshold"));
 
-#if LDC_LLVM_SUPPORTED_TARGET_SPIRV || LDC_LLVM_SUPPORTED_TARGET_NVPTX
+cl::opt<bool, true> fOptimizeNothrow(
+    "foptimize-nothrow", cl::ZeroOrMore,
+    cl::location(global.params.nothrowOptimizations),
+    cl::desc("Omit EH cleanups (destructors/`finally`/`scope(exit)`) when "
+             "Errors unwind through nothrow code. Defaults to true for Windows "
+             "and WebAssembly targets, to make hitting "
+             "https://github.com/ldc-developers/ldc/issues/3504 less likely."));
+
+#if LDC_LLVM_SUPPORTED_TARGET_SPIRV || LDC_LLVM_SUPPORTED_TARGET_NVPTX || LDC_LLVM_SUPPORTED_TARGET_AArch64
 cl::list<std::string>
     dcomputeTargets("mdcompute-targets", cl::CommaSeparated,
                     cl::desc("Generates code for the specified DCompute target"
@@ -729,6 +777,10 @@ cl::opt<std::string>
                        cl::desc("Prefix to prepend to the generated kernel files."),
                        cl::init("kernels"),
                        cl::value_desc("prefix"));
+cl::opt<bool>
+    fembedDCompute("fembed-dcompute",
+                   cl::desc("Embed DCompute target code into host module (default: true)"),
+                   cl::init(true));
 #endif
 
 #if defined(LDC_DYNAMIC_COMPILE)
@@ -760,12 +812,15 @@ static cl::extrahelp
 /// The clashing LLVM options are suffixed with "llvm-" and hidden from the
 /// -help output.
 void createClashingOptions() {
-  llvm::StringMap<cl::Option *> &map = cl::getRegisteredOptions();
-
+  auto &map = cl::getRegisteredOptions();
   auto renameAndHide = [&map](const char *from, const char *to) {
     auto i = map.find(from);
     if (i != map.end()) {
+#if LLVM_VERSION_MAJOR >= 22
+      cl::Option *opt = i->second;
+#else
       cl::Option *opt = i->getValue();
+#endif
       map.erase(i);
       if (to) {
         opt->setArgStr(to);
@@ -819,36 +874,44 @@ void hideLLVMOptions() {
       "amdgpu-enable-global-sgpr-addr", "amdgpu-enable-merge-m0",
       "amdgpu-enable-power-sched", "amdgpu-igrouplp",
       "amdgpu-indirect-call-specialization-threshold",
-      "amdgpu-kernarg-preload-count", "amdgpu-module-splitting-max-depth",
+      "amdgpu-kernarg-preload", "amdgpu-kernarg-preload-count",
+      "amdgpu-module-splitting-max-depth",
       "amdgpu-promote-alloca-to-vector-limit",
+      "amdgpu-promote-alloca-to-vector-max-regs",
+      "amdgpu-promote-alloca-to-vector-vgpr-ratio",
       "amdgpu-reserve-vgpr-for-sgpr-spill", "amdgpu-sdwa-peephole",
       "amdgpu-use-aa-in-codegen", "amdgpu-verify-hsa-metadata",
-      "amdgpu-vgpr-index-mode", "argext-abi-check",
-      "arm-add-build-attributes",
+      "amdgpu-vgpr-index-mode", "arc-contract-use-objc-claim-rv",
+      "argext-abi-check", "arm-add-build-attributes",
       "arm-implicit-it", "asm-instrumentation", "asm-show-inst",
       "atomic-counter-update-promoted", "atomic-first-counter",
-      "basic-block-address-map", "basic-block-sections",
+      "basic-block-address-map", "basic-block-section-match-infer",
+      "basic-block-sections",
       "basicblock-sections", "bounds-checking-single-trap",
-      "bounds-checking-unique-traps", "bpf-stack-size", "cfg-hide-cold-paths",
+      "bounds-checking-unique-traps", "bpf-stack-size",
+      "call-graph-section", "cfg-hide-cold-paths",
       "cfg-hide-deoptimize-paths", "cfg-hide-unreachable-paths",
       "check-functions-filter", "code-model", "conditional-counter-update",
       "cost-kind", "cppfname", "cppfor", "cppgen", "crel",
-      "cvp-dont-add-nowrap-flags",
+      "ctx-profile-force-is-specialized", "cvp-dont-add-nowrap-flags",
       "cvp-dont-process-adds", "debug-counter", "debug-entry-values",
-      "debugger-tune", "debugify-func-limit", "debugify-level",
-      "debugify-quiet", "debug-info-correlate",
-      "denormal-fp-math", "denormal-fp-math-f32",
+      "debugger-tune", "debugify-atoms", "debugify-func-limit",
+      "debugify-level", "debugify-quiet", "debug-info-correlate",
+      "denormal-fp-math", "denormal-fp-math-f32", "devirtualize-speculatively",
       "disable-auto-upgrade-debug-info", "disable-debug-info-verifier",
       "disable-i2p-p2i-opt",
       "disable-objc-arc-checkforcfghazards", "disable-promote-alloca-to-lds",
-      "disable-promote-alloca-to-vector", "disable-slp-vectorization",
+      "disable-promote-alloca-to-vector", "disable-qfp-opt",
+      "disable-qfp-opt-mul", "disable-slp-vectorization",
       "disable-spill-fusing",
-      "do-counter-promotion", "dot-cfg-mssa", "dwarf64", "emit-call-site-info",
+      "do-counter-promotion", "dot-cfg-mssa", "dwarf64",
+      "elide-all-zero-branch-weights", "emit-bb-hash", "emit-call-site-info",
       "emit-compact-unwind-non-canonical", "emit-dwarf-unwind",
-      "emscripten-cxx-exceptions-allowed",
+      "emit-gnuas-syntax-on-zos", "emscripten-cxx-exceptions-allowed",
       "emscripten-cxx-exceptions-whitelist",
       "emulated-tls", "enable-approx-func-fp-math", "enable-correct-eh-support",
       "enable-cse-in-irtranslator", "enable-cse-in-legalizer",
+      "enable-devirtualize-speculatively",
       "enable-emscripten-cxx-exceptions", "enable-emscripten-sjlj",
       "enable-fp-mad", "enable-gvn-hoist", "enable-gvn-memdep",
       "enable-gvn-memoryssa",
@@ -859,7 +922,8 @@ void hideLLVMOptions() {
       "enable-no-nans-fp-math", "enable-no-signed-zeros-fp-math",
       "enable-no-trapping-fp-math", "enable-objc-arc-annotations",
       "enable-objc-arc-opts", "enable-pgo-force-function-attrs",
-      "enable-pie", "enable-scoped-noalias",
+      "enable-pie", "enable-poison-reuse-guard",
+      "enable-scoped-noalias",
       "enable-split-backedge-in-load-pre", "enable-split-loopiv-heuristic",
       "enable-tbaa", "enable-tlsdesc", "enable-unsafe-fp-math",
       "enable-vtable-profile-use", "enable-vtable-value-profiling",
@@ -871,8 +935,8 @@ void hideLLVMOptions() {
       "force-dwarf-frame-section", "force-opaque-pointers",
       "force-tail-folding-style",
       "fs-profile-debug-bw-threshold", "fs-profile-debug-prob-diff-threshold",
-      "generate-merged-base-profiles",
-      "gpsize", "hash-based-counter-split", "hexagon-add-build-attributes",
+      "generate-merged-base-profiles", "gpsize", "gsframe",
+      "hash-based-counter-split", "hexagon-add-build-attributes",
       "hexagon-rdf-limit", "hot-cold-split", "hwasan-percentile-cutoff-hot",
       "hwasan-random-rate", "ignore-xcoff-visibility",
       "imp-null-check-page-size", "imp-null-max-insts-to-consider",
@@ -883,7 +947,10 @@ void hideLLVMOptions() {
       "instcombine-maxarray-size", "instcombine-negator-enabled",
       "instcombine-negator-max-depth", "instcombine-unsafe-select-transform",
       "instrprof-atomic-counter-update-all", "internalize-public-api-file",
-      "internalize-public-api-list", "iterative-counter-promotion",
+      "internalize-public-api-list", "intrinsic-cost-strategy",
+      "ir2vec-arg-weight", "ir2vec-kind", "ir2vec-opc-weight",
+      "ir2vec-type-weight",
+      "ir2vec-vocab-path", "iterative-counter-promotion",
       "join-liveintervals", "jump-table-type", "large-data-threshold",
       "limit-float-precision", "lint-abort-on-error", "loongarch-use-aa",
       "lower-allow-check-percentile-cutoff-hot",
@@ -895,23 +962,34 @@ void hideLLVMOptions() {
       "memop-size-large", "memop-size-range", "merror-missing-parenthesis",
       "merror-noncontigious-register", "mfuture-regs", "mhvx",
       "mips-compact-branches", "mips16-constant-islands", "mips16-hard-float",
-      "mir-strip-debugify-only", "misexpect-tolerance", "mlsm", "mno-compound",
-      "mno-fixup", "mno-ldc1-sdc1", "mno-pairing", "mwarn-missing-parenthesis",
+      "mir-strip-debugify-only",
+      "mir2vec-common-operand-weight", "mir2vec-kind", "mir2vec-opc-weight",
+      "mir2vec-reg-operand-weight", "mir2vec-vocab-path",
+      "misexpect-tolerance", "mlsm", "mno-compound",
+      "mno-fixup", "mno-ldc1-sdc1", "mno-pairing",
+      "ms-secure-hotpatch-functions-file", "ms-secure-hotpatch-functions-list",
+      "mwarn-missing-parenthesis",
       "mwarn-noncontigious-register", "mwarn-sign-mismatch", "mxcoff-roptr",
       "no-discriminators", "no-integrated-as", "no-type-check", "no-xray-index",
       "nozero-initialized-in-bss", "nvptx-approx-log2f32", "nvptx-sched4reg",
       "objc-arc-annotation-target-identifier",
       "object-size-offset-visitor-max-visit-instructions",
+      "partition-static-data-sections",
       "pgo-block-coverage", "pgo-temporal-instrumentation",
       "pgo-view-block-coverage-graph",
       "pie-copy-relocations", "poison-checking-function-local",
       "polly-dump-after", "polly-dump-after-file", "polly-dump-before",
       "polly-dump-before-file", "pre-RA-sched", "print-after-all",
       "print-before-all", "print-machineinstrs", "print-module-scope",
-      "print-pipeline-passes", "profile-correlate",
+      "print-pipeline-passes",
+      "profcheck-annotate-select", "profcheck-default-function-entry-count",
+      "profcheck-default-select-false-weight",
+      "profcheck-default-select-true-weight", "profcheck-weights-for-test",
+      "profile-correlate",
       "profile-estimator-loop-weight", "profile-estimator-loop-weight",
       "profile-file", "profile-info-file", "profile-verifier-noassert",
-      "promote-alloca-vector-loop-user-weight", "pseudo-probe-for-profiling",
+      "promote-alloca-vector-loop-user-weight", "propeller-infer-threshold",
+      "pseudo-probe-for-profiling",
       "r600-ir-structurize", "rdf-dump", "rdf-limit", "recip", "regalloc",
       "relax-elf-relocations", "remarks-section", "rewrite-map-file",
       "riscv-add-build-attributes", "riscv-use-aa", "rng-seed",
@@ -926,11 +1004,12 @@ void hideLLVMOptions() {
       "skip-ret-exit-block",
       "speculative-counter-promotion-max-exiting",
       "speculative-counter-promotion-to-loop", "spiller", "spirv-debug",
+      "spirv-emit-op-names",
       "spirv-erase-cl-md", "spirv-ext", "spirv-lower-const-expr",
       "spirv-mem2reg",
       "spirv-no-deref-attr", "spirv-text", "spirv-verify-regularize-passes",
-      "split-machine-functions", "spv-dump-deps",
-      "spv-emit-nonsemantic-debug-info",
+      "split-machine-functions", "spv-allow-unknown-intrinsics",
+      "spv-dump-deps", "spv-emit-nonsemantic-debug-info",
       "spv-lower-saddwithoverflow-validate", "spvbool-validate",
       "spvmemmove-validate", "stack-alignment", "stack-protector-guard",
       "stack-protector-guard-offset", "stack-protector-guard-reg",
@@ -954,6 +1033,7 @@ void hideLLVMOptions() {
       "wholeprogramdevirt-cutoff", "write-experimental-debuginfo",
       "x86-align-branch", "x86-align-branch-boundary",
       "x86-branches-within-32B-boundaries", "x86-early-ifcvt",
+      "x86-enable-apx-for-relocation",
       "x86-pad-max-prefix-size", "x86-recip-refinement-steps",
       "x86-relax-relocations", "x86-sse2avx", "x86-use-vzeroupper",
       "xcoff-traceback-table", "xray-function-index",
@@ -969,18 +1049,14 @@ void hideLLVMOptions() {
       "function-sections"};
 
   // pulled in from shared LLVM headers, but unused or not desired in LDC
-  static const char *const removedOptions[] = {"disable-tail-calls",
-                                               "fatal-warnings",
-                                               "filetype",
-                                               "no-deprecated-warn",
-                                               "no-warn",
-                                               "stackrealign",
-                                               "start-after",
-                                               "stop-after",
-                                               "trap-func",
-                                               "W"};
+  static const char *const removedOptions[] = {
+      "disable-tail-calls", "fatal-warnings", "filetype",
+      "no-deprecated-warn", "no-warn",        "stackrealign",
+      "start-after",        "stop-after",     "trap-func",
+      "vectorize-loops",    "vectorize-slp",  "W"};
 
-  llvm::StringMap<cl::Option *> &map = cl::getRegisteredOptions();
+  auto &map = cl::getRegisteredOptions();
+
   for (const auto name : hiddenOptions) {
     // Check if option exists first for resilience against LLVM changes
     // between versions.

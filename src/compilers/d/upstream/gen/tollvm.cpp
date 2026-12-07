@@ -49,9 +49,9 @@ bool DtoIsInMemoryOnly(Type *type) {
 
 void DtoAddExtendAttr(Type *type, llvm::AttrBuilder &attrs) {
   type = type->toBasetype();
-  if (type->isIntegral() && type->ty != TY::Tvector && size(type) <= 2) {
-    attrs.addAttribute(type->isUnsigned() ? LLAttribute::ZExt
-                                          : LLAttribute::SExt);
+  if (isIntegral(type) && type->ty != TY::Tvector && size(type) <= 2) {
+    attrs.addAttribute(isUnsigned(type) ? LLAttribute::ZExt
+                                        : LLAttribute::SExt);
   }
 }
 
@@ -229,35 +229,31 @@ LLGlobalValue::LinkageTypes DtoLinkageOnly(Dsymbol *sym) {
       return LLGlobalValue::InternalLinkage;
 
   /* Function (incl. delegate) literals are emitted into each referencing
-   * compilation unit, so use internal linkage for all lambdas and all global
+   * compilation unit, so use linkonce_odr for all lambdas and all global
    * variables they define.
-   * This makes sure these symbols don't accidentally collide when linking
-   * object files compiled by different compiler invocations (lambda mangles
-   * aren't stable - see https://issues.dlang.org/show_bug.cgi?id=23722).
    */
   auto potentialLambda = sym;
   if (auto vd = sym->isVarDeclaration())
     if (vd->isDataseg())
       potentialLambda = vd->toParent2();
   if (potentialLambda->isFuncLiteralDeclaration())
-    return LLGlobalValue::InternalLinkage;
+    return LLGlobalValue::LinkOnceODRLinkage;
 
   if (sym->isInstantiated())
     return templateLinkage;
 
   return LLGlobalValue::ExternalLinkage;
 }
-}
 
 LinkageWithCOMDAT DtoLinkage(Dsymbol *sym) {
-  const auto linkage = DtoLinkageOnly(sym);
-  const bool inCOMDAT = needsCOMDAT() ||
-                        // ELF needs some help for ODR linkages:
-                        // https://github.com/ldc-developers/ldc/issues/3589
-                        (linkage == templateLinkage &&
-                         global.params.targetTriple->isOSBinFormatELF());
-  return {linkage, inCOMDAT};
+  // Intrinsics are always external.
+  if (auto fd = sym->isFuncDeclaration())
+    if (DtoIsIntrinsic(fd))
+      return LinkageWithCOMDAT(LLGlobalValue::ExternalLinkage, false);
+
+  return {DtoLinkageOnly(sym), needsCOMDAT()};
 }
+} // anonymous namespace
 
 bool needsCOMDAT() {
   /* For MSVC targets (and probably MinGW too), linkonce[_odr] and weak[_odr]
@@ -273,13 +269,15 @@ bool needsCOMDAT() {
 
 void setLinkage(LinkageWithCOMDAT lwc, llvm::GlobalObject *obj) {
   obj->setLinkage(lwc.first);
-  obj->setComdat(lwc.second ? gIR->module.getOrInsertComdat(obj->getName())
-                            : nullptr);
-}
 
-void setLinkageAndVisibility(Dsymbol *sym, llvm::GlobalObject *obj) {
-  setLinkage(DtoLinkage(sym), obj);
-  setVisibility(sym, obj);
+  const bool inCOMDAT = lwc.second ||
+                        // ELF needs some help for ODR linkages:
+                        // https://github.com/ldc-developers/ldc/issues/3589
+                        (global.params.targetTriple->isOSBinFormatELF() &&
+                         (lwc.first == LLGlobalValue::LinkOnceODRLinkage ||
+                          lwc.first == LLGlobalValue::WeakODRLinkage));
+  obj->setComdat(inCOMDAT ? gIR->module.getOrInsertComdat(obj->getName())
+                          : nullptr);
 }
 
 namespace {
@@ -289,15 +287,16 @@ bool hasExportedLinkage(llvm::GlobalObject *obj) {
          l == LLGlobalValue::WeakODRLinkage ||
          l == LLGlobalValue::WeakAnyLinkage;
 }
-}
 
-void setVisibility(Dsymbol *sym, llvm::GlobalObject *obj) {
+void setVisibility(bool isExplicitlyExported, bool maybeInstantiatedAsWeakODR,
+                   llvm::GlobalObject *obj) {
   const auto &triple = *global.params.targetTriple;
 
   const bool hasHiddenUDA = obj->hasHiddenVisibility();
 
   if (triple.isOSWindows()) {
-    bool isExported = sym->isExport();
+    bool isExported = isExplicitlyExported;
+
     // Also export (non-linkonce_odr) symbols
     // * with -fvisibility=public without @hidden, or
     // * if declared with dllimport (so potentially imported from other object
@@ -315,7 +314,7 @@ void setVisibility(Dsymbol *sym, llvm::GlobalObject *obj) {
     obj->setDLLStorageClass(isExported ? LLGlobalValue::DLLExportStorageClass
                                        : LLGlobalValue::DefaultStorageClass);
   } else {
-    if (sym->isExport()) {
+    if (isExplicitlyExported) {
       obj->setVisibility(LLGlobalValue::DefaultVisibility); // overrides @hidden
     } else if (!obj->hasLocalLinkage() && !hasHiddenUDA) {
       // Hide with -fvisibility=hidden, or linkonce_odr etc.
@@ -325,12 +324,32 @@ void setVisibility(Dsymbol *sym, llvm::GlobalObject *obj) {
       // weak_odr symbols from non-linkonce-templates code (e.g., Phobos), so
       // don't hide instantiated symbols for Mac.
       if (opts::symbolVisibility == opts::SymbolVisibility::hidden ||
+          (opts::symbolVisibility == opts::SymbolVisibility::default_ &&
+           triple.isOSBinFormatWasm()) ||
           (!hasExportedLinkage(obj) &&
-           !(triple.isOSDarwin() && sym->isInstantiated()))) {
+           !(triple.isOSDarwin() && maybeInstantiatedAsWeakODR))) {
         obj->setVisibility(LLGlobalValue::HiddenVisibility);
       }
     }
   }
+}
+
+void setLinkageAndVisibility(LinkageWithCOMDAT lwc, bool isExplicitlyExported,
+                             bool maybeInstantiatedAsWeakODR,
+                             llvm::GlobalObject *obj) {
+  setLinkage(lwc, obj);
+  setVisibility(isExplicitlyExported, maybeInstantiatedAsWeakODR, obj);
+}
+} // anonymous namespace
+
+void setLinkageAndVisibility(Dsymbol *sym, llvm::GlobalObject *obj) {
+  setLinkageAndVisibility(DtoLinkage(sym), sym->isExport(),
+                          sym->isInstantiated(), obj);
+}
+
+void setLinkOnceODRLinkageAndVisibility(llvm::GlobalObject *obj) {
+  setLinkageAndVisibility({LLGlobalValue::LinkOnceODRLinkage, needsCOMDAT()},
+                          false, false, obj);
 }
 
 ////////////////////////////////////////////////////////////////////////////////

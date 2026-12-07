@@ -120,6 +120,10 @@ export interface CompilerOptions {
   maximumMemory?: number;
   /** Declare memory as shared. Requires maximumMemory. */
   sharedMemory?: boolean;
+  /** Width of linear-memory addresses and pointer-sized language types. */
+  addressBits?: 32 | 64;
+  /** Emit permanent static allocation ranges and typed WROS address initializers. */
+  wrosStaticTags?: boolean;
   /** Assume that imported memory is zero filled. Requires importMemory. */
   zeroFilledMemory?: boolean;
   /** Sets the start offset of compiler-generated static memory. */

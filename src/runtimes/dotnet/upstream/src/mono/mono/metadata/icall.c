@@ -747,14 +747,9 @@ ves_icall_System_Array_InternalCreate (MonoArray *volatile* result, MonoType* ty
 	MonoClass* aklass;
 	aklass = mono_class_create_bounded_array (klass, rank, bounded);
 
-	uintptr_t aklass_rank;
-	aklass_rank = m_class_get_rank (aklass);
-
-	uintptr_t* sizes;
-	sizes = g_newa (uintptr_t, aklass_rank * 2);
-
-	intptr_t* lower_bounds;
-	lower_bounds = (intptr_t*)(sizes + aklass_rank);
+	guint8 aklass_rank = m_class_get_rank (aklass);
+	uintptr_t sizes [UINT8_MAX];
+	intptr_t lower_bounds [UINT8_MAX];
 
 	// Copy lengths and lower_bounds from gint32 to [u]intptr_t.
 	for (uintptr_t i = 0; i < aklass_rank; ++i) {
@@ -1291,26 +1286,33 @@ ves_icall_System_ValueType_InternalGetHashCode (MonoObjectHandle this_obj, MonoA
 		}
 		default:
 			if (!unhandled)
-				unhandled = g_newa (MonoClassField*, mono_class_num_fields (klass));
+				unhandled = g_new (MonoClassField*, mono_class_num_fields (klass));
 			unhandled [count ++] = field;
 		}
 	}
 
 	if (unhandled) {
 		MonoArrayHandle fields_arr = mono_array_new_handle (mono_defaults.object_class, count, error);
-		return_val_if_nok (error, 0);
+		if (!is_ok (error))
+			goto failed;
 		MONO_HANDLE_ASSIGN (fields, fields_arr);
 		MonoObjectHandle h = MONO_HANDLE_NEW (MonoObject, NULL);
 		for (int i = 0; i < count; ++i) {
 			MonoObject *o = mono_field_get_value_object_checked (unhandled [i], MONO_HANDLE_RAW (this_obj), error);
-			return_val_if_nok (error, 0);
+			if (!is_ok (error))
+				goto failed;
 			MONO_HANDLE_ASSIGN_RAW (h, o);
 			mono_array_handle_setref (fields_arr, i, h);
 		}
 	} else {
 		MONO_HANDLE_ASSIGN (fields, NULL_HANDLE);
 	}
+	g_free (unhandled);
 	return result;
+
+failed:
+	g_free (unhandled);
+	return 0;
 }
 
 MonoBoolean
@@ -1363,7 +1365,7 @@ ves_icall_System_ValueType_Equals (MonoObjectHandle this_obj, MonoObjectHandle t
 				memcpy (&left, this_field, sizeof (type)); \
 				memcpy (&right, that_field, sizeof (type)); \
 				if (left != right) \
-					return FALSE; \
+					goto not_equal; \
 			} while (0)
 
 		/* FIXME: Add more types */
@@ -1372,7 +1374,7 @@ ves_icall_System_ValueType_Equals (MonoObjectHandle this_obj, MonoObjectHandle t
 		case MONO_TYPE_I1:
 		case MONO_TYPE_BOOLEAN:
 			if (*this_field != *that_field)
-				return FALSE;
+				goto not_equal;
 			break;
 		case MONO_TYPE_U2:
 		case MONO_TYPE_I2:
@@ -1383,7 +1385,7 @@ ves_icall_System_ValueType_Equals (MonoObjectHandle this_obj, MonoObjectHandle t
 			else
 #endif
 			if (*(gint16 *) this_field != *(gint16 *) that_field)
-				return FALSE;
+				goto not_equal;
 			break;
 		case MONO_TYPE_U4:
 		case MONO_TYPE_I4:
@@ -1393,7 +1395,7 @@ ves_icall_System_ValueType_Equals (MonoObjectHandle this_obj, MonoObjectHandle t
 			else
 #endif
 			if (*(gint32 *) this_field != *(gint32 *) that_field)
-				return FALSE;
+				goto not_equal;
 			break;
 		case MONO_TYPE_U8:
 		case MONO_TYPE_I8:
@@ -1403,7 +1405,7 @@ ves_icall_System_ValueType_Equals (MonoObjectHandle this_obj, MonoObjectHandle t
 			else
 #endif
 			if (*(gint64 *) this_field != *(gint64 *) that_field)
-				return FALSE;
+				goto not_equal;
 			break;
 
 		case MONO_TYPE_R4: {
@@ -1416,7 +1418,7 @@ ves_icall_System_ValueType_Equals (MonoObjectHandle this_obj, MonoObjectHandle t
 			d2 = *(float *) that_field;
 #endif
 			if (d1 != d2 && !(mono_isnan (d1) && mono_isnan (d2)))
-				return FALSE;
+				goto not_equal;
 			break;
 		}
 		case MONO_TYPE_R8: {
@@ -1429,7 +1431,7 @@ ves_icall_System_ValueType_Equals (MonoObjectHandle this_obj, MonoObjectHandle t
 			d2 = *(double *) that_field;
 #endif
 			if (d1 != d2 && !(mono_isnan (d1) && mono_isnan (d2)))
-				return FALSE;
+				goto not_equal;
 			break;
 		}
 		case MONO_TYPE_PTR:
@@ -1439,7 +1441,7 @@ ves_icall_System_ValueType_Equals (MonoObjectHandle this_obj, MonoObjectHandle t
 			else
 #endif
 			if (*(gpointer *) this_field != *(gpointer *) that_field)
-				return FALSE;
+				goto not_equal;
 			break;
 		case MONO_TYPE_STRING: {
 			MonoString *s1, *s2;
@@ -1449,19 +1451,19 @@ ves_icall_System_ValueType_Equals (MonoObjectHandle this_obj, MonoObjectHandle t
 			if (s1 == s2)
 				break;
 			if ((s1 == NULL) || (s2 == NULL))
-				return FALSE;
+				goto not_equal;
 			s1len = mono_string_length_internal (s1);
 			s2len = mono_string_length_internal (s2);
 			if (s1len != s2len)
-				return FALSE;
+				goto not_equal;
 
 			if (memcmp (mono_string_chars_internal (s1), mono_string_chars_internal (s2), s1len * sizeof (gunichar2)) != 0)
-				return FALSE;
+				goto not_equal;
 			break;
 		}
 		default:
 			if (!unhandled)
-				unhandled = g_newa (MonoClassField*, mono_class_num_fields (klass));
+				unhandled = g_new (MonoClassField*, mono_class_num_fields (klass));
 			unhandled [count ++] = field;
 		}
 
@@ -1474,24 +1476,30 @@ ves_icall_System_ValueType_Equals (MonoObjectHandle this_obj, MonoObjectHandle t
 
 	if (unhandled) {
 		MonoArrayHandle fields_arr = mono_array_new_handle (mono_defaults.object_class, count * 2, error);
-		return_val_if_nok (error, 0);
+		if (!is_ok (error))
+			goto not_equal;
 		MONO_HANDLE_ASSIGN (fields, fields_arr);
 		MonoObjectHandle h = MONO_HANDLE_NEW (MonoObject, NULL);
 		for (int i = 0; i < count; ++i) {
 			MonoObject *o = mono_field_get_value_object_checked (unhandled [i], MONO_HANDLE_RAW (this_obj), error);
-			return_val_if_nok (error, FALSE);
+			if (!is_ok (error))
+				goto not_equal;
 			MONO_HANDLE_ASSIGN_RAW (h, o);
 			mono_array_handle_setref (fields_arr, i * 2, h);
 
 			o = mono_field_get_value_object_checked (unhandled [i], MONO_HANDLE_RAW (that), error);
-			return_val_if_nok (error, FALSE);
+			if (!is_ok (error))
+				goto not_equal;
 			MONO_HANDLE_ASSIGN_RAW (h, o);
 			mono_array_handle_setref (fields_arr, (i * 2) + 1, h);
 		}
-		return FALSE;
-	} else {
-		return TRUE;
+		goto not_equal;
 	}
+	return TRUE;
+
+not_equal:
+	g_free (unhandled);
+	return FALSE;
 }
 
 static gboolean
@@ -3622,7 +3630,12 @@ ves_icall_InternalInvoke (MonoReflectionMethodHandle method_handle, MonoObjectHa
 	/* Array constructor */
 	if (m_class_get_rank (m->klass) && !strcmp (m->name, ".ctor")) {
 		int pcount = sig->param_count;
-		uintptr_t *lengths = g_newa (uintptr_t, pcount);
+		int rank = m_class_get_rank (m->klass);
+		if (pcount != rank && pcount != 2 * rank) {
+			mono_error_set_argument (error, "parameters", "Invalid number of array dimensions.");
+			goto return_null;
+		}
+		uintptr_t lengths [2 * UINT8_MAX];
 		/* Note: the synthetized array .ctors have int32 as argument type */
 		for (int i = 0; i < pcount; ++i)
 			lengths [i] = *(int32_t*) params_byref [i];
@@ -3651,7 +3664,7 @@ ves_icall_InternalInvoke (MonoReflectionMethodHandle method_handle, MonoObjectHa
 		} else {
 			g_assert (pcount == (m_class_get_rank (m->klass) * 2));
 			/* The arguments are lower-bound-length pairs */
-			intptr_t *lower_bounds = (intptr_t *)g_alloca (sizeof (intptr_t) * pcount);
+			intptr_t lower_bounds [UINT8_MAX];
 
 			for (int i = 0; i < pcount / 2; ++i) {
 				lower_bounds [i] = *(int32_t*) params_byref [i * 2];
@@ -5658,11 +5671,13 @@ mono_memberref_is_method (MonoImage *image, guint32 token)
 static MonoGenericInst *
 get_generic_inst_from_array_handle (MonoArrayHandle type_args)
 {
-	int type_argc = GUINTPTR_TO_INT (mono_array_handle_length (type_args));
-	int size = MONO_SIZEOF_GENERIC_INST + type_argc * sizeof (MonoType *);
+	uintptr_t length = mono_array_handle_length (type_args);
+	if (length > G_MAXINT32 || length > (SIZE_MAX - MONO_SIZEOF_GENERIC_INST) / sizeof (MonoType *))
+		g_error ("Generic argument list size is out of range");
+	int type_argc = (int)length;
+	size_t size = MONO_SIZEOF_GENERIC_INST + type_argc * sizeof (MonoType *);
 
-	MonoGenericInst *ginst = (MonoGenericInst *)g_alloca (size);
-	memset (ginst, 0, MONO_SIZEOF_GENERIC_INST);
+	MonoGenericInst *ginst = (MonoGenericInst *)g_malloc0 (size);
 	ginst->type_argc = type_argc;
 	for (int i = 0; i < type_argc; i++) {
 		MONO_HANDLE_ARRAY_GETVAL (ginst->type_argv[i], type_args, MonoType*, i);
@@ -5675,7 +5690,9 @@ get_generic_inst_from_array_handle (MonoArrayHandle type_args)
 		}
 	}
 
-	return mono_metadata_get_canonical_generic_inst (ginst);
+	MonoGenericInst *canonical = mono_metadata_get_canonical_generic_inst (ginst);
+	g_free (ginst);
+	return canonical;
 }
 
 static void

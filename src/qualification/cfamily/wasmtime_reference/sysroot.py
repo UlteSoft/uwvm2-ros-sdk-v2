@@ -1,8 +1,7 @@
-"""Replay the original, non-MTE cells from a production C/C++ sysroot matrix."""
+"""Replay the original plain-memory cells from a production C/C++ sysroot matrix."""
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
-import itertools
 import json
 import os
 from pathlib import Path
@@ -11,8 +10,8 @@ import re
 import sys
 
 from optional_isa_suite import PROFILE_KEYS, fields
-from sysroot_suite import (SHARED_MEMORY_PAGES, Target, capture, digest, missing_link_symbol,
-                           qualification_outcome, validate_thread_budgets, verified_vm, vm_elf_host)
+from sysroot_suite import (SHARED_MEMORY_PAGES, capture, check_owner, digest, missing_link_symbol, owner_command, owner_wat,
+                           qualification_outcome, release_inputs, release_targets, validate_thread_budgets, verified_vm, vm_elf_host)
 from wasmtime_reference.adapter import (WASMTIME_COMMIT, WASMTIME_VERSION, checked_hash, compare_engines,
                                         recorded_policy, require, run_host, saved_engines)
 
@@ -39,6 +38,7 @@ def production(args, manifest, cases):
     inputs, summary = read_json(inputs_path), read_json(summary_path)
     checked_hash(SUITE / "cases.json", inputs["manifest_sha256"])
     checked_hash(SUITE / "sysroot_suite.py", inputs["runner_sha256"])
+    require(inputs["release_profiles"] == release_inputs(), "original release profile inventory differs")
     require(inputs["upstreams"] == manifest["upstreams"], "original upstream revisions differ")
     require(all(summary[k] == value for k, value in inputs.items()), "original inputs and summary disagree")
     vm = inputs["vm"]
@@ -48,7 +48,7 @@ def production(args, manifest, cases):
     if args.vm:
         require(verified_vm(args) == vm, "original VM differs from the supplied executable, receipt or target")
 
-    targets = [Target(*axes) for axes in itertools.product((32, 64), (False, True), (False, True), (False, True))]
+    targets = release_targets()
     selection = inputs.get("selection", {})
     require(not selection or selection.keys() == {"sources", "profiles"}, "invalid original selection fields")
     sources = selection.get("sources", list(cases))
@@ -96,9 +96,10 @@ def production(args, manifest, cases):
                 and proof["summary_sha256"] == evidence["original_summary_sha256"] and proof["summary"] == summary,
                 "production qualification receipt disagrees with original evidence")
         evidence["qualification_receipt_sha256"] = digest(args.qualification_receipt)
-    non_mte = {key: target for key, target in plan.items() if not target.mte}
-    require(non_mte, "the original selection includes no non-MTE cases")
-    return non_mte, rows, evidence
+    plain = {key: target for key, target in plan.items() if target.plain}
+    evidence["excluded_mte_cells"] = sum(t.mte for t in plan.values())
+    evidence["excluded_adm_nomte_cells"] = sum(not t.plain and not t.mte for t in plan.values())
+    return plain, rows, evidence
 
 
 def source_digests(compiler_sources, manifest, selected):
@@ -114,7 +115,7 @@ def source_digests(compiler_sources, manifest, selected):
 def compile_evidence(row, case, target, relative, original, result):
     argv = row["compile"]["argv"]
     cxx = case["family"] == "libc++" or case.get("language") == "cpp"
-    flags = ["--target", f"wasm{target.bits}", "--core", "3.0", "--std", "c++20" if cxx else "c17", "-O1",
+    flags = ["--target", target.image, "--core", "3.0", "--std", "c++20" if cxx else "c17", "-O1",
              "--no-mte", "--eh" if target.eh else "--no-eh", "--threads" if target.threads else "--no-threads", "--build-receipt"]
     if target.threads:
         flags += ["--shared-memory-pages", str(SHARED_MEMORY_PAGES)]
@@ -171,7 +172,7 @@ def verify_owner(reader, data, limits):
         sections.append(section)
         require(body.uint() == 1, "unexpected owner section size")
         if section == 5:
-            require(list(body.limits()) == limits, "owner and guest memory limits differ")
+            require(list(body.limits(memory=True)) == limits, "owner and guest memory limits differ")
         else:
             require(section == 7 and body.name() == "memory" and body.byte() == 2 and body.uint() == 0,
                     "owner does not export its memory at index zero")
@@ -194,15 +195,12 @@ def linked_evidence(args, row, case, target, saved_guest, original, out, result)
             "linked row has no successful compile or lacks an engine")
     receipt_path = original / "guest.wasm.wros-build.json"
     receipt = read_json(receipt_path)
-    triple = f"wasm{target.bits}-wasip1" + ("-threads" if target.threads else "")
-    profile = {"address_bits": target.bits, "wasm_version": "3.0", "threads": target.threads, "mte": False,
-               "exceptions": "eh" if target.eh else "noeh", "triple": triple, "memtag_wire": None,
-               "extensions": ["threads"] if target.threads else [],
-               "abi": "wasi_snapshot_preview1" if target.bits == 32 else "uwvm-preview1-memory64-extension"}
+    profile = target.profile.to_dict()
     language = "cpp" if case["family"] == "libc++" or case.get("language") == "cpp" else "c"
     require(receipt["format"] == "wros-build-receipt" and receipt["language"] == language and receipt["profile"] == profile
             and receipt["mode"] == "off" and receipt["artifact_sha256"] == row["wasm_sha256"]
-            and receipt["compiler_sha256"] == row["compiler_sha256"] and receipt["settings"]["optimization"] == "1"
+            and receipt["compiler_sha256"] == row["compiler_sha256"] and receipt["sysroot_sha256"] == row["sysroot_sha256"]
+            and receipt["settings"]["optimization"] == "1"
             and all(re.fullmatch("[0-9a-f]{64}", receipt[key]) for key in ("compiler_sha256", "sysroot_sha256"))
             and receipt.get("shared_memory_pages") == (SHARED_MEMORY_PAGES if target.threads else None),
             "compiler receipt disagrees with original guest, compiler, language or non-MTE profile")
@@ -218,14 +216,13 @@ def linked_evidence(args, row, case, target, saved_guest, original, out, result)
     require(counts["memtag_total"] == 0 and counts["shared_memories"] == int(target.threads)
             and (target.threads or not (counts["thread_spawn_imports"] or counts["threads_total"]))
             and (target.eh or not (counts["eh_total"] or counts["tags"])), "guest instructions disagree with profile")
-    widths = []
-    imports = args.reader.inspect(guest.read_bytes(), memory_limits=True, memory_types=widths)
+    imports = target.inspect_guest(args.reader.inspect, guest.read_bytes())
     for item in imports:
         if "limits" in item:
             item["limits"] = list(item["limits"])
         if item["module"] == "wasi_snapshot_preview1":
             require(item["kind"] == 0 and item["name"].endswith("_wasm64") == (target.bits == 64), "incorrect Preview1 ABI")
-    require(imports == row["imports"] and widths == [target.bits], "guest imports, signatures or memory width differ")
+    require(imports == row["imports"], "guest imports, signatures or memory width differ")
     spawns = [item for item in imports if (item["module"], item["name"]) == ("wasi", "thread-spawn")]
     require(len(spawns) == counts["thread_spawn_imports"] and all(item["kind"] == 0 and item["params"] == ["i32"]
             and item["results"] == ["i32"] for item in spawns), "incorrect thread-spawn count or ABI")
@@ -239,19 +236,15 @@ def linked_evidence(args, row, case, target, saved_guest, original, out, result)
         require(not memories and "memory_owner" not in row and not (original / "owner.wasm").exists(), "unexpected owner")
         return guest, None
     memory, = memories
-    flags, low, high = memory["limits"]
-    require((memory["module"], memory["name"], flags) == ("env", "memory", 7 if target.bits == 64 else 3)
-            and 0 < low <= high == SHARED_MEMORY_PAGES, "unexpected shared memory import")
     owner = original / "owner.wasm"
     record = row["memory_owner"]
-    require(record.get("returncode") == 0 and record["argv"][1:] == [str(saved_guest.with_name("owner.wat")), "--target",
-            f"wasm{target.bits}", "--core", "3.0", "--threads", "-o", str(saved_guest.with_name("owner.wasm"))],
-            "original shared memory owner command differs")
+    require(record.get("returncode") == 0 and record["argv"] == list(map(str, owner_command(
+            record["argv"][0], saved_guest.parent, target))), "original shared memory owner command differs")
     result["owner_sha256"] = checked_hash(owner, record["sha256"])
-    width = "i64 " if target.bits == 64 else ""
-    require((original / "owner.wat").read_text() == f'(module (memory (export "memory") {width}{low} {high} shared))\n',
-            "original owner WAT differs from the guest limits")
-    verify_owner(args.reader, owner.read_bytes(), memory["limits"])
+    require((original / "owner.wat").read_text() == owner_wat(memory), "original owner WAT differs from the guest type")
+    data = owner.read_bytes()
+    verify_owner(args.reader, data, memory["limits"])
+    check_owner(args.reader.inspect, data, memory)
     return guest, owner
 
 
@@ -382,7 +375,7 @@ def compare_sysroot(args):
             "decoder_sha256": digest(args.decoder), "imports_reader_sha256": digest(reader_path),
             "driver_sha256": digest(HERE / "compare.py"), "adapter_driver_sha256": digest(HERE / "adapter.py"),
             "sysroot_driver_sha256": digest(Path(__file__)), "decode_policy_sha256": digest(SUITE / "optional_isa_suite.py"),
-            "planned_cells": len(plan), "excluded_mte_cells": evidence["original_planned_cells"] - len(plan),
+            "planned_cells": len(plan),
             "guest_environment": [], "guest_preopens": [], "stdin": "EOF"}
     write_json(args.work / "inputs.json", meta)
     scratch = args.work / "scratch"
@@ -411,7 +404,7 @@ def compare_sysroot(args):
                 comparisons[engine][row["engines"][engine]["comparison"]] += 1
     complete = (sum(statuses.values()) == len(plan) and not original_failures and set(statuses) <= {"match", *LIMITATIONS}
                 and starts == terminations == eligible == statuses["match"])
-    code = (0 if statuses["match"] == len(plan) else 77) if complete else 1
+    code = (0 if plan and statuses["match"] == len(plan) else 77) if complete else 1
     summary = {**meta, "statuses": statuses, "per_profile": profiles, "per_family": families,
                "original_qualifications": qualifications, "original_failures_excluding_invalid_tests": original_failures,
                "unsupported_imports": unsupported_imports, "unsupported_semantics": unsupported_semantics,

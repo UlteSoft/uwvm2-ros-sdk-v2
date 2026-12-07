@@ -1,6 +1,6 @@
 ;; Go2 buffer.read envelope and driver.result from the pinned attachment contract.
 (module
-  (memory $private (export "memory") 1 1)
+  (memory $private (export "memory") 1 1 (adm 4) (mte))
   (func $encode (export "encode_read") (param $sequence i64) (param $deadline_ns i64)
         (param $out i32) (param $capacity i32) (result i32)
     (if (i32.lt_u (local.get $capacity) (i32.const 48)) (then (return (i32.const 0))))

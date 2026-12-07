@@ -333,6 +333,16 @@ func asmArgs(a *Action, p *load.Package) []any {
 		args = append(args, "-D", "GOAMD64_"+cfg.GOAMD64)
 	}
 
+	if cfg.Goarch == "wasm" && buildcfg.GOWASM.Memory64 {
+		args = append(args, "-D", "GOWASM_memory64")
+		if buildcfg.GOWASM.ADMBits == 16 {
+			args = append(args, "-D", "GOWASM_adm16")
+		}
+	}
+	if cfg.Goarch == "wasm" && buildcfg.GOWASM.SIMD128 {
+		args = append(args, "-D", "GOWASM_simd128")
+	}
+
 	if cfg.Goarch == "mips" || cfg.Goarch == "mipsle" {
 		// Define GOMIPS_value from cfg.GOMIPS.
 		args = append(args, "-D", "GOMIPS_"+cfg.GOMIPS)

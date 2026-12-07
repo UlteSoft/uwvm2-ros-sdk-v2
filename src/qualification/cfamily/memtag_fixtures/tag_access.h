@@ -2,8 +2,8 @@
 #define WROS_TAG_ACCESS_H
 #include <stdint.h>
 
-#if __has_builtin(__builtin_wasm_memtag_insert) != TEST_MTE
-#error WasmMTE builtins differ from the selected test profile
+#if __has_feature(memtag_heap) != TEST_MTE || (TEST_MTE && !__has_builtin(__builtin_wasm_memtag_insert))
+#error WasmMTE instrumentation or builtins differ from the selected test profile
 #endif
 
 #ifdef __cplusplus

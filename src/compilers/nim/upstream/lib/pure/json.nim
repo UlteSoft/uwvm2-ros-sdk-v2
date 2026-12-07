@@ -861,8 +861,70 @@ iterator mpairs*(node: var JsonNode): tuple[key: string, val: var JsonNode] =
   for key, val in mpairs(node.fields):
     yield (key, val)
 
-proc parseJson(p: var JsonParser; rawIntegers, rawFloats: bool, depth = 0): JsonNode =
-  ## Parses JSON from a JSON Parser `p`.
+proc parseJson(p: var JsonParser; rawIntegers, rawFloats: bool, depth = 0): JsonNode
+
+# A Wasm setjmp frame owns its tagged exception records until the call returns.
+# Keep each handler and each ARC cleanup in the branch that actually needs it.
+when defined(wrosWasiRuntime) and compileOption("exceptions", "setjmp"):
+  from std/parseutils import nil
+  {.pragma: jsonBranch, noinline.}
+else:
+  {.pragma: jsonBranch, inline.}
+
+proc parsedIntegerWithHandler(s: string): JsonNode {.jsonBranch.} =
+  try:
+    result = newJInt(parseBiggestInt(s))
+  except ValueError:
+    result = newJRawNumber(s)
+
+proc parsedInteger(s: string): JsonNode {.jsonBranch.} =
+  when defined(wrosWasiRuntime) and compileOption("exceptions", "setjmp"):
+    # A token shorter than the decimal representation of high(BiggestInt)
+    # always fits. The parser still decides whether it consumed the whole token.
+    const maxShortDigits = ($high(BiggestInt)).len - 1
+    if s.len <= maxShortDigits:
+      var value: BiggestInt
+      let count = parseutils.parseBiggestInt(s, value)
+      if count != 0 and count == s.len:
+        return newJInt(value)
+      return newJRawNumber(s)
+  result = parsedIntegerWithHandler(s)
+
+proc parsedFloat(s: string): JsonNode {.jsonBranch.} =
+  try:
+    result = newJFloat(parseFloat(s))
+  except ValueError:
+    result = newJRawNumber(s)
+
+proc parseObject(p: var JsonParser; rawIntegers, rawFloats: bool, depth: int): JsonNode {.jsonBranch.} =
+  if depth > DepthLimit:
+    raiseParseErr(p, "}")
+  result = newJObject()
+  discard getTok(p)
+  while p.tok != tkCurlyRi:
+    if p.tok != tkString:
+      raiseParseErr(p, "string literal as key")
+    var key = p.a
+    discard getTok(p)
+    eat(p, tkColon)
+    var val = parseJson(p, rawIntegers, rawFloats, depth+1)
+    result[key] = val
+    if p.tok != tkComma: break
+    discard getTok(p)
+  eat(p, tkCurlyRi)
+
+proc parseArray(p: var JsonParser; rawIntegers, rawFloats: bool, depth: int): JsonNode {.jsonBranch.} =
+  if depth > DepthLimit:
+    raiseParseErr(p, "]")
+  result = newJArray()
+  discard getTok(p)
+  while p.tok != tkBracketRi:
+    result.add(parseJson(p, rawIntegers, rawFloats, depth+1))
+    if p.tok != tkComma: break
+    discard getTok(p)
+  eat(p, tkBracketRi)
+
+proc parseJson(p: var JsonParser; rawIntegers, rawFloats: bool, depth: int): JsonNode =
   case p.tok
   of tkString:
     # we capture 'p.a' here, so we need to give it a fresh buffer afterwards:
@@ -877,19 +939,13 @@ proc parseJson(p: var JsonParser; rawIntegers, rawFloats: bool, depth = 0): Json
     if rawIntegers:
       result = newJRawNumber(p.a)
     else:
-      try:
-        result = newJInt(parseBiggestInt(p.a))
-      except ValueError:
-        result = newJRawNumber(p.a)
+      result = parsedInteger(p.a)
     discard getTok(p)
   of tkFloat:
     if rawFloats:
       result = newJRawNumber(p.a)
     else:
-      try:
-        result = newJFloat(parseFloat(p.a))
-      except ValueError:
-        result = newJRawNumber(p.a)
+      result = parsedFloat(p.a)
     discard getTok(p)
   of tkTrue:
     result = newJBool(true)
@@ -901,31 +957,9 @@ proc parseJson(p: var JsonParser; rawIntegers, rawFloats: bool, depth = 0): Json
     result = newJNull()
     discard getTok(p)
   of tkCurlyLe:
-    if depth > DepthLimit:
-      raiseParseErr(p, "}")
-    result = newJObject()
-    discard getTok(p)
-    while p.tok != tkCurlyRi:
-      if p.tok != tkString:
-        raiseParseErr(p, "string literal as key")
-      var key = p.a
-      discard getTok(p)
-      eat(p, tkColon)
-      var val = parseJson(p, rawIntegers, rawFloats, depth+1)
-      result[key] = val
-      if p.tok != tkComma: break
-      discard getTok(p)
-    eat(p, tkCurlyRi)
+    result = parseObject(p, rawIntegers, rawFloats, depth)
   of tkBracketLe:
-    if depth > DepthLimit:
-      raiseParseErr(p, "]")
-    result = newJArray()
-    discard getTok(p)
-    while p.tok != tkBracketRi:
-      result.add(parseJson(p, rawIntegers, rawFloats, depth+1))
-      if p.tok != tkComma: break
-      discard getTok(p)
-    eat(p, tkBracketRi)
+    result = parseArray(p, rawIntegers, rawFloats, depth)
   of tkError, tkCurlyRi, tkBracketRi, tkColon, tkComma, tkEof:
     raiseParseErr(p, "{")
 

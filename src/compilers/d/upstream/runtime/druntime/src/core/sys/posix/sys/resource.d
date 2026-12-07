@@ -7,6 +7,25 @@
  * Standards: The Open Group Base Specifications Issue 7, IEEE Std 1003.1-2008
  */
 module core.sys.posix.sys.resource;
+
+version (CRuntime_WASI)
+{
+    version (WASI_EMULATED_PROCESS_CLOCKS)
+    {
+        version = Supported;
+    }
+    else
+    {
+        pragma(msg, "WASI lacks process-associated clocks; to enable"~
+                    " emulation of the `getrusage` function using the wall"~
+                    " clock, which isn't sensitive to whether the program is"~
+                    " running or suspended, compile with"~
+                    " --d-version=WASI_EMULATED_PROCESS_CLOCKS and link with"~
+                    " -lwasi-emulated-process-clocks");
+    }
+} else version = Supported;
+
+version (Supported):
 version (Posix):
 
 public import core.sys.posix.sys.time;
@@ -82,9 +101,9 @@ version (linux)
     }
 
     static if (__USE_FILE_OFFSET64)
-        alias ulong rlim_t;
+        alias rlim_t = ulong;
     else
-        alias c_ulong rlim_t;
+        alias rlim_t = c_ulong;
 
     static if (__USE_FILE_OFFSET64)
         enum RLIM_INFINITY = 0xffffffffffffffffUL;
@@ -159,7 +178,7 @@ else version (Darwin)
         PRIO_USER    = 2,
     }
 
-    alias ulong rlim_t;
+    alias rlim_t = ulong;
 
     enum
     {
@@ -201,7 +220,7 @@ else version (FreeBSD)
         PRIO_USER    = 2,
     }
 
-    alias long rlim_t;
+    alias rlim_t = long;
 
     enum
     {
@@ -221,7 +240,7 @@ else version (FreeBSD)
         timeval ru_utime;
         timeval ru_stime;
         c_long ru_maxrss;
-        alias ru_ixrss ru_first;
+        alias ru_first = ru_ixrss;
         c_long ru_ixrss;
         c_long ru_idrss;
         c_long ru_isrss;
@@ -235,7 +254,7 @@ else version (FreeBSD)
         c_long ru_nsignals;
         c_long ru_nvcsw;
         c_long ru_nivcsw;
-        alias ru_nivcsw ru_last;
+        alias ru_last = ru_nivcsw;
     }
 
     enum
@@ -258,7 +277,7 @@ else version (NetBSD)
         PRIO_USER    = 2,
     }
 
-    alias long rlim_t;
+    alias rlim_t = long;
 
     enum
     {
@@ -278,7 +297,7 @@ else version (NetBSD)
         timeval ru_utime;
         timeval ru_stime;
         c_long ru_maxrss;
-        alias ru_ixrss ru_first;
+        alias ru_first = ru_ixrss;
         c_long ru_ixrss;
         c_long ru_idrss;
         c_long ru_isrss;
@@ -292,7 +311,7 @@ else version (NetBSD)
         c_long ru_nsignals;
         c_long ru_nvcsw;
         c_long ru_nivcsw;
-        alias ru_nivcsw ru_last;
+        alias ru_last = ru_nivcsw;
     }
 
     enum
@@ -315,7 +334,7 @@ else version (OpenBSD)
         PRIO_USER    = 2,
     }
 
-    alias ulong rlim_t;
+    alias rlim_t = ulong;
 
     enum
     {
@@ -336,7 +355,7 @@ else version (OpenBSD)
         timeval ru_utime;
         timeval ru_stime;
         c_long ru_maxrss;
-        alias ru_ixrss ru_first;
+        alias ru_first = ru_ixrss;
         c_long ru_ixrss;
         c_long ru_idrss;
         c_long ru_isrss;
@@ -350,7 +369,7 @@ else version (OpenBSD)
         c_long ru_nsignals;
         c_long ru_nvcsw;
         c_long ru_nivcsw;
-        alias ru_nivcsw ru_last;
+        alias ru_last = ru_nivcsw;
     }
 
     enum
@@ -374,7 +393,7 @@ else version (DragonFlyBSD)
         PRIO_USER    = 2,
     }
 
-    alias long rlim_t;
+    alias rlim_t = long;
 
     enum
     {
@@ -394,7 +413,7 @@ else version (DragonFlyBSD)
         timeval ru_utime;
         timeval ru_stime;
         c_long ru_maxrss;
-        alias ru_ixrss ru_first;
+        alias ru_first = ru_ixrss;
         c_long ru_ixrss;
         c_long ru_idrss;
         c_long ru_isrss;
@@ -408,7 +427,7 @@ else version (DragonFlyBSD)
         c_long ru_nsignals;
         c_long ru_nvcsw;
         c_long ru_nivcsw;
-        alias ru_nivcsw ru_last;
+        alias ru_last = ru_nivcsw;
     }
 
     enum
@@ -431,7 +450,7 @@ else version (Solaris)
         PRIO_USER    = 2,
     }
 
-    alias c_ulong rlim_t;
+    alias rlim_t = c_ulong;
 
     enum : c_long
     {
@@ -477,6 +496,51 @@ else version (Solaris)
         RLIMIT_AS     = 6,
     }
 }
+else version (Emscripten)
+{
+    alias rlim_t = ulong;
+
+    struct rusage
+    {
+        timeval ru_utime;
+        timeval ru_stime;
+        c_long ru_maxrss;
+        c_long ru_ixrss;
+        c_long ru_idrss;
+        c_long ru_isrss;
+        c_long ru_minflt;
+        c_long ru_majflt;
+        c_long ru_nswap;
+        c_long ru_inblock;
+        c_long ru_oublock;
+        c_long ru_msgsnd;
+        c_long ru_msgrcv;
+        c_long ru_nsignals;
+        c_long ru_nvcsw;
+        c_long ru_nivcsw;
+        c_long[16] __reserved;
+    }
+
+    enum
+    {
+        RUSAGE_SELF     =  0,
+        RUSAGE_CHILDREN =  -1,
+    }
+}
+else version (CRuntime_WASI)
+{
+    struct rusage
+    {
+        timeval ru_utime;
+        timeval ru_stime;
+    }
+
+    enum
+    {
+        RUSAGE_SELF     =  1,
+        RUSAGE_CHILDREN =  2,
+    }
+}
 else
     static assert (false, "Unsupported platform");
 
@@ -494,10 +558,14 @@ int setpriority(int, id_t, int);
 int setrlimit(int, const rlimit*);
 */
 
-struct rlimit
+version (CRuntime_WASI) {}
+else
 {
-    rlim_t rlim_cur;
-    rlim_t rlim_max;
+    struct rlimit
+    {
+        rlim_t rlim_cur;
+        rlim_t rlim_max;
+    }
 }
 
 version (CRuntime_Glibc)
@@ -530,7 +598,7 @@ else version (NetBSD)
 {
     int getpriority(int, int);
     int getrlimit(int, rlimit*);
-    int getrusage(int, rusage*);
+    pragma(mangle, "__getrusage50") int getrusage(int, rusage*);
     int setpriority(int, int, int);
     int setrlimit(int, const scope rlimit*);
 }
@@ -564,9 +632,13 @@ else version (CRuntime_Musl)
     int setpriority(int, id_t, int);
     int getrlimit(int, rlimit*);
     int setrlimit(int, const scope rlimit*);
-    alias getrlimit getrlimit64;
-    alias setrlimit setrlimit64;
+    alias getrlimit64 = getrlimit;
+    alias setrlimit64 = setrlimit;
     pragma(mangle, muslRedirTime64Mangle!("getrusage", "__getrusage_time64"))
+    int getrusage(int, rusage*);
+}
+else version (CRuntime_WASI)
+{
     int getrusage(int, rusage*);
 }
 else version (Solaris)

@@ -144,6 +144,8 @@ pub enum Imports<'a> {
 ///         memory64: false,
 ///         shared: false,
 ///         page_size_log2: None,
+///         adm_bits: None,
+///         memtag: false,
 ///     }
 /// );
 ///

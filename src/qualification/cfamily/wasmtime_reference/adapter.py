@@ -27,6 +27,10 @@ def recorded_policy(row, target, case, vm_witness=None):
         expected = runtime_args(vm_witness or recorded[0], engine, target, row["imports"], owner, guest, case=case)
         expected[0] = recorded[0]
         require(recorded == expected, f"recorded {engine} arguments differ from the suite profile")
+    return wasi_options(recorded, guest)
+
+
+def wasi_options(recorded, guest):
     options = []
     for i, flag in enumerate(recorded):
         if flag == "--wasip1-single-interface":
@@ -44,8 +48,9 @@ def recorded_policy(row, target, case, vm_witness=None):
 
 
 def run_host(args, target, guest, owner, policy, out):
+    require(target.plain, "Wasmtime requires a plain Core memory declaration")
     report = out / "host.log"
-    argv = [str(args.host), str(target.bits), "eh" if target.eh else "noeh",
+    argv = [*getattr(args, "prefix", ()), str(args.host), str(target.bits), "eh" if target.eh else "noeh",
             str(guest), str(owner) if owner else "-", str(report), *policy]
     result = {"argv": argv}
     with (out / "stdout").open("xb") as stdout, (out / "stderr").open("xb") as stderr:

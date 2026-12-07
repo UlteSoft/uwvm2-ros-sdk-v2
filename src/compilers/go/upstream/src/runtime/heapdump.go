@@ -459,7 +459,7 @@ func dumproots() {
 					continue
 				}
 				spf := (*specialfinalizer)(unsafe.Pointer(sp))
-				p := unsafe.Pointer(s.base() + uintptr(spf.special.offset))
+				p := unsafe.Pointer(wasmHeapAccess(s.base() + uintptr(spf.special.offset)))
 				dumpfinalizer(p, spf.fn, spf.fint, spf.ot)
 			}
 		}
@@ -499,7 +499,7 @@ func dumpobjs() {
 				freemark[j] = false
 				continue
 			}
-			dumpobj(unsafe.Pointer(p), size, makeheapobjbv(p, size))
+			dumpobj(unsafe.Pointer(wasmHeapAccess(p)), size, makeheapobjbv(p, size))
 		}
 	}
 }

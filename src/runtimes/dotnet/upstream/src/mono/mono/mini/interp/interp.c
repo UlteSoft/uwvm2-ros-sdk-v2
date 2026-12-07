@@ -110,6 +110,14 @@ struct FrameClauseArgs {
 	gboolean run_until_end;
 };
 
+#if HOST_WASM
+typedef struct _InterpFrameChunk {
+	struct _InterpFrameChunk *next;
+	guint used;
+	InterpFrame frames [32];
+} InterpFrameChunk;
+#endif
+
 static MONO_NEVER_INLINE void
 mono_interp_exec_method (InterpFrame *frame, ThreadContext *context, FrameClauseArgs *clause_args);
 
@@ -1212,14 +1220,20 @@ static MonoObject*
 ves_array_create (MonoClass *klass, int param_count, stackval *values, MonoError *error)
 {
 	int rank = m_class_get_rank (klass);
-	uintptr_t *lengths = g_newa (uintptr_t, rank * 2);
+	uintptr_t local_lengths [16];
+	int count = MAX (rank * 2, param_count);
+	uintptr_t *storage = count <= (int)G_N_ELEMENTS (local_lengths)
+		? local_lengths : g_new (uintptr_t, count);
+	uintptr_t *lengths = storage;
 	intptr_t *lower_bounds = NULL;
+	MonoObject *array;
 
 	if (param_count > rank && m_class_get_byval_arg (klass)->type == MONO_TYPE_SZARRAY) {
 		// Special constructor for jagged arrays
 		for (int i = 0; i < param_count; ++i)
 			lengths [i] = values [i].data.i;
-		return (MonoObject*) mono_array_new_jagged_checked (klass, param_count, lengths, error);
+		array = (MonoObject*) mono_array_new_jagged_checked (klass, param_count, lengths, error);
+		goto done;
 	} else if (2 * rank == param_count) {
 		for (int l = 0; l < 2; ++l) {
 			int src = l;
@@ -1237,7 +1251,11 @@ ves_array_create (MonoClass *klass, int param_count, stackval *values, MonoError
 			lengths [i] = values [i].data.i;
 		}
 	}
-	return (MonoObject*) mono_array_new_full_checked (klass, lengths, lower_bounds, error);
+	array = (MonoObject*) mono_array_new_full_checked (klass, lengths, lower_bounds, error);
+done:
+	if (storage != local_lengths)
+		g_free (storage);
+	return array;
 }
 
 static gint32
@@ -3494,22 +3512,25 @@ interp_create_method_pointer (MonoMethod *method, gboolean compile, MonoError *e
 	}
 
 	MonoMethodSignature *sig = mono_method_signature_internal (method);
+	MonoType *return_type = method->string_ctor ? m_class_get_byval_arg (mono_defaults.string_class) : sig->ret;
+#ifdef MONO_ARCH_HAVE_INTERP_NATIVE_TO_MANAGED
 	if (method->string_ctor) {
 		MonoMethodSignature *newsig = (MonoMethodSignature*)g_alloca (MONO_SIZEOF_METHOD_SIGNATURE + ((sig->param_count + 2) * sizeof (MonoType*)));
 		memcpy (newsig, sig, mono_metadata_signature_size (sig));
-		newsig->ret = m_class_get_byval_arg (mono_defaults.string_class);
+		newsig->ret = return_type;
 		sig = newsig;
 	}
+#endif
 
 	if (sig->param_count > MAX_INTERP_ENTRY_ARGS) {
 		entry_func = (gpointer)interp_entry_general;
 	} else if (sig->hasthis) {
-		if (sig->ret->type == MONO_TYPE_VOID)
+		if (return_type->type == MONO_TYPE_VOID)
 			entry_func = entry_funcs_instance [sig->param_count];
 		else
 			entry_func = entry_funcs_instance_ret [sig->param_count];
 	} else {
-		if (sig->ret->type == MONO_TYPE_VOID)
+		if (return_type->type == MONO_TYPE_VOID)
 			entry_func = entry_funcs_static [sig->param_count];
 		else
 			entry_func = entry_funcs_static_ret [sig->param_count];
@@ -3726,7 +3747,7 @@ static MONO_NEVER_INLINE InterpMethod*
 mono_interp_get_native_func_wrapper (InterpMethod* imethod, MonoMethodSignature* csignature, guchar* code)
 {
 	/* Pinvoke call is missing the wrapper. See mono_get_native_calli_wrapper */
-	MonoMarshalSpec** mspecs = g_newa0 (MonoMarshalSpec*, csignature->param_count + 1);
+	MonoMarshalSpec** mspecs = g_new0 (MonoMarshalSpec*, csignature->param_count + 1);
 
 	MonoMethodPInvoke iinfo;
 	memset (&iinfo, 0, sizeof (iinfo));
@@ -3742,6 +3763,7 @@ mono_interp_get_native_func_wrapper (InterpMethod* imethod, MonoMethodSignature*
 	for (int i = csignature->param_count; i >= 0; i--)
 		if (mspecs [i])
 			mono_metadata_free_marshal_spec (mspecs [i]);
+	g_free (mspecs);
 
 	InterpMethod *cmethod = mono_interp_get_imethod (m);
 
@@ -4042,6 +4064,16 @@ mono_interp_exec_method (InterpFrame *frame, ThreadContext *context, FrameClause
 {
 	InterpMethod *cmethod;
 	ERROR_DECL(error);
+#if HOST_WASM
+	// The native call owns these frame records. Managed reference slots remain
+	// on the interpreter stack, where the collector already scans them.
+	InterpFrame *const entry_frame = frame;
+	InterpFrame *const saved_next_free = frame->next_free;
+	InterpFrame local_frames [8] = { 0 };
+	guint local_frames_used = 0;
+	InterpFrameChunk *frame_chunks = NULL;
+	frame->next_free = NULL;
+#endif
 
 	/* Interpreter main loop state (InterpState) */
 	const guint16 *ip = NULL;
@@ -4525,7 +4557,20 @@ interp_call:
 			{
 				InterpFrame *child_frame = frame->next_free;
 				if (!child_frame) {
+#if HOST_WASM
+					if (local_frames_used < G_N_ELEMENTS (local_frames)) {
+						child_frame = &local_frames [local_frames_used++];
+					} else {
+						if (!frame_chunks || frame_chunks->used == G_N_ELEMENTS (frame_chunks->frames)) {
+							InterpFrameChunk *chunk = g_new0 (InterpFrameChunk, 1);
+							chunk->next = frame_chunks;
+							frame_chunks = chunk;
+						}
+						child_frame = &frame_chunks->frames [frame_chunks->used++];
+					}
+#else
 					child_frame = g_newa0 (InterpFrame, 1);
+#endif
 					// Not free currently, but will be when allocation attempted.
 					frame->next_free = child_frame;
 				}
@@ -8216,6 +8261,14 @@ exit_clause:
 	if (!clause_args)
 		context->stack_pointer = (guchar*)frame->stack;
 
+#if HOST_WASM
+	entry_frame->next_free = saved_next_free;
+	while (frame_chunks) {
+		InterpFrameChunk *chunk = frame_chunks;
+		frame_chunks = chunk->next;
+		g_free (chunk);
+	}
+#endif
 	DEBUG_LEAVE ();
 }
 

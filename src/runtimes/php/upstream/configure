@@ -84555,7 +84555,10 @@ fi
 printf "%s\n" "#define PHP_UNAME \"$PHP_UNAME\"" >>confdefs.h
 
 
-PHP_OS=$(uname | xargs)
+case $host_os in
+  wasi*) PHP_OS=WASI ;;
+  *) PHP_OS=$(uname | xargs) ;;
+esac
 
 printf "%s\n" "#define PHP_OS \"$PHP_OS\"" >>confdefs.h
 

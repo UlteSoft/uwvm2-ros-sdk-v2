@@ -9,6 +9,7 @@ import (
 	"cmd/compile/internal/types"
 	"cmd/internal/src"
 	"cmp"
+	"internal/buildcfg"
 	"slices"
 )
 
@@ -16,6 +17,13 @@ import (
 // We ensure this generates good code for encoding/binary operations.
 // It may help other cases also.
 func memcombine(f *Func) {
+	// WebAssembly permits unaligned scalar loads. Reuse the load proof
+	// for WASIp1 while keeping the existing store lowering.
+	if f.Config.arch == "wasm" && buildcfg.GOOS == "wasip1" {
+		memcombineLoads(f)
+		return
+	}
+
 	// This optimization requires that the architecture has
 	// unaligned loads and unaligned stores.
 	if !f.Config.unalignedOK {

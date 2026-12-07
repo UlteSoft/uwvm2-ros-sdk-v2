@@ -3457,15 +3457,16 @@ mono_metadata_get_generic_inst (int type_argc, MonoType **type_argv)
 	MonoGenericInst *ginst;
 	gboolean is_open;
 	int i;
-	int size = MONO_SIZEOF_GENERIC_INST + type_argc * sizeof (MonoType *);
+	if (type_argc < 0 || (size_t)type_argc > (SIZE_MAX - MONO_SIZEOF_GENERIC_INST) / sizeof (MonoType *))
+		g_error ("Generic instantiation size is out of range");
+	size_t size = MONO_SIZEOF_GENERIC_INST + type_argc * sizeof (MonoType *);
 
 	for (i = 0; i < type_argc; ++i)
 		if (mono_class_is_open_constructed_type (type_argv [i]))
 			break;
 	is_open = (i < type_argc);
 
-	ginst = (MonoGenericInst *)g_alloca (size);
-	memset (ginst, 0, MONO_SIZEOF_GENERIC_INST);
+	ginst = (MonoGenericInst *)g_malloc0 (size);
 	ginst->is_open = is_open;
 	ginst->type_argc = type_argc;
 	memcpy (ginst->type_argv, type_argv, type_argc * sizeof (MonoType *));
@@ -3477,7 +3478,9 @@ mono_metadata_get_generic_inst (int type_argc, MonoType **type_argv)
 		}
 	}
 
-	return mono_metadata_get_canonical_generic_inst (ginst);
+	MonoGenericInst *canonical = mono_metadata_get_canonical_generic_inst (ginst);
+	g_free (ginst);
+	return canonical;
 }
 
 /**
@@ -6214,8 +6217,7 @@ do_metadata_type_dup_append_cmods (MonoImage *image, const MonoType *o, const Mo
 		 */
 		g_assert (total_cmods < MONO_MAX_EXPECTED_CMODS);
 		size_t r_container_size = mono_sizeof_aggregate_modifiers (total_cmods);
-		MonoAggregateModContainer *r_container_candidate = g_alloca (r_container_size);
-		memset (r_container_candidate, 0, r_container_size);
+		MonoAggregateModContainer *r_container_candidate = g_malloc0 (r_container_size);
 		uint8_t dest_offset = 0;
 
 		dest_offset = custom_modifier_copy (r_container_candidate, dest_offset, o);
@@ -6224,7 +6226,7 @@ do_metadata_type_dup_append_cmods (MonoImage *image, const MonoType *o, const Mo
 		r_container_candidate->count = total_cmods;
 
 		mono_type_set_amods (r, mono_metadata_get_canonical_aggregate_modifiers (r_container_candidate));
-
+		g_free (r_container_candidate);
 		return r;
 	}
 }

@@ -1,0 +1,9 @@
+{
+  "project": "zig-clap",
+  "repository": "https://github.com/Hejsil/zig-clap",
+  "version": "0.12.0",
+  "commit": "8d97efa1ee1e575443c7888d5c38e1c3fc145cf5",
+  "archive_sha256": "2c1ba90cc0cafdefe0f8efb677495bc92c0aabf5f35b5b225a13e6c2e6e9bb8c",
+  "module": "clap.zig",
+  "expected_stdout": "zig-clap verbose=2 number=42 name=sensor\n"
+}

@@ -136,6 +136,10 @@ class ThreadBase
     package void tlsRTdataInit() nothrow @nogc
     {
         m_tlsrtdata = rt_tlsgc_init();
+
+        // Let the selected GC initialize anything it needs.
+        import core.internal.gc.proxy : gc_getProxy;
+        gc_getProxy().initThread(this);
     }
 
     package void initDataStorage() nothrow
@@ -191,6 +195,25 @@ class ThreadBase
      */
     abstract Throwable join(bool rethrow = true);
 
+    /**
+     * Filter any exceptions that escaped the thread entry point.
+     * This enables a 'grave digger' approach to exceptions.
+     *
+     * By default this method will call the global handler in core.exception.
+     *
+     * Overriding this method allows a per-thread behavior.
+     *
+     * Params:
+     *         thrown = The thrown exception, may be null after returned.
+     */
+    void filterCaughtThrowable(ref Throwable thrown) @system nothrow
+    {
+        import core.exception : filterThreadThrowableHandler;
+        if (thrown is null)
+            return;
+        else if (auto handler = filterThreadThrowableHandler())
+            handler(thrown);
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // General Properties
@@ -530,6 +553,13 @@ package(core.thread):
         return m_curr;
     }
 
+    /**
+     * Get an array of the current saved registers for this thread.
+     *
+     * Returns:
+     *  A slice of the array representing all saved registers or null.
+     */
+    public abstract void[] savedRegisters() nothrow @nogc;
 
 package(core.thread):
     ///////////////////////////////////////////////////////////////////////////
@@ -674,6 +704,24 @@ package(core.thread):
         pAboutToStart[nAboutToStart - 1] = t;
     }
 
+    package static void decrementAboutToStart(ThreadBase t) nothrow @nogc
+    {
+        size_t idx = -1;
+        foreach (i, thr; pAboutToStart[0 .. nAboutToStart])
+        {
+            if (thr is t)
+            {
+                idx = i;
+                break;
+            }
+        }
+        assert(idx != -1);
+        import core.stdc.string : memmove;
+        memmove(pAboutToStart + idx, pAboutToStart + idx + 1, size_t.sizeof * (nAboutToStart - idx - 1));
+        pAboutToStart =
+            cast(ThreadBase*)realloc(pAboutToStart, size_t.sizeof * --nAboutToStart);
+    }
+
     //
     // Add a thread to the global thread list.
     //
@@ -691,22 +739,7 @@ package(core.thread):
         assert(!suspendDepth); // must be 0 b/c it's only set with slock held
 
         if (rmAboutToStart)
-        {
-            size_t idx = -1;
-            foreach (i, thr; pAboutToStart[0 .. nAboutToStart])
-            {
-                if (thr is t)
-                {
-                    idx = i;
-                    break;
-                }
-            }
-            assert(idx != -1);
-            import core.stdc.string : memmove;
-            memmove(pAboutToStart + idx, pAboutToStart + idx + 1, size_t.sizeof * (nAboutToStart - idx - 1));
-            pAboutToStart =
-                cast(ThreadBase*)realloc(pAboutToStart, size_t.sizeof * --nAboutToStart);
-        }
+            decrementAboutToStart(t);
 
         if (sm_tbeg)
         {
@@ -850,12 +883,21 @@ package ThreadT thread_attachThis_tpl(ThreadT)()
  * Deregisters the calling thread from use with the runtime.  If this routine
  * is called for a thread which is not registered, the result is undefined.
  *
+ * Once the thread is removed from the runtime, it must not use the GC because
+ * it does not participate in the Stop-The-World mechanisms. With the default
+ * GC, that has a global lock, this might not cause races, but in GCs with
+ * regional locks, it definitely can cause races.
+ *
  * NOTE: This routine does not run thread-local static destructors when called.
  *       If full functionality as a D thread is desired, the following function
  *       must be called before thread_detachThis, particularly if the thread is
  *       being detached at some indeterminate time before program termination:
  *
  *       $(D extern(C) void rt_moduleTlsDtor();)
+ *
+ *       This also does not call the GC thread cleanup routine. After running
+ *       module dtors, it is recommended to call
+ *       $(D gc_getProxy().cleanupThread(Thread.getThis());)
  *
  * See_Also:
  *     $(REF thread_attachThis, core,thread,osthread)
@@ -871,12 +913,22 @@ extern (C) void thread_detachThis() nothrow @nogc
  * Deregisters the given thread from use with the runtime.  If this routine
  * is called for a thread which is not registered, the result is undefined.
  *
+ * Once the thread is removed from the runtime, it must not use the GC because
+ * it does not participate in the Stop-The-World mechanisms. With the default
+ * GC, that has a global lock, this might not cause races, but in GCs with
+ * regional locks, it definitely can cause races.
+ *
  * NOTE: This routine does not run thread-local static destructors when called.
  *       If full functionality as a D thread is desired, the following function
- *       must be called by the detached thread, particularly if the thread is
- *       being detached at some indeterminate time before program termination:
+ *       must be called by the detached thread before calling this function,
+ *       particularly if the thread is being detached at some indeterminate
+ *       time before program termination:
  *
  *       $(D extern(C) void rt_moduleTlsDtor();)
+ *
+ *       This also does not call the GC thread cleanup routine. After running
+ *       module dtors, it is recommended to call (from the thread itself)
+ *       $(D gc_getProxy().cleanupThread(Thread.getThis());)
  */
 extern (C) void thread_detachByAddr(ThreadID addr)
 {
@@ -1145,12 +1197,8 @@ private void scanAllTypeImpl(scope ScanAllThreadsTypeFn scan, void* curStackTop)
 
     for (ThreadBase t = ThreadBase.sm_tbeg; t; t = t.next)
     {
-        version (Windows)
-        {
-            // Ideally, we'd pass ScanType.regs or something like that, but this
-            // would make portability annoying because it only makes sense on Windows.
-            scanWindowsOnly(scan, t);
-        }
+        if (auto regs = t.savedRegisters())
+            scan(ScanType.stack, regs.ptr, regs.ptr + regs.length);
 
         if (t.m_tlsrtdata !is null)
             rt_tlsgc_scan(t.m_tlsrtdata, (p1, p2) => scan(ScanType.tls, p1, p2));
@@ -1207,14 +1255,6 @@ private void scanStackForASanFakeStack(scope ScanAllThreadsTypeFn scan, void* fa
     }
 }
 } // version (SupportSanitizers)
-
-version (Windows)
-{
-    // Currently scanWindowsOnly can't be handled properly by externDFunc
-    // https://github.com/dlang/druntime/pull/3135#issuecomment-643673218
-    pragma(mangle, "_D4core6thread8osthread15scanWindowsOnlyFNbMDFNbEQBvQBt10threadbase8ScanTypePvQcZvCQDdQDbQBi10ThreadBaseZv")
-    private extern (D) void scanWindowsOnly(scope ScanAllThreadsTypeFn scan, ThreadBase) nothrow;
-}
 
 /**
  * The main entry point for garbage collection.  The supplied delegate

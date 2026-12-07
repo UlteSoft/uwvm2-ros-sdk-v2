@@ -115,7 +115,9 @@ import org.teavm.model.lowlevel.ClassInitializerEliminator;
 import org.teavm.model.lowlevel.ClassInitializerTransformer;
 import org.teavm.model.lowlevel.ExportDependencyListener;
 import org.teavm.model.lowlevel.LowLevelNullCheckFilter;
+import org.teavm.model.lowlevel.CheckInstructionTransformation;
 import org.teavm.model.lowlevel.ShadowStackTransformer;
+import org.teavm.model.optimization.UnreachableBasicBlockEliminator;
 import org.teavm.model.lowlevel.WriteBarrierInsertion;
 import org.teavm.model.optimization.InliningFilterFactory;
 import org.teavm.model.transformation.BoundCheckInsertion;
@@ -156,6 +158,7 @@ public class CTarget implements TeaVMTarget, TeaVMCHost {
     private ClassInitializerEliminator classInitializerEliminator;
     private ClassInitializerTransformer classInitializerTransformer;
     private ShadowStackTransformer shadowStackTransformer;
+    private boolean nativeExceptions;
     private WriteBarrierInsertion writeBarrierInsertion;
     private NullCheckInsertion nullCheckInsertion;
     private BoundCheckInsertion boundCheckInsertion = new BoundCheckInsertion();
@@ -230,6 +233,10 @@ public class CTarget implements TeaVMTarget, TeaVMCHost {
     @Override
     public void setController(TeaVMTargetController controller) {
         this.controller = controller;
+        nativeExceptions = Boolean.parseBoolean(controller.getProperties().getProperty("wros.c.nativeExceptions", "true"));
+        if (incremental && !nativeExceptions) {
+            throw new IllegalArgumentException("software exception handling requires whole-program C generation");
+        }
         characteristics = new Characteristics(controller.getUnprocessedClassSource());
         classInitializerEliminator = new ClassInitializerEliminator(controller.getUnprocessedClassSource());
         classInitializerTransformer = new ClassInitializerTransformer();
@@ -346,12 +353,18 @@ public class CTarget implements TeaVMTarget, TeaVMCHost {
     public void afterOptimizations(Program program, MethodReader method) {
         classInitializerEliminator.apply(program);
         classInitializerTransformer.transform(program);
+        if (!nativeExceptions) {
+            new CheckInstructionTransformation().apply(program, method.getResultType());
+        }
         new CoroutineTransformation(controller.getUnprocessedClassSource(), asyncMethods, hasThreads)
                 .apply(program, method.getReference());
         var shadowStackTransformer = !incremental
                 ? this.shadowStackTransformer
                 : new ShadowStackTransformer(characteristics);
-        shadowStackTransformer.apply(program, method);
+        shadowStackTransformer.apply(program, method, nativeExceptions ? null : callSites);
+        if (!nativeExceptions) {
+            new UnreachableBasicBlockEliminator().optimize(program);
+        }
         writeBarrierInsertion.apply(program);
     }
 
@@ -401,11 +414,16 @@ public class CTarget implements TeaVMTarget, TeaVMCHost {
                 controller.getDiagnostics(), classes, controller.getUnprocessedClassSource(), hierarchy, intrinsics,
                 generators, asyncMethods::contains, buildTarget, controller.getClassInitializerInfo(), incremental,
                 vmAssertions, vmAssertions || heapDump, obfuscated);
+        context.setNativeExceptions(nativeExceptions);
+        context.setDebugSources(controller.getProperties());
 
         BufferedCodeWriter specialWriter = new BufferedCodeWriter(false);
         BufferedCodeWriter configHeaderWriter = new BufferedCodeWriter(false);
 
         configHeaderWriter.println("#pragma once");
+        if (!nativeExceptions) {
+            configHeaderWriter.println("#define TEAVM_USE_SETJMP 0");
+        }
         if (incremental) {
             configHeaderWriter.println("#define TEAVM_INCREMENTAL 1");
         }

@@ -70,9 +70,12 @@ gb_internal void thread_pool_init(ThreadPool *pool, isize worker_count, char con
 	thread_init(pool, &pool->threads[0], 0);
 	current_thread = &pool->threads[0];
 
+	// A worker can inspect every queue as soon as it starts.
 	for_array_off(i, 1, pool->threads) {
-		Thread *t = &pool->threads[i];
-		thread_init_and_start(pool, t, i);
+		thread_init(pool, &pool->threads[i], i);
+	}
+	for_array_off(i, 1, pool->threads) {
+		thread_start(&pool->threads[i]);
 	}
 }
 

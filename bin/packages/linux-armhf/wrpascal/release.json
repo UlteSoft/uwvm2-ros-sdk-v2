@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "host": "linux-armhf",
+  "source": "e31094677becbc98dbdded6139ad944a98ef50a8",
+  "modified_source_sha256": "59e2b508b5beb43cfbf06de4a942bac1a767b77655ec19f414ad65530745928e",
+  "packages": {
+    "p2c": {
+      "format": "tar.xz",
+      "member": "p2c",
+      "compressed_bytes": 221896,
+      "compressed_sha256": "a3da3570b5e752025989715ef3783d9c402ad3618e7efb3d3c66596506a832ab",
+      "bytes": 643876,
+      "sha256": "fdd9350ccfa8b7c2514f110e563d447e5f1238f3c775b4dc2d5099e6e21698b1",
+      "path": "bin/packages/linux-armhf/wrpascal/p2c-a3da3570b5e752025989.tar.xz"
+    }
+  },
+  "archive_producer": "linux-x86_64"
+}

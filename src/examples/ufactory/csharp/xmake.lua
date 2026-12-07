@@ -1,0 +1,11 @@
+set_project("ufactory-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("ufactory-observation")
+    set_kind("binary")
+    set_language("csharp")
+    set_ros_platform("ufactory")
+    add_files("Program.cs")
+    set_wros_test_queries("dotnet-runtime")
+    add_wros_tests("int", "aot")
+target_end()

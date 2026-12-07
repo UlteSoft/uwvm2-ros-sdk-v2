@@ -11,9 +11,12 @@
 
 module rt.dwarfeh;
 
-version (Posix):
+version (Posix) version = DwarfEH;
+else version (WebAssembly) version = DwarfEH;
 
-// debug = EH_personality;
+version (DwarfEH):
+
+//debug = EH_personality;
 
 import core.internal.backtrace.unwind;
 import core.stdc.stdio : fprintf, printf, stderr;
@@ -30,6 +33,9 @@ version (LDC)
             version = ARM_EABI_UNWINDER;
     }
 }
+
+version (SjLj_Exceptions) version = SjLjOrWasm_Exceptions;
+else version (WebAssembly) version = SjLjOrWasm_Exceptions;
 
 /* These are the register numbers for _Unwind_SetGR().
  * Hints for these can be found by looking at the EH_RETURN_DATA_REGNO macro in
@@ -98,6 +104,10 @@ else version (LoongArch64)
 {
     enum eh_exception_regno = 4;
     enum eh_selector_regno = 5;
+}
+else version(WebAssembly)
+{
+    // none; relavent parts of libunwind are inlined
 }
 else
 {
@@ -347,57 +357,62 @@ extern(C) void _d_throw_exception(Throwable o)
 
     _d_createTrace(o, null);
 
-    version (SjLj_Exceptions)
-    {
-        auto r = _Unwind_SjLj_RaiseException(&eh.exception_object);
-    }
-    else
-    {
-        auto r = _Unwind_RaiseException(&eh.exception_object);
-    }
+    version (WebAssembly) {
+        import ldc.intrinsics : llvm_wasm_throw;
+        llvm_wasm_throw(0, &eh.exception_object);
+    } else {
+        version (SjLj_Exceptions)
+        {
+            auto r = _Unwind_SjLj_RaiseException(&eh.exception_object);
+        }
+        else
+        {
+            auto r = _Unwind_RaiseException(&eh.exception_object);
+        }
 
-    /* Shouldn't have returned, but if it did:
-     */
-    switch (r)
-    {
-        case _URC_END_OF_STACK:
-            /* Unwound the stack without encountering a catch clause.
-             * In C++, this would mean call uncaught_exception().
-             * In D, this can happen only if `rt_trapExceptions` is cleared
-             * since otherwise everything is enclosed by a top-level
-             * try/catch.
-             */
-            fprintf(stderr, "%s:%d: uncaught exception reached top of stack\n", __FILE__.ptr, __LINE__);
-            fprintf(stderr, "This might happen if you're missing a top level catch in your fiber or signal handler\n");
-            /**
-            As _d_print_throwable() itself may throw multiple times when calling core.demangle,
-            and with the uncaught exception still on the EH stack, this doesn't bode well with core.demangle's error recovery.
-            */
-            version (LDC)
-                _d_eh_enter_catch(&eh.exception_object);
-            else
-                __dmd_begin_catch(&eh.exception_object);
-            _d_print_throwable(o);
-            abort();
-            assert(0);
+        /* Shouldn't have returned, but if it did:
+         */
+        switch (r)
+        {
+            case _URC_END_OF_STACK:
+                /* Unwound the stack without encountering a catch clause.
+                 * In C++, this would mean call uncaught_exception().
+                 * In D, this can happen only if `rt_trapExceptions` is cleared
+                 * since otherwise everything is enclosed by a top-level
+                 * try/catch.
+                 */
+                fprintf(cast()stderr, "%s:%d: uncaught exception reached top of stack\n", __FILE__.ptr, __LINE__);
+                fprintf(cast()stderr, "This might happen if you're missing a top level catch in your fiber or signal handler\n");
+                /**
+                As _d_print_throwable() itself may throw multiple times when calling core.demangle,
+                and with the uncaught exception still on the EH stack, this doesn't bode well with core.demangle's error recovery.
+                */
+                version (LDC)
+                    _d_eh_enter_catch(&eh.exception_object);
+                else
+                    __dmd_begin_catch(&eh.exception_object);
+                _d_print_throwable(o);
+                abort();
+                assert(0);
 
-        case _URC_FATAL_PHASE1_ERROR:
-            /* Unexpected error, likely some sort of corruption.
-             * In C++, terminate() would be called.
-             */
-            terminate(__LINE__);                          // should never happen
-            assert(0);
+            case _URC_FATAL_PHASE1_ERROR:
+                /* Unexpected error, likely some sort of corruption.
+                * In C++, terminate() would be called.
+                */
+                terminate(__LINE__);                          // should never happen
+                assert(0);
 
-        case _URC_FATAL_PHASE2_ERROR:
-            /* Unexpected error. Program is in an unknown state.
-             * In C++, terminate() would be called.
-             */
-            terminate(__LINE__);                          // should never happen
-            assert(0);
+            case _URC_FATAL_PHASE2_ERROR:
+                /* Unexpected error. Program is in an unknown state.
+                * In C++, terminate() would be called.
+                */
+                terminate(__LINE__);                          // should never happen
+                assert(0);
 
-        default:
-            terminate(__LINE__);                          // should never happen
-            assert(0);
+            default:
+                terminate(__LINE__);                          // should never happen
+                assert(0);
+        }
     }
 }
 
@@ -476,7 +491,7 @@ version (ARM_EABI_UNWINDER)
         UNWIND_POINTER_REG = 12,
         UNWIND_STACK_REG = 13
     }
-    
+
     extern (C) _Unwind_Reason_Code _d_eh_personality(_Unwind_State state,
                    _Unwind_Exception* exceptionObject, _Unwind_Context* context)
     {
@@ -526,6 +541,44 @@ version (ARM_EABI_UNWINDER)
         return _URC_CONTINUE_UNWIND;
     }
 }
+else version (WebAssembly)
+{
+    // We inline the needed parts of libunwind here to avoid dependence
+    // We can't link libunwind because we need to override _Unwind_CallPersonality
+    //
+    // TODO: if/when the personality can be changed per function for Wasm in LLVM, use libunwind
+    // (so we can support C++ exceptions as well)
+
+    extern(C) struct _Unwind_LandingPadContext {
+        // Input information to personality function
+        size_t lpad_index; // landing pad index
+        size_t lsda;       // LSDA address
+
+        // Output information computed by personality function
+        size_t selector; // selector value
+    }
+
+    // Communication channel between compiler-generated user code and personality
+    // function
+    extern(C) _Unwind_LandingPadContext __wasm_lpad_context;
+
+    extern(C) _Unwind_Reason_Code _Unwind_CallPersonality(_Unwind_Exception *exception_object) {
+        // Reset the selector.
+        __wasm_lpad_context.selector = 0;
+
+        // Call personality function. Wasm does not have two-phase unwinding, so we
+        // only do the cleanup phase.
+        return _d_eh_personality_common(
+            _UA_SEARCH_PHASE, exception_object.exception_class, exception_object,
+            cast(_Unwind_Context *)&__wasm_lpad_context);
+    }
+
+    extern(C) void _Unwind_DeleteException(_Unwind_Exception *exception_object) {
+        if (exception_object.exception_cleanup != null) {
+            exception_object.exception_cleanup(_URC_FOREIGN_EXCEPTION_CAUGHT, exception_object);
+        }
+    }
+}
 else
 {
     extern (C) _Unwind_Reason_Code _d_eh_personality(int ver, _Unwind_Action actions,
@@ -564,18 +617,24 @@ extern (C) _Unwind_Reason_Code _d_eh_personality_common(_Unwind_Action actions,
         {
             auto eh = ExceptionHeader.toExceptionHeader(exceptionObject);
             for (auto ehx = eh; ehx; ehx = ehx.next)
-                writeln(" eh: %p next=%014p lsda=%p '%.*s'", ehx, ehx.next, ehx.languageSpecificData, ehx.object.msg.length, ehx.object.msg.ptr);
+                writeln(" eh: %p next=%014p lsda=%p '%.*s'", ehx, ehx.next, ehx.languageSpecificData, cast(int) ehx.object.msg.length, ehx.object.msg.ptr);
         }
     }
 
-    language_specific_data = cast(const(ubyte)*)_Unwind_GetLanguageSpecificData(context);
+    version (WebAssembly) language_specific_data = cast(const(ubyte)*)(cast(_Unwind_LandingPadContext*)context).lsda;
+    else language_specific_data = cast(const(ubyte)*)_Unwind_GetLanguageSpecificData(context);
+
     debug (EH_personality) writeln("lsda = %p", language_specific_data);
 
-    auto Start = _Unwind_GetRegionStart(context);
+    version (WebAssembly) _Unwind_Ptr Start = 0;
+    else auto Start = _Unwind_GetRegionStart(context);
 
     /* Get instruction pointer (ip) at start of instruction that threw
      */
-    version (CRuntime_Glibc)
+    version (WebAssembly) {
+        auto ip = (cast(_Unwind_LandingPadContext*)context).lpad_index + 1;
+    }
+    else version (CRuntime_Glibc)
     {
         int ip_before_insn;
         // The instruction pointer must not be decremented when unwinding from a
@@ -604,7 +663,7 @@ extern (C) _Unwind_Reason_Code _d_eh_personality_common(_Unwind_Action actions,
     final switch (result)
     {
         case LsdaResult.notFound:
-            fprintf(stderr, "not found\n");
+            fprintf(cast()stderr, "not found\n");
             terminate(__LINE__);
             assert(0);
 
@@ -613,7 +672,7 @@ extern (C) _Unwind_Reason_Code _d_eh_personality_common(_Unwind_Action actions,
             assert(0);
 
         case LsdaResult.corrupt:
-            fprintf(stderr, "LSDA is corrupt\n");
+            fprintf(cast()stderr, "LSDA is corrupt\n");
             terminate(__LINE__);
             assert(0);
 
@@ -646,6 +705,12 @@ extern (C) _Unwind_Reason_Code _d_eh_personality_common(_Unwind_Action actions,
                     eh.languageSpecificData = language_specific_data;
                     eh.landingPad = landing_pad;
                 }
+
+                // Wasm only uses a single phase (_UA_SEARCH_PHASE), so save the
+                // results here.
+                version (WebAssembly)
+                    (cast(_Unwind_LandingPadContext*)context).selector = handler;
+
                 return _URC_HANDLER_FOUND;
             }
             break;
@@ -657,7 +722,7 @@ extern (C) _Unwind_Reason_Code _d_eh_personality_common(_Unwind_Action actions,
     if (exceptionClass == dmdExceptionClass)
     {
         auto eh = ExceptionHeader.toExceptionHeader(exceptionObject);
-        debug (EH_personality) writeln(" '%.*s' next = %p", eh.object.msg.length, eh.object.msg.ptr, eh.next);
+        debug (EH_personality) writeln(" '%.*s' next = %p", cast(int) eh.object.msg.length, eh.object.msg.ptr, eh.next);
         auto currentLsd = language_specific_data;
         bool bypassed = false;
         while (eh.next)
@@ -719,9 +784,13 @@ extern (C) _Unwind_Reason_Code _d_eh_personality_common(_Unwind_Action actions,
     }
 
     // Set up registers and jump to cleanup or handler
-    _Unwind_SetGR(context, eh_exception_regno, cast(_Unwind_Ptr)exceptionObject);
-    _Unwind_SetGR(context, eh_selector_regno, handler);
-    _Unwind_SetIP(context, landing_pad);
+    version (WebAssembly) {
+        (cast(_Unwind_LandingPadContext*)context).selector = handler;
+    } else {
+        _Unwind_SetGR(context, eh_exception_regno, cast(_Unwind_Ptr)exceptionObject);
+        _Unwind_SetGR(context, eh_selector_regno, handler);
+        _Unwind_SetIP(context, landing_pad);
+    }
 
     return _URC_INSTALL_CONTEXT;
 }
@@ -959,7 +1028,7 @@ LsdaResult scanLSDA(const(ubyte)* lsda, _Unwind_Ptr ip, _Unwind_Exception_Class 
                 auto h = actionTableLookup(exceptionObject, cast(uint)ActionRecordPtr, pActionTable, tt, TType, exceptionClass, lsda);
                 if (h < 0)
                 {
-                    fprintf(stderr, "negative handler\n");
+                    fprintf(cast()stderr, "negative handler\n");
                     return false;
                 }
 
@@ -978,7 +1047,7 @@ LsdaResult scanLSDA(const(ubyte)* lsda, _Unwind_Ptr ip, _Unwind_Exception_Class 
         }
     }
 
-    version (SjLj_Exceptions)
+    version (SjLjOrWasm_Exceptions)
     {
         if (TType == DW_EH_PE_omit)
         {
@@ -1016,7 +1085,7 @@ LsdaResult scanLSDA(const(ubyte)* lsda, _Unwind_Ptr ip, _Unwind_Exception_Class 
                 return LsdaResult.corrupt;
         }
     }
-    else // !SjLj_Exceptions
+    else // !SjLjOrWasm_Exceptions
     {
         while (1)
         {
@@ -1031,7 +1100,7 @@ LsdaResult scanLSDA(const(ubyte)* lsda, _Unwind_Ptr ip, _Unwind_Exception_Class 
                 {
                     if (p == pActionTable)
                         break;
-                    fprintf(stderr, "no Call Site Table\n");
+                    fprintf(cast()stderr, "no Call Site Table\n");
 
                     return LsdaResult.corrupt;
                 }
@@ -1078,7 +1147,7 @@ LsdaResult scanLSDA(const(ubyte)* lsda, _Unwind_Ptr ip, _Unwind_Exception_Class 
                         auto h = actionTableLookup(exceptionObject, cast(uint)ActionRecordPtr, pActionTable, tt, TType, exceptionClass, lsda);
                         if (h < 0)
                         {
-                            fprintf(stderr, "negative handler\n");
+                            fprintf(cast()stderr, "negative handler\n");
                             return LsdaResult.corrupt;
                         }
                         if (h == 0)
@@ -1102,7 +1171,7 @@ LsdaResult scanLSDA(const(ubyte)* lsda, _Unwind_Ptr ip, _Unwind_Exception_Class 
                 }
             }
         }
-    } // !SjLj_Exceptions
+    } // !SjLjOrWasm_Exceptions
 
     if (noAction)
     {
@@ -1165,7 +1234,7 @@ int actionTableLookup(_Unwind_Exception* exceptionObject, uint actionRecordPtr, 
         }
         if (TypeFilter <= 0)                    // should never happen with DMD generated tables
         {
-            fprintf(stderr, "TypeFilter = %d\n", cast(int)TypeFilter);
+            fprintf(cast()stderr, "TypeFilter = %d\n", cast(int)TypeFilter);
             return -1;                          // corrupt
         }
 
@@ -1187,7 +1256,7 @@ int actionTableLookup(_Unwind_Exception* exceptionObject, uint actionRecordPtr, 
                                     else
                                         goto case DW_EH_PE_udata4;
             default:
-                fprintf(stderr, "TType = x%x\n", TType);
+                fprintf(cast()stderr, "TType = x%x\n", TType);
                 return -1;      // corrupt
         }
         if (!entry)             // the 'catch all' type

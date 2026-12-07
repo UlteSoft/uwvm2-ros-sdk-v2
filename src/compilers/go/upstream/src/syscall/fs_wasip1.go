@@ -27,8 +27,6 @@ func init() {
 	SetNonblock(2, true)
 }
 
-type uintptr32 = uint32
-type size = uint32
 type fdflags = uint32
 type filesize = uint64
 type filetype = uint8
@@ -42,7 +40,7 @@ type fstflags = uint32
 
 type iovec struct {
 	_      structs.HostLayout
-	buf    uintptr32
+	buf    wasiPointer
 	bufLen size
 }
 
@@ -892,7 +890,7 @@ func Fsync(fd int) error {
 
 func makeIOVec(b []byte) *iovec {
 	return &iovec{
-		buf:    uintptr32(uintptr(unsafe.Pointer(unsafe.SliceData(b)))),
+		buf:    wasiPointer(uintptr(unsafe.Pointer(unsafe.SliceData(b)))),
 		bufLen: size(len(b)),
 	}
 }

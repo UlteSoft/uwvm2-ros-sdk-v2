@@ -42,7 +42,7 @@ LLArrayType *DtoStaticArrayType(Type *t) {
   TypeSArray *tsa = static_cast<TypeSArray *>(t);
   Type *tnext = tsa->nextOf();
 
-  return LLArrayType::get(DtoMemType(tnext), tsa->dim->toUInteger());
+  return LLArrayType::get(DtoMemType(tnext), toUInteger(tsa->dim));
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -89,7 +89,7 @@ static void DtoArrayInit(Loc loc, LLValue *ptr, LLValue *length,
 
   // move into the for condition block, ie. start the loop
   assert(!gIR->scopereturned());
-  llvm::BranchInst::Create(condbb, gIR->scopebb());
+  createBranch(condbb, gIR->scopebb());
 
   // replace current scope
   gIR->ir->SetInsertPoint(condbb);
@@ -101,7 +101,7 @@ static void DtoArrayInit(Loc loc, LLValue *ptr, LLValue *length,
 
   // conditional branch
   assert(!gIR->scopereturned());
-  llvm::BranchInst::Create(bodybb, endbb, cond_val, gIR->scopebb());
+  createBranch(cond_val, bodybb, endbb, gIR->scopebb());
 
   // rewrite scope
   gIR->ir->SetInsertPoint(bodybb);
@@ -117,7 +117,7 @@ static void DtoArrayInit(Loc loc, LLValue *ptr, LLValue *length,
            itr);
 
   // loop
-  llvm::BranchInst::Create(condbb, gIR->scopebb());
+  createBranch(condbb, gIR->scopebb());
 
   // rewrite the scope
   gIR->ir->SetInsertPoint(endbb);
@@ -200,7 +200,7 @@ void DtoArrayAssign(Loc loc, DValue *lhs, DValue *rhs, EXP op,
 
   Type *const elemType = t->nextOf()->toBasetype();
   const bool needsDestruction =
-      (!isConstructing && elemType->needsDestruction());
+      (!isConstructing && dmd::needsDestruction(elemType));
   LLValue *lhsPtr = DtoArrayPtr(lhs);
   LLValue *lhsLength = DtoArrayLen(lhs);
 
@@ -322,7 +322,7 @@ LLConstant *DtoConstArrayInitializer(ArrayInitializer *arrinit,
   // initialized elements in the value/index lists
   if (arrty->ty == TY::Tsarray) {
     TypeSArray *tsa = static_cast<TypeSArray *>(arrty);
-    arrlen = static_cast<size_t>(tsa->dim->toInteger());
+    arrlen = static_cast<size_t>(toInteger(tsa->dim));
   }
 
   // make sure the number of initializers is sane
@@ -356,7 +356,7 @@ LLConstant *DtoConstArrayInitializer(ArrayInitializer *arrinit,
 
     // idx can be null, then it's just the next element
     if (idx) {
-      j = idx->toInteger();
+      j = toInteger(idx);
     }
     assert(j < arrlen);
 
@@ -533,11 +533,7 @@ llvm::Constant *arrayLiteralToConst(IRState *p, ArrayLiteralExp *ale) {
     // extend i1 to i8
     if (val->getType()->isIntegerTy(1)) {
       LLType *I8PtrTy = LLType::getInt8Ty(p->context());
-#if LDC_LLVM_VER < 1800
-      val = llvm::ConstantExpr::getZExt(val, I8PtrTy);
-#else
       val = llvm::ConstantFoldCastOperand(llvm::Instruction::ZExt, val, I8PtrTy, *gDataLayout);
-#endif
     }
     if (!elementType) {
       elementType = val->getType();
@@ -683,109 +679,73 @@ DSliceValue *DtoAppendDCharToUnicodeString(Loc loc, DValue *arr,
 
 ////////////////////////////////////////////////////////////////////////////////
 namespace {
-// helper for eq and cmp
-LLValue *DtoArrayEqCmp_impl(Loc loc, const char *func, DValue *l, DValue *r,
-                            bool useti) {
-  IF_LOG Logger::println("comparing arrays");
-  LLFunction *fn = getRuntimeFunction(loc, gIR->module, func);
-  assert(fn);
+// Inline byte-wise memcmp for `@compute` device code. The device has no libc to
+// provide `memcmp`, and there is no `llvm.memcmp` intrinsic, so emit the
+// comparison as a loop. Returns an i32 with C `memcmp`'s convention: 0 iff the
+// `sizeInBytes` bytes are equal, otherwise the (unsigned) difference of the
+// first mismatching byte.
+llvm::Value *emitInlineMemcmp(IRState &irs, LLValue *l_ptr, LLValue *r_ptr,
+                              LLValue *sizeInBytes) {
+  LLType *i8 = LLType::getInt8Ty(gIR->context());
+  LLType *i32 = LLType::getInt32Ty(gIR->context());
 
-  // find common dynamic array type
-  Type *commonType = arrayOf(l->type->toBasetype()->nextOf());
+  llvm::BasicBlock *entryBB = irs.ir->GetInsertBlock();
+  llvm::BasicBlock *condBB = irs.insertBB("memcmp.cond");
+  llvm::BasicBlock *bodyBB = irs.insertBBAfter(condBB, "memcmp.body");
+  llvm::BasicBlock *diffBB = irs.insertBBAfter(bodyBB, "memcmp.diff");
+  llvm::BasicBlock *incBB = irs.insertBBAfter(diffBB, "memcmp.inc");
+  llvm::BasicBlock *endBB = irs.insertBBAfter(incBB, "memcmp.end");
+  irs.ir->CreateBr(condBB);
 
-  // cast static arrays to dynamic ones, this turns them into DSliceValues
-  Logger::println("casting to dynamic arrays");
-  l = DtoCastArray(loc, l, commonType);
-  r = DtoCastArray(loc, r, commonType);
+  // cond: index < sizeInBytes ?
+  irs.ir->SetInsertPoint(condBB);
+  llvm::PHINode *idx = irs.ir->CreatePHI(sizeInBytes->getType(), 2);
+  idx->addIncoming(DtoConstSize_t(0), entryBB);
+  irs.ir->CreateCondBr(
+      irs.ir->CreateICmp(llvm::ICmpInst::ICMP_ULT, idx, sizeInBytes), bodyBB,
+      endBB);
 
-  LLSmallVector<LLValue *, 3> args;
+  // body: compare the two bytes at `idx`
+  irs.ir->SetInsertPoint(bodyBB);
+  LLValue *lb = irs.ir->CreateLoad(i8, irs.ir->CreateInBoundsGEP(i8, l_ptr, idx));
+  LLValue *rb = irs.ir->CreateLoad(i8, irs.ir->CreateInBoundsGEP(i8, r_ptr, idx));
+  irs.ir->CreateCondBr(irs.ir->CreateICmp(llvm::ICmpInst::ICMP_EQ, lb, rb), incBB,
+                       diffBB);
 
-  args.push_back(DtoRVal(l));
-  args.push_back(DtoRVal(r));
+  // diff: result = (unsigned)lb - (unsigned)rb
+  irs.ir->SetInsertPoint(diffBB);
+  LLValue *diff = irs.ir->CreateSub(irs.ir->CreateZExt(lb, i32),
+                                    irs.ir->CreateZExt(rb, i32));
+  irs.ir->CreateBr(endBB);
 
-  // pass array typeinfo ?
-  if (useti) {
-    LLValue *tival = DtoTypeInfoOf(loc, l->type);
-    args.push_back(tival);
-  }
+  // inc: ++index
+  irs.ir->SetInsertPoint(incBB);
+  idx->addIncoming(irs.ir->CreateAdd(idx, DtoConstSize_t(1)), incBB);
+  irs.ir->CreateBr(condBB);
 
-  return gIR->CreateCallOrInvoke(fn, args);
+  // end: 0 if the loop ran to completion, else the byte difference
+  irs.ir->SetInsertPoint(endBB);
+  llvm::PHINode *result = irs.ir->CreatePHI(i32, 2);
+  result->addIncoming(DtoConstInt(0), condBB);
+  result->addIncoming(diff, diffBB);
+  return result;
 }
 
-/// When `true` is returned, the type can be compared using `memcmp`.
-/// See `validCompareWithMemcmp`.
-bool validCompareWithMemcmpType(Type *t) {
-  switch (t->ty) {
-  case TY::Tsarray: {
-    auto *elemType = t->baseElemOf();
-    return validCompareWithMemcmpType(elemType);
-  }
-
-  case TY::Tstruct:
-    // TODO: Implement when structs can be compared with memcmp. Remember that
-    // structs can have a user-defined opEquals, alignment padding bytes (in
-    // arrays), and padding bytes.
-    return false;
-
-  case TY::Tvoid:
-  case TY::Tint8:
-  case TY::Tuns8:
-  case TY::Tint16:
-  case TY::Tuns16:
-  case TY::Tint32:
-  case TY::Tuns32:
-  case TY::Tint64:
-  case TY::Tuns64:
-  case TY::Tint128:
-  case TY::Tuns128:
-  case TY::Tbool:
-  case TY::Tchar:
-  case TY::Twchar:
-  case TY::Tdchar:
-  case TY::Tpointer:
-    return true;
-
-    // TODO: Determine whether this can be "return true" too:
-    // case TY::Tvector:
-
-  default:
-    return false;
-  }
-}
-
-/// When `true` is returned, `l` and `r` can be compared using `memcmp`.
-///
-/// This function may return `false` even though `memcmp` would be valid.
-/// It may only return `true` if it is 100% certain.
-///
-/// Comparing with memcmp is often not valid, for example due to
-/// - Floating point types
-/// - Padding bytes
-/// - User-defined opEquals
-bool validCompareWithMemcmp(DValue *l, DValue *r) {
-  auto *lElemType = l->type->toBasetype()->nextOf()->toBasetype();
-  auto *rElemType = r->type->toBasetype()->nextOf()->toBasetype();
-
-  // Only memcmp equivalent element types (memcmp should be used for
-  // `const int[3] == int[]`, but not for `int[3] == short[3]`).
-  if (!equivalent(lElemType, rElemType))
-    return false;
-
-  return validCompareWithMemcmpType(lElemType);
-}
-
-// Create a call instruction to memcmp.
-llvm::CallInst *callMemcmp(Loc loc, IRState &irs, LLValue *l_ptr,
-                           LLValue *r_ptr, LLValue *numElements, LLType *elemty) {
+// Compare two memory blocks for the array  lowering: a `memcmp` call on
+// host, an inline loop on `@compute` device code (no libc).
+llvm::Value *callMemcmp(Loc loc, IRState &irs, LLValue *l_ptr, LLValue *r_ptr,
+                        LLValue *numElements, LLType *elemty) {
   assert(l_ptr && r_ptr && numElements);
-  LLFunction *fn = getRuntimeFunction(loc, gIR->module, "memcmp");
-  assert(fn);
   auto sizeInBytes = numElements;
   size_t elementSize = getTypeAllocSize(elemty);
   if (elementSize != 1) {
     sizeInBytes = irs.ir->CreateMul(sizeInBytes, DtoConstSize_t(elementSize));
   }
+  if (gIR->dcomputetarget)
+    return emitInlineMemcmp(irs, l_ptr, r_ptr, sizeInBytes);
   // Call memcmp.
+  LLFunction *fn = getRuntimeFunction(loc, gIR->module, "memcmp");
+  assert(fn);
   LLValue *args[] = {l_ptr, r_ptr, sizeInBytes};
   return irs.ir->CreateCall(fn, args);
 }
@@ -827,6 +787,9 @@ LLValue *DtoArrayEqCmp_memcmp(Loc loc, DValue *l, DValue *r, IRState &irs) {
   // return 0 (equality) when the length is zero.
   irs.ir->SetInsertPoint(memcmpBB);
   auto memcmpAnswer = callMemcmp(loc, irs, l_ptr, r_ptr, l_length, DtoMemType(l->type->nextOf()));
+  // callMemcmp may emit extra blocks (the device inline loop), so branch to the
+  // merge point from whatever block we ended up in.
+  llvm::BasicBlock *memcmpResultBB = irs.ir->GetInsertBlock();
   irs.ir->CreateBr(memcmpEndBB);
 
   // Merge the result of length check and memcmp call into a phi node.
@@ -834,7 +797,7 @@ LLValue *DtoArrayEqCmp_memcmp(Loc loc, DValue *l, DValue *r, IRState &irs) {
   llvm::PHINode *phi =
       irs.ir->CreatePHI(LLType::getInt32Ty(gIR->context()), 2, "cmp_result");
   phi->addIncoming(DtoConstInt(1), incomingBB);
-  phi->addIncoming(memcmpAnswer, memcmpBB);
+  phi->addIncoming(memcmpAnswer, memcmpResultBB);
 
   return phi;
 }
@@ -848,17 +811,13 @@ LLValue *DtoArrayEquals(Loc loc, EXP op, DValue *l, DValue *r) {
     // optimize comparisons against null by rewriting to `l.length op 0`
     const auto predicate = eqTokToICmpPred(op);
     res = gIR->ir->CreateICmp(predicate, DtoArrayLen(l), DtoConstSize_t(0));
-  } else if (validCompareWithMemcmp(l, r)) {
-    // Use memcmp directly if possible. This avoids typeinfo lookup, and enables
-    // further optimization because LLVM understands the semantics of C's
-    // `memcmp`.
+  } else {
+    // Use memcmp directly if possible (no `EqualExp::lowering`). This avoids
+    // typeinfo lookup, and enables further optimization because LLVM
+    // understands the semantics of C's `memcmp`.
     const auto predicate = eqTokToICmpPred(op);
     const auto memcmp_result = DtoArrayEqCmp_memcmp(loc, l, r, *gIR);
     res = gIR->ir->CreateICmp(predicate, memcmp_result, DtoConstInt(0));
-  } else {
-    res = DtoArrayEqCmp_impl(loc, "_adEq2", l, r, true);
-    const auto predicate = eqTokToICmpPred(op, /* invert = */ true);
-    res = gIR->ir->CreateICmp(predicate, res, DtoConstInt(0));
   }
 
   return res;
@@ -900,7 +859,7 @@ LLValue *DtoArrayLen(DValue *v) {
     assert(!v->isSlice());
     assert(!v->isNull());
     TypeSArray *sarray = static_cast<TypeSArray *>(t);
-    return DtoConstSize_t(sarray->dim->toUInteger());
+    return DtoConstSize_t(toUInteger(sarray->dim));
   }
   llvm_unreachable("unsupported array for len");
 }
@@ -961,7 +920,7 @@ DValue *DtoCastArray(Loc loc, DValue *u, Type *to) {
     LLValue *ptr = nullptr;
     if (fromtype->ty == TY::Tsarray) {
       length = DtoConstSize_t(
-          static_cast<TypeSArray *>(fromtype)->dim->toUInteger());
+          toUInteger(static_cast<TypeSArray *>(fromtype)->dim));
       ptr = DtoLVal(u);
     } else {
       length = DtoArrayLen(u);
@@ -1000,7 +959,7 @@ DValue *DtoCastArray(Loc loc, DValue *u, Type *to) {
     if (fromtype->ty == TY::Tsarray) {
       ptr = DtoLVal(u);
     } else {
-      size_t tosize = static_cast<TypeSArray *>(totype)->dim->toInteger();
+      size_t tosize = toInteger(static_cast<TypeSArray *>(totype)->dim);
       size_t i =
           (tosize * size(totype->nextOf()) - 1) / size(fromtype->nextOf());
       DConstValue index(Type::tsize_t, DtoConstSize_t(i));

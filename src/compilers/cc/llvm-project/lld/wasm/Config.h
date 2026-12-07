@@ -94,8 +94,13 @@ struct Config {
   bool thinLTOIndexOnly;
   bool trace;
   uint64_t globalBase;
+  std::optional<uint64_t> heapBase;
   uint64_t initialHeap;
   uint64_t initialMemory;
+  bool memoryAdmBitsExplicit = false;
+  uint8_t memoryAdmBits = 0;
+  bool memtagMemory = false;
+  uint64_t memtagNullGuardEnd = 0;
   uint64_t maxMemory;
   bool noGrowableMemory;
   // The table offset at which to place function addresses.  We reserve zero

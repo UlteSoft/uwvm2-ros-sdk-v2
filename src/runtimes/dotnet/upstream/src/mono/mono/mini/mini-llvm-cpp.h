@@ -164,6 +164,11 @@ mono_llvm_add_instr_attr (LLVMValueRef val, int index, AttrKind kind);
 void
 mono_llvm_add_instr_attr_with_type (LLVMValueRef val, int index, AttrKind kind, LLVMTypeRef type);
 
+#ifdef TARGET_WASM
+void
+mono_llvm_materialize_wasm_byval (LLVMModuleRef module);
+#endif
+
 void
 mono_llvm_add_instr_byval_attr (LLVMValueRef val, int index, LLVMTypeRef type);
 

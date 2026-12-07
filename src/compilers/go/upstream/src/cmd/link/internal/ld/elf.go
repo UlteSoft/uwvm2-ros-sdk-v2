@@ -1821,6 +1821,17 @@ func asmbElf(ctxt *Link) {
 		eh.Machine = uint16(elf.EM_LOONGARCH)
 	case sys.ARM:
 		eh.Machine = uint16(elf.EM_ARM)
+		// The installer selects a specific Linux userspace ABI and checks
+		// AT_HWCAP before installing a hard-float tool. C objects retain
+		// authority over the ELF flags of cgo programs.
+		if ctxt.HeadType == objabi.Hlinux && ctxt.LinkMode == LinkInternal && !iscgo {
+			const softFloat, hardFloat = 0x200, 0x400
+			if buildcfg.GOARM.SoftFloat {
+				eh.Flags |= softFloat
+			} else {
+				eh.Flags |= hardFloat
+			}
+		}
 	case sys.AMD64:
 		eh.Machine = uint16(elf.EM_X86_64)
 	case sys.ARM64:

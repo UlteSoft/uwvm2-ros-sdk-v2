@@ -211,9 +211,6 @@ static bool builtinIsSupported(const llvm::StringTable &Strings,
   /* C2y unsupported */
   if (!LangOpts.C2y && BuiltinInfo.Langs == C2Y_LANG)
     return false;
-  if (BuiltinInfo.Langs == WASM_MEMTAG_LANG &&
-      !LangOpts.Sanitize.hasOneOf(SanitizerKind::MemTag))
-    return false;
   return true;
 }
 

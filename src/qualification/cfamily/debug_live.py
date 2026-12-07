@@ -1,4 +1,5 @@
 """Live language, full snapshot and production signed-update probes for debug_suite.py."""
+from bisect import bisect_right
 import hashlib
 import re
 import socket
@@ -249,6 +250,112 @@ def dump_probe(vm, row, build, target, timeout, folder, snapshot, *, restore_tim
     row["guest_exit"] = normal_exit(vm, row, timeout)
 
 
+def private_relocation_start(image):
+    """Check the signed fixture's immutable bytes independently of the VM and linker names."""
+    from artifacts import sections
+    from imports import Reader, inspect
+
+    core, globals_section = {}, None
+    for at, _, name, payload in sections(image):
+        if name is None:
+            kind = image[at]
+            need(kind not in core, "duplicate core section in signed fixture")
+            core[kind] = payload
+        elif name == "uwvm.memtag.linear.globals":
+            need(globals_section is None, "duplicate static allocation descriptors")
+            globals_section = payload
+    if 8 not in core:
+        return None
+    need({1, 3, 5, 10, 11}.issubset(core), "relocation Start requires local code, memory and data")
+    imports = inspect(image)
+    need(all(i["kind"] == 0 for i in imports) and globals_section is not None,
+         "relocation Start requires private storage and static allocation descriptors")
+    need(core[5].count() == 1, "expected one private memory")
+    layouts = []
+    flags, pages, _ = core[5].limits(memory=True, layouts=layouts)
+    core[5].end()
+    bits, _, tagged, shift = layouts[0]
+    need(tagged and not flags & 2, "relocation Start needs a private tagged memory")
+    length, width = pages << shift, bits // 8
+    start = core[8].uint()
+    core[8].end()
+    types = core[1].types()
+    functions = [core[3].uint() for _ in range(core[3].count())]
+    local = start - len(imports)
+    need(0 <= local < len(functions) and functions[local] < len(types) and types[functions[local]] == ([], []),
+         "expected a local () -> () initializer")
+    code = core[10]
+    need(code.count() == len(functions), "function and code sections disagree")
+    for _ in range(local):
+        code.take(code.uint())
+    body = code.take(code.uint())
+
+    need(globals_section.uint() == 2, "expected version 2 static allocations")
+    objects = []
+    for _ in range(globals_section.count()):
+        memory, address, size = globals_section.uint(), globals_section.uint(64), globals_section.uint(64)
+        need(memory == 0 and address + size <= length, "invalid static allocation")
+        if size:
+            objects.append((address, address + size))
+    globals_section.end()
+    objects.sort()
+    need(all((a[1] - 1) // 16 < b[0] // 16 for a, b in zip(objects, objects[1:])), "overlapping static allocations")
+    object_starts = [a for a, _ in objects]
+    segments = []
+    constant, add, store = (0x42, 0x7c, 0x37) if bits == 64 else (0x41, 0x6a, 0x36)
+    data = core[11]
+    for _ in range(data.count()):
+        mode = data.uint()
+        if mode == 1:
+            data.take(data.uint())
+            continue
+        need(mode == 0 or mode == 2 and data.uint() == 0, "expected memory-zero data")
+        need(data.byte() == constant, "expected a static data offset")
+        address = data.sint(bits)
+        need(data.byte() == 0x0b, "unterminated data offset")
+        content = data.take(data.uint())
+        need(0 <= address <= address + len(content) <= length, "data outside the declared memory")
+        if content:
+            segments.append((address, content))
+    data.end()
+    segments.sort(key=lambda segment: segment[0])
+    need(all(a + len(payload) <= b for (a, payload), (b, _) in zip(segments, segments[1:])),
+         "expected disjoint static data in the linked fixture")
+    segment_starts = [a for a, _ in segments]
+
+    op = Reader(body)
+    def tagged_address():
+        need(op.byte() == constant, "expected a constant pointer")
+        address = op.sint(bits)
+        need(op.byte() == 0xff and op.uint() == 0x01010027 and op.uint() == 0, "expected memory-zero memtag.load")
+        return address
+
+    need(op.byte() == 0, "relocation Start declares locals")
+    slots = []
+    while op.position < len(body) and body[op.position] != 0x0b:
+        slot, base = tagged_address(), tagged_address()
+        addend = 0
+        if op.position < len(body) and body[op.position] == constant:
+            op.byte()
+            addend = op.sint(bits)
+            need(op.byte() == add, "expected pointer addend")
+        need(op.byte() == store and op.byte() == 0 and op.byte() == 0, "expected an unaligned pointer store at offset zero")
+        obj, segment = bisect_right(object_starts, base) - 1, bisect_right(segment_starts, slot) - 1
+        need(obj >= 0 and segment >= 0 and base < objects[obj][1] and
+             objects[obj][0] <= base + addend <= objects[obj][1], "pointer outside its static allocation")
+        begin, content = segments[segment]
+        offset = slot - begin
+        need(offset + width <= len(content) and int.from_bytes(content[offset:offset + width], "little") == base + addend,
+             "relocation disagrees with the active data pointer")
+        slots.append(slot)
+    need(slots and op.byte() == 0x0b, "expected a complete relocation initializer")
+    op.end()
+    slots.sort()
+    need(all(a + width <= b for a, b in zip(slots, slots[1:])), "overlapping pointer slots")
+    return {"function_index": start, "body_bytes": len(body), "body_sha256": hashlib.sha256(body).hexdigest(),
+            "address_bits": bits, "relocations": len(slots)}
+
+
 def update_probe(args, row, build, command, folder, protocol):
     """Run UUP1 on a dedicated stream to one VM. Keep the signing key in host memory."""
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -265,6 +372,15 @@ def update_probe(args, row, build, command, folder, protocol):
                protocol="UUP1", operations=[], test_key_fingerprint=sha(public).hex())
     if "start_section" in g1:
         row["launch_start_section"] = g1["start_section"]
+    source = Path(g1["wasm"]).read_bytes()
+    need(sha(source) == installed and sha(target) == candidate, "signed fixture image identity changed")
+    if "--wasm-preload-library" not in command:
+        try:
+            row["checked_relocation_start"] = private_relocation_start(source)
+        except ValueError as exc:
+            if g1.get("start_section") is None:
+                raise
+            row["unsupported_start_shape"] = str(exc)
     base = ["--debug-permissions", "none", "--update-public-key", public.hex(), "--update-contract",
             sha(b"SDK qualification: value() -> i32").hex(), "--update-scope",
             sha(b"SDK qualification: isolated host only").hex(), "--update-call-export", "value"]
@@ -286,8 +402,9 @@ def update_probe(args, row, build, command, folder, protocol):
 
         try:
             facts = request("status", 0)
-            need(row.get("launch_start_section") is None and "--wasm-preload-library" not in command,
-                 "production update manager answered for a module with a start section or a preloaded module")
+            need("--wasm-preload-library" not in command, "production update manager answered for a preloaded graph")
+            need("unsupported_start_shape" not in row, "production update manager admitted an executable Start")
+            need(row["checked_relocation_start"] == private_relocation_start(target), "target changed its cold initializer")
             need(facts["status"] == 0 and facts["state"] == 8 and not facts["active"] and facts["epoch"] == 0
                  and facts["installed"] == installed.hex(), facts)
             launch = protocol.permit(key, facts, 4, installed, sha(b"qualification launch"))

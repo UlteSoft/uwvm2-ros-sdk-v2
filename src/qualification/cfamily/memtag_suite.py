@@ -15,7 +15,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from optional_isa_suite import LANGUAGES, TARGETS, decode_log, memory_owner
-from sysroot_suite import SHARED_MEMORY_PAGES, add_vm_identity_options, capture, digest, runtime_args, verified_vm
+from sysroot_suite import SHARED_MEMORY_PAGES, add_vm_identity_options, capture, digest, release_inputs, runtime_args, verified_vm
 
 FIXTURES = HERE / "memtag_fixtures"
 FRAME = struct.Struct("<6Q")
@@ -28,7 +28,7 @@ def require(condition, message):
 
 
 def cases(target, exhaustive):
-    bits = 4 if target.bits == 32 else 8
+    bits = 4
     sample = [0, *(1 << i for i in range(bits)), (1 << bits) - 1]
     for mode in range(4):
         deltas = range(1 << bits) if exhaustive and mode < 2 else sample
@@ -43,10 +43,9 @@ def cases(target, exhaustive):
 def instruction_evidence(wasm, log, target, api):
     from artifacts import sections
     data = wasm.read_bytes()
-    widths = []
-    imports = api.inspect(data, memory_limits=target.threads, memory_types=widths)
+    imports = target.inspect_guest(api.inspect, data)
     counts, functions = decode_log(log)
-    require(widths == [target.bits] and counts["shared_memories"] == int(target.threads), "memory profile differs")
+    require(counts["shared_memories"] == int(target.threads), "memory profile differs")
     require(target.eh or not (counts["eh_total"] or counts["tags"]), "EH enabled in a no-EH module")
     require(target.threads or not (counts["threads_total"] or counts["thread_spawn_imports"]), "unexpected threads")
     require(bool(counts["memtag_total"]) == target.mte, "final WasmMTE instruction count differs from profile")
@@ -96,10 +95,10 @@ def check_run(target, mode, delta, phase, engine, evidence, stdout, stderr, run)
     require(len(stdout) == FRAME.size + (0 if fault else 4), "incorrect phase/output length")
     actual_mode, actual_delta, address, logical, first, last = FRAME.unpack_from(stdout)
     require((actual_mode, actual_delta) == (mode, delta), "wrong guest case")
-    bits = 4 if target.bits == 32 else 8
+    bits = 4
     mask = (1 << bits) - 1
-    require(0 < address < 1 << (target.bits - (bits if target.mte else 0)), "invalid untagged address")
-    require(max(logical, first, last) <= mask, "tag outside the pointer-width domain")
+    require(0 < address < 1 << (target.bits - target.profile.adm_bits), "invalid untagged address")
+    require(max(logical, first, last) <= mask, "tag outside the four-bit logical tag domain")
     require(address % 16 == (14 if mode in (2, 3) else 0), "wrong access placement")
     run["observed"] = {"address": address, "pointer_tag": logical, "first_tag": first, "last_tag": last}
     if mode >= 4:
@@ -146,7 +145,7 @@ def run_cell(args, language, target, api, uleb):
             path = out / source.with_suffix(extension).name
             shutil.copyfile(source, path)
             sources.append(path)
-        cmd = [getattr(args, option) / "bin" / driver, "--target", f"wasm{target.bits}", "--core", "3.0",
+        cmd = [getattr(args, option) / "bin" / driver, "--target", target.image, "--core", "3.0",
                "--std", standard, "-O3", "-g", "--threads" if target.threads else "--no-threads",
                "--eh" if target.eh else "--no-eh", "--mte" if target.mte else "--no-mte",
                "--build-receipt", "-I", FIXTURES, "-D", f"TEST_MTE={int(target.mte)}",
@@ -157,11 +156,9 @@ def run_cell(args, language, target, api, uleb):
         require(row["compile"].get("returncode") == 0, "compile failed or timed out")
         receipt_path = out / "guest.wasm.wros-build.json"
         receipt = json.loads(receipt_path.read_bytes())
-        profile = {"address_bits": target.bits, "wasm_version": "3.0", "threads": target.threads,
-                   "mte": target.mte, "exceptions": "eh" if target.eh else "noeh"}
         row.update(wasm_sha256=digest(wasm), receipt_sha256=digest(receipt_path))
         require(receipt["artifact_sha256"] == row["wasm_sha256"] and receipt["language"] == language and
-                all(receipt["profile"].get(k) == v for k, v in profile.items()), "compile receipt differs")
+                receipt["profile"] == target.profile.to_dict(), "compile receipt differs")
         for key in ("compiler_sha256", "sysroot_sha256"):
             require(re.fullmatch("[0-9a-f]{64}", receipt[key]), "invalid " + key)
             row[key] = receipt[key]
@@ -169,7 +166,7 @@ def run_cell(args, language, target, api, uleb):
         require(row["decode"].get("returncode") == 0, "decode failed or timed out")
         evidence, imports = instruction_evidence(wasm, out / "decode.out", target, api)
         row.update(instruction_evidence=evidence, imports=imports)
-        owner = memory_owner(out, target, imports, uleb) if target.threads else None
+        owner = memory_owner(out, target, imports, uleb, api.inspect) if target.threads else None
         if owner:
             row["owner_sha256"] = digest(owner)
         for engine in args.engine:
@@ -179,7 +176,7 @@ def run_cell(args, language, target, api, uleb):
             cmd = runtime_args(args.vm, engine, target, imports, owner, wasm)
             flags = ["--log-color", "disable"]
             if target.mte:
-                flags += ["--runtime-memtag-backend", "software"]
+                flags += ["--wasm-policy-global", "runtime.memtag-backend", "software"]
             cmd[1:1] = flags
             for mode, delta, phase in cases(target, args.exhaustive):
                 name = f"{mode}-{delta:03}"
@@ -241,7 +238,7 @@ def main():
     from artifacts import uleb
     cells = list(itertools.product(languages, targets))
     planned = sum(1 for _, t in cells for _ in args.engine for _ in cases(t, args.exhaustive))
-    meta = {"vm": vm, "engines": args.engine, "exhaustive": args.exhaustive, "planned_cells": len(cells),
+    meta = {"vm": vm, "release_profiles": release_inputs(), "engines": args.engine, "exhaustive": args.exhaustive, "planned_cells": len(cells),
             "planned_executions": planned, "decoder_sha256": digest(args.decoder),
             "sources": {str(p.relative_to(HERE)): digest(p) for p in [Path(__file__).resolve(), HERE / "sysroot_suite.py",
                         HERE / "optional_isa_suite.py", *sorted(FIXTURES.iterdir())] if p.is_file()},

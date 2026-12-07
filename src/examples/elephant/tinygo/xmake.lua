@@ -1,0 +1,11 @@
+set_project("elephant-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("elephant-observation")
+    set_kind("binary")
+    set_language("tinygo")
+    set_ros_platform("elephant")
+    add_files("go.mod")
+    set_wros_test_queries("go-runtime")
+    add_wros_tests("int", "aot")
+target_end()

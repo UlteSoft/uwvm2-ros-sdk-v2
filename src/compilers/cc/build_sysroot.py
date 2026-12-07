@@ -28,8 +28,9 @@ def require_allocation_policy(assembly, policy, bits):
         raise ValueError(f"producer lacks managed-neighborhood stack acquire/release for wasm{bits}")
 
 
-def build(args, toolchain, work, source_sha256, provenance, prof):
+def build(args, toolchain, work, source_sha256, provenance, prof, *, sjlj_runtime=False):
     from rebuild import checked
+    prof.require_source_abi()
     work.mkdir(parents=True, exist_ok=True)
     llvm = HERE / "llvm-project"
     runtimes = llvm
@@ -43,7 +44,7 @@ def build(args, toolchain, work, source_sha256, provenance, prof):
     probe = f'_Static_assert(sizeof(void *) * 8 == {prof.address_bits}, "incorrect guest pointer width");\n'
     probe += "extern void observe(int *); void wros_probe(void){ int value=1; observe(&value); }"
     command = [compiler, "--no-default-config", "--target=" + target, "-O3", "-g", "-x", "c", "-S",
-               "-fsanitize=memtag", "-o", "-", "-"]
+               "-madm", "-mmte", "-mwasm-adm-bits=16", "-fsanitize=memorytag", "-o", "-", "-"]
     assembly = subprocess.run(command, input=probe, text=True, stdout=subprocess.PIPE, check=True).stdout
     require_allocation_policy(assembly, "managed-neighborhood", prof.address_bits)
     capability = {str(prof.address_bits): hashlib.sha256(assembly.encode()).hexdigest()}
@@ -64,6 +65,8 @@ def build(args, toolchain, work, source_sha256, provenance, prof):
                                 for name in ("build_sysroot.py", "herbceptions_sysroot.py", "policy/guest_profile.py", "policy/scalar_memory.c")}
     identity = {"tools": host_hashes, "profile": prof.to_dict(), "sources_sha256": source_sha256,
                 "recipes": record["recipes_sha256"]}
+    if sjlj_runtime:
+        identity["sjlj_runtime"] = True
     build_identity = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     record["build_identity"] = build_identity
     # Keep install trees as well as Ninja objects separate when a recipe or tool changes.
@@ -111,7 +114,17 @@ def build(args, toolchain, work, source_sha256, provenance, prof):
     flags += " -fsanitize=memtag" if prof.mte else " -fno-sanitize=memtag"
     private_memtag_stack = prof.mte and not prof.threads
     if private_memtag_stack:
-        flags += " -mllvm -wasm-memtag-private-memory"
+        flags += (" -mllvm -wasm-memtag-private-memory"
+                  " -mllvm -wasm-memtag-defer-inactive-stack"
+                  " -mllvm -wasm-memtag-defer-inactive-eh-stack"
+                  " -mllvm -wasm-memtag-align-small-stack-slots")
+    elif prof.mte and prof.threads:
+        flags += " -mllvm -wasm-promote-local-byte-results"
+    if prof.mte:
+        flags += (" -mllvm -wasm-memtag-forward-stack-initialization"
+                  " -mllvm -wasm-expand-unsigned-high-product")
+    if sjlj_runtime:
+        flags += " -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -mllvm -wasm-enable-sjlj"
     common_target = {"CMAKE_SYSTEM_NAME": "WASI", "CMAKE_SYSTEM_PROCESSOR": f"wasm{prof.address_bits}",
                      "CMAKE_C_COMPILER_TARGET": target, "CMAKE_CXX_COMPILER_TARGET": target,
                      "CMAKE_ASM_COMPILER_TARGET": target}
@@ -139,14 +152,14 @@ def build(args, toolchain, work, source_sha256, provenance, prof):
               {**common_target, "TARGET_TRIPLE": target, "CMAKE_C_FLAGS": flags,
                "CMAKE_ASM_FLAGS": flags, "BUILTINS_LIB": str(lookup),
                "WROS_SCALAR_MEMORY_SOURCE": str(HERE / "policy/scalar_memory.c"), "SIMD": "OFF", "BUILD_SHARED": "OFF",
-               "SETJMP": "OFF", "BINDINGS_TARGET": "OFF", "BUILD_TESTS": "OFF",
+               "SETJMP": "ON" if profile == "eh" else "OFF", "BINDINGS_TARGET": "OFF", "BUILD_TESTS": "OFF",
                "ENABLE_MEMTAG": "ON" if prof.mte else "OFF", "MEMTAG_NOVERBOSE": "ON",
                "USE_WASM_COMPONENT_LD": "OFF", "WASI_SDK_VERSION": "uwvm-stable-sdk34-" + ("mte" if prof.mte else "nomte")})
     prefix = work / "output" / profile / target
     shutil.copytree(c_prefix, prefix, dirs_exist_ok=True)
     enabled = "ON" if profile == "eh" else "OFF"
     runtime_flags = flags + " -resource-dir=" + str(resource)
-    if profile == "eh":
+    if profile == "eh" and not sjlj_runtime:
         runtime_flags += " -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false"
     component("cxx-" + profile + "-" + target, runtimes / "runtimes", prefix,
               {**common_target, "CMAKE_SYSROOT": str(prefix),
@@ -190,6 +203,25 @@ def build(args, toolchain, work, source_sha256, provenance, prof):
     domain = {"herbceptions": install_domains(stage, prefix, target, toolchain)}
     domain["herbceptions"]["legacy_exception_bridge"] = verify_exception_bridge(
         prefix, target, toolchain, profile == "eh")
+    if profile == "eh":
+        # The base libraries keep their ordinary code generation. Programs
+        # opting into managed nonlocal jumps also need callback-safe CRT,
+        # compiler-rt, libc, libc++/ABI and unwinder frames.
+        domain["wasm_sjlj"] = "native-eh-v1"
+        if prof.mte and not sjlj_runtime:
+            nested = build(args, toolchain, work / "sjlj", source_sha256, provenance, prof,
+                           sjlj_runtime=True)
+            built = json.loads(nested.read_bytes())
+            alternate, = built["targets"]
+            record["commands"].extend(built["commands"])
+            libraries = nested.parent / alternate["sysroot"] / "lib" / target
+            dest = prefix / "lib" / target / "sjlj"
+            dest.mkdir(exist_ok=True)
+            for path in libraries.iterdir():
+                if path.suffix in (".a", ".o"):
+                    shutil.copyfile(path, dest / path.name)
+            alternate_builtin = nested.parent / lookup.relative_to(work)
+            shutil.copyfile(alternate_builtin, dest / "libclang_rt.builtins.a")
     # Resource headers and builtins are part of the compiler closure,
     # not optional host inputs. Include them in --verify coverage.
     files = {str(p.relative_to(work)): digest(p)

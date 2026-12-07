@@ -150,7 +150,11 @@ char *tmpnam(char *);
 FILE *tmpfile(void);
 #else
 char *tmpnam(char *) __attribute__((__deprecated__("tmpnam is not defined on WASI")));
+#ifdef __wasip1__
+FILE *tmpfile(void);
+#else
 FILE *tmpfile(void) __attribute__((__deprecated__("tmpfile is not defined on WASI")));
+#endif
 #endif
 
 #if defined(_POSIX_SOURCE) || defined(_POSIX_C_SOURCE) \

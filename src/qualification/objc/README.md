@@ -2,9 +2,9 @@
 
 [中文](README.zh.md)
 
-Run from the SDK checkout with installed Objective-C and Objective-C++ selections, a matching `u2ros` VM and the installed WAT tool. The output directory must be empty. All compiler and VM temporary files go into the chosen work area.
+Run from the SDK checkout with installed Objective-C and Objective-C++ selections, a matching `u2ros` VM and the installed WAT tool. The 16 release profiles combine plain wasm32, plain wasm64, untagged wasm64_adm16 and tagged wasm64_adm16 with the thread and EH settings. The output directory must be empty. All compiler and VM temporary files go into the chosen work area.
 
-The runner verifies the VM commit, source tree and executable SHA-256 before building cases. Pass `--vm-receipt /path/to/receipt.json` for a separate build. When mounting the suite separately, pass the reviewed `runtime-qualification.json` through `--vm-target`.
+The runner verifies the VM commit, source tree and executable SHA-256 before building cases. Pass `--vm-receipt /path/to/receipt.json` for a separate build. When mounting the suite separately, pass the reviewed `runtime-qualification.json` through `--vm-target` and set `WROS_QUALIFICATION_CC` to the matching `src/compilers/cc` directory.
 
 ```sh
 python3 -B src/qualification/objc/matrix.py \
@@ -12,7 +12,7 @@ python3 -B src/qualification/objc/matrix.py \
   --vm "$U2ROS" --wrwat "$WRWAT" --work "$PWD/.tmp/objc-library-matrix" --jobs 4
 ```
 
-Repeat `--case` and `--profile` to select individual inputs, for example `--case chromium-swizzler --profile wasm64-wasip1-threads-eh-mte`. Each invocation records commands, tool and artifact hashes, stdout, stderr and per-engine verdicts. `inputs.json` identifies the exact build inputs. `results.jsonl` and `summary.json` distinguish guest executions, expected compiler diagnostics and failures.
+Repeat `--case` and `--profile` to select individual inputs, for example `--case chromium-swizzler --profile wasm64-wasip1-threads-core3.0-eh-mte-adm16`. Each invocation records commands, tool and artifact hashes, stdout, stderr and per-engine verdicts. `inputs.json` identifies the exact build inputs. `results.jsonl` and `summary.json` distinguish guest executions, expected compiler diagnostics and failures.
 
 ## Library components
 
@@ -27,11 +27,11 @@ The component cases compile an original upstream implementation with public `wro
 
 The GNUstep libobjc2 tests cover category dispatch, fast retain and release, weak references and retain-count saturation. The three upstream exception programs cover typed catches, cleanup, repeated catches and a rethrow between `.m` and `.mm` translation units. Their original source layout is reproduced next to the installed GNUstep headers in the work area. The additional mixed-language client checks C++ destructors, Objective-C superclass and catch-all matching, C++ integer exceptions, rethrow and `@finally` in both directions.
 
-The default matrix has 160 case/profile combinations. The 112 executable guests produce 224 engine verdicts across INT and AOT. The other combinations check 32 disabled-exception rejections and 16 Foundation diagnostics. Only `executed` rows count toward guest-execution coverage. The WAT owner for each threaded guest uses the imported memory width, minimum and maximum from that guest. VM options and WASIp1 grants come from the common C-family qualification runner.
+The default matrix has 160 case/profile combinations. The 112 executable guests produce 224 engine verdicts across INT and AOT. The other combinations check 32 disabled-exception rejections and 16 Foundation diagnostics. Only `executed` rows count toward guest-execution coverage. The WAT owner for each threaded guest uses the imported memory width, ADM bits, tag mode, page size and bounds from that guest. VM options and WASIp1 grants come from the common C-family qualification runner.
 
-## Wasmtime comparison for non-MTE profiles
+## Wasmtime comparison for plain-memory profiles
 
-`wasmtime_reference.py` replays one host's original Objective-C matrix on Wasmtime 42.0.1. Its default plan covers ten cases across eight non-MTE profiles. The 56 linked guests have 112 planned INT/AOT comparisons. The remaining 16 EH-disabled cells and eight Foundation probes check the original compiler diagnostics.
+`wasmtime_reference.py` replays one host's original Objective-C matrix on Wasmtime 42.0.1. Its default plan covers ten cases across eight plain-memory profiles. Both ADM16 flavors require the extended memory declaration grammar. The 56 linked guests have 112 planned INT/AOT comparisons. The remaining 16 EH-disabled cells and eight Foundation probes check the original compiler diagnostics.
 
 Use the network-isolated qualification environment with the original matrix directory, SDK installations and VM build receipt mounted read-only. Keep `objc` and `cfamily` alongside each other under `$QUALIFICATION`. On the replay machine, build the C-family C API host from the pinned release and supply its approved build digest as `$HOST_SHA256`. The reference host and the instruction decoder run natively. The original producer tools and VM may belong to another architecture. [C API archive digest and host build](../cfamily/wasmtime_reference/README.md)
 

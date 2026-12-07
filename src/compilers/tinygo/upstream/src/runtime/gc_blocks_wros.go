@@ -236,8 +236,10 @@ func isOnHeap(ptr uintptr) bool {
 // any packages the runtime depends upon may not allocate memory during package
 // initialization.
 func initHeap() {
+	wrosHeapTagMask = mtTagMask()
+	wrosHeapAddressLimit = mtAddressLimit()
 	heapStart = mtRaw(heapStart)
-	if heapStart%16 != 0 || heapEnd > 1<<28 {
+	if heapStart%16 != 0 || heapEnd > wrosHeapAddressLimit {
 		trap()
 	}
 	calculateHeapAddresses()
@@ -313,7 +315,7 @@ func calculateHeapAddresses() {
 //
 //go:noinline
 func alloc(size uintptr, layout unsafe.Pointer) unsafe.Pointer {
-	if size > (1<<28)-32 {
+	if size > wrosHeapAddressLimit-32 {
 		runtimePanic("allocation too large")
 	}
 	if size == 0 {
@@ -592,9 +594,14 @@ func startMark(root gcBlock) {
 			// Skip it.
 			start += align(unsafe.Sizeof(uintptr(0)))
 		}
+		if start == end {
+			continue
+		}
+		// The collector holds the heap lock and scans one allocated extent.
+		// Allocation assigns the same tag to every granule in that extent.
+		taggedStart := uintptr(mtTagged(start))
 		for addr := start; addr != end; addr += unsafe.Alignof(addr) {
-			// Load the word.
-			word := *(*uintptr)(mtTagged(addr))
+			word := *(*uintptr)(unsafe.Pointer(taggedStart + (addr - start)))
 
 			if !scanner.nextIsPointer(word, root.address(), addr) {
 				// Not a heap pointer.

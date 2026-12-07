@@ -5,7 +5,7 @@ from hashlib import file_digest
 import json
 import os
 from pathlib import Path
-import shutil
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -59,62 +59,36 @@ def jars(cache, offline):
     return paths
 
 
-def classpath(paths):
-    return os.pathsep.join(map(str, paths))
-
-
 def build(args, work, artifacts, sources):
-    host = work / "translator"
-    runtime = work / "runtime"
-    app = work / "classes"
-    generated = work / "generated"
     scratch = work / "tmp"
-    for directory in (host, runtime, app, generated, scratch):
-        directory.mkdir()
-    env = dict(os.environ, TMPDIR=str(scratch))
-    java = [args.jdk / "bin/java", "-XX:-UsePerfData", f"-Djava.io.tmpdir={scratch}"]
-    # This is OpenJDK's javac entry point. Some distribution images keep the
-    # compiler module but omit its bin/javac launcher and historical ct.sym.
-    javac = [*java, "-m", "jdk.compiler/com.sun.tools.javac.Main", "-source", "21", "-target", "21",
-             "-encoding", "UTF-8", "-proc:none", "-g"]
-    cp = classpath(artifacts)
-    teavm = CORE / "java/org/teavm"
-    subprocess.run([*javac, "-cp", cp, "-d", host, DRIVER / "Translate.java",
-                    teavm / "backend/c/CTarget.java", teavm / "backend/c/generate/ClassGenerator.java"],
-                   check=True, env=env)
-    subprocess.run([*javac, "-cp", cp, "-d", runtime, teavm / "runtime/GC.java",
-                    teavm / "runtime/Allocator.java"], check=True, env=env)
-    subprocess.run([*javac, "-cp", classpath([runtime, *artifacts]), "-d", app, *sources],
-                   check=True, env=env)
-    main = app.joinpath(*args.main_class.split(".")).with_suffix(".class")
-    with main.open("rb") as compiled:
-        if compiled.read(4) != b"\xca\xfe\xba\xbe":
-            raise ValueError(f"missing Java class file for {args.main_class}")
-    inputs = [runtime, app, *artifacts]
-    # CTarget resolves its C templates through its defining class loader. Its patched
-    # classes, resources and the guest collector must take precedence over the release JARs.
-    host_cp = classpath([host, CORE / "resources", *inputs])
-    subprocess.run([*java, "-cp", host_cp, "Translate", "C", generated, classpath(inputs), args.main_class],
-                   check=True, env=env)
-    # Put the launcher beside all.c. A global -I for this directory would also
-    # shadow the system <time.h> and <string.h> with TeaVM's private headers.
-    entry = generated / "wros_entry.c"
-    shutil.copyfile(DRIVER / "entry.c", entry)
-    linked = work / "linked.wasm"
-    subprocess.run([args.c_sdk / "bin/wrc", "--target", "wasm32", "--core", "3.0", "--eh", "--mte",
-                    "--reactor", "--export", "_start", "-O2", "-D", "__WASM_MEMTAG__=1",
-                    entry, "-o", linked], check=True, env=env)
-    with linked.open("rb") as wasm:
-        if wasm.read(8) != b"\0asm\x01\0\0\0":
-            raise ValueError("the WROS compiler did not produce a Core WebAssembly module")
-    # The diagnostic directory may live on a different filesystem to the output.
-    with tempfile.NamedTemporaryFile(dir=args.output.parent, delete=False) as pending:
-        pending_path = Path(pending.name)
-    try:
-        shutil.copyfile(linked, pending_path)
-        os.replace(pending_path, args.output)
-    finally:
-        pending_path.unlink(missing_ok=True)
+    scratch.mkdir()
+    sdk = work / "sdk"
+    toolchain = sdk / "share/toolchains/teavm"
+    toolchain.mkdir(parents=True)
+    (toolchain / "jars").symlink_to(args.jars.resolve(), target_is_directory=True)
+    (toolchain / "jars.list").write_text("".join(path.name + "\n" for path in artifacts))
+    (toolchain / "platform").write_text("generic\n")
+
+    for relative, target in (
+        ("src/compilers/jvm/driver", DRIVER),
+        ("include/u2rosv2/universal/java", HERE.parents[2] / "include/u2rosv2/universal/java"),
+        ("libexec/java-c", args.c_sdk),
+    ):
+        link = sdk / relative
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(target, target_is_directory=True)
+
+    build_classes = runpy.run_path(str(HERE / "prepare.py"))["build_classes"]
+    build_classes(HERE, args.jdk, artifacts, toolchain, scratch)
+    host_cp = os.pathsep.join(map(str, (toolchain / "host", CORE / "resources", toolchain / "runtime", *artifacts)))
+    command = [args.jdk / "bin/java", "-XX:-UsePerfData", f"-Djava.io.tmpdir={scratch}",
+               "-cp", host_cp, "WrosJava", sdk, "--main-class", args.main_class, "--target", args.target,
+               "--eh" if args.eh else "--no-eh", "-o", args.output]
+    if args.mte is not None:
+        command.append("--mte" if args.mte else "--no-mte")
+    if args.keep_work:
+        command.extend(("--keep-work", work / "guest"))
+    subprocess.run([*command, "--", *sources], check=True, env=dict(os.environ, TMPDIR=str(scratch)))
 
 
 def main():
@@ -124,6 +98,9 @@ def main():
     parser.add_argument("--jars", required=True, type=Path, help="directory for the SHA-256-locked compiler JARs")
     parser.add_argument("--offline", action="store_true", help="require all locked JARs to be present")
     parser.add_argument("--main-class", required=True, help="binary name of the Java main class")
+    parser.add_argument("--target", default="wasm64_adm16", help="Wasm pointer ABI")
+    parser.add_argument("--eh", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--mte", action=argparse.BooleanOptionalAction)
     parser.add_argument("--source-root", required=True, action="append", type=Path,
                         help="compile .java files in this source directory (repeat for dependencies)")
     parser.add_argument("--keep-work", type=Path, help="retain .class files and generated C in this new directory")
@@ -132,7 +109,6 @@ def main():
     if not all(part.replace("$", "_").isidentifier() for part in args.main_class.split(".")):
         parser.error("expected the Java binary name of a main class")
     roots = [root.resolve(strict=True) for root in args.source_root]
-    roots.append(HERE.parents[2] / "include/u2rosv2/universal/java/src")
     sources = set()
     for root in roots:
         files = list(root.rglob("*.java")) if root.is_dir() else []

@@ -313,14 +313,17 @@ std::size_t Constant<Type<TypeCategory::Character, KIND>>::CopyFrom(
     std::size_t count, ConstantSubscripts &resultSubscripts,
     const std::vector<int> *dimOrder) {
   CHECK(length_ == source.length_);
-  if (length_ == 0) {
+  if (length_ == 0 || count == 0) {
     // It's possible that the array of strings consists of all empty strings.
     // If so, constant folding will result in a string that's completely empty
     // and the length_ will be zero, and there's nothing to do.
     return count;
   } else {
     std::size_t copied{0};
-    std::size_t elementBytes{length_ * sizeof(decltype(values_[0]))};
+    CHECK(length_ > 0 && static_cast<uint64_t>(length_) <= values_.size() &&
+        static_cast<uint64_t>(length_) <= source.values_.size());
+    std::size_t elementBytes{static_cast<std::size_t>(length_) *
+        sizeof(decltype(values_[0]))};
     ConstantSubscripts sourceSubscripts{source.lbounds()};
     while (copied < count) {
       auto *dest{&values_.at(SubscriptsToOffset(resultSubscripts) * length_)};

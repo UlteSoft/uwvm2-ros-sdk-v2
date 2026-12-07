@@ -1,0 +1,77 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm64-unknown-wasi
+P
+
+RN
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_OBSOLESCENT_FEATURES
+
+U system.io%b		s-io.adb		e6a8b31c NE OL PK
+W interfaces%s		interfac.ads		interfac.ali
+Z system%s		system.ads		system.ali
+
+U system.io%s		s-io.ads		0468b0ba BN NE OL PR PK
+W system%s		system.ads		system.ali
+
+D interfac.ads		20000101000000 44f60a17 interfaces%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-io.ads		20000101000000 9e42f74f system.io%s
+D s-io.adb		20000101000000 3c1c4e44 system.io%b
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [put system__io 40 14 none]
+G c Z s b [put system__io 42 14 none]
+G c Z s b [put system__io 44 14 none]
+G c Z s b [put_line system__io 45 14 none]
+G c Z s b [new_line system__io 47 14 none]
+G c Z s b [standard_error system__io 51 13 none]
+G c Z s b [standard_output system__io 52 13 none]
+G c Z s b [set_output system__io 54 14 none]
+X 1 interfac.ads
+38K9*Interfaces 186e15 4|34w6 75r59
+76M9*Unsigned_32 4|75r70
+X 2 system.ads
+65K9*System 173e11 3|37r9 64r5 4|36r14 75r36 121r5
+91M9*Address 4|75r43
+104V14*">"{boolean} 4|79r19
+X 3 s-io.ads
+37K16*IO 2|65k9 3|58E9 64l12 64e14 4|36b21 121l12 121t14
+40U14*Put 40>19 4|57b14 63l8 63t11
+40i19 X{integer} 4|57b19 62r45
+42U14*Put 42>19 4|49s10 65b14 71l8 71t11
+42e19 C{character} 4|65b19 70r61
+44U14*Put 44>19 4|73b14 82l8 82t11 90s7
+44a19 S{string} 4|73b19 79r10 80r51 80r54 80r72
+45U14*Put_Line 45>24 4|88b14 92l8 92t16
+45a24 S{string} 4|88b24 90r12
+47U14*New_Line 47>24 4|46b14 51l8 51t16 91s7
+47i24 Spacing{positive} 4|46b24 48r21
+49E9*File_Type 51r35 52r36 54r33 58c9 58e38 4|38r18 62r16 70r17 80r22 98r36
+. 107r35 116r33
+51V13*Standard_Error{49E9} 61r19 4|107b13 110l8 110t22
+52V13*Standard_Output{49E9} 62r19 4|98b13 101l8 101t23
+54U14*Set_Output 54>26 4|116b14 119l8 119t18
+54e26 File{49E9} 4|116b26 118r22
+58n23 Stdout{49E9} 4|38r31 100r14
+58n31 Stderr{49E9} 4|109r14
+X 4 s-io.adb
+38e4 Current_Out{3|49E9} 39r19 62r31 70r32 80r37 118m7
+48i11 J{integer}
+58U17*Put_Int 58>26 58>35 59b<c,__wros_gnat_put_int>25 62s7
+58i26 Channel{integer}
+58i35 Value{integer}
+66U17*Put_Char 66>27 66>36 67b<c,__wros_gnat_put_char>25 70s7
+66i27 Channel{integer}
+66i36 Value{integer}
+74U17*Put_String 75>10 75>29 75>52 76b<c,__wros_gnat_put_string>25 80s10
+75i10 Channel{integer}
+75m29 Data{2|91M9}
+75m52 Size{1|76M9}
+

@@ -21,7 +21,7 @@
 
 #ifdef _WIN32
 #include "flang/Common/windows-include.h"
-#else
+#elif !defined(__wasi__)
 #include <signal.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -56,6 +56,7 @@ static void CheckAndCopyCharsToDescriptor(
   }
 }
 
+#ifndef __wasi__
 static void CheckAndStoreIntToDescriptor(
     const Descriptor *intVal, std::int64_t value, Terminator &terminator) {
   if (intVal) {
@@ -179,11 +180,24 @@ std::int64_t TerminationCheck(std::int64_t status, const Descriptor *cmdstat,
   // offense" and will be returned in EXITSTAT if provided.
   return exitStatusVal;
 }
+#endif
 
 void RTNAME(ExecuteCommandLine)(const Descriptor &command, bool wait,
     const Descriptor *exitstat, const Descriptor *cmdstat,
     const Descriptor *cmdmsg, const char *sourceFile, int line) {
   Terminator terminator{sourceFile, line};
+#ifdef __wasi__
+  constexpr char message[]{"Command line execution is unavailable in WASIp1."};
+  if (!cmdstat) {
+    terminator.Crash(message);
+  }
+  RUNTIME_CHECK(terminator, IsValidIntDescriptor(cmdstat));
+  StoreIntToDescriptor(cmdstat, NO_SUPPORT_ERR, terminator);
+  if (cmdmsg) {
+    RUNTIME_CHECK(terminator, IsValidCharDescriptor(cmdmsg));
+    CheckAndCopyCharsToDescriptor(cmdmsg, message);
+  }
+#else
   char *newCmd{EnsureNullTerminated(
       command.OffsetElement(), command.ElementBytes(), terminator)};
 
@@ -312,6 +326,7 @@ void RTNAME(ExecuteCommandLine)(const Descriptor &command, bool wait,
   if (newCmd != command.OffsetElement()) {
     FreeMemory(newCmd);
   }
+#endif
 }
 
 } // namespace Fortran::runtime

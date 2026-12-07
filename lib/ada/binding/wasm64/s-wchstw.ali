@@ -1,0 +1,88 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm64-unknown-wasi
+P
+
+RN
+RV NO_EXCEPTIONS
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+
+U system.wch_stw%b	s-wchstw.adb		2c2837b7 NE OL PK
+Z ada.exceptions%s	a-except.adb		a-except.ali
+W system%s		system.ads		system.ali
+W system.wch_cnv%s	s-wchcnv.adb		s-wchcnv.ali
+W system.wch_con%s	s-wchcon.adb		s-wchcon.ali
+
+U system.wch_stw%s	s-wchstw.ads		46f0d192 NE OL PU PK
+W system%s		system.ads		system.ali
+W system.wch_con%s	s-wchcon.adb		s-wchcon.ali
+
+D ada.ads		20000101000000 76789da1 ada%s
+D a-except.ads		20000101000000 c2853d17 ada.exceptions%s
+D a-stream.ads		20000101000000 119b8fb3 ada.streams%s
+D a-string.ads		20000101000000 90ac6797 ada.strings%s
+D a-sttebu.ads		20000101000000 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20000101000000 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20000101000000 9eaa38c6 ada.tags%s
+D a-unccon.ads		20000101000000 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20000101000000 44f60a17 interfaces%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-putima.ads		20000101000000 17291fe4 system.put_images%s
+D s-stoele.ads		20000101000000 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20000101000000 fa2a7f59 system.unsigned_types%s
+D s-wchcnv.ads		20000101000000 06c0ca70 system.wch_cnv%s
+D s-wchcnv.adb		20000101000000 4d6ab36b system.wch_cnv%b
+D s-wchcon.ads		20000101000000 f1cbba66 system.wch_con%s
+D s-wchstw.ads		20000101000000 2d112c01 system.wch_stw%s
+D s-wchstw.adb		20000101000000 f6326ba0 system.wch_stw%b
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [string_to_wide_string system__wch_stw 40 14 none]
+G c Z s b [string_to_wide_wide_string system__wch_stw 62 14 none]
+G c Z b b [get_next_code system__wch_stw 41 14 none]
+X 10 system.ads
+65K9*System 173e11 17|35r6 37r9 44r12 66r12 69r5 18|32r6 32r26 33r6 33r26
+. 35r14 119r12 150r12 167r5
+X 14 s-wchcnv.ads
+48K16*WCh_Cnv 114e19 18|33w13 33r33
+51I9*UTF_32_Code<integer> 18|44r16 58r16 122r12 155r12
+81v13*Char_Sequence_To_UTF_32 18|65r34
+X 16 s-wchcon.ads
+39K16*WCh_Con 172e19 17|35w13 44r19 66r19 18|32w13 32r33 119r19 150r19
+92I9*WC_Encoding_Method<short_short_integer> 17|44r27 66r27 18|45r12 59r12
+. 119r27 150r27
+98i4*WCEM_UTF8{92I9} 18|88r15
+120i4*WCEM_Brackets{92I9} 18|94r15
+X 17 s-wchstw.ads
+37K16*WCh_StW 10|65k9 17|69l12 69e19 18|35b21 167l12 167t19
+40U14*String_To_Wide_String 41>7 42<7 43<7 44>7 18|115b14 140l8 140t29
+41a7 S{string} 18|116b7 125r22 127r13 129r19 130r25
+42a7 R{wide_string} 18|117b7 138m10
+43i7 L{natural} 18|118b7 128m7 137m10 137r15 138r13
+44i7 EM{16|92I9} 18|119b7 130r35
+62U14*String_To_Wide_Wide_String 63>7 64<7 65<7 66>7 18|146b14 165l8 165t34
+63a7 S{string} 18|147b7 152r22 158r13 160r19 161r25
+64a7 R{wide_wide_string} 18|148b7 163m10
+65i7 L{natural} 18|149b7 159m7 162m10 162r15 163r13
+66i7 EM{16|92I9} 18|150b7 161r35
+X 18 s-wchstw.adb
+41U14 Get_Next_Code 42>7 43=7 44<7 45>7 55b14 109l8 109t21 130s10 161s10
+42a7 S{string} 56b7 74r17 78r20 89r16 95r25 96r24 97r24 98r24 107r27
+43i7 P{natural} 57b7 74r13 77m13 77r18 78r23 89r19 95r16 96r27 97r27 98r27
+. 107r30 108m7 108r12
+44i7 V{14|51I9} 58b7 90m16 100m16 107m7
+45i7 EM{16|92I9} 59b7 87r12 90r42 100r42
+61V16 In_Char{character} 65r59 72b16 80l11 80t18 90s33 100s33
+65V16 Get_UTF_32[14|81]{14|51I9} 15|41b13 18|90s21 100s21
+121i7 SP{natural} 127m7 129r13 130m28 130r28
+122i7 V{14|51I9} 130m32 132r13 138r39
+154i7 SP{natural} 158m7 160r13 161m28 161r28
+155i7 V{14|51I9} 161m32 163r44
+

@@ -22,7 +22,6 @@
 #include "dmd/root/rmem.h"
 #include "dmd/target.h"
 #include "dmd/template.h"
-#include "gen/aa.h"
 #include "gen/abi/abi.h"
 #include "gen/arrays.h"
 #include "gen/binops.h"
@@ -183,8 +182,6 @@ static void write_struct_literal(Loc loc, LLValue *mem, StructDeclaration *sd,
         // try to construct it in-place
         if (!toInPlaceConstruction(field, expr)) {
           DtoAssign(loc, field, toElem(expr), EXP::blit);
-          if (expr->isLvalue())
-            callPostblit(loc, expr, DtoLVal(field));
         }
       } else {
         assert(vd == sd->vthis);
@@ -211,15 +208,6 @@ static void write_struct_literal(Loc loc, LLValue *mem, StructDeclaration *sd,
 }
 
 namespace {
-void pushVarDtorCleanup(IRState *p, VarDeclaration *vd) {
-  llvm::BasicBlock *beginBB = p->insertBB(llvm::Twine("dtor.") + vd->toChars());
-
-  const auto savedInsertPoint = p->saveInsertPoint();
-  p->ir->SetInsertPoint(beginBB);
-  toElemDtor(vd->edtor);
-  p->funcGen().scopes.pushCleanup(beginBB, p->scopebb());
-}
-
 // Zero-extends a scalar i1 to an integer type, or creates a vector mask from an
 // i1 vector.
 DImValue *zextBool(LLValue *val, Type *to) {
@@ -318,13 +306,7 @@ public:
     auto &PGO = gIR->funcGen().pgo;
     PGO.setCurrentStmt(e);
 
-    result = DtoDeclarationExp(e->declaration);
-
-    if (auto vd = e->declaration->isVarDeclaration()) {
-      if (!vd->isDataseg() && vd->needsScopeDtor()) {
-        pushVarDtorCleanup(p, vd);
-      }
-    }
+    DtoDeclarationExp(e->declaration);
   }
 
   //////////////////////////////////////////////////////////////////////////////
@@ -451,7 +433,7 @@ public:
     const auto stringLength = e->len;
 
     if (auto tsa = dtype->isTypeSArray()) {
-      const auto arrayLength = tsa->dim->toInteger();
+      const auto arrayLength = toInteger(tsa->dim);
       assert(arrayLength >= stringLength);
       // ImportC: static array length may exceed string length incl. null
       // terminator - bypass string-literal cache and create a separate constant
@@ -494,6 +476,13 @@ public:
                          e->e1->type->toChars(),
                          e->e2->type ? e->e2->type->toChars() : nullptr);
     LOG_SCOPE;
+
+    if (auto ce = e->isConstructExp()) {
+      if (ce->lowering) {
+        result = toElem(ce->lowering);
+        return;
+      }
+    }
 
     // Initialization of ref variable?
     // Can't just override ConstructExp::toElem because not all EXP::construct
@@ -583,7 +572,7 @@ public:
     if (e->e1->type->toBasetype()->ty == TY::Tstruct &&
         e->e2->op == EXP::int64) {
       Logger::println("performing aggregate zero initialization");
-      assert(e->e2->toInteger() == 0);
+      assert(toInteger(e->e2) == 0);
       LLValue *lval = DtoLVal(lhs);
       DtoMemSetZero(DtoType(lhs->type), lval);
       TypeStruct *ts = static_cast<TypeStruct *>(e->e1->type);
@@ -597,10 +586,10 @@ public:
     // getting out of sync?
     bool lvalueElem = false;
     if ((e->e2->op == EXP::slice &&
-         static_cast<UnaExp *>(e->e2)->e1->isLvalue()) ||
+         isLvalue(static_cast<UnaExp *>(e->e2)->e1)) ||
         (e->e2->op == EXP::cast_ &&
-         static_cast<UnaExp *>(e->e2)->e1->isLvalue()) ||
-        (e->e2->op != EXP::slice && e->e2->isLvalue())) {
+         isLvalue(static_cast<UnaExp *>(e->e2)->e1)) ||
+        (e->e2->op != EXP::slice && isLvalue(e->e2))) {
       lvalueElem = true;
     }
 
@@ -838,7 +827,7 @@ public:
 
     if (delayedDtorVar) {
       delayedDtorVar->edtor = delayedDtorExp;
-      pushVarDtorCleanup(p, delayedDtorVar);
+      p->funcGen().scopes.pushVarDtorCleanup(delayedDtorVar);
     }
 
     return result;
@@ -852,6 +841,14 @@ public:
     IF_LOG Logger::print("CastExp::toElem: %s @ %s\n", e->toChars(),
                          e->type->toChars());
     LOG_SCOPE;
+
+    if (e->lowering) {
+      result = toElem(e->lowering);
+      if (!result->type->equals(e->type)) {
+        result = DtoPaintType(e->loc, result, e->type);
+      }
+      return;
+    }
 
     auto &PGO = gIR->funcGen().pgo;
     PGO.setCurrentStmt(e);
@@ -937,9 +934,9 @@ public:
     }
 
     // Casts are also "optimized into" SymOffExp by the frontend.
-    LLValue *llVal = (e->type->toBasetype()->isIntegral()
-                          ? p->ir->CreatePtrToInt(offsetValue, DtoType(e->type))
-                          : DtoBitCast(offsetValue, DtoType(e->type)));
+    LLValue *llVal = isIntegral(e->type->toBasetype())
+                         ? p->ir->CreatePtrToInt(offsetValue, DtoType(e->type))
+                         : DtoBitCast(offsetValue, DtoType(e->type));
     result = new DImValue(e->type, llVal);
   }
 
@@ -1024,11 +1021,7 @@ public:
   }
 
   static llvm::PointerType * getWithSamePointeeType(llvm::PointerType *p, unsigned addressSpace) {
-#if LDC_LLVM_VER >= 1700
     return llvm::PointerType::get(p->getContext(), addressSpace);
-#else
-    return llvm::PointerType::getWithSamePointeeType(p, addressSpace);
-#endif
   }
 
   //////////////////////////////////////////////////////////////////////////////
@@ -1197,8 +1190,7 @@ public:
       }
       arrptr = DtoGEP1(DtoMemType(l->type->nextOf()), DtoArrayPtr(l), DtoRVal(r));
     } else if (e1type->ty == TY::Taarray) {
-      result = DtoAAIndex(e->loc, e->type, l, r, e->modifiable);
-      return;
+      llvm_unreachable("IndexExp for associative array should have been lowered");
     } else {
       IF_LOG Logger::println("e1type: %s", e1type->toChars());
       llvm_unreachable("Unknown IndexExp target.");
@@ -1299,7 +1291,7 @@ public:
       // (namely default initialization, int[16][16] arr; -> int[256] arr = 0;)
       if (etype->ty == TY::Tsarray) {
         TypeSArray *tsa = static_cast<TypeSArray *>(etype);
-        elen = DtoConstSize_t(tsa->dim->toUInteger());
+        elen = DtoConstSize_t(toUInteger(tsa->dim));
       }
     }
 
@@ -1335,7 +1327,7 @@ public:
 
     LLValue *eval = nullptr;
 
-    if (t->isIntegral() || t->ty == TY::Tpointer || t->ty == TY::Tnull) {
+    if (isIntegral(t) || t->ty == TY::Tpointer || t->ty == TY::Tnull) {
       llvm::ICmpInst::Predicate icmpPred;
       tokToICmpPred(e->op, isLLVMUnsigned(t), &icmpPred, &eval);
 
@@ -1351,7 +1343,7 @@ public:
         }
         eval = p->ir->CreateICmp(icmpPred, a, b);
       }
-    } else if (t->isFloating()) {
+    } else if (isFloating(t)) {
       llvm::FCmpInst::Predicate cmpop;
       switch (e->op) {
       case EXP::lessThan:
@@ -1392,19 +1384,19 @@ public:
 
         llvm::Value *fptreqcmp = p->ir->CreateICmp(llvm::ICmpInst::ICMP_EQ,
                                                    lfptr, rfptr, ".fptreqcmp");
-        llvm::BranchInst::Create(fptreq, fptrneq, fptreqcmp, p->scopebb());
+        createBranch(fptreqcmp, fptreq, fptrneq, p->scopebb());
 
         p->ir->SetInsertPoint(fptreq);
         llvm::Value *lctx = p->ir->CreateExtractValue(lhs, 0, ".lctx");
         llvm::Value *rctx = p->ir->CreateExtractValue(rhs, 0, ".rctx");
         llvm::Value *ctxcmp =
             p->ir->CreateICmp(icmpPred, lctx, rctx, ".ctxcmp");
-        llvm::BranchInst::Create(dgcmpend, p->scopebb());
+        createBranch(dgcmpend, p->scopebb());
 
         p->ir->SetInsertPoint(fptrneq);
         llvm::Value *fptrcmp =
             p->ir->CreateICmp(icmpPred, lfptr, rfptr, ".fptrcmp");
-        llvm::BranchInst::Create(dgcmpend, p->scopebb());
+        createBranch(dgcmpend, p->scopebb());
 
         p->ir->SetInsertPoint(dgcmpend);
         llvm::PHINode *phi = p->ir->CreatePHI(ctxcmp->getType(), 2, ".dgcmp");
@@ -1426,6 +1418,11 @@ public:
                          e->type->toChars());
     LOG_SCOPE;
 
+    if (e->lowering) {
+      result = toElem(e->lowering);
+      return;
+    }
+
     auto &PGO = gIR->funcGen().pgo;
     PGO.setCurrentStmt(e);
 
@@ -1438,7 +1435,7 @@ public:
 
     // the Tclass catches interface comparisons, regular
     // class equality should be rewritten as a.opEquals(b) by this time
-    if (t->isIntegral() || t->ty == TY::Tpointer || t->ty == TY::Tclass ||
+    if (isIntegral(t) || t->ty == TY::Tpointer || t->ty == TY::Tclass ||
         t->ty == TY::Tnull) {
       Logger::println("integral or pointer or interface");
       llvm::ICmpInst::Predicate cmpop;
@@ -1462,14 +1459,13 @@ public:
         Logger::cout() << "rv: " << *rv << '\n';
       }
       eval = p->ir->CreateICmp(cmpop, lv, rv);
-    } else if (t->isFloating()) { // includes iscomplex
+    } else if (isFloating(t)) { // includes iscomplex
       eval = DtoBinNumericEquals(e->loc, l, r, e->op);
     } else if (t->ty == TY::Tsarray || t->ty == TY::Tarray) {
       Logger::println("static or dynamic array");
       eval = DtoArrayEquals(e->loc, e->op, l, r);
     } else if (t->ty == TY::Taarray) {
-      Logger::println("associative array");
-      eval = DtoAAEquals(e->loc, e->op, l, r);
+      llvm_unreachable("associative array equality should have been lowered");
     } else if (t->ty == TY::Tdelegate) {
       Logger::println("delegate");
       eval = DtoDelegateEquals(e->op, DtoRVal(l), DtoRVal(r));
@@ -1504,10 +1500,10 @@ public:
     Type *e1type = e->e1->type->toBasetype();
     Type *e2type = e->e2->type->toBasetype();
 
-    if (e1type->isIntegral()) {
-      assert(e2type->isIntegral());
+    if (isIntegral(e1type)) {
+      assert(isIntegral(e2type));
       LLValue *one =
-          LLConstantInt::get(val->getType(), 1, !e2type->isUnsigned());
+          LLConstantInt::get(val->getType(), 1, !isUnsigned(e2type));
       if (e->op == EXP::plusPlus) {
         post = llvm::BinaryOperator::CreateAdd(val, one, "", p->scopebb());
       } else if (e->op == EXP::minusMinus) {
@@ -1518,8 +1514,8 @@ public:
       LLConstant *offset =
           e->op == EXP::plusPlus ? DtoConstUint(1) : DtoConstInt(-1);
       post = DtoGEP1(DtoMemType(dv->type->nextOf()), val, offset, "", p->scopebb());
-    } else if (e1type->isComplex()) {
-      assert(e2type->isComplex());
+    } else if (isComplex(e1type)) {
+      assert(isComplex(e2type));
       LLValue *one = LLConstantFP::get(DtoComplexBaseType(e1type), 1.0);
       LLValue *re, *im;
       DtoGetComplexParts(e->loc, e1type, dv, re, im);
@@ -1529,8 +1525,8 @@ public:
         re = llvm::BinaryOperator::CreateFSub(re, one, "", p->scopebb());
       }
       DtoComplexSet(DtoType(dv->type), lval, re, im);
-    } else if (e1type->isFloating()) {
-      assert(e2type->isFloating());
+    } else if (isFloating(e1type)) {
+      assert(isFloating(e2type));
       LLValue *one = DtoConstFP(e1type, ldouble(1.0));
       if (e->op == EXP::plusPlus) {
         post = llvm::BinaryOperator::CreateFAdd(val, one, "", p->scopebb());
@@ -1543,7 +1539,7 @@ public:
 
     // The real part of the complex number has already been updated, skip the
     // store
-    if (!e1type->isComplex()) {
+    if (!isComplex(e1type)) {
       DtoStore(post, lval);
     }
     result = new DImValue(e->type, val);
@@ -1634,12 +1630,13 @@ public:
       result = new DImValue(e->type, mem);
     }
     // new AA
-    else if (auto taa = ntype->isTypeAArray()) {
+    else if (ntype->isTypeAArray()) {
       assert(!e->placement);
-      LLFunction *func = getRuntimeFunction(e->loc, gIR->module, "_aaNew");
-      LLValue *aaTypeInfo = DtoTypeInfoOf(e->loc, stripModifiers(taa));
-      LLValue *aa = gIR->CreateCallOrInvoke(func, aaTypeInfo, "aa");
-      result = new DImValue(e->type, aa);
+      assert(!e->argprefix);
+      if (!e->lowering) {
+        llvm_unreachable("_aaNew should have been lowered");
+      }
+      result = toElem(e->lowering);
     }
     // new basic type
     else {
@@ -1694,7 +1691,7 @@ public:
     // pointer
     if (et->ty == TY::Tpointer) {
       Type *elementType = et->nextOf()->toBasetype();
-      if (elementType->ty == TY::Tstruct && elementType->needsDestruction()) {
+      if (elementType->ty == TY::Tstruct && needsDestruction(elementType)) {
         DtoDeleteStruct(e->loc, dval);
       } else {
         DtoDeleteMemory(e->loc, dval);
@@ -1768,7 +1765,8 @@ public:
   //////////////////////////////////////////////////////////////////////////////
 
   void visit(AssertExp *e) override {
-    IF_LOG Logger::print("AssertExp::toElem: %s\n", e->toChars());
+    IF_LOG Logger::print("AssertExp::toElem: %s @ %s\n", e->toChars(),
+                         e->type->toChars());
     LOG_SCOPE;
 
     auto &PGO = gIR->funcGen().pgo;
@@ -1778,11 +1776,15 @@ public:
       return;
 
     // condition
-    DValue *cond;
-    Type *condty;
+    DValue *cond = toElem(e->e1);
+    Type *condty = e->e1->type->toBasetype();
 
-    cond = toElem(e->e1);
-    condty = e->e1->type->toBasetype();
+    if (!cond) {
+      // This can happen for e.g. the outer assert in `assert(assert(0, …), …)`.
+      // Skip remaining codegen if the condition doesn't return.
+      assert(condty->isTypeNoreturn());
+      return;
+    }
 
     // create basic blocks
     llvm::BasicBlock *passedbb = p->insertBB("assertPassed");
@@ -1792,7 +1794,7 @@ public:
     LLValue *condval = DtoRVal(DtoCast(e->loc, cond, Type::tbool));
 
     // branch
-    llvm::BranchInst::Create(passedbb, failedbb, condval, p->scopebb());
+    createBranch(condval, passedbb, failedbb, p->scopebb());
     // The branch does not need instrumentation for PGO because failedbb
     // terminates in unreachable, which means that LLVM will automatically
     // assign branch weights to this branch instruction.
@@ -1919,7 +1921,7 @@ public:
     }
 
     llvm::BasicBlock *newblock = p->scopebb();
-    llvm::BranchInst::Create(endBB, p->scopebb());
+    createBranch(endBB, p->scopebb());
     p->ir->SetInsertPoint(endBB);
 
     // DMD allows stuff like `x == 0 && assert(false)`
@@ -2062,7 +2064,7 @@ public:
         assert(lv->getType() == rv->getType());
       }
       eval = DtoDelegateEquals(e->op, lv, rv);
-    } else if (t1->isFloating()) { // includes iscomplex
+    } else if (isFloating(t1)) { // includes iscomplex
       eval = DtoBinNumericEquals(e->loc, l, r, e->op);
     } else if (t1->ty == TY::Tpointer || t1->ty == TY::Tclass) {
       LLValue *lv = DtoRVal(l);
@@ -2121,10 +2123,12 @@ public:
     PGO.setCurrentStmt(e);
 
     Type *dtype = e->type->toBasetype();
+    const bool isLvalue = dmd::isLvalue(e);
     LLValue *retPtr = nullptr;
     if (!(dtype->ty == TY::Tvoid || dtype->ty == TY::Tnoreturn)) {
-      // allocate a temporary for pointer to the final result.
-      retPtr = DtoAlloca(pointerTo(dtype), "condtmp");
+      if (!isLvalue) {
+        retPtr = DtoAlloca(dtype, "condtmp");
+      }
     }
 
     llvm::BasicBlock *condtrue = p->insertBB("condtrue");
@@ -2139,26 +2143,97 @@ public:
     auto branchweights = PGO.createProfileWeights(truecount, falsecount);
     p->ir->CreateCondBr(cond_val, condtrue, condfalse, branchweights);
 
+    LLValue *u_val = nullptr;
+    llvm::BasicBlock *u_bb = nullptr;
     p->ir->SetInsertPoint(condtrue);
     PGO.emitCounterIncrement(e);
     DValue *u = toElem(e->e1);
-    if (retPtr && u->type->toBasetype()->ty != TY::Tnoreturn) {
-      LLValue *lval = makeLValue(e->loc, u);
-      DtoStore(lval, retPtr);
+    if (u && u->type->toBasetype()->ty != TY::Tnoreturn) {
+      if (isLvalue) {
+        u_val = makeLValue(e->loc, u);
+      } else if (retPtr) {
+        DLValue dst(dtype, retPtr);
+        DtoAssign(e->loc, &dst, u, EXP::blit);
+      }
     }
-    llvm::BranchInst::Create(condend, p->scopebb());
 
+#if LLVM_VERSION_MAJOR >= 23
+    if (!p->scopebb()->getTerminatorOrNull()) {
+#else
+    if (!p->scopebb()->getTerminator()) {
+#endif
+      u_bb = p->scopebb();
+    }
+    createBranch(condend, p->scopebb());
+
+    LLValue *v_val = nullptr;
+    llvm::BasicBlock *v_bb = nullptr;
     p->ir->SetInsertPoint(condfalse);
     DValue *v = toElem(e->e2);
-    if (retPtr && v->type->toBasetype()->ty != TY::Tnoreturn) {
-      LLValue *lval = makeLValue(e->loc, v);
-      DtoStore(lval, retPtr);
+    if (v && v->type->toBasetype()->ty != TY::Tnoreturn) {
+      if (isLvalue) {
+        v_val = makeLValue(e->loc, v);
+      } else if (retPtr) {
+        DLValue dst(dtype, retPtr);
+        DtoAssign(e->loc, &dst, v, EXP::blit);
+      }
     }
-    llvm::BranchInst::Create(condend, p->scopebb());
+
+#if LLVM_VERSION_MAJOR >= 23
+    if (!p->scopebb()->getTerminatorOrNull()) {
+#else
+    if (!p->scopebb()->getTerminator()) {
+#endif
+      v_bb = p->scopebb();
+    }
+    createBranch(condend, p->scopebb());
 
     p->ir->SetInsertPoint(condend);
-    if (retPtr)
-      result = new DSpecialRefValue(e->type, retPtr);
+    if (isLvalue) {
+      llvm::Type *ptrType = getOpaquePtrType();
+      if (u_val && v_val && u_val->getType() == v_val->getType()) {
+        ptrType = u_val->getType();
+      } else if (u_val && !v_val) {
+        ptrType = u_val->getType();
+      } else if (v_val && !u_val) {
+        ptrType = v_val->getType();
+      }
+
+      // Coerce a branch value to ptrType, substituting undef for a missing
+      // branch. Bitcast/addrspacecast keeps the address space intact.
+      auto incomingFor = [&](LLValue *branchVal) {
+        LLValue *inc = branchVal ? branchVal : llvm::UndefValue::get(ptrType);
+        if (inc->getType() != ptrType) {
+          inc = p->ir->CreatePointerBitCastOrAddrSpaceCast(inc, ptrType);
+        }
+        return inc;
+      };
+
+      LLValue *val = nullptr;
+
+      if (u_bb && v_bb) {
+        llvm::PHINode *phi = p->ir->CreatePHI(ptrType, 2, "condtmp");
+        phi->addIncoming(incomingFor(u_val), u_bb);
+        phi->addIncoming(incomingFor(v_val), v_bb);
+        val = phi;
+      } else if (u_bb) {
+        val = incomingFor(u_val);
+      } else if (v_bb) {
+        val = incomingFor(v_val);
+      } else {
+        val = llvm::UndefValue::get(ptrType);
+      }
+
+      if (auto du = u ? u->isDDcomputeLVal() : nullptr) {
+        result = new DDcomputeLValue(e->type, du->lltype, val);
+      } else if (auto dv = v ? v->isDDcomputeLVal() : nullptr) {
+        result = new DDcomputeLValue(e->type, dv->lltype, val);
+      } else {
+        result = new DLValue(e->type, val);
+      }
+    } else if (retPtr) {
+      result = new DLValue(e->type, retPtr);
+    }
   }
 
   //////////////////////////////////////////////////////////////////////////////
@@ -2186,14 +2261,14 @@ public:
 
     DRValue *dval = toElem(e->e1)->getRVal();
 
-    if (e->type->isComplex()) {
+    if (isComplex(e->type)) {
       result = DtoComplexNeg(e->loc, e->type, dval);
       return;
     }
 
     LLValue *val = DtoRVal(dval);
 
-    if (e->type->isIntegral()) {
+    if (isIntegral(e->type)) {
       val = p->ir->CreateNeg(val, "negval");
     } else {
       val = p->ir->CreateFNeg(val, "negval");
@@ -2455,157 +2530,26 @@ public:
   //////////////////////////////////////////////////////////////////////////////
 
   void visit(InExp *e) override {
-    IF_LOG Logger::print("InExp::toElem: %s @ %s\n", e->toChars(),
-                         e->type->toChars());
-    LOG_SCOPE;
-
-    DValue *key = toElem(e->e1);
-    DValue *aa = toElem(e->e2);
-
-    result = DtoAAIn(e->loc, e->type, aa, key);
+    llvm_unreachable("InExp should have been lowered");
   }
 
   void visit(RemoveExp *e) override {
-    IF_LOG Logger::print("RemoveExp::toElem: %s\n", e->toChars());
-    LOG_SCOPE;
-
-    DValue *aa = toElem(e->e1);
-    DValue *key = toElem(e->e2);
-
-    result = DtoAARemove(e->loc, aa, key);
+    llvm_unreachable("RemoveExp should have been lowered");
   }
 
   //////////////////////////////////////////////////////////////////////////////
-
-  /// Constructs an array initializer constant with the given constants as its
-  /// elements. If the element types differ (unions, …), an anonymous struct
-  /// literal is emitted (as for array constant initializers).
-  llvm::Constant *arrayConst(std::vector<llvm::Constant *> &vals,
-                             Type *nominalElemType) {
-    if (vals.size() == 0) {
-      llvm::ArrayType *type = llvm::ArrayType::get(DtoType(nominalElemType), 0);
-      return llvm::ConstantArray::get(type, vals);
-    }
-
-    llvm::Type *elementType = nullptr;
-    bool differentTypes = false;
-    for (auto v : vals) {
-      if (!elementType) {
-        elementType = v->getType();
-      } else {
-        differentTypes |= (elementType != v->getType());
-      }
-    }
-
-    if (differentTypes) {
-      return llvm::ConstantStruct::getAnon(vals, true);
-    }
-
-    llvm::ArrayType *t = llvm::ArrayType::get(elementType, vals.size());
-    return llvm::ConstantArray::get(t, vals);
-  }
 
   void visit(AssocArrayLiteralExp *e) override {
     IF_LOG Logger::print("AssocArrayLiteralExp::toElem: %s @ %s\n",
                          e->toChars(), e->type->toChars());
     LOG_SCOPE;
 
-    assert(e->keys);
-    assert(e->values);
-    assert(e->keys->length == e->values->length);
-
-    Type *basetype = e->type->toBasetype();
-    Type *aatype = basetype;
-    Type *vtype = aatype->nextOf();
-
-    if (!e->keys->length) {
-      goto LruntimeInit;
-    }
-
-    if (aatype->ty != TY::Taarray) {
-      // It's the AssociativeArray type.
-      // Turn it back into a TypeAArray
-      vtype = e->values->tdata()[0]->type;
-      aatype = TypeAArray::create(vtype, e->keys->tdata()[0]->type);
-      aatype = typeSemantic(aatype, e->loc, nullptr);
-    }
-
-    {
-      std::vector<LLConstant *> keysInits, valuesInits;
-      keysInits.reserve(e->keys->length);
-      valuesInits.reserve(e->keys->length);
-      for (size_t i = 0, n = e->keys->length; i < n; ++i) {
-        Expression *ekey = (*e->keys)[i];
-        Expression *eval = (*e->values)[i];
-        IF_LOG Logger::println("(%llu) aa[%s] = %s",
-                               static_cast<unsigned long long>(i),
-                               ekey->toChars(), eval->toChars());
-        LLConstant *ekeyConst = tryToConstElem(ekey, p);
-        LLConstant *evalConst = tryToConstElem(eval, p);
-        if (!ekeyConst || !evalConst) {
-          goto LruntimeInit;
-        }
-        keysInits.push_back(ekeyConst);
-        valuesInits.push_back(evalConst);
-      }
-
-      assert(aatype->ty == TY::Taarray);
-      Type *indexType = static_cast<TypeAArray *>(aatype)->index;
-      assert(indexType && vtype);
-
-      llvm::Function *func =
-          getRuntimeFunction(e->loc, gIR->module, "_d_assocarrayliteralTX");
-      LLValue *aaTypeInfo = DtoTypeInfoOf(e->loc, stripModifiers(aatype));
-
-      LLConstant *initval = arrayConst(keysInits, indexType);
-      LLConstant *globalstore = new LLGlobalVariable(
-          gIR->module, initval->getType(), false,
-          LLGlobalValue::InternalLinkage, initval, ".aaKeysStorage");
-      LLValue *keysArray = DtoConstSlice(DtoConstSize_t(e->keys->length), globalstore);
-
-      initval = arrayConst(valuesInits, vtype);
-      globalstore = new LLGlobalVariable(gIR->module, initval->getType(), false,
-                                         LLGlobalValue::InternalLinkage,
-                                         initval, ".aaValuesStorage");
-      LLValue *valuesArray = DtoConstSlice(DtoConstSize_t(e->keys->length), globalstore);
-
-      LLValue *aa = gIR->CreateCallOrInvoke(func, aaTypeInfo, keysArray,
-                                            valuesArray, "aa");
-      if (basetype->ty != TY::Taarray) {
-        LLValue *tmp = DtoAlloca(e->type, "aaliteral");
-        DtoStore(aa, DtoGEP(DtoType(e->type), tmp, 0u, 0));
-        result = new DLValue(e->type, tmp);
-      } else {
-        result = new DImValue(e->type, aa);
-      }
-
+    if (e->lowering) {
+      result = toElem(e->lowering);
       return;
     }
 
-  LruntimeInit:
-
-    // it should be possible to avoid the temporary in some cases
-    LLValue *tmp = DtoAllocaDump(LLConstant::getNullValue(DtoType(e->type)),
-                                 e->type, "aaliteral");
-    result = new DLValue(e->type, tmp);
-
-    const size_t n = e->keys->length;
-    for (size_t i = 0; i < n; ++i) {
-      Expression *ekey = (*e->keys)[i];
-      Expression *eval = (*e->values)[i];
-
-      IF_LOG Logger::println("(%llu) aa[%s] = %s",
-                             static_cast<unsigned long long>(i),
-                             ekey->toChars(), eval->toChars());
-
-      // index
-      DValue *key = toElem(ekey);
-      DLValue *mem = DtoAAIndex(e->loc, vtype, result, key, true);
-
-      // try to construct it in-place
-      if (!toInPlaceConstruction(mem, eval))
-        DtoAssign(e->loc, mem, toElem(eval), EXP::blit);
-    }
+    llvm_unreachable("AssocArrayLiteralExp should have been lowered");
   }
 
   //////////////////////////////////////////////////////////////////////////////
@@ -2641,7 +2585,7 @@ public:
                          e->type->toChars());
     LOG_SCOPE;
 
-    assert(e->sym->getType());
+    assert(getType(e->sym));
     result = toElem(e->e1);
   }
 
@@ -2741,7 +2685,7 @@ public:
       if (auto ts = tsrc->isTypeSArray()) {
         Logger::println("static array expression");
         (void)ts;
-        assert(ts->dim->toInteger() == N &&
+        assert(toInteger(ts->dim) == N &&
                "Static array vector initializer length mismatch, should have "
                "been handled in frontend.");
       } else {
@@ -2826,7 +2770,7 @@ public:
       LLValue *val = DtoRVal(ex);
 
       // Get and load vtbl pointer.
-      llvm::Value *vtbl = DtoLoad(LLPointerType::getUnqual(vtblType),
+      llvm::Value *vtbl = DtoLoad(LLPointerType::get(getGlobalContext(), 0),
                                   DtoGEP(irtc->getMemoryLLType(), val, 0u, 0));
 
       // TypeInfo ptr is first vtbl entry.
@@ -2987,17 +2931,20 @@ bool toInPlaceConstruction(DLValue *lhs, Expression *rhs) {
     return true;
   }
   // and temporaries
-  else if (isTemporaryVar(rhs)) {
+  else if (auto vd = isTemporaryVar(rhs)) {
     Logger::println("success, in-place-constructing temporary");
-    auto lhsLVal = DtoLVal(lhs);
-    auto rhsLVal = DtoLVal(rhs);
-    if (!llvm::isa<llvm::AllocaInst>(rhsLVal)) {
-      error(rhs->loc, "lvalue of temporary is not an alloca, please "
-                      "file an LDC issue");
-      fatal();
-    }
-    if (lhsLVal != rhsLVal)
-      rhsLVal->replaceAllUsesWith(lhsLVal);
+    assert(!isSpecialRefVar(vd) && "Can this happen?");
+
+    // evaluate lhs to an lvalue, the target address
+    auto lval = DtoLVal(lhs);
+
+    // pre-set the lvalue of the temporary to that address
+    getIrLocal(vd, true)->value = lval;
+    gIR->DBuilder.EmitLocalVariable(lval, vd);
+
+    // evaluate rhs, constructing the pre-allocated temporary
+    toElem(rhs);
+
     return true;
   }
 

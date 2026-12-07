@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/mapbox/earcut",
+  "tag": "v3.0.2",
+  "commit": "1b942f01f4093afe8f9ba729c3850b229f69eb12",
+  "license": "ISC",
+  "files": {
+    "src/earcut.js": "83d5b59bc520601bb2dd7401a2f8382a008d8d95e0e6e0fe45759ae4fda1aa56",
+    "LICENSE": "324139c19d87af03fda38afea1590e00ca354c4159bdb2ae9e9cec070cfa46a8",
+    "package.json": "5f529af5e7fae81c5b745fe9e00cedf52cd04ff83f03ad4e37bb5c75fee6c337"
+  }
+}

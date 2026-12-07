@@ -2,7 +2,32 @@
 
 [English](../en/install-xmake.md)
 
+`list`、`plan` 和 `install` 使用同一 `--prefix` 和完整 `--commit` 即可复用已核验的下载。引导器从 GitHub 取得提交及目录树后，将 Git 元数据和第二阶段安装脚本保存在前缀的 `.cache/git-metadata/` 中。下次调用会在新建的 Git 仓库中核验对象包、提交和脚本。第二阶段按提交树中的 Git 对象 ID 校验所选 JSON 清单，复用前缀的 `.cache/git-manifests/`。所选发行包使用独立的 SHA-256 缓存。
+
 宿主需要 Python 3.11 或更高版本和 Git。当前安装器按语言和 Linux 用户态选择预建包，校验并展开编译工具、sysroot 及开发接口，将 Xmake 和 uwvm2-ros 放在所选前缀下。若宿主的 VM 发行资产仍待登记，`plan` 和 `install` 都会报告缺件。下文固定到较早提交的例子使用各自版本当时的安装器。[当前快速入门](../../README.zh.md#从当前-main-安装) · [宿主工具](host-tools.md)
+
+## 客体运行时发行包
+
+`bin/packages/` 按客体指针 ABI 存放修改过的 WASIp1 运行时。`wasm32-wasip1` 和 `wasm64-wasip1` 存放普通线性内存版本。`wasm64_adm16-wasip1` 存放访问内存时屏蔽地址高 16 位的 64 位版本。默认客体采用 ADM16，开启 MTE 插桩和 Wasm EH，关闭线程。
+
+解释器发行包同时提供带插桩和不带插桩的 ADM16 客体。带插桩的同一份 Wasm 可以按 `no`、`unchecked` 或 `checked` 运行，三种模式均保留 ADM16 内存声明。例如，`wrlua.py --run int --memtag-mode no main.lua` 使用带插桩的默认客体，运行时关闭标签操作。构建时显式选择 `--target wasm64_adm16 --no-mte` 则使用不带插桩的解释器。安装目录中的 `shared/<triple>/<flavor>` 和 `lib/<triple>/<flavor>` 标出实际使用的配置。
+
+以下命令在 Linux 的新工程目录中安装固定版 Lua，并构建一次 `main.wasm`。最后一条命令在运行时关闭标签操作。
+
+```sh
+mkdir -p .tmp
+export TMPDIR="$PWD/.tmp"
+rev=16e6b6dc87589784035809b38d7741c662f08532
+curl -fsSL --retry 3 --retry-all-errors "https://raw.githubusercontent.com/UlteSoft/uwvm2-ros-sdk-v2/$rev/install.py" -o install.py
+python3 -IB install.py install --commit "$rev" --platform generic --language lua --mode binary --prefix "$PWD/sdk" > selection.json
+sdk=$(python3 -IB -c 'import json; print(json.load(open("selection.json"))["directory"])')
+printf '%s\n' 'print("ADM16", 6 * 7)' > main.lua
+python3 -IB "$sdk/bin/wrlua.py" -o main.wasm main.lua
+python3 -IB "$sdk/tools/xmake/run_guest.py" "$PWD/main.wasm" --workdir "$TMPDIR" \
+  --engine int --core 3.0 --query lua-runtime --memory64 --adm --mte --eh --no-threads --memtag-mode no
+```
+
+程序输出 `ADM16` 和 `42`。对同一文件再执行最后一条命令，改用 `--memtag-mode unchecked` 会维护标签并跳过访问检查，改用 `--memtag-mode checked` 会维护标签并检查访问。将 `--engine int` 改为 `--engine aot` 可用 LLVM AOT 运行同一模块。
 
 ## 确认 Linux 宿主 ABI
 
@@ -72,26 +97,48 @@ python3 install.py plan --commit "$REV" --platform unitree --language cpp --pref
 python3 install.py install --commit "$REV" --platform unitree --language cpp --prefix "$PWD/sdk"
 ```
 
-- `c` 安装原生 `bin/wrc`、C 头文件和16 档 WASIp1 sysroot。
-- `cpp` 安装原生 `bin/wrcc`、独立的 C++ 头文件和16 档 WASIp1 sysroot。
+- `c` 安装原生 `bin/wrc`、C 头文件和 16 档 WASIp1 sysroot。
+- `cpp` 安装原生 `bin/wrcc`、独立的 C++ 头文件和 16 档 WASIp1 sysroot。
 - `wat` 安装支持 WasmMTE 的原生 Core Wasm 汇编器 `bin/wrwat`。
-- `as` 安装 `bin/wras` 与固定版本的 AssemblyScript 编译器包。安装器一并提供官方 Linux x64 版 Node.js 22.22.3。在需要指定同一二进制的其他副本时设置 `WROS_NODE`。[AssemblyScript 工程](languages/as.md)
-- `js` 安装 `bin/wrjs`、QuickJS 和编译应用所需的私有 wasm32 C 后端。[JavaScript 工程](languages/js.md)
-- `typescript` 安装 `bin/wrts`、使用 ES2022 严格模式的 TypeScript 编译器与 QuickJS 后端。构建需要与 AssemblyScript 相同的 Node 宿主程序。[TypeScript 工程](languages/typescript.md)
-- `py` 和 `python` 可在通用、Unitree 平台安装 CPython。共享解释器运行脚本，`wrpy.py` 打包外部工程。[Python 工程](languages/py.md)
+- `objc`、`objcpp` 安装 `bin/wroc`、`bin/wrocxx` 和 generic GNUstep 头文件与库。
 - `rust --mode bindings --no-mte` 安装实验性的 `no_std` Rust crate 与示例。适配层调用上游 `rustc`，目标为 `wasm32-unknown-unknown`，使用 `panic=abort`，关闭 MTE 和 EH。预先执行 `rustup target add wasm32-unknown-unknown` 安装目标，可用 `WROS_RUSTC` 指向指定的本机编译器。[Rust 官方目标文档](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html)
 
 `generic` 安装通用场景 ABI。`unitree` 额外提供 Go2 低层状态只读契约与 `examples/unitree/<language>`。示例在 guest 内存中解码一份录制的驱动返回值。采集实时遥测需要部署方提供匹配的驱动及能力授权。安装后的平台手册位于 `platform/<platform>/README.zh.md`。[固定版本的 Unitree 提供方契约](https://github.com/UlteSoft/wasmros-deployer/blob/69e5e1be8fe3d669af962e5f63c147959ec45ad7/tests/support/unitree_low_state_contract.txt)
 
-公开接口的根目录为 `include/u2rosv2/universal/<language>` 和 `include/u2rosv2/platform/<platform>/<language>`。语言目录名分别为 `c`、`c++`、`rust`、`wat`、`as`、`js` 和 `typescript`。二进制模式获取所选公共绑定、示例、运行依赖和所需的共享解码器。ECMAScript 使用的私有 C 后端和 TypeScript 使用的 JavaScript 实现位于 `libexec`。源码模式额外获取 AssemblyScript 或 TypeScript 的上游开发目录。
+采用逐内存 ADM 的版本在五种 Linux ABI 上提供 C、C++、Objective-C、Objective-C++ 和 WAT，Objective-C 系列使用 generic 平台。Linux x86-64 上，`--language rust` 安装原生 `wrrs` 和预编译 WASIp1 标准库。`--language rust --mode bindings --no-mte` 可安装配合外部编译器使用的 Rust 绑定。将完整提交号传给 `install.py list --commit REV` 可查看当前宿主在该版本支持的安装选项。
+
+厂商绑定放在 `include/u2rosv2/platform`，通用接口放在 `include/u2rosv2/universal`。
 
 使用 `install.py list` 中的其他平台 ID，即可安装对应的只读 guest 解码库和 `examples/<platform>/<language>` 用户工程。例如，`--platform agilex` 读取 Scout 电池管理消息，`--platform fourier` 读取 Aurora 仿真器的 LCM 反馈。各平台手册标明输入范围、编码方式、已提供的字段及固定版本的上游定义。示例在离线环境中使用按定义构造的数据。
 
-安装器校验 Git 对象以确认每个文件来自所选提交，并按长度和 SHA-256 核验 LFS 内容。SDK 构建的原生编译工具包采用单成员 USTAR `.tar.xz`，压缩包和解压后的 ELF 各有独立摘要。解包会核对成员名、权限、长度和 ELF 架构。所有所选文件完成后才发布到所选目录。x86-64 使用 `<prefix>/<commit>/<platform>/<language>/<mode>`，其他 Linux 宿主在提交号后增加 ABI 目录。重复安装会检查现有文件。安装目录中的 `selection.json` 保留路径、长度、权限和 SHA-256。
+安装器按 Git 对象确认所选提交中的文件，并按长度和 SHA-256 核验 LFS 内容。C 系编译器清单与 VM 发行锁均来自同一 SDK 提交。SDK 构建的原生编译工具包采用单成员 USTAR `.tar.xz`，压缩包和解压后的 ELF 各有独立摘要。解包会核对成员名、权限、长度和 ELF 架构。所有所选文件完成后才发布到所选目录。x86-64 使用 `<prefix>/<commit>/<platform>/<language>/<mode>`，其他 Linux 宿主在提交号后增加 ABI 目录。重复安装会检查现有文件。安装目录中的 `selection.json` 保留路径、长度、权限和 SHA-256。
+
+C 系语言的 Xmake 适配默认选用 `wasm64_adm16`。可用 `xmake f -a wasm32`、`xmake f -a wasm64`、细粒度 `set_wros_*()`（如 `set_wros_abi("wasm64_adm16")` / `set_wros_mte(false)`）或 `set_wros_profile({abi = "wasm64_adm16", mte = false})` 选择其他配置。[C 系语言发行配置与依赖锁](cfamily-release.md) · [Xmake 与 Python 构建参考](python-build.md)
+
+## 使用 Python 构建与测试（无需 Xmake）
+
+每次安装均随包提供纯 Python 构建驱动 `$UWVM_ROS_SDK_ROOT/tools/xmake/wros_build.py`，并在所有示例工程中附带可执行 `build.py`。无需安装或调用 Xmake，即可直接使用 Python 3.11+ 完成配置、编译、`int` + `aot` 测试与运行：
+
+```sh
+cp -R "$UWVM_ROS_SDK_ROOT/examples/wat" my-guest
+cd my-guest
+python3 build.py build
+python3 build.py test
+python3 build.py run
+python3 build.py info --json
+```
+
+也可直接针对含 `build.py`、`wros_project.json` 或 `xmake.lua` 的任意工程目录执行 `wros_build.py`：
+
+```sh
+python3 -I -B "$UWVM_ROS_SDK_ROOT/tools/xmake/wros_build.py" test -C my-guest --engine both
+```
+
+Python 构建产物存放在 `build/py/<abi>/<mode>/`，与 Xmake 的 `build/wasm-wasip1/...` 互不冲突。[完整 Xmake DSL 与 Python 构建指南](python-build.md)
 
 ## 从源码重建编译器
 
-使用当前根安装器并固定同一 SDK 提交。独立命令 `rebuild` 可重建 C、C++ 和 WAT，`plan --mode source` 可预览重建输入。重建时获取所选编译器的可编辑源码，并构建其可执行程序。脚本语言的两种安装模式均使用固定版本的编译器或解释器，源码安装额外提供开发源码和验证材料。Linux x86-64 上的 WAT 源码安装默认从所选 SDK 提交下载 Rust 1.98.0 官方编译器、Cargo、宿主标准库及锁定的 Cargo 工程。构建前按照 `src/compilers/wrwat/bootstrap.json` 逐一核验压缩包及所选成员的摘要。安装器记录本地生成的可执行文件摘要。
+使用当前根安装器并固定同一 SDK 提交。独立命令 `rebuild` 可重建四种 C 系前端和 WAT，`plan --mode source` 可预览重建输入。重建时获取所选编译器的可编辑源码，并构建其可执行程序。Linux x86-64 上的 WAT 源码安装默认从所选 SDK 提交下载 Rust 1.98.0 官方编译器、Cargo、宿主标准库及锁定的 Cargo 工程。构建前按照 `src/compilers/wrwat/bootstrap.json` 逐一核验压缩包及所选成员的摘要。安装器记录本地生成的可执行文件摘要。
 
 ```sh
 python3 install.py rebuild --commit "$REV" --platform franka --language wat --prefix "$PWD/sdk"
@@ -110,7 +157,7 @@ python3 install.py rebuild --commit "$REV" --platform generic --language cpp \
 
 ```sh
 python3 -I -B src/compilers/cc/rebuild.py --toolchain /path/to/producer \
-    --target wasm64 --core 3.0 --eh --mte --no-threads --language cpp \
+    --target wasm64_adm16 --core 3.0 --eh --mte --no-threads --language cpp \
     --work "$PWD/.tmp/target-build" --prefix "$PWD/.tmp/target-release" --jobs 4
 ```
 
@@ -118,7 +165,7 @@ python3 -I -B src/compilers/cc/rebuild.py --toolchain /path/to/producer \
 
 ## 配置 Xmake 目标
 
-工程引入已安装的 `tools/xmake/ros.lua`，声明 `binary` 目标、语言和源文件，提供 guest 自己定义的 `_start`。C/C++ 目标可以包含多个翻译单元，支持 `add_includedirs`、`add_defines` 和 `add_wros_exports`。Rust 输入一个 crate 根文件。WAT 输入一个文本模块，并用 `add_wros_operations` 声明其 ROS 导入。`set_wros_test_queries("abi")` 在本地测试中授予只读 ABI 查询，省略它时测试 VM 保持默认权限。
+工程引入已安装的 `tools/xmake/ros.lua`，声明 `binary` 目标、语言和源文件，提供 guest 自己定义的 `_start`。C/C++ 目标可以包含多个翻译单元，支持 `add_includedirs`、`add_defines` 和 `add_wros_exports`。Rust 输入一个 crate 根文件。WAT 输入一个文本模块，用 `add_wros_operations` 指定确切的 ROS 导入，用 `add_wros_wasip1_imports` 指定确切的 Preview 1 字段。`set_wros_test_queries("abi")` 在本地测试中授予只读 ABI 查询，省略它时测试 VM 保持默认权限。[WAT 导入名称与签名](languages/wat.md)
 
 C 系列 SDK 将 WASIp1 头文件安装在 `include/sysroot/c/`，将 libc++ 与 Herbceptions 头文件安装在 `include/sysroot/c++/`。Objective-C 系列另有 `include/sysroot/objc/` 下的 GNUstep 头文件。例如，`<stdio.h>` 对应 `include/sysroot/c/stdio.h`，`<vector>` 对应 `include/sysroot/c++/vector`。
 
@@ -126,15 +173,13 @@ C 系列 SDK 将 WASIp1 头文件安装在 `include/sysroot/c/`，将 libc++ 与
 
 C 系列目标可用 `add_links("wasi-emulated-mman")` 从所选 sysroot 链接可选静态库。直接使用编译器构建同一工程时可传 `-lwasi-emulated-mman`。
 
-AssemblyScript 输入一个应用源文件。标量程序可用 `add_wros_operations("abi")` 声明 ABI 查询。使用有界暂存区时，设置 `set_wros_profile({as_driver = true})`。JavaScript 和 TypeScript 可用 `set_wros_entry` 在已声明的多个文件中指定入口，由后端导出 guest 的 `_start`。用 `add_wros_operations` 声明 ROS 导入，用 `set_wros_test_queries("realtime-clock")` 在本地 VM 中为 QuickJS 提供实时时钟。通用 ABI 示例同时声明 `"abi"` 和 `"realtime-clock"`。
-
 ```lua
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 target("controller")
     set_kind("binary")
     set_language("cpp")
     set_ros_platform("generic")
-    set_wros_profile({abi = "wasm32", core = "3.0", memory64 = true,
+    set_wros_profile({abi = "wasm64_adm16", core = "3.0", memory64 = true,
                       mte = true, eh = true, threads = false, std = "c++20"})
     add_files("controller.cpp")
     set_wros_test_queries("abi")
@@ -142,6 +187,6 @@ target("controller")
 target_end()
 ```
 
-原生目标默认采用 Core 3、wasm32 语言 ABI，VM 启用 memory64，MTE 同步检查，开启 EH，关闭线程。C++ 额外默认启用 Herbceptions。`abi` 指定语言指针宽度，`memory64` 指定 VM 特性。WAT 在模块中显式声明内存类型，汇编时用 memory64 选项决定可接受的语法。`wrc` 和 `wrcc` 使用 `--target wasm32`（默认）或 `--target wasm64` 选择 sysroot。两者均在 `lib/<triple>/core3.0-eh-mte` 中提供 Core 3、静态链接、单线程、EH 和 MTE 配置的库。其他配置需要匹配的构建输入。
+C 系列默认 Core 3.0 和 `wasm64_adm16`，开启 MTE 插桩和标准 Wasm EH，关闭线程。设置 `eh = false` 可关闭原生异常。C++ 驱动独立开启 Herbceptions。需要普通主内存时，选 `wasm32` 或 `wasm64` 并关闭 MTE。WAT 用各条内存声明确定实际类型。
 
 wasm32 目标在 VM 开启或关闭 memory64 时都使用 32 位 C/C++ 指针及 32 位主线性内存。wasm64 目标使用 64 位指针、`size_t` 和主线性内存地址，当前 LLVM 后端要求允许 `--memory64`，会拒绝 `--target wasm64 --no-memory64`。此目标使用 UWVM 的 Preview 1 扩展，模块名为 `wasi_snapshot_preview1`，导入名带有 `_wasm64` 后缀。运行程序需要 VM 实现该扩展并授予程序实际请求的导入。

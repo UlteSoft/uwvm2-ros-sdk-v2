@@ -2445,7 +2445,7 @@ export class Module {
       0, cSegs, cIsPassive,
       cOffsets, cSizes,
       k,
-      shared, false,
+      shared, target == Target.Wasm64,
       cName
     );
     binaryen._free(cSizes);

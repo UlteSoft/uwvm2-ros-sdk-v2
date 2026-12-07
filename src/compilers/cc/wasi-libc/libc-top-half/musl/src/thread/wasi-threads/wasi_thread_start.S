@@ -37,10 +37,10 @@ wasi_thread_start:
 	i32.and
 	i64.extend_i32_u
 	local.get   1
+	i32.const   WASI_THREAD_START_TAG_MASK
+	i32.and
 	i64.extend_i32_u
-	i64.const   WASI_THREAD_START_TAG_SHIFT
-	i64.shl
-	i64.or
+	memtag.insert 0
 #else
 	i64.extend_i32_u
 #endif

@@ -1,0 +1,16 @@
+local obs = require("uwrosv2/platform/franka/observation")
+local function eq(a, b) if not a or #a ~= #b then return false end for i=1,#a do if a[i]~=b[i] then return false end end return true end
+local function check(data)
+    assert(eq(obs.project_bytes(data, #data, 1, 0, 1), {0, 0, 0, 0, 0, 0, 240, 191}))
+    assert(obs.project_bytes(data, #data - 1, 1, 0, 1) == nil)
+    assert(eq(obs.project_bytes(data, #data, 1, 1, 1), {0, 0, 0, 0, 0, 0, 240, 63}))
+    assert(obs.project_bytes(data, #data - 1, 1, 1, 1) == nil)
+    assert(eq(obs.project_bytes(data, #data, 1, 2, 1), {0, 0, 0, 0, 0, 0, 240, 191}))
+    assert(obs.project_bytes(data, #data - 1, 1, 2, 1) == nil)
+    assert(eq(obs.project_bytes(data, #data, 1, 3, 1), {0, 0, 0, 0, 0, 0, 176, 191}))
+    assert(obs.project_bytes(data, #data - 1, 1, 3, 1) == nil)
+    assert(eq(obs.project_bytes(data, #data, 1, 4, 1), {0, 0, 0, 0, 0, 0, 208, 191}))
+    assert(obs.project_bytes(data, #data - 1, 1, 4, 1) == nil)
+end
+check(obs.SAMPLE_FRAME)
+check({0, 0, 0, 0, 63, 242, 0, 0, 0, 0, 0, 0, 191, 240, 0, 0, 0, 0, 0, 0, 191, 232, 0, 0, 0, 0, 0, 0, 63, 240, 0, 0, 0, 0, 0, 0, 63, 208, 0, 0, 0, 0, 0, 0, 191, 240, 0, 0, 0, 0, 0, 0, 63, 160, 0, 0, 0, 0, 0, 0, 191, 176, 0, 0, 0, 0, 0, 0, 63, 192, 0, 0, 0, 0, 0, 0, 191, 208, 0, 0, 0, 0, 0, 0})

@@ -568,6 +568,17 @@ impl<'a, 'tcx, Bx: BuilderMethods<'a, 'tcx>> FunctionCx<'a, 'tcx, Bx> {
                 let b = args[1].immediate();
                 let a = bx.ptrtoint(a, bx.type_isize());
                 let b = bx.ptrtoint(b, bx.type_isize());
+                // offset_from measures addresses, while exposed integer-pointer bits
+                // remain available to explicit Rust integer arithmetic.
+                let target = &bx.tcx().sess.target;
+                let adm_bits = target.wasm_adm_bits();
+                let (a, b) = if adm_bits != 0 {
+                    let address_bits = target.pointer_width - u16::from(adm_bits);
+                    let mask = bx.const_usize((1u64 << address_bits) - 1);
+                    (bx.and(a, mask), bx.and(b, mask))
+                } else {
+                    (a, b)
+                };
                 let pointee_size = bx.const_usize(pointee_size.bytes());
                 OperandValue::Immediate(if name == sym::ptr_offset_from {
                     // This is the same sequence that Clang emits for pointer subtraction.

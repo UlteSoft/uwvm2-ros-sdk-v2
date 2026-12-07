@@ -1,0 +1,86 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm32-unknown-wasi
+P
+
+RN
+RV NO_UNCHECKED_CONVERSION
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U system.memory_move%b	s-memmov.adb		8b7d5474 NE OL PK
+W ada%s			ada.ads			ada.ali
+W ada.unchecked_conversion%s
+W system%s		system.ads		system.ali
+W system.memory_types%s	s-memtyp.ads		s-memtyp.ali
+W system.storage_elements%s  s-stoele.ads	s-stoele.ali
+
+U system.memory_move%s	s-memmov.ads		cb5a9ddb NE OL PR PK
+W system%s		system.ads		system.ali
+W system.memory_types%s	s-memtyp.ads		s-memtyp.ali
+
+D ada.ads		20000101000000 76789da1 ada%s
+D a-unccon.ads		20000101000000 0e9b276f ada.unchecked_conversion%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-memmov.ads		20000101000000 6641a1b1 system.memory_move%s
+D s-memmov.adb		20000101000000 18487ddd system.memory_move%b
+D s-memtyp.ads		20000101000000 37317b9f system.memory_types%s
+D s-stoele.ads		20000101000000 ccded4e8 system.storage_elements%s
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [memmove system__memory_move 41 13 none]
+X 1 ada.ads
+16K9*Ada 20e8 5|32r6 45r41
+X 2 a-unccon.ads
+17+9 Source 5|46r10
+18+9 Target 5|47r10
+20v14*Unchecked_Conversion 5|32w10 45r45
+X 3 system.ads
+65K9*System 173e11 4|35r6 37r9 51r5 5|33r6 33r31 34r6 34r35 36r14 47r20 146r5
+91M9*Address 4|42r14 42r29 42r70 5|43r14 43r29 43r57 59r11 60r11
+102V14*"<"{boolean} 5|71r27
+104V14*">"{boolean} 5|71r12
+X 4 s-memmov.ads
+37K16*Memory_Move 3|65k9 4|51l12 51e23 5|36b21 146l12 146t23
+41V13*memmove{3|91M9} 42>7 42>23 42>38 43i<c,memmove>22 5|42b13 144l8 144t15
+42m7 Dest{3|91M9} 5|43b7 59r22 143r14
+42m23 Src{3|91M9} 5|43b23 60r22
+42m38 N{6|35M9} 5|43b38 61r22
+X 5 s-memmov.adb
+45V16 To_Storage_Offset[2|20]{7|51I9} 71s33 75s19 76s19
+59m7 D{3|91M9} 71r10 71r25 75m10 75r15 80r27 83m16 83r21 86r54 99m13 99r18
+. 102r51 113r27 117r54 122m16 122r21 132r51 137m13 137r18
+60m7 S{3|91M9} 71r14 71r29 76m10 76r15 80r45 84m16 84r21 87r54 100m13 100r18
+. 103r51 113r45 118r54 123m16 123r21 133r51 138m13 138r18
+61m7 C{6|35M9} 71r52 75r38 76r38 82r19 92m16 92r21 98r16 108m13 108r18 115r19
+. 124m16 124r21 130r16 139m13 139r18
+86m19 D_W{6|47M9} 89m19
+87m19 S_W{6|47M9} 89r26
+102m16 D_B{6|40M9} 105m16
+103m16 S_B{6|40M9} 105r23
+117m19 D_W{6|47M9} 120m19
+118m19 S_W{6|47M9} 120r26
+132m16 D_B{6|40M9} 135m16
+133m16 S_B{6|40M9} 135r23
+X 6 s-memtyp.ads
+31K16*Memory_Types 4|35w13 42r42 5|33w13 33r38 6|55e24
+35M9*size_t 4|42r55 5|43r42 46r20 61r11
+40M9*Byte 5|102r22 103r22 132r22 133r22
+44N4*Byte_Unit 5|99r37 100r37 108r22 137r37 138r37 139r22
+47M9*Word 5|80r54 86r25 87r25 113r54 117r25 118r25
+52N4*Word_Unit 5|82r24 83r40 84r40 92r25 115r24 122r40 123r40 124r25
+X 7 s-stoele.ads
+40K16*Storage_Elements 5|34w13 34r42 47r27 7|90e28
+51I9*Storage_Offset<integer> 5|47r44
+53I12*Storage_Count{51I9} 5|83r25 84r25 99r22 100r22 122r25 123r25 137r22
+. 138r22
+67V14*"+"{3|91M9} 5|71r31 75r17 76r17 122r23 123r23 137r20 138r20
+71V14*"-"{3|91M9} 5|83r23 84r23 99r20 100r20
+82M9*Integer_Address
+87V13*To_Integer{82M9} 5|80s15 80s33 113s15 113s33
+

@@ -17,6 +17,8 @@ use alloc::vec::Vec;
 ///     memory64: false,
 ///     shared: false,
 ///     page_size_log2: None,
+///     adm_bits: None,
+///     memtag: false,
 /// });
 ///
 /// let mut module = Module::new();
@@ -87,6 +89,10 @@ pub struct MemoryType {
     /// customize the page size. It must be a power of two that is less than or
     /// equal to 64KiB. Attempting to encode an invalid page size may panic.
     pub page_size_log2: Option<u32>,
+    /// Number of ignored most significant address bits, when explicitly declared.
+    pub adm_bits: Option<u8>,
+    /// Enables four-bit allocation tags on this memory.
+    pub memtag: bool,
 }
 
 impl Encode for MemoryType {
@@ -104,7 +110,16 @@ impl Encode for MemoryType {
         if self.page_size_log2.is_some() {
             flags |= 0b1000;
         }
+        if self.adm_bits.is_some() {
+            flags |= 0x10;
+        }
+        if self.memtag {
+            flags |= 0x20;
+        }
         sink.push(flags);
+        if let Some(bits) = self.adm_bits {
+            sink.push(bits);
+        }
         self.minimum.encode(sink);
         if let Some(max) = self.maximum {
             max.encode(sink);

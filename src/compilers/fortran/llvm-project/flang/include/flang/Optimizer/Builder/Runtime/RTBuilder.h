@@ -20,14 +20,18 @@
 #include "flang/Common/uint128.h"
 #include "flang/Optimizer/Builder/FIRBuilder.h"
 #include "flang/Optimizer/Dialect/FIRType.h"
+#include "flang/Optimizer/Dialect/Support/FIRContext.h"
 #include "flang/Runtime/io-api.h"
 #include "flang/Runtime/reduce.h"
+#include "flang/Runtime/wros-wasm-abi.h"
 #include "flang/Support/Fortran.h"
 #include "mlir/IR/BuiltinTypes.h"
 #include "mlir/IR/MLIRContext.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
+#include "llvm/TargetParser/Triple.h"
 #include <cstdint>
+#include <limits>
 
 #ifdef _MSC_VER
 // On Windows* OS GetCurrentProcessId returns DWORD aka uint32_t
@@ -253,31 +257,32 @@ constexpr TypeBuilderFunc getModel<void (*)(int)>() {
         mlir::FunctionType::get(context, /*inputs=*/{}, /*results*/ {}));
   };
 }
-template <>
-constexpr TypeBuilderFunc
-getModel<void *(*)(void *, const void *, unsigned long)>() {
+template <unsigned SizeBits>
+constexpr TypeBuilderFunc getCopyCallbackModel() {
   return [](mlir::MLIRContext *context) -> mlir::Type {
     auto voidPtrTy =
         fir::LLVMPointerType::get(context, mlir::IntegerType::get(context, 8));
-    auto unsignedLongTy =
-        mlir::IntegerType::get(context, 8 * sizeof(unsigned long));
+    auto sizeTy = mlir::IntegerType::get(context, SizeBits);
     auto funcTy = mlir::FunctionType::get(
-        context, {voidPtrTy, voidPtrTy, unsignedLongTy}, {voidPtrTy});
+        context, {voidPtrTy, voidPtrTy, sizeTy}, {voidPtrTy});
     return fir::LLVMPointerType::get(context, funcTy);
   };
+}
+template <>
+constexpr TypeBuilderFunc
+getModel<void *(*)(void *, const void *, unsigned int)>() {
+  return getCopyCallbackModel<8 * sizeof(unsigned int)>();
+}
+template <>
+constexpr TypeBuilderFunc
+getModel<void *(*)(void *, const void *, unsigned long)>() {
+  return getCopyCallbackModel<8 * sizeof(unsigned long)>();
 }
 #ifdef _MSC_VER
 template <>
 constexpr TypeBuilderFunc
 getModel<void *(*)(void *, const void *, unsigned __int64)>() {
-  return [](mlir::MLIRContext *context) -> mlir::Type {
-    auto voidPtrTy =
-        fir::LLVMPointerType::get(context, mlir::IntegerType::get(context, 8));
-    auto uint64Ty = mlir::IntegerType::get(context, 64);
-    auto funcTy = mlir::FunctionType::get(
-        context, {voidPtrTy, voidPtrTy, uint64Ty}, {voidPtrTy});
-    return fir::LLVMPointerType::get(context, funcTy);
-  };
+  return getCopyCallbackModel<64>();
 }
 #endif
 template <>
@@ -383,11 +388,13 @@ constexpr TypeBuilderFunc getModel<long double>() {
     // See TODO at the top of the file. This is configuring for the host system
     // - it might be incorrect when cross-compiling!
     constexpr size_t size = sizeof(long double);
-    static_assert(size == 16 || size == 10 || size == 8,
+    constexpr bool paddedX87 =
+        size == 12 && std::numeric_limits<long double>::digits == 64;
+    static_assert(size == 16 || size == 10 || size == 8 || paddedX87,
                   "unsupported long double size");
     if constexpr (size == 16)
       return mlir::Float128Type::get(context);
-    if constexpr (size == 10)
+    if constexpr (size == 10 || paddedX87)
       return mlir::Float80Type::get(context);
     if constexpr (size == 8)
       return mlir::Float64Type::get(context);
@@ -852,6 +859,25 @@ static mlir::func::FuncOp getRuntimeFunc(mlir::Location loc,
   if (func)
     return func;
   auto funTy = RuntimeEntry::getTypeModel()(builder.getContext());
+  if (fir::getTargetTriple(builder.getModule()).isWasm()) {
+    for (const auto &entry : wasmABI) {
+      if (entry.name != name)
+        continue;
+      // The IR adapter converts this machine-independent model to the
+      // guest C ABI, with checked narrowing for wasm32 sizes and signed bounds.
+      auto sizeTy = builder.getIntegerType(64);
+      auto parameters = entry.unsignedParameters | entry.signedParameters;
+      llvm::SmallVector<mlir::Type> inputs(funTy.getInputs());
+      for (unsigned i = 0; i < inputs.size(); ++i)
+        if (parameters & (1u << i))
+          inputs[i] = sizeTy;
+      llvm::SmallVector<mlir::Type> results(funTy.getResults());
+      if (entry.result != WasmABIResult::Fixed)
+        results.front() = sizeTy;
+      funTy = mlir::FunctionType::get(builder.getContext(), inputs, results);
+      break;
+    }
+  }
   return builder.createRuntimeFunction(loc, name, funTy, isIO);
 }
 

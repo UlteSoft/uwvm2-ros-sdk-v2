@@ -1,13 +1,24 @@
-/** @file compile.mjs
- *  @brief Compile one AssemblyScript application and certify its memory-free output.
- */
+/** Compile the application with asc's target-specific language types and memory IR. */
 import {readdir, readFile, writeFile} from "node:fs/promises";
-import asc from "assemblyscript/asc";
-import {Transform} from "assemblyscript/transform";
+import {parseArgs} from "node:util";
+import asc, {options as compilerOptions} from "assemblyscript/asc";
 import binaryen from "binaryen";
 
-const source = await readFile("input.ts", "utf8");
-const sources = new Map([["input.ts", source], ["scene.ts", 'export * from "./uwrosv2/scene";']]);
+const {values: options} = parseArgs({options: {
+  "address-bits": {type: "string"},
+  eh: {type: "boolean"},
+  debug: {type: "boolean"},
+  driver: {type: "boolean"},
+  "defer-optimization": {type: "boolean"},
+  "managed-heap": {type: "boolean"},
+  memory64: {type: "boolean"},
+}});
+if (!["32", "64"].includes(options["address-bits"])) throw new Error("Expected a 32- or 64-bit target");
+
+const sources = new Map([
+  ["input.ts", await readFile("input.ts", "utf8")],
+  ["scene.ts", 'export * from "./uwrosv2/scene";'],
+]);
 async function loadBindings(directory) {
   for (const item of await readdir(directory, {withFileTypes: true})) {
     const name = directory + "/" + item.name;
@@ -16,83 +27,53 @@ async function loadBindings(directory) {
   }
 }
 await loadBindings("uwrosv2");
-const driver = process.argv.includes("--driver");
-if (driver) sources.set("wros.ts", await readFile("wros.ts", "utf8"));
-const debug = process.argv.includes("--debug");
-const options = {
-  runtime: "stub",
-  noExportMemory: true,
-  optimizeLevel: 3,
-  // Select the upstream full dtoi32 algorithm for NativeMath integer conversion.
-  shrinkLevel: 0,
-  debug,
-};
+if (options.driver) sources.set("wros.ts", await readFile("wros.ts", "utf8"));
 
-/** Check the final scalar core before emitting it. */
-function checkScalarModule(module) {
-  module.runPasses(["remove-unused-module-elements"]);
-  if (module.hasMemory() || !module.validate()) {
-    throw new Error("The scalar AssemblyScript profile requires validated Wasm without linear memory");
+const runtime = options["managed-heap"] ? "wros-tagged-stub" : "stub";
+const args = ["input.ts", "--addressBits", options["address-bits"], "--runtime", runtime,
+  "--optimizeLevel", options["defer-optimization"] ? "0" : "3", "--shrinkLevel", "0", "--outFile", "result.wasm",
+  "--disable", "threads", options.eh ? "--enable" : "--disable", "exception-handling",
+  options.memory64 ? "--enable" : "--disable", "memory64"];
+if (options["managed-heap"]) {
+  if (!Object.hasOwn(compilerOptions, "wrosStaticTags")) {
+    throw new Error("The installed AssemblyScript compiler lacks static WasmMTE tag emission");
   }
-  const entry = module.getExport("_start");
-  if (entry === 0) throw new Error("Export _start() as the application entry");
-  const exported = binaryen.getExportInfo(entry);
-  if (exported.kind !== binaryen.ExternalFunction) throw new Error("_start must be a function");
-  const fn = binaryen.getFunctionInfo(module.getFunction(exported.value));
-  if (fn.params !== binaryen.none || fn.results !== binaryen.none) {
-    throw new Error("_start must have signature () -> ()");
-  }
+  args.push("--wrosStaticTags");
+}
+if (options.driver) args.push("--noExportMemory");
+else args.push("--memoryBase", "1024", "--use", "abort=");
+if (options.debug) {
+  args.push("--debug");
+  if (!options.driver) args.push("--sourceMap");
 }
 
-/** Validate and emit on the module that still owns the original source locations. */
-class ScalarSourceMap extends Transform {
-  afterCompile(module) {
-    module.setFeatures(module.getFeatures() | binaryen.Features.NontrappingFPToInt);
-    checkScalarModule(module);
-  }
-}
-
-/** Report diagnostics from the pinned compiler before publishing any output. */
-function checkCompiler(result) {
-  const diagnostics = result.stderr.toString();
-  if (diagnostics) process.stderr.write(diagnostics);
-  if (result.error) throw new Error("AssemblyScript compilation failed");
-}
-
-const locations = debug && !driver;
 const output = new Map();
-const args = ["input.ts", "--runtime", options.runtime, "--noExportMemory",
-  "--optimizeLevel", String(options.optimizeLevel), "--shrinkLevel", String(options.shrinkLevel),
-  "--outFile", "result.wasm"];
-if (debug) args.push("--debug");
-if (locations) args.push("--sourceMap");
-const compile = await asc.main(args, {
+const result = await asc.main(args, {
   readFile: name => sources.get(name) ?? null,
   listFiles: () => [],
   writeFile: (name, data) => output.set(name, data),
-  transforms: locations ? [new ScalarSourceMap()] : [],
 });
-checkCompiler(compile);
+const diagnostics = result.stderr.toString();
+if (diagnostics) process.stderr.write(diagnostics);
+if (result.error) throw result.error;
 if (!output.has("result.wasm")) throw new Error("Missing AssemblyScript compiler output");
-if (locations) {
-  for (const name of ["result.wasm", "result.wasm.map"]) {
-    if (!output.has(name)) throw new Error("Missing AssemblyScript compiler output: " + name);
-    await writeFile(name, output.get(name), {flag: "wx"});
-  }
-} else {
+
+if (options.driver) {
+  const {hideDriverDeclarations, lowerDriver} = await import("./driver_lowering.mjs");
   const module = binaryen.readBinary(output.get("result.wasm"));
   try {
-    // Preserve saturating scalar float-to-int conversions when validating Core Wasm.
     module.setFeatures(module.getFeatures() | binaryen.Features.NontrappingFPToInt);
-    const lowering = driver ? await import("./driver_lowering.mjs") : null;
-    if (lowering) lowering.hideDriverDeclarations(module);
-    checkScalarModule(module);
-    if (lowering) {
-      lowering.lowerDriver(module, !process.argv.includes("--plain"));
-      if (!module.validate()) throw new Error("Invalid generated driver staging module");
-    }
-    await writeFile("result.wasm", module.emitBinary(), {flag: "wx"});
+    hideDriverDeclarations(module);
+    module.runPasses(["remove-unused-module-elements"]);
+    if (module.hasMemory()) throw new Error("The bounded driver requires a scalar application");
+    lowerDriver(module);
+    if (!module.validate()) throw new Error("Invalid bounded driver module");
+    output.set("result.wasm", module.emitBinary());
   } finally {
     module.dispose();
   }
+}
+await writeFile("result.wasm", output.get("result.wasm"), {flag: "wx"});
+if (options.debug && !options.driver) {
+  await writeFile("result.wasm.map", output.get("result.wasm.map"), {flag: "wx"});
 }

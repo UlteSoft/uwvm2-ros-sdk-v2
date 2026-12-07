@@ -1,0 +1,7 @@
+(load "uwrosv2/platform/universal_robots/observation.lisp" :verbose nil :print nil)
+(defun check (vec)
+  (assert (equalp (uwrosv2-obs:project-bytes vec (length vec) 1 0 0) #(3)))
+  (assert (null (uwrosv2-obs:project-bytes vec (- (length vec) 1) 1 0 0)))
+)
+(check uwrosv2-obs:*sample-frame*)
+(check #(0 0 0 0 3))

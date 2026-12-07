@@ -1,0 +1,52 @@
+{
+  "go-asm": {
+    "bytes": 4456596,
+    "compressed_bytes": 1268428,
+    "compressed_sha256": "cfdf78000d88e8462ddf8b7c7ed16da9c0df3fabf2eb718355ebc0422402d881",
+    "format": "tar.xz",
+    "host": "linux-arm",
+    "member": "asm",
+    "path": "bin/packages/linux-arm/wrgo/go/asm-cfdf78000d88e8462ddf.tar.xz",
+    "sha256": "472036cfcc6ae2161936e2850902b9666ab2fea34181d957547493c68514ba8b"
+  },
+  "go-compile": {
+    "bytes": 19071124,
+    "compressed_bytes": 4776684,
+    "compressed_sha256": "6688bde67ed145f7f12b729bb749e03a6f77716019129c4faa6e1f866f9fde3f",
+    "format": "tar.xz",
+    "host": "linux-arm",
+    "member": "compile",
+    "path": "bin/packages/linux-arm/wrgo/go/compile-6688bde67ed145f7f12b.tar.xz",
+    "sha256": "5448e7619bd92d5dca03bace446d344d1ff83215b648f9341c52ccccffeff134"
+  },
+  "go-go": {
+    "bytes": 12845204,
+    "compressed_bytes": 3714984,
+    "compressed_sha256": "9983e73e183655339f52803e2d3f04500e62f540d09aefa9acffa503b2cf0e26",
+    "format": "tar.xz",
+    "host": "linux-arm",
+    "member": "go",
+    "path": "bin/packages/linux-arm/wrgo/go/go-9983e73e183655339f52.tar.xz",
+    "sha256": "01188407deb65c09190a40af2b446feed289c04ac5cb58987d226dcbae14c1a2"
+  },
+  "go-link": {
+    "bytes": 5832852,
+    "compressed_bytes": 1733600,
+    "compressed_sha256": "6171dea9dbdb03409281e7dd1abde17a6a32b8d793659879791907e23d4dfd2c",
+    "format": "tar.xz",
+    "host": "linux-arm",
+    "member": "link",
+    "path": "bin/packages/linux-arm/wrgo/go/link-6171dea9dbdb03409281.tar.xz",
+    "sha256": "afff9c1c565a2079a0a6d7eb9d3086db89c080dc624ffcee0f6ee03e3ae17e66"
+  },
+  "go-wrgo": {
+    "bytes": 2293908,
+    "compressed_bytes": 706756,
+    "compressed_sha256": "9afee4569251550caacf25dbdfc03e901f41fd3eb78fd49f8ebb521b94d82618",
+    "format": "tar.xz",
+    "host": "linux-arm",
+    "member": "wrgo",
+    "path": "bin/packages/linux-arm/wrgo/go/wrgo-9afee4569251550caacf.tar.xz",
+    "sha256": "ae09717be46fdfac2543ca139af867958eb8b7d6caddd95b3df1014095735002"
+  }
+}

@@ -1,13 +1,17 @@
-# JavaScript guest interpreter
+# QuickJS for WROS
 
-The frontend links the selected raw ROSv2 imports into the adapted QuickJS 2026-06-04 interpreter and embeds the supplied ES modules. The installed `bin/wrjs` uses its bundled private wasm32 C backend and selected platform modules. When invoking the frontend directly from a source checkout, set `UWVM_ROS_SDK_ROOT` to a native wasm32 C SDK with the required EH and WasmMTE sysroot. The checkout accepts `--platform <id>` to select a platform.
+[中文](README.zh.md)
+
+QuickJS 2026-06-04 is based on upstream commit `3d5e064e9dd67c70f7962836505a7fa067bf0a4e`. The editable release sources and MIT license are in `quickjs/`. The upstream archive and the selected original and adapted files have SHA-256 entries in `upstream.json` and `quickjs/official-source.json`. The WASIp1 adaptation gives separately managed objects separate allocations and enables the upstream Atomics implementation for thread profiles.
+
+With the installed C SDK path in `C_SDK`, build the default runtime from this directory. A build directory under the project supplies working storage.
 
 ```sh
-python3 -B src/compilers/js/driver.py src/examples/js/main.mjs --ros-abi -o app.wasm
-python3 -B src/compilers/js/driver.py src/examples/js/guard.mjs \
-  --ros-operation capability.open --ros-operation guard.create --ros-operation capability.close -o guard.wasm
+mkdir -p .tmp/quickjs/default
+python3 -IB build_runtime.py --cc-sdk "$C_SDK" --output .tmp/quickjs/default
+python3 -IB link_image.py --cc-sdk "$C_SDK" --archive .tmp/quickjs/default/libquickjs.a --output .tmp/quickjs/default
 ```
 
-Import a domain using `import { wr_guard_create } from "uwrosv2/guard"`. All 163 underlying signatures are available for explicit selection. Raw i64 operands use JavaScript bigint and i32 operands use exact unsigned 32-bit numbers. `uwrosv2/memory` exposes the tagged address of an attached ArrayBuffer, allowing the guest to supply actual request bytes, writable result storage and a separate length slot. The application owns these buffers throughout their contract lifetime. The existing `wros` API remains available to scripts that use managed handles and copied data.
+For the release, build ordinary wasm32, ordinary wasm64, wasm64 ADM16 and wasm64 ADM16 with MTE. Each has an EH and a thread switch. `package_release.py --output DEST .tmp/quickjs/*/image.json` verifies all 16 image and library receipts and writes one reproducible tar.xz archive under each of `wasm32-wasip1/wrjs`, `wasm64-wasip1/wrjs` and `wasm64_adm16-wasip1/wrjs`. The ADM16 archive contains all eight ADM16 profiles. The default interpreter uses MTE and EH with threads disabled.
 
-The compiler checks the complete Wasm import inventory against the selected operations plus the real-time clock used by QuickJS. Each operation still needs the VM's deployment grants and memory requirements. For example the module exchange protocol requires an eligible shared-memory route, which the single-threaded embedded profile does not provide. Use `--module sub/file.mjs=PATH` for a project dependency and import its virtual name relative to the entry. `--build-receipt` records the engine and module hashes. `--require-qualified` requires a qualified backend release.
+A binary installation provides `wrjs.py`. It embeds an external application's modules in the precompiled interpreter. Selecting ROS operations links a small C adapter and the matching installed library. Each WASI or ROS import remains subject to the VM's permissions. [Build JavaScript applications](../../../document/en/languages/js.md)

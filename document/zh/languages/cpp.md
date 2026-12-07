@@ -1,12 +1,14 @@
 # C++ 工程
 
+[具名宽度指针、次级内存与导入](../cfamily-linear-memories.md)
+
 使用 `--language cpp` 安装，按照[安装指南](../install-xmake.md)设置 `UWVM_ROS_SDK_ROOT` 和 `WROS_VM`。原生驱动 `wrcc` 会查找已安装的 C++ 头文件和所选平台的公共头文件。复制 `examples/cpp` 后，可在工程目录编译 ABI 版本查询示例。
 
 ```sh
 "$UWVM_ROS_SDK_ROOT/bin/wrcc" --reactor --export _start --std c++20 main.cpp -o guest.wasm
 ```
 
-`--std` 支持 `c++98`、`c++03`、`c++11`、`c++14`、`c++17`、`c++20`、`c++23` 与 `c++26`。Xmake 使用相同的值，例如 `set_wros_profile({std = "c++98"})`。每个域都有独立头文件，也可以通过 `<uwrosv2/scene.hpp>` 引入全部接口。调用通过状态码或 `result<uint64_t>` 这类类型化结果报告错误。同时使用两种语言接口时，把 C 安装目录下的 `include/u2rosv2/universal/c` 加入 C++ 工程的 include 路径。C 与 C++ 头文件在 C++98/03 下以 `throw()` 声明调用，从 C++11 起使用 `noexcept`。随包配置启用 Wasm EH 与 Herbceptions，Xmake 可通过 `eh` 和 `herbceptions` 分别选择。
+`--std` 支持 `c++98`、`c++03`、`c++11`、`c++14`、`c++17`、`c++20`、`c++23` 与 `c++26`。Xmake 使用相同的值，例如 `set_wros_profile({std = "c++98"})`。每个域都有独立头文件，也可以通过 `<uwrosv2/scene.hpp>` 引入全部接口。调用通过状态码或 `result<uint64_t>` 这类类型化结果报告错误。同时使用两种语言接口时，把 C 安装目录下的 `include/u2rosv2/universal/c` 加入 C++ 工程的 include 路径。C 与 C++ 头文件在 C++98/03 下以 `throw()` 声明调用，从 C++11 起使用 `noexcept`。随包的 `wasm64_adm16` 配置开启 MTE 插桩、C++ Herbceptions 和标准 Wasm EH，关闭线程。用 `--no-eh` 可关闭原生 `throw` 和 `catch`，用 `--no-herbceptions` 可关闭类型化错误返回。Xmake 通过 `eh` 和 `herbceptions` 分别选择。
 
 SDK 的 `include/sysroot/c++/` 中可直接查看 libc++ 的 `vector`、`string` 等头文件，以及 Herbceptions 的 `herbceptions/error`。代码可照常引用 `<vector>` 或 `<herbceptions/error>`。驱动为所选线程模型配置 libc++。
 

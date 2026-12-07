@@ -6,7 +6,7 @@
  * utilities needed for arguments parsing, path manipulation, etc...
  * This file is not shared with other compilers which use the DMD front-end.
  *
- * Copyright:   Copyright (C) 1999-2025 by The D Language Foundation, All Rights Reserved
+ * Copyright:   Copyright (C) 1999-2026 by The D Language Foundation, All Rights Reserved
  * Authors:     $(LINK2 https://www.digitalmars.com, Walter Bright)
  * License:     $(LINK2 https://www.boost.org/LICENSE_1_0.txt, Boost License 1.0)
  * Source:      $(LINK2 https://github.com/dlang/dmd/blob/master/compiler/src/dmd/main.d, _main.d)
@@ -35,9 +35,10 @@ import dmd.deps;
 import dmd.dinterpret;
 // IN_LLVM import dmd.dmdparams;
 import dmd.dsymbolsem;
+import dmd.typesem : Type_init;
 import dmd.dtemplate;
 import dmd.dtoh;
-// IN_LLVM import dmd.glue : generateCodeAndWrite;
+// IN_LLVM import dmd.glue : generateCodeAndWrite, ObjcGlue_initialize;
 import dmd.dmodule;
 // IN_LLVM import dmd.dmsc : backend_init, backend_term;
 import dmd.doc;
@@ -113,7 +114,10 @@ extern (C) int main(int argc, char** argv)
     }
     if (!lowmem)
     {
-        __gshared string[] disable_options = [ "gcopt=disable:1" ];
+        static if(__VERSION__ < 2085)
+            __gshared string[] disable_options = [ "gcopt=disable:1" ];
+        else
+            __gshared string[] disable_options = [ "gcopt=disable:1 cleanup:none" ];
         rt_options = disable_options;
         mem.disableGC();
     }
@@ -126,7 +130,7 @@ extern (C) int main(int argc, char** argv)
  * Returns:
  * Return code of the application
  */
-extern (C) int _Dmain(char[][])
+extern (C) int _Dmain(const(char)[][] dargs)
 {
     // possibly install memory error handler
     version (DigitalMars)
@@ -136,29 +140,30 @@ extern (C) int _Dmain(char[][])
     import core.runtime;
     version(D_Coverage)
     {
-        // for now we need to manually set the source path
-        string dirName(string path, char separator)
+        // set the source path
+        string dirName(string path)
         {
             for (size_t i = path.length - 1; i > 0; i--)
             {
-                if (path[i] == separator)
+                if (isDirSeparator(path[i]))
                     return path[0..i];
             }
             return path;
         }
-        version (Windows)
-            enum sourcePath = dirName(dirName(dirName(__FILE_FULL_PATH__, '\\'), '\\'), '\\');
-        else
-            enum sourcePath = dirName(dirName(dirName(__FILE_FULL_PATH__, '/'), '/'), '/');
+        enum sourcePath = dirName(dirName(dirName(__FILE_FULL_PATH__)));
         dmd_coverSourcePath(sourcePath);
         dmd_coverDestPath(sourcePath);
         dmd_coverSetMerge(true);
     }
     version (D_Exceptions)
-        scope(failure) stderr.printInternalFailure;
+        scope(failure)
+        {
+            OutBuffer buf;
+            printInternalFailure(buf);
+            fputs(buf.peekChars(), stderr);
+        }
 
-    auto args = Runtime.cArgs();
-    return tryMain(args.argc, cast(const(char)**)args.argv, global.params);
+    return tryMain(dargs, global.params);
 }
 
 } // !IN_LLVM
@@ -174,13 +179,13 @@ private:
  * provided source file and do semantic analysis on them.
  *
  * Params:
- *   argc = Number of arguments passed via command line
  *   argv = Array of string arguments passed via command line
+ *   params = set based on argc, argv
  *
  * Returns:
  *   Application return code
  */
-// LDC: changed from `private int tryMain(size_t argc, const(char)** argv, ref Param params)`
+// LDC: changed from `private int tryMain(const(char)[][] argv, out Param params)`
 extern (C++) int mars_tryMain(ref Param params, ref Strings files)
 {
     import dmd.common.charactertables;
@@ -214,13 +219,13 @@ version (IN_LLVM) {} else
 {
     target.setTargetBuildDefaults();
 
-    if (parseCommandlineAndConfig(argc, argv, params, files))
+    if (parseCommandlineAndConfig(argv, params, files))
         return EXIT_FAILURE;
 }
 
-    global.compileEnv.previewIn        = global.params.previewIn;
-    global.compileEnv.transitionIn     = global.params.v.vin;
-    global.compileEnv.ddocOutput       = global.params.ddoc.doOutput;
+    global.compileEnv.previewIn        = params.previewIn;
+    global.compileEnv.transitionIn     = params.v.vin;
+    global.compileEnv.ddocOutput       = params.ddoc.doOutput;
 
     final switch(global.params.cIdentifierTable)
     {
@@ -433,11 +438,12 @@ else
 
     // Initialization
     target._init(params);
-    Type._init();
+    Type_init();
     Id.initialize();
     Module._init();
     Expression._init();
     Objc._init();
+    Loc._init();
 
     reconcileLinkRunLib(params, files.length, target.obj_ext);
     version(CRuntime_Microsoft)
@@ -456,15 +462,17 @@ version (IN_LLVM) {} else
 
     if (params.v.verbose)
     {
-        stdout.printPredefinedVersions();
+        OutBuffer buf;
+        printPredefinedVersions(buf);
 version (IN_LLVM)
 {
         // LDC prints binary/version/config before entering this function.
 }
 else
 {
-        stdout.printGlobalConfigs();
+        printGlobalConfig(buf);
 }
+        fputs(buf.peekChars(), stdout);
     }
     //printf("%d source files\n", cast(int) files.length);
 
@@ -517,17 +525,16 @@ else
         import dmd.timetrace;
 version (IN_LLVM)
 {
-        initializeTimeTrace(params.timeTraceGranularityUs, params.argv0.toCString.ptr);
+        initializeTimeTrace(params.timeTraceGranularityUs, toCString(params.argv0).ptr);
 }
 else
 {
-        initializeTimeTrace(params.timeTraceGranularityUs, argv[0]);
+        initializeTimeTrace(params.timeTraceGranularityUs, toCString(argv[0]).ptr);
 }
     }
 
     // Create Modules
     Modules modules;
-    modules.reserve(files.length);
     if (createModules(files, libmodules, params, target, global.errorSink, modules))
         fatal();
 
@@ -675,7 +682,11 @@ version (IN_LLVM)
 
             buf.reset();         // reuse the buffer
             genhdrfile(m, params.dihdr.fullOutput, buf);
-            if (!writeFile(m.loc, m.hdrfile.toString(), buf[]))
+            if (params.dihdr.name == "-") {
+                size_t n = fwrite(buf[].ptr, 1, buf.length, stdout);
+                assert(n == buf.length);
+            }
+            else if (!writeFile(m.loc, m.hdrfile.toString(), buf[]))
                 fatal();
         }
     }
@@ -710,7 +721,7 @@ version (IN_LLVM) {} else
     }
     //if (global.errors)
     //    fatal();
-    Module.runDeferredSemantic();
+    runDeferredSemantic();
     if (Module.deferred.length)
     {
         for (size_t i = 0; i < Module.deferred.length; i++)
@@ -728,7 +739,7 @@ version (IN_LLVM) {} else
             message("semantic2 %s", m.toChars());
         m.semantic2(null);
     }
-    Module.runDeferredSemantic2();
+    runDeferredSemantic2();
     if (global.errors)
         removeHdrFilesAndFail(params, modules);
 
@@ -753,7 +764,7 @@ version (IN_LLVM) {} else
             modules.push(m);
         }
     }
-    Module.runDeferredSemantic3();
+    runDeferredSemantic3();
     if (global.errors)
         removeHdrFilesAndFail(params, modules);
 
@@ -763,14 +774,25 @@ version (IN_LLVM)
 }
 else
 {
-    // Scan for functions to inline
+    // Scan for modules with always inline functions
     foreach (m; modules)
     {
-        if (params.useInline || m.hasAlwaysInlines)
+        if (m.hasAlwaysInlines)
         {
             if (params.v.verbose)
-                message("inline scan %s", m.toChars());
-            inlineScanModule(m);
+                message("scan pragma(inline) in %s", m.toChars());
+            inlineScanPragmaInline(m, global.errorSink);
+        }
+    }
+
+    if (params.useInline)
+    {
+        // Scan for functions to inline
+        foreach (m; modules)
+        {
+            if (params.v.verbose)
+                message("scan all inlines in %s", m.toChars());
+            inlineScanAllFunctions(m, global.errorSink);
         }
     }
 }
@@ -791,7 +813,7 @@ else
     {
         foreach (i; 1 .. modules[0].aimports.length)
             semantic3OnDependencies(modules[0].aimports[i]);
-        Module.runDeferredSemantic3();
+        runDeferredSemantic3();
 
         const data = (*ob)[];
         if (params.moduleDeps.name)
@@ -848,7 +870,7 @@ version (IN_LLVM)
     }
 
     if (global.params.cxxhdr.doOutput)
-        genCppHdrFiles(modules);
+        genCppHdrFiles(modules, global.errorSink);
 
     if (global.errors)
         fatal();
@@ -892,6 +914,7 @@ version (IN_LLVM)
 else // !IN_LLVM
 {
     {
+        ObjcGlue_initialize();
         timeTraceBeginEvent(TimeTraceEventType.codegenGlobal);
         scope (exit) timeTraceEndEvent(TimeTraceEventType.codegenGlobal);
         generateCodeAndWrite(modules[], libmodules[], params.libname, params.objdir,
@@ -1035,14 +1058,13 @@ else
  * Parses the command line arguments and configuration files
  *
  * Params:
- *   argc = Number of arguments passed via command line
  *   argv = Array of string arguments passed via command line
  *   params = parameters from argv
  *   files = files from argv
  * Returns: true on failure
  */
 version (IN_LLVM) {} else
-bool parseCommandlineAndConfig(size_t argc, const(char)** argv, ref Param params, ref Strings files)
+bool parseCommandlineAndConfig(const(char)[][] argv, out Param params, ref Strings files)
 {
     // Detect malformed input
     static bool badArgs()
@@ -1051,21 +1073,22 @@ bool parseCommandlineAndConfig(size_t argc, const(char)** argv, ref Param params
         return true;
     }
 
-    if (argc < 1 || !argv)
+    const size_t argc = argv.length;
+    if (argc < 1)
         return badArgs();
     // Convert argc/argv into arguments[] for easier handling
-    Strings arguments = Strings(argc);
-    for (size_t i = 0; i < argc; i++)
+    Strings arguments = Strings(argv.length);
+    for (size_t i = 0; i < argv.length; i++)
     {
         if (!argv[i])
             return badArgs();
-        arguments[i] = argv[i];
+        arguments[i] = toCString(argv[i]).ptr;
     }
     if (const(char)* missingFile = responseExpand(arguments)) // expand response files
         error(Loc.initial, "cannot open response file '%s'", missingFile);
     //for (size_t i = 0; i < arguments.length; ++i) printf("arguments[%d] = '%s'\n", i, arguments[i]);
     // Set default values
-    params.argv0 = arguments[0].toDString;
+    auto argv0 = arguments[0].toDString;
 
     version (Windows)
         enum iniName = "sc.ini";
@@ -1084,7 +1107,7 @@ bool parseCommandlineAndConfig(size_t argc, const(char)** argv, ref Param params
     }
     else
     {
-        global.inifilename = findConfFile(params.argv0, iniName);
+        global.inifilename = findConfFile(argv0, iniName);
     }
     // Read the configuration file
     OutBuffer inifileBuffer;
@@ -1104,7 +1127,7 @@ bool parseCommandlineAndConfig(size_t argc, const(char)** argv, ref Param params
     if (parseConfFile(environment, global.inifilename, inifilepath, cast(ubyte[])inifileBuffer[], &sections))
         return true;
 
-    const(char)[] arch = target.isX86_64 ? "64" : "32"; // use default
+    const(char)[] arch = (target.isX86_64 || target.isAArch64) ? "64" : "32"; // use default
     arch = parse_arch_arg(&arguments, arch);
 
     // parse architecture from DFLAGS read from [Environment] section
@@ -1116,9 +1139,6 @@ bool parseCommandlineAndConfig(size_t argc, const(char)** argv, ref Param params
     }
 
     bool isX86_64 = arch[0] == '6';
-
-    version(Windows) // delete LIB entry in [Environment] (necessary for optlink) to allow inheriting environment for MS-COFF
-        environment.update("LIB", 3).value = null;
 
     // read from DFLAGS in [Environment{arch}] section
     char[80] envsection = void;
@@ -1152,7 +1172,7 @@ bool parseCommandlineAndConfig(size_t argc, const(char)** argv, ref Param params
 
 
 // in druntime:
-alias MainFunc = extern(C) int function(char[][] args);
+alias MainFunc = extern(C) int function(const(char)[][] args);
 extern (C) int _d_run_main(int argc, char** argv, MainFunc dMain);
 
 
@@ -1262,6 +1282,9 @@ else
 
         if (params.useSwitchError == CHECKENABLE._default)
             params.useSwitchError = CHECKENABLE.off;
+
+        if (params.useNullCheck == CHECKENABLE._default)
+            params.useNullCheck = CHECKENABLE.off;
     }
     else
     {
@@ -1282,6 +1305,9 @@ else
 
         if (params.useSwitchError == CHECKENABLE._default)
             params.useSwitchError = CHECKENABLE.on;
+
+        if (params.useNullCheck == CHECKENABLE._default)
+            params.useNullCheck = CHECKENABLE.off;
     }
 
     if (params.betterC)

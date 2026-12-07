@@ -503,7 +503,7 @@ main :: proc() {
 		strings.write_string(&sb, "\t// Companion run index: ENCODE_RUNS[mnemonic] -> contiguous run in ENCODE_FORMS.\n")
 		strings.write_string(&sb, "\tstruct EncodeRun {\n")
 		strings.write_string(&sb, "\t\tu32 start; // start index in ENCODE_FORMS\n")
-		strings.write_string(&sb, "\t\tu32 count; // number of forms for this mnemonic\n")
+		strings.write_string(&sb, "\t\ti32 count; // number of forms for this mnemonic\n")
 		strings.write_string(&sb, "\t};\n")
 	}
 

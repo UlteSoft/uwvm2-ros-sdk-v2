@@ -9,6 +9,9 @@
 
 #include "gen/trycatchfinally.h"
 
+#include "llvm/IR/IntrinsicsWebAssembly.h"
+
+#include "dmd/identifier.h"
 #include "dmd/errors.h"
 #include "dmd/expression.h"
 #include "dmd/statement.h"
@@ -42,6 +45,10 @@ TryCatchScope::TryCatchScope(IRState &irs, llvm::Value *ehPtrSlot,
         return true;
       });
 
+  if (useWasmEH()) {
+    emitCatchBodiesWasm(irs, ehPtrSlot);
+    return;
+  }
   if (useMSVCEH()) {
     emitCatchBodiesMSVC(irs, ehPtrSlot);
     return;
@@ -92,7 +99,7 @@ void TryCatchScope::emitCatchBodies(IRState &irs, llvm::Value *ehPtrSlot) {
     if (c->var) {
       // This will alloca if we haven't already and take care of nested refs
       // if there are any.
-      DtoDeclarationExp(c->var);
+      DtoVarDeclaration(c->var);
 
       // Copy the exception reference over from the _d_eh_enter_catch return
       // value.
@@ -202,29 +209,13 @@ void emitBeginCatchMSVC(IRState &irs, Catch *ctch,
   // This needs a series of catch pads to match the exception
   // and the catch handler must be terminated by a catch return instruction
   LLValue *exnObj = nullptr;
-  LLValue *cpyObj = nullptr;
   LLValue *typeDesc = nullptr;
   LLValue *clssInfo = nullptr;
   if (var) {
-    // alloca storage for the variable, it always needs a place on the stack
-    // do not initialize, this will be done by the C++ exception handler
-    var->_init = nullptr;
-
-    // redirect scope to avoid the generation of debug info before the
-    // catchpad
-    const auto savedInsertPoint = irs.saveInsertPoint();
-    irs.ir->SetInsertPoint(gIR->topallocapoint());
-    DtoDeclarationExp(var);
-
-    // catch handler will be outlined, so always treat as a nested reference
-    exnObj = getIrValue(var);
-
-    if (var->nestedrefs.length) {
-      // if variable needed in a closure, use a stack temporary and copy it
-      // when caught
-      cpyObj = exnObj;
-      exnObj = DtoAlloca(var->type, "exnObj");
-    }
+    // Use a helper alloca and copy the value later to the variable.
+    // We need an alloca (and the variable might be captured), and can't emit
+    // any debuginfos (`DtoVarDeclaration()`) before the catchpad instruction.
+    exnObj = DtoAlloca(var->type, "exnObj");
   } else if (ctch->type) {
     // catch without var
     exnObj = DtoAlloca(ctch->type, "exnObj");
@@ -253,11 +244,17 @@ void emitBeginCatchMSVC(IRState &irs, Catch *ctch,
   auto catchpad = irs.ir->CreateCatchPad(catchSwitchInst, args, "");
   catchSwitchInst->addHandler(irs.scopebb());
 
-  if (cpyObj) {
-    // assign the caught exception to the location in the closure
+  if (var) {
+    var->_init = nullptr; // we'll initialize it
+
+    DtoVarDeclaration(var);
+    auto varLval = getIrValue(var);
+
+    // initialize with the exception caught by the C++ handler
     auto val = irs.ir->CreateLoad(DtoType(var->type), exnObj);
-    irs.ir->CreateStore(val, cpyObj);
-    exnObj = cpyObj;
+    irs.ir->CreateStore(val, varLval);
+
+    exnObj = varLval;
   }
 
   // Exceptions are never rethrown by D code (but thrown again), so
@@ -319,11 +316,174 @@ void TryCatchScope::emitCatchBodiesMSVC(IRState &irs, llvm::Value *) {
   }
 }
 
+void TryCatchScope::emitCatchBodiesWasm(IRState &irs, llvm::Value *) {
+  // Clang CGException.cpp:
+  // > Wasm uses Windows-style EH instructions, but it merges all catch clauses into
+  // > one big catchpad, within which we use Itanium's landingpad-style selector
+  // > comparison instructions.
+
+  assert(catchBlocks.empty());
+
+  auto &scopes = irs.funcGen().scopes;
+
+  auto catchSwitchBlock = irs.insertBBBefore(endbb, "catch.dispatch");
+  llvm::BasicBlock *unwindto =
+      scopes.currentCleanupScope() > 0 ? scopes.getLandingPad() : nullptr;
+  auto catchSwitchInst = llvm::CatchSwitchInst::Create(
+      llvm::ConstantTokenNone::get(irs.context()), unwindto,
+      stmt->catches->length, "", catchSwitchBlock);
+
+  auto catchStartBlock = irs.insertBBBefore(endbb, "catch.start");
+  catchSwitchInst->addHandler(catchStartBlock);
+
+  llvm::SmallVector<llvm::Value *, 4> catchTypes;
+  for (auto c : *stmt->catches) {
+    ClassDeclaration *cd = c->type->toBasetype()->isClassHandle();
+
+    DtoResolveClass(cd);
+
+    LLGlobalVariable *ci;
+    if (cd->isCPPclass()) {
+      // Wrap std::type_info pointers inside a __cpp_type_info_ptr class
+      // instance so that the personality routine may differentiate C++ catch
+      // clauses from D ones.
+      const auto wrapperMangle =
+          getIRMangledAggregateName(cd, "18_cpp_type_info_ptr");
+
+      ci = irs.module.getGlobalVariable(wrapperMangle);
+      if (!ci) {
+        const char *name = target.cpp.typeInfoMangle(cd);
+        auto cpp_ti = declareGlobal(
+            cd->loc, irs.module, getOpaquePtrType(), name,
+            /*isConstant*/ true, false, /*useDLLImport*/cd->isExport());
+
+        const auto cppTypeInfoPtrType = getCppTypeInfoPtrType();
+        RTTIBuilder b(cppTypeInfoPtrType);
+        b.push(cpp_ti);
+
+        auto wrapperType = llvm::cast<llvm::StructType>(
+            getIrType(cppTypeInfoPtrType)->isClass()->getMemoryLLType());
+        auto wrapperInit = b.get_constant(wrapperType);
+
+        ci = defineGlobal(cd->loc, irs.module, wrapperMangle, wrapperInit,
+                          LLGlobalValue::LinkOnceODRLinkage,
+                          /*isConstant=*/true);
+      }
+    } else {
+      ci = getIrAggr(cd)->getClassInfoSymbol();
+    }
+
+    catchTypes.push_back(ci);
+  }
+
+  irs.ir->SetInsertPoint(catchStartBlock);
+
+  auto catchpad = irs.ir->CreateCatchPad(catchSwitchInst, catchTypes, "");
+
+  llvm::Value *ehPtr = irs.ir->CreateCall(
+      GET_INTRINSIC_DECL(wasm_get_exception, {}), catchpad);
+  llvm::Value *ehPtrSlot = scopes.getOrCreateEhPtrSlot();
+  irs.ir->CreateStore(ehPtr, ehPtrSlot);
+
+  llvm::Value *ehSelector = irs.ir->CreateCall(
+      GET_INTRINSIC_DECL(wasm_get_ehselector, {}), catchpad);
+  const auto ehSelectorType = ehSelector->getType();
+  llvm::Value *ehSelectorSlot = scopes.getOrCreateEhSelectorSlot(ehSelectorType);
+  irs.ir->CreateStore(ehSelector, ehSelectorSlot);
+
+  size_t catchIdx = 0;
+  for (auto c : *stmt->catches) {
+    auto catchBB =
+        irs.insertBBBefore(endbb, llvm::Twine("catch.") + c->type->toChars());
+
+    llvm::BasicBlock *mismatchBB =
+        irs.insertBB(catchBB->getName() + llvm::Twine(".mismatch"));
+
+    // "Call" llvm.eh.typeid.for, which gives us the eh selector value to
+    // compare the landing pad selector value with.
+    llvm::Value *ehTypeId = irs.ir->CreateCall(
+        GET_INTRINSIC_DECL(eh_typeid_for, catchTypes[catchIdx]->getType()), catchTypes[catchIdx]);
+
+    // Compare the selector value from the unwinder against the expected
+    // one and branch accordingly.
+    irs.ir->CreateCondBr(
+        irs.ir->CreateICmpEQ(
+            irs.ir->CreateLoad(ehSelectorType, ehSelectorSlot), ehTypeId),
+        catchBB, mismatchBB);
+
+    irs.ir->SetInsertPoint(catchBB);
+    irs.DBuilder.EmitBlockStart(c->loc);
+
+    const auto cd = c->type->toBasetype()->isClassHandle();
+    const bool isCPPclass = cd->isCPPclass();
+
+    const auto enterCatchFn = getRuntimeFunction(
+        c->loc, irs.module,
+        isCPPclass ? "__cxa_begin_catch" : "_d_eh_enter_catch");
+    const auto ptr = DtoLoad(getOpaquePtrType(), ehPtrSlot);
+    const auto throwableObj = irs.ir->CreateCall(enterCatchFn, ptr, {llvm::OperandBundleDef("funclet", catchpad)});
+
+    if (c->var) {
+      // This will alloca if we haven't already and take care of nested refs
+      // if there are any.
+      DtoVarDeclaration(c->var);
+
+      // Copy the exception reference over from the _d_eh_enter_catch return
+      // value.
+      DtoStore(DtoBitCast(throwableObj, DtoType(c->var->type)),
+               getIrLocal(c->var)->value);
+    }
+
+    llvm::BasicBlock *catchHandlerBB = irs.insertBB(catchBB->getName() + llvm::Twine(".handler"));
+    llvm::CatchReturnInst::Create(catchpad, catchHandlerBB, irs.scopebb());
+    irs.ir->SetInsertPoint(catchHandlerBB);
+
+    // Emit handler, if there is one. The handler is zero, for instance,
+    // when building 'catch { debug foo(); }' in non-debug mode.
+    if (c->handler)
+      Statement_toIR(c->handler, &irs);
+
+    if (!irs.scopereturned())
+      irs.ir->CreateBr(endbb);
+
+    irs.DBuilder.EmitBlockEnd();
+
+    irs.ir->SetInsertPoint(mismatchBB);
+
+    catchIdx += 1;
+  }
+
+  if (unwindto) {
+    llvm::BasicBlock *unreachableBB =
+        irs.insertBB(llvm::Twine("catch.rethrow.unreachable"));
+    irs.ir->CreateInvoke(GET_INTRINSIC_DECL(wasm_rethrow, {}), unreachableBB,
+                         unwindto, {},
+                         {llvm::OperandBundleDef("funclet", catchpad)}, "");
+    irs.ir->SetInsertPoint(unreachableBB);
+  } else {
+    irs.ir->CreateCall(GET_INTRINSIC_DECL(wasm_rethrow, {}), {},
+                       {llvm::OperandBundleDef("funclet", catchpad)}, "");
+  }
+
+  irs.ir->CreateUnreachable();
+
+  scopes.pushCleanup(catchSwitchBlock, catchSwitchBlock);
+
+  // if no landing pad is created, the catch blocks are unused, but
+  // the verifier complains if there are catchpads without personality
+  // so we can just set it unconditionally
+  if (!irs.func()->hasLLVMPersonalityFn()) {
+    const char *personality = "__gxx_wasm_personality_v0";
+    irs.func()->setLLVMPersonalityFn(
+        getRuntimeFunction(stmt->loc, irs.module, personality));
+  }
+}
+
 ////////////////////////////////////////////////////////////////////////////////
 
 CleanupScope::CleanupScope(llvm::BasicBlock *beginBlock,
                            llvm::BasicBlock *endBlock) {
-  if (useMSVCEH()) {
+  if (useMSVCEH() || useWasmEH()) {
     findSuccessors(blocks, beginBlock, endBlock);
     return;
   }
@@ -332,9 +492,23 @@ CleanupScope::CleanupScope(llvm::BasicBlock *beginBlock,
     blocks.push_back(endBlock);
 }
 
+namespace {
+#if LLVM_VERSION_MAJOR >= 19
+llvm::BasicBlock::iterator getTerminatorPos(llvm::BasicBlock *bb) {
+  auto it = bb->rbegin().getReverse();
+  assert(it->isTerminator());
+  return it;
+}
+#else
+llvm::Instruction *getTerminatorPos(llvm::BasicBlock *bb) {
+  return bb->getTerminator();
+}
+#endif
+} // anonymous namespace
+
 llvm::BasicBlock *CleanupScope::run(IRState &irs, llvm::BasicBlock *sourceBlock,
                                     llvm::BasicBlock *continueWith) {
-  if (useMSVCEH())
+  if (useMSVCEH() || useWasmEH())
     return runCopying(irs, sourceBlock, continueWith);
 
   if (exitTargets.empty() || (exitTargets.size() == 1 &&
@@ -346,7 +520,7 @@ llvm::BasicBlock *CleanupScope::run(IRState &irs, llvm::BasicBlock *sourceBlock,
     // not done so already.
     if (exitTargets.empty()) {
       exitTargets.emplace_back(continueWith);
-      llvm::BranchInst::Create(continueWith, endBlock());
+      createBranch(continueWith, endBlock());
     }
     exitTargets.front().sourceBlocks.push_back(sourceBlock);
     return beginBlock();
@@ -359,17 +533,22 @@ llvm::BasicBlock *CleanupScope::run(IRState &irs, llvm::BasicBlock *sourceBlock,
     branchSelector = new llvm::AllocaInst(
         branchSelectorType, irs.module.getDataLayout().getAllocaAddrSpace(),
         llvm::Twine("branchsel.") + beginBlock()->getName(),
-        irs.topallocapoint());
+        irs.nextAllocaPos());
 
     // Now we also need to store 0 to it to keep the paths that go to the
     // only existing branch target the same.
     for (auto bb : exitTargets.front().sourceBlocks) {
-      new llvm::StoreInst(DtoConstUint(0), branchSelector, bb->getTerminator());
+      new llvm::StoreInst(DtoConstUint(0), branchSelector,
+                          getTerminatorPos(bb));
     }
 
     // And convert the BranchInst to the existing branch target to a
     // SelectInst so we can append the other cases to it.
+#if LLVM_VERSION_MAJOR >= 23
+    endBlock()->getTerminatorOrNull()->eraseFromParent();
+#else
     endBlock()->getTerminator()->eraseFromParent();
+#endif
     llvm::Value *sel =
         new llvm::LoadInst(branchSelectorType, branchSelector, "", endBlock());
     llvm::SwitchInst::Create(
@@ -385,7 +564,7 @@ llvm::BasicBlock *CleanupScope::run(IRState &irs, llvm::BasicBlock *sourceBlock,
     CleanupExitTarget &t = exitTargets[i];
     if (t.branchTarget == continueWith) {
       new llvm::StoreInst(DtoConstUint(i), branchSelector,
-                          sourceBlock->getTerminator());
+                          getTerminatorPos(sourceBlock));
 
       // Note: Strictly speaking, keeping this up to date would not be
       // needed right now, because we never to any optimizations that
@@ -400,12 +579,16 @@ llvm::BasicBlock *CleanupScope::run(IRState &irs, llvm::BasicBlock *sourceBlock,
 
   // We don't know this branch target yet, so add it to the SwitchInst...
   llvm::ConstantInt *const selectorVal = DtoConstUint(exitTargets.size());
+#if LLVM_VERSION_MAJOR >= 23
+  llvm::cast<llvm::SwitchInst>(endBlock()->getTerminatorOrNull())
+#else
   llvm::cast<llvm::SwitchInst>(endBlock()->getTerminator())
+#endif
       ->addCase(selectorVal, continueWith);
 
   // ... insert the store into the source block...
   new llvm::StoreInst(selectorVal, branchSelector,
-                      sourceBlock->getTerminator());
+                      getTerminatorPos(sourceBlock));
 
   // ... and keep track of it (again, this is unnecessary right now as
   // discussed in the above note).
@@ -423,9 +606,14 @@ llvm::BasicBlock *CleanupScope::runCopying(IRState &irs,
   if (isCatchSwitchBlock(beginBlock()))
     return continueWith;
   if (exitTargets.empty()) {
+#if LLVM_VERSION_MAJOR >= 23
+    if (!endBlock()->getTerminatorOrNull())
+#else
     if (!endBlock()->getTerminator())
+#endif
       // Set up the unconditional branch at the end of the cleanup
-      llvm::BranchInst::Create(continueWith, endBlock());
+      createBranch(continueWith, endBlock());
+
   } else {
     // check whether we have an exit target with the same continuation
     for (CleanupExitTarget &tgt : exitTargets)
@@ -453,7 +641,11 @@ llvm::BasicBlock *CleanupScope::runCopying(IRState &irs,
     // change the continuation target if the initial branch was created
     // by another instance with unwinding
     if (continueWith)
+#if LLVM_VERSION_MAJOR >= 23
+      if (auto term = endBlock()->getTerminatorOrNull())
+#else
       if (auto term = endBlock()->getTerminator())
+#endif
         if (auto succ = term->getSuccessor(0))
           if (succ != continueWith)
             remapBlocksValue(blocks, succ, continueWith);
@@ -495,13 +687,13 @@ void TryCatchFinallyScopes::pushTryCatch(TryCatchStatement *stmt,
   // catches.
   tryCatchScopes.push_back(scope);
 
-  if (!useMSVCEH())
+  if (!useMSVCEH() && !useWasmEH())
     landingPadsPerCleanupScope[currentCleanupScope()].push_back(nullptr);
 }
 
 void TryCatchFinallyScopes::popTryCatch() {
   tryCatchScopes.pop_back();
-  if (useMSVCEH()) {
+  if (useMSVCEH() || useWasmEH()) {
     assert(isCatchSwitchBlock(cleanupScopes.back().beginBlock()));
     popCleanups(currentCleanupScope() - 1);
   } else {
@@ -522,6 +714,17 @@ void TryCatchFinallyScopes::pushCleanup(llvm::BasicBlock *beginBlock,
   cleanupScopes.emplace_back(beginBlock, endBlock);
   unresolvedGotosPerCleanupScope.emplace_back();
   landingPadsPerCleanupScope.emplace_back();
+}
+
+void TryCatchFinallyScopes::pushVarDtorCleanup(VarDeclaration *vd) {
+  llvm::BasicBlock *beginBB = irs.insertBB(llvm::Twine("dtor.") + vd->toChars());
+
+  const auto savedInsertPoint = irs.saveInsertPoint();
+
+  irs.ir->SetInsertPoint(beginBB);
+  toElemDtor(vd->edtor);
+
+  pushCleanup(beginBB, irs.scopebb());
 }
 
 void TryCatchFinallyScopes::popCleanups(CleanupCursor targetScope) {
@@ -570,7 +773,7 @@ void TryCatchFinallyScopes::runCleanups(CleanupCursor targetScope,
 void TryCatchFinallyScopes::runCleanups(CleanupCursor sourceScope,
                                         CleanupCursor targetScope,
                                         llvm::BasicBlock *continueWith) {
-  if (useMSVCEH()) {
+  if (useMSVCEH() || useWasmEH()) {
     runCleanupCopies(sourceScope, targetScope, continueWith);
     return;
   }
@@ -673,6 +876,11 @@ namespace {
 }
 
 llvm::BasicBlock *TryCatchFinallyScopes::emitLandingPad() {
+  if (useWasmEH()) {
+    assert(currentCleanupScope() > 0);
+    return emitLandingPadWasm(currentCleanupScope() - 1);
+  }
+
   if (useMSVCEH()) {
     assert(currentCleanupScope() > 0);
     return emitLandingPadMSVC(currentCleanupScope() - 1);
@@ -695,9 +903,7 @@ llvm::BasicBlock *TryCatchFinallyScopes::emitLandingPad() {
 
   llvm::Value *ehSelector = DtoExtractValue(landingPad, 1);
   const auto ehSelectorType = ehSelector->getType();
-  if (!ehSelectorSlot)
-    ehSelectorSlot = DtoRawAlloca(ehSelectorType, 0, "eh.selector");
-  irs.ir->CreateStore(ehSelector, ehSelectorSlot);
+  irs.ir->CreateStore(ehSelector, getOrCreateEhSelectorSlot(ehSelectorType));
 
   // Add landingpad clauses, emit finallys and 'if' chain to catch the
   // exception.
@@ -765,6 +971,12 @@ llvm::AllocaInst *TryCatchFinallyScopes::getOrCreateEhPtrSlot() {
   return ehPtrSlot;
 }
 
+llvm::AllocaInst *TryCatchFinallyScopes::getOrCreateEhSelectorSlot(llvm::Type *ty) {
+  if (!ehSelectorSlot)
+    ehSelectorSlot = DtoRawAlloca(ty, 0, "eh.selector");
+  return ehSelectorSlot;
+}
+
 llvm::BasicBlock *TryCatchFinallyScopes::getOrCreateResumeUnwindBlock() {
   if (!resumeUnwindBlock) {
     resumeUnwindBlock = irs.insertBB("eh.resume");
@@ -795,6 +1007,24 @@ TryCatchFinallyScopes::emitLandingPadMSVC(CleanupCursor cleanupScope) {
   llvm::BasicBlock *&pad = getLandingPadRef(cleanupScope);
   if (!pad)
     pad = emitLandingPadMSVC(cleanupScope - 1);
+
+  return runCleanupPad(cleanupScope, pad);
+}
+
+llvm::BasicBlock *
+TryCatchFinallyScopes::emitLandingPadWasm(CleanupCursor cleanupScope) {
+  if (!irs.func()->hasLLVMPersonalityFn()) {
+    const char *personality = "__gxx_wasm_personality_v0";
+    irs.func()->setLLVMPersonalityFn(
+        getRuntimeFunction(Loc(), irs.module, personality));
+  }
+
+  if (cleanupScope == 0)
+    return runCleanupPad(cleanupScope, nullptr);
+
+  llvm::BasicBlock *&pad = getLandingPadRef(cleanupScope);
+  if (!pad)
+    pad = emitLandingPadWasm(cleanupScope - 1);
 
   return runCleanupPad(cleanupScope, pad);
 }
@@ -836,22 +1066,29 @@ TryCatchFinallyScopes::runCleanupPad(CleanupCursor scope,
 
   const auto savedInsertPoint = irs.saveInsertPoint();
 
-  auto endFn = getRuntimeFunction(Loc(), irs.module, "_d_leave_cleanup");
-  irs.ir->SetInsertPoint(cleanupret);
-  irs.DBuilder.EmitStopPoint(irs.func()->decl->loc);
-  irs.ir->CreateCall(endFn, frame,
-                     {llvm::OperandBundleDef("funclet", cleanuppad)}, "");
+  if (!useWasmEH()) {
+    auto endFn = getRuntimeFunction(Loc(), irs.module, "_d_leave_cleanup");
+    irs.ir->SetInsertPoint(cleanupret);
+    irs.DBuilder.EmitStopPoint(irs.func()->decl->loc);
+    irs.ir->CreateCall(endFn, frame,
+                      {llvm::OperandBundleDef("funclet", cleanuppad)}, "");
+  }
+
   llvm::CleanupReturnInst::Create(cleanuppad, unwindTo, cleanupret);
 
   auto copybb = cleanupScopes[scope].runCopying(irs, cleanupbb, cleanupret,
                                                 unwindTo, cleanuppad);
 
-  auto beginFn = getRuntimeFunction(Loc(), irs.module, "_d_enter_cleanup");
-  irs.ir->SetInsertPoint(cleanupbb);
-  irs.DBuilder.EmitStopPoint(irs.func()->decl->loc);
-  auto exec = irs.ir->CreateCall(
-      beginFn, frame, {llvm::OperandBundleDef("funclet", cleanuppad)}, "");
-  llvm::BranchInst::Create(copybb, cleanupret, exec, cleanupbb);
+  if (useWasmEH()) {
+      createBranch(copybb, cleanupbb);
+  } else {
+    auto beginFn = getRuntimeFunction(Loc(), irs.module, "_d_enter_cleanup");
+    irs.ir->SetInsertPoint(cleanupbb);
+    irs.DBuilder.EmitStopPoint(irs.func()->decl->loc);
+    auto exec = irs.ir->CreateCall(
+        beginFn, frame, {llvm::OperandBundleDef("funclet", cleanuppad)}, "");
+    createBranch(exec, copybb, cleanupret, cleanupbb);
+  }
 
   return cleanupbb;
 }

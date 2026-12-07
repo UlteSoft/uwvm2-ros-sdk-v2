@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "checksums": "https://nodejs.org/dist/v22.22.3/SHASUMS256.txt",
+  "checksums_sha256": "b99296390cb403042da79c14d81e681076a9ac03af062d13f840dadc4ec751b3",
+  "hosts": {
+    "linux-x86_64": {
+      "provider": "nodejs",
+      "version": "v22.22.3",
+      "url": "https://nodejs.org/dist/v22.22.3/node-v22.22.3-linux-x64.tar.xz",
+      "package_bytes": 31059464,
+      "package_sha256": "2e5d13569282d016861fae7c8f935e741693c269101a5bebcf761a5376d1f99f",
+      "member": "node-v22.22.3-linux-x64/bin/node",
+      "bytes": 124819136,
+      "sha256": "e6ec2c188d83d813f81f2de8aea084d74dce603ac1abedd0a30ad941b10087b2",
+      "license_member": "node-v22.22.3-linux-x64/LICENSE",
+      "license_bytes": 145485,
+      "license_sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4"
+    },
+    "linux-aarch64": {
+      "provider": "nodejs",
+      "version": "v22.22.3",
+      "url": "https://nodejs.org/dist/v22.22.3/node-v22.22.3-linux-arm64.tar.xz",
+      "package_bytes": 30238428,
+      "package_sha256": "1c4a9933a5e45bc88f54f70b5f91232c127ec49f1a5989d23fb85824c7adf9b7",
+      "member": "node-v22.22.3-linux-arm64/bin/node",
+      "bytes": 122097112,
+      "sha256": "41c1ec75816937af3893453a82b1535c566c65b682c67fbc59a0546b27c027bd",
+      "license_member": "node-v22.22.3-linux-arm64/LICENSE",
+      "license_bytes": 145485,
+      "license_sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4"
+    },
+    "linux-armhf": {
+      "provider": "nodejs",
+      "version": "v22.22.3",
+      "url": "https://nodejs.org/dist/v22.22.3/node-v22.22.3-linux-armv7l.tar.xz",
+      "package_bytes": 26356676,
+      "package_sha256": "556e3a339c960d1e3cef3d7244ffaf88e1fa0df757f6fd545c59587603fdd8f1",
+      "member": "node-v22.22.3-linux-armv7l/bin/node",
+      "bytes": 107447920,
+      "sha256": "5df5f9230b1e695e11a974d3fe0232deb7551f51d93db58c188f4706ed41f36e",
+      "license_member": "node-v22.22.3-linux-armv7l/LICENSE",
+      "license_bytes": 145485,
+      "license_sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4"
+    },
+    "linux-i686": {
+      "provider": "debian",
+      "version": "v20.19.2",
+      "debian_version": "20.19.2+dfsg-1",
+      "pool_path": "pool/main/n/nodejs/nodejs_20.19.2+dfsg-1_i386.deb",
+      "package_bytes": 352260,
+      "package_sha256": "b4e128a0888733990e46445eb98bf2f245ce3b4ff75d023343191a31dc127f01",
+      "member": "usr/bin/node",
+      "bytes": 13672,
+      "sha256": "a017b281fd033214f618ee4cf1b64ac73cc2e192e9ac576ed19acc75bbf93aa0"
+    },
+    "linux-arm": {
+      "provider": "debian",
+      "version": "v20.19.2",
+      "debian_version": "20.19.2+dfsg-1",
+      "pool_path": "pool/main/n/nodejs/nodejs_20.19.2+dfsg-1_armel.deb",
+      "package_bytes": 352308,
+      "package_sha256": "aab2b962336ffca96ba199583842d78a7ce3e934b11575787d9ec325e2d4fd00",
+      "member": "usr/bin/node",
+      "bytes": 66972,
+      "sha256": "93bf7ef242d052e388af84cdd381223ad71b91516ec4c63b4d47ab9b68d972dd"
+    }
+  }
+}

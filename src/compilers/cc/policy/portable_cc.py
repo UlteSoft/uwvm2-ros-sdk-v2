@@ -52,6 +52,8 @@ def library_entries(target):
         path = PurePosixPath(name)
         if path == builtin or (path.parent == guest_lib and path.suffix in (".a", ".o")):
             result[name] = Path(profile.flavor) / path.name
+        elif path.parent == guest_lib / "sjlj" and path.suffix in (".a", ".o"):
+            result[name] = Path(profile.flavor) / "sjlj" / path.name
     if len(set(result.values())) != len(result):
         raise ValueError("the target contains colliding public library names")
     return result
@@ -105,25 +107,20 @@ def verify_public_headers(sdk, receipt, target):
 
 
 def target_profile(target):
-    fields = target["guest_profile"]
-    profile = Profile(**{key: fields[key] for key in Profile.__dataclass_fields__})
-    if (fields != profile.to_dict() or target["triple"] != profile.triple
-            or target["profile"] != profile.exceptions or target["threads"] is not profile.threads):
+    profile = Profile.from_receipt(target["guest_profile"])
+    if (target["triple"] != profile.triple or target["profile"] != profile.exceptions
+            or target["threads"] is not profile.threads):
         raise ValueError("inconsistent profile in sysroot receipt")
     return profile
 
 
 def library_key(profile):
-    # Existing default packages have their receipt and headers at the triple root.
-    if profile.flavor == "core3.0-eh-mte":
-        return profile.triple
     return profile.triple + "/" + profile.flavor
 
 
 def package_directory(sdk, key):
     """Locate the compiler resource package and producer receipt for one profile."""
-    triple, _, flavor = key.partition("/")
-    return sdk / SYSROOTS / triple / (flavor or "core3.0-eh-mte")
+    return sdk / SYSROOTS / key
 
 
 def available(sdk):
@@ -140,11 +137,12 @@ def libraries(manifest):
         raise ValueError("unrecognized portable compiler distribution")
     if not isinstance(entries, dict) or not entries:
         raise ValueError("empty portable library catalog")
-    key_pattern = r"wasm(?:32|64)-wasip1(?:-threads)?"
+    key_pattern = r"wasm(?P<width>32|64)-wasip1(?:-threads)?"
     if manifest["format"] in ("wros-native-cc-v3", "wros-native-cc-v4"):
-        key_pattern += r"(?:/core[123]\.0-(?:noeh|eh)-(?:nomte|mte))?"
+        key_pattern += r"(?:/core[123]\.0-(?:noeh|eh)-(?:nomte|mte)(?:-adm(?P<adm>[1-9][0-9]?))?)?"
     for key, entry in entries.items():
-        if not re.fullmatch(key_pattern, key):
+        match = re.fullmatch(key_pattern, key)
+        if not match or int(match.groupdict().get("adm") or 0) >= int(match["width"]):
             raise ValueError("invalid sysroot catalog key " + key)
         fields = {"archive", "archive_sha256", "sysroots_sha256"}
         if "public_headers" in entry:
@@ -174,9 +172,11 @@ def published_pair(toolchain, receipt, profile, compiler_sha256, producer_sha256
             and digest(receipt) == entry["sysroots_sha256"])
 
 
-def prepare(sdk, verify=False, language="cpp", triple="wasm32-wasip1", *, profile=None):
+def prepare(sdk, verify=False, language="cpp", triple=None, *, profile=None):
     # A target rebuild publishes under this same directory lock. Each reader sees
     # matching receipts, headers and archives while it assembles its compiler paths.
+    if triple is None and profile is None:
+        profile = Profile()
     lock = os.open(sdk, os.O_RDONLY | os.O_DIRECTORY)
     try:
         fcntl.flock(lock, fcntl.LOCK_EX if verify else fcntl.LOCK_SH)

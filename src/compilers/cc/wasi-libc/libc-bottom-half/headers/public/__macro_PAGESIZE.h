@@ -20,7 +20,9 @@
 extern char __wasm_first_page_end;
 // The linker supplies a number through the symbol address. Its value may
 // coincide with tagged storage that belongs to an unrelated data object.
-#if __has_feature(memtag_globals) && __has_builtin(__builtin_wasm_memtag_untag)
+#if defined(__wasm_adm_bits__) && __wasm_adm_bits__ > 0 && __has_builtin(__builtin_wasm_memory_offset)
+#define PAGESIZE ((unsigned long)__builtin_wasm_memory_offset(&__wasm_first_page_end))
+#elif __has_feature(memtag_globals) && __has_builtin(__builtin_wasm_memtag_untag)
 #define PAGESIZE ((unsigned long)__builtin_wasm_memtag_untag(0, &__wasm_first_page_end))
 #else
 #define PAGESIZE ((unsigned long)&__wasm_first_page_end)

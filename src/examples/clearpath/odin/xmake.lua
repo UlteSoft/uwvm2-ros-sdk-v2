@@ -1,0 +1,11 @@
+set_project("clearpath-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("clearpath-observation")
+    set_kind("binary")
+    set_language("odin")
+    set_ros_platform("clearpath")
+    add_files("main.odin")
+    set_wros_test_queries("odin-runtime")
+    add_wros_tests("int", "aot")
+target_end()

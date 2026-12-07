@@ -1,0 +1,113 @@
+{
+  "project": "Perl",
+  "url": "https://github.com/Perl/perl5",
+  "tag": "v5.42.0",
+  "commit": "5551b97c3be30b899397b99d57993a39d13294f1",
+  "tree": "22cde559bc6b06b5a6fef77e6b5fac7f13ddebca",
+  "license": "Artistic-1.0-Perl OR GPL-1.0-or-later",
+  "license_paths": [
+    "upstream/Artistic",
+    "upstream/Copying"
+  ],
+  "archive_url": "https://codeload.github.com/Perl/perl5/tar.gz/5551b97c3be30b899397b99d57993a39d13294f1",
+  "archive_sha256": "ad9fbdb49fdf346d96715a94f1c9662877d2062ea028cd457a405f1a0536d00c",
+  "retained_files": 6885,
+  "omitted_paths": [
+    ".github/CONTRIBUTING.pod",
+    ".github/ISSUE_TEMPLATE/01-perlbug-core.md",
+    ".github/ISSUE_TEMPLATE/02-perlbug-docs.md",
+    ".github/ISSUE_TEMPLATE/config.yml",
+    ".github/README.md",
+    ".github/pull_request_template.md",
+    ".github/workflows/detect-conflicts.yml",
+    ".github/workflows/irc-notifications.yaml",
+    ".github/workflows/testsuite.yml"
+  ],
+  "git_blobs_sha256": "7ce9e85867faaab56925acb3bdbc692c8211aff3a6236016c4b5bc0c6921e3c8",
+  "local_changes": [
+    {
+      "path": "cop.h",
+      "upstream_git_blob": "a1d1ffba3c5efeedfa868bdbcd060e36cbd3487e",
+      "git_blob": "89ed3b2e187f54ed788f34bee2c86daee8b8305c",
+      "sha256": "cb09cc45ef33d3313d3d40cdc1ffbdbb84e5d74267708f4e52a17d6d67e389fb",
+      "purpose": "Own each tagged no-EH Wasm continuation on the heap from JMPENV_PUSH through JMPENV_POP."
+    },
+    {
+      "path": "dist/threads/threads.xs",
+      "upstream_git_blob": "84ad4879b6632a9287b544b05a2bbeeb8d032272",
+      "git_blob": "62ebaadcbd384316612f184b61f336d479553c54",
+      "sha256": "340650eb594092b4760f49b989ab63b47ccd9b9d87e42154323b8dda5fb4583a",
+      "purpose": "Use the synchronous signal model on WASIp1 when creating, joining and destroying interpreter threads."
+    },
+    {
+      "path": "doio.c",
+      "upstream_git_blob": "d0681ad6ccbe4219ff11b5eb49f503ca00c80d52",
+      "git_blob": "edc5872b9f4cd0fc5af745849a200008038f1078",
+      "sha256": "97abe4c83d436981e6b77452bc210816ca81411d4585739766b9d55c38f11653",
+      "purpose": "Report unavailable Preview 1 exec and private in-place editing through Perl's failure path."
+    },
+    {
+      "path": "iperlsys.h",
+      "upstream_git_blob": "8db70506019fa589efa0252a73e15e7efabbdb3f",
+      "git_blob": "a86982574707358be9cace9d67f38d8799799948",
+      "sha256": "710380c19d6c00c489ed0e53d4b4e2e2af03fb7061304d76536575a59db82461",
+      "purpose": "Report absent Preview 1 process replacement, credential mutation and child waiting through errno."
+    },
+    {
+      "path": "mg.c",
+      "upstream_git_blob": "98da1f15910c65699159b0a62096b1da0e760406",
+      "git_blob": "d16db5a07f2b7381b20c99329787d6cd145a8478",
+      "sha256": "ef45160fc4e520069ba8f360380fceac48f76852378b368c98ed73b8fc8cfa27",
+      "purpose": "Expose unavailable Preview 1 user and group variables as undef and keep emulated signals on their originating Perl thread."
+    },
+    {
+      "path": "miniperlmain.c",
+      "upstream_git_blob": "38951e00275395a47a8bc36a1ea622bc9bd2a65c",
+      "git_blob": "780490dd3f3f605c92144752cd12e1a93ef8ab7f",
+      "sha256": "e2be9d23c71ad2d19e756dbe777fe9c7df3ed71e7b1dbcd6f1ac4fd2579eaf02",
+      "purpose": "Register the statically linked mro XS and the ithread modules, shared values, attributes and their XS dependencies."
+    },
+    {
+      "path": "perl.c",
+      "upstream_git_blob": "a8e50b73b15f1dfda4c30fd352c6b9a3fa5c646e",
+      "git_blob": "4784bfb0ef9ddb0d4b90440ac851ba4fc5d13b2a",
+      "sha256": "77dc9fbb0b8a1178d21cd145011f0bf344220c6d2a6abb7059dcdda1f7a7719e",
+      "purpose": "Resolve command-local entry points and search roots; preserve PerlIO standard streams for command-line source."
+    },
+    {
+      "path": "perlio.c",
+      "upstream_git_blob": "97415f8fa8101dd06c72a2b0a78ba46da0836762",
+      "git_blob": "07070742f3ebf6e290b97dd9114bcaae2bf506a2",
+      "sha256": "27aa2f6a4a4fa37306cff6696e7c870c1df030e572ae2ee9fd6885055716bb19",
+      "purpose": "Respect WASIp1 stream rights at buffer setup and reject unavailable private temporary files."
+    },
+    {
+      "path": "pp_ctl.c",
+      "upstream_git_blob": "0eb57e71282aac2e2dc3429a3143dd35e447e211",
+      "git_blob": "9c9af05a76c559d26ae6b3f93ba02cb2089cea7e",
+      "sha256": "b607f7b15a69eb0c1dc11ec878f4c744801bb902cb3d906b549f90a7557ddb95",
+      "purpose": "Use the interpreter's read-only named source roots for project require and do, preserving normal filesystem lookup elsewhere."
+    },
+    {
+      "path": "pp_sys.c",
+      "upstream_git_blob": "881fc7baa497fb43f8d233ec24aca934dc586ceb",
+      "git_blob": "a0a373db3af3dbc9ce345e4a89eaf8b1fc29eb38",
+      "sha256": "7b7c0390b1cbb2ccda19c4da2884a503fef872a4a80651fbca9be2f6149c050d",
+      "purpose": "Expose the lack of process spawning through Perl system's normal failure status."
+    },
+    {
+      "path": "unixish.h",
+      "upstream_git_blob": "cbedd8f5021469ceadc349d6b02adb913402e3b6",
+      "git_blob": "19a13984badccea9e42cb81a1fd4f49640b2f280",
+      "sha256": "d1794a95e05897889269179fbe27779e8cc294619f25f28cec9f8598d4a78cf1",
+      "purpose": "Describe Preview 1 process and account facilities accurately and use the C abort primitive."
+    },
+    {
+      "path": "util.c",
+      "upstream_git_blob": "7cf7a7629536203f2390f2fda6d726b526693373",
+      "git_blob": "dd7f50d133d52e522a11602385167bc9aabaaed6",
+      "sha256": "f52d085aa62c4897564d0cbe5a54ba578d105cb8c2f2f4d44e1b37962cadf1e5",
+      "purpose": "Deliver a pending emulated signal to the current interpreter with the standard C raise function."
+    }
+  ]
+}

@@ -1,12 +1,14 @@
 # C++ guest projects
 
+[Typed pointers, secondary memories and imports](../cfamily-linear-memories.md)
+
 Install the C++ selection with `--language cpp`, then set `UWVM_ROS_SDK_ROOT` and `WROS_VM` as described in the [installation guide](../install-xmake.md). The native `wrcc` driver finds the installed C++ headers and the selected platform's public headers. The `examples/cpp` project checks the guest ABI version. Run the compiler from a copy of that directory.
 
 ```sh
 "$UWVM_ROS_SDK_ROOT/bin/wrcc" --reactor --export _start --std c++20 main.cpp -o guest.wasm
 ```
 
-The available `--std` values are `c++98`, `c++03`, `c++11`, `c++14`, `c++17`, `c++20`, `c++23` and `c++26`. Xmake takes the same value in `set_wros_profile({std = "c++98"})`. Each domain has its own header. Include `<uwrosv2/scene.hpp>` to access the full interface. Guest calls return a VM status or a typed result such as `result<uint64_t>`. When compiling against both language interfaces, add the C selection's `include/u2rosv2/universal/c` to the C++ project's include directories. The C and C++ headers declare calls as `throw()` in C++98/03 and `noexcept` from C++11 onward. The bundled profile enables Wasm EH and Herbceptions. Xmake exposes these as the independent fields `eh` and `herbceptions`.
+The available `--std` values are `c++98`, `c++03`, `c++11`, `c++14`, `c++17`, `c++20`, `c++23` and `c++26`. Xmake takes the same value in `set_wros_profile({std = "c++98"})`. Each domain has its own header. Include `<uwrosv2/scene.hpp>` to access the full interface. Guest calls return a VM status or a typed result such as `result<uint64_t>`. When compiling against both language interfaces, add the C selection's `include/u2rosv2/universal/c` to the C++ project's include directories. The C and C++ headers declare calls as `throw()` in C++98/03 and `noexcept` from C++11 onward. The bundled `wasm64_adm16` profile enables MTE instrumentation, C++ Herbceptions and standard Wasm EH, with threads disabled. Use `--no-eh` to disable native `throw` and `catch`. Use `--no-herbceptions` to disable typed error returns. Xmake exposes the independent fields `eh` and `herbceptions`.
 
 The SDK ships the libc++ headers as files in `include/sysroot/c++/`, including `vector`, `string` and the Herbceptions extension `herbceptions/error`. Use their usual include names, such as `<vector>` or `<herbceptions/error>`. The driver selects the libc++ configuration for the requested thread model.
 

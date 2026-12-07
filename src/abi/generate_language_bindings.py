@@ -9,6 +9,7 @@ sys.dont_write_bytecode = True
 from language_contract import comment, domains
 from ecmascript_bindings import render as ecmascript
 from wat_bindings import render as wat
+from all_languages_universal import render_all as all_universal
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = Path("include/u2rosv2/universal/as/uwrosv2")
@@ -52,7 +53,7 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     contract = json.loads((ROOT / "src/abi/contract.json").read_bytes())
-    files = {**assemblyscript(contract), **ecmascript(contract), **wat(contract)}
+    files = {**assemblyscript(contract), **ecmascript(contract), **wat(contract), **all_universal(contract)}
     changed = []
     for path, contents in files.items():
         target = ROOT / path

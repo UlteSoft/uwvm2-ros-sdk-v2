@@ -44,29 +44,37 @@ public class ShadowStackTransformer {
     }
 
     public void apply(Program program, MethodReader method) {
+        apply(program, method, null);
+    }
+
+    public void apply(Program program, MethodReader method, List<CallSiteDescriptor> softwareCallSites) {
         if (!characteristics.isManaged(method.getReference())) {
             return;
         }
 
         int shadowStackSize = gcContributor.contribute(program, method);
-        var exceptions = false;
-        outer: for (BasicBlock block : program.getBasicBlocks()) {
-            if (!block.getTryCatchBlocks().isEmpty()) {
-                exceptions = true;
-                break;
-            }
-            for (Instruction insn : block) {
-                if (ExceptionHandlingUtil.isCallInstruction(characteristics, insn)) {
-                    exceptions = true;
-                    break outer;
-                }
-            }
-        }
-
+        boolean exceptions = softwareCallSites != null
+                ? new ExceptionHandlingShadowStackContributor(characteristics, softwareCallSites,
+                        method.getReference(), program).contribute()
+                : hasExceptionalCalls(program);
         if (shadowStackSize > 0 || exceptions) {
             addStackAllocation(program, shadowStackSize);
             addStackRelease(program, shadowStackSize);
         }
+    }
+
+    private boolean hasExceptionalCalls(Program program) {
+        for (BasicBlock block : program.getBasicBlocks()) {
+            if (!block.getTryCatchBlocks().isEmpty()) {
+                return true;
+            }
+            for (Instruction insn : block) {
+                if (ExceptionHandlingUtil.isCallInstruction(characteristics, insn)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void addStackAllocation(Program program, int maxDepth) {

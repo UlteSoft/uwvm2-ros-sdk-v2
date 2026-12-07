@@ -474,6 +474,21 @@ func (b *Builder) build(ctx context.Context, a *Action) (err error) {
 		bit(needCovMetaFile, needCovMeta) |
 		bit(needCompiledGoFiles, b.NeedCompiledGoFiles)
 
+	// wrgo selects the verified archives for this exact guest profile. The
+	// native compiler's cache key varies by host, even though these objects
+	// contain only guest code and are reusable across all supported hosts.
+	if dir := os.Getenv("WROS_GO_STDLIB"); dir != "" && cfg.Goos == "wasip1" &&
+		cfg.Goarch == "wasm" && p.Goroot && p.Standard && p.Error == nil && need == needBuild && !cfg.BuildA {
+		archive := filepath.Join(dir, filepath.FromSlash(p.ImportPath)+".a")
+		id, err := buildid.ReadFile(archive)
+		if err != nil || id == "" {
+			return fmt.Errorf("invalid WROS standard package archive %s", archive)
+		}
+		a.built, a.buildID = archive, id
+		p.Export, p.BuildID = archive, id
+		return nil
+	}
+
 	if !p.BinaryOnly {
 		if b.useCache(a, b.buildActionID(a), p.Target, need&needBuild != 0) {
 			// We found the main output in the cache.

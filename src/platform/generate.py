@@ -4,7 +4,8 @@ from pathlib import Path
 from bindings import c_example, c_header, rust_example, rust_header
 from model import Record
 from script_bindings import as_example, as_module, es_example, es_module
-from wat import wat_module
+from wat import private_memory, wat_module
+from all_languages_platform import generate_extra_languages, generate_unitree_extra_languages
 
 ROOT = Path(__file__).resolve().parents[2]
 LANGUAGES = {"c": "c", "cpp": "cpp", "rust": "rs", "wat": "wat", "as": "ts", "js": "mjs", "typescript": "ts"}
@@ -34,9 +35,11 @@ def xmake(platform, language, ext):
              f'target("{platform}-observation")', '    set_kind("binary")',
              f'    set_language("{language}")', f'    set_ros_platform("{platform}")']
     if language == "as":
-        lines.append("    set_wros_profile({as_driver = true})")
+        lines.append('    set_wros_profile({as_driver = true, abi = "wasm32"})')
+    elif language == "rust":
+        lines.append("    set_wros_profile({reactor = true})")
     elif language in ("js", "typescript"):
-        lines.append('    set_wros_test_queries("realtime-clock")')
+        lines.append('    set_wros_test_queries("realtime-clock", "js-runtime")')
     lines += [f'    add_files("main.{ext}")', '    add_wros_tests("int", "aot")', "target_end()", ""]
     return "\n".join(lines)
 
@@ -140,6 +143,7 @@ def generate(record):
         write(f"{public}/{name}", header)
         write(f"{project}/main.{extension}", main)
         write(f"{project}/xmake.lua", xmake(p, lang, extension))
+    generate_extra_languages(record, ROOT, write)
 
 
 def index(specs, zh):
@@ -166,10 +170,12 @@ if __name__ == "__main__":
     specs = json.loads((ROOT / "src/platform/observations.json").read_bytes())
     for platform, spec in specs.items():
         generate(Record(platform, spec))
+    generate_unitree_extra_languages(ROOT, write)
     for lang in ("as", "js", "typescript"):
         write(f"src/examples/unitree/{lang}/xmake.lua", xmake("unitree", lang, LANGUAGES[lang]))
     library = (ROOT / "include/u2rosv2/platform/unitree/wat/go2_low_state.wat").read_text()
     fixture = (ROOT / "src/platform/unitree_example.inc").read_text()
-    write("src/examples/unitree/wat/main.wat", library.rstrip().removesuffix(")") + fixture + ")\n")
+    prefix, functions = library.rstrip().removesuffix(")").split(private_memory("1 1", example=False))
+    write("src/examples/unitree/wat/main.wat", prefix + private_memory("1 1", example=True) + functions + fixture + ")\n")
     for zh in (False, True):
         write("platform/README.zh.md" if zh else "platform/README.md", index(specs, zh))

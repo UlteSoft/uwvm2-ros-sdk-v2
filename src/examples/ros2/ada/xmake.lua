@@ -1,0 +1,12 @@
+set_project("ros2-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("ros2-observation")
+    set_kind("binary")
+    set_language("ada")
+    set_ros_platform("ros2")
+    set_wros_entry("main.adb")
+    add_files("main.adb")
+    set_wros_test_queries("ada-runtime")
+    add_wros_tests("int", "aot")
+target_end()

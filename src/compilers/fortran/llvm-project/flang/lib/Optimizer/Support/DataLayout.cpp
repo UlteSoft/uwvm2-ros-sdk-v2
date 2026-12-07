@@ -15,16 +15,39 @@
 #include "mlir/Interfaces/DataLayoutInterfaces.h"
 #include "mlir/Support/LLVM.h"
 #include "mlir/Target/LLVMIR/Import.h"
+#include "llvm/ADT/SmallVector.h"
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/IR/DataLayout.h"
 
 namespace {
+static mlir::DataLayoutSpecInterface
+translateFIRDataLayout(const llvm::DataLayout &dl, mlir::MLIRContext *context) {
+  llvm::StringRef layout = dl.getStringRepresentation();
+  if (!layout.contains(".."))
+    return mlir::translateDataLayout(dl, context);
+
+  // FIR uses the primary linear-memory pointer layout. DLTI represents
+  // individual address spaces, so keep explicit Wasm memory ranges in the
+  // LLVM data layout attribute without adding them to the FIR spec.
+  llvm::SmallVector<llvm::StringRef> entries;
+  layout.split(entries, '-');
+  llvm::SmallVector<llvm::StringRef> firEntries;
+  for (llvm::StringRef entry : entries) {
+    llvm::StringRef key = entry.split(':').first;
+    if (!key.starts_with("p") || !key.contains(".."))
+      firEntries.push_back(entry);
+  }
+  return mlir::translateDataLayout(llvm::DataLayout(llvm::join(firEntries, "-")),
+                                   context);
+}
+
 template <typename ModOpTy>
 static void setDataLayout(ModOpTy mlirModule, const llvm::DataLayout &dl) {
   mlir::MLIRContext *context = mlirModule.getContext();
   mlirModule->setAttr(
       mlir::LLVM::LLVMDialect::getDataLayoutAttrName(),
       mlir::StringAttr::get(context, dl.getStringRepresentation()));
-  mlir::DataLayoutSpecInterface dlSpec = mlir::translateDataLayout(dl, context);
+  mlir::DataLayoutSpecInterface dlSpec = translateFIRDataLayout(dl, context);
   mlirModule->setAttr(mlir::DLTIDialect::kDataLayoutAttrName, dlSpec);
 }
 

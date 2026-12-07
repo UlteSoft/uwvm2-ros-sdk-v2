@@ -22,6 +22,9 @@
 #else
 #include <unistd.h>
 #endif
+#ifdef __wasi__
+#include <limits.h>
+#endif
 
 namespace Fortran::runtime::io {
 
@@ -29,6 +32,55 @@ void OpenFile::set_path(OwningPtr<char> &&path, std::size_t bytes) {
   path_ = std::move(path);
   pathLength_ = bytes;
 }
+
+#ifdef __wasi__
+// WASIp1 has no mkstemp. Respect the guest's scratch preopen and never
+// open or unlink an existing name. The descriptor outlives its directory entry.
+static int OpenWasiScratchFile() {
+  const char *directory{std::getenv("TMPDIR")};
+  if (!directory || !*directory) {
+    directory = "/scratch";
+  }
+  char path[PATH_MAX];
+  constexpr char prefix[]{"/.flang-"};
+  unsigned char random[16];
+  const std::size_t length{std::strlen(directory)};
+  if (length > sizeof path - sizeof prefix - 2 * sizeof random) {
+    errno = ENAMETOOLONG;
+    return -1;
+  }
+  std::memcpy(path, directory, length);
+  std::memcpy(path + length, prefix, sizeof prefix - 1);
+  char *digits{path + length + sizeof prefix - 1};
+  digits[2 * sizeof random] = '\0';
+  constexpr char hex[]{"0123456789abcdef"};
+  for (unsigned attempt{0}; attempt < 100; ++attempt) {
+    if (::getentropy(random, sizeof random) != 0) {
+      return -1;
+    }
+    for (std::size_t j{0}; j < sizeof random; ++j) {
+      digits[2 * j] = hex[random[j] >> 4];
+      digits[2 * j + 1] = hex[random[j] & 15];
+    }
+    int fd{::open(path, O_CREAT | O_EXCL | O_RDWR, 0600)};
+    if (fd < 0) {
+      if (errno == EEXIST) {
+        continue;
+      }
+      return -1;
+    }
+    if (::unlink(path) == 0) {
+      return fd;
+    }
+    int error{errno};
+    ::close(fd);
+    errno = error;
+    return -1;
+  }
+  errno = EEXIST;
+  return -1;
+}
+#endif
 
 static int openfile_mkstemp(IoErrorHandler &handler) {
 #ifdef _WIN32
@@ -47,6 +99,8 @@ static int openfile_mkstemp(IoErrorHandler &handler) {
   }
   int fd{::_open(tempFileName, _O_CREAT | _O_BINARY | _O_TEMPORARY | _O_RDWR,
       _S_IREAD | _S_IWRITE)};
+#elif defined(__wasi__)
+  int fd{OpenWasiScratchFile()};
 #else
   char path[]{"/tmp/Fortran-Scratch-XXXXXX"};
   int fd{::mkstemp(path)};
@@ -54,7 +108,7 @@ static int openfile_mkstemp(IoErrorHandler &handler) {
   if (fd < 0) {
     handler.SignalErrno();
   }
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__wasi__)
   ::unlink(path);
 #endif
   return fd;

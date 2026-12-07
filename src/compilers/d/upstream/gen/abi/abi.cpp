@@ -113,15 +113,27 @@ bool TargetABI::isAggregate(Type *t) {
   //        by runtime functions, for which we don't apply the rewrites yet
   //        when calling them
   return ty == TY::Tstruct || ty == TY::Tsarray ||
-         /*ty == TY::Tarray ||*/ ty == TY::Tdelegate || t->isComplex();
+         /*ty == TY::Tarray ||*/ ty == TY::Tdelegate || isComplex(t);
 }
 
-bool TargetABI::isPOD(Type *t, bool excludeStructsWithCtor) {
+bool TargetABI::isPOD(Type *t, bool msvcSemantics) {
   t = t->baseElemOf();
   if (t->ty != TY::Tstruct)
     return true;
   StructDeclaration *sd = static_cast<TypeStruct *>(t)->sym;
-  return sd->isPOD() && !(excludeStructsWithCtor && sd->ctor);
+  if (!dmd::isPOD(sd))
+    return false;
+  if (msvcSemantics) {
+    // any ctor makes the struct a non-POD
+    if (sd->ctor)
+      return false;
+    // any non-public field makes it a non-POD
+    for (auto vd : sd->fields) {
+      if (vd->visible().kind < Visibility::public_)
+        return false;
+    }
+  }
+  return true;
 }
 
 bool TargetABI::canRewriteAsInt(Type *t, bool include64bit) {
@@ -158,11 +170,7 @@ llvm::CallingConv::ID TargetABI::callingConv(FuncDeclaration *fdecl) {
 void TargetABI::setUnwindTableKind(llvm::Function *fn) {
   llvm::UWTableKind kind = defaultUnwindTableKind();
   if (kind != llvm::UWTableKind::None) {
-#if LDC_LLVM_VER >= 1600
     fn->setUWTableKind(kind);
-#else
-    fn->setUWTableKind(kind);
-#endif
   }
 }
 
@@ -273,8 +281,12 @@ TargetABI *TargetABI::getTarget() {
   case llvm::Triple::riscv64:
     return getRISCV64TargetABI();
   case llvm::Triple::ppc:
+    return getPPCTargetABI(false);
   case llvm::Triple::ppc64:
-    return getPPCTargetABI(global.params.targetTriple->isArch64Bit());
+    // FreeBSD powerpc64 is big-endian but uses the ELFv2 ABI, like ppc64le
+    if (global.params.targetTriple->isOSFreeBSD())
+      return getPPC64LETargetABI();
+    return getPPCTargetABI(true);
   case llvm::Triple::ppc64le:
     return getPPC64LETargetABI();
   case llvm::Triple::aarch64:
@@ -285,10 +297,8 @@ TargetABI *TargetABI::getTarget() {
   case llvm::Triple::thumb:
   case llvm::Triple::thumbeb:
     return getArmTargetABI();
-#if LDC_LLVM_VER >= 1600
   case llvm::Triple::loongarch64:
     return getLoongArch64TargetABI();
-#endif // LDC_LLVM_VER >= 1600
   case llvm::Triple::wasm32:
   case llvm::Triple::wasm64:
     return getWasmTargetABI();

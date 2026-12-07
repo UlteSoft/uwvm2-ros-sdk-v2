@@ -319,6 +319,9 @@ std::vector<std::pair<uint64_t, uint64_t>> collectMemtagGlobals() {
       globals.push_back({data->getVA(/*absolute=*/true), data->getSize()});
     }
   }
+  if (ctx.arg.memtagMemory && !ctx.arg.relocatable && !ctx.isPic &&
+      ctx.arg.memtagNullGuardEnd >= 16)
+    globals.push_back({0, ctx.arg.memtagNullGuardEnd});
   llvm::sort(globals);
   globals.erase(llvm::unique(globals), globals.end());
   return globals;

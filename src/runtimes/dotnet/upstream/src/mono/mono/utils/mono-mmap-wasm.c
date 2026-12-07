@@ -35,7 +35,7 @@
 int
 mono_pagesize (void)
 {
-	return 16384;
+	return MONO_WASM_PAGE_SIZE;
 }
 
 int

@@ -4205,8 +4205,8 @@ marshal_get_managed_wrapper (MonoMethod *method, MonoClass *delegate_klass, Mono
 		MonoClass *swift_self = mono_class_try_get_swift_self_class ();
 		MonoClass *swift_error = mono_class_try_get_swift_error_class ();
 		MonoClass *swift_indirect_result = mono_class_try_get_swift_indirect_result_class ();
-		swift_lowering = g_newa (SwiftPhysicalLowering, sig->param_count);
-		swift_sig_to_csig_mp = g_newa (int, sig->param_count);
+		swift_lowering = g_new (SwiftPhysicalLowering, sig->param_count);
+		swift_sig_to_csig_mp = g_new (int, sig->param_count);
 		GArray *new_params = g_array_sized_new (FALSE, FALSE, sizeof (MonoType*), csig->param_count);
 		int new_param_count = 0;
 
@@ -4316,6 +4316,8 @@ marshal_get_managed_wrapper (MonoMethod *method, MonoClass *delegate_klass, Mono
 	}
 
 	get_marshal_cb ()->emit_managed_wrapper (mb, invoke_sig, mspecs, &m, method, target_handle, runtime_init_callback, error);
+	g_free (swift_sig_to_csig_mp);
+	g_free (swift_lowering);
 
 	res = NULL;
 	if (is_ok (error)) {

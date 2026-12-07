@@ -84,7 +84,7 @@ Macros:
 
 Note:
 Most of the functionality in this module is not available on iOS, tvOS
-and watchOS. The only functions available on those platforms are:
+, watchOS, and WASI. The only functions available on those platforms are:
 $(LREF environment), $(LREF thisProcessID) and $(LREF thisThreadID).
 */
 module std.process;
@@ -148,7 +148,8 @@ private
     {
         import core.sys.posix.unistd : getEnvironPtr = environ;
 
-        @system unittest
+        version (WASI) {} // WASI is single-threaded
+        else @system unittest
         {
             import core.thread : Thread;
             new Thread({assert(getEnvironPtr !is null);}).start();
@@ -636,8 +637,8 @@ private:
     }
 }
 
-
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     int pidA, pidB;
     ThreadID tidA, tidB;
@@ -667,6 +668,8 @@ package(std) string uniqueTempPath() @safe
         randomUUID().toString());
 }
 
+version (WASI) {}
+else:
 
 version (iOSDerived) {}
 else:
@@ -1247,8 +1250,19 @@ private Pid spawnProcessPosix(scope const(char[])[] args,
     else
     {
         closePipeWriteEnds();
+
+        T retryInterrupted(T)(scope T delegate() syscall)
+        {
+            import core.stdc.errno : errno, EINTR;
+            T result;
+            do
+                result = syscall();
+            while (result == -1 && .errno == EINTR);
+            return result;
+        }
+
         auto status = InternalError.noerror;
-        auto readExecResult = core.sys.posix.unistd.read(forkPipe[0], &status, status.sizeof);
+        auto readExecResult = retryInterrupted(() => core.sys.posix.unistd.read(forkPipe[0], &status, status.sizeof));
         // Save error number just in case if subsequent "waitpid" fails and overrides errno
         immutable lastError = .errno;
 
@@ -1257,7 +1271,7 @@ private Pid spawnProcessPosix(scope const(char[])[] args,
             // Forked child exits right after creating second fork. So it should be safe to wait here.
             import core.sys.posix.sys.wait : waitpid;
             int waitResult;
-            waitpid(id, &waitResult, 0);
+            retryInterrupted(() => waitpid(id, &waitResult, 0));
         }
 
         if (readExecResult == -1)
@@ -1267,7 +1281,7 @@ private Pid spawnProcessPosix(scope const(char[])[] args,
         if (status != InternalError.noerror)
         {
             int error;
-            readExecResult = read(forkPipe[0], &error, error.sizeof);
+            readExecResult = retryInterrupted(() => read(forkPipe[0], &error, error.sizeof));
             string errorMsg;
             final switch (status)
             {

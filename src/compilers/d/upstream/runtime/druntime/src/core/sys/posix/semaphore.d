@@ -14,6 +14,9 @@
  */
 module core.sys.posix.semaphore;
 
+version (CRuntime_WASI) {}
+else:
+
 import core.sys.posix.config;
 import core.sys.posix.time;
 
@@ -51,7 +54,7 @@ int sem_wait(sem_t*);
 
 version (CRuntime_Glibc)
 {
-    private alias int __atomic_lock_t;
+    private alias __atomic_lock_t = int;
 
     private struct _pthread_fastlock
     {
@@ -70,7 +73,7 @@ version (CRuntime_Glibc)
 }
 else version (Darwin)
 {
-    alias int sem_t;
+    alias sem_t = int;
 
     enum SEM_FAILED = cast(sem_t*) null;
 }
@@ -92,7 +95,7 @@ else version (FreeBSD)
 }
 else version (NetBSD)
 {
-    alias size_t sem_t;
+    alias sem_t = size_t;
 
     enum SEM_FAILED = cast(sem_t*) null;
 }

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "host": "linux-arm",
+  "packages": {
+    "wrzig": {
+      "format": "tar.xz",
+      "member": "wrzig",
+      "compressed_bytes": 1466964,
+      "compressed_sha256": "0b3314dbb167b2572dc13231555900144ac9b4c2f3e420c5ba08e7285fa5d39e",
+      "bytes": 4303944,
+      "sha256": "03bc3224f97f62daf7f8a92a73687a0fc91d1d5b159199b005f5722fcaf07c7c",
+      "path": "bin/packages/linux-arm/wrzig/wrzig-03bc3224f97f62daf7f8.tar.xz",
+      "host": "linux-arm"
+    },
+    "wros-zig-mte": {
+      "format": "tar.xz",
+      "member": "wros-zig-mte",
+      "compressed_bytes": 3325140,
+      "compressed_sha256": "6c53c2f435125d27f77d033fee2da3a5d9a8203741efb33ac811a6a9a56a28f0",
+      "bytes": 12298152,
+      "sha256": "5b3dc8c17a2e13bd679b61c9d671f7e9d4d260fa7af3d88bc5a5718df8d967b3",
+      "path": "bin/packages/linux-arm/wrzig/wros-zig-mte-5b3dc8c17a2e13bd679b.tar.xz",
+      "host": "linux-arm"
+    }
+  }
+}

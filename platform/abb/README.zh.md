@@ -1,10 +1,6 @@
 # ABB
 
-C、C++、Rust 和 Go 可编解码 25 种 ABB ROS 1 消息、22 对服务请求与响应，以及公共的 Header。 [ROS1 消息与服务记录](ros1.zh.md)
-
-选择 `--platform abb --language go` 安装 `wrgo`，选择 `--platform abb --language tinygo` 安装 `wrtg`。安装结果带有完整的 Go 模块和可复制的外部 Xmake 工程。英文指南按 EGM、RAPID、StateMachine 与 RWS 分域说明接口、字节布局和握手元数据。[ABB Go 模块与安装方法](../../include/u2rosv2/platform/abb/go/README.md)
-
-选择 `--platform abb --language java` 安装原生 `wrjava` 工具链，外部工程可读取 EGM、RAPID、机器人控制器、StateMachine 状态和 GetRAPIDNum 服务正文。Java 安装和客户程序执行仍待独立验收。[Java 分域接口与外部构建](../../include/u2rosv2/platform/abb/java/README.md)
+C、C++ 和 Rust 可编解码 25 种 ABB ROS 1 消息、22 对服务请求与响应，以及公共的 Header。 [ROS1 消息与服务记录](ros1.zh.md)
 
 ## 只读观测接口
 

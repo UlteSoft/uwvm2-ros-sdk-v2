@@ -254,6 +254,14 @@ void DwarfCompileUnit::addLocationAttribute(
     if (Global && Global->hasDLLImportStorageClass())
       continue;
 
+    // Wasm address space 1 holds instance globals and reference tables.
+    // A split unit cannot relocate an arbitrary instance-global index, and
+    // DW_OP_WASM_location has no encoding for tables.
+    const bool IsWasmInstanceVar = Global && Asm->TM.getTargetTriple().isWasm() &&
+                                   Global->getAddressSpace() == 1;
+    if (IsWasmInstanceVar && (isDwoUnit() || Global->getValueType()->isArrayTy()))
+      continue;
+
     // Nothing to describe without address or constant.
     if (!Global && (!Expr || !Expr->isConstant()))
       continue;
@@ -289,7 +297,9 @@ void DwarfCompileUnit::addLocationAttribute(
                    ? FormAndOp{dwarf::DW_FORM_data4, dwarf::DW_OP_const4u}
                    : FormAndOp{dwarf::DW_FORM_data8, dwarf::DW_OP_const8u};
       };
-      if (Global->isThreadLocal()) {
+      if (IsWasmInstanceVar) {
+        DwarfExpr->addWasmGlobalLocation(Sym);
+      } else if (Global->isThreadLocal()) {
         if (Asm->TM.getTargetTriple().isWasm()) {
           // FIXME This is not guaranteed, but in practice, in static linking,
           // if present, __tls_base's index is 1. This doesn't hold for dynamic

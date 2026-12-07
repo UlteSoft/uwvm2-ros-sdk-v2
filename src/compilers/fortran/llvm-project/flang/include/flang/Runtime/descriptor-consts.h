@@ -32,6 +32,21 @@ class Descriptor;
 using SubscriptValue = ISO::CFI_index_t;
 using common::TypeCategory;
 
+// The Wasm32 CFI descriptor has a 16-byte header, three i32 fields per
+// dimension, and a 4-byte alignment. The optional addendum stores its
+// 64-bit parameters as aligned pairs of 32-bit words.
+inline constexpr std::size_t wasm32DescriptorAlignment{4};
+static constexpr RT_API_ATTRS std::size_t Wasm32DescriptorSizeInBytes(
+    int rank, bool addendum, int lengthTypeParameters) {
+  std::size_t bytes{16u + rank * 12u};
+  if (addendum || lengthTypeParameters > 0) {
+    if (lengthTypeParameters < 1)
+      lengthTypeParameters = 1;
+    bytes += 4u + static_cast<std::size_t>(lengthTypeParameters) * 8u;
+  }
+  return bytes;
+}
+
 /// Returns size in bytes of the descriptor (not the data)
 /// This must be at least as large as the largest descriptor of any target
 /// triple.

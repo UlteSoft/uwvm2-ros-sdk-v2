@@ -6,6 +6,7 @@
 #include "go_tls.h"
 #include "funcdata.h"
 #include "textflag.h"
+#include "wasm_addr.h"
 
 TEXT runtime·rt0_go(SB), NOSPLIT|NOFRAME|TOPFRAME, $0
 	// save m->g0 = g0
@@ -46,8 +47,8 @@ TEXT runtime·gogo(SB), NOSPLIT, $0-8
 
 	// Put target PC at -8(SP), wasm_pc_f_loop will pick it up
 	Get SP
-	I32Const $8
-	I32Sub
+	WasmAddrConst $8
+	WasmAddrSub
 	I64Load gobuf_pc(R0)
 	I64Store $0
 
@@ -89,7 +90,7 @@ TEXT runtime·mcall(SB), NOSPLIT, $0-8
 	I64Load (g_sched+gobuf_sp)(R2)
 	I64Const $8
 	I64Sub
-	I32WrapI64
+	WasmAddrFromI64
 	Set SP
 
 	// set arg to current g
@@ -100,13 +101,13 @@ TEXT runtime·mcall(SB), NOSPLIT, $0-8
 
 	// call fn
 	Get CTXT
-	I32WrapI64
+	WasmAddrFromI64
 	I64Load $0
 	CALL
 
 	Get SP
-	I32Const $8
-	I32Add
+	WasmAddrConst $8
+	WasmAddrAdd
 	Set SP
 
 	JMP runtime·badmcall2(SB)
@@ -129,7 +130,7 @@ TEXT runtime·systemstack(SB), NOSPLIT, $0-8
 		MOVD R0, CTXT
 
 		Get CTXT
-		I32WrapI64
+		WasmAddrFromI64
 		I64Load $0
 		JMP
 	End
@@ -167,7 +168,7 @@ TEXT runtime·systemstack(SB), NOSPLIT, $0-8
 	MOVD R0, CTXT
 
 	Get CTXT
-	I32WrapI64
+	WasmAddrFromI64
 	I64Load $0
 	CALL
 
@@ -226,12 +227,12 @@ TEXT runtime·switchToCrashStack0(SB), NOSPLIT, $0-8
 	I64Load (g_stack+stack_hi)(g)
 	I64Const $(-4*8)
 	I64Add
-	I32WrapI64
+	WasmAddrFromI64
 	Set SP
 
 	// call target function
 	Get CTXT
-	I32WrapI64
+	WasmAddrFromI64
 	I64Load $0
 	CALL
 
@@ -353,15 +354,15 @@ TEXT NAME(SB), WRAPPER, $MAXSIZE-48; \
 	If; \
 		Get SP; \
 		I64Load stackArgs+16(FP); \
-		I32WrapI64; \
-		I64Load stackArgsSize+24(FP); \
-		I32WrapI64; \
+		WasmAddrFromI64; \
+		I64Load32U stackArgsSize+24(FP); \
+		WasmAddrFromI64; \
 		MemoryCopy; \
 	End; \
 	\
 	MOVD f+8(FP), CTXT; \
 	Get CTXT; \
-	I32WrapI64; \
+	WasmAddrFromI64; \
 	I64Load $0; \
 	CALL; \
 	\
@@ -376,7 +377,7 @@ TEXT NAME(SB), WRAPPER, $MAXSIZE-48; \
 	Set RET1; \
 	\
 	Get SP; \
-	I64ExtendI32U; \
+	WasmAddrToI64; \
 	Get R0; \
 	I64Add; \
 	Set RET2; \
@@ -531,13 +532,13 @@ TEXT wasm_pc_f_loop(SB),NOSPLIT,$0
 		Loop
 			// Get PC_B & PC_F from -8(SP)
 			Get SP
-			I32Const $8
-			I32Sub
+			WasmAddrConst $8
+			WasmAddrSub
 			I32Load16U $0 // PC_B
 
 			Get SP
-			I32Const $8
-			I32Sub
+			WasmAddrConst $8
+			WasmAddrSub
 			I32Load16U $2 // PC_F
 
 			CallIndirect $0
@@ -572,8 +573,8 @@ outer:
 		Loop
 			// Get PC_F & PC_B from -8(SP)
 			Get SP
-			I32Const $8
-			I32Sub
+			WasmAddrConst $8
+			WasmAddrSub
 			I32Load16U $2 // PC_F
 			Tee R2
 
@@ -587,8 +588,8 @@ outer:
 			End
 
 			Get SP
-			I32Const $8
-			I32Sub
+			WasmAddrConst $8
+			WasmAddrSub
 			I32Load16U $0 // PC_B
 
 			Get R2 // PC_F

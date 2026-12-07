@@ -55,6 +55,13 @@ export function setTarget(options: Options, target: Target): void {
   options.target = target;
 }
 
+export function setStaticTags(options: Options, enabled: bool): void {
+  options.staticTags = enabled;
+}
+
+export const TARGET_WASM32 = Target.Wasm32;
+export const TARGET_WASM64 = Target.Wasm64;
+
 export function setRuntime(options: Options, runtime: Runtime): void {
   options.runtime = runtime;
 }

@@ -25,7 +25,78 @@
         "util"
       ],
       "omitted_paths": [],
-      "local_changes": []
+      "local_changes": [
+        {
+          "path": "cli/index.d.ts",
+          "upstream_sha256": "46e94a1c663dac157b35435566c8cc016724f41dd0ae93e32fce40f32eb7d931",
+          "modified_sha256": "03ce804de1967888d57b420c5c4d1644d71b4eb382aac5d795b30469185233b9"
+        },
+        {
+          "path": "cli/index.js",
+          "upstream_sha256": "e4d0efbcbbde6b6d958ac76b2eaa4a19edeb12e9e928dd338879456b8d0e111a",
+          "modified_sha256": "d2b87c7a633e184fc6655bd501ab78f92aac3614fac0c0257166aab0a9ad98cc"
+        },
+        {
+          "path": "cli/options.json",
+          "upstream_sha256": "8008afbd769b10e63d542e93ff9807f1053bf5d4cf20ef0fbcd2146d60df4516",
+          "modified_sha256": "45ac304845bb5c757e3fb8e3f64f44ca098e7a2e1c76dad43684f2209d611d4a"
+        },
+        {
+          "path": "scripts/build.js",
+          "upstream_sha256": "6c7c807001bce994fa2f4645da26f8988842f916920d8b4c9de82f72593af46b",
+          "modified_sha256": "1cf3b7167085c74cbbf6871d798728000250d43c66e823b292929f6dd66978e2"
+        },
+        {
+          "path": "src/builtins.ts",
+          "upstream_sha256": "472fc138a0b308f452f03b10720e0e81b3e81fff05e6539a5007b26a783ec4cc",
+          "modified_sha256": "ec468ecaff19f1f317958d46a23922a357f773c3b7fe464753d36ac918e4980f"
+        },
+        {
+          "path": "src/compiler.ts",
+          "upstream_sha256": "17a628385bef65ce6fd117ff7fe06412db9c154e78ff95d2914270fec690c44a",
+          "modified_sha256": "08bf4ab3deec4fa51f3dc25e62e592358f2f80f806d7b097253040886ea40af2"
+        },
+        {
+          "path": "src/index-wasm.ts",
+          "upstream_sha256": "513aeaaa7d062d078af643ce00ba89eb5a77fb4d9b58900a6c7702418711b1e6",
+          "modified_sha256": "3dab5b9f9e836b1f4877cda632ea3c4876ab1b46790ba03147f0c896d8372c59"
+        },
+        {
+          "path": "src/module.ts",
+          "upstream_sha256": "cd6a35acfb5f55ce1c1459444dc404e10a5aaaa1f6d9fb181df7edd889a238ce",
+          "modified_sha256": "cc7e4b1e552676742fce2a3a2f8a9a38701249f1ecb29f115aa870dd3ac5d37e"
+        },
+        {
+          "path": "std/assembly/index.d.ts",
+          "upstream_sha256": "72233c0621edd1144e5912d6ee04d31cb164a76f4473b5474064b44d0f94c06d",
+          "modified_sha256": "22b6f0d9d5288489c9cf6e863cc139096654259d79fdcc7fad325e6bbb46fd47"
+        },
+        {
+          "path": "std/assembly/memory.ts",
+          "upstream_sha256": "282c33255ef815c66185532ebd4dcb43fcae557e653e07d98457a5ebe038c130",
+          "modified_sha256": "197fe9ecd0fb432abdf36ce82027c81569c93d91bea66fcb0ac2da85a978b3ff"
+        },
+        {
+          "path": "std/assembly/rt/index-wros-tagged-stub.ts",
+          "upstream_sha256": null,
+          "modified_sha256": "1911409e718fc6b426cd63d520f64d0537800c252cca3931bfea91e9abb710b2"
+        },
+        {
+          "path": "std/assembly/rt/stub-object.ts",
+          "upstream_sha256": null,
+          "modified_sha256": "f56316e63c1c7e4575c23c043b50c212b9bc7e8aebf11c2551ff70794f108f90"
+        },
+        {
+          "path": "std/assembly/rt/stub.ts",
+          "upstream_sha256": "958e9ebb92e9cc70068e6eb60be8ee4945a60184c3059bcf4494871c137ba9c0",
+          "modified_sha256": "744c0c1a5cce3e398dca4e6ae8e1e52212426341faa4b7f083962217d724df91"
+        },
+        {
+          "path": "std/assembly/rt/wros-tagged-stub.ts",
+          "upstream_sha256": null,
+          "modified_sha256": "d133d135673ca21eda8caf9452f1c364fd21f5c32181bff867d8a336368e17bf"
+        }
+      ]
     },
     {
       "name": "binaryen-js",
@@ -95,12 +166,53 @@
       "local_changes": []
     }
   ],
-  "verification": "Selected Git blobs are byte-identical to the listed revisions. The current driver uses the release distribution. An offline bootstrap rebuild of the host compiler is pending.",
+  "verification": "The changed AssemblyScript files record their original and current SHA-256. All other selected Git sources match the listed revisions. The modified compiler distribution is rebuilt from those sources with the locked npm packages.",
   "sdk_integration": [
     "driver.py",
     "compile.mjs",
     "driver_lowering.mjs",
     "prove_imports.py",
-    "staging.ts"
-  ]
+    "staging.ts",
+    "rebuild.py",
+    "fixtures/native-memory.ts",
+    "fixtures/adm-memory.ts",
+    "fixtures/managed-heap.ts",
+    "memory.cpp",
+    "build_memory.py",
+    "CMakeLists.txt",
+    "fixtures/memory-isa.ts",
+    "fixtures/telemetry.ts"
+  ],
+  "producer": {
+    "script": "rebuild.py",
+    "package_lock": "upstream/assemblyscript/package-lock.json",
+    "package_lock_sha256": "38436fa445abe43dde85b354cd38939735003f0a3047617de193dfb7e78ae601",
+    "node_source": "../node/UPSTREAM.json",
+    "node_release": "https://nodejs.org/dist/v22.22.3/",
+    "node_archive": "node-v22.22.3-linux-x64.tar.xz",
+    "node_archive_sha256": "2e5d13569282d016861fae7c8f935e741693c269101a5bebcf761a5376d1f99f",
+    "npm_registry": "https://registry.npmjs.org/",
+    "distribution_hashes": "compiler.json",
+    "products": [
+      "assemblyscript/dist/asc.js",
+      "assemblyscript/dist/assemblyscript.js",
+      "assemblyscript/dist/asc.generated.d.ts",
+      "assemblyscript/dist/assemblyscript.generated.d.ts"
+    ]
+  },
+  "memory_backend": {
+    "directory": "../binaryen/upstream",
+    "repository": "https://github.com/WebAssembly/binaryen",
+    "tag": "version_133",
+    "commit": "fba5005a132d85d578be5bd010e0487ed8e2ce3e",
+    "binaryen_inventory": {
+      "UPSTREAM.json": "fee054291501c6c2ffa573fa8749b36a76801a44abc90b58894d2d46aa424522",
+      "upstream.sha256": "2e63e1562edcd77aea6fc86458d11eadb1944da2092f68075799608346f670f1"
+    },
+    "producer": "build_memory.py",
+    "source": "memory.cpp",
+    "host_inputs": "CMake, Ninja and a Linux C++20 toolchain. Clang cross builds use producer-native llvm-ar and llvm-ranlib and a Linux target sysroot.",
+    "package_recipe": "package_host.py",
+    "sdk_source_tree_git": "ea960636409e84b5ed901167eaeac54adda870c0"
+  }
 }

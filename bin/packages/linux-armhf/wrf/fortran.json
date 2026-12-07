@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "host": "linux-armhf",
+  "upstream_llvm": "392dfff97d29b59d77e5cac6d4b6ef2585fe7117",
+  "source_record_sha256": "29ebf2d0d8575acc12c71f1cfa8d29f053fc17434b9104156f5171a8daeea0a2",
+  "packages": {
+    "flang": {
+      "format": "tar.xz",
+      "member": "flang",
+      "compressed_bytes": 44441220,
+      "compressed_sha256": "08349989afa89b7b732921e8644c5e13fef44718e831dab1c8a742351b806442",
+      "bytes": 290180692,
+      "sha256": "4c005a592301f245fd38d1da2071813cf3658641bcb6e89eab7f525e66387fa9",
+      "host": "linux-armhf",
+      "path": "bin/packages/linux-armhf/wrf/flang-08349989afa89b7b7329.tar.xz"
+    },
+    "wros-flang-mte": {
+      "format": "tar.xz",
+      "member": "wros-flang-mte",
+      "compressed_bytes": 1482816,
+      "compressed_sha256": "1cffe51b136389f30d1c03b5d1d2bb6ee20460796871237182c460b79ebbb248",
+      "bytes": 6585032,
+      "sha256": "71c324d8ce9f9398a23321bbb08c0d9592e6490055c04929158c78a88a6e174e",
+      "host": "linux-armhf",
+      "path": "bin/packages/linux-armhf/wrf/wros-flang-mte-1cffe51b136389f30d1c.tar.xz"
+    }
+  },
+  "source_checkout": "f2dc8ccf67cfb5ac8723051dbaef3a926468b3ed",
+  "source_patches": {
+    "build_flang.py": "bd19c4b440f78aec8dc94a43d5e0539212484ed81976aac660fc829359ea16c0",
+    "llvm-project/flang-rt/include/flang-rt/runtime/descriptor.h": "55fbf9bcd71ae01ca743c4d535f3ad63c9d7414f724f4d04a0fa6e0694669d14",
+    "llvm-project/flang/CMakeLists.txt": "16b12520debf64db7b7f2d3fe4bc54253b868c47996e97c77e4e648f25cc62cc",
+    "llvm-project/flang/include/flang/Decimal/binary-floating-point.h": "ff00ad4be3dd6fcf6311fd94a197ef85c6e6e5d559bd5d805964c2d41733eacc",
+    "llvm-project/flang/include/flang/Optimizer/Builder/Runtime/RTBuilder.h": "f63e0243bc8679958f0cc5b19260428b32ce2ea0cca7e986b9ed5dbc27b9456c",
+    "llvm-project/flang/include/flang/Optimizer/CodeGen/TypeConverter.h": "1a4a631d18944f830c5370a24e3fadf4b5308e5751d34601f2262de1646395b0",
+    "llvm-project/flang/include/flang/Runtime/descriptor-consts.h": "63d00e7060a2deb68e9b724d2d43ffc0e5a7ce1ceebb07b97308263c4dbc6847",
+    "llvm-project/flang/lib/Evaluate/constant.cpp": "390110709e93296f09243b216dcd656fdcef9ef84d33af47bb9b374259435f6e",
+    "llvm-project/flang/lib/Evaluate/host.h": "b1817cccbcb26cf495b6a37b4652b84aaa819ad4337a9cc944956c423a3241ba",
+    "llvm-project/flang/lib/Optimizer/CodeGen/CodeGen.cpp": "960e60d866fc68d26a2fbafbe7df0be9e6683209aa501685d93d710d23d07c6e",
+    "llvm-project/flang/lib/Optimizer/CodeGen/FIROpPatterns.cpp": "7f782316d8b18fe1377bbae174a83bfb85dd3d1ea5e59c92a9f87a0c96fd8440",
+    "llvm-project/flang/lib/Optimizer/CodeGen/TypeConverter.cpp": "a12c5c3eed4a9ad589557c3c57b5c35dd6e315ee312c2c9ac84f4f2fea9ce906",
+    "llvm-project/flang/lib/Semantics/compute-offsets.cpp": "25a54a3ffef8c00fbd075cdf045ade32ffa32ff427a30aad68c219d143062c4a",
+    "llvm-project/flang/lib/Semantics/mod-file.cpp": "6284224f5dd9dc5f1be2c1b3e73bf0228bf1e01faca40d002264041998078cce"
+  }
+}

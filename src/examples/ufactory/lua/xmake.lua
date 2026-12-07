@@ -1,0 +1,12 @@
+set_project("ufactory-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("ufactory-observation")
+    set_kind("binary")
+    set_language("lua")
+    set_ros_platform("ufactory")
+    set_wros_entry("main.lua")
+    add_files("main.lua")
+    set_wros_test_queries("lua-runtime")
+    add_wros_tests("int", "aot")
+target_end()

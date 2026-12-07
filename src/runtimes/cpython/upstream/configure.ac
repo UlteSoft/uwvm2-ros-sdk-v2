@@ -2409,17 +2409,17 @@ AS_CASE([$ac_sys_system],
       # Note: update CFLAGS because ac_compile/ac_link needs this too.
       # without this, configure fails to find pthread_create, sem_init,
       # etc because they are only available in the sysroot for
-      # wasm32-wasi-threads.
+      # the selected WASIp1 threads target.
       # Note: wasi-threads requires --import-memory.
       # Note: wasi requires --export-memory.
       # Note: --export-memory is implicit unless --import-memory is given
       # Note: this requires LLVM >= 16.
-      AS_VAR_APPEND([CFLAGS], [" -target wasm32-wasi-threads -pthread"])
-      AS_VAR_APPEND([CFLAGS_NODIST], [" -target wasm32-wasi-threads -pthread"])
-      AS_VAR_APPEND([LDFLAGS_NODIST], [" -target wasm32-wasi-threads -pthread"])
+      AS_VAR_APPEND([CFLAGS], [" -target ${host_cpu}-wasip1-threads -pthread"])
+      AS_VAR_APPEND([CFLAGS_NODIST], [" -target ${host_cpu}-wasip1-threads -pthread"])
+      AS_VAR_APPEND([LDFLAGS_NODIST], [" -target ${host_cpu}-wasip1-threads -pthread"])
       AS_VAR_APPEND([LDFLAGS_NODIST], [" -Wl,--import-memory"])
       AS_VAR_APPEND([LDFLAGS_NODIST], [" -Wl,--export-memory"])
-      AS_VAR_APPEND([LDFLAGS_NODIST], [" -Wl,--max-memory=10485760"])
+      AS_VAR_APPEND([LDFLAGS_NODIST], [" -Wl,--max-memory=67108864"])
     ])
 
     dnl gh-117645: Set the memory size to 40 MiB, the stack size to 16 MiB,

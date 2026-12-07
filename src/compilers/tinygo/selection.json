@@ -18,8 +18,8 @@
     "tinygo-prepare-ir": [
       "share/toolchains/tinygo-llvm/prepare-ir"
     ],
-    "tinygo-wrtg": [
-      "bin/wrtg"
+    "tinygo-frontend": [
+      "share/toolchains/tinygo-llvm/frontend"
     ]
   },
   "release_record": "bin/packages/linux-x86_64/wrgo/tinygo/native.json",

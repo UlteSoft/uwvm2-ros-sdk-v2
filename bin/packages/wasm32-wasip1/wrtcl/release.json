@@ -1,0 +1,110 @@
+{
+  "adm_bits": 0,
+  "archive": "wrtcl-8.6.18-cb9e0e64d0231251c0e9.tar.xz",
+  "bytes": 3228452,
+  "language": "tcl",
+  "members": {
+    "shared/wasm32-wasip1-threads/core3.0-eh-nomte/tclsh.wasm": {
+      "bytes": 5180038,
+      "closure_sha256": "be793b8195b5d04b9b3b351cdf3fc064a0df795f487e9cc2db9e2d243081bb6f",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm32-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "0d4d8f9f8d3f0ac7df9a463e907582766de8aaef58c9b13a7b70cd18825c5d46",
+      "stdlib_sha256": "ec6dd6c561b61928fd88cab895204578de038db54ef4a1b5a81b66711bc005e3",
+      "template_bytes": 3434975,
+      "thread_libc_sha256": null,
+      "thread_lowering_sha256": null
+    },
+    "shared/wasm32-wasip1-threads/core3.0-noeh-nomte/tclsh.wasm": {
+      "bytes": 6440496,
+      "closure_sha256": "6cfad514686d0def4d0cf5a55bff539eedbc506793f870759faa94ca7ff051e2",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "noeh",
+        "extensions": [
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm32-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "80bfa720fd9e0aadddbba7c2fa05f7586644084115f21a2881b028fa2ec898c4",
+      "stdlib_sha256": "ec6dd6c561b61928fd88cab895204578de038db54ef4a1b5a81b66711bc005e3",
+      "template_bytes": 3434975,
+      "thread_libc_sha256": "3a436c3380199dcf355084840e80c56a57635c01163977e1cdc352744aada73a",
+      "thread_lowering_sha256": "d660a4361713462c8a61b4d4bd28f7cc53f461f4ac401a9bb849cb364c60632c"
+    },
+    "shared/wasm32-wasip1/core3.0-eh-nomte/tclsh.wasm": {
+      "bytes": 5079318,
+      "closure_sha256": "cdd68ce397491f96d22e4be22bd0cd0fbeb9698c7634cc2a9d5df90343d922b0",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm32-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "b235643397536592dfab1650a19948185070e35a392acc9373a638f4310fabc8",
+      "stdlib_sha256": "15d57e4b534f4fa4a03fce669e6d624d23a28ed4bebf49e923c851f855d35d76",
+      "template_bytes": 3408082,
+      "thread_libc_sha256": null,
+      "thread_lowering_sha256": null
+    },
+    "shared/wasm32-wasip1/core3.0-noeh-nomte/tclsh.wasm": {
+      "bytes": 5079318,
+      "closure_sha256": "59c0c09ef42ef7500c17cb3c2b49b44103dc7d76308f398136a96f78861bec04",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "noeh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm32-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "b235643397536592dfab1650a19948185070e35a392acc9373a638f4310fabc8",
+      "stdlib_sha256": "15d57e4b534f4fa4a03fce669e6d624d23a28ed4bebf49e923c851f855d35d76",
+      "template_bytes": 3408082,
+      "thread_libc_sha256": null,
+      "thread_lowering_sha256": null
+    }
+  },
+  "schema": 2,
+  "sha256": "cb9e0e64d0231251c0e9ef03bda93fff6a3cf559f39f6afb0fc33c11f17b7833",
+  "source_index_sha256": "0043895d880121bc23f37f07d93fdda00656afc17962a69f7df93a5a8aac93a7",
+  "thread_libc_sources": {
+    "scalar_memory_sha256": "bed6a1a46e7e105b95390e0c9150737a7176f6a2ca2a1c028a4bef746ef084e3",
+    "wasi_libc_sha256": "fb7b39a0628eac37445cd887186587e7812058d930f326b591aee9574a402541"
+  },
+  "thread_source_index_sha256": "2fdffd8f9dc901c85b1a06e737877cfe3327bb365e76bfa6a443ed3eb2214068",
+  "version": "8.6.18",
+  "width": 32
+}

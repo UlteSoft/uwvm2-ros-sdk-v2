@@ -259,15 +259,15 @@ func ssaGenValue(s *ssagen.State, v *ssa.Value) {
 		}
 
 	case ssa.OpWasmLoweredMove:
-		getValue32(s, v.Args[0])
-		getValue32(s, v.Args[1])
-		i32Const(s, int32(v.AuxInt))
+		getMemoryAddr(s, v.Args[0])
+		getMemoryAddr(s, v.Args[1])
+		memoryConst(s, v.AuxInt)
 		s.Prog(wasm.AMemoryCopy)
 
 	case ssa.OpWasmLoweredZero:
-		getValue32(s, v.Args[0])
+		getMemoryAddr(s, v.Args[0])
 		i32Const(s, 0)
-		i32Const(s, int32(v.AuxInt))
+		memoryConst(s, v.AuxInt)
 		s.Prog(wasm.AMemoryFill)
 
 	case ssa.OpWasmLoweredNilCheck:
@@ -291,7 +291,7 @@ func ssaGenValue(s *ssagen.State, v *ssa.Value) {
 		setReg(s, v.Reg0()) // move result from wasm stack to register local
 
 	case ssa.OpWasmI64Store8, ssa.OpWasmI64Store16, ssa.OpWasmI64Store32, ssa.OpWasmI64Store, ssa.OpWasmF32Store, ssa.OpWasmF64Store:
-		getValue32(s, v.Args[0])
+		getMemoryAddr(s, v.Args[0])
 		getValue64(s, v.Args[1])
 		p := s.Prog(v.Op.Asm())
 		p.To = obj.Addr{Type: obj.TYPE_CONST, Offset: v.AuxInt}
@@ -390,7 +390,7 @@ func ssaGenValueOnStack(s *ssagen.State, v *ssa.Value, extend bool) {
 		f64Const(s, v.AuxFloat())
 
 	case ssa.OpWasmI64Load8U, ssa.OpWasmI64Load8S, ssa.OpWasmI64Load16U, ssa.OpWasmI64Load16S, ssa.OpWasmI64Load32U, ssa.OpWasmI64Load32S, ssa.OpWasmI64Load, ssa.OpWasmF32Load, ssa.OpWasmF64Load:
-		getValue32(s, v.Args[0])
+		getMemoryAddr(s, v.Args[0])
 		p := s.Prog(v.Op.Asm())
 		p.From = obj.Addr{Type: obj.TYPE_CONST, Offset: v.AuxInt}
 
@@ -512,7 +512,7 @@ func getValue32(s *ssagen.State, v *ssa.Value) {
 
 	reg := v.Reg()
 	getReg(s, reg)
-	if reg != wasm.REG_SP {
+	if reg != wasm.REG_SP || buildcfg.GOWASM.Memory64 {
 		s.Prog(wasm.AI32WrapI64)
 	}
 }
@@ -526,8 +526,24 @@ func getValue64(s *ssagen.State, v *ssa.Value) {
 
 	reg := v.Reg()
 	getReg(s, reg)
-	if reg == wasm.REG_SP {
+	if reg == wasm.REG_SP && !buildcfg.GOWASM.Memory64 {
 		s.Prog(wasm.AI64ExtendI32U)
+	}
+}
+
+func getMemoryAddr(s *ssagen.State, v *ssa.Value) {
+	if buildcfg.GOWASM.Memory64 {
+		getValue64(s, v)
+	} else {
+		getValue32(s, v)
+	}
+}
+
+func memoryConst(s *ssagen.State, val int64) {
+	if buildcfg.GOWASM.Memory64 {
+		i64Const(s, val)
+	} else {
+		i32Const(s, int32(val))
 	}
 }
 

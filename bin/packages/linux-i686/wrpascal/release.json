@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "host": "linux-i686",
+  "source": "e31094677becbc98dbdded6139ad944a98ef50a8",
+  "modified_source_sha256": "59e2b508b5beb43cfbf06de4a942bac1a767b77655ec19f414ad65530745928e",
+  "packages": {
+    "p2c": {
+      "format": "tar.xz",
+      "member": "p2c",
+      "compressed_bytes": 242980,
+      "compressed_sha256": "d0871c8147192960193975f7f550c94fbf30fc2a77d363138af2e3d85fe8cb35",
+      "bytes": 658932,
+      "sha256": "c14bc10466e9dfe5efb9bb1807c0f159bbc5303a806ec1a49e2db196a1266897",
+      "path": "bin/packages/linux-i686/wrpascal/p2c-d0871c81471929601939.tar.xz"
+    }
+  }
+}

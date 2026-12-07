@@ -1,0 +1,11 @@
+set_project("nvidia-isaac-ros-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("nvidia-isaac-ros-observation")
+    set_kind("binary")
+    set_language("visual-basic")
+    set_ros_platform("nvidia-isaac-ros")
+    add_files("Program.vb")
+    set_wros_test_queries("dotnet-runtime")
+    add_wros_tests("int", "aot")
+target_end()

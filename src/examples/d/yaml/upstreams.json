@@ -1,0 +1,24 @@
+[
+  {
+    "project": "dlang-community/D-YAML",
+    "url": "https://github.com/dlang-community/D-YAML",
+    "commit": "988132aa1f4b0f0b8207e786986a53372f1bfb4f",
+    "archive_url": "https://codeload.github.com/dlang-community/D-YAML/tar.gz/988132aa1f4b0f0b8207e786986a53372f1bfb4f",
+    "archive_sha256": "06acb5ee173ca09228c60e16f625a291ae727aa3421acb937e0bb4569ee73e9b",
+    "source_path": "upstream/dyaml/source",
+    "license": "BSL-1.0",
+    "license_path": "upstream/dyaml/LICENSE_1_0.txt",
+    "local_modifications": []
+  },
+  {
+    "project": "dlang-community/tinyendian",
+    "url": "https://github.com/dlang-community/tinyendian",
+    "commit": "ca7318f3d8043cff8b3e7dd9aa37ecf2ba545082",
+    "archive_url": "https://codeload.github.com/dlang-community/tinyendian/tar.gz/ca7318f3d8043cff8b3e7dd9aa37ecf2ba545082",
+    "archive_sha256": "38edd4bdd67e703a51fae502f7e6ff3def9588311225704284e190aaa9c9b254",
+    "source_path": "upstream/tinyendian/source",
+    "license": "BSL-1.0",
+    "license_path": "upstream/tinyendian/LICENSE_1_0.txt",
+    "local_modifications": []
+  }
+]

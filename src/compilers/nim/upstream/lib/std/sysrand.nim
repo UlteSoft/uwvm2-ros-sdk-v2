@@ -201,6 +201,19 @@ elif defined(linux) and not defined(nimNoGetRandom) and not defined(emscripten):
           result = -1
           break
 
+elif defined(wrosWasiRuntime):
+  proc getentropy(p: pointer, size: csize_t): cint {.
+    importc: "getentropy", header: "<unistd.h>".}
+
+  template urandomImpl(result: var int, dest: var openArray[byte]) =
+    # wasi-libc delegates to the guest's WASIp1 random_get capability.
+    while result < dest.len:
+      let count = min(batchSize, dest.len - result)
+      if getentropy(addr dest[result], csize_t(count)) != 0:
+        result = -1
+        break
+      inc(result, count)
+
 elif defined(openbsd):
   proc getentropy(p: pointer, size: cint): cint {.importc: "getentropy", header: "<unistd.h>".}
     # Fills a buffer with high-quality entropy,

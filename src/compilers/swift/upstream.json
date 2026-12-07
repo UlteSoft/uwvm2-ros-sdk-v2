@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/swiftlang/swift",
+  "tag": "swift-6.4.3-RELEASE",
+  "commit": "51bb1b87378c36f0b1dc9cfbb5491d6bb4af3ac2",
+  "license": "Apache-2.0 with Runtime Library Exception",
+  "license_url": "https://github.com/swiftlang/swift/blob/51bb1b87378c36f0b1dc9cfbb5491d6bb4af3ac2/LICENSE.txt",
+  "signing_fingerprint": "52BB7E3DE28A71BE22EC05FFEF80A866B47A981F",
+  "native": {
+    "linux-x86_64": {
+      "url": "https://download.swift.org/swift-6.4.3-release/ubuntu2404/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE-ubuntu24.04.tar.gz",
+      "size": 1126076237,
+      "sha256": "9456e95bcbf73849dde44c90e94c6e4f747f72b35f70891eb7ea8562a2aea202"
+    },
+    "linux-aarch64": {
+      "url": "https://download.swift.org/swift-6.4.3-release/debian13-aarch64/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE-debian13-aarch64.tar.gz",
+      "size": 1103876331,
+      "sha256": "02276886bc39c92acd01f7dbf8003c1ac37d9ef41f65ebe83cd627315974140b"
+    }
+  },
+  "modified_upstream_sources": []
+}

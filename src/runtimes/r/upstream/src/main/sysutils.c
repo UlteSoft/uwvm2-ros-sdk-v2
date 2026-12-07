@@ -141,6 +141,13 @@ static wchar_t * wcfixmode(const wchar_t *mode)
 
 FILE *R_fopen(const char *filename, const char *mode)
 {
+#ifdef __wasi__
+    extern int wros_r_open_base(const char *, FILE **);
+    FILE *embedded;
+    if (filename && (!strcmp(mode, "r") || !strcmp(mode, "rb")) &&
+        wros_r_open_base(filename, &embedded))
+	return embedded;
+#endif
     return(filename ? fopen(filename, fixmode(mode)) : NULL );
 }
 
@@ -2437,13 +2444,14 @@ static const char UNICODE[] = "UCS-4LE";
 /* used in gram.c and devX11.c */
 size_t ucstomb(char *s, const unsigned int wc)
 {
-    char     buf[R_MB_CUR_MAX+1];
+    /* R_MB_CUR_MAX can be raised to 4 for UTF-8 on Solaris. */
+    char     buf[(MB_LEN_MAX < 4 ? 4 : MB_LEN_MAX) + 1];
     void    *cd = NULL ;
     unsigned int  wcs[2];
     const char *inbuf = (const char *) wcs;
     size_t   inbytesleft = sizeof(unsigned int); /* better be 4 */
     char    *outbuf = buf;
-    size_t   outbytesleft = sizeof(buf);
+    size_t   outbytesleft = (size_t) R_MB_CUR_MAX + 1;
     size_t   status;
 
     if(wc == 0) {*s = '\0'; return 1;}

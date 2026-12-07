@@ -1,0 +1,10 @@
+set_project("wros-swift-checksum")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("checksum")
+    set_kind("binary")
+    set_language("swift")
+    add_files("src/Checksum.swift", "src/main.c")
+    set_wros_test_queries("swift-runtime")
+    add_wros_tests("int", "aot")
+target_end()

@@ -5,6 +5,10 @@ import org.teavm.tooling.*;
 import org.teavm.vm.TeaVMOptimizationLevel;
 public final class Translate {
     public static void main(String[] args) throws Exception {
+        run(args, Map.of());
+    }
+
+    static void run(String[] args, Map<String, String> debugSources) throws Exception {
         var entries = new ArrayList<File>();
         var urls = new ArrayList<java.net.URL>();
         for(String p : args[2].split(File.pathSeparator)) {
@@ -17,6 +21,8 @@ public final class Translate {
             compiler.setClassPath(entries);
             compiler.setMainClass(args[3]);
             compiler.setTargetType(TeaVMTargetType.valueOf(args[0]));
+            if (args.length > 4) compiler.getProperties().setProperty("wros.c.nativeExceptions", args[4]);
+            debugSources.forEach((name, path) -> compiler.getProperties().setProperty("wros.c.debugSource." + name, path));
             compiler.setTargetDirectory(new File(args[1]));
             compiler.setTargetFileName("app");
             compiler.setOptimizationLevel(TeaVMOptimizationLevel.FULL);

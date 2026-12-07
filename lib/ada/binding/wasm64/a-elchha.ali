@@ -1,0 +1,81 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm64-unknown-wasi
+P
+
+RN
+RV NO_EXCEPTIONS
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_UNCHECKED_CONVERSION
+
+U ada.exceptions.last_chance_handler%b  a-elchha.adb  9fbc24c4 NE OL PR SU
+W ada%s			ada.ads			ada.ali
+W ada.exceptions%s	a-except.adb		a-except.ali
+W ada.unchecked_conversion%s
+W interfaces%s		interfac.ads		interfac.ali
+W system%s		system.ads		system.ali
+W system.machine_code%s	s-maccod.ads		s-maccod.ali
+
+U ada.exceptions.last_chance_handler%s  a-elchha.ads  f33ef38d NE OL SU
+W ada.exceptions%s	a-except.adb		a-except.ali
+W system%s		system.ads		system.ali
+
+D ada.ads		20000101000000 76789da1 ada%s
+D a-except.ads		20000101000000 c2853d17 ada.exceptions%s
+D a-elchha.ads		20000101000000 ab91896f ada.exceptions.last_chance_handler%s
+D a-elchha.adb		20000101000000 b38a88cd ada.exceptions.last_chance_handler%b
+D a-stream.ads		20000101000000 119b8fb3 ada.streams%s
+D a-string.ads		20000101000000 90ac6797 ada.strings%s
+D a-sttebu.ads		20000101000000 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20000101000000 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20000101000000 9eaa38c6 ada.tags%s
+D a-unccon.ads		20000101000000 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20000101000000 44f60a17 interfaces%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-maccod.ads		20000101000000 cdca081e system.machine_code%s
+D s-putima.ads		20000101000000 17291fe4 system.put_images%s
+D s-stoele.ads		20000101000000 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20000101000000 fa2a7f59 system.unsigned_types%s
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [last_chance_handler ada__exceptions 36 26 none]
+X 1 ada.ads
+16K9*Ada 20e8 3|36r11 39r8 40r19 4|34r6 39r11 56r39 90r5
+X 2 a-except.ads
+25K13*Exceptions 83e19 3|36r15 39r12 40r23 4|39r15 90r9
+X 3 a-elchha.ads
+36U26*Last_Chance_Handler 2|25k13 3|37>4 37>26 39i<c,__gnat_last_chance_handler>23
+. 40r34 4|39b26 90l20 90t39
+37m4 Msg{12|91M9} 4|40b4 81r19 81r32
+37i26 Line{integer} 4|40b26 81r62
+X 4 a-elchha.adb
+43V13 Strlen{11|76M9} 43>21 50b13 70l8 70t14 81s24
+43m21 Str{12|91M9} 50b21 59r59
+54P12 C_String_Ptr(string) 57r26 59r26
+56V16 To_C_String_Ptr[10|20]{54P12} 59s42
+59p7 Msg_Str{54P12} 63r16 64r20
+60m7 Msg_Len{11|76M9} 66m10 66r21 69r14
+63i11 J{integer} 64r29
+72U14*Put_Exception 73>7 74>7 75>7 81s4
+73m7 Address{12|91M9}
+74m7 Size{11|76M9}
+75m7 Line{11|76M9}
+X 10 a-unccon.ads
+20v14*Unchecked_Conversion 4|34w10 56r43
+X 11 interfac.ads
+38K9*Interfaces 4|35w6 43r50 50r50 52r16 60r17 74r17 75r17 81r38 11|186e15
+76M9*Unsigned_32 4|43r61 50r61 52r27 60r28 74r28 75r28 81r49
+X 12 system.ads
+65K9*System 3|34w6 37r10 4|37r6 40r10 43r27 50r27 57r10 73r17 85r4 12|173e11
+91M9*Address 3|37r17 4|40r17 43r34 50r34 57r17 73r24
+X 13 s-maccod.ads
+36K16*Machine_Code 4|37w13 85r11 13|133e24
+85U14*Asm 4|85s24
+90b6 Volatile{boolean} 4|85r44
+

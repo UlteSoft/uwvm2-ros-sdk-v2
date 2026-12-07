@@ -37,6 +37,83 @@ struct java_block {
     unsigned marked;
 };
 static struct java_block *buckets[2048], *work;
+/* The serial collector keeps descriptors in slabs. Java objects retain their
+ * individual allocation, tag, charge and retirement lifetime. */
+struct java_descriptor_slot {
+    struct java_block block;
+    struct java_descriptor_slab *owner;
+};
+
+struct java_descriptor_slab {
+    struct java_descriptor_slab *previous, *next;
+    struct java_block *recycled;
+    unsigned capacity, initialized, live;
+    struct java_descriptor_slot slots[];
+};
+
+enum { java_descriptors_per_slab = 128 };
+static struct java_descriptor_slab *available_slabs;
+
+static void link_available_slab(struct java_descriptor_slab *slab) {
+    slab->previous = NULL;
+    slab->next = available_slabs;
+    if (available_slabs) available_slabs->previous = slab;
+    available_slabs = slab;
+}
+
+static void unlink_available_slab(struct java_descriptor_slab *slab) {
+    if (slab->previous) slab->previous->next = slab->next;
+    else available_slabs = slab->next;
+    if (slab->next) slab->next->previous = slab->previous;
+}
+
+static struct java_descriptor_slab *new_descriptor_slab(unsigned capacity) {
+    struct java_descriptor_slab *slab = malloc(sizeof(*slab) + capacity * sizeof(slab->slots[0]));
+    if (slab) {
+        slab->capacity = capacity;
+        slab->initialized = 0;
+        slab->live = 0;
+        slab->recycled = NULL;
+        link_available_slab(slab);
+    }
+    return slab;
+}
+
+static struct java_block *alloc_java_block(void) {
+    struct java_descriptor_slab *slab = available_slabs;
+    if (!slab) {
+        slab = new_descriptor_slab(java_descriptors_per_slab);
+        if (!slab) slab = new_descriptor_slab(1);
+        if (!slab) return NULL;
+    }
+    struct java_block *block = slab->recycled;
+    if (block) {
+        slab->recycled = block->bucket_next;
+    } else {
+        struct java_descriptor_slot *slot = &slab->slots[slab->initialized++];
+        slot->owner = slab;
+        block = &slot->block;
+    }
+    if (++slab->live == slab->capacity) unlink_available_slab(slab);
+    block->work_next = NULL;
+    block->marked = 0;
+    return block;
+}
+
+static void free_java_block(struct java_block *block) {
+    /* block is the initial member. This conversion also preserves its ADM bits. */
+    struct java_descriptor_slot *slot = (struct java_descriptor_slot *)block;
+    struct java_descriptor_slab *slab = slot->owner;
+    if (slab->live == slab->capacity) link_available_slab(slab);
+    if (--slab->live == 0) {
+        unlink_available_slab(slab);
+        free(slab);
+    } else {
+        block->data = NULL;
+        block->bucket_next = slab->recycled;
+        slab->recycled = block;
+    }
+}
 static size_t heap_cap, charged, allocated_count, reclaimed_count;
 static size_t bucket(void *p) {
     return ((uintptr_t)p >> 4) % 2048;
@@ -51,10 +128,10 @@ void *wros_jvm_alloc(int32_t bytes) {
     if (bytes < 8 || (size_t)bytes > heap_cap) return NULL;
     size_t charge = (((size_t)bytes + 15) & ~(size_t)15) + sizeof(struct java_block);
     if (charge > heap_cap - charged) return NULL;
-    struct java_block *b = calloc(1,sizeof(*b));
+    struct java_block *b = alloc_java_block();
     if (!b) return NULL;
     b->data = calloc(1,bytes);
-    if (!b->data) { free(b); return NULL; }
+    if (!b->data) { free_java_block(b); return NULL; }
     #ifdef __WASM_MEMTAG__
     if (__builtin_wasm_memtag_status(0) && !__builtin_wasm_memtag_extract(0,b->data)) __builtin_trap();
 #endif
@@ -121,8 +198,8 @@ void wros_jvm_sweep(void) {
             } else {
                 *head=b->bucket_next;
                 const size_t bytes=b->bytes;
-                volatile unsigned char *d=b->data;
-                for (size_t n=0; n<bytes; ++n) d[n]=0;
+                memset(b->data, 0, bytes);
+                __asm__ volatile("" :: "r"(b->data) : "memory");
                 #ifdef __WASM_MEMTAG__
                 uintptr_t retired = physical(b->data);
 #endif
@@ -130,7 +207,7 @@ void wros_jvm_sweep(void) {
 #ifdef __WASM_MEMTAG__
                 if (__builtin_wasm_memtag_extract(0, __builtin_wasm_memtag_load(0, (void *)retired))) __builtin_trap();
 #endif
-                free(b);
+                free_java_block(b);
                 charged-=((bytes+15)&~(size_t)15)+sizeof(*b);
                 ++reclaimed_count;
             }

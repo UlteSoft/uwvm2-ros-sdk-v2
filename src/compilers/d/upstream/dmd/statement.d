@@ -3,7 +3,7 @@
  *
  * Specification: $(LINK2 https://dlang.org/spec/statement.html, Statements)
  *
- * Copyright:   Copyright (C) 1999-2025 by The D Language Foundation, All Rights Reserved
+ * Copyright:   Copyright (C) 1999-2026 by The D Language Foundation, All Rights Reserved
  * Authors:     $(LINK2 https://www.digitalmars.com, Walter Bright)
  * License:     $(LINK2 https://www.boost.org/LICENSE_1_0.txt, Boost License 1.0)
  * Source:      $(LINK2 https://github.com/dlang/dmd/blob/master/compiler/src/dmd/statement.d, _statement.d)
@@ -389,6 +389,10 @@ extern (C++) class ExpStatement : Statement
         this.exp = exp;
     }
 
+    /*******************************
+     * Creates a DeclarationExp inside a statement.
+     * Use in place of *DeclarationStatement* from D grammar.
+     */
     final extern (D) this(Loc loc, Dsymbol declaration) @safe
     {
         super(loc, STMT.Exp);
@@ -445,8 +449,7 @@ extern (C++) final class MixinStatement : Statement
 
     extern (D) this(Loc loc, Expression exp)
     {
-        Expressions* exps = new Expressions();
-        exps.push(exp);
+        Expressions* exps = new Expressions(exp);
         this(loc, exps);
     }
 
@@ -1345,6 +1348,7 @@ extern (C++) final class ReturnStatement : Statement
 {
     Expression exp;
     size_t caseDim;
+    FuncDeclaration fesFunc; // nested function for foreach it is in
 
     extern (D) this(Loc loc, Expression exp) @safe
     {
@@ -1469,14 +1473,16 @@ extern (C++) final class SynchronizedStatement : Statement
  */
 extern (C++) final class WithStatement : Statement
 {
+    Parameter prm;
     Expression exp;
     Statement _body;
     VarDeclaration wthis;
     Loc endloc;
 
-    extern (D) this(Loc loc, Expression exp, Statement _body, Loc endloc) @safe
+    extern (D) this(Loc loc, Parameter prm, Expression exp, Statement _body, Loc endloc) @safe
     {
         super(loc, STMT.With);
+        this.prm = prm;
         this.exp = exp;
         this._body = _body;
         this.endloc = endloc;
@@ -1484,7 +1490,11 @@ extern (C++) final class WithStatement : Statement
 
     override WithStatement syntaxCopy()
     {
-        return new WithStatement(loc, exp.syntaxCopy(), _body ? _body.syntaxCopy() : null, endloc);
+        return new WithStatement(loc,
+                                 prm ? prm.syntaxCopy() : null,
+                                 exp.syntaxCopy(),
+                                 _body ? _body.syntaxCopy() : null,
+                                 endloc);
     }
 
     override void accept(Visitor v)
@@ -1792,8 +1802,15 @@ extern (C++) final class LabelDsymbol : Dsymbol
  */
 extern (C++) class AsmStatement : Statement
 {
-    Token* tokens;
-    bool caseSensitive;  // for register names
+    Token* tokens;       // linked list of tokens for one instruction or pseudo op
+    static struct BitFields
+    {
+    bool caseSensitive;  // for register names, and only turned on when doing MASM style inline asm
+    bool isVolatile;     // ImportC asm "volatile"
+    bool isInline;       // ImportC asm "inline"
+    }
+    import dmd.common.bitfields;
+    mixin(generateBitFields!(BitFields, ubyte));
 
     extern (D) this(Loc loc, Token* tokens) @safe
     {
@@ -1824,10 +1841,10 @@ extern (C++) class AsmStatement : Statement
 extern (C++) final class InlineAsmStatement : AsmStatement
 {
     void* asmcode;
+    ulong regs;     // mask of registers modified (must match regm_t in back end)
     uint asmalign;  // alignment of this statement
-    uint regs;      // mask of registers modified (must match regm_t in back end)
     bool refparam;  // true if function parameter is referenced
-    bool naked;     // true if function is to be naked
+    bool naked;     // true if function is to be naked (no prolog/epilog)
 
 version (IN_LLVM)
 {

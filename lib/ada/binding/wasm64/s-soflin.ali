@@ -1,0 +1,70 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm64-unknown-wasi
+P
+
+RN
+RV NO_ACCESS_SUBPROGRAMS
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_ELABORATION_CODE
+RV NO_OBSOLESCENT_FEATURES
+
+U system.soft_links%b	s-soflin.adb		2a8c4e03 NE OL PK
+W system%s		system.ads		system.ali
+
+U system.soft_links%s	s-soflin.ads		8b310d06 EE OL PR PK
+W system%s		system.ads		system.ali
+W system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-parame.ads		20000101000000 eada5532 system.parameters%s
+D s-secsta.ads		20000101000000 578279f5 system.secondary_stack%s
+D s-soflin.ads		20000101000000 46993306 system.soft_links%s
+D s-soflin.adb		20000101000000 6c157d05 system.soft_links%b
+D s-stoele.ads		20000101000000 ccded4e8 system.storage_elements%s
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [abort_undefer_nt system__soft_links 153 14 none]
+G c Z s b [task_lock_nt system__soft_links 164 14 none]
+G c Z s b [task_unlock_nt system__soft_links 167 14 none]
+G c Z s b [adafinal_nt system__soft_links 174 14 none]
+G c Z s b [get_sec_stack_nt system__soft_links 245 14 none]
+G c Z s s [tsdIP system__soft_links 331 9 none]
+X 1 system.ads
+65K9*System 173e11 4|47r6 50r9 53r24 421r5 5|43r14 307r5
+91M9*Address 4|407r16
+X 3 s-secsta.ads
+35K16*Secondary_Stack 429e27 4|47w13 53r31
+50P9*SS_Stack_Ptr(43R9) 4|99r57 245r43 344r27 5|199r41
+X 4 s-soflin.ads
+50K16*Soft_Links 1|65k9 4|414E4 421l12 421e22 5|43b21 307l12 307t22
+53K12*SST=53:31 99r53 245r39 344r23 5|199r37
+67P9*No_Param_Proc 68r28 69r36 123r35 181r20 192r16 202r18 231r31 236r15
+99P9*Get_Stack_Call(3|50P9) 100r28 133r35 248r20
+153U14*Abort_Undefer_NT 181r37 5|72b14 75l8 75t24
+164U14*Task_Lock_NT 192r33 5|274b14 277l8 277t20
+167U14*Task_Unlock_NT 202r35 5|302b14 305l8 305t22
+174U14*Adafinal_NT 236r32 5|81b14 96l8 96t19
+181p4*Abort_Undefer{67P9} 182r35
+192p4*Lock_Task{67P9}
+202p4*Unlock_Task{67P9}
+231p4*Finalize_Library_Objects{67P9} 232m22 232r22 5|93r10 94r10
+236p4*Adafinal{67P9}
+245V14*Get_Sec_Stack_NT{3|50P9} 248r38 5|199b13 202l8 202t24
+248p4*Get_Sec_Stack{99P9}
+331R9*TSD 355e14 414r21
+344p7*Sec_Stack_Ptr{3|50P9} 5|201r21
+406R9*Dummy_Communication_Block 410e14
+407m7*Comp_1{1|91M9}
+408b7*Comp_2{boolean}
+409b7*Comp_3{boolean}
+414r4 NT_TSD{331R9} 5|201r14
+

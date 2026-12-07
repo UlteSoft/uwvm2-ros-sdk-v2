@@ -141,8 +141,8 @@ SHUT_WR
 
 version (linux)
 {
-    alias uint   socklen_t;
-    alias ushort sa_family_t;
+    alias socklen_t = uint;
+    alias sa_family_t = ushort;
 
     struct sockaddr
     {
@@ -233,12 +233,12 @@ version (linux)
 
     extern (D)
     {
-        size_t CMSG_ALIGN( size_t len ) pure nothrow @nogc
+        size_t CMSG_ALIGN()( size_t len ) pure nothrow @nogc
         {
             return (len + size_t.sizeof - 1) & cast(size_t) (~(size_t.sizeof - 1));
         }
 
-        size_t CMSG_LEN( size_t len ) pure nothrow @nogc
+        size_t CMSG_LEN()( size_t len ) pure nothrow @nogc
         {
             return CMSG_ALIGN(cmsghdr.sizeof) + len;
         }
@@ -622,8 +622,8 @@ version (linux)
 }
 else version (Darwin)
 {
-    alias uint   socklen_t;
-    alias ubyte  sa_family_t;
+    alias socklen_t = uint;
+    alias sa_family_t = ubyte;
 
     struct sockaddr
     {
@@ -668,13 +668,13 @@ else version (Darwin)
 
     extern (D)
     {
-        socklen_t CMSG_ALIGN(socklen_t len) pure nothrow @nogc { return (len + socklen_t.sizeof - 1) & cast(socklen_t) (~(socklen_t.sizeof - 1)); }
-        socklen_t CMSG_SPACE(socklen_t len) pure nothrow @nogc { return CMSG_ALIGN(len) + CMSG_ALIGN(cmsghdr.sizeof); }
-        socklen_t CMSG_LEN(socklen_t len) pure nothrow @nogc { return CMSG_ALIGN(cmsghdr.sizeof) + len; }
+        socklen_t CMSG_ALIGN()(socklen_t len) pure nothrow @nogc { return (len + socklen_t.sizeof - 1) & cast(socklen_t) (~(socklen_t.sizeof - 1)); }
+        socklen_t CMSG_SPACE()(socklen_t len) pure nothrow @nogc { return CMSG_ALIGN(len) + CMSG_ALIGN(cmsghdr.sizeof); }
+        socklen_t CMSG_LEN()(socklen_t len) pure nothrow @nogc { return CMSG_ALIGN(cmsghdr.sizeof) + len; }
 
-        inout(ubyte)*   CMSG_DATA( return scope inout(cmsghdr)* cmsg ) pure nothrow @nogc { return cast(ubyte*)( cmsg + 1 ); }
+        inout(ubyte)*   CMSG_DATA()( return scope inout(cmsghdr)* cmsg ) pure nothrow @nogc { return cast(ubyte*)( cmsg + 1 ); }
 
-        inout(cmsghdr)* CMSG_FIRSTHDR( inout(msghdr)* mhdr ) pure nothrow @nogc
+        inout(cmsghdr)* CMSG_FIRSTHDR()( inout(msghdr)* mhdr ) pure nothrow @nogc
         {
             return ( cast(socklen_t)mhdr.msg_controllen >= cmsghdr.sizeof ? cast(inout(cmsghdr)*) mhdr.msg_control : cast(inout(cmsghdr)*) null );
         }
@@ -762,8 +762,8 @@ else version (Darwin)
 }
 else version (FreeBSD)
 {
-    alias uint   socklen_t;
-    alias ubyte  sa_family_t;
+    alias socklen_t = uint;
+    alias sa_family_t = ubyte;
 
     struct sockaddr
     {
@@ -920,8 +920,8 @@ else version (FreeBSD)
 }
 else version (NetBSD)
 {
-    alias uint   socklen_t;
-    alias ubyte  sa_family_t;
+    alias socklen_t = uint;
+    alias sa_family_t = ubyte;
 
     struct sockaddr
     {
@@ -1098,8 +1098,8 @@ else version (NetBSD)
 }
 else version (OpenBSD)
 {
-    alias uint   socklen_t;
-    alias ubyte  sa_family_t;
+    alias socklen_t = uint;
+    alias sa_family_t = ubyte;
 
     struct sockaddr
     {
@@ -1270,8 +1270,8 @@ else version (OpenBSD)
 }
 else version (DragonFlyBSD)
 {
-    alias uint   socklen_t;
-    alias ubyte  sa_family_t;
+    alias socklen_t = uint;
+    alias sa_family_t = ubyte;
 
     enum
     {
@@ -1470,8 +1470,8 @@ else version (DragonFlyBSD)
 }
 else version (Solaris)
 {
-    alias uint socklen_t;
-    alias ushort sa_family_t;
+    alias socklen_t = uint;
+    alias sa_family_t = ushort;
 
     struct sockaddr
     {
@@ -1479,7 +1479,7 @@ else version (Solaris)
         char[14] sa_data = 0;
     }
 
-    alias double sockaddr_maxalign_t;
+    alias sockaddr_maxalign_t = double;
 
     private
     {
@@ -1598,6 +1598,246 @@ else version (Solaris)
         SHUT_RDWR
     }
 }
+else version (Emscripten)
+{
+    // note: this is only a subset of the C declarations (covering what CRuntime_WASI does below)
+
+    alias socklen_t = uint;
+    alias sa_family_t = ushort;
+
+    struct sockaddr
+    {
+        sa_family_t sa_family;
+        byte[14]    sa_data;
+    }
+
+    struct sockaddr_storage
+    {
+        sa_family_t ss_family;
+        byte[128 - c_ulong.sizeof - sa_family_t.sizeof] __ss_padding;
+        c_ulong __ss_align;
+    }
+
+    struct msghdr
+    {
+        void*     msg_name;
+        socklen_t msg_namelen;
+        iovec*    msg_iov;
+        version (D_LP64) version (BigEndian)
+            int __pad1;
+        int       msg_iovlen;
+        version (D_LP64) version (LittleEndian)
+            int __pad1;
+        void*     msg_control;
+        version (D_LP64) version (BigEndian)
+            int __pad2;
+        socklen_t msg_controllen;
+        version (D_LP64) version (LittleEndian)
+            int __pad2;
+        int       msg_flags;
+    }
+
+    struct linger
+    {
+        int l_onoff;
+        int l_linger;
+    }
+
+    enum
+    {
+        SOCK_DGRAM      = 2,
+        SOCK_STREAM     = 1,
+    }
+
+    enum
+    {
+        SOL_SOCKET      = 1
+    }
+
+    enum
+    {
+        SO_REUSEADDR = 2,
+        SO_ERROR = 4,
+        SO_SNDBUF = 7,
+        SO_RCVBUF = 8,
+        SO_KEEPALIVE = 9,
+        SO_ACCEPTCONN = 30,
+        SO_PROTOCOL = 38,
+        SO_DOMAIN = 39,
+
+        SO_TYPE = 3
+    }
+
+    version (D_LP64)
+    {
+        enum
+        {
+            SO_RCVTIMEO = 20,
+            SO_SNDTIMEO = 21,
+        }
+    }
+    else
+    {
+        enum
+        {
+            SO_RCVTIMEO = 66,
+            SO_SNDTIMEO = 67,
+        }
+    }
+
+    enum
+    {
+        SOMAXCONN   = 128
+    }
+
+    enum : uint
+    {
+        MSG_DONTWAIT  = 0x0040,
+        MSG_NOSIGNAL  = 0x4000,
+        MSG_PEEK      = 0x0002,
+        MSG_WAITALL   = 0x0100,
+        MSG_TRUNC     = 0x0020
+    }
+
+    enum
+    {
+        PF_UNSPEC = 0,
+        PF_INET = 2,
+
+        AF_UNSPEC  = PF_UNSPEC,
+        AF_INET    = PF_INET,
+        AF_UNIX    = 1,
+    }
+
+    enum
+    {
+        SHUT_RD,
+        SHUT_WR,
+        SHUT_RDWR
+    }
+}
+else version (CRuntime_WASI)
+{
+    alias socklen_t = uint;
+    alias sa_family_t = ushort;
+
+    struct sockaddr
+    {
+        align(16) // __BIGGEST_ALIGNMENT__ on Wasm
+        sa_family_t sa_family;
+
+        byte[0]    sa_data;
+    }
+
+    struct sockaddr_storage
+    {
+        align(16) // __BIGGEST_ALIGNMENT__ on Wasm
+        sa_family_t ss_family;
+        byte[32] __ss_data;
+    }
+
+    struct msghdr
+    {
+        void*     msg_name;
+        socklen_t msg_namelen;
+        iovec*    msg_iov;
+        int       msg_iovlen;
+        void*     msg_control;
+        socklen_t msg_controllen;
+        int       msg_flags;
+    }
+
+    struct linger
+    {
+        int l_onoff;
+        int l_linger;
+    }
+
+    enum
+    {
+        SOCK_DGRAM      = 5,
+        SOCK_STREAM     = 6,
+    }
+
+    enum
+    {
+        SOL_SOCKET      = 0x7fffffff
+    }
+
+    version (WASIp1)
+    {
+        enum : ushort
+        {
+            MSG_PEEK    = (1 << 0), // __WASI_RIFLAGS_RECV_PEEK
+            MSG_WAITALL = (1 << 1), // __WASI_RIFLAGS_RECV_WAITALL
+            MSG_TRUNC   = (1 << 0), // __WASI_ROFLAGS_RECV_DATA_TRUNCATED
+        }
+    }
+    else
+    {
+        enum
+        {
+            SO_REUSEADDR = 2,
+            SO_ERROR = 4,
+            SO_SNDBUF = 7,
+            SO_RCVBUF = 8,
+            SO_KEEPALIVE = 9,
+            SO_ACCEPTCONN = 30,
+            SO_PROTOCOL = 38,
+            SO_DOMAIN = 39,
+
+            SO_TYPE = 3
+        }
+
+        version (D_LP64)
+        {
+            enum
+            {
+                SO_RCVTIMEO = 20,
+                SO_SNDTIMEO = 21,
+            }
+        }
+        else
+        {
+            enum
+            {
+                SO_RCVTIMEO = 66,
+                SO_SNDTIMEO = 67,
+            }
+        }
+
+        enum
+        {
+            SOMAXCONN   = 128
+        }
+
+        enum : uint
+        {
+            MSG_DONTWAIT  = 0x0040,
+            MSG_NOSIGNAL  = 0x4000,
+            MSG_PEEK      = 0x0002,
+            MSG_WAITALL   = 0x0100,
+            MSG_TRUNC     = 0x0020
+        }
+    }
+
+    enum
+    {
+        PF_UNSPEC = 0,
+        PF_INET = 1,
+
+        AF_UNSPEC  = PF_UNSPEC,
+        AF_INET    = PF_INET,
+        AF_UNIX    = 3
+    }
+
+    enum
+    {
+        SHUT_RD = 1,
+        SHUT_WR = 2,
+        SHUT_RDWR = 3
+    }
+}
 else
 {
     static assert(false, "Unsupported platform");
@@ -1704,7 +1944,7 @@ else version (NetBSD)
     ssize_t sendto(int, const scope void*, size_t, int, const scope sockaddr*, socklen_t);
     int     setsockopt(int, int, int, const scope void*, socklen_t);
     int     shutdown(int, int) @safe;
-    int     socket(int, int, int) @safe;
+    pragma(mangle, "__socket30") int     socket(int, int, int) @safe;
     int     sockatmark(int) @safe;
     int     socketpair(int, int, int, ref int[2]) @safe;
 }
@@ -1817,6 +2057,27 @@ else version (CRuntime_Musl)
     int     sockatmark(int);
     int     socketpair(int, int, int, ref int[2]);
 }
+else version (CRuntime_WASI)
+{
+    int     accept(int, sockaddr*, socklen_t*);
+    int     getsockopt(int, int, int, void*, socklen_t*);
+    ssize_t recv(int, void*, size_t, int);
+    ssize_t send(int, const scope void*, size_t, int);
+    int     shutdown(int, int);
+    version (WASIp1) {}
+    else
+    {
+        int     bind(int, const scope sockaddr*, socklen_t);
+        int     connect(int, const scope sockaddr*, socklen_t);
+        int     listen(int, int);
+        int     getpeername(int, sockaddr*, socklen_t*);
+        int     getsockname(int, sockaddr*, socklen_t*);
+        ssize_t recvfrom(int, void*, size_t, int, sockaddr*, socklen_t*);
+        ssize_t sendto(int, const scope void*, size_t, int, const scope sockaddr*, socklen_t);
+        int     socket(int, int, int);
+        int     setsockopt(int, int, int, const scope void*, socklen_t);
+    }
+}
 else version (CRuntime_UClibc)
 {
     int     accept(int, sockaddr*, socklen_t*);
@@ -1899,6 +2160,22 @@ else version (Solaris)
         AF_INET6 = 26,
     }
 }
+else version (Emscripten)
+{
+    enum
+    {
+        PF_INET6 = 10,
+        AF_INET6 = PF_INET6,
+    }
+}
+else version (CRuntime_WASI)
+{
+    enum
+    {
+        PF_INET6 = 2,
+        AF_INET6 = PF_INET6,
+    }
+}
 else
 {
     static assert(false, "Unsupported platform");
@@ -1959,6 +2236,16 @@ else version (Solaris)
     {
         SOCK_RAW = 4,
     }
+}
+else version (Emscripten)
+{
+    enum
+    {
+        SOCK_RAW    = 3
+    }
+}
+else version (CRuntime_WASI)
+{
 }
 else
 {

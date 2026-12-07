@@ -870,7 +870,13 @@ static DllInfo* AddDLL(const char *path, int asLocal, int now,
     if(info) {
 	const char *nm = info->name;
 	size_t len = strlen(nm) + 9;
+#ifdef __wasi__
+	/* R_RegisterDLL has already limited the basename to R_PATH_MAX. */
+	char tmp[R_PATH_MAX + 9];
+	if (len > sizeof(tmp)) error(_("DLL name is too long"));
+#else
 	char tmp[len]; // R_init_ + underscore + null
+#endif
 	DllInfoInitCall f;
 #ifdef HAVE_NO_SYMBOL_UNDERSCORE
 	snprintf(tmp, len,  "%s%s","R_init_", info->name);
@@ -1093,8 +1099,6 @@ attribute_hidden DL_FUNC
 R_dlsym(DllInfo *info, char const *name,
 	R_RegisteredNativeSymbol *symbol)
 {
-    size_t len = strlen(name) + 4;
-    char buf[len]; /* up to 3 additional underscores */
     DL_FUNC f;
 
     f = R_getDLLRegisteredSymbol(info, name, symbol);
@@ -1102,6 +1106,14 @@ R_dlsym(DllInfo *info, char const *name,
 
 
     if(info->useDynamicLookup == FALSE) return(NULL);
+
+    size_t len = strlen(name) + 4;
+#ifdef __wasi__
+    const void *vmax = vmaxget();
+    char *buf = R_alloc(len, 1);
+#else
+    char buf[len]; /* up to 3 additional underscores */
+#endif
 
 #ifdef HAVE_NO_SYMBOL_UNDERSCORE
     snprintf(buf, len, "%s", name);
@@ -1133,6 +1145,9 @@ R_dlsym(DllInfo *info, char const *name,
 
     if (f && symbol)
 	symbol->dll = info;
+#ifdef __wasi__
+    vmaxset(vmax);
+#endif
     return f;
 }
 

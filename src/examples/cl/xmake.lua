@@ -1,0 +1,10 @@
+set_project("common-lisp-readings")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("readings")
+    set_kind("binary")
+    set_language("common-lisp")
+    set_wros_entry("main.lisp")
+    add_files("main.lisp", "lib/*.lisp")
+    add_wros_tests("int", "aot")
+target_end()

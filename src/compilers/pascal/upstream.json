@@ -1,0 +1,35 @@
+{
+  "name": "Free Pascal",
+  "version": "3.3.1",
+  "repository": "https://gitlab.com/freepascal.org/fpc/source",
+  "commit": "81ea3d94a89bb7c1b024e559d43bbc02c958209e",
+  "source_archive": {
+    "url": "https://codeload.github.com/fpc/FPCSource/tar.gz/81ea3d94a89bb7c1b024e559d43bbc02c958209e",
+    "sha256": "98cd9de7e5acdeb6cd2b637c7569dfa41df4ed1594b411602c3dd9c62543e893"
+  },
+  "bootstrap": {
+    "host": "linux-x86_64",
+    "version": "3.2.2+dfsg-49",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/f/fpc/fp-compiler-3.2.2_3.2.2+dfsg-49_amd64.deb",
+    "sha256": "ba3cb3bb474116e16bf7c35b92cbc4398c766be40f1a9fc8ea8c8b36e3e554a4",
+    "member": "./usr/lib/x86_64-linux-gnu/fpc/3.2.2/ppcx64"
+  },
+  "bootstrap_i686": {
+    "host": "linux-i686",
+    "version": "3.2.2",
+    "url": "https://downloads.freepascal.org/fpc/dist/3.2.2/bootstrap/linux/ppc386",
+    "sha256": "70b458b0d4e0690fd32dd02b57923e7f5bc1e5a348bc59d8d616ddcecb5b4771"
+  },
+  "bootstrap_aarch64": {
+    "host": "linux-aarch64",
+    "version": "3.2.2",
+    "url": "https://downloads.freepascal.org/fpc/dist/3.2.2/bootstrap/linux/ppca64",
+    "sha256": "2e55e359176fd2511c6c4cff23917cbd3d61a27c335d88addf7cb211ed4d5c68"
+  },
+  "bootstrap_arm": {
+    "host": "linux-arm",
+    "version": "3.2.2",
+    "url": "https://downloads.freepascal.org/fpc/dist/3.2.2/bootstrap/linux/ppcarm",
+    "sha256": "44fce83c4349746b994f13d4857b54f954b1e6282ccb92edb36e72eda292b8b0"
+  }
+}

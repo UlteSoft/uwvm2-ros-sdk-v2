@@ -586,7 +586,9 @@ attribute_hidden SEXP do_format(SEXP call, SEXP op, SEXP args, SEXP env)
 	       we don't actually want to encode here */
 	    const char *s;
 	    char *q;
-	    int b, cnt = 0, j;
+	    int b, j;
+	    size_t cnt = 0;
+	    const void *vmax = vmaxget();
 	    /* This is clumsy, but it saves rewriting and re-testing
 	       this complex code */
 	    SEXP xx = PROTECT(duplicate(x));
@@ -608,6 +610,7 @@ attribute_hidden SEXP do_format(SEXP call, SEXP op, SEXP args, SEXP env)
 		    s = pp;
 		} else s = translateChar(x_i);
 		if(s != CHAR(x_i)) SET_STRING_ELT(xx, i, mkChar(s));
+		vmaxset(vmax);
 	    }
 
 	    w = wd;
@@ -619,14 +622,17 @@ attribute_hidden SEXP do_format(SEXP call, SEXP op, SEXP args, SEXP env)
 	    } else w = 0;
 	    /* now calculate the buffer size needed, in bytes */
 
-	    for (i = 0; i < n; i++)
-		if (STRING_ELT(xx, i) != NA_STRING) {
-		    int il = Rstrlen(STRING_ELT(xx, i), 0);
-		    cnt = imax2(cnt, LENGTH(STRING_ELT(xx, i)) + imax2(0, w-il));
-		} else if (na)
-		    cnt = imax2(cnt, R_print.na_width + imax2(0, w-R_print.na_width));
-	    R_CheckStack2(cnt+1);
-	    char buff[cnt+1];
+	    for (i = 0; i < n; i++) {
+		SEXP s0 = STRING_ELT(xx, i);
+		if (s0 == NA_STRING) {
+		    if (!na) continue;
+		    s0 = R_print.na_string;
+		}
+		size_t bytes = (size_t) LENGTH(s0) + imax2(0, w - Rstrlen(s0, 0));
+		if (bytes > cnt) cnt = bytes;
+	    }
+	    if (cnt > INT_MAX) error(_("result would exceed 2^31-1 bytes"));
+	    char *buff = R_alloc(cnt + 1, sizeof(char));
 	    PROTECT(y = allocVector(STRSXP, n));
 	    for (i = 0; i < n; i++) {
 		if(!na && STRING_ELT(xx, i) == NA_STRING) {
@@ -649,6 +655,7 @@ attribute_hidden SEXP do_format(SEXP call, SEXP op, SEXP args, SEXP env)
 		    SET_STRING_ELT(y, i, mkChar(buff));
 		}
 	    }
+	    vmaxset(vmax);
 	}
 	UNPROTECT(2); /* xx , y */
 	PROTECT(y);

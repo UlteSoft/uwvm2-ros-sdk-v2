@@ -1,10 +1,7 @@
-# TypeScript guest frontend
+# TypeScript for WROS
 
-Set `WROS_NODE` to the pinned Linux x64 Node.js 22.22.3 executable. The installed `bin/wrts` uses its bundled JavaScript modules and private C backend. When running the frontend from a source checkout, set `UWVM_ROS_SDK_ROOT` to a native wasm32 C installation. TypeScript 5.9.3 and its ES2022 library declarations are under `compiler/`. A checkout accepts `--platform <id>` to select the platform declarations and runtime modules together.
+The build host runs the unmodified TypeScript 5.9.3 compiler from `compiler/`. The matching upstream sources, licenses and revision are recorded in `UPSTREAM.json`. A binary install downloads Debian's published QuickJS host, its private loader and the libraries needed by the selected Linux architecture. `debian-hosts.json` records the official package paths, signed index identities and SHA-256 digests.
 
-```sh
-python3 -B src/compilers/typescript/driver.py src/examples/typescript/main.ts \
-  src/examples/typescript/filter.ts --ros-abi --build-receipt -o app.wasm
-```
+`project.mjs` exposes the supplied source files, the selected ES2022 declarations, and the selected SDK's types to the TypeScript checker. It preserves module identities, project-relative paths and cyclic imports in the emitted JS graph. The Node.js adapter `compile.cjs` runs the same project checker for independent output comparisons.
 
-The build type-checks the supplied TypeScript project and the selected SDK declarations in strict mode. Its emitted ES modules retain real imports, cyclic initialization and live bindings. QuickJS resolves the SDK imports against the same JavaScript modules used by JavaScript guests. Raw i64 operands use bigint and i32 operands use number. Each selection type-checks only its enabled raw ROSv2 methods. The resulting Wasm embeds QuickJS and executes the emitted JavaScript inside the guest. It needs the deployment's clock and its explicitly selected ROSv2 operations.
+`bin/wrts.py` gives the resulting ES modules to the installed JavaScript SDK at the same commit, host and platform. Each program runs inside the WROS guest's QuickJS interpreter. Applications select the ABI, EH, threading and MTE at build time. [Build a TypeScript application](../../../document/en/languages/typescript.md)

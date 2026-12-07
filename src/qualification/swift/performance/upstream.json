@@ -1,0 +1,10 @@
+{
+  "project": "Swift Algorithms",
+  "repository": "https://github.com/apple/swift-algorithms",
+  "commit": "87e50f483c54e6efd60e885f7f5aa946cee68023",
+  "sources": {
+    "Sources/Algorithms/Indexed.swift": "5998b5de41a269d9a1d49919d65dc7cedeae1bdd2850ff2c25ca8c36c0635860",
+    "LICENSE.txt": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+  },
+  "expected": {"swift-indexed": "11713180863186111520", "samples_per_execution": 6}
+}

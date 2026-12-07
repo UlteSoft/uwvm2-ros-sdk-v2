@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "host": "linux-x86_64",
+  "ldc_commit": "ad42ba07be491c79a16a04e17ce54c06d8943c03",
+  "adapter_source_sha256": "541e532fc6edcd1dacdac3409f035d57437f30a4bd5e1901ba298082e183bff5",
+  "packages": {
+    "wros-d-prepare-ir": {
+      "path": "bin/packages/linux-x86_64/wrd/wros-d-prepare-ir.tar.xz",
+      "format": "tar.xz",
+      "member": "wros-d-prepare-ir",
+      "compressed_bytes": 4631348,
+      "compressed_sha256": "f5041d8be487a2bf8413e9ff26c78bff52ee0b230a20970bfd88c5cea4f020da",
+      "bytes": 20340768,
+      "sha256": "aa9e25431ed41d925c09156ac76917f5e0c181301930670eed072705b18e2667"
+    },
+    "ldc2": {
+      "format": "tar.xz",
+      "member": "ldc2",
+      "compressed_bytes": 26443180,
+      "compressed_sha256": "34cd96f933c93f8fa6865ed63fc3445edd42b64037ed0e30b08a053f2990d498",
+      "bytes": 124485128,
+      "sha256": "7c78e20e83f6e0631da665585dd85cb0079cbceafc55e8733cb4d40f81d11737",
+      "path": "bin/packages/linux-x86_64/wrd/ldc2-34cd96f933c93f8fa686.tar.xz"
+    }
+  },
+  "compiler_build": {
+    "llvm_version": "22.1.8",
+    "ldc_version": "1.43.0",
+    "host_triple": "x86_64-linux-gnu",
+    "linkage": "static",
+    "recipe": "src/compilers/d/build_frontend.py",
+    "tls_source_sha256": "da263edcb1990372ed2c38c09f1ebd3a109a326b050bc328211f6585b0aae062",
+    "root_spill_source_sha256": "98b64e7774186f34be3f8e7bdeaa1a70b6b30efc055e7749d4fee1fd4f0fb1df"
+  }
+}

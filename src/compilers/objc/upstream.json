@@ -10,7 +10,7 @@
       "path": "clang/lib/Driver/ToolChains/Clang.cpp",
       "upstream_git_blob": "db7893c547ee7e639b66433cd1ebf9885aecc070",
       "upstream_sha256": "46f95d77d79decd5aeb6c0de0f4f0df6818a82acb48cb499d77b403777b9c890",
-      "integrated_sha256": "de191abe632483efa0854af7bab5fd2bb4511bb15094f67c388b468f8624d2b7"
+      "integrated_sha256": "8687c008d506aba5d615f75f73d798a4483522bfe06998385a0340ffb61df313"
     },
     {
       "path": "clang/lib/CodeGen/CGObjCGNU.cpp",

@@ -66,6 +66,7 @@
 #include "llvm/Support/SipHash.h"
 #include "llvm/Support/TimeProfiler.h"
 #include "llvm/Support/raw_ostream.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 #include <cstring>
 #include <functional>
 #include <limits>
@@ -10457,6 +10458,31 @@ bool PointerExprEvaluator::VisitCastExpr(const CastExpr *E) {
   case CK_AddressSpaceConversion:
     if (!Visit(SubExpr))
       return false;
+    if (E->getCastKind() == CK_AddressSpaceConversion &&
+        Info.Ctx.getTargetInfo().getTriple().isWasm()) {
+      auto AddressSpace = [&](QualType T) {
+        return Info.Ctx.getTargetAddressSpace(
+            T->getPointeeType().getAddressSpace());
+      };
+      unsigned From = AddressSpace(SubExpr->getType());
+      unsigned To = AddressSpace(E->getType());
+      if (From != To &&
+          (!From || llvm::wasm::isTypedMemoryAddressSpace(From)) &&
+          (!To || llvm::wasm::isTypedMemoryAddressSpace(To))) {
+        auto Usable = [&](unsigned AS) -> unsigned {
+          if (AS)
+            return llvm::wasm::getTypedMemoryPointerWidth(AS) -
+                   llvm::wasm::getTypedMemoryAdmBits(AS);
+          return Info.Ctx.getTargetInfo().getPointerWidth(LangAS::Default) -
+                 Info.Ctx.getLangOpts().WasmAdmBits;
+        };
+        unsigned Allowed = std::min(Usable(From), Usable(To));
+        if (Result.Base ||
+            (Allowed < 64 &&
+             uint64_t(Result.Offset.getQuantity()) >= (uint64_t(1) << Allowed)))
+          return false;
+      }
+    }
     if (E->getType()->isFunctionPointerType() ||
         SubExpr->getType()->isFunctionPointerType()) {
       // Casting between two function pointer types, or between a function

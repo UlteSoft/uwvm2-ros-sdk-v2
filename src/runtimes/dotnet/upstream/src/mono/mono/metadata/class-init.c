@@ -4286,7 +4286,9 @@ typedef struct VarianceSearchTable {
 static void
 build_variance_search_table (MonoClass *klass) {
 	int buf_size = m_class_get_interface_offsets_count (klass) + klass->idepth + 1, buf_count = 0;
-	MonoVarianceSearchTableEntry *buf = g_alloca (buf_size * sizeof(MonoVarianceSearchTableEntry));
+	MonoVarianceSearchTableEntry local_buf [16];
+	MonoVarianceSearchTableEntry *buf = buf_size <= (int)G_N_ELEMENTS (local_buf)
+		? local_buf : g_new (MonoVarianceSearchTableEntry, buf_size);
 	VarianceSearchTable *result = NULL;
 	memset (buf, 0, buf_size * sizeof(MonoVarianceSearchTableEntry));
 	gboolean any_items = build_variance_search_table_inner (klass, buf, buf_size, &buf_count, klass, TRUE);
@@ -4297,6 +4299,8 @@ build_variance_search_table (MonoClass *klass) {
 		result->count = buf_count;
 		memcpy (result->entries, buf, bytes);
 	}
+	if (buf != local_buf)
+		g_free (buf);
 	klass->variant_search_table = result;
 	// Ensure we do not set the inited flag until we've stored the result pointer
 	mono_memory_barrier ();

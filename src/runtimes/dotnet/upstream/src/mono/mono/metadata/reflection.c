@@ -399,7 +399,7 @@ mono_type_normalize (MonoType *type)
 
 	gtd = gclass->container_class;
 	gcontainer = mono_class_get_generic_container (gtd);
-	argv = g_newa (MonoType*, ginst->type_argc);
+	argv = g_new (MonoType*, ginst->type_argc);
 
 	for (guint i = 0; i < ginst->type_argc; ++i) {
 		MonoType *t = ginst->type_argv [i], *norm;
@@ -411,15 +411,16 @@ mono_type_normalize (MonoType *type)
 			requires_rebind = TRUE;
 	}
 
-	if (is_denorm_gtd)
-		return m_type_is_byref (type) == m_type_is_byref (m_class_get_byval_arg (gtd)) ? m_class_get_byval_arg (gtd) : m_class_get_this_arg (gtd);
-
-	if (requires_rebind) {
+	MonoType *result = type;
+	if (is_denorm_gtd) {
+		result = m_type_is_byref (type) == m_type_is_byref (m_class_get_byval_arg (gtd)) ? m_class_get_byval_arg (gtd) : m_class_get_this_arg (gtd);
+	} else if (requires_rebind) {
 		MonoClass *klass = mono_class_bind_generic_parameters (gtd, ginst->type_argc, argv, gclass->is_dynamic);
-		return m_type_is_byref (type) == m_type_is_byref (m_class_get_byval_arg (klass)) ? m_class_get_byval_arg (klass) : m_class_get_this_arg (klass);
+		result = m_type_is_byref (type) == m_type_is_byref (m_class_get_byval_arg (klass)) ? m_class_get_byval_arg (klass) : m_class_get_this_arg (klass);
 	}
+	g_free (argv);
 
-	return type;
+	return result;
 }
 
 /**

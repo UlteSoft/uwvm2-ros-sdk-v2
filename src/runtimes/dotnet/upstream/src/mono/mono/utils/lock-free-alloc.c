@@ -530,7 +530,7 @@ descriptor_check_consistency (Descriptor *desc, gboolean print)
 {
 	guint32 count = desc->anchor.data.count;
 	guint32 max_count = LOCK_FREE_ALLOC_SB_USABLE_SIZE (desc->block_size) / desc->slot_size;
-	gboolean* linked = g_newa (gboolean, max_count);
+	gboolean* linked = g_new0 (gboolean, max_count);
 	int last;
 	guint32 index;
 
@@ -566,16 +566,15 @@ descriptor_check_consistency (Descriptor *desc, gboolean print)
 		g_assert_OR_PRINT (FALSE, "invalid state\n");
 	}
 
-	for (guint32 i = 0; i < max_count; ++i)
-		linked [i] = FALSE;
-
 	index = desc->anchor.data.avail;
 	last = -1;
 	for (guint32 i = 0; i < count; ++i) {
+		if (index >= max_count) {
+			g_assert_OR_PRINT (FALSE, "index %d for %dth available slot, linked from %d, not in range [0 .. %d)\n",
+					index, i, last, max_count);
+			break;
+		}
 		gpointer addr = (char*)desc->sb + index * desc->slot_size;
-		g_assert_OR_PRINT (index >= 0 && index < max_count,
-				"index %d for %dth available slot, linked from %d, not in range [0 .. %d)\n",
-				index, i, last, max_count);
 		g_assert_OR_PRINT (!linked [index], "%dth available slot %d linked twice\n", i, index);
 		if (linked [index])
 			break;
@@ -583,6 +582,7 @@ descriptor_check_consistency (Descriptor *desc, gboolean print)
 		last = index;
 		index = *(unsigned int*)addr;
 	}
+	g_free (linked);
 }
 
 gboolean

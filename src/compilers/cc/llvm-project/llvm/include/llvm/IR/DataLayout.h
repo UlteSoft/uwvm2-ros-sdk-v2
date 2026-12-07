@@ -97,6 +97,8 @@ public:
     std::string AddrSpaceName;
     /// The null pointer bit representation for this address space.
     APInt NullPtrValue;
+    /// Last address space covered by this specification, inclusive.
+    uint32_t LastAddrSpace;
 
     LLVM_ABI bool operator==(const PointerSpec &Other) const;
   };
@@ -166,7 +168,8 @@ private:
   void setPointerSpec(uint32_t AddrSpace, uint32_t BitWidth, Align ABIAlign,
                       Align PrefAlign, uint32_t IndexBitWidth,
                       bool HasUnstableRepr, bool HasExternalState,
-                      StringRef AddrSpaceName, APInt NullPtrValue);
+                      StringRef AddrSpaceName, APInt NullPtrValue,
+                      std::optional<uint32_t> LastAddrSpace = std::nullopt);
 
   /// Internal helper to get alignment for integer of given bitwidth.
   LLVM_ABI Align getIntegerAlignment(uint32_t BitWidth, bool abi_or_pref) const;

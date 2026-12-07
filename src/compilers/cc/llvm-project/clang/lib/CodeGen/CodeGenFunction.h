@@ -459,11 +459,8 @@ public:
     return PostAllocaInsertPt;
   }
 
-  // Try to preserve the source's name to make IR more readable.
-  llvm::Value *performAddrSpaceCast(llvm::Value *Src, llvm::Type *DestTy) {
-    return Builder.CreateAddrSpaceCast(
-        Src, DestTy, Src->hasName() ? Src->getName() + ".ascast" : "");
-  }
+  llvm::Value *performAddrSpaceCast(llvm::Value *Src, llvm::Type *DestTy);
+  llvm::Value *getWasmAddressValue(llvm::Value *Ptr, QualType Ty);
 
   /// API for captured statement code generation.
   class CGCapturedStmtInfo {
@@ -5348,7 +5345,8 @@ public:
 
   /// Emit a herbception `try(expr)`: evaluate the throws/fails call and
   /// auto-propagate its error on failure. Returns the success value.
-  RValue EmitHerbceptionTry(const CXXTryExpr *E);
+  RValue EmitHerbceptionTry(const CXXTryExpr *E,
+                            ReturnValueSlot DestSlot = ReturnValueSlot());
 
   /// Emit a herbception `catch fails(expr)`: evaluate the throws/fails call
   /// and produce an `either{T, E}` value (positive, left, right).

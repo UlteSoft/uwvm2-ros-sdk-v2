@@ -66,9 +66,16 @@ public:
 
   template <typename A>
   explicit constexpr RT_API_ATTRS BinaryFloatingPointNumber(A x) {
-    static_assert(sizeof raw_ <= sizeof x);
+#if defined(__i386__)
+    // The i386 ABI stores the 80-bit x87 value in a 12-byte long double.
+    // Copy only the value bits into the zero-initialized 128-bit container.
+    constexpr std::size_t copyBytes{bits == 80 ? bits / CHAR_BIT : sizeof raw_};
+#else
+    constexpr std::size_t copyBytes{sizeof raw_};
+#endif
+    static_assert(copyBytes <= sizeof x);
     runtime::memcpy(reinterpret_cast<void *>(&raw_),
-        reinterpret_cast<const void *>(&x), sizeof raw_);
+        reinterpret_cast<const void *>(&x), copyBytes);
   }
 
   constexpr RT_API_ATTRS int BiasedExponent() const {

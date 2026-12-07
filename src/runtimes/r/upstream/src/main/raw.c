@@ -367,13 +367,12 @@ static size_t inttomb(char *s, const int wc)
     return i + 1;
 }
 
-#include <R_ext/RS.h>  /* for R_Calloc/R_Free */
-
 attribute_hidden SEXP do_intToUtf8(SEXP call, SEXP op, SEXP args, SEXP env)
 {
     SEXP ans, x;
     int multiple, s_pair;
-    size_t used, len;
+    size_t used;
+    uint64_t len;
     char buf[10], *tmp;
 
     checkArity(op, args);
@@ -432,12 +431,10 @@ attribute_hidden SEXP do_intToUtf8(SEXP call, SEXP op, SEXP args, SEXP env)
 	    UNPROTECT(2);
 	    return ans;
 	}
-	if (len >= 10000) {
-	    tmp = R_Calloc(len+1, char);
-	} else {
-	    R_CheckStack2(len+1);
-	    tmp = alloca(len+1); tmp[len] = '\0';
-	}
+	if (len > INT_MAX) error(_("result would exceed 2^31-1 bytes"));
+	const void *vmax = vmaxget();
+	tmp = R_alloc((size_t) len + 1, sizeof(char));
+	tmp[len] = '\0';
 	for (i = 0, len = 0; i < nc; i++) {
 	    int this = INTEGER(x)[i];
 	    if(s_pair && (this >=  0xD800 && this <= 0xDBFF)) {
@@ -452,7 +449,7 @@ attribute_hidden SEXP do_intToUtf8(SEXP call, SEXP op, SEXP args, SEXP env)
 	}
 	PROTECT(ans = allocVector(STRSXP, 1));
 	SET_STRING_ELT(ans, 0, mkCharLenCE(tmp, (int) len, CE_UTF8));
-	if(len >= 10000) R_Free(tmp);
+	vmaxset(vmax);
     }
     UNPROTECT(2);
     return ans;

@@ -68,10 +68,13 @@ static inline unsigned char *get_stack_pointer() {
 /* A linker stack boundary may have the same offset as a tagged data object. */
 static inline uintptr_t stack_address(void *pointer)
 {
-#ifdef __WASM_MEMTAG__
-	pointer = __builtin_wasm_memtag_untag(0, pointer);
-#endif
+#if defined(__wasm_adm_bits__) && __wasm_adm_bits__ > 0
+	return __builtin_wasm_memory_offset(pointer);
+#elif defined(__WASM_MEMTAG__)
+	return (uintptr_t)__builtin_wasm_memtag_untag(0, pointer);
+#else
 	return (uintptr_t)pointer;
+#endif
 }
 
 static inline struct stack_bounds get_stack_bounds()

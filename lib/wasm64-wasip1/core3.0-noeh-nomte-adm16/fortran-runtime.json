@@ -1,0 +1,30 @@
+{
+  "format": "wros-flang-runtime-v1",
+  "profile": {
+    "address_bits": 64,
+    "wasm_version": "3.0",
+    "threads": false,
+    "mte": false,
+    "exceptions": "noeh",
+    "adm_bits": 16,
+    "triple": "wasm64-wasip1",
+    "abi": "uwvm-preview1-memory64-extension",
+    "memtag_wire": null,
+    "extensions": [
+      "wasmadm"
+    ]
+  },
+  "producer_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+  "sysroot_sha256": "eadcdf4da47c9ec0a119f856f8c2871402fe213a862580f8be1a1faad45e308e",
+  "native_sjlj": false,
+  "runtime_isa_flags": [
+    "-mno-relaxed-simd",
+    "-mno-simd128",
+    "-mllvm",
+    "-wasm-disable-bulk-memory-opt"
+  ],
+  "files": {
+    "libflang_rt.a": "649211b4a6eb5b77cbb26c65fe9a84acebae608eb43bb4e3acf63a2810202123",
+    "flang_main.o": "6b74c0095aa4ed71528e804939ae3705bf7bab765ed72ed366a24aea49344c92"
+  }
+}

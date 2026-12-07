@@ -1959,10 +1959,11 @@ struct EmboxCommonConversion : public fir::FIROpConversion<OP> {
       // with uninitialized values in Fortran code trying to compare physical
       // representation of derived types with pointer/allocatable components.
       // This has been seen in hashing algorithms using TRANSFER.
-      mlir::Value zero =
-          fir::genConstantIndex(loc, rewriter.getI64Type(), rewriter, 0);
-      descriptor = insertField(rewriter, loc, descriptor,
-                               {getLenParamFieldId(boxTy), 0}, zero);
+      std::int64_t lenField[] = {getLenParamFieldId(boxTy), 0};
+      mlir::Type lenTy = this->getBoxEleTy(llvmBoxTy, lenField);
+      mlir::Value zero = mlir::LLVM::ZeroOp::create(rewriter, loc, lenTy);
+      descriptor = mlir::LLVM::InsertValueOp::create(
+          rewriter, loc, descriptor, zero, lenField);
     }
     return descriptor;
   }

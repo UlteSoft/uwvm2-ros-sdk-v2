@@ -96,6 +96,10 @@ def FeatureTailCall :
       SubtargetFeature<"tail-call", "HasTailCall", "true",
                        "Enable tail call instructions">;
 
+def FeatureAdm :
+      SubtargetFeature<"adm", "HasAdm", "true",
+                       "Enable address masking in typed linear memories">;
+
 def FeatureMemtag :
       SubtargetFeature<"memtag", "HasMemtag", "true",
                        "Enable memory tagging">;

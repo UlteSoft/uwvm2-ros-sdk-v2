@@ -20,7 +20,6 @@
   ],
   "source_roots": [
     "src/compilers/jvm",
-    "src/compilers/cc",
     "src/compilers/package_native.py",
     "src/platform/abb"
   ]

@@ -26,7 +26,7 @@
 #include <Defn.h>
 #include <Internal.h>
 #include <Rmath.h>
-#include <R_ext/RS.h>     /* for R_Calloc/R_Free, F77_CALL */
+#include <R_ext/RS.h>     /* for Memzero, F77_CALL */
 
 // calls BLAS routines dgemm dgemv zgemm
 #ifdef USE_NEW_ACCELERATE
@@ -1977,14 +1977,18 @@ attribute_hidden SEXP do_colsum(SEXP call, SEXP op, SEXP args, SEXP rho)
 
 	/* allocate scratch storage to allow accumulating by columns
 	   to improve cache hits */
+	const void *vmax = vmaxget();
+#ifdef HAVE_LONG_DOUBLE
+	LDOUBLE *rans = R_allocLD(n);
+#else
+	LDOUBLE *rans = (double *) R_alloc(n, sizeof(double));
+#endif
+	if (n) Memzero(rans, n);
 	int *Cnt = NULL;
-	LDOUBLE *rans;
-	if(n <= 10000) {
-	    R_CheckStack2(n * sizeof(LDOUBLE));
-	    rans = (LDOUBLE *) alloca(n * sizeof(LDOUBLE));
-	    Memzero(rans, n);
-	} else rans = R_Calloc(n, LDOUBLE);
-	if (!keepNA && OP == 3) Cnt = R_Calloc(n, int);
+	if (n && !keepNA && OP == 3) {
+	    Cnt = (int *) R_alloc(n, sizeof(int));
+	    Memzero(Cnt, n);
+	}
 
 	for (R_xlen_t j = 0; j < p; j++) {
 	    LDOUBLE *ra = rans;
@@ -2040,8 +2044,7 @@ attribute_hidden SEXP do_colsum(SEXP call, SEXP op, SEXP args, SEXP rho)
 	}
 	for (R_xlen_t i = 0; i < n; i++) REAL(ans)[i] = (double) rans[i];
 
-	if (!keepNA && OP == 3) R_Free(Cnt);
-	if(n > 10000) R_Free(rans);
+	vmaxset(vmax);
     }
 
     UNPROTECT(1);

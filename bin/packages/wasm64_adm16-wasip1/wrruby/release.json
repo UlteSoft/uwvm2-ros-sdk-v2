@@ -1,0 +1,181 @@
+{
+  "adm_bits": 16,
+  "archive": "wrruby-4.0.0-bf099242aa857f8c3ebf.tar.xz",
+  "bytes": 640504,
+  "language": "ruby",
+  "members": {
+    "shared/wasm64-wasip1-threads/core3.0-eh-mte-adm16/mruby.wasm": {
+      "bytes": 1112292,
+      "closure_sha256": "6b27c6aef42b92ad5711eb99fed11a1d50037dac7a9cc4a98fc793859dbc2066",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "eh",
+        "extensions": [
+          "wasmadm",
+          "wasmmte",
+          "threads"
+        ],
+        "memtag_wire": "adm-tag4-v1",
+        "mte": true,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "d77fc437c54294fb1937d11849c6edb799aa973eea7256b8304c29a421c04f65"
+    },
+    "shared/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/mruby.wasm": {
+      "bytes": 1030973,
+      "closure_sha256": "d1e5dcccf505f635aa6ed0650faa064c3dce5eb20203521c8c3bd2f422b46a35",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "eh",
+        "extensions": [
+          "wasmadm",
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "7d33626c9b6fa8c9fccc4d42e2092d546491cdf0d90a398ac7989e84252a4d5b"
+    },
+    "shared/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/mruby.wasm": {
+      "bytes": 1000494,
+      "closure_sha256": "d7305d8e92739f4f2fc3cbce6ec4070a9fce61e7408404e2476b5e8b74fce310",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "noeh",
+        "extensions": [
+          "wasmadm",
+          "wasmmte",
+          "threads"
+        ],
+        "memtag_wire": "adm-tag4-v1",
+        "mte": true,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "802c45aca0d10b725eda3238dd258e3fb744d50417eb3a2923456145ece6a19b"
+    },
+    "shared/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/mruby.wasm": {
+      "bytes": 877307,
+      "closure_sha256": "eeb0e9e3436e453349b20d4553d583ee3bde6a260e5ea15913ca8f0bed2ff2a8",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "noeh",
+        "extensions": [
+          "wasmadm",
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "fcd3213192ca696e25e6d1b75edba7399274ef6f6e8272746fb28378ad8d9ae6"
+    },
+    "shared/wasm64-wasip1/core3.0-eh-mte-adm16/mruby.wasm": {
+      "bytes": 1103209,
+      "closure_sha256": "8acdcbc965067d5bca0a2a8739105df3e30db1b40af711a16dcaa9cf17ea032b",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "eh",
+        "extensions": [
+          "wasmadm",
+          "wasmmte"
+        ],
+        "memtag_wire": "adm-tag4-v1",
+        "mte": true,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "ad52e72579c1c5240314cf0ca4747af4a353f22e3334a83c0c4ca71bacc536b2"
+    },
+    "shared/wasm64-wasip1/core3.0-eh-nomte-adm16/mruby.wasm": {
+      "bytes": 1025150,
+      "closure_sha256": "96dac7718208240236c5ffb63fac7d44dbd7eaab6a37ab5591fa0fdfd48c2259",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "eh",
+        "extensions": [
+          "wasmadm"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "6e64ebf40c9f22f3b1b822ebe00af4fbb8a024f572064adfae6d3514434f4614"
+    },
+    "shared/wasm64-wasip1/core3.0-noeh-mte-adm16/mruby.wasm": {
+      "bytes": 990424,
+      "closure_sha256": "34bbf10f4886c11008624f11dc6b44ecc692cf0b91da98910834378bf14d3626",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "noeh",
+        "extensions": [
+          "wasmadm",
+          "wasmmte"
+        ],
+        "memtag_wire": "adm-tag4-v1",
+        "mte": true,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "c47f360809382d5c32a94b43d4ff3356fd3c39a4d48508346a5f312cd8fd0dd5"
+    },
+    "shared/wasm64-wasip1/core3.0-noeh-nomte-adm16/mruby.wasm": {
+      "bytes": 871257,
+      "closure_sha256": "eadcdf4da47c9ec0a119f856f8c2871402fe213a862580f8be1a1faad45e308e",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 16,
+        "exceptions": "noeh",
+        "extensions": [
+          "wasmadm"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "df10926fb2b636c0fdea94674dde6cf41464079480d6e73650db3edfa1373b9a"
+    }
+  },
+  "schema": 2,
+  "sha256": "bf099242aa857f8c3ebf4851040f73c954dd9b5672c0d9b839262a47a7aaf764",
+  "source_index_sha256": "8cf94aeda710436f7a7d2510a9d8abe0ba513fe76d7820d4ef9bdcf200f7b799",
+  "version": "4.0.0",
+  "width": 64
+}

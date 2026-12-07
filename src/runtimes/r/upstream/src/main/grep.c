@@ -1901,30 +1901,50 @@ static int count_subs(const char *repl)
     return i;
 }
 
+/* The replacement may grow when case conversion changes the UTF-8 width.
+   Keep the result protected while temporary capture buffers are released. */
+typedef struct {
+    SEXP bytes;
+    PROTECT_INDEX index;
+    int capacity;
+} pcre_sub_buffer;
+
+static int sub_buffer_size_expand(double needed, int *nns);
+
+static char *reserve_pcre_sub(pcre_sub_buffer *buf, char *cursor, double extra)
+{
+    size_t used = (size_t)(cursor - (char *) RAW(buf->bytes));
+    if (sub_buffer_size_expand((double) used + extra, &buf->capacity)) {
+	REPROTECT(buf->bytes = lengthgets(buf->bytes, buf->capacity), buf->index);
+	cursor = (char *) RAW(buf->bytes) + used;
+    }
+    return cursor;
+}
+
 /* FIXME: use UCP for upper/lower conversion
           could use pcre2_substitute which will take care of that and also
           supports \u, \l
 */
 #ifdef HAVE_PCRE2
 static
-char *R_pcre_string_adj(char *target, const char *orig, const char *repl,
+char *R_pcre_string_adj(pcre_sub_buffer *buf, char *target, const char *orig,
+		      const char *repl, const char *repl_end, size_t tail,
 		      PCRE2_SIZE *ovec, bool use_UTF8, int ncap)
 #else
 static
-char *R_pcre_string_adj(char *target, const char *orig, const char *repl,
+char *R_pcre_string_adj(pcre_sub_buffer *buf, char *target, const char *orig,
+		      const char *repl, const char *repl_end, size_t tail,
 		      int *ovec, bool use_UTF8, int ncap)
 #endif
 {
-    uint64_t i, nb;
-    int k;
     const char *p = repl;
-    char *t = target, c;
+    char *t = reserve_pcre_sub(buf, target, (double)(repl_end - repl) + tail + 1);
     bool upper = false, lower = false;
 
     while (*p) {
 	if (*p == '\\') {
 	    if ('1' <= p[1] && p[1] <= '9') {
-		k = p[1] - '0';
+		int k = p[1] - '0';
 		if (k >= ncap) {
 		    /* back-reference to a group that has not been captured,
 		       treat it as an empty string; the special case is needed
@@ -1935,34 +1955,31 @@ char *R_pcre_string_adj(char *target, const char *orig, const char *repl,
 		    continue;
 		}
 		/* Here we need to work in chars */
-		nb = ovec[2*k+1] - ovec[2*k];
-		/* unused patterns will have nb == 0, both offsets -1 with PCRE
-		   and PCRE2_UNSET with PCRE2 */
+		size_t nb = ovec[2*k+1] - ovec[2*k];
+		/* Unset groups have equal start and end offsets. */
+		double suffix = (double)(repl_end - (p + 2)) + tail + 1;
 		if (nb > 0 && use_UTF8 && (upper || lower)) {
+		    const void *vmax = vmaxget();
+		    char *xi = R_alloc(nb + 1, sizeof(char));
+		    memcpy(xi, orig + ovec[2*k], nb);
+		    xi[nb] = '\0';
+		    size_t nc = utf8towcs(NULL, xi, 0);
+		    wchar_t *wc = (wchar_t *) R_alloc(nc + 1, sizeof(wchar_t));
+		    utf8towcs(wc, xi, nc + 1);
 		    wctrans_t tr = wctrans(upper ? "toupper" : "tolower");
-		    uint64_t j;
-		    int nc;
-		    char *xi, *p;
-		    wchar_t *wc;
-		    R_CheckStack2((nb+1)*sizeof(char));
-		    p = xi = (char *) alloca((nb+1)*sizeof(char));
-		    for (j = 0; j < nb; j++) *p++ = orig[ovec[2*k]+j];
-		    *p = '\0';
-		    nc = (int) utf8towcs(NULL, xi, 0);
-		    if (nc >= 0) {
-			R_CheckStack2((nc+1)*sizeof(wchar_t));
-			wc = (wchar_t *) alloca((nc+1)*sizeof(wchar_t));
-			utf8towcs(wc, xi, nc + 1);
-			for (j = 0; j < nc; j++) wc[j] = towctrans(wc[j], tr);
-			nb = (int) wcstoutf8(NULL, wc, INT_MAX);
-			wcstoutf8(xi, wc, nb);
-			for (j = 0; j < nb - 1; j++) *t++ = *xi++;
+		    for (size_t j = 0; j < nc; j++) wc[j] = towctrans(wc[j], tr);
+		    size_t size = wcstoutf8(NULL, wc, SIZE_MAX);
+		    t = reserve_pcre_sub(buf, t, (double)(size - 1) + suffix);
+		    wcstoutf8(t, wc, size);
+		    t += size - 1;
+		    vmaxset(vmax);
+		} else if (nb) {
+		    t = reserve_pcre_sub(buf, t, (double) nb + suffix);
+		    for (size_t j = 0; j < nb; j++) {
+			unsigned char c = orig[ovec[2*k] + j];
+			*t++ = (char)(upper ? toupper(c) : (lower ? tolower(c) : c));
 		    }
-		} else
-		    for (i = ovec[2*k] ; i < ovec[2*k+1] ; i++) {
-			c = orig[i];
-			*t++ = (char) (upper ? toupper(c) : (lower ? tolower(c) : c));
-		    }
+		}
 		p += 2;
 	    } else if (p[1] == 'U') {
 		p += 2;
@@ -2302,6 +2319,7 @@ attribute_hidden SEXP do_gsub(SEXP call, SEXP op, SEXP args, SEXP env)
 	    }
 	} else if (perl_opt) {
 	   int ncap, maxrep;
+	   pcre_sub_buffer buf;
 #ifdef HAVE_PCRE2
 	   uint32_t eflag;
 	   PCRE2_SIZE *ovector = NULL;
@@ -2315,8 +2333,9 @@ attribute_hidden SEXP do_gsub(SEXP call, SEXP op, SEXP args, SEXP env)
 #endif
 	   ns = (int) strlen(s);
 	   sub_buffer_size_init(replen, ns, count_subs(srep), global,
-	                        &nns, &maxrep);
-	   u = cbuf = R_Calloc(nns, char);
+	                        &buf.capacity, &maxrep);
+	   PROTECT_WITH_INDEX(buf.bytes = allocVector(RAWSXP, buf.capacity), &buf.index);
+	   u = (char *) RAW(buf.bytes);
 	   offset = 0; nmatch = 0; eflag = 0; last_end = -1;
 	   /* ncap is one more than the number of capturing patterns */
 #ifdef HAVE_PCRE2
@@ -2337,7 +2356,8 @@ attribute_hidden SEXP do_gsub(SEXP call, SEXP op, SEXP args, SEXP env)
 	       for (j = offset; j < ovector[0]; j++) *u++ = s[j];
 	       ncap = rc > 0 ? rc : 10;
 	       if (last_end == -1 /* for PCRE2 */ || ovector[1] > last_end) {
-		   u = R_pcre_string_adj(u, s, srep, ovector, use_UTF8, ncap);
+		   u = R_pcre_string_adj(&buf, u, s, srep, srep + replen,
+					 ns - ovector[1], ovector, use_UTF8, ncap);
 		   last_end = (int) ovector[1];
 	       }
 	       offset = (int) ovector[1];
@@ -2357,9 +2377,7 @@ attribute_hidden SEXP do_gsub(SEXP call, SEXP op, SEXP args, SEXP env)
 		   } else
 		       *u++ = s[offset++];
 	       }
-	       double needed = (double)(u-cbuf) + (double)(ns-offset)
-	                       + (double)maxrep + 100.;
-	       sub_buffer_expand(needed, &nns, &cbuf, &u);
+	       u = reserve_pcre_sub(&buf, u, (double)(ns-offset) + maxrep + 100.);
 #ifdef HAVE_PCRE2
 	       eflag = PCRE2_NOTBOL;  /* probably not needed */
 	       if (use_UTF8) eflag |= PCRE2_NO_UTF_CHECK;
@@ -2375,8 +2393,8 @@ attribute_hidden SEXP do_gsub(SEXP call, SEXP op, SEXP args, SEXP env)
 	       SET_STRING_ELT(ans, i, NA_STRING);
 	   else {
 	       /* copy the tail */
-	       double needed = (double)(u-cbuf) + (double)(ns-offset) + 1.0;
-	       sub_buffer_expand(needed, &nns, &cbuf, &u);
+	       u = reserve_pcre_sub(&buf, u, (double)(ns-offset) + 1.);
+	       cbuf = (char *) RAW(buf.bytes);
 	       for (j = offset ; s[j] ; j++) *u++ = s[j];
 	       *u = '\0';
 	       if (useBytes)
@@ -2386,7 +2404,7 @@ attribute_hidden SEXP do_gsub(SEXP call, SEXP op, SEXP args, SEXP env)
 	       else
 		   SET_STRING_ELT(ans, i, markKnown(cbuf, STRING_ELT(text, i)));
 	   }
-	   R_Free(cbuf);
+	   UNPROTECT(1); /* buf.bytes */
        } else if (!use_WC) {
 	    int maxrep;
 	    /* extended regexp in bytes */

@@ -4,7 +4,25 @@
 #define UWROSV2_OBSERVATION_READER_H
 #include <stdint.h>
 #include <stddef.h>
-#include <string.h>
+#if defined(__has_include)
+# if __has_include(<string.h>)
+#  include <string.h>
+# else
+#  define UWROSV2_OBS_NEED_MEMCPY 1
+# endif
+#elif defined(__STDC_HOSTED__) && __STDC_HOSTED__
+# include <string.h>
+#else
+# define UWROSV2_OBS_NEED_MEMCPY 1
+#endif
+#ifdef UWROSV2_OBS_NEED_MEMCPY
+static inline void *uwrosv2_obs_memcpy(void *dst, const void *src, size_t n) {
+    return __builtin_memcpy(dst, src, n);
+}
+# ifndef memcpy
+#  define memcpy uwrosv2_obs_memcpy
+# endif
+#endif
 
 #if defined(__cplusplus) && __cplusplus >= 201103L
 # define UWROSV2_OBS_NOEXCEPT noexcept

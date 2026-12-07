@@ -3783,9 +3783,7 @@ fn add_lld_args(
     // 2. Implement the "linker flavor" part of this feature by asking `cc` to use some kind of
     // `lld` as the linker.
     //
-    // Note that wasm targets skip this step since the only option there anyway
-    // is to use LLD but the `wasm32-wasip2` target relies on a wrapper around
-    // this, `wasm-component-ld`, which is overridden if this option is passed.
+    // WROS WebAssembly targets use the core-module LLD linker directly.
     if !sess.target.is_like_wasm {
         cmd.cc_arg("-fuse-ld=lld");
     }

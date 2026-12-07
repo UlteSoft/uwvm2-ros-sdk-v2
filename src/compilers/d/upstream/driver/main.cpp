@@ -38,6 +38,7 @@
 #include "driver/plugins.h"
 #include "driver/targetmachine.h"
 #include "gen/abi/abi.h"
+#include "ir/irtypestruct.h"
 #include "gen/irstate.h"
 #include "gen/ldctraits.h"
 #include "gen/linkage.h"
@@ -51,17 +52,14 @@
 #include "gen/passes/Passes.h"
 #include "gen/runtime.h"
 #include "gen/uda.h"
+#include "llvm/ADT/StringRef.h"
 #include "llvm/CodeGen/TargetSubtargetInfo.h"
 #include "llvm/InitializePasses.h"
 #include "llvm/IR/LLVMContext.h"
 #include "llvm/LinkAllIR.h"
 #include "llvm/LinkAllPasses.h"
 #include "llvm/Support/FileSystem.h"
-#if LDC_LLVM_VER >= 1700
 #include "llvm/TargetParser/Host.h"
-#else
-#include "llvm/Support/Host.h"
-#endif
 #include "llvm/Support/ManagedStatic.h"
 #include "llvm/Support/Path.h"
 #include "llvm/Support/StringSaver.h"
@@ -90,11 +88,28 @@ void generateJson(Modules *modules);
 using namespace dmd;
 using namespace opts;
 
-static ImportPathsAdapter impPathsStore("I", global.params.imppath);
+static ImportPathsAdapter impPathsStore("I", global.params.imppath,
+                                        /*isExternal=*/false);
 static cl::list<std::string, ImportPathsAdapter>
     importPaths("I", cl::desc("Look for imports also in <directory>"),
                 cl::value_desc("directory"), cl::location(impPathsStore),
                 cl::Prefix);
+
+static ImportPathsAdapter extImpPathsStore("extI", global.params.imppath,
+                                           /*isExternal=*/true);
+static cl::list<std::string, ImportPathsAdapter> extImportPaths(
+    "extI",
+    cl::desc("Look also in <directory> for imports that are external to the "
+             "currently compiling binary. This affects the -dllimport behavior "
+             "for data symbols from these binary-external modules."),
+    cl::value_desc("directory"), cl::location(extImpPathsStore));
+
+static EditionsAdapter editionsAdapter;
+static cl::list<std::string, EditionsAdapter>
+    editions("edition",
+             cl::desc("Set language edition to edition year NNNN, "
+                      "optionally only applying to filename"),
+             cl::value_desc("NNNN[filename]"), cl::location(editionsAdapter));
 
 // Note: this option is parsed manually in C main().
 static cl::opt<bool> enableGC(
@@ -127,7 +142,7 @@ void printVersion(llvm::raw_ostream &OS) {
     CPU = "(unknown)";
   }
   OS << "  Host CPU: " << CPU << "\n";
-  OS << "  http://dlang.org - http://wiki.dlang.org/LDC\n";
+  OS << "  https://dlang.org - https://wiki.dlang.org/LDC\n";
   OS << "\n";
 
   // Without explicitly flushing here, only the target list is visible when
@@ -172,17 +187,13 @@ void tryParse(const llvm::SmallVectorImpl<const char *> &args, size_t i,
 }
 
 bool tryParseLowmem(const llvm::SmallVectorImpl<const char *> &args) {
-#if LDC_LLVM_VER >= 1800
-  #define startswith starts_with
-#endif
-
   bool lowmem = false;
   for (size_t i = 1; i < args.size(); ++i) {
     if (args::isRunArg(args[i]))
       break;
 
     llvm::StringRef arg = args[i];
-    if (arg.startswith("-lowmem") || arg.startswith("--lowmem")) {
+    if (arg.starts_with("-lowmem") || arg.starts_with("--lowmem")) {
       auto remainder = arg.substr(arg[1] == '-' ? 8 : 7);
       if (remainder.empty()) {
         lowmem = true;
@@ -193,10 +204,6 @@ bool tryParseLowmem(const llvm::SmallVectorImpl<const char *> &args) {
     }
   }
   return lowmem;
-
-#if LDC_LLVM_VER >= 1800
-  #undef startswith
-#endif
 }
 
 const char *
@@ -262,6 +269,8 @@ void parseCommandLine(Strings &sourceFiles) {
   const auto &exePath = exe_path::getExePath();
   global.params.argv0 = {exePath.length(), exePath.data()};
 
+  global.params.v.errorPrintMode = ErrorPrintMode::printErrorContext;
+
   // read config file
   ConfigFile &cfg_file = ConfigFile::instance;
   const char *explicitConfFile = tryGetExplicitConfFile(allArguments);
@@ -303,7 +312,11 @@ void parseCommandLine(Strings &sourceFiles) {
     if (auto target = lookupTarget("", triple, errMsg)) {
       llvm::errs() << "Targeting " << target->getName() << ". ";
       // this prints the available CPUs and features of the target to stderr...
+#if LLVM_VERSION_MAJOR >= 22
+      target->createMCSubtargetInfo(triple, "help", "");
+#else
       target->createMCSubtargetInfo(cfg_triple, "help", "");
+#endif
     } else {
       error(Loc(), "%s", errMsg.c_str());
       fatal();
@@ -451,11 +464,11 @@ void parseCommandLine(Strings &sourceFiles) {
   }
 
   global.params.output_o =
-      (opts::output_o == cl::BOU_UNSET &&
+      (opts::output_o == cl::boolOrDefault::BOU_UNSET &&
        !(opts::output_bc || opts::output_ll || opts::output_s ||
          opts::output_mlir))
           ? OUTPUTFLAGdefault
-          : opts::output_o == cl::BOU_TRUE ? OUTPUTFLAGset : OUTPUTFLAGno;
+          : opts::output_o == cl::boolOrDefault::BOU_TRUE ? OUTPUTFLAGset : OUTPUTFLAGno;
   global.params.output_bc = opts::output_bc ? OUTPUTFLAGset : OUTPUTFLAGno;
   global.params.output_ll = opts::output_ll ? OUTPUTFLAGset : OUTPUTFLAGno;
   global.params.output_mlir = opts::output_mlir ? OUTPUTFLAGset : OUTPUTFLAGno;
@@ -482,6 +495,7 @@ void parseCommandLine(Strings &sourceFiles) {
         if (ext && !FileName::equals(ext, mars_ext.ptr) &&
             !FileName::equals(ext, hdr_ext.ptr) &&
             !FileName::equals(ext, i_ext.ptr) &&
+            !FileName::equals(ext, h_ext.ptr) &&
             !FileName::equals(ext, c_ext.ptr)) {
           error(Loc(), "-run must be followed by a source file, not '%s'",
                 name);
@@ -554,13 +568,6 @@ void parseCommandLine(Strings &sourceFiles) {
 
   global.params.dihdr.fullOutput = opts::hdrKeepAllBodies;
   global.params.disableRedZone = opts::disableRedZone();
-
-  // enforce opaque IR pointers
-#if LDC_LLVM_VER >= 1700
-  // supports opaque IR pointers only
-#else
-  getGlobalContext().setOpaquePointers(true);
-#endif
 }
 
 void initializePasses() {
@@ -570,28 +577,13 @@ void initializePasses() {
   initializeCore(Registry);
   initializeTransformUtils(Registry);
   initializeScalarOpts(Registry);
-#if LDC_LLVM_VER < 1600
-  initializeObjCARCOpts(Registry);
-#endif
   initializeVectorization(Registry);
   initializeInstCombine(Registry);
-#if LDC_LLVM_VER < 1600
-  initializeAggressiveInstCombine(Registry);
-#endif
   initializeIPO(Registry);
-#if LDC_LLVM_VER < 1600
-  initializeInstrumentation(Registry);
-#endif
   initializeAnalysis(Registry);
   initializeCodeGen(Registry);
   initializeGlobalISel(Registry);
   initializeTarget(Registry);
-
-#if LDC_LLVM_VER < 1700
-// Initialize passes not included above
-  initializeRewriteSymbolsLegacyPassPass(Registry);
-  initializeSjLjEHPreparePass(Registry);
-#endif
 }
 
 /// Register the MIPS ABI.
@@ -677,12 +669,6 @@ void registerPredefinedTargetVersions() {
   case llvm::Triple::ppc64le:
     VersionCondition::addPredefinedGlobalIdent("PPC64");
     registerPredefinedFloatABI("PPC_SoftFloat", "PPC_HardFloat");
-    if (triple.getOS() == llvm::Triple::Linux) {
-      const llvm::SmallVector<llvm::StringRef> features{};
-      const std::string abi = getABI(triple, features);
-      VersionCondition::addPredefinedGlobalIdent(abi == "elfv1" ? "ELFv1"
-                                                                : "ELFv2");
-    }
     break;
   case llvm::Triple::arm:
   case llvm::Triple::armeb:
@@ -720,12 +706,18 @@ void registerPredefinedTargetVersions() {
     break;
   case llvm::Triple::msp430:
     VersionCondition::addPredefinedGlobalIdent("MSP430");
+    // No hardware FPU; match AVR.
+    VersionCondition::addPredefinedGlobalIdent("D_SoftFloat");
     break;
   case llvm::Triple::riscv32:
     VersionCondition::addPredefinedGlobalIdent("RISCV32");
+    VersionCondition::addPredefinedGlobalIdent(
+        floatABI == FloatABI::Soft ? "D_SoftFloat" : "D_HardFloat");
     break;
   case llvm::Triple::riscv64:
     VersionCondition::addPredefinedGlobalIdent("RISCV64");
+    VersionCondition::addPredefinedGlobalIdent(
+        floatABI == FloatABI::Soft ? "D_SoftFloat" : "D_HardFloat");
     break;
   case llvm::Triple::sparc:
     // FIXME: Detect SPARC v8+ (SPARC_V8Plus).
@@ -753,8 +745,8 @@ void registerPredefinedTargetVersions() {
   case llvm::Triple::wasm32:
   case llvm::Triple::wasm64:
     VersionCondition::addPredefinedGlobalIdent("WebAssembly");
+    VersionCondition::addPredefinedGlobalIdent("D_HardFloat");
     break;
-#if LDC_LLVM_VER >= 1600
   case llvm::Triple::loongarch32:
     VersionCondition::addPredefinedGlobalIdent("LoongArch32");
     registerPredefinedFloatABI("LoongArch_SoftFloat", "LoongArch_HardFloat");
@@ -765,8 +757,9 @@ void registerPredefinedTargetVersions() {
     break;
   case llvm::Triple::xtensa:
     VersionCondition::addPredefinedGlobalIdent("Xtensa");
+    VersionCondition::addPredefinedGlobalIdent(
+        floatABI == FloatABI::Soft ? "D_SoftFloat" : "D_HardFloat");
     break;
-#endif // LDC_LLVM_VER >= 1600
   default:
     warning(Loc(), "unknown target CPU architecture: %s",
             triple.getArchName().str().c_str());
@@ -777,6 +770,18 @@ void registerPredefinedTargetVersions() {
     VersionCondition::addPredefinedGlobalIdent("LittleEndian");
   } else {
     VersionCondition::addPredefinedGlobalIdent("BigEndian");
+  }
+
+  // ELFv1/ELFv2
+  if (triple.isOSBinFormatELF()) {
+    if (arch == llvm::Triple::ppc64 || arch == llvm::Triple::ppc64le) {
+      const llvm::SmallVector<llvm::StringRef> features{};
+      const std::string abi = getABI(triple, features);
+      VersionCondition::addPredefinedGlobalIdent(abi == "elfv1" ? "ELFv1"
+                                                                : "ELFv2");
+    } else {
+      VersionCondition::addPredefinedGlobalIdent("ELFv1");
+    }
   }
 
   // Set versions for arch bitwidth
@@ -855,6 +860,7 @@ void registerPredefinedTargetVersions() {
   case llvm::Triple::Darwin:
   case llvm::Triple::MacOSX:
     VersionCondition::addPredefinedGlobalIdent("OSX");
+    VersionCondition::addPredefinedGlobalIdent("Apple");
     VersionCondition::addPredefinedGlobalIdent(
         "darwin"); // For backwards compatibility.
     VersionCondition::addPredefinedGlobalIdent("Posix");
@@ -900,30 +906,62 @@ void registerPredefinedTargetVersions() {
     break;
   case llvm::Triple::IOS:
     VersionCondition::addPredefinedGlobalIdent("iOS");
+    VersionCondition::addPredefinedGlobalIdent("Apple");
     VersionCondition::addPredefinedGlobalIdent("Posix");
     VersionCondition::addPredefinedGlobalIdent("CppRuntime_LLVM");
     VersionCondition::addPredefinedGlobalIdent("CppRuntime_Clang"); // legacy
     break;
   case llvm::Triple::TvOS:
     VersionCondition::addPredefinedGlobalIdent("TVOS");
+    VersionCondition::addPredefinedGlobalIdent("Apple");
     VersionCondition::addPredefinedGlobalIdent("Posix");
     VersionCondition::addPredefinedGlobalIdent("CppRuntime_LLVM");
     VersionCondition::addPredefinedGlobalIdent("CppRuntime_Clang"); // legacy
     break;
   case llvm::Triple::WatchOS:
     VersionCondition::addPredefinedGlobalIdent("WatchOS");
+    VersionCondition::addPredefinedGlobalIdent("Apple");
+    VersionCondition::addPredefinedGlobalIdent("Posix");
+    VersionCondition::addPredefinedGlobalIdent("CppRuntime_LLVM");
+    VersionCondition::addPredefinedGlobalIdent("CppRuntime_Clang"); // legacy
+    break;
+  case llvm::Triple::XROS:
+    VersionCondition::addPredefinedGlobalIdent("VisionOS");
+    VersionCondition::addPredefinedGlobalIdent("Apple");
     VersionCondition::addPredefinedGlobalIdent("Posix");
     VersionCondition::addPredefinedGlobalIdent("CppRuntime_LLVM");
     VersionCondition::addPredefinedGlobalIdent("CppRuntime_Clang"); // legacy
     break;
   case llvm::Triple::WASI:
     VersionCondition::addPredefinedGlobalIdent("WASI");
+    VersionCondition::addPredefinedGlobalIdent("WASIp1");
+    VersionCondition::addPredefinedGlobalIdent("Posix");
     VersionCondition::addPredefinedGlobalIdent("CRuntime_WASI");
     break;
+#if LLVM_VERSION_MAJOR >= 22
+  case llvm::Triple::WASIp1:
+    VersionCondition::addPredefinedGlobalIdent("WASI");
+    VersionCondition::addPredefinedGlobalIdent("WASIp1");
+    VersionCondition::addPredefinedGlobalIdent("Posix");
+    VersionCondition::addPredefinedGlobalIdent("CRuntime_WASI");
+    break;
+  case llvm::Triple::WASIp2:
+    VersionCondition::addPredefinedGlobalIdent("WASI");
+    VersionCondition::addPredefinedGlobalIdent("WASIp2");
+    VersionCondition::addPredefinedGlobalIdent("Posix");
+    VersionCondition::addPredefinedGlobalIdent("CRuntime_WASI");
+    break;
+  case llvm::Triple::WASIp3:
+    VersionCondition::addPredefinedGlobalIdent("WASI");
+    VersionCondition::addPredefinedGlobalIdent("WASIp3");
+    VersionCondition::addPredefinedGlobalIdent("Posix");
+    VersionCondition::addPredefinedGlobalIdent("CRuntime_WASI");
+    break;
+#endif
   case llvm::Triple::Emscripten:
     VersionCondition::addPredefinedGlobalIdent("Emscripten");
-    // Emscripten uses musl and libc++, so mimic a musl Linux platform:
-    VersionCondition::addPredefinedGlobalIdent("linux");
+    VersionCondition::addPredefinedGlobalIdent("WASI");
+    VersionCondition::addPredefinedGlobalIdent("WASIp1");
     VersionCondition::addPredefinedGlobalIdent("Posix");
     VersionCondition::addPredefinedGlobalIdent("CRuntime_Musl");
     VersionCondition::addPredefinedGlobalIdent("CppRuntime_LLVM");
@@ -961,7 +999,23 @@ void registerPredefinedVersions() {
   VersionCondition::addPredefinedGlobalIdent("all");
   VersionCondition::addPredefinedGlobalIdent("D_Version2");
 
-#if LDC_LLVM_SUPPORTED_TARGET_SPIRV || LDC_LLVM_SUPPORTED_TARGET_NVPTX
+#if LDC_LLVM_SUPPORTED_TARGET_SPIRV || LDC_LLVM_SUPPORTED_TARGET_NVPTX || LDC_LLVM_SUPPORTED_TARGET_AArch64
+  for(auto& dcomputeTarget: dcomputeTargets) {
+    auto targetInfo = llvm::StringRef(dcomputeTarget);
+    
+    if (targetInfo.starts_with("cuda")) {
+      VersionCondition::addPredefinedGlobalIdent("LDC_DCompute_CUDA");
+    }
+
+    if (targetInfo.starts_with("ocl")) {
+      VersionCondition::addPredefinedGlobalIdent("LDC_DCompute_OCL");
+    }
+
+    if (targetInfo.starts_with("metal")) {
+      VersionCondition::addPredefinedGlobalIdent("LDC_DCompute_Metal");
+    }
+  }
+
   if (dcomputeTargets.size() != 0) {
     VersionCondition::addPredefinedGlobalIdent("LDC_DCompute");
   }
@@ -1010,6 +1064,10 @@ void registerPredefinedVersions() {
       VersionCondition::addPredefinedGlobalIdent("D_TypeInfo");
   }
 
+  if (global.params.trace) {
+    VersionCondition::addPredefinedGlobalIdent("D_Profile");
+  }
+
   if (global.params.tracegc) {
     VersionCondition::addPredefinedGlobalIdent("D_ProfileGC");
   }
@@ -1043,7 +1101,7 @@ void registerPredefinedVersions() {
 // Expose LLVM version to runtime
 #define STR(x) #x
 #define XSTR(x) STR(x)
-  VersionCondition::addPredefinedGlobalIdent("LDC_LLVM_" XSTR(LDC_LLVM_VER));
+  VersionCondition::addPredefinedGlobalIdent("LDC_LLVM_" XSTR(LLVM_VERSION_MAJOR));
 #undef XSTR
 #undef STR
 }
@@ -1160,15 +1218,9 @@ int cppmain() {
   }
 
   auto relocModel = getRelocModel();
-#if LDC_LLVM_VER >= 1600
   if (global.params.dll && !relocModel.has_value()) {
     relocModel = llvm::Reloc::PIC_;
   }
-#else
-  if (global.params.dll && !relocModel.hasValue()) {
-    relocModel = llvm::Reloc::PIC_;
-  }
-#endif
 
   fixupTripleEnv(mTargetTriple);
 
@@ -1210,7 +1262,20 @@ int cppmain() {
     global.params.dllimport = DLLImport::none;
   }
 
+  if (opts::fOptimizeNothrow.getNumOccurrences() == 0 &&
+      (triple->isWindowsMSVCEnvironment() || triple->isWasm())) {
+    // FIXME: make https://github.com/ldc-developers/ldc/issues/3504 much less
+    //        likely for now
+    global.params.nothrowOptimizations = true;
+  }
+
   global.preprocess = &runCPreprocessor;
+
+  // wasm: default to -fno-moduleinfo-localclasses
+  if (opts::fNoModuleInfoLocalClasses.getNumOccurrences() == 0 &&
+      triple->isWasm()) {
+    opts::fNoModuleInfoLocalClasses = true;
+  }
 
   // allocate the target abi
   gABI = TargetABI::getTarget();
@@ -1235,6 +1300,7 @@ void codegenModules(Modules &modules) {
   if (global.params.obj && !modules.empty()) {
     dmd::TimeTraceScope timeScope(TimeTraceEventType::codegenGlobal);
 
+    DComputeCodeGenManager dccg(getGlobalContext());
 #if LDC_MLIR_ENABLED
     mlir::MLIRContext mlircontext;
     ldc::CodeGenerator cg(getGlobalContext(), mlircontext,
@@ -1242,7 +1308,6 @@ void codegenModules(Modules &modules) {
 #else
     ldc::CodeGenerator cg(getGlobalContext(), global.params.oneobj);
 #endif
-    DComputeCodeGenManager dccg(getGlobalContext());
     std::vector<Module *> computeModules;
     // When inlining is enabled, we are calling semantic3 on function
     // declarations, which may _add_ members to the first module in the modules
@@ -1258,23 +1323,7 @@ void codegenModules(Modules &modules) {
       if (m->filetype == FileType::dhdr)
         continue;
 
-      if (global.params.v.verbose)
-        message("code      %s", m->toChars());
-
       const auto atCompute = hasComputeAttr(m);
-      if (atCompute == DComputeCompileFor::hostOnly ||
-          atCompute == DComputeCompileFor::hostAndDevice) {
-        dmd::TimeTraceScope timeScope(
-            TimeTraceEventType::codegenModule,
-            (llvm::Twine("Codegen: module ") + m->toChars()).str().c_str(),
-            m->toChars(), m->loc);
-#if LDC_MLIR_ENABLED
-        if (global.params.output_mlir == OUTPUTFLAGset)
-          cg.emitMLIR(m);
-        else
-#endif
-          cg.emit(m);
-      }
       if (atCompute != DComputeCompileFor::hostOnly) {
         computeModules.push_back(m);
         if (atCompute == DComputeCompileFor::deviceOnly) {
@@ -1288,10 +1337,9 @@ void codegenModules(Modules &modules) {
           }
         }
       }
-      if (global.errors)
-        fatal();
     }
 
+    bool dcomputeWritten = false;
     if (!computeModules.empty()) {
       dmd::TimeTraceScope timeScope("Codegen DCompute device modules");
       for (auto &mod : computeModules) {
@@ -1303,8 +1351,47 @@ void codegenModules(Modules &modules) {
             mod->toChars(), mod->loc);
         dccg.emit(mod);
       }
+      cg.setDComputeHook([&](llvm::Module *m) {
+        if (!dcomputeWritten) {
+          dccg.writeModules(opts::fembedDCompute ? m : nullptr);
+          dcomputeWritten = true;
+        }
+      });
+      IrTypeStruct::resetDComputeTypes();
     }
-    dccg.writeModules();
+
+    bool hasHostModules = false;
+    for (d_size_t i = modules.length; i-- > 0;) {
+      Module *const m = modules[i];
+
+      if (m->filetype != FileType::d && m->filetype != FileType::c)
+        continue;
+
+      if (global.params.v.verbose)
+        message("code      %s", m->toChars());
+
+      const auto atCompute = hasComputeAttr(m);
+      if (atCompute == DComputeCompileFor::hostOnly ||
+          atCompute == DComputeCompileFor::hostAndDevice) {
+        hasHostModules = true;
+        dmd::TimeTraceScope timeScope(
+            TimeTraceEventType::codegenModule,
+            (llvm::Twine("Codegen: module ") + m->toChars()).str().c_str(),
+            m->toChars(), m->loc);
+#if LDC_MLIR_ENABLED
+        if (global.params.output_mlir == OUTPUTFLAGset)
+          cg.emitMLIR(m);
+        else
+#endif
+          cg.emit(m);
+      }
+      if (global.errors)
+        fatal();
+    }
+
+    if (!computeModules.empty() && !hasHostModules) {
+      dccg.writeModules(nullptr);
+    }
 
     // We may have removed all object files, if so don't link.
     if (global.params.objfiles.length == 0)

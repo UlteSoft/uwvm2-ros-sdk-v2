@@ -17,6 +17,15 @@ add_flang_tool(flang
   fc1_main.cpp
 )
 
+if(FLANG_ENABLE_WROS_32BIT_HOST AND LLVM_EXTERNAL_WROS_FLANG_MTE_SOURCE_DIR
+   AND LLVM_HOST_TRIPLE MATCHES "^arm.*-linux-gnueabi$"
+   AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  # Clang selects the lock-free std::future path for ARMv5 while Debian's
+  # armel libstdc++ was built with the condition-variable implementation.
+  target_sources(flang PRIVATE
+    "${LLVM_EXTERNAL_WROS_FLANG_MTE_SOURCE_DIR}/../host-compat/gcc14/futex.cc")
+endif()
+
 target_link_libraries(flang
   PRIVATE
   flangFrontend

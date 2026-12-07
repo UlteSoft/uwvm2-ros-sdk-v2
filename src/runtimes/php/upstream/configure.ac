@@ -1395,7 +1395,7 @@ AC_ARG_VAR([PHP_UNAME],
 AS_VAR_IF([PHP_UNAME],, [PHP_UNAME=$(uname -a | xargs)])
 AC_DEFINE_UNQUOTED([PHP_UNAME], ["$PHP_UNAME"], [The 'uname -a' output.])
 
-PHP_OS=$(uname | xargs)
+AS_CASE([$host_os], [wasi*], [PHP_OS=WASI], [PHP_OS=$(uname | xargs)])
 AC_DEFINE_UNQUOTED([PHP_OS], ["$PHP_OS"], [The 'uname' output.])
 
 AC_ARG_VAR([PHP_BUILD_SYSTEM],

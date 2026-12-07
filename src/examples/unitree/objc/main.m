@@ -1,0 +1,36 @@
+#include <uwrosv2/unitree/Observation.h>
+static const volatile uint8_t sample_le[] = {
+    0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x55, 0x1e, 0xfb, 0xff, 0xff,
+    0x2a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x8c, 0x0f, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+};
+static const volatile uint8_t sample_be[] = {
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x55, 0xff, 0xff, 0xfb, 0x1e,
+    0x00, 0x2a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0f, 0x8c, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+};
+static void check_buf(const volatile uint8_t *src, size_t sz) {
+    uint8_t buf[sizeof sample_le];
+    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
+    { uint8_t v = 0;
+      if (!uwrosv2_unitree_read_soc(buf, sz, &v) || v != 85) __builtin_trap();
+      if (uwrosv2_unitree_read_soc(buf, sz - 1, &v)) __builtin_trap(); }
+    { int32_t v = 0;
+      if (!uwrosv2_unitree_read_current(buf, sz, &v) || v != -1250) __builtin_trap();
+      if (uwrosv2_unitree_read_current(buf, sz - 1, &v)) __builtin_trap(); }
+    { uint16_t v = 0;
+      if (!uwrosv2_unitree_read_cycle(buf, sz, &v) || v != 42) __builtin_trap();
+      if (uwrosv2_unitree_read_cycle(buf, sz - 1, &v)) __builtin_trap(); }
+    { uint16_t v = 0;
+      if (!uwrosv2_unitree_read_cell_vol(buf, sz, 1, &v) || v != 3980) __builtin_trap();
+      if (uwrosv2_unitree_read_cell_vol(buf, sz - 1, 1, &v)) __builtin_trap(); }
+}
+void _start(void) {
+    UWRObsUnitree *obj = [UWRObsUnitree create];
+    if (!obj || [UWRObsUnitree sampleSize] != sizeof sample_le) __builtin_trap();
+    check_buf(sample_le, sizeof sample_le);
+    check_buf(sample_be, sizeof sample_be);
+    [obj dispose];
+}

@@ -131,8 +131,10 @@ gboolean mono_use_fast_math = FALSE;
 // Lists of allowlisted and blocklisted CPU features
 MonoCPUFeatures mono_cpu_features_enabled = (MonoCPUFeatures)0;
 
-#ifdef DISABLE_SIMD
+#if defined(DISABLE_SIMD) && (defined(TARGET_X86) || defined(TARGET_AMD64))
 MonoCPUFeatures mono_cpu_features_disabled = MONO_CPU_X86_FULL_SSEAVX_COMBINED;
+#elif defined(DISABLE_SIMD) && defined(TARGET_WASM)
+MonoCPUFeatures mono_cpu_features_disabled = MONO_CPU_WASM_SIMD;
 #else
 MonoCPUFeatures mono_cpu_features_disabled = (MonoCPUFeatures)0;
 #endif
@@ -3362,8 +3364,14 @@ mono_llvmonly_runtime_invoke (MonoMethod *method, RuntimeInvokeInfo *info, void 
 {
 	MonoMethodSignature *sig = info->sig;
 	MonoObject *(*runtime_invoke) (MonoObject *this_obj, void **params, MonoObject **exc, void* compiled_method);
+	MonoObject *result = NULL;
 	int32_t retval_size = MONO_SIZEOF_DYN_CALL_RET_BUF;
-	gpointer retval = NULL;
+	union {
+		gpointer pointer;
+		long double alignment;
+		guint8 bytes [MONO_SIZEOF_DYN_CALL_RET_BUF];
+	} local_retval = { 0 };
+	gpointer retval = local_retval.bytes;
 	int i, pindex;
 
 	error_init (error);
@@ -3378,10 +3386,23 @@ mono_llvmonly_runtime_invoke (MonoMethod *method, RuntimeInvokeInfo *info, void 
 	 * This code also handles invocation of gsharedvt methods directly, no
 	 * out wrappers are used in that case.
 	 */
-	// allocate param_refs = param_count and args = param_count + hasthis + 2.
+	// Keep the references, local argument values and wrapper arguments in one
+	// allocation. The caller's parameter vector remains valid after invocation.
 	int const param_count = sig->param_count;
-	gpointer* const param_refs = g_newa (gpointer, param_count * 2 + sig->hasthis + 2);
-	gpointer* const args = param_refs + param_count;
+	size_t const slot_count = (size_t)param_count * 3 + sig->hasthis + 2;
+	gpointer small_slots [16 * 3 + 3];
+	gpointer *slots = small_slots;
+	if (slot_count > G_N_ELEMENTS (small_slots)) {
+		slots = (gpointer *)mono_gc_alloc_fixed (slot_count * sizeof (gpointer), MONO_GC_DESCRIPTOR_NULL,
+			MONO_ROOT_SOURCE_REFLECTION, NULL, "LLVM invocation arguments");
+		if (!slots) {
+			mono_error_set_out_of_memory (error, "Could not allocate LLVM invocation arguments");
+			return NULL;
+		}
+	}
+	gpointer *param_refs = slots;
+	gpointer *param_values = param_refs + param_count;
+	gpointer *args = param_values + param_count;
 	pindex = 0;
 	/*
 	 * The runtime invoke wrappers expects pointers to primitive types, so have to
@@ -3402,8 +3423,15 @@ mono_llvmonly_runtime_invoke (MonoMethod *method, RuntimeInvokeInfo *info, void 
 			}
 		}
 	}
-	retval = g_alloca (retval_size);
 	if (sig->ret->type != MONO_TYPE_VOID) {
+		if (retval_size > MONO_SIZEOF_DYN_CALL_RET_BUF) {
+			retval = mono_gc_alloc_fixed (retval_size, MONO_GC_DESCRIPTOR_NULL,
+				MONO_ROOT_SOURCE_REFLECTION, NULL, "LLVM invocation return value");
+			if (!retval) {
+				mono_error_set_out_of_memory (error, "Could not allocate LLVM invocation return value");
+				goto done;
+			}
+		}
 		args [pindex ++] = &retval;
 	}
 	for (i = 0; i < sig->param_count; ++i) {
@@ -3411,9 +3439,11 @@ mono_llvmonly_runtime_invoke (MonoMethod *method, RuntimeInvokeInfo *info, void 
 
 		if (!m_type_is_byref (t) && (MONO_TYPE_IS_REFERENCE (t) || t->type == MONO_TYPE_PTR || t->type == MONO_TYPE_FNPTR)) {
 			param_refs [i] = params [i];
-			params [i] = &(param_refs [i]);
+			param_values [i] = &param_refs [i];
+		} else {
+			param_values [i] = params [i];
 		}
-		args [pindex ++] = &params [i];
+		args [pindex ++] = &param_values [i];
 	}
 	/* The gsharedvt out wrapper has an extra argument which contains the method to call */
 	args [pindex ++] = &info->wrapper_arg;
@@ -3422,34 +3452,31 @@ mono_llvmonly_runtime_invoke (MonoMethod *method, RuntimeInvokeInfo *info, void 
 
 	runtime_invoke (NULL, args, exc, info->compiled_method);
 	if (exc && *exc)
-		return NULL;
+		goto done;
 
 	if (m_type_is_byref (sig->ret)) {
 		if (*(gpointer*)retval == NULL) {
 			MonoException *ex = mono_get_exception_null_reference ();
 			mono_error_assert_ok (error);
 			mono_error_set_exception_instance (error, ex);
-			return NULL;
+			goto done;
 		}
 	}
 
 	if (sig->ret->type != MONO_TYPE_VOID) {
+		gboolean byref = m_type_is_byref (sig->ret);
 		if (info->ret_box_class) {
-			if (m_type_is_byref (sig->ret)) {
-				return mono_value_box_checked (info->ret_box_class, *(gpointer*)retval, error);
-			} else {
-				MonoObject *ret = mono_value_box_checked (info->ret_box_class, retval, error);
-				return ret;
-			}
+			result = mono_value_box_checked (info->ret_box_class, byref ? *(gpointer *)retval : retval, error);
 		} else {
-			if (m_type_is_byref (sig->ret))
-				return **(MonoObject***)retval;
-			else
-				return *(MonoObject**)retval;
+			result = byref ? **(MonoObject ***)retval : *(MonoObject **)retval;
 		}
-	} else {
-		return NULL;
 	}
+done:
+	if (retval && retval != local_retval.bytes)
+		mono_gc_free_fixed (retval);
+	if (slots != small_slots)
+		mono_gc_free_fixed (slots);
+	return result;
 }
 
 /**

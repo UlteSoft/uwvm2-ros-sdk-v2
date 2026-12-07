@@ -1,0 +1,22 @@
+{
+  "archives": {
+    "libdruntime-ldc.a": "1ab5a74953ad4d73757078d40922048f4b8602a827fef413e9d1bd02feff21ea",
+    "libphobos2-ldc.a": "48405649cfd7218ad9253e4337aeb7a3a4105c0b6c0f440a2d77ac4fac40086d"
+  },
+  "format": "wros-d-runtime-v2",
+  "ldc_release": "1.43.0",
+  "profile": {
+    "abi": "uwvm-preview1-memory64-extension",
+    "address_bits": 64,
+    "adm_bits": 0,
+    "exceptions": "noeh",
+    "extensions": [],
+    "memtag_wire": null,
+    "mte": false,
+    "threads": false,
+    "triple": "wasm64-wasip1",
+    "wasm_version": "3.0"
+  },
+  "source_sha256": "59545d18505880ef4ac2184db7f3f2596f187a181b5a4ffaa09f90e10d232a62",
+  "sysroots_sha256": "b8d5912d74f0e120c7dc40d2c820d1005e7578affcdf750926efacf374b75eda"
+}

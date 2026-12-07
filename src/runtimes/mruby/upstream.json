@@ -7,9 +7,34 @@
   "license": "MIT",
   "license_file": "upstream/LICENSE",
   "upstream_directory": "upstream",
-  "local_source_modifications": [],
+  "local_source_modifications": [
+    {
+      "path": "include/mruby/common.h",
+      "upstream_sha256": "a5384a6929c5f01b0ccb9c0666329e7c00556f88e37aebb9e7a8efbcef69c4c3",
+      "modified_sha256": "fd24b39faa13918ccd7a7a66d54b2529be4328b88a1031d644ead75dd400753d",
+      "description": "Allow ordinary returns from throw sites for the no-EH guest lowering."
+    },
+    {
+      "path": "include/mruby/throw.h",
+      "upstream_sha256": "9a794a67497f248e70935cade0ef39303549579f3d11624efb7824f2838515d8",
+      "modified_sha256": "6da5da40a53c8ad1eb1acca267d2e19ad8a8dc1a011a88ebbc4430cb9e9a1014",
+      "description": "Expose the existing protected regions and jump targets to the no-EH guest lowering."
+    },
+    {
+      "path": "mrbgems/mruby-compiler/core/parse.y",
+      "upstream_sha256": "55a1234828ee815c89d7bc1e41eda7d007beebd055b6cc67e55d060c2ab6d4c1",
+      "modified_sha256": "73aaf15eaa84f5aa1891f6d77a4d9ee9d76eeb8031083ec8d631500db8c01361",
+      "description": "Allow the WASIp1 parser to select Bison's heap-backed growth and release path."
+    },
+    {
+      "path": "mrbgems/mruby-compiler/core/y.tab.c",
+      "upstream_sha256": "5adc24652b99840a50e845592dd6cc1a76f3795fcb1966acf1d1b6e536fab7b4",
+      "modified_sha256": "7421aa9fbd162a0d42e5b2af802c6e9b74188e2ebae8aa884e242675a5b97983",
+      "description": "Keep the pinned generated parser in sync with its grammar source."
+    }
+  ],
   "selected_files": 514,
   "file_hash_format": "SHA-256 of archive bytes, relative to upstream/",
   "source_index": "upstream.sha256",
-  "sdk_guest_qualification": "pending"
+  "sdk_guest_qualification": "Development verified the default wasm64 ADM16 MTE guest and the no-EH protected-call path. Independent release acceptance is tracked separately."
 }

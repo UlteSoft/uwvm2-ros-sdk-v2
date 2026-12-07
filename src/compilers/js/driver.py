@@ -26,27 +26,61 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def selection(names):
+ALL_NON_GENERIC = (
+    "abb","agibot","agilex","booster","boston_dynamics","clearpath","deep_robotics","dobot",
+    "doosan","elephant","fanuc","flexiv","fourier","franka","hello_robot","kinova","kuka",
+    "leju","limx","nvidia","nvidia-groot","nvidia-isaac-ros","nvidia-isaac-sim","pal",
+    "realman","robotis","ros","ros1","ros2","trossen","ubtech","ufactory","unitree",
+    "universal_robots","wasi","yaskawa",
+)
+PLATFORM_MODULES = {
+    **{p: f"uwvm_ros_v2.platform_extension.{p}.v1" for p in ALL_NON_GENERIC},
+    **{p.replace("-", "_"): f"uwvm_ros_v2.platform_extension.{p}.v1" for p in ALL_NON_GENERIC},
+}
+AIMDK_FIELDS = ("version","cdr.encode","cdr.decode","feedback.submit","feedback.take","command.submit","command.result")
+AGILEX_FIELDS = ("version","profile","wire.encode","wire.decode","feedback.submit","feedback.take","command.submit","command.result")
+
+
+def import_address(name):
+    platform, _, field = name.partition(".")
+    return (PLATFORM_MODULES[platform],field) if platform in PLATFORM_MODULES else ("uwvm_ros_v2",name)
+
+
+def operation_signatures(platform):
     catalog = json.loads(CONTRACT.read_bytes())
     signatures = {row["name"]: row["wasm_signature"] for row in catalog["operations"]}
+    if platform in PLATFORM_MODULES:
+        fields = AIMDK_FIELDS if platform == "agibot" else AGILEX_FIELDS + ("rt.compute","rt.validate") if platform == "franka" else AGILEX_FIELDS
+        for prefix in {platform, platform.replace("-", "_")}:
+            for field in fields:
+                signatures[prefix+"."+field] = {"parameters": [] if field in ("version","profile") else COMMON_ARGS, "results":["i32"]}
+    return signatures
+
+
+def selection(names, platform="generic"):
+    signatures = operation_signatures(platform)
     flags, methods, adapters, raw = [], [], [], []
     for name in sorted(names):
-        if name not in signatures or not re.fullmatch(r"[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)*", name):
+        if name not in signatures or not re.fullmatch(r"[a-z][a-z0-9_-]*(?:\.[a-z][a-z0-9_]*)*", name):
             raise ValueError("unknown ROSv2 operation: " + name)
-        params = SPECIAL[name][0] if name in SPECIAL else COMMON_ARGS
+        params = signatures[name]["parameters"] if name.partition(".")[0] in PLATFORM_MODULES else SPECIAL[name][0] if name in SPECIAL else COMMON_ARGS
         if signatures[name] != {"parameters": params, "results": ["i32"]}:
             raise ValueError("unsupported operation signature: " + name)
-        symbol = "uwrosv2_raw_" + name.replace(".", "_")
-        adapter = "call_" + name.replace(".", "_")
+        symbol = "uwrosv2_raw_" + name.replace(".", "_").replace("-", "_")
+        if name.partition(".")[0] in PLATFORM_MODULES:
+            module,field = import_address(name)
+            types = ", ".join("uint"+t[1:]+"_t" for t in params) or "void"
+            flags.append(f'__attribute__((import_module("{module}"),import_name("{field}"))) uint32_t {symbol}({types});')
+        adapter = "call_" + name.replace(".", "_").replace("-", "_")
         arguments = ", ".join(f"(uint{ty[1:]}_t)args[{i}]" for i, ty in enumerate(params))
         adapters.append(f"static uint32_t {adapter}(const uint64_t *args) {{ (void)args; return {symbol}({arguments}); }}")
         mask = sum((ty == "i64") << i for i, ty in enumerate(params))
         raw.append(f'    {{"{name}", {len(params)}, {mask}, {adapter}}},')
         if name in SPECIAL:
             flags.append("#define WROS_JS_" + SPECIAL[name][1] + " 1")
-        else:
+        elif not name.partition(".")[0] in PLATFORM_MODULES:
             partial = int(name in ("permission.report", "module.permission.report"))
-            methods.append('    {"%s", uwrosv2_raw_%s, %d},' % (name, name.replace(".", "_"), partial))
+            methods.append('    {"%s", %s, %d},' % (name, symbol, partial))
     return "\n".join([*flags, *adapters, "static const RawMethod raw_methods[] = {", *raw,
                       "    {NULL, 0, 0, NULL}", "};", "static const Method methods[] = {",
                       *methods, "    {NULL, NULL, 0}", "};", ""])
@@ -64,7 +98,8 @@ def project_name(name):
             and not any(ord(c) < 32 for c in name))
 
 
-def bundle(entry, entry_name, specs, platform):
+def source_modules(entry, entry_name, specs, platform):
+    """Read the entry, project dependencies and the installed platform's public modules."""
     if not project_name(entry_name):
         raise ValueError("invalid project entry module name")
     include = include_root("js")
@@ -76,8 +111,7 @@ def bundle(entry, entry_name, specs, platform):
         for path in sorted(adapter.rglob("*.mjs")):
             name = path.relative_to(adapter).with_suffix("").as_posix()
             entries[f"uwrosv2/platform/{platform}/{name}"] = path
-        if platform != "unitree":
-            entries["uwrosv2/shared/reader.mjs"] = include / "platform/shared/reader.mjs"
+        entries["uwrosv2/shared/reader.mjs"] = include / "platform/shared/reader.mjs"
     public_count = len(entries)
     for spec in specs:
         name, separator, path = spec.partition("=")
@@ -94,11 +128,18 @@ def bundle(entry, entry_name, specs, platform):
             raise ValueError("expected UTF-8 modules up to 1 MiB each and 4 MiB total")
         data.decode("utf-8")
         sources[name] = data
+    return sources
+
+
+def bundle(entry, entry_name, specs, platform):
+    sources = source_modules(entry, entry_name, specs, platform)
     rows = [f"static const char application[] = {literal(sources[entry_name])};",
             f"static const char application_name[] = {literal(entry_name.encode())};",
             f"static const int application_is_module = {int(entry.suffix == '.mjs')};",
             "static const struct { const char *name, *source; size_t length; } modules[] = {"]
-    for name in entries:
+    for name in sources:
+        if name == entry_name:
+            continue
         rows.append("    {" + literal(name.encode()) + ", " + literal(sources[name]) +
                     ", " + str(len(sources[name])) + "},")
     return "\n".join([*rows, "};", ""]), {name: sha(data) for name, data in sources.items()}
@@ -123,7 +164,7 @@ def main():
     operations = set(args.ros_operation)
     if args.ros_abi:
         operations.add("abi")
-    methods = selection(operations)
+    methods = selection(operations,selected_platform(args.platform))
     if args.output.suffix != ".wasm" or args.script.resolve() == args.output.resolve():
         raise ValueError("choose a distinct .wasm output")
     if args.script.name == "uwrosv2" or args.script.suffix not in (".js", ".mjs"):
@@ -138,7 +179,7 @@ def main():
         inputs = {}
         with (source / "official-source.json").open("rb") as stream:
             release = stream.read(4097)
-        if sha(release) != "98a8ca8ccd0817b1528904f978c16f7b3698e9cdf03c6cc5b6e22727965dde76":
+        if sha(release) != "5e397fb53a880b5fbcd8d27ddeb4ea6926e07f89745890b6601a06caa1e9225b":
             raise ValueError("unexpected QuickJS official release manifest")
         manifest = json.loads(release)
         engine_files = {name for name in manifest["files"] if name.endswith((".h", ".c"))}
@@ -168,7 +209,7 @@ def main():
         subprocess.run(cmd, env=dict(os.environ, TMPDIR=str(stage)), check=True)
         data = read_bounded(wasm)
         actual = {(i["module"], i["name"]) for i in inspect(data)}
-        expected = {("uwvm_ros_v2", name) for name in operations} | {("wasi_snapshot_preview1", "clock_time_get")}
+        expected = {import_address(name) for name in operations} | {("wasi_snapshot_preview1", "clock_time_get")}
         if actual != expected:
             raise ValueError("unexpected final QuickJS imports: " + repr(sorted(actual)))
         backend = Path(str(wasm) + ".wros-build.json")

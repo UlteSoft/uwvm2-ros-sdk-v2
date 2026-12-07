@@ -1,0 +1,12 @@
+set_project("d-yaml")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("dyaml")
+    set_kind("binary")
+    set_language("d")
+    set_optimize("faster")
+    set_wros_test_queries("d-runtime")
+    add_wros_tests("int", "aot")
+    add_includedirs("upstream/dyaml/source", "upstream/tinyendian/source")
+    add_files("yaml_bench.d", "upstream/dyaml/source/**.d", "upstream/tinyendian/source/tinyendian.d")
+target_end()

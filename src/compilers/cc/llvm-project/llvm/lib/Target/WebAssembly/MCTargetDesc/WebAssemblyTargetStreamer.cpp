@@ -18,6 +18,7 @@
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCSectionWasm.h"
 #include "llvm/MC/MCSymbolWasm.h"
+#include "llvm/MC/SectionKind.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/FormattedStream.h"
 using namespace llvm;
@@ -35,6 +36,47 @@ WebAssemblyTargetAsmStreamer::WebAssemblyTargetAsmStreamer(
 
 WebAssemblyTargetWasmStreamer::WebAssemblyTargetWasmStreamer(MCStreamer &S)
     : WebAssemblyTargetStreamer(S) {}
+
+void WebAssemblyTargetAsmStreamer::emitMemoryContract(
+    const wasm::MemoryContract &R) {
+  OS << (R.isUse()      ? "\t.wasm_memory_type\t"
+         : R.isImport() ? "\t.wasm_memory_import\t"
+                        : "\t.wasm_memory_define\t")
+     << R.Index << ", " << unsigned(R.Width) << ", " << unsigned(R.AdmBits)
+     << ", " << unsigned(R.Flags);
+  if (!R.isUse()) {
+    OS << ", " << R.Minimum << ", ";
+    if (R.Maximum == UINT64_MAX)
+      OS << "-1";
+    else
+      OS << R.Maximum;
+    auto PrintName = [&](StringRef Name) {
+      OS << ", \"";
+      OS.write_escaped(Name);
+      OS << '"';
+    };
+    if (R.isImport())
+      PrintName(R.Module);
+    PrintName(R.Field);
+    OS << ", " << unsigned(R.PageShift);
+  }
+  OS << '\n';
+}
+
+void WebAssemblyTargetWasmStreamer::emitMemoryContract(
+    const wasm::MemoryContract &R) {
+  auto &Ctx = Streamer.getContext();
+  auto *Section = Ctx.getWasmSection(
+      (".custom_section." + wasm::MemoryContractSection).str(),
+      SectionKind::getMetadata());
+  Streamer.pushSection();
+  Streamer.switchSection(Section);
+  SmallString<64> Bytes;
+  raw_svector_ostream OS(Bytes);
+  R.write(OS);
+  Streamer.emitBytes(Bytes);
+  Streamer.popSection();
+}
 
 static void printTypes(formatted_raw_ostream &OS,
                        ArrayRef<wasm::ValType> Types) {
@@ -70,6 +112,8 @@ void WebAssemblyTargetAsmStreamer::emitGlobalType(const MCSymbolWasm *Sym) {
             static_cast<wasm::ValType>(Sym->getGlobalType().Type));
   if (!Sym->getGlobalType().Mutable)
     OS << ", immutable";
+  if (auto Bits = Sym->getGlobalInitialBits(); Bits && *Bits)
+    OS << ", init=" << static_cast<int64_t>(*Bits);
   OS << '\n';
 }
 

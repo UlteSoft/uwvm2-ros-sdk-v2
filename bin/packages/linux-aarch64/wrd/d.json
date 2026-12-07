@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "host": "linux-aarch64",
+  "ldc_commit": "ad42ba07be491c79a16a04e17ce54c06d8943c03",
+  "adapter_source_sha256": "541e532fc6edcd1dacdac3409f035d57437f30a4bd5e1901ba298082e183bff5",
+  "runtime_archive_producer": "linux-x86_64",
+  "packages": {
+    "wros-d-prepare-ir": {
+      "format": "tar.xz",
+      "member": "wros-d-prepare-ir",
+      "compressed_bytes": 4567844,
+      "compressed_sha256": "21b13e8a0c83b342ac241b7513553f59511e693ef8b320f25e54696e75f667b3",
+      "bytes": 21709952,
+      "sha256": "beecc8ae5bebb75dacaee532409c2a1e0ce49e2467e506de2c80132fb61624b4",
+      "path": "bin/packages/linux-aarch64/wrd/wros-d-prepare-ir.tar.xz"
+    },
+    "ldc2": {
+      "format": "tar.xz",
+      "member": "ldc2",
+      "compressed_bytes": 22416800,
+      "compressed_sha256": "e067d4be06ea155db7d6ee7163bfd2f2830e72dd6a37fd8e0f61111a7104e8de",
+      "bytes": 107680824,
+      "sha256": "0534e150c5d156888c81bd0f23461b7282f81779e1944ea02e0f336fb366e5df",
+      "path": "bin/packages/linux-aarch64/wrd/ldc2-e067d4be06ea155db7d6.tar.xz"
+    }
+  },
+  "compiler_build": {
+    "ldc_version": "1.43.0",
+    "llvm_version": "21.1.8",
+    "host_triple": "aarch64-linux-gnu",
+    "linkage": "static",
+    "recipe": "src/compilers/d/build_aarch64_frontend.py",
+    "tls_source_sha256": "da263edcb1990372ed2c38c09f1ebd3a109a326b050bc328211f6585b0aae062",
+    "root_spill_source_sha256": "98b64e7774186f34be3f8e7bdeaa1a70b6b30efc055e7749d4fee1fd4f0fb1df",
+    "target_runtime_archive_sha256": "f2b24edc254d4b9944234f641de3c4b3a36d5752639ec30cb2bbe122931b2283",
+    "development_packages": {
+      "llvm-21-dev": {
+        "version": "1:21.1.8-3~bpo13+2",
+        "url": "https://deb.debian.org/debian/pool/main/l/llvm-toolchain-21/llvm-21-dev_21.1.8-3~bpo13+2_arm64.deb",
+        "sha256": "f4b41e999b1a8647abb2e577523bf627bdf2dee3b298b4dd6c71b251c7edebee"
+      },
+      "libffi-dev": {
+        "version": "3.4.8-2",
+        "url": "https://deb.debian.org/debian/pool/main/libf/libffi/libffi-dev_3.4.8-2_arm64.deb",
+        "sha256": "55f6d389cc954407cdba6e4ba5e7039dd2042d2ca8929d6f5eb49d6b97ba92de"
+      },
+      "libxml2-dev": {
+        "version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "url": "https://deb.debian.org/debian/pool/main/libx/libxml2/libxml2-dev_2.12.7+dfsg+really2.9.14-2.1+deb13u3_arm64.deb",
+        "sha256": "f8113dcd311bcef8f98264971c39e66ca93db60ed0a38730bd86911d54d06129"
+      },
+      "libncurses-dev": {
+        "version": "6.5+20250216-2",
+        "url": "https://deb.debian.org/debian/pool/main/n/ncurses/libncurses-dev_6.5+20250216-2_arm64.deb",
+        "sha256": "3fec94323267a79e04073a62deb7f022fd9b1106330537849639aabd20efc396"
+      },
+      "liblzma-dev": {
+        "version": "5.8.1-1+deb13u2",
+        "url": "https://deb.debian.org/debian/pool/main/x/xz-utils/liblzma-dev_5.8.1-1+deb13u2_arm64.deb",
+        "sha256": "235ab11a37fb6126237552e1995ff927689516b64fc06b5fe44649142b7e655e"
+      }
+    }
+  }
+}

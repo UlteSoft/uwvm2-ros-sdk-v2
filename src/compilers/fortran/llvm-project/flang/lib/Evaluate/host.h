@@ -23,8 +23,10 @@
 #endif
 #include "flang/Evaluate/type.h"
 #include <cfenv>
+#include <climits>
 #include <complex>
 #include <cstdint>
+#include <cstring>
 #include <limits>
 #include <type_traits>
 
@@ -78,6 +80,12 @@ inline constexpr Scalar<FTN_T> CastHostToFortran(const HostType<FTN_T> &x) {
     // complex
     return Scalar<FTN_T>{CastHostToFortran<typename FTN_T::Part>(std::real(x)),
         CastHostToFortran<typename FTN_T::Part>(std::imag(x))};
+  } else if constexpr (std::is_same_v<FTN_T, Type<TypeCategory::Real, 10>>) {
+    constexpr auto valueBytes{common::BitsForBinaryPrecision(64) / CHAR_BIT};
+    Scalar<FTN_T> result{};
+    static_assert(valueBytes <= sizeof x && valueBytes <= sizeof result);
+    std::memcpy(&result, &x, valueBytes);
+    return result;
   } else {
     return *reinterpret_cast<const Scalar<FTN_T> *>(&x);
   }
@@ -92,11 +100,12 @@ inline constexpr HostType<FTN_T> CastFortranToHost(const Scalar<FTN_T> &x) {
     return HostType<FTN_T>{CastFortranToHost<FortranPartType>(x.REAL()),
         CastFortranToHost<FortranPartType>(x.AIMAG())};
   } else if constexpr (std::is_same_v<FTN_T, Type<TypeCategory::Real, 10>>) {
-    // x87 80-bit floating-point occupies 16 bytes as a C "long double";
-    // copy the data to avoid a legitimate (but benign due to little-endianness)
-    // warning from GCC >= 11.2.0.
-    HostType<FTN_T> y;
-    std::memcpy(&y, &x, sizeof x);
+    // The host may pad long double to either twelve or sixteen bytes.
+    // Both x87 layouts store the ten value bytes first.
+    constexpr auto valueBytes{common::BitsForBinaryPrecision(64) / CHAR_BIT};
+    HostType<FTN_T> y{};
+    static_assert(valueBytes <= sizeof x && valueBytes <= sizeof y);
+    std::memcpy(&y, &x, valueBytes);
     return y;
   } else {
     static_assert(sizeof x == sizeof(HostType<FTN_T>));

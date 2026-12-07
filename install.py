@@ -22,6 +22,7 @@ REPOSITORY = f"https://github.com/{REPO}.git"
 ENTRY = "install/install.py"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 MAX_ENTRY = 256 * 1024
+MAX_METADATA_PACK = 128 * 1024 * 1024
 
 
 def git_environment():
@@ -59,8 +60,10 @@ def read_github(opener, request, read):
                         delay = 60 * 2 ** attempt
                     else:
                         raise
-                    if delay > 60 or attempt == 2:
+                    if attempt == 2:
                         raise OSError(f"GitHub rate limit (HTTP {error.code}), retry in {delay} seconds") from None
+                    print(f"GitHub rate limit (HTTP {error.code}). Retrying in {delay} seconds.",
+                          file=sys.stderr, flush=True)
                 elif error.code not in (408, 500, 502, 503, 504) or attempt == 2:
                     raise
         except (OSError, http.client.HTTPException):
@@ -72,16 +75,28 @@ def read_github(opener, request, read):
 def read_github_blob(opener, revision, name, oid, read):
     api = f"https://api.github.com/repos/{REPO}"
 
-    def get(url):
-        request = urllib.request.Request(url, headers={"Accept": "application/vnd.github.raw+json"})
-        return read_github(opener, request, read)
-
-    try:
-        return get(f"{api}/git/blobs/{oid}")
-    except urllib.error.HTTPError as error:
-        if error.code != 404:
-            raise
-    return get(f"{api}/contents/{urllib.parse.quote(name)}?ref={revision}")
+    path = urllib.parse.quote(name)
+    raw_media = "application/vnd.github.raw+json"
+    blob_url = f"{api}/git/blobs/{oid}"
+    # GitHub caches raw bytes and the base64 JSON envelope independently.
+    # The caller verifies either representation against the commit tree's blob ID.
+    sources = (
+        (f"https://raw.githubusercontent.com/{REPO}/{revision}/{path}?blob={oid}", raw_media),
+        (blob_url, raw_media),
+        (blob_url, "application/vnd.github+json"),
+        (f"{api}/contents/{path}?ref={revision}", raw_media),
+    )
+    for attempt in range(3):
+        for index, (url, media) in enumerate(sources):
+            headers = {"Accept": media}
+            if index == 0 or attempt:
+                headers["Cache-Control"] = "no-cache"
+            try:
+                return read_github(opener, urllib.request.Request(url, headers=headers), read)
+            except urllib.error.HTTPError as error:
+                if error.code != 404 or (attempt == 2 and index == len(sources) - 1):
+                    raise
+        time.sleep(2 ** (attempt + 1))
 
 
 def bounded_response(response, limit):
@@ -115,7 +130,7 @@ def raw_entry(revision, oid):
                             lambda response: bounded_response(response, 2 * MAX_ENTRY + 4096))
     if verified(data):
         return data
-    # A proxy can return the default JSON representation despite the requested media type.
+    # Verify the object metadata and decoded bytes of the JSON representation.
     try:
         record = json.loads(data)
     except (ValueError, RecursionError):
@@ -130,7 +145,47 @@ def raw_entry(revision, oid):
     return data
 
 
-def fetch_entry(directory, revision, env):
+def restore_metadata(directory, pack, revision, env):
+    """Import cached Git objects into the fresh repository before adding its remote."""
+    if pack is None or not pack.is_file() or pack.is_symlink() or not 32 <= pack.stat().st_size <= MAX_METADATA_PACK:
+        return False
+    command = ["git", "-C", directory]
+    with pack.open("rb") as source:
+        result = subprocess.run([*command, "index-pack", "--stdin"], stdin=source,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+    if result.returncode:
+        return False
+    result = subprocess.run([*command, "cat-file", "-t", revision], capture_output=True, env=env)
+    return result.returncode == 0 and result.stdout == b"commit\n"
+
+
+def save_metadata(directory, pack, revision, entry_oid, env):
+    """Cache only commit-and-tree metadata and the pinned installer for later actions."""
+    command = ["git", "-C", directory]
+    objects = subprocess.check_output([*command, "cat-file", "--batch-all-objects", "--unordered",
+                                       "--batch-check=%(objecttype) %(objectname)"], env=env)
+    required = {revision.encode(), entry_oid.encode()}
+    selected = []
+    for row in objects.splitlines():
+        kind, oid = row.split()
+        if kind == b"tree" or oid in required:
+            selected.append(oid)
+    if not required.issubset(selected):
+        return
+    pack.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=pack.parent, delete=False) as output:
+        temporary = Path(output.name)
+        try:
+            subprocess.run([*command, "pack-objects", "--stdout", "--quiet"],
+                           input=b"\n".join(selected) + b"\n", stdout=output, check=True, env=env)
+            if 32 <= output.tell() <= MAX_METADATA_PACK:
+                output.flush()
+                os.replace(temporary, pack)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def fetch_entry(directory, revision, env, metadata_cache=None):
     def git(*args):
         return subprocess.check_output(["git", "-C", directory, "-c", "protocol.version=2",
                                         "-c", "http.followRedirects=false", *args], env=env)
@@ -152,6 +207,11 @@ def fetch_entry(directory, revision, env):
     if not COMMIT.fullmatch(revision):
         raise ValueError("--commit requires the complete lowercase 40-character commit ID")
     git("init", "--bare", "--quiet", "--template=")
+    pack = metadata_cache / (revision + ".pack") if metadata_cache is not None else None
+    try:
+        cached = restore_metadata(directory, pack, revision, env)
+    except OSError:
+        cached = False
     git("config", "gc.auto", "0")
     git("config", "fetch.fsckObjects", "true")
     git("config", "http.followRedirects", "false")
@@ -161,17 +221,18 @@ def fetch_entry(directory, revision, env):
     git("config", "remote.origin.promisor", "true")
     git("config", "remote.origin.partialclonefilter", "blob:none")
     fetch = ("fetch", "--quiet", "--no-tags", "--no-recurse-submodules", "--depth=1")
-    try:
-        retry_git(*fetch, "--filter=blob:none", "origin", revision)
-        fetched = git("rev-parse", "--verify", "FETCH_HEAD^{commit}")
-    except subprocess.CalledProcessError:
-        # A stale upload-pack can refuse the commit-and-trees request. Request just
-        # the pinned commit, then let Git fetch its trees by their verified IDs.
-        git(*fetch, "--filter=tree:0", "origin", revision)
-        git("config", "remote.origin.partialclonefilter", "blob:none")
-        fetched = git("rev-parse", "--verify", "FETCH_HEAD^{commit}")
-    if fetched.decode("ascii").strip() != revision:
-        raise ValueError("GitHub returned a different commit")
+    full_tree = False
+    if not cached:
+        try:
+            retry_git(*fetch, "--filter=blob:none", "origin", revision)
+            full_tree = True
+        except subprocess.CalledProcessError:
+            # A stale upload-pack can refuse the commit-and-trees request. Request just
+            # the pinned commit, then let Git fetch its trees by their verified IDs.
+            git(*fetch, "--filter=tree:0", "origin", revision)
+            git("config", "remote.origin.partialclonefilter", "blob:none")
+        if git("rev-parse", "--verify", "FETCH_HEAD^{commit}").decode("ascii").strip() != revision:
+            raise ValueError("GitHub returned a different commit")
     entry = git("ls-tree", "-z", revision, "--", ENTRY).rstrip(b"\0").split(b"\t")
     if len(entry) != 2 or entry[1] != ENTRY.encode():
         raise ValueError(f"{revision} has no {ENTRY}. Use the root installer shipped with that revision.")
@@ -193,6 +254,11 @@ def fetch_entry(directory, revision, env):
             raise ValueError("could not store the verified installer Git blob")
     if len(data) != size or hashlib.sha1(f"blob {size}\0".encode() + data).hexdigest() != oid:
         raise ValueError("installer Git object verification failed")
+    if pack is not None and full_tree:
+        try:
+            save_metadata(directory, pack, revision, oid, env)
+        except (OSError, subprocess.CalledProcessError) as error:
+            print(f"Could not cache the Git metadata: {error}", file=sys.stderr)
     return revision, data
 
 
@@ -209,8 +275,8 @@ def main():
     modes.add_argument("--source", dest="mode", action="store_const", const="source", help="alias for --mode source")
     parser.add_argument("--no-mte", action="store_true", help="select compatibility bindings built by an external Rust compiler")
     parser.add_argument("--prefix", type=Path, default=Path.home() / ".local/share/wros-sdk")
-    parser.add_argument("--bootstrap", type=Path, help="host LLVM installation for a C/C++ or TinyGo source build")
-    parser.add_argument("--rust-bin", type=Path, help="use installed official Rust host tools for a Rust compiler build (1.97.1) or wrwat build (1.98.0)")
+    parser.add_argument("--bootstrap", type=Path, help="host LLVM installation for a C-family source build")
+    parser.add_argument("--rust-bin", type=Path, help="use the pinned official host toolchain bin directory for a Rust or WAT rebuild")
     parser.add_argument("--jobs", type=int, metavar="N", help="parallel jobs for source rebuilds")
     args = parser.parse_args()
     if args.action == "install" and args.mode == "source":
@@ -234,7 +300,7 @@ def main():
         workspace = Path(directory)
         repository = workspace / "objects.git"
         repository.mkdir()
-        commit, entry = fetch_entry(repository, args.commit, env)
+        commit, entry = fetch_entry(repository, args.commit, env, prefix / ".cache" / "git-metadata")
         bootstrap = workspace / "install.py"
         bootstrap.write_bytes(entry)
         command = [sys.executable, "-I", "-B", str(bootstrap), str(repository), commit, str(prefix),

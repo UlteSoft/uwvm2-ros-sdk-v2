@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "host": "linux-arm",
+  "source": "92ad823c4bd7d9f510c89ac71b551707d03ddf28",
+  "packages": {
+    "odin": {
+      "format": "tar.xz",
+      "member": "odin",
+      "compressed_bytes": 1422452,
+      "compressed_sha256": "39f60beb47115f6cd295ed3bdcfdb6ca6188d9093dba7e844146b3d35d11eb98",
+      "bytes": 4958740,
+      "sha256": "49964653fbd1855d5ad59ea3ad57be41db2dd9656c50b50827e127c2b16f0f10",
+      "host": "linux-arm",
+      "path": "bin/packages/linux-arm/wrodin/odin-39f60beb47115f6cd295.tar.xz"
+    },
+    "wros-odin-prepare-ir": {
+      "format": "tar.xz",
+      "member": "wros-odin-prepare-ir",
+      "compressed_bytes": 3404320,
+      "compressed_sha256": "39864a7fcafa5314604d6fc4fcdf1d0598abd86f1cbf0ad118a59fa9f8f3d65d",
+      "bytes": 15216176,
+      "sha256": "51f917258f57555403d75a4b6213a3af9674d3446d5bfca4391039f3bab2e667",
+      "host": "linux-arm",
+      "path": "bin/packages/linux-arm/wrodin/wros-odin-prepare-ir-39864a7fcafa5314604d.tar.xz"
+    }
+  }
+}

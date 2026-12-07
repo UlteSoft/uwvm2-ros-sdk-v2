@@ -47,6 +47,7 @@
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/IR/DerivedTypes.h"
 #include "llvm/Support/ErrorHandling.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 #include <bitset>
 #include <optional>
 
@@ -6547,8 +6548,32 @@ static bool BuildAddressSpaceIndex(Sema &S, LangAS &ASIdx,
       return false;
     }
 
-    ASIdx =
-        getLangASFromTargetAS(static_cast<unsigned>(addrSpace.getZExtValue()));
+    unsigned AS = addrSpace.getZExtValue();
+    if (S.Context.getTargetInfo().getTriple().isWasm() &&
+        llvm::wasm::isTypedMemoryAddressSpace(AS)) {
+      const TargetInfo &TI = S.Context.getTargetInfo();
+      unsigned Index = llvm::wasm::getTypedMemoryIndex(AS);
+      unsigned K = llvm::wasm::getTypedMemoryAdmBits(AS);
+      if (!Index && (llvm::wasm::getTypedMemoryPointerWidth(AS) !=
+                         TI.getPointerWidth(LangAS::Default) ||
+                     K != S.getLangOpts().WasmAdmBits)) {
+        S.Diag(AttrLoc, diag::err_wasm_memory_pointer)
+            << "memory zero pointer must match the selected WebAssembly ABI";
+        return false;
+      }
+      if ((Index && !TI.hasFeature("multimemory")) ||
+          (K && !TI.hasFeature("adm"))) {
+        S.Diag(AttrLoc, diag::err_wasm_memory_pointer)
+            << "linear memory pointer requires the corresponding multimemory "
+               "or ADM target feature";
+        return false;
+      }
+      if (!Index) {
+        ASIdx = LangAS::Default;
+        return true;
+      }
+    }
+    ASIdx = getLangASFromTargetAS(AS);
     return true;
   }
 

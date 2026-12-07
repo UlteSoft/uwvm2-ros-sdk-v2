@@ -21,6 +21,23 @@
     }
   },
   "shared_llvm": "src/compilers/cc/llvm-project",
+  "fir_data_layout": {
+    "file": "llvm-project/flang/lib/Optimizer/Support/DataLayout.cpp",
+    "sha256": "4e4065e7f7043cdc32a503d5fce53e0e2d1704913c0930841aebe2755a0a6154",
+    "change": "Build the FIR data layout from individually specified address spaces and retain the complete Wasm pointer ranges for LLVM IR."
+  },
+  "wasm_rounding_abi": "Select a fixed-width libc rounding entry when a Fortran result kind differs from the target C long.",
+  "i686_host_decimal": {
+    "file": "llvm-project/flang/include/flang/Decimal/binary-floating-point.h",
+    "sha256": "ff00ad4be3dd6fcf6311fd94a197ef85c6e6e5d559bd5d805964c2d41733eacc",
+    "change": "Decode the ten x87 value bytes without reading past a twelve-byte i386 long double."
+  },
+  "linux_32bit_host": {
+    "llvm-project/flang/CMakeLists.txt": "16b12520debf64db7b7f2d3fe4bc54253b868c47996e97c77e4e648f25cc62cc",
+    "llvm-project/flang/lib/Evaluate/constant.cpp": "390110709e93296f09243b216dcd656fdcef9ef84d33af47bb9b374259435f6e",
+    "llvm-project/flang/lib/Evaluate/host.h": "b1817cccbcb26cf495b6a37b4652b84aaa819ad4337a9cc944956c423a3241ba",
+    "llvm-project/flang/lib/Semantics/mod-file.cpp": "6284224f5dd9dc5f1be2c1b3e73bf0228bf1e01faca40d002264041998078cce"
+  },
   "old_sdk_base": "ee5d05aadb79f9fdcc9dd7c015cc1eafcce73179",
   "merged_patches": {
     "llvm23-wasm-abi.patch": {
@@ -107,5 +124,47 @@
     "runtime/compute_platform.cpp": "b571de485d5964ee2cc8ad161d880a47feb2032b68d141e1e01cea98d131577c",
     "runtime/entry.c": "3a156713b61fcd2bb98851842d2497c4aa93111f6f11b1706e811eb5916ef372"
   },
-  "qualification": "pending"
+  "wasip1_sdk_integration": {
+    "fortran_source_import_commit": "1b0009438d11ea75fd6b523e41c587eb10cd70f9",
+    "c_toolchain_source_commit": "d630cfcbab28a170e50003dd5b1fa52639baab83",
+    "c_toolchain_release_commit": "72cdcc23cc71ca5ea02ebe1c4cc8112a47f93fd9",
+    "c_toolchain_linux_x86_64_clang_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+    "target_vm_commit": "9095e38c16103986e01f830e7e1332bc08b60ab4",
+    "memory_tag_wire": "adm-tag4-v1",
+    "source_sha256": {
+      "build_flang.py": "bd19c4b440f78aec8dc94a43d5e0539212484ed81976aac660fc829359ea16c0",
+      "build_sysroots.py": "a61890a55c17ece6025efe67bc14aa415c79ed288e8ac8c8dc48d5cee9a9d54c",
+      "build_runtime.py": "923e20b07bcf5964ac57b8730a0baeaba3f858dd81ee0eccad0fd1c15d0fa956",
+      "host-ir-tool/CMakeLists.txt": "016b7fc4272424e186c1b3bd5930f312b465318422e27529e67eaa8f3fc8f992",
+      "mark_mte.cpp": "c222d87e89430c08cdea1d12ca7084efed38a77c299024af34dddd8df83090b8",
+      "runtime/wasi_main.c": "4c36a52eb0b55ddb2bf45c678281d7790df7f5f1af0e1e3e679e2095f0bd3cd8",
+      "target.py": "5f13ad2783e8d4dcfc5c29ef088bba9f8bb1e457018cc9cec05288778b1b0f5e",
+      "wrf.py": "9ff0fd5e8fb136ddf2ff33b74f36c9bd098262fbc42f5b5867f4c70095e9ecfb",
+      "llvm-project/flang/include/flang/Optimizer/Builder/Runtime/RTBuilder.h": "f63e0243bc8679958f0cc5b19260428b32ce2ea0cca7e986b9ed5dbc27b9456c",
+      "llvm-project/flang/include/flang/Runtime/wros-wasm-abi.h": "2ecf815f97ab8180aa777021698ce29ab24a864d93e3dc94946f320a5f14be65",
+      "llvm-project/flang-rt/lib/runtime/execute.cpp": "196930af551b0b61f2fded279e1631ec33ee0c4f8f4ce76640b882a66b1ab394",
+      "llvm-project/flang-rt/lib/runtime/extensions.cpp": "283f115ca94be404bd218878c582a5019722263b3f20a3ce905bc622a9bd79da",
+      "llvm-project/flang-rt/lib/runtime/file.cpp": "e5ea660adb2edac924898b426c03de3f021531bfe26271282dfa201b4a78c505",
+      "llvm-project/flang-rt/lib/runtime/main.cpp": "63573d6ddda3809aa722ed82c54ab89e73d8d1b55ae0e7c05576f370563b9a36",
+      "launch.py": "2add240337b5ef86a0d0591a31e1774d95258bffbee47955b85952f1c6d68d27",
+      "intrinsic-modules.json": "2f37f29a62cfafcfc1996b2b586e860a9c338f07ca4c34d55c73890e559977f1"
+    }
+  },
+  "qualification": "pending",
+  "descriptor_fields": {
+    "file": "llvm-project/flang/lib/Optimizer/CodeGen/FIROpPatterns.cpp",
+    "sha256": "7f782316d8b18fe1377bbae174a83bfb85dd3d1ea5e59c92a9f87a0c96fd8440",
+    "change": "Load descriptor fields at the target ABI width and then widen bounds, extents, strides and element lengths for FIR."
+  },
+  "wasm32_descriptor_layout": {
+    "change": "Share the target CFI descriptor size between semantic layout, FIR lowering, and Flang-RT, including four-byte-aligned LEN storage and function pointers.",
+    "files": {
+      "llvm-project/flang/include/flang/Runtime/descriptor-consts.h": "63d00e7060a2deb68e9b724d2d43ffc0e5a7ce1ceebb07b97308263c4dbc6847",
+      "llvm-project/flang/include/flang/Optimizer/CodeGen/TypeConverter.h": "1a4a631d18944f830c5370a24e3fadf4b5308e5751d34601f2262de1646395b0",
+      "llvm-project/flang/lib/Optimizer/CodeGen/TypeConverter.cpp": "a12c5c3eed4a9ad589557c3c57b5c35dd6e315ee312c2c9ac84f4f2fea9ce906",
+      "llvm-project/flang/lib/Semantics/compute-offsets.cpp": "25a54a3ffef8c00fbd075cdf045ade32ffa32ff427a30aad68c219d143062c4a",
+      "llvm-project/flang-rt/include/flang-rt/runtime/descriptor.h": "55fbf9bcd71ae01ca743c4d535f3ad63c9d7414f724f4d04a0fa6e0694669d14",
+      "llvm-project/flang/lib/Optimizer/CodeGen/CodeGen.cpp": "960e60d866fc68d26a2fbafbe7df0be9e6683209aa501685d93d710d23d07c6e"
+    }
+  }
 }

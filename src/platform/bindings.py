@@ -112,6 +112,7 @@ def rust_header(record):
         lines.append(f"    let bits = reader::project(data, {record.mode}, LAYOUT, {r.number}, {idx})?;")
         result = {"f32": "f32::from_bits(bits as u32)", "f64": "f64::from_bits(bits)", "bool": "bits != 0", "u64": "bits"}
         lines += [f"    Some({result.get(kind, 'bits as ' + kind)})", "}", ""]
+    lines += ["pub mod robot;", "pub use robot::*;", ""]
     return "\n".join(lines)
 
 

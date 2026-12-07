@@ -95,22 +95,22 @@ defm MEMORY_ATOMIC_WAIT64_A64 :
 def NotifyPat_A32 :
   Pat<(i32 (int_wasm_memory_atomic_notify (AddrOps32 offset32_op:$offset, I32:$addr), I32:$count)),
       (MEMORY_ATOMIC_NOTIFY_A32 0, 0, $offset, $addr, $count)>,
-  Requires<[HasAddr32, HasAtomics]>;
+  Requires<[HasAtomics]>;
 def NotifyPat_A64 :
   Pat<(i32 (int_wasm_memory_atomic_notify (AddrOps64 offset64_op:$offset, I64:$addr), I32:$count)),
       (MEMORY_ATOMIC_NOTIFY_A64 0, 0, $offset, $addr, $count)>,
-  Requires<[HasAddr64, HasAtomics]>;
+  Requires<[HasAtomics]>;
 
 
 multiclass WaitPat<ValueType ty, Intrinsic kind, string inst> {
   def WaitPat_A32 :
     Pat<(i32 (kind (AddrOps32 offset32_op:$offset, I32:$addr), ty:$exp, I64:$timeout)),
         (!cast<NI>(inst#_A32) 0, 0, $offset, $addr, $exp, $timeout)>,
-    Requires<[HasAddr32, HasAtomics]>;
+    Requires<[HasAtomics]>;
   def WaitPat_A64 :
     Pat<(i32 (kind (AddrOps64 offset64_op:$offset, I64:$addr), ty:$exp, I64:$timeout)),
         (!cast<NI>(inst#_A64) 0, 0, $offset, $addr, $exp, $timeout)>,
-    Requires<[HasAddr64, HasAtomics]>;
+    Requires<[HasAtomics]>;
 }
 
 defm : WaitPat<i32, int_wasm_memory_atomic_wait32, "MEMORY_ATOMIC_WAIT32">;
@@ -159,10 +159,10 @@ multiclass AtomicLoad<WebAssemblyRegClass rc, string name, int atomic_op> {
 multiclass AtomicLoadPat<ValueType ty, SDPatternOperator kind, string Name> {
   def : Pat<(ty (kind (AtomicAddrOps32 offset32_op:$offset, I32:$addr, i32imm:$order))),
             (!cast<NI>(Name # "_A32") $order, 0, offset32_op:$offset, I32:$addr)>,
-        Requires<[HasAddr32, HasAtomics]>;
+        Requires<[HasAtomics]>;
   def : Pat<(ty (kind (AtomicAddrOps64 offset64_op:$offset, I64:$addr, i32imm:$order))),
             (!cast<NI>(Name # "_A64") $order, 0, offset64_op:$offset, I64:$addr)>,
-        Requires<[HasAddr64, HasAtomics]>;
+        Requires<[HasAtomics]>;
 }
 
 defm ATOMIC_LOAD_I32 : AtomicLoad<I32, "i32.atomic.load", 0x10>;
@@ -255,10 +255,10 @@ defm ATOMIC_STORE_I64 : AtomicStore<I64, "i64.atomic.store", 0x18>;
 multiclass AStorePat<ValueType ty, PatFrag kind, string inst> {
   def : Pat<(kind ty:$val, (AtomicAddrOps32 offset32_op:$offset, I32:$addr, i32imm:$order)),
             (!cast<NI>(inst#_A32) $order, 0, $offset, $addr, $val)>,
-        Requires<[HasAddr32, HasAtomics]>;
+        Requires<[HasAtomics]>;
   def : Pat<(kind ty:$val, (AtomicAddrOps64 offset64_op:$offset, I64:$addr, i32imm:$order)),
             (!cast<NI>(inst#_A64) $order, 0, $offset, $addr, $val)>,
-        Requires<[HasAddr64, HasAtomics]>;
+        Requires<[HasAtomics]>;
 }
 defm : AStorePat<i32, atomic_store_32, "ATOMIC_STORE_I32">;
 defm : AStorePat<i64, atomic_store_64, "ATOMIC_STORE_I64">;
@@ -397,11 +397,11 @@ multiclass BinRMWPat<ValueType ty, PatFrag kind, string inst> {
   def : Pat<(ty (kind (AtomicAddrOps32 offset32_op:$offset, I32:$addr,
                        i32imm:$order), ty:$val)),
             (!cast<NI>(inst#_A32) $order, 0, $offset, $addr, $val)>,
-        Requires<[HasAddr32, HasAtomics]>;
+        Requires<[HasAtomics]>;
   def : Pat<(ty (kind (AtomicAddrOps64 offset64_op:$offset, I64:$addr,
                        i32imm:$order), ty:$val)),
             (!cast<NI>(inst#_A64) $order, 0, $offset, $addr, $val)>,
-        Requires<[HasAddr64, HasAtomics]>;
+        Requires<[HasAtomics]>;
 }
 
 // Patterns for various addressing modes.
@@ -541,10 +541,10 @@ defm ATOMIC_RMW32_U_CMPXCHG_I64 :
 multiclass TerRMWPat<ValueType ty, PatFrag kind, string inst> {
   def : Pat<(ty (kind (AtomicAddrOps32 offset32_op:$offset, I32:$addr, i32imm:$order), ty:$exp, ty:$new)),
             (!cast<NI>(inst#_A32) $order, 0, $offset, $addr, $exp, $new)>,
-        Requires<[HasAddr32, HasAtomics]>;
+        Requires<[HasAtomics]>;
   def : Pat<(ty (kind (AtomicAddrOps64 offset64_op:$offset, I64:$addr, i32imm:$order), ty:$exp, ty:$new)),
             (!cast<NI>(inst#_A64) $order, 0, $offset, $addr, $exp, $new)>,
-        Requires<[HasAddr64, HasAtomics]>;
+        Requires<[HasAtomics]>;
 }
 
 defm : TerRMWPat<i32, atomic_cmp_swap_i32, "ATOMIC_RMW_CMPXCHG_I32">;

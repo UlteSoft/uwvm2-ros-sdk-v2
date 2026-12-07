@@ -40,6 +40,10 @@ pub enum MemoryKind<'a> {
         data: Vec<DataVal<'a>>,
         /// Optional page size for this inline memory.
         page_size_log2: Option<u32>,
+        /// Ignored address bits.
+        adm_bits: Option<u8>,
+        /// Allocation tag checking.
+        memtag: bool,
     },
 }
 
@@ -70,6 +74,7 @@ impl<'a> Parse<'a> for Memory<'a> {
             } else {
                 parser.parse::<Option<kw::i64>>()?.is_some()
             };
+            let (adm_bits, memtag) = address_extensions(parser)?;
             let page_size_log2 = page_size(parser)?;
             let data = parser.parens(|parser| {
                 parser.parse::<kw::data>()?;
@@ -83,6 +88,8 @@ impl<'a> Parse<'a> for Memory<'a> {
                 data,
                 is64,
                 page_size_log2,
+                adm_bits,
+                memtag,
             }
         } else if l.peek::<u32>()? || l.peek::<kw::i32>()? || l.peek::<kw::i64>()? {
             MemoryKind::Normal(parser.parse()?)

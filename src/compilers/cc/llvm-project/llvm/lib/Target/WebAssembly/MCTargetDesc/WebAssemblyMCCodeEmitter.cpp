@@ -80,7 +80,20 @@ void WebAssemblyMCCodeEmitter::encodeP2AlignAndMemOrder(
     const MCInst &MI, unsigned P2AlignIdx, const MCInstrDesc &Desc,
     const MCSubtargetInfo &STI, raw_ostream &OS,
     SmallVectorImpl<MCFixup> &Fixups, uint64_t Start) const {
-  uint64_t P2Align = MI.getOperand(P2AlignIdx).getImm();
+  uint64_t Memarg = MI.getOperand(P2AlignIdx).getImm();
+  uint32_t MemoryIndex = WebAssembly::getMemargMemoryIndex(Memarg);
+  uint32_t P2Align = WebAssembly::getMemargP2Align(Memarg);
+  if (P2Align >= wasm::WASM_MEMARG_HAS_MEM_ORDER) {
+    Ctx.reportError(MI.getLoc(), "invalid memory alignment exponent");
+    return;
+  }
+  if (MemoryIndex) {
+    if (!STI.getFeatureBits()[WebAssembly::FeatureMultiMemory]) {
+      Ctx.reportError(MI.getLoc(), "indexed memarg requires multimemory");
+      return;
+    }
+    P2Align |= wasm::WASM_MEMARG_HAS_MEMORY_INDEX;
+  }
   uint8_t Order = wasm::WASM_MEM_ORDER_SEQ_CST;
 
   // Atomic instructions always have an ordering, but if it's SEQ_CST then we
@@ -98,7 +111,8 @@ void WebAssemblyMCCodeEmitter::encodeP2AlignAndMemOrder(
 
   encodeULEB128(P2Align, OS);
 
-  // Memory index will go here once we support multi-memory.
+  if (MemoryIndex)
+    encodeULEB128(MemoryIndex, OS);
 
   if (P2Align & wasm::WASM_MEMARG_HAS_MEM_ORDER) {
     support::endian::write<uint8_t>(OS,

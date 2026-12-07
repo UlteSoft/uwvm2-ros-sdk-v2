@@ -4,6 +4,7 @@
  * $(BOOKTABLE,
  * $(TR $(TH Category) $(TH Symbols))
  * $(TR $(TD Tid) $(TD
+ *     $(MYREF join)
  *     $(MYREF locate)
  *     $(MYREF ownerTid)
  *     $(MYREF register)
@@ -87,7 +88,8 @@ import std.range.interfaces : InputRange;
 import std.traits;
 
 ///
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     __gshared string received;
     static void spawnedFunc(Tid ownerTid)
@@ -412,7 +414,8 @@ public:
 }
 
 // https://issues.dlang.org/show_bug.cgi?id=21512
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     import std.format : format;
 
@@ -451,7 +454,8 @@ public:
     return thisInfo.owner;
 }
 
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     import std.exception : assertThrown;
 
@@ -525,6 +529,8 @@ if (isSpawnable!(F, T))
 }
 
 ///
+version (WASI) {} // WASI is single-threaded
+else
 @system unittest
 {
     static void f(string msg)
@@ -536,7 +542,8 @@ if (isSpawnable!(F, T))
 }
 
 /// Fails: char[] has mutable aliasing.
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     string msg = "Hello, World!";
 
@@ -550,7 +557,8 @@ if (isSpawnable!(F, T))
 }
 
 /// New thread with anonymous function
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     spawn({
         ownerTid.send("This is so great!");
@@ -558,7 +566,8 @@ if (isSpawnable!(F, T))
     assert(receiveOnly!string == "This is so great!");
 }
 
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     import core.thread : thread_joinAll;
 
@@ -622,13 +631,15 @@ if (isSpawnable!(F, T))
     else
     {
         auto t = new Thread(&exec);
+        spawnTid.mbox.m_thread = t;
         t.start();
     }
     thisInfo.links[spawnTid] = linked;
     return spawnTid;
 }
 
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     void function() fn1;
     void function(int) fn2;
@@ -755,7 +766,8 @@ do
 }
 
 ///
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     import std.variant : Variant;
 
@@ -893,7 +905,8 @@ do
 }
 
 ///
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     auto tid = spawn(
     {
@@ -903,7 +916,8 @@ do
 }
 
 ///
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     auto tid = spawn(
     {
@@ -913,7 +927,8 @@ do
 }
 
 ///
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     struct Record { string name; int age; }
 
@@ -928,7 +943,8 @@ do
     send(tid, 0.5, Record("Alice", 31));
 }
 
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     static void t1(Tid mainTid)
     {
@@ -1198,6 +1214,67 @@ Tid locate(string name)
 }
 
 /**
+ * Waits for the thread associated with `tid` to complete.
+ *
+ * This function blocks until the thread represented by `tid` finishes executing
+ * and then releases all OS resources associated with it (thread stack, thread-local
+ * storage, etc.). This is essential for preventing resource leaks in long-running
+ * applications that create many short-lived threads.
+ *
+ * For threads created by $(LREF spawn), this function must be called to properly
+ * free OS resources. Without calling `join`, thread stacks (~8 MB each on typical
+ * systems) will accumulate in virtual memory for the lifetime of the process.
+ *
+ * Params:
+ *  tid = The $(LREF Tid) of the thread to join.
+ *
+ * Throws:
+ *  $(REF ThreadError, core,thread,osthread) if the thread has already been joined
+ *  or if the thread was created by a custom $(LREF Scheduler).
+ *
+ * Example:
+ * ---
+ * auto tid = spawn(&someFunction);
+ * // ... do other work ...
+ * join(tid); // Wait for thread to complete and free resources
+ * ---
+ *
+ * Note:
+ *  It is an error to call `join` on the same `Tid` more than once.
+ *  The function will throw if the thread was created by a $(LREF Scheduler)
+ *  rather than directly as a system thread.
+ */
+void join(Tid tid)
+{
+    import core.thread.threadbase : ThreadError;
+
+    if (tid.mbox is null)
+        throw new ThreadError("Cannot join Tid with null MessageBox");
+
+    if (tid.mbox.m_thread is null)
+        throw new ThreadError("Cannot join Tid created by a Scheduler");
+
+    tid.mbox.m_thread.join();
+}
+
+///
+version (WASI) {} // WASI is single-threaded
+else @system unittest
+{
+    import core.time : msecs;
+    import core.thread : Thread;
+
+    auto tid = spawn((int x) {
+        Thread.sleep(10.msecs);
+        ownerTid.send(x * 2);
+    }, 21);
+
+    join(tid); // Wait for thread to finish
+    auto result = receiveOnly!int();
+    assert(result == 42);
+}
+
+/**
  * Encapsulates all implementation-level data needed for scheduling.
  *
  * When defining a $(LREF Scheduler), an instance of this struct must be associated
@@ -1416,7 +1493,8 @@ class ThreadScheduler : Scheduler
  * This is an example scheduler that creates a new `Fiber` per call to spawn
  * and multiplexes the execution of all fibers within the main thread.
  */
-class FiberScheduler : Scheduler
+version (WebAssembly) {} // No Fiber support on Wasm yet
+else class FiberScheduler : Scheduler
 {
     /**
      * This creates a new `Fiber` for the supplied op and then starts the
@@ -1607,7 +1685,8 @@ private:
     size_t m_pos;
 }
 
-@system unittest
+version (WebAssembly) {} // No Fiber support on Wasm yet
+else @system unittest
 {
     static void receive(Condition cond, ref size_t received)
     {
@@ -1667,16 +1746,23 @@ __gshared Scheduler scheduler;
  */
 void yield() nothrow
 {
-    auto fiber = Fiber.getThis();
-    if (!(cast(IsGenerator) fiber))
+    version (WebAssembly) // No Fiber support on Wasm yet
     {
-        if (scheduler is null)
+        scheduler.yield();
+    }
+    else
+    {
+        auto fiber = Fiber.getThis();
+        if (!(cast(IsGenerator) fiber))
         {
-            if (fiber)
-                return Fiber.yield();
+            if (scheduler is null)
+            {
+                if (fiber)
+                    return Fiber.yield();
+            }
+            else
+                scheduler.yield();
         }
-        else
-            scheduler.yield();
     }
 }
 
@@ -1689,7 +1775,8 @@ private interface IsGenerator {}
  * that periodically returns values of type `T` to the
  * caller via `yield`.  This is represented as an InputRange.
  */
-class Generator(T) :
+version (WebAssembly) {} // No Fiber support on Wasm yet
+else class Generator(T) :
     Fiber, IsGenerator, InputRange!T
 {
     /**
@@ -1872,7 +1959,8 @@ private:
 }
 
 ///
-@system unittest
+version (WebAssembly) {} // No Fiber support on Wasm yet
+else @system unittest
 {
     auto tid = spawn({
         int i;
@@ -1900,7 +1988,8 @@ private:
  * Params:
  *  value = The value to yield.
  */
-void yield(T)(ref T value)
+version (WebAssembly) {} // No Fiber support on Wasm yet
+else void yield(T)(ref T value)
 {
     Generator!T cur = cast(Generator!T) Fiber.getThis();
     if (cur !is null && cur.state == Fiber.State.EXEC)
@@ -1912,12 +2001,14 @@ void yield(T)(ref T value)
 }
 
 /// ditto
-void yield(T)(T value)
+version (WebAssembly) {} // No Fiber support on Wasm yet
+else void yield(T)(T value)
 {
     yield(value);
 }
 
-@system unittest
+version (WebAssembly) {} // No Fiber support on Wasm yet
+else @system unittest
 {
     import core.exception;
     import std.exception;
@@ -1971,7 +2062,8 @@ void yield(T)(T value)
     scheduler = null;
 }
 ///
-@system unittest
+version (WebAssembly) {} // No Fiber support on Wasm yet
+else @system unittest
 {
     import std.range;
 
@@ -2426,6 +2518,7 @@ private
         size_t m_localMsgs;
         size_t m_maxMsgs;
         bool m_closed;
+        package Thread m_thread; // For join(Tid)
     }
 
     /*
@@ -2607,7 +2700,8 @@ private
     }
 }
 
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     import std.typecons : tuple, Tuple;
 
@@ -2700,7 +2794,8 @@ auto ref initOnce(alias var)(lazy typeof(var) init)
     assert(MySingleton.instance !is null);
 }
 
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     static class MySingleton
     {
@@ -2769,7 +2864,8 @@ auto ref initOnce(alias var)(lazy typeof(var) init, Mutex mutex)
 }
 
 /// Use a separate mutex when init blocks on another thread that might also call initOnce.
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     import core.sync.mutex : Mutex;
 
@@ -2801,7 +2897,8 @@ auto ref initOnce(alias var)(lazy typeof(var) init, Mutex mutex)
 }
 
 // test ability to send shared arrays
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     static shared int[] x = new shared(int)[1];
     auto tid = spawn({
@@ -2815,7 +2912,8 @@ auto ref initOnce(alias var)(lazy typeof(var) init, Mutex mutex)
 }
 
 // https://issues.dlang.org/show_bug.cgi?id=13930
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     immutable aa = ["0":0];
     thisTid.send(aa);
@@ -2823,7 +2921,8 @@ auto ref initOnce(alias var)(lazy typeof(var) init, Mutex mutex)
 }
 
 // https://issues.dlang.org/show_bug.cgi?id=19345
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     static struct Aggregate { const int a; const int[5] b; }
     static void t1(Tid mainTid)
@@ -2853,7 +2952,10 @@ auto ref initOnce(alias var)(lazy typeof(var) init, Mutex mutex)
     static assert(__traits(compiles, receiveOnly!noreturn()                 ));
     static assert(__traits(compiles, send(Tid.init, noreturn.init)          ));
     static assert(__traits(compiles, prioritySend(Tid.init, noreturn.init)  ));
-    static assert(__traits(compiles, yield(noreturn.init)                   ));
+
+    version (WebAssembly) {}
+    else
+        static assert(__traits(compiles, yield(noreturn.init)                   ));
 
     static assert(__traits(compiles, {
         __gshared noreturn n;

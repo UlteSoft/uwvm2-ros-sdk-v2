@@ -175,6 +175,9 @@ attribute_hidden SEXP matchArgExact(SEXP tag, SEXP * list)
 #define ARGUSED(x) LEVELS(x)
 #define SET_ARGUSED(x,v) SETLEVELS(x,v)
 
+/* Keep argument matching allocation-free for ordinary short formal lists. */
+#define SMALL_FORMALS 32
+
 
 /* We need to leave 'supplied' unchanged in case we call UseMethod */
 /* MULTIPLE_MATCHES was added by RI in Jan 2005 but never activated:
@@ -204,12 +207,14 @@ attribute_hidden SEXP matchArgs_NR(SEXP formals, SEXP supplied, SEXP call)
        incorrect "formal argument 'foo' matched by multiple actual
        arguments" error.
      */
-    int fargused[arg_i ? arg_i : 1]; // avoid undefined behaviour
-    memset(fargused, 0, sizeof(fargused));
+    PROTECT(actuals);
+    const void *vmax = vmaxget();
+    int small[SMALL_FORMALS];
+    int *fargused = arg_i <= SMALL_FORMALS ? small :
+	(int *) R_alloc(arg_i, sizeof(int));
+    memset(fargused, 0, (size_t) arg_i * sizeof(*fargused));
 
     for(b = supplied; b != R_NilValue; b = CDR(b)) SET_ARGUSED(b, 0);
-
-    PROTECT(actuals);
 
     /* First pass: exact matches by tag */
     /* Grab matched arguments and check */
@@ -382,6 +387,7 @@ attribute_hidden SEXP matchArgs_NR(SEXP formals, SEXP supplied, SEXP call)
 		      strchr(CHAR(asChar(deparse1line(unused, 0))), '('));
 	}
     }
+    vmaxset(vmax);
     UNPROTECT(1);
     return(actuals);
 }
@@ -444,8 +450,10 @@ patchArgsByActuals(SEXP formals, SEXP supplied, SEXP cloenv)
     SEXP f, a, b, prsupplied;
 
     int nfarg = length(formals);
-    if (!nfarg) nfarg = 1; // avoid undefined behaviour
-    fstype_t farg[nfarg];
+    const void *vmax = vmaxget();
+    fstype_t small[SMALL_FORMALS];
+    fstype_t *farg = nfarg <= SMALL_FORMALS ? small :
+	(fstype_t *) R_alloc(nfarg, sizeof(fstype_t));
     for(i = 0; i < nfarg; i++) farg[i] = FS_UNMATCHED;
 
     /* Shallow-duplicate supplied arguments */
@@ -554,6 +562,7 @@ patchArgsByActuals(SEXP formals, SEXP supplied, SEXP cloenv)
     }
 
     /* Previous invocation of matchArgs_NR ensured all args are used */
+    vmaxset(vmax);
     UNPROTECT(1);
     return(prsupplied);
 }

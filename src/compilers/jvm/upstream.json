@@ -38,19 +38,19 @@
       "path": "core/src/main/java/org/teavm/backend/c/CTarget.java",
       "upstream_git_blob": "a331279efe54e0652faf0f0386ccb6ca0dd98115",
       "upstream_sha256": "75341ce9756cc1df3880e41b6543b0000c06110b3ff32a45c4d284297079f002",
-      "sdk_sha256": "10d7d37bb0405fbd4be4067b250af28ffe259205af5fc8b5a97cace1e0a4f485"
+      "sdk_sha256": "f06189f871eac858739d2016a20e0f4f1772e6ee18512d9cd3aa36dec4744ba4"
     },
     {
       "path": "core/src/main/java/org/teavm/backend/c/generate/ClassGenerator.java",
       "upstream_git_blob": "bea1380811a46605af8bcd956628f5b17fa8daa4",
       "upstream_sha256": "f10870cc1c1b95e080381b8929fcc627c55407bc47a514e4c28cc522bb2b4b24",
-      "sdk_sha256": "4ea82fcf80a7b014b65d653b71d7a9b7cc100b975e1177db8c3f843bca905ace"
+      "sdk_sha256": "7f68f889264539ebd35a330596582d3cc331a1ce43f6901ea8987e9fdaaebf0b"
     },
     {
       "path": "core/src/main/java/org/teavm/runtime/Allocator.java",
       "upstream_git_blob": "a61c42f42a9971f4b4e18da3d571dfcf8aec61cc",
       "upstream_sha256": "eb31fbbd80f7043be277c12806abdc8381d511b9a97c92e8e1828a08ff561211",
-      "sdk_sha256": "6525f6056992545bbcc3c608aaf53da6cb454d339046dc2f62a6eabdd52400fd"
+      "sdk_sha256": "c96fa1b86be94f0732335bee9a75f10c62cf90bc4d8324816d39f3c8e7530c5c"
     },
     {
       "path": "core/src/main/java/org/teavm/runtime/GC.java",
@@ -80,13 +80,13 @@
       "path": "core/src/main/resources/org/teavm/backend/c/definitions.h",
       "upstream_git_blob": "50546b5c3075e6b9543cc5c349d3884378d32947",
       "upstream_sha256": "b4b4ad1dbf9b6a69d05f78e3a935501e5881e78e81756f5c27eacbdd0d69e36b",
-      "sdk_sha256": "0f8f4570a4c6fe2663e6487d310f9bc95180f8904adc87c3eceb0114021bcb5b"
+      "sdk_sha256": "2fb4e6b7aaf3952dd051c83c6344ca9b367444f3859d14c2de9053c78de917b4"
     },
     {
       "path": "core/src/main/resources/org/teavm/backend/c/exceptions.h",
       "upstream_git_blob": "cd309f0b262fd5d4d71fb4d07ac7004a7b6bae84",
       "upstream_sha256": "616815d6de27553b95972cd9ebb02260e97a56314a9ad2d33d0b87e3530dff4c",
-      "sdk_sha256": "e4c41686d1196802fd2fcc6bea299e9cf6584d2c9b121ca7b14600bfcbc9f808"
+      "sdk_sha256": "5c75478850b8ac1a673af2b85d9d138bf43790f18f78989ad71e5a7c605588a6"
     },
     {
       "path": "core/src/main/resources/org/teavm/backend/c/fiber.c",
@@ -104,19 +104,63 @@
       "path": "core/src/main/resources/org/teavm/backend/c/log.c",
       "upstream_git_blob": "ff5e227a89fc8b88614f7592e32d2a67af7670a8",
       "upstream_sha256": "6cf0956f04a28c190393f7b1137a14602174deaaf086acc6a3dca30b2e0ee884",
-      "sdk_sha256": "514cf4005650916492b7fb8cc6e975d527b1d366c706b3dbd2ff59ee72daa690"
+      "sdk_sha256": "1c325c364d527da9e71e508b9330056fb5450190bdc5306469deabfc16aeb154"
     },
     {
       "path": "core/src/main/resources/org/teavm/backend/c/memory.c",
       "upstream_git_blob": "a8caa55931e785f7f5b4d620258d1b3cb1a8ca1b",
       "upstream_sha256": "09051ac8ef766497e7d611923f9576dd2e9661d21e314e2849fae0de634a1709",
-      "sdk_sha256": "f6fa2db9ac5818c7311bd8f74724cf3b04b2c1960e2825bc977e79e5a6a02add"
+      "sdk_sha256": "1b9bf2a6aa35b6944057b8376c75cff5ee34a55cd38723ec454b4da54a3b963c"
     },
     {
       "path": "core/src/main/resources/org/teavm/backend/c/time.c",
       "upstream_git_blob": "26808f4d1c64be1eedbfdf286efb6c2af307d046",
       "upstream_sha256": "5446322d20daaae74b47face0c81dd08ffd334d1fcde263d89fb49cc154c3f87",
       "sdk_sha256": "acabef1d6822a740f86c41508e5f8ffaa9b5b1d133408ac62bdf0f3994413650"
+    },
+    {
+      "path": "core/src/main/java/org/teavm/model/lowlevel/ExceptionHandlingShadowStackContributor.java",
+      "upstream_tag": "0.8.1",
+      "upstream_commit": "778a1c90024716acf3064ac2d5bef3d3a68a9564",
+      "upstream_git_blob": "127cfc1bc92745b3ee564f6e2f3d581b0c0111f7",
+      "upstream_sha256": "defce7c8c0eaddd2fa48721e45ce1dd716f1bbff3b2d2548c132198942c079e8",
+      "sdk_sha256": "4c2f29d09608854fc7db7a4c28b13b1d9c64aa6d1932f361578e4140266a55e5"
+    },
+    {
+      "path": "core/src/main/java/org/teavm/model/lowlevel/ShadowStackTransformer.java",
+      "upstream_git_blob": "d13513d5d22c1c0eb168662d8334d777b3222818",
+      "upstream_sha256": "dedb6a3a0715d0ab5ff68c74b15173a509c66b64579e7a8d64d9adcc6d70d3ec",
+      "sdk_sha256": "98bf9e6b823151dcd38c3f660a57122d57929bd48d2399681ef8e96370117175"
+    },
+    {
+      "path": "core/src/main/java/org/teavm/backend/c/generate/CodeGenerationVisitor.java",
+      "upstream_git_blob": "34d2396911179667ca8e0433e80585af44e491d2",
+      "upstream_sha256": "0bc25772920558f4c2a15ec203b7fd63bb57e35e9558db7252e13e6d9f939640",
+      "sdk_sha256": "0c18c5fac3efd602cf0b132d30efa00d5799081c6a0208630220bc4cb946b2ca"
+    },
+    {
+      "path": "core/src/main/java/org/teavm/backend/c/generate/GenerationContext.java",
+      "upstream_git_blob": "28f473590273d891b13bdf1355f3ca612e86a4b3",
+      "upstream_sha256": "4c9fdb7166ddabbea326ef5c2841ede22bc1b15a682bd73e045fbd2f4782d97b",
+      "sdk_sha256": "fbb75c811cbf1f2c03ea132b2829f42c168fb551226ca5feddc4218878fdddfc"
+    },
+    {
+      "path": "core/src/main/resources/org/teavm/backend/c/stack.h",
+      "upstream_git_blob": "08f9c67b0f4efca48d6f3a4a0cfd2ab75e3917d6",
+      "upstream_sha256": "6fc94facc2edb45bbe34c5925e326d3476093e5f8ddb76f44c06b05bdea6215a",
+      "sdk_sha256": "8529834c9ca15bf935e8c3df625d58300c6ab951a191d3ee31d0817fca034f2c"
+    },
+    {
+      "path": "core/src/main/resources/org/teavm/backend/c/log.h",
+      "upstream_git_blob": "9ff921d299a78d5f28e2269f6e0973ea54798f86",
+      "upstream_sha256": "62f955695b7cdb421860840763218a2987ff4e0defd8f548ba22dab9504261f8",
+      "sdk_sha256": "85c3facd79670086aaf667cf0481a99491ded69a75b77c1cc5735e335258252a"
+    },
+    {
+      "path": "classlib/src/main/java/org/teavm/classlib/impl/console/Console.java",
+      "upstream_git_blob": "b72eea1db9e1bb3554c0f6fcc564df3440b9f8d8",
+      "upstream_sha256": "0c9f94e7764690527b9d8b76799678a8a63992e81c07638e050b940d70563a86",
+      "sdk_sha256": "f6158406bebc879acf57d365c5e33f00a30bc886c2810010e7de030115252de2"
     }
   ]
 }

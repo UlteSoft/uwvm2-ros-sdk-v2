@@ -492,6 +492,16 @@ tzload(const char * name, struct state * const sp, const int doextend)
 	    if (strchr(name, '.') != NULL) doaccess = TRUE;
 	    name = fullname;
 	}
+#ifdef __wasi__
+	extern int wros_r_zoneinfo(const char *, char *, size_t, ssize_t *);
+	if (wros_r_zoneinfo(name, up->buf, sizeof up->buf, &nread)) {
+	    if (nread <= 0) {
+		Rf_warning("unknown timezone '%s'", sname);
+		return -1;
+	    }
+	    goto decode_zoneinfo;
+	}
+#endif
 	if (doaccess && access(name, R_OK) != 0) {
 	    Rf_warning("unknown timezone '%s'", sname);
 	    return -1;
@@ -513,6 +523,9 @@ tzload(const char * name, struct state * const sp, const int doextend)
     nread = read(fid, up->buf, sizeof up->buf);
     if (close(fid) < 0 || nread <= 0)
 	return -1;
+#ifdef __wasi__
+decode_zoneinfo:
+#endif
     for (int stored = 4; stored <= 8; stored *= 2) {
 	int  ttisstdcnt, ttisgmtcnt, timecnt;
 

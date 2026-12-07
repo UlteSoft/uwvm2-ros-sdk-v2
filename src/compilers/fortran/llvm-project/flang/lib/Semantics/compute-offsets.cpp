@@ -25,7 +25,9 @@ namespace Fortran::semantics {
 
 class ComputeOffsetsHelper {
 public:
-  ComputeOffsetsHelper(SemanticsContext &context) : context_{context} {}
+  ComputeOffsetsHelper(SemanticsContext &context)
+      : context_{context}, isWasm32_{llvm::Triple{context.targetTriple()}
+              .getArch() == llvm::Triple::wasm32} {}
   void Compute(Scope &);
 
 private:
@@ -60,6 +62,7 @@ private:
   std::optional<size_t> HasSpecialAlign(const Symbol &, Scope &);
 
   SemanticsContext &context_;
+  const bool isWasm32_;
   std::size_t offset_{0};
   std::size_t alignment_{1};
   // symbol -> symbol+offset that determines its location, from EQUIVALENCE
@@ -419,6 +422,12 @@ auto ComputeOffsetsHelper::GetSizeAndAlignment(
     int lenParams{derived ? CountLenParameters(*derived) : 0};
     bool needAddendum{derived || (dyType && dyType->IsUnlimitedPolymorphic())};
 
+    if (isWasm32_) {
+      return {runtime::Wasm32DescriptorSizeInBytes(
+                  symbol.Rank(), needAddendum, lenParams),
+          runtime::wasm32DescriptorAlignment};
+    }
+
     // FIXME: Get descriptor size from targetCharacteristics instead
     // overapproximation
     std::size_t size{runtime::MaxDescriptorSizeInBytes(
@@ -427,6 +436,8 @@ auto ComputeOffsetsHelper::GetSizeAndAlignment(
     return {size, targetCharacteristics.descriptorAlignment()};
   }
   if (IsProcedurePointer(symbol)) {
+    if (isWasm32_)
+      return {runtime::wasm32DescriptorAlignment};
     return {targetCharacteristics.procedurePointerByteSize(),
         targetCharacteristics.procedurePointerAlignment()};
   }

@@ -1,0 +1,17 @@
+{
+  "archive_sha256": "9e3c1681aa8a1119497b660a490616e1025d7add2367050071b05e9bffde275f",
+  "moonc_sha256": "7906a2bde979fad1ff9894f350ffb1be81466318d2e4304a2ed5e59402e34126",
+  "profile": {
+    "abi": "wasi_snapshot_preview1",
+    "address_bits": 32,
+    "adm_bits": 0,
+    "exceptions": "eh",
+    "extensions": [],
+    "memtag_wire": null,
+    "mte": false,
+    "threads": false,
+    "triple": "wasm32-wasip1",
+    "wasm_version": "3.0"
+  },
+  "sysroot_sha256": "1603505562e247f6173a65d416eecca9eb736e88ffb1adb36f1aa162b0d4f79b"
+}

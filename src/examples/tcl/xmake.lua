@@ -1,0 +1,11 @@
+set_project("tcl-telemetry")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("telemetry")
+    set_kind("binary")
+    set_language("tcl")
+    set_wros_entry("main.tcl")
+    add_files("main.tcl", "telemetry.tcl")
+    set_wros_test_queries("tcl-runtime")
+    add_wros_tests("int", "aot")
+target_end()

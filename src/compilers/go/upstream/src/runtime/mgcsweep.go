@@ -573,7 +573,7 @@ func (sl *sweepLocked) sweep(preserve bool) bool {
 					p := s.base() + uintptr(special.offset)
 					if special.kind == _KindSpecialFinalizer || special.kind == _KindSpecialWeakHandle {
 						siter.unlinkAndNext()
-						freeSpecial(special, unsafe.Pointer(p), size)
+						freeSpecial(special, unsafe.Pointer(wasmHeapAccess(p)), size)
 					} else {
 						// All other specials only apply when an object is freed,
 						// so just keep the special record.
@@ -588,7 +588,7 @@ func (sl *sweepLocked) sweep(preserve bool) bool {
 					special := siter.s
 					p := s.base() + uintptr(special.offset)
 					siter.unlinkAndNext()
-					freeSpecial(special, unsafe.Pointer(p), size)
+					freeSpecial(special, unsafe.Pointer(wasmHeapAccess(p)), size)
 				}
 			}
 		} else {
@@ -607,13 +607,16 @@ func (sl *sweepLocked) sweep(preserve bool) bool {
 		spanHasNoSpecials(s)
 	}
 
-	if traceAllocFreeEnabled() || debug.clobberfree != 0 || raceenabled || msanenabled || asanenabled {
+	if wasmHeapMemtag || traceAllocFreeEnabled() || debug.clobberfree != 0 || raceenabled || msanenabled || asanenabled {
 		// Find all newly freed objects.
 		mbits := s.markBitsForBase()
 		abits := s.allocBitsForIndex(0)
 		for i := uintptr(0); i < uintptr(s.nelems); i++ {
 			if !mbits.isMarked() && (abits.index < uintptr(s.freeindex) || abits.isMarked()) {
 				x := s.base() + i*s.elemsize
+				if wasmHeapMemtag && !s.isUserArenaChunk {
+					wasmHeapRetire(x, s.elemsize)
+				}
 				if traceAllocFreeEnabled() {
 					trace := traceAcquire()
 					if trace.ok() {

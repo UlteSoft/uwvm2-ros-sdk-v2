@@ -1,0 +1,257 @@
+{
+  "adm_bits": 16,
+  "profiles": {
+    "wasm64-wasip1-threads/core3.0-eh-mte-adm16": {
+      "archive": "python-2698f305737fbb5a1f7b.tar.xz",
+      "bytes": 14924552,
+      "members": {
+        "include/sysroot/cpython3.14/wasm64-wasip1-threads/core3.0-eh-mte-adm16/frozen.h": {
+          "bytes": 88095,
+          "sha256": "c97e194e8e1478ee2960b18b5a765850a98ed3ae4c4f353e9b329a92ac87ea18"
+        },
+        "include/sysroot/cpython3.14/wasm64-wasip1-threads/core3.0-eh-mte-adm16/pyconfig.h": {
+          "bytes": 62103,
+          "sha256": "30dde75dbd74eb461f6b5733e15353f3787f0d0da6977d93ad58fa3f0895ad98"
+        },
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/cpython3.14/libpython3.14.a": {
+          "bytes": 42902350,
+          "sha256": "7b810c7aad8c894dbb5fd0e8aeb4b485a1b1b4dc462f199aab75100dfd991941"
+        },
+        "share/uwros/cpython/wasm64-wasip1-threads/core3.0-eh-mte-adm16/producer.json": {
+          "bytes": 904,
+          "sha256": "c10deabaa995944e8dad62c7042c949052357a90581d551a58bb7743ad3f3f9a"
+        },
+        "shared/wasm64-wasip1-threads/core3.0-eh-mte-adm16/cpython.json": {
+          "bytes": 4949,
+          "sha256": "283475f5018e7e393514c81d3b494344c6c1caf3cc2c1ab45c4d4c5dcdd8a77a"
+        },
+        "shared/wasm64-wasip1-threads/core3.0-eh-mte-adm16/cpython.wasm": {
+          "bytes": 19076605,
+          "sha256": "b9b1d1d7e473b91369ae23f8acef192b30fb2b88de6df2e58d86d7cf480809d1"
+        }
+      },
+      "sha256": "2698f305737fbb5a1f7bf30995e7940038150dd33334256f73efa050d2b0396f"
+    },
+    "wasm64-wasip1-threads/core3.0-eh-nomte-adm16": {
+      "archive": "python-fbf580d20e678e4a0142.tar.xz",
+      "bytes": 14795628,
+      "members": {
+        "include/sysroot/cpython3.14/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/frozen.h": {
+          "bytes": 88095,
+          "sha256": "c97e194e8e1478ee2960b18b5a765850a98ed3ae4c4f353e9b329a92ac87ea18"
+        },
+        "include/sysroot/cpython3.14/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/pyconfig.h": {
+          "bytes": 62103,
+          "sha256": "30dde75dbd74eb461f6b5733e15353f3787f0d0da6977d93ad58fa3f0895ad98"
+        },
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/cpython3.14/libpython3.14.a": {
+          "bytes": 42897344,
+          "sha256": "2c9b4b0615a55667891ccfb81be8e6f9a4444c0f53c664676991b1dcf18b66d6"
+        },
+        "share/uwros/cpython/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/producer.json": {
+          "bytes": 879,
+          "sha256": "c59d295f7cbcae5634b3ddfa3022af4d966b7435aeeb0fef772c25affe07a889"
+        },
+        "shared/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/cpython.json": {
+          "bytes": 4924,
+          "sha256": "10df18ba25be3e46f6501d325313f88c12335ab57768e6e9814d17940ace32b6"
+        },
+        "shared/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/cpython.wasm": {
+          "bytes": 18127917,
+          "sha256": "877ba1e11ca164ed74f4adf54f7e9521e9bb31e637e3e75b7e3809c7869ed6d2"
+        }
+      },
+      "sha256": "fbf580d20e678e4a0142c44ba859fe176ae583a53c01824e6c692c85f2f4978c"
+    },
+    "wasm64-wasip1-threads/core3.0-noeh-mte-adm16": {
+      "archive": "python-87eee064eb8f2e8586ce.tar.xz",
+      "bytes": 14924500,
+      "members": {
+        "include/sysroot/cpython3.14/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/frozen.h": {
+          "bytes": 88095,
+          "sha256": "c97e194e8e1478ee2960b18b5a765850a98ed3ae4c4f353e9b329a92ac87ea18"
+        },
+        "include/sysroot/cpython3.14/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/pyconfig.h": {
+          "bytes": 62106,
+          "sha256": "75a4af3a544105c6001cb171a5c4089f2148f415b89d5d147280a62968d053d8"
+        },
+        "lib/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/cpython3.14/libpython3.14.a": {
+          "bytes": 42897710,
+          "sha256": "fe211ff8c1d463bb4ba808c6a371104098758dbc5e611978206455e11cb0f6d9"
+        },
+        "share/uwros/cpython/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/producer.json": {
+          "bytes": 906,
+          "sha256": "191d5f9f93c33ea8e902a9f4df6617176585031ed6e9a3508018d5079a84677a"
+        },
+        "shared/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/cpython.json": {
+          "bytes": 4951,
+          "sha256": "3097de1598b2c75ac373b82e97ee00459a337230b32f8ff0e496dc106661e857"
+        },
+        "shared/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/cpython.wasm": {
+          "bytes": 19076585,
+          "sha256": "af0e99c9cd0af6d99bf67518df60b1c53ad46db86cf37533a712f545f1cbff47"
+        }
+      },
+      "sha256": "87eee064eb8f2e8586ce9fd429a1c027738cca9749831df11c5f7198a9199686"
+    },
+    "wasm64-wasip1-threads/core3.0-noeh-nomte-adm16": {
+      "archive": "python-8b906e73cf07bfc8013d.tar.xz",
+      "bytes": 14795492,
+      "members": {
+        "include/sysroot/cpython3.14/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/frozen.h": {
+          "bytes": 88095,
+          "sha256": "c97e194e8e1478ee2960b18b5a765850a98ed3ae4c4f353e9b329a92ac87ea18"
+        },
+        "include/sysroot/cpython3.14/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/pyconfig.h": {
+          "bytes": 62106,
+          "sha256": "75a4af3a544105c6001cb171a5c4089f2148f415b89d5d147280a62968d053d8"
+        },
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/cpython3.14/libpython3.14.a": {
+          "bytes": 42892704,
+          "sha256": "603b62b05933719ab434d1bb1b908094411b3d6906eff3778bf03838d77ad428"
+        },
+        "share/uwros/cpython/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/producer.json": {
+          "bytes": 881,
+          "sha256": "bb7c01d29ab0b99fc4ad41f7dc3a943048c4fe7f2238643c07c033b895d28b30"
+        },
+        "shared/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/cpython.json": {
+          "bytes": 4926,
+          "sha256": "7f4be1d39fd9ed6de8349380825993ee40ca86f795bc8f524010c4bbe88b3535"
+        },
+        "shared/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/cpython.wasm": {
+          "bytes": 18127897,
+          "sha256": "c2a77b68e11950f7f171542783d717bcd02927fe4faf273b9c1a16ef6c892c19"
+        }
+      },
+      "sha256": "8b906e73cf07bfc8013d04d18fbf9efd8bb8aee76c4f0e86c9e6154a4247896b"
+    },
+    "wasm64-wasip1/core3.0-eh-mte-adm16": {
+      "archive": "python-5916f03fb7fc7c7e75f4.tar.xz",
+      "bytes": 14893832,
+      "members": {
+        "include/sysroot/cpython3.14/wasm64-wasip1/core3.0-eh-mte-adm16/frozen.h": {
+          "bytes": 88095,
+          "sha256": "c97e194e8e1478ee2960b18b5a765850a98ed3ae4c4f353e9b329a92ac87ea18"
+        },
+        "include/sysroot/cpython3.14/wasm64-wasip1/core3.0-eh-mte-adm16/pyconfig.h": {
+          "bytes": 62103,
+          "sha256": "30dde75dbd74eb461f6b5733e15353f3787f0d0da6977d93ad58fa3f0895ad98"
+        },
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/cpython3.14/libpython3.14.a": {
+          "bytes": 42862904,
+          "sha256": "d397eeaa6cee65a59f10470409bf248ff19575c517e80c0ded33210078953e88"
+        },
+        "share/uwros/cpython/wasm64-wasip1/core3.0-eh-mte-adm16/producer.json": {
+          "bytes": 880,
+          "sha256": "e48f98453923fb0cc67ed191b6f82bbb029c705a546ec98f268e90621832a630"
+        },
+        "shared/wasm64-wasip1/core3.0-eh-mte-adm16/cpython.json": {
+          "bytes": 4514,
+          "sha256": "84811f4cfaf1b365cbe2a2eeb1bbc6ca09cf131f5415c5f3cbe4b9cf2ca15de4"
+        },
+        "shared/wasm64-wasip1/core3.0-eh-mte-adm16/cpython.wasm": {
+          "bytes": 18959915,
+          "sha256": "7310f7e5b3a9226a035eb988eec3939beedc123e5ee0d8607d017b278ef310f5"
+        }
+      },
+      "sha256": "5916f03fb7fc7c7e75f48d99b372d4878f23f4cc45d53c7e8c4033b3d55eb916"
+    },
+    "wasm64-wasip1/core3.0-eh-nomte-adm16": {
+      "archive": "python-f72c6f50ea471978ee73.tar.xz",
+      "bytes": 14784316,
+      "members": {
+        "include/sysroot/cpython3.14/wasm64-wasip1/core3.0-eh-nomte-adm16/frozen.h": {
+          "bytes": 88095,
+          "sha256": "c97e194e8e1478ee2960b18b5a765850a98ed3ae4c4f353e9b329a92ac87ea18"
+        },
+        "include/sysroot/cpython3.14/wasm64-wasip1/core3.0-eh-nomte-adm16/pyconfig.h": {
+          "bytes": 62103,
+          "sha256": "30dde75dbd74eb461f6b5733e15353f3787f0d0da6977d93ad58fa3f0895ad98"
+        },
+        "lib/wasm64-wasip1/core3.0-eh-nomte-adm16/cpython3.14/libpython3.14.a": {
+          "bytes": 42858776,
+          "sha256": "a52e3e026f9fbfdcb20637507cfd52a4f8d5d59c7f9b8bb969d0f7db12b8e8b1"
+        },
+        "share/uwros/cpython/wasm64-wasip1/core3.0-eh-nomte-adm16/producer.json": {
+          "bytes": 855,
+          "sha256": "2d49609b001d71fd833ab60257846c65ebe90b3cf5b33cbd0a82507e038f3b0c"
+        },
+        "shared/wasm64-wasip1/core3.0-eh-nomte-adm16/cpython.json": {
+          "bytes": 4489,
+          "sha256": "a6c3f7c13417d1da0f304130a4f0a6c27ad87d9ce04069ad567992e2cedf8c00"
+        },
+        "shared/wasm64-wasip1/core3.0-eh-nomte-adm16/cpython.wasm": {
+          "bytes": 18113806,
+          "sha256": "2694ad4a7e372bb052ae4baff0d8b6615dcca0debcfa09899b8d79a6bf1b6d0e"
+        }
+      },
+      "sha256": "f72c6f50ea471978ee7311e19bff9b1bb8672fd88cdde221ec40d1df1365ee3d"
+    },
+    "wasm64-wasip1/core3.0-noeh-mte-adm16": {
+      "archive": "python-6d7145ceabb4a153af2a.tar.xz",
+      "bytes": 14893692,
+      "members": {
+        "include/sysroot/cpython3.14/wasm64-wasip1/core3.0-noeh-mte-adm16/frozen.h": {
+          "bytes": 88095,
+          "sha256": "c97e194e8e1478ee2960b18b5a765850a98ed3ae4c4f353e9b329a92ac87ea18"
+        },
+        "include/sysroot/cpython3.14/wasm64-wasip1/core3.0-noeh-mte-adm16/pyconfig.h": {
+          "bytes": 62106,
+          "sha256": "75a4af3a544105c6001cb171a5c4089f2148f415b89d5d147280a62968d053d8"
+        },
+        "lib/wasm64-wasip1/core3.0-noeh-mte-adm16/cpython3.14/libpython3.14.a": {
+          "bytes": 42858264,
+          "sha256": "f64a3b95e0b425161899998968b2a31046236d9a7fefbe2b14d5ec916df1de74"
+        },
+        "share/uwros/cpython/wasm64-wasip1/core3.0-noeh-mte-adm16/producer.json": {
+          "bytes": 882,
+          "sha256": "18e93a0ffd6ec2fc2b5dabe684cf38ac127493efb6823d1bc58bc7c4d17e8cfd"
+        },
+        "shared/wasm64-wasip1/core3.0-noeh-mte-adm16/cpython.json": {
+          "bytes": 4516,
+          "sha256": "7d07ff2a8bc925ec218fcb16565b83b7bec11e30c7924121c5c3c39b2f34ad6c"
+        },
+        "shared/wasm64-wasip1/core3.0-noeh-mte-adm16/cpython.wasm": {
+          "bytes": 18959895,
+          "sha256": "728403aa7e88974273eae190940fd3d701eef95a408afaf7b9fe1b78904e528c"
+        }
+      },
+      "sha256": "6d7145ceabb4a153af2ace9c24e5700a3bf9846ceaaca134d98d490e8a9e5d5c"
+    },
+    "wasm64-wasip1/core3.0-noeh-nomte-adm16": {
+      "archive": "python-ede65254eaf92493f430.tar.xz",
+      "bytes": 14784160,
+      "members": {
+        "include/sysroot/cpython3.14/wasm64-wasip1/core3.0-noeh-nomte-adm16/frozen.h": {
+          "bytes": 88095,
+          "sha256": "c97e194e8e1478ee2960b18b5a765850a98ed3ae4c4f353e9b329a92ac87ea18"
+        },
+        "include/sysroot/cpython3.14/wasm64-wasip1/core3.0-noeh-nomte-adm16/pyconfig.h": {
+          "bytes": 62106,
+          "sha256": "75a4af3a544105c6001cb171a5c4089f2148f415b89d5d147280a62968d053d8"
+        },
+        "lib/wasm64-wasip1/core3.0-noeh-nomte-adm16/cpython3.14/libpython3.14.a": {
+          "bytes": 42854136,
+          "sha256": "a172b052f5de5ef4e513cc79b9d5f46e5ceb238b7ff03ebaa337ed70bc2d6571"
+        },
+        "share/uwros/cpython/wasm64-wasip1/core3.0-noeh-nomte-adm16/producer.json": {
+          "bytes": 857,
+          "sha256": "44d86fe44d79b444f4ee7e96ebe1dd2fbdf3036288641d3a6f1c51d909308d64"
+        },
+        "shared/wasm64-wasip1/core3.0-noeh-nomte-adm16/cpython.json": {
+          "bytes": 4491,
+          "sha256": "38ea368a12adf767b13578f95461886e71cbad59bae9617346f70aa6993f88ac"
+        },
+        "shared/wasm64-wasip1/core3.0-noeh-nomte-adm16/cpython.wasm": {
+          "bytes": 18113786,
+          "sha256": "abb9da943f596deee000392650cdbec826985eb22a701f2d015c10247f2b498a"
+        }
+      },
+      "sha256": "ede65254eaf92493f430c8670ec8cb2c2aa22dab9e1336a1a6403ec2b28aa768"
+    }
+  },
+  "schema": 2,
+  "source_index_sha256": "7c19d54428282fc7535fbbe133b1e8b857d9b822482ddc0fdef1e49fab8b0dea",
+  "version": "3.14.8",
+  "width": 64
+}

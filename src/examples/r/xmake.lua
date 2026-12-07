@@ -1,0 +1,10 @@
+set_project("r-sensor-readings")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("readings")
+    set_kind("binary")
+    set_language("r")
+    set_wros_entry("main.R")
+    add_files("main.R", "lib/*.R", "data/samples.bin")
+    add_wros_tests("int", "aot")
+target_end()

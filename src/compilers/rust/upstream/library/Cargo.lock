@@ -418,41 +418,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "wasip2"
-version = "1.0.3+wasi-0.2.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "20064672db26d7cdc89c7798c48a0fdfac8213434a1186e5ef29fd560ae223d6"
-dependencies = [
- "rustc-std-workspace-alloc",
- "rustc-std-workspace-core",
- "wit-bindgen",
-]
-
-[[package]]
-name = "wasip3"
-version = "0.6.0+wasi-0.3.0-rc-2026-03-15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ed83456dd6a0b8581998c0365e4651fa2997e5093b49243b7f35391afaa7a3d9"
-dependencies = [
- "rustc-std-workspace-alloc",
- "rustc-std-workspace-core",
- "wit-bindgen",
-]
-
-[[package]]
 name = "windows-link"
 version = "0.0.0"
 
 [[package]]
 name = "windows-sys"
 version = "0.61.100"
-
-[[package]]
-name = "wit-bindgen"
-version = "0.57.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
-dependencies = [
- "rustc-std-workspace-alloc",
- "rustc-std-workspace-core",
-]

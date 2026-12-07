@@ -1,0 +1,105 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm64-unknown-wasi
+P
+
+RN
+RR NO_ABORT_STATEMENTS
+RR NO_EXCEPTION_PROPAGATION
+RR NO_IMPLICIT_DYNAMIC_CODE
+RR NO_INITIALIZE_SCALARS
+RV NO_LONG_LONG_INTEGERS
+RR NO_TASK_HIERARCHY
+RR NO_TASKING
+RV NO_IMPLEMENTATION_ATTRIBUTES
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLEMENTATION_RESTRICTIONS
+RR NO_ELABORATION_CODE
+RR MAX_ASYNCHRONOUS_SELECT_NESTING=0
+
+U system%s		system.ads		9a2a47f5 NE OL PU PK
+
+D system.ads		20000101000000 9a2a47f5 system%s
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s s [Olt system 102 13 none]
+G c Z s s [Ole system 103 13 none]
+G c Z s s [Ogt system 104 13 none]
+G c Z s s [Oge system 105 13 none]
+G c Z s s [Oeq system 106 13 none]
+X 1 system.ads
+65K9*System 134E9 173l5 173e11
+70E9*Name 70e35 71r27
+70n18*SYSTEM_NAME_GNAT{70E9} 71r35
+71e4*System_Name{70E9}
+75N4*Min_Int
+76N4*Max_Int
+78N4*Max_Binary_Modulus
+79N4*Max_Nonbinary_Modulus
+81N4*Max_Base_Digits
+82N4*Max_Digits
+84N4*Max_Mantissa 85r49
+85N4*Fine_Delta
+87N4*Tick
+91M9*Address 92r41 94r28 102r33 103r33 104r33 105r33 106r33 134c9 135r28
+94m4*Null_Address{91M9} 135c4
+96N4*Storage_Unit
+97N4*Word_Size
+98N4*Memory_Size 134r24
+102V14*"<"{boolean} 102>19 102>25 108b31
+102m19 Left{91M9}
+102m25 Right{91M9}
+103V14*"<="{boolean} 103>19 103>25 109b31
+103m19 Left{91M9}
+103m25 Right{91M9}
+104V14*">"{boolean} 104>19 104>25 110b31
+104m19 Left{91M9}
+104m25 Right{91M9}
+105V14*">="{boolean} 105>19 105>25 111b31
+105m19 Left{91M9}
+105m25 Right{91M9}
+106V14*"="{boolean} 106>19 106>25 112b31
+106m19 Left{91M9}
+106m25 Right{91M9}
+116E9*Bit_Order 116e57 117r33 118r26
+116n23*High_Order_First{116E9}
+116n41*Low_Order_First{116E9}
+117e4*Default_Bit_Order{116E9} 119r26
+123i4*Max_Priority{positive}
+124i4*Max_Interrupt_Priority{positive}
+126I12*Any_Priority{integer} 127r34 128r34
+127I12*Priority{126I12} 130r32
+128I12*Interrupt_Priority{126I12}
+130i4*Default_Priority{127I12}
+147b4 Backend_Divide_Checks{boolean}
+148b4 Backend_Overflow_Checks{boolean}
+149b4 Command_Line_Args{boolean}
+150b4 Configurable_Run_Time{boolean}
+151b4 Denorm{boolean}
+152b4 Duration_32_Bits{boolean}
+153b4 Exit_Status_Supported{boolean}
+154b4 Fractional_Fixed_Ops{boolean}
+155b4 Frontend_Layout{boolean}
+156b4 Machine_Overflows{boolean}
+157b4 Machine_Rounds{boolean}
+158b4 Preallocated_Stacks{boolean}
+159b4 Signed_Zeros{boolean}
+160b4 Stack_Check_Default{boolean}
+161b4 Stack_Check_Probes{boolean}
+162b4 Stack_Check_Limits{boolean}
+163b4 Support_Aggregates{boolean}
+164b4 Support_Composite_Assign{boolean}
+165b4 Support_Composite_Compare{boolean}
+166b4 Support_Long_Shifts{boolean}
+167b4 Always_Compatible_Rep{boolean}
+168b4 Suppress_Standard_Library{boolean}
+169b4 Use_Ada_Main_Program_Name{boolean}
+170b4 Frontend_Exceptions{boolean}
+171b4 ZCX_By_Default{boolean}
+

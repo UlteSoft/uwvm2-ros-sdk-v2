@@ -8,6 +8,11 @@
 #include <glib.h>
 #include <mono/utils/mono-publib.h>
 
+#ifdef HOST_WASM
+/* Mono's software allocation granule, independent of the Wasm memory page size. */
+#define MONO_WASM_PAGE_SIZE (16 * 1024)
+#endif
+
 enum {
 	/* protection */
 	MONO_MMAP_NONE = 0,

@@ -16,6 +16,7 @@
 #include "ir/irvar.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringSwitch.h"
+#include <stdio.h>
 
 using namespace dmd;
 
@@ -84,22 +85,32 @@ void checkStructElems(StructLiteralExp *sle, ArrayParam<Type *> elemTypes) {
 }
 
 /// Returns the StructLiteralExp magic attribute with identifier `id` from
-/// the ldc magic module with identifier `from` (attributes or dcompute)
+/// the ldc magic module with identifier `module_id` (attributes or dcompute)
 /// if it is applied to `sym`, otherwise returns nullptr.
 StructLiteralExp *getMagicAttribute(Dsymbol *sym, const Identifier *id,
-                                    const Identifier *from) {
+                                    const Identifier *module_id) {
   if (!sym->userAttribDecl())
     return nullptr;
-
-  // Loop over all UDAs and early return the expression if a match was found.
+  
   Expressions *attrs = getAttributes(sym->userAttribDecl());
   expandTuples(attrs);
-  for (auto attr : *attrs) {
-    if (auto sle = attr->isStructLiteralExp())
-      if (isFromMagicModule(sle, from) && id == sle->sd->ident)
-        return sle;
-  }
 
+  if (!attrs)
+    return nullptr;
+  for (auto exp : *attrs) {
+    unsigned prevErrors = global.startGagging();
+    auto e = ctfeInterpret(exp);
+    if (global.endGagging(prevErrors))
+      continue;
+
+    if (e->op == EXP::structLiteral) {
+      auto sle = e->isStructLiteralExp();
+      
+      if (sle->sd->ident == id && isFromMagicModule(sle, module_id)) {
+        return sle;
+      }
+    }
+  }
   return nullptr;
 }
 
@@ -145,7 +156,7 @@ void callForEachMagicAttribute(Dsymbol &sym, const Identifier *id,
 
 sinteger_t getIntElem(StructLiteralExp *sle, size_t idx) {
   auto arg = (*sle->elements)[idx];
-  return arg->toInteger();
+  return toInteger(arg);
 }
 
 llvm::StringRef getStringElem(StructLiteralExp *sle, size_t idx) {
@@ -210,11 +221,7 @@ void applyAttrAllocSize(StructLiteralExp *sle, IrFunction *irFunc) {
   if (numArgIdx >= 0) {
     builder.addAllocSizeAttr(llvmSizeIdx, llvmNumIdx);
   } else {
-#if LDC_LLVM_VER < 1600
-    builder.addAllocSizeAttr(llvmSizeIdx, llvm::Optional<unsigned>());
-#else
     builder.addAllocSizeAttr(llvmSizeIdx, std::optional<unsigned>());
-#endif
   }
 
   llvm::Function *func = irFunc->getLLVMFunc();
@@ -307,10 +314,6 @@ void applyAttrTarget(StructLiteralExp *sle, llvm::Function *func,
   // The current implementation here does not do any checking of the specified
   // string and simply passes all to llvm.
 
-#if LDC_LLVM_VER >= 1800
-  #define startswith starts_with
-#endif
-
   checkStructElems(sle, {Type::tstring});
   llvm::StringRef targetspec = getFirstElemString(sle);
 
@@ -338,20 +341,20 @@ void applyAttrTarget(StructLiteralExp *sle, llvm::Function *func,
     if (s.empty())
       continue;
 
-    if (s.startswith("arch=")) {
+    if (s.starts_with("arch=")) {
       // TODO: be smarter than overwriting the previous arch= setting
       CPU = s.drop_front(5);
       continue;
     }
-    if (s.startswith("tune=")) {
+    if (s.starts_with("tune=")) {
       // clang 3.8 ignores tune= too
       continue;
     }
-    if (s.startswith("fpmath=")) {
+    if (s.starts_with("fpmath=")) {
       // TODO: implementation; clang 3.8 ignores fpmath= too
       continue;
     }
-    if (s.startswith("no-")) {
+    if (s.starts_with("no-")) {
       std::string f = (std::string("-") + s.drop_front(3)).str();
       features.emplace_back(std::move(f));
       continue;
@@ -370,10 +373,6 @@ void applyAttrTarget(StructLiteralExp *sle, llvm::Function *func,
                     llvm::join(features.begin(), features.end(), ","));
     irFunc->targetFeaturesOverridden = true;
   }
-
-#if LDC_LLVM_VER >= 1800
-  #undef startswith
-#endif
 }
 
 void applyAttrAssumeUsed(IRState &irs, StructLiteralExp *sle,
@@ -438,11 +437,7 @@ bool parseCallingConvention(llvm::StringRef name,
           .Case("intel_ocl_bicc", llvm::CallingConv::Intel_OCL_BI)
           .Case("x86_64_sysvcc", llvm::CallingConv::X86_64_SysV)
           .Case("win64cc", llvm::CallingConv::Win64)
-#if LDC_LLVM_VER >= 1800
           .Case("webkit_jscc", llvm::CallingConv::WASM_EmscriptenInvoke)
-#else
-          .Case("webkit_jscc", llvm::CallingConv::WebKit_JS)
-#endif
           .Case("anyregcc", llvm::CallingConv::AnyReg)
           .Case("preserve_mostcc", llvm::CallingConv::PreserveMost)
           .Case("preserve_allcc", llvm::CallingConv::PreserveAll)
@@ -450,13 +445,8 @@ bool parseCallingConvention(llvm::StringRef name,
           .Case("swiftcc", llvm::CallingConv::Swift)
           .Case("swifttailcc", llvm::CallingConv::SwiftTail)
           .Case("x86_intrcc", llvm::CallingConv::X86_INTR)
-#if LDC_LLVM_VER >= 1700
           .Case("hhvmcc", llvm::CallingConv::DUMMY_HHVM)
           .Case("hhvm_ccc", llvm::CallingConv::DUMMY_HHVM_C)
-#else
-          .Case("hhvmcc", llvm::CallingConv::HHVM)
-          .Case("hhvm_ccc", llvm::CallingConv::HHVM_C)
-#endif
           .Case("cxx_fast_tlscc", llvm::CallingConv::CXX_FAST_TLS)
           .Case("amdgpu_vs", llvm::CallingConv::AMDGPU_VS)
           .Case("amdgpu_gfx", llvm::CallingConv::AMDGPU_Gfx)
@@ -596,7 +586,16 @@ void applyFuncDeclUDAs(FuncDeclaration *decl, IrFunction *irFunc) {
 
       auto ident = sle->sd->ident;
       if (ident == Id::udaLLVMAttr) {
-        applyAttrLLVMAttr(sle, arg->attrs);
+        // noalias is only valid for pointer-type params. For non-pointer
+        // types (slices, static arrays, structs, scalars), skip the LLVM
+        // attribute. Slice params get separate_storage assumes instead.
+        if (getStringElem(sle, 0) == "noalias" &&
+            !arg->ltype->isPointerTy()) {
+          if (param->type->toBasetype()->ty == TY::Tarray)
+            arg->isRestrictSlice = true;
+        } else {
+          applyAttrLLVMAttr(sle, arg->attrs);
+        }
       } else {
         warning(sle->loc,
                 "ignoring unrecognized special parameter attribute "
@@ -651,16 +650,42 @@ extern "C" DComputeCompileFor hasComputeAttr(Dsymbol *sym) {
 
   checkStructElems(sle, {Type::tint32});
 
-  return static_cast<DComputeCompileFor>(1 + (*sle->elements)[0]->toInteger());
+  return static_cast<DComputeCompileFor>(1 + toInteger((*sle->elements)[0]));
 }
 
-/// Checks whether 'sym' has the @ldc.dcompute._kernel() UDA applied.
-bool hasKernelAttr(Dsymbol *sym) {
+bool isDeviceArrayComparisonHook(Dsymbol *sym) {
+  if (!sym)
+    return false;
+  Module *m = sym->getModule();
+  if (!m)
+    return false;
+  const ModuleDeclaration *md = m->md;
+  if (!md)
+    return false;
+  // These druntime modules are host-only, but their templates (`__cmp`,
+  // `__equals` and helpers like `isEqual`/`at`) are the lowering hooks emitted
+  // for array `<`/`==` in device code, so they must not be skipped.
+  if (md->packages.length == 3 && md->packages.ptr[0] == Id::core &&
+      md->packages.ptr[1] == Id::internal && md->packages.ptr[2] == Id::array &&
+      (md->id == Id::comparison || md->id == Id::equality))
+    return true;
+  // From core.internal.string only `dstrcmp` is a device-legal hook helper (the
+  // `char`/string `__cmp` specialization calls it). The rest of that module
+  // (e.g. signedToTempString) contains device-illegal code, so don't exempt the
+  // whole module.
+  if (md->packages.length == 2 && md->packages.ptr[0] == Id::core &&
+      md->packages.ptr[1] == Id::internal && md->id == Id::string)
+    return sym->ident == Id::dstrcmp;
+  return false;
+}
+
+/// Returns whether `sym` has the `@ldc.dcompute._kernel()` UDA applied.
+StructLiteralExp *getKernelAttr(Dsymbol *sym) {
   auto sle = getMagicAttribute(sym, Id::udaKernel, Id::dcompute);
   if (!sle)
-    return false;
+    return nullptr;
 
-  checkStructElems(sle, {});
+  checkStructElems(sle, {dmd::sarrayOf(Type::tsize_t, 3)});
 
   if (!sym->isFuncDeclaration() &&
       hasComputeAttr(sym->getModule()) != DComputeCompileFor::hostOnly) {
@@ -668,7 +693,7 @@ bool hasKernelAttr(Dsymbol *sym) {
                     " in modules marked `@ldc.dcompute.compute`");
   }
 
-  return true;
+  return sle;
 }
 
 /// Check whether `fd` has the `@ldc.attributes.noSplitStack` UDA applied.

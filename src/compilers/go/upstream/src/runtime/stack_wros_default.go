@@ -1,4 +1,4 @@
-//go:build !wasip1 || !wasm || !u2ros_mte
+//go:build !wasip1 || !wasm || !wasm.memtag
 
 package runtime
 

@@ -1603,7 +1603,7 @@ when notJSnotNims:
 
 {.push stackTrace: off.}
 
-when not defined(js) and hasThreadSupport and hostOS != "standalone":
+when not defined(js) and hasThreadSupport and (hostOS != "standalone" or defined(wrosWasiRuntime)):
   import std/private/syslocks
   include "system/threadlocalstorage"
 
@@ -2165,7 +2165,7 @@ when not defined(js):
   when declared(initAllocator):
     initAllocator()
   when hasThreadSupport:
-    when hostOS != "standalone":
+    when hostOS != "standalone" or defined(wrosWasiRuntime):
       include system/threadimpl
       when not defined(nimPreviewSlimSystem):
         import std/typedthreads
@@ -2206,7 +2206,7 @@ when notJSnotNims:
   when defined(memtracker):
     include "system/memtracker"
 
-  when hostOS == "standalone":
+  when hostOS == "standalone" and not defined(wrosWasiRuntime):
     include "system/embedded"
   else:
     include "system/excpt"
@@ -2290,7 +2290,7 @@ when notJSnotNims and hasThreadSupport and hostOS != "standalone":
     include "system/channels_builtin"
 
 
-when notJSnotNims and hostOS != "standalone":
+when notJSnotNims and (hostOS != "standalone" or defined(wrosWasiRuntime)):
   proc getCurrentException*(): ref Exception {.compilerRtl, inl, benign.} =
     ## Retrieves the current exception; if there is none, `nil` is returned.
     result = currException

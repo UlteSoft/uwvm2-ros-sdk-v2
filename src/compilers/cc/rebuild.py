@@ -14,7 +14,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "policy")]
 from compiler import confined, digest
-from guest_profile import Profile
+from guest_profile import CFAMILY_DEFAULT, CFAMILY_TARGETS, DEFAULT_EXCEPTIONS, Profile, cfamily_pointer_abi
 from portable_cc import (DIRECTORY, PUBLIC_HEADERS, RECEIPT, RESOURCE_ARCHIVE, header_entries,
                          libraries, library_entries, library_key, native_host, package_directory, target_profile)
 
@@ -99,13 +99,16 @@ def package_sysroot(staging, receipt, data, target):
     public = library_entries(target)
     headers = header_entries(target)
     resource_headers = Path(target["resource"]) / "include"
-    names = {path.name: target["files"][relative] for relative, path in public.items()}
+    names = {path.name: target["files"][relative] for relative, path in public.items()
+             if path.parent == Path(profile.flavor)}
     required = {"crt1.o", "crt1-command.o", "crt1-reactor.o", "libc.a", "libc-printscan-long-double.a",
                 "libc++.a", "libc++abi.a", "libclang_rt.builtins.a", "libherbceptions.a"}
     herb = target.get("herbceptions", {})
     bridge = herb.get("legacy_exception_bridge", {})
     eh = profile.exceptions == "eh"
-    if (not required <= names.keys() or eh != ("libunwind.a" in names)
+    sjlj = target.get("wasm_sjlj") == "native-eh-v1"
+    if (not required <= names.keys() or eh != ("libunwind.a" in names) or sjlj != ("libsetjmp.a" in names)
+            or sjlj and not eh
             or target["builtins_sha256"] != names["libclang_rt.builtins.a"]
             or herb.get("archive") != "lib/" + profile.triple + "/libherbceptions.a"
             or herb.get("archive_sha256") != names["libherbceptions.a"]
@@ -114,6 +117,9 @@ def package_sysroot(staging, receipt, data, target):
             or target["feature_flags"] != profile.llvm_feature_flags()
             or not data.get("producer_mte_codegen", {}).get(str(profile.address_bits))):
         raise ValueError("incomplete or inconsistent C/C++ runtime for " + profile.identity)
+    alternates = {path.name for path in public.values() if path.parent == Path(profile.flavor) / "sjlj"}
+    if alternates != (set(names) if sjlj and profile.mte else set()):
+        raise ValueError("incomplete native SjLj runtime for " + profile.identity)
     with tarfile.open(archive, "w:xz", format=tarfile.PAX_FORMAT, preset=4) as output:
         for relative, expected in sorted(target["files"].items()):
             source = confined(receipt.parent, relative)
@@ -166,8 +172,9 @@ def release_tools(toolchain):
         published = "llvm-ar" if name == "llvm-ranlib" else name
         if published in release["programs"] and digest(executable) != release["programs"][published]:
             raise ValueError("supplied tool differs from the published executable: " + name)
-    receipt = package_directory(HERE.parents[2], "wasm32-wasip1") / "sysroots.json"
-    if digest(receipt) != libraries(release)["wasm32-wasip1"]["sysroots_sha256"]:
+    reference_key, reference_entry = next(iter(libraries(release).items()))
+    receipt = package_directory(HERE.parents[2], reference_key) / RECEIPT
+    if digest(receipt) != reference_entry["sysroots_sha256"]:
         raise ValueError("invalid reference receipt for the published Clang resource headers")
     reference, = json.loads(receipt.read_bytes())["targets"]
     prefix = reference["resource"] + "/include/"
@@ -335,26 +342,33 @@ def publish(prefix, language, tools, receipts, provenance, release):
 
 def build_profiles(args):
     matrix = args.matrix or args.list_profiles
-    targets = args.target or (["wasm32", "wasm64"] if matrix and args.core == "3.0" else ["wasm32"])
+    defaults = list(CFAMILY_TARGETS) if matrix else [CFAMILY_DEFAULT]
+    targets = args.target or (defaults if args.core == "3.0" else ["wasm32"])
 
     def choices(value, default):
         if value is not None:
             return (value,)
         return (default, not default) if matrix else (default,)
 
+    # Preserve the published inventory order when listing both explicit EH settings.
+    eh_modes = choices(args.eh, args.core == "3.0" and (matrix or DEFAULT_EXCEPTIONS == "eh"))
     result = []
     for target in dict.fromkeys(targets):
-        bits = int(target[4:])
+        supports_mte = cfamily_pointer_abi(target)[1] >= 4
+        if args.mte and not supports_mte:
+            if args.target:
+                raise ValueError("WasmMTE requires at least four ADM bits")
+            continue
         for threads in choices(args.threads, False):
             if threads and args.core == "1.0":
                 if args.threads:
                     raise ValueError("WASIp1 threads require Core 2.0 or later")
                 continue
-            for eh in choices(args.eh, args.core == "3.0"):
+            for eh in eh_modes:
                 if eh and args.core != "3.0" and args.eh is None:
                     continue
-                for mte in choices(args.mte, True):
-                    result.append(Profile(bits, args.core, threads, mte, "eh" if eh else "noeh"))
+                for mte in choices(args.mte, True) if supports_mte else (False,):
+                    result.append(Profile.for_target(target, args.core, threads, mte, "eh" if eh else "noeh"))
     return result
 
 
@@ -364,8 +378,8 @@ def main():
     producer.add_argument("--bootstrap", type=Path, help="native LLVM prefix used to build WROS Clang from source")
     producer.add_argument("--toolchain", type=Path,
                           help="build only guest libraries with the published clang/LLD/ar, resource headers and LLVM helpers")
-    cli.add_argument("--target", action="append", choices=("wasm32", "wasm64"),
-                     help="guest pointer ABI (repeat for both, default: wasm32)")
+    cli.add_argument("--target", action="append",
+                     help="guest pointer ABI (repeatable, default: wasm64_adm16)")
     cli.add_argument("--matrix", action="store_true",
                      help="build each supported ABI, thread model, EH and MTE setting at the selected Core version; axis options narrow the matrix")
     cli.add_argument("--list-profiles", action="store_true", help="print the matching buildable profiles as JSON")

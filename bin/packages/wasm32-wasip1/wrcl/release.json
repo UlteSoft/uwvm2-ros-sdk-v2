@@ -1,0 +1,44 @@
+{
+  "adm_bits": 0,
+  "archive": "wrcl-26.5.5-d01ee2cfe05ee228d501.tar.xz",
+  "bytes": 1209028,
+  "language": "cl",
+  "members": {
+    "shared/wasm32-wasip1/core3.0-eh-nomte/ecl.wasm": {
+      "bytes": 6070867,
+      "closure_sha256": "12d7ca013ac819ae54abd992a15e3128a258d26202b2058e76686fc5642a1223",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "host_ecl_sha256": "db5a436e6bcc0b708d7b7272ace2267666c377ccd320f9a77576ee005c8d6190",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm32-wasip1",
+        "wasm_version": "3.0"
+      },
+      "project_segment": 2,
+      "sha256": "f982783fcab01e7081ee1355b5fe7b1c147ee25076be85138ac45b2bd1ad8571",
+      "sysroot_sha256": "cdd68ce397491f96d22e4be22bd0cd0fbeb9698c7634cc2a9d5df90343d922b0",
+      "wasm_opt_sha256": "e906b40aa6c0a308d016f2f6fc82d9932bb872325e6992a42b22dd1319954355"
+    }
+  },
+  "producer_sources": {
+    "build_runtime.py": "93332d519f4b63a6cf548fb957635b6242d769de053d90bd86e4e3fc7b9a3e04",
+    "project.c": "50bc69a43092fa4955d7d133549bfc2bfe65e2cfa5ee77c02cd4638fd71fa9ef",
+    "project.py": "7a75e5f2caec5d7e588a51ee4b8af3c5b94da21f15cca157b8c94d049f115e08",
+    "project_read.S": "cc90710816a7244c698efaf2814e84d9f4d92653f7f004c36c21295d4c2710e2"
+  },
+  "schema": 2,
+  "sha256": "d01ee2cfe05ee228d50172db80c5e0f9e339f152930ca01960b1c78a4553ce9c",
+  "source_index_sha256": "043b3dd1a457de8d7e2b2e831467856897a1fc8cdd3ff05010894117d8d27d7a",
+  "source_manifest_sha256": "043b3dd1a457de8d7e2b2e831467856897a1fc8cdd3ff05010894117d8d27d7a",
+  "upstream": "74780fa2cd2874889793a657d55b557488d3e346",
+  "upstream_url": "https://gitlab.com/embeddable-common-lisp/ecl.git",
+  "version": "26.5.5",
+  "width": 32
+}

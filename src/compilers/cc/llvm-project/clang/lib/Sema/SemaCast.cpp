@@ -29,6 +29,7 @@
 #include "clang/Sema/SemaRISCV.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringExtras.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 #include <set>
 using namespace clang;
 
@@ -2560,7 +2561,14 @@ static TryCastResult TryReinterpretCast(Sema &Self, ExprResult &SrcExpr,
   if (IsAddressSpaceConversion(SrcType, DestType)) {
     Kind = CK_AddressSpaceConversion;
     assert(SrcType->isPointerType() && DestType->isPointerType());
-    if (!CStyle &&
+    auto LinearAS = [&](QualType T) {
+      unsigned AS = Self.Context.getTargetAddressSpace(
+          T->getPointeeType().getAddressSpace());
+      return !AS || llvm::wasm::isTypedMemoryAddressSpace(AS);
+    };
+    bool WasmLinear = Self.Context.getTargetInfo().getTriple().isWasm() &&
+                      LinearAS(SrcType) && LinearAS(DestType);
+    if (!CStyle && !WasmLinear &&
         !DestType->getPointeeType().getQualifiers().isAddressSpaceSupersetOf(
             SrcType->getPointeeType().getQualifiers(), Self.getASTContext())) {
       SuccessResult = TC_Failed;

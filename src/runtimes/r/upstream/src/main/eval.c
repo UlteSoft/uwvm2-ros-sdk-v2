@@ -4540,7 +4540,7 @@ static SEXP R_DotCSym = NULL;
    instead of a weak reference, stays in the list forever, and is a GC root.*/
 static SEXP R_ConstantsRegistry = NULL;
 
-#if defined(__GNUC__) && ! defined(BC_PROFILING) && (! defined(NO_THREADED_CODE))
+#if defined(__GNUC__) && !defined(BC_PROFILING) && !defined(NO_THREADED_CODE)
 # define THREADED_CODE
 #endif
 
@@ -5617,9 +5617,9 @@ typedef int BCODE;
 #define OP(name,argc) case name##_OP
 
 #ifdef BC_PROFILING
-#define BEGIN_MACHINE  loop: currentpc = pc; current_opcode = *pc; switch(*pc++)
+#define BEGIN_MACHINE  loop: RECORD_BC_PC(); current_opcode = *pc; switch(*pc++)
 #else
-#define BEGIN_MACHINE  loop: currentpc = pc; switch(*pc++)
+#define BEGIN_MACHINE  loop: RECORD_BC_PC(); switch(*pc++)
 #endif
 #define LASTOP  default: error(_("bad opcode"))
 #define INITIALIZE_MACHINE()
@@ -7069,12 +7069,10 @@ static SEXP inflateAssignmentCall(SEXP expr) {
     if (slen <= 2 || name[slen - 2] != '<' || name[slen - 1] != '-')
 	return expr;
 
-    /* not using strncpy as that produces warnings with gcc about bound
-       depending on the length of the source argument */
-    char nonAssignName[slen+1]; /* "names" for "names<-" */
-    strcpy(nonAssignName, name);
-    nonAssignName[slen - 2] = '\0';
-    SEXP nonAssignForm = install(nonAssignName);
+    /* Intern the symbol without its trailing "<-". */
+    SEXP nonAssignName = PROTECT(mkCharLen(name, (int)(slen - 2)));
+    SEXP nonAssignForm = installNoTrChar(nonAssignName);
+    UNPROTECT(1);
 
     int nargs = length(expr) - 2;
     SEXP lhs = allocVector(LANGSXP, nargs + 1);
@@ -7503,8 +7501,75 @@ static SEXP bcEval(SEXP body, SEXP rho)
   return value;  
 }
 
+#if defined(__wasi__) && !defined(THREADED_CODE)
+/* The Wasm SjLj backend turns potentially jumping calls in a function that
+   captures a jump buffer into invokes. Capture the buffers in one small,
+   live invocation. The opcode loop can then keep its SSA locals in Wasm
+   locals, including across ordinary calls. */
+enum bc_wasi_request { BC_WASI_DONE, BC_WASI_FOR, BC_WASI_LOOP, BC_WASI_CALL };
+struct bc_wasi_state {
+    struct bcEval_locals locals;
+    BCODE *current_pc;
+    void *previous_pc;
+    RCNTXT *capture;
+    enum bc_wasi_request request;
+    Rboolean first_entry;
+};
+
+static SEXP __attribute__((noinline)) bc_wasi_dispatch(struct bc_wasi_state *state);
+
+static SEXP __attribute__((noinline)) bc_wasi_run(struct bc_wasi_state *state)
+{
+    for (;;) {
+        state->request = BC_WASI_DONE;
+        SEXP value = bc_wasi_dispatch(state);
+        switch (state->request) {
+        case BC_WASI_DONE:
+            return value;
+        case BC_WASI_FOR:
+            switch (SETJMP(state->capture->cjmpbuf)) {
+            case CTXT_BREAK: state->locals = recover_loop_locals(FOR_LOOP_STATE_SIZE, TRUE); break;
+            case CTXT_NEXT:  state->locals = recover_loop_locals(FOR_LOOP_STATE_SIZE, FALSE); break;
+            }
+            break;
+        case BC_WASI_LOOP:
+            switch (SETJMP(state->capture->cjmpbuf)) {
+            case CTXT_BREAK: state->locals = recover_loop_locals(0, TRUE); break;
+            case CTXT_NEXT:  state->locals = recover_loop_locals(0, FALSE); break;
+            }
+            break;
+        case BC_WASI_CALL:
+            if (SETJMP(state->capture->cjmpbuf)) {
+                /* R restored the target frame before jumping to it. A jump
+                   may cross younger bytecode calls and pending on.exit code. */
+                RCNTXT *target = BCFRAME_CNTXT();
+                target->returnValue = SEXP_TO_STACKVAL(target->jumptarget ? NULL : R_ReturnedValue);
+                state->locals = *BCFRAME_LOCALS();
+                finish_inline_closure_call();
+            }
+            break;
+        }
+    }
+}
+
 static SEXP bcEval_loop(struct bcEval_locals *ploc)
 {
+    /* Storage modified between setjmp and longjmp belongs to this caller,
+       including the current opcode pointer saved by R's context machinery. */
+    struct bc_wasi_state state = { .locals = *ploc, .previous_pc = R_BCpc, .first_entry = TRUE };
+    R_BCpc = &state.current_pc;
+    return bc_wasi_run(&state);
+}
+
+# define RECORD_BC_PC() (state->current_pc = pc)
+static SEXP bc_wasi_dispatch(struct bc_wasi_state *state)
+{
+  struct bcEval_locals *ploc = &state->locals;
+#else
+# define RECORD_BC_PC() (currentpc = pc)
+static SEXP bcEval_loop(struct bcEval_locals *ploc)
+{
+#endif
   INITIALIZE_MACHINE();
 
   struct bcEval_locals locals = *ploc;
@@ -7517,12 +7582,19 @@ static SEXP bcEval_loop(struct bcEval_locals *ploc)
 
   RESTORE_BCEVAL_LOCALS(&locals);
 
+  static int evalcount = 0;
+#if defined(__wasi__) && !defined(THREADED_CODE)
+  void *oldbcpc = state->previous_pc;
+  if (state->first_entry) {
+      state->first_entry = FALSE;
+      BC_CHECK_SIGINT();
+  }
+#else
   BCODE *currentpc = NULL;
   void *oldbcpc = R_BCpc;
   R_BCpc = &currentpc;
-
-  static int evalcount = 0;
   BC_CHECK_SIGINT();
+#endif
 
   BEGIN_MACHINE {
     OP(BCMISMATCH, 0): error(_("byte code version mismatch"));
@@ -7583,6 +7655,12 @@ static SEXP bcEval_loop(struct bcEval_locals *ploc)
 
 		begincontext(cntxt, CTXT_LOOP, R_NilValue, rho, R_BaseEnv,
 			     R_NilValue, R_NilValue);
+#if defined(__wasi__) && !defined(THREADED_CODE)
+                state->locals = locals;
+                state->capture = cntxt;
+                state->request = BC_WASI_FOR;
+                return NULL;
+#else
 		switch (SETJMP(cntxt->cjmpbuf)) {
 		case CTXT_BREAK:
 		    locals = recover_loop_locals(FOR_LOOP_STATE_SIZE, TRUE);
@@ -7591,10 +7669,17 @@ static SEXP bcEval_loop(struct bcEval_locals *ploc)
 		    locals = recover_loop_locals(FOR_LOOP_STATE_SIZE, FALSE);
 		    break;
 		}
+#endif
 	    }
 	    else {
 		begincontext(cntxt, CTXT_LOOP, R_NilValue, rho, R_BaseEnv,
 			     R_NilValue, R_NilValue);
+#if defined(__wasi__) && !defined(THREADED_CODE)
+                state->locals = locals;
+                state->capture = cntxt;
+                state->request = BC_WASI_LOOP;
+                return NULL;
+#else
 		switch (SETJMP(cntxt->cjmpbuf)) {
 		case CTXT_BREAK:
 		    locals = recover_loop_locals(0, TRUE);
@@ -7603,6 +7688,7 @@ static SEXP bcEval_loop(struct bcEval_locals *ploc)
 		    locals = recover_loop_locals(0, FALSE);
 		    break;
 		}
+#endif
 	    }
 	    RESTORE_BCEVAL_LOCALS(&locals);
 	    NEXT();
@@ -8063,6 +8149,12 @@ static SEXP bcEval_loop(struct bcEval_locals *ploc)
 	  args = CLOSURE_CALL_FRAME_ARGS();
 	  if (INLINE_CLOSURE_CALL_OK(fun)) {
 	      START_BCFRAME_CALL();
+#if defined(__wasi__) && !defined(THREADED_CODE)
+              SAVE_BCEVAL_LOCALS(&state->locals);
+              state->capture = BCFRAME_CNTXT();
+              state->request = BC_WASI_CALL;
+              return NULL;
+#else
 	      volatile SEXP vbody = body; // keep gcc -Wclobbered happy
 	      if (SETJMP(BCFRAME_CNTXT()->cjmpbuf)) {
 		  RCNTXT *pcntxt = BCFRAME_CNTXT();
@@ -8084,6 +8176,7 @@ static SEXP bcEval_loop(struct bcEval_locals *ploc)
 		  NEXT();
 		  /* return cleanup is in DO_INLINE_CLOSURE_CALL_RETURN */
 	      }
+#endif
 	  }
 	  else
 	      value = applyClosure(call, fun, args, rho, R_NilValue, TRUE);
@@ -8700,6 +8793,7 @@ static SEXP bcEval_loop(struct bcEval_locals *ploc)
     LASTOP;
   }
 }
+#undef RECORD_BC_PC
 
 #ifdef THREADED_CODE
 static void bcEval_init(void) {

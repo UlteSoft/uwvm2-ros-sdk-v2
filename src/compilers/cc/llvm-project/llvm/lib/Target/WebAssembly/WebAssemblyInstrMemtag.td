@@ -73,6 +73,10 @@ defm MEMTAG_SUB_A#B: I<(outs rc:$diff), (ins i32imm:$tableidx, rc:$minuendptr, r
                     "memtag.sub\t$tableidx",
                     0xff26, is64>;
 
+def : Pat<(int_wasm_memtag_sub_typed (i32 timm:$idx), rc:$lhs, rc:$rhs),
+          (!cast<NI>("MEMTAG_SUB_A" # B) $idx, $lhs, $rhs)>,
+      Requires<[HasMemtag, HasMultiMemory]>;
+
 let mayLoad = 1 in
 defm MEMTAG_LOAD_A#B: I<(outs rc:$taggedptr), (ins i32imm:$tableidx, rc:$src),
                     (outs), (ins i32imm:$tableidx),
@@ -231,6 +235,15 @@ defm MEMTAG_HINTSTOREZ_A#B: I<(outs rc:$dst), (ins i32imm:$tableidx, rc:$src, rc
                     "memtag.hintstorez\t$dst, $tableidx, $src, $b16, $hintaddr, $index",
                     "memtag.hintstorez\t$tableidx",
                     0xff38, is64>;
+
+foreach op = ["extract", "untag"] in
+  def : Pat<(!cast<Intrinsic>("int_wasm_memtag_" # op # "_typed") (i32 timm:$idx), rc:$p),
+            (!cast<NI>("MEMTAG_" # !toupper(op) # "_A" # B) $idx, $p)>,
+        Requires<[HasMemtag]>;
+def : Pat<(int_wasm_memtag_insert_typed (i32 timm:$idx), rc:$p, rc:$tag),
+          (!cast<NI>("MEMTAG_INSERT_A" # B) $idx, $p, $tag)>,
+      Requires<[HasMemtag]>;
+
 
 }
 

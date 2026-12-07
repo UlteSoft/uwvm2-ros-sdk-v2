@@ -8,11 +8,16 @@ import "unsafe"
 
 func sbrk(n uintptr) unsafe.Pointer {
 	bl := bloc
+	if n > ^uintptr(0)-(physPageSize-1) {
+		return nil
+	}
 	n = memRound(n)
+	if n > ^uintptr(0)-bl {
+		return nil
+	}
 	if bl+n > blocMax {
 		grow := (bl + n - blocMax) / physPageSize
-		size := growMemory(int32(grow))
-		if size < 0 {
+		if grow > maxMemoryPages || growMemory(grow) < 0 {
 			return nil
 		}
 		resetMemoryDataView()
@@ -23,5 +28,5 @@ func sbrk(n uintptr) unsafe.Pointer {
 }
 
 // Implemented in src/runtime/sys_wasm.s
-func growMemory(pages int32) int32
-func currentMemory() int32
+func growMemory(pages uintptr) int64
+func currentMemory() uintptr

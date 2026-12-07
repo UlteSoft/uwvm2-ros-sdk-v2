@@ -101,40 +101,42 @@ def materialize(opts):
     prefix.mkdir(parents=True, exist_ok=True)
     base.mkdir(parents=True, exist_ok=True)
     language = opts.language
-    name = "wrgo" if language == "go" else "wrtg"
     tools = {}
-    # The public installer builds under its own fresh staging prefix. A failed
-    # build never exposes a partial selection at the final destination.
     with tempfile.TemporaryDirectory(prefix=language + "-", dir=base) as d:
         work = Path(d)
-        goroot = stage_host(src, prefix, "go", work)
+        goroot = prefix / "libexec/go"
+        if not goroot.is_dir():
+            goroot = stage_host(src, prefix, "go", work)
         env = environment(work, goroot)
         env["GOFLAGS"] = "-p=" + str(opts.jobs)
         go = goroot / "bin/go"
         (prefix / "bin").mkdir(exist_ok=True)
-        tools[name] = prefix / "bin" / name
-        if opts.mode == "source":
-            # The published host launchers use the pinned Go runtime. Build them
-            # before the guest overlay changes the runtime linked into Linux executables.
-            command([go, "build", "-trimpath", "-buildvcs=false", "-ldflags=-buildid= -X main.language=" + language,
-                     "-o", tools[name], "."], env, src / "src/compilers/go/command")
         if language == "go":
+            tools["wrgo"] = prefix / "bin/wrgo"
+            if opts.mode == "source":
+                command([go, "build", "-trimpath", "-buildvcs=false", "-ldflags=-buildid= -s -w",
+                         "-o", tools["wrgo"], "."], env, src / "src/compilers/go/command")
             apply_runtime(src, "go", goroot)
-            for product in ("asm", "compile", "link"):
-                target = goroot / "pkg/tool/linux_amd64" / product
-                if opts.mode == "source":
+            targets = {name: goroot / "pkg/tool/linux_amd64" / name for name in ("asm", "compile", "link")}
+            targets["go"] = go
+            if opts.mode == "source":
+                # Compile all four tools before replacing any bootstrap tool.
+                for product in targets:
                     built = work / product
-                    command([go, "build", "-trimpath", "-buildvcs=false", "-ldflags=-buildid=", "-o", built, "cmd/" + product], env, work)
-                    os.replace(built, target)
-                else:
-                    os.replace(prefix / "share/toolchains/go" / product, target)
-                tools[product] = target
+                    command([go, "build", "-trimpath", "-buildvcs=false", "-ldflags=-buildid= -s -w",
+                             "-o", built, "cmd/" + product], env, work)
+            else:
+                work = prefix / "share/toolchains/go"
+            for product, target in targets.items():
+                os.replace(work / product, target)
+            tools.update(targets)
         else:
             from_source = opts.mode == "source"
             published_frontend = prefix / "share/toolchains/tinygo-llvm/frontend"
-            tiny = stage_host(src, prefix, "tinygo", work,
-                              without_tinygo_binary=from_source or published_frontend.is_file())
-            if not from_source and published_frontend.is_file():
+            if not from_source and not published_frontend.is_file():
+                raise ValueError("the selection requires the patched TinyGo frontend")
+            tiny = stage_host(src, prefix, "tinygo", work, without_tinygo_binary=True)
+            if not from_source:
                 (tiny / "bin").mkdir(exist_ok=True)
                 os.replace(published_frontend, tiny / "bin/tinygo")
             apply_runtime(src, "tinygo", tiny)
@@ -148,7 +150,7 @@ def materialize(opts):
                 shutil.copytree(producer / "upstream/src/runtime", tiny / "src/runtime", dirs_exist_ok=True)
                 command([sys.executable, "-I", "-B", producer / "rebuild_frontend.py", "--goroot", goroot,
                          "--work", work / "frontend-build", "--jobs", opts.jobs, "--output", tiny / "bin/tinygo"], env, work)
-                tools["frontend"] = tiny / "bin/tinygo"
+            tools["frontend"] = tiny / "bin/tinygo"
         if any(not file.is_file() or not os.access(file, os.X_OK) for file in tools.values()):
             raise ValueError("selection misses a native executable")
         if opts.package_dir:

@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import itertools
 import json
 import re
 import subprocess
@@ -11,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sysroot_suite import add_vm_identity_options, digest, verified_vm
+from sysroot_suite import add_vm_identity_options, digest, release_targets, verified_vm
 
 CASES = {
     "upstream/lz4/examples/simple_buffer.c": "c",
@@ -56,6 +57,7 @@ def policy(command, guest, owner, vm, interface, stage):
 
 
 def select_rows(directory, objc, vm):
+    targets = {target.name: target for target in release_targets()}
     for line in (directory / "results.jsonl").read_text().splitlines():
         row = json.loads(line)
         case = row["case" if objc else "source"]
@@ -66,7 +68,9 @@ def select_rows(directory, objc, vm):
         rel = Path(row["profile"]) / case if objc else Path(row["profile"]) / row["family"] / path.parent.name / path.name
         base = directory / rel
         guest = base / "guest.wasm"
-        owner = base / "owner.wasm" if "-threads-" in row["profile"] else None
+        if row["profile"] not in targets:
+            raise ValueError(f"unknown qualification profile {row['profile']}")
+        owner = base / "owner.wasm" if targets[row["profile"]].threads else None
         if any(row["vm"][k] != vm[k] for k in ("commit", "tree", "sha256")):
             raise ValueError(f"{case} uses a different VM")
         if row["status"] != ("executed" if objc else "linked") or digest(guest) != row["wasm_sha256"]:
@@ -138,8 +142,9 @@ def main():
         parser.error("jobs and timeout must be positive")
     vm = verified_vm(args)
     tasks = [*select_rows(args.external, False, vm), *select_rows(args.objc, True, vm)]
-    if len({(t[0], t[1], t[2]) for t in tasks}) != 128 or len(tasks) != 128:
-        parser.error("expected four languages, sixteen profiles, and two engines")
+    plan = set(itertools.product(CASES.values(), (t.name for t in release_targets()), ("int", "aot")))
+    if {(t[0], t[1], t[2]) for t in tasks} != plan or len(tasks) != len(plan):
+        parser.error("expected one input per language, release profile and engine")
     args.work.mkdir(parents=True, exist_ok=False)
     counts = Counter()
     with ThreadPoolExecutor(args.jobs) as pool, (args.work / "results.jsonl").open("x") as log:

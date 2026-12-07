@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "host": "linux-arm",
+  "source": "e31094677becbc98dbdded6139ad944a98ef50a8",
+  "modified_source_sha256": "59e2b508b5beb43cfbf06de4a942bac1a767b77655ec19f414ad65530745928e",
+  "packages": {
+    "p2c": {
+      "format": "tar.xz",
+      "member": "p2c",
+      "compressed_bytes": 220908,
+      "compressed_sha256": "9d708d06cf548bb736f5619886cd733988313fdbb9917d723d46584b79578512",
+      "bytes": 647972,
+      "sha256": "dbdce40058b9e2f5ea3bbf33e12db661c722026a09d413c35d96085e287c32e0",
+      "path": "bin/packages/linux-arm/wrpascal/p2c-9d708d06cf548bb736f5.tar.xz"
+    }
+  },
+  "archive_producer": "linux-x86_64"
+}

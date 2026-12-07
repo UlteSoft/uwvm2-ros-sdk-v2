@@ -1,0 +1,78 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm64-unknown-wasi
+P
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTIONS
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_ELABORATION_CODE
+
+U ada.numerics.big_numbers.big_integers_ghost%b  a-nbnbig.adb  d606e151 OL
+W ada.numerics.big_numbers%s  a-nubinu.ads	a-nubinu.ali
+
+U ada.numerics.big_numbers.big_integers_ghost%s  a-nbnbig.ads  a20eb970 BN EE OL PU
+Z ada.exceptions%s	a-except.adb		a-except.ali
+W ada.numerics.big_numbers%s  a-nubinu.ads	a-nubinu.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+
+D ada.ads		20000101000000 76789da1 ada%s
+D a-assert.ads		20000101000000 ba465f5c ada.assertions%s
+D a-except.ads		20000101000000 c2853d17 ada.exceptions%s
+D a-numeri.ads		20000101000000 84bea7a3 ada.numerics%s
+D a-nubinu.ads		20000101000000 93f1f3d1 ada.numerics.big_numbers%s
+D a-nbnbig.ads		20000101000000 31ff4aa1 ada.numerics.big_numbers.big_integers_ghost%s
+D a-nbnbig.adb		20000101000000 e7f9abf0 ada.numerics.big_numbers.big_integers_ghost%b
+D a-stream.ads		20000101000000 119b8fb3 ada.streams%s
+D a-string.ads		20000101000000 90ac6797 ada.strings%s
+D a-sttebu.ads		20000101000000 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20000101000000 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20000101000000 9eaa38c6 ada.tags%s
+D a-unccon.ads		20000101000000 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20000101000000 44f60a17 interfaces%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-assert.ads		20000101000000 9c4520c7 system.assertions%s
+D s-putima.ads		20000101000000 17291fe4 system.put_images%s
+D s-stoele.ads		20000101000000 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20000101000000 fa2a7f59 system.unsigned_types%s
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s s [is_valid ada__numerics__big_numbers__big_integers_ghost 40 13 none]
+G c Z s s [Oeq ada__numerics__big_numbers__big_integers_ghost 49 13 none]
+G c Z s s [Olt ada__numerics__big_numbers__big_integers_ghost 53 13 none]
+G c Z s s [Ole ada__numerics__big_numbers__big_integers_ghost 57 13 none]
+G c Z s s [Ogt ada__numerics__big_numbers__big_integers_ghost 61 13 none]
+G c Z s s [Oge ada__numerics__big_numbers__big_integers_ghost 65 13 none]
+G c Z s s [to_big_integer ada__numerics__big_numbers__big_integers_ghost 69 13 none]
+G c Z s s [in_range ada__numerics__big_numbers__big_integers_ghost 86 13 none]
+G c Z s s [to_integer ada__numerics__big_numbers__big_integers_ghost 93 13 none]
+G c Z s s [from_string ada__numerics__big_numbers__big_integers_ghost 137 13 none]
+G c Z s s [Oadd ada__numerics__big_numbers__big_integers_ghost 145 13 none]
+G c Z s s [Osubtract ada__numerics__big_numbers__big_integers_ghost 150 13 none]
+G c Z s s [Oabs ada__numerics__big_numbers__big_integers_ghost 155 13 none]
+G c Z s s [Oadd ada__numerics__big_numbers__big_integers_ghost 160 13 none]
+G c Z s s [Osubtract ada__numerics__big_numbers__big_integers_ghost 165 13 none]
+G c Z s s [Omultiply ada__numerics__big_numbers__big_integers_ghost 170 13 none]
+G c Z s s [Odivide ada__numerics__big_numbers__big_integers_ghost 175 13 none]
+G c Z s s [Omod ada__numerics__big_numbers__big_integers_ghost 180 13 none]
+G c Z s s [Orem ada__numerics__big_numbers__big_integers_ghost 185 13 none]
+G c Z s s [Oexpon ada__numerics__big_numbers__big_integers_ghost 190 13 none]
+G c Z s s [min ada__numerics__big_numbers__big_integers_ghost 195 13 none]
+G c Z s s [max ada__numerics__big_numbers__big_integers_ghost 200 13 none]
+G c Z s s [greatest_common_divisor ada__numerics__big_numbers__big_integers_ghost 205 13 none]
+X 1 ada.ads
+16K9*Ada 20e8 6|30r9 218r5 7|41r14 81r5
+X 4 a-numeri.ads
+16K13*Numerics 1|16k9 4|35e17 6|30r13 218r9 7|41r18 81r9
+X 5 a-nubinu.ads
+16K22*Big_Numbers 4|16k13 5|21e29 6|30r22 218r18 7|41r27 81r18
+

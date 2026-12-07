@@ -1,0 +1,11 @@
+// Copyright 2026 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+//go:build wasm && !wasm.memory64
+
+package runtime
+
+const maxMemoryPages = 1 << 16
+const wasmHeapExtraBits = 0
+const wasmArenaL1Bits = 0

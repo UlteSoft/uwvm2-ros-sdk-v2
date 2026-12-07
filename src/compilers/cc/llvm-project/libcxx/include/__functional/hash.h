@@ -19,6 +19,7 @@
 #include <__type_traits/invoke.h>
 #include <__type_traits/is_constructible.h>
 #include <__type_traits/is_enum.h>
+#include <__type_traits/is_function.h>
 #include <__type_traits/is_floating_point.h>
 #include <__type_traits/is_integral.h>
 #include <__type_traits/is_unqualified.h>
@@ -342,13 +343,29 @@ _LIBCPP_HIDE_FROM_ABI inline size_t __hash_combine(size_t __lhs, size_t __rhs) _
 
 template <class _Tp>
 struct hash<_Tp*> : public __unary_function<_Tp*, size_t> {
+#if __has_builtin(__builtin_wasm_memory_offset)
+private:
+  template <class _Up>
+  static _LIBCPP_HIDE_FROM_ABI _Up* __canonical_pointer(_Up* __v, false_type) _NOEXCEPT {
+    return reinterpret_cast<_Up*>(__builtin_wasm_memory_offset(__v));
+  }
+  static _LIBCPP_HIDE_FROM_ABI _Tp* __canonical_pointer(_Tp* __v, true_type) _NOEXCEPT { return __v; }
+
+public:
+#endif
   _LIBCPP_HIDE_FROM_ABI size_t operator()(_Tp* __v) const _NOEXCEPT {
+#if __has_builtin(__builtin_wasm_memory_offset)
+    // Object pointer equality uses the owner's offset. Its width can differ from size_t.
+    __v = __canonical_pointer(__v, is_function<_Tp>());
+    return std::__hash_memory(std::addressof(__v), sizeof(__v));
+#else
     union {
       _Tp* __t;
       size_t __a;
     } __u;
     __u.__t = __v;
     return std::__hash_memory(std::addressof(__u), sizeof(__u));
+#endif
   }
 };
 

@@ -1,13 +1,19 @@
 # TypeScript guests
 
-Install `--language typescript`. The SDK uses the included Linux x64 Node.js 22.22.3 at `share/toolchains/node/bin/node`. Set `WROS_NODE` only to select another copy of the pinned executable. Copy `examples/typescript` to a writable project. The installed `bin/wrts` runs the pinned TypeScript 5.9.3 compiler with strict ES2022 checking. It compiles the emitted modules with the same private QuickJS backend used by JavaScript guests.
+Install `--language typescript` at the desired SDK commit. The installer fetches the precompiled tools for the host, the TypeScript 5.9.3 checker and the matching JavaScript SDK. It installs the strict ES2022 compiler command `wrts.py`. A project builds and runs from its own directory.
 
 ```sh
-"$UWVM_ROS_SDK_ROOT/bin/wrts" main.ts filter.ts --ros-operation abi -o guest.wasm
+python3 install.py install --commit "$WROS_SDK_COMMIT" --language typescript \
+  --platform generic --prefix "$PWD/sdk" > install.json
+export UWVM_ROS_SDK_ROOT="$(python3 -c 'import json; print(json.load(open("install.json"))["directory"])')"
+export PATH="$UWVM_ROS_SDK_ROOT/bin:$PATH"
+cp -R "$UWVM_ROS_SDK_ROOT/examples/typescript" ts-app && cd ts-app
+wrts.py main.ts filter.ts --ros-operation abi --build-receipt -o app.wasm
+xmake f -c
 xmake build
 xmake test -j1
 ```
 
-Pass the entry module first, then the other `.ts` files in the project. Use `--project-root` when they share a root above the entry directory. In Xmake use `add_files("main.ts", "filter.ts")` and `set_wros_entry("main.ts")`. Select needed host imports with `--ros-operation` or `add_wros_operations`. The type checker exposes the corresponding raw functions from `uwrosv2/<domain>`. The declarations use `bigint` for i64 and `number` for i32. QuickJS requires the WASIp1 real-time clock. The supplied projects request it for local execution.
+Give the entry module first, then its project dependencies. Use `--project-root` to preserve nested paths. In Xmake declare files with `add_files`, select the entry with `set_wros_entry` and name ROS imports with `add_wros_operations`. Type checking completes before the guest is written. Imports use the selected platform's declarations and JavaScript implementation. WASI and ROS permissions are granted independently by the host.
 
-Copy `examples/<platform>/typescript` to run a dedicated decoder. Its declarations come from `include/u2rosv2/platform/<platform>/typescript` and its implementation is bundled from the same revision's JavaScript binding. The platform code accepts a `Uint8Array` containing the documented wire record. [Installation and Xmake](../install-xmake.md)
+The default profile is wasm64 ADM16 with checked-capable MTE, EH and one thread of execution. The 16 precompiled profiles cover ordinary wasm32 and wasm64, ADM16 with and without MTE, and independent EH and thread switches. To build a plain wasm32 guest, use `--target wasm32 --no-mte`. To select a threaded ADM16 guest, use `--threads`. The optional build receipt records the TypeScript inputs, emitted JS modules, actual guest profile and Wasm digest. [Installation and Xmake](../install-xmake.md)

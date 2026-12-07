@@ -206,8 +206,8 @@ const (
 	// TODO(mknyszek): Once iOS <14 is deprecated, promote ios/arm64
 	// to a 48-bit address space like every other arm64 platform.
 	//
-	// WebAssembly currently has a limit of 4GB linear memory.
-	heapAddrBits = (_64bit*(1-goarch.IsWasm)*(1-goos.IsIos*goarch.IsArm64))*48 + (1-_64bit+goarch.IsWasm)*(32-(goarch.IsMips+goarch.IsMipsle)) + 40*goos.IsIos*goarch.IsArm64
+	// memory64 extends the wasm heap's 32-bit offset range.
+	heapAddrBits = (_64bit*(1-goarch.IsWasm)*(1-goos.IsIos*goarch.IsArm64))*48 + (1-_64bit+goarch.IsWasm)*(32-(goarch.IsMips+goarch.IsMipsle)) + 40*goos.IsIos*goarch.IsArm64 + wasmHeapExtraBits
 
 	// maxAlloc is the maximum size of an allocation. On 64-bit,
 	// it's theoretically possible to allocate 1<<heapAddrBits bytes. On
@@ -270,7 +270,7 @@ const (
 	// We use the L1 map on 64-bit Windows because the arena size
 	// is small, but the address space is still 48 bits, and
 	// there's a high cost to having a large L2.
-	arenaL1Bits = 6 * (_64bit * goos.IsWindows)
+	arenaL1Bits = 6*(_64bit*goos.IsWindows) + wasmArenaL1Bits
 
 	// arenaL2Bits is the number of bits of the arena number
 	// covered by the second level arena index.
@@ -1049,7 +1049,7 @@ func mallocgc(size uintptr, typ *_type, needzero bool) unsafe.Pointer {
 	var elemsize uintptr
 	if size <= maxSmallSize-mallocHeaderSize {
 		if typ == nil || !typ.Pointers() {
-			if size < maxTinySize {
+			if size < maxTinySize && !wasmHeapMemtag {
 				x, elemsize = mallocgcTiny(size, typ, needzero)
 			} else {
 				x, elemsize = mallocgcSmallNoscan(size, typ, needzero)
@@ -1092,7 +1092,7 @@ func mallocgc(size uintptr, typ *_type, needzero bool) unsafe.Pointer {
 	if debug.malloc {
 		postMallocgcDebug(x, elemsize, typ)
 	}
-	return x
+	return wasmHeapClaimObject(x, elemsize)
 }
 
 func mallocgcTiny(size uintptr, typ *_type, needzero bool) (unsafe.Pointer, uintptr) {
@@ -1252,6 +1252,7 @@ func mallocgcTiny(size uintptr, typ *_type, needzero bool) (unsafe.Pointer, uint
 }
 
 func mallocgcSmallNoscan(size uintptr, typ *_type, needzero bool) (unsafe.Pointer, uintptr) {
+	size = wasmHeapSlotSize(size)
 	// Set mp.mallocing to keep from being preempted by GC.
 	mp := acquirem()
 	if doubleCheckMalloc {
@@ -1338,6 +1339,7 @@ func mallocgcSmallNoscan(size uintptr, typ *_type, needzero bool) (unsafe.Pointe
 }
 
 func mallocgcSmallScanNoHeader(size uintptr, typ *_type, needzero bool) (unsafe.Pointer, uintptr) {
+	size = wasmHeapSlotSize(size)
 	// Set mp.mallocing to keep from being preempted by GC.
 	mp := acquirem()
 	if doubleCheckMalloc {
@@ -1449,7 +1451,7 @@ func mallocgcSmallScanHeader(size uintptr, typ *_type, needzero bool) (unsafe.Po
 
 	checkGCTrigger := false
 	c := getMCache(mp)
-	size += mallocHeaderSize
+	size = wasmHeapSlotSize(size + mallocHeaderSize)
 	var sizeclass uint8
 	if size <= smallSizeMax-8 {
 		sizeclass = size_to_class8[divRoundUp(size, smallSizeDiv)]

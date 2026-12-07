@@ -27,7 +27,6 @@
 
 #include <R_ext/Itermacros.h>
 #include <R_ext/Random.h>
-#include <R_ext/RS.h>		/* for R_Calloc() */
 #include <Rmath.h>		/* for rxxx functions */
 #include <errno.h>
 
@@ -341,28 +340,18 @@ static void ProbSampleReplace(int n, double *p, int *perm, int nans, int *ans)
    Ripley (1987).
  */
 
-#define SMALL 10000
 static void
 walker_ProbSampleReplace(int n, double *p, int *a, int nans, int *ans)
 {
-    int *HL;
-    double *q;
+    const void *vmax = vmaxget();
+    int *HL = (int *) R_alloc(n, sizeof(int));
+    double *q = (double *) R_alloc(n, sizeof(double));
 
     /* Create the alias tables.
        The idea is that for HL[0] ... L-1 label the entries with q < 1
        and L ... H[n-1] label those >= 1.
        By rounding error we could have q[i] < 1. or > 1. for all entries.
      */
-    if(n <= SMALL) {
-	R_CheckStack2(n *(sizeof(int) + sizeof(double)));
-	/* might do this repeatedly, so speed matters */
-	HL = (int *) alloca(n * sizeof(int));
-	q = (double *) alloca(n * sizeof(double));
-    } else {
-	/* Slow enough anyway not to risk overflow */
-	HL = R_Calloc(n, int);
-	q = R_Calloc(n, double);
-    }
     int *H = HL, *L = HL + n;
     for (int i = 0; i < n; i++) {
 	q[i] = p[i] * n;
@@ -395,10 +384,7 @@ walker_ProbSampleReplace(int n, double *p, int *a, int nans, int *ans)
 	}
 	ans[i] = (rU < q[k]) ? k+1 : a[k]+1;
     }
-    if(n > SMALL) {
-	R_Free(HL);
-	R_Free(q);
-    }
+    vmaxset(vmax);
 }
 
 

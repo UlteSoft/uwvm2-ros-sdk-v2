@@ -19,6 +19,8 @@
 #include "MCTargetDesc/WebAssemblyMCTypeUtilities.h"
 #include "MCTargetDesc/WebAssemblyTargetStreamer.h"
 #include "TargetInfo/WebAssemblyTargetInfo.h"
+#include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/DenseSet.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCExpr.h"
 #include "llvm/MC/MCInst.h"
@@ -34,6 +36,7 @@
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Support/Compiler.h"
 #include "llvm/Support/SourceMgr.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 
 using namespace llvm;
 
@@ -294,6 +297,8 @@ class WebAssemblyAsmParser final : public MCTargetAsmParser {
   MCSymbol *LastFunctionLabel = nullptr;
 
   bool Is64;
+  DenseMap<unsigned, unsigned> MemoryWidths;
+  DenseSet<unsigned> TagUses;
 
   WebAssemblyAsmTypeCheck TC;
   // Don't type check if -no-type-check was set.
@@ -537,31 +542,29 @@ public:
                         InstName.contains("prefetch"));
     auto IsAtomic = InstName.contains("atomic.");
     if (IsLoadStore || IsAtomic) {
-      // Parse load/store operands of the form: offset:p2align=align
-      if (IsLoadStore && isNext(AsmToken::Colon)) {
-        auto Id = expectIdent();
-        if (Id != "p2align")
-          return error("Expected p2align, instead got: " + Id);
+      if (InstName.contains("_lane") && Operands.size() == 4)
+        return false;
+      auto Tok = Lexer.getTok();
+      uint32_t Align = UINT32_MAX; // Resolve natural alignment after matching.
+      std::optional<uint32_t> Memory;
+      while (isNext(AsmToken::Colon)) {
+        StringRef Field = expectIdent();
         if (expect(AsmToken::Equal, "="))
           return true;
-        if (!Lexer.is(AsmToken::Integer))
-          return error("Expected integer constant");
-        parseSingleInteger(false, Operands);
-      } else {
-        // v128.{load,store}{8,16,32,64}_lane has both a memarg and a lane
-        // index. We need to avoid parsing an extra alignment operand for the
-        // lane index.
-        auto IsLoadStoreLane = InstName.contains("_lane");
-        if (IsLoadStoreLane && Operands.size() == 4)
-          return false;
-        // Alignment not specified (or atomics, must use default alignment).
-        // We can't just call WebAssembly::GetDefaultP2Align since we don't have
-        // an opcode until after the assembly matcher, so set a default to fix
-        // up later.
-        auto Tok = Lexer.getTok();
-        Operands.push_back(std::make_unique<WebAssemblyOperand>(
-            Tok.getLoc(), Tok.getEndLoc(), WebAssemblyOperand::IntOp{-1}));
+        if (Lexer.isNot(AsmToken::Integer))
+          return error("expected unsigned integer in memarg");
+        uint64_t Value = Lexer.getTok().getIntVal();
+        if (Field == "p2align" && Align == UINT32_MAX && Value < 32)
+          Align = Value;
+        else if (Field == "memory" && !Memory && Value <= UINT32_MAX)
+          Memory = Value;
+        else
+          return error("invalid or duplicate memarg field: " + Field);
+        Parser.Lex();
       }
+      uint64_t Memarg = WebAssembly::makeMemarg(Align, Memory.value_or(0));
+      Operands.push_back(std::make_unique<WebAssemblyOperand>(
+          Tok.getLoc(), Tok.getEndLoc(), WebAssemblyOperand::IntOp{int64_t(Memarg)}));
     }
     return false;
   }
@@ -1006,6 +1009,64 @@ public:
         reinterpret_cast<WebAssemblyTargetStreamer &>(*Out.getTargetStreamer());
     auto &Ctx = Out.getContext();
 
+    StringRef Directive = DirectiveID.getString();
+    if (Directive == ".wasm_memory_type" ||
+        Directive == ".wasm_memory_define" ||
+        Directive == ".wasm_memory_import") {
+      wasm::MemoryContract R;
+      R.Kind = Directive == ".wasm_memory_type" ? wasm::MemoryContractKind::Use
+               : Directive == ".wasm_memory_define"
+                   ? wasm::MemoryContractKind::Define
+                   : wasm::MemoryContractKind::Import;
+      int64_t Index, Width, Adm, Flags;
+      auto NextInteger = [&](int64_t &N) {
+        return expect(AsmToken::Comma, ",") ||
+               Parser.parseAbsoluteExpression(N);
+      };
+      if (Parser.parseAbsoluteExpression(Index) || NextInteger(Width) ||
+          NextInteger(Adm) || NextInteger(Flags))
+        return ParseStatus::Failure;
+      if (Index < 0 || Index > wasm::MaxTypedMemoryIndex ||
+          (Width != 32 && Width != 64) || Adm < 0 || Adm > 255 || Flags < 0 ||
+          Flags > 3)
+        return error("invalid linear memory type");
+      R.Index = Index;
+      R.Width = Width;
+      R.AdmBits = Adm;
+      R.Flags = Flags;
+      std::string Module, Field;
+      if (!R.isUse()) {
+        int64_t Min, Max;
+        auto Name = [&](std::string &S) {
+          return expect(AsmToken::Comma, ",") || Parser.parseEscapedString(S);
+        };
+        if (NextInteger(Min) || NextInteger(Max) ||
+            (R.isImport() && Name(Module)) || Name(Field))
+          return ParseStatus::Failure;
+        R.Minimum = Min;
+        R.Maximum = Max;
+        R.Module = Module;
+        R.Field = Field;
+        if (isNext(AsmToken::Comma)) {
+          int64_t Page;
+          if (Parser.parseAbsoluteExpression(Page))
+            return ParseStatus::Failure;
+          if (Page != 0 && Page != 16)
+            return error("linear memory page shift must be 0 or 16");
+          R.PageShift = Page;
+        }
+      }
+      if (const char *Msg = R.validate())
+        return error(Msg);
+      if (Index == 0 && Width != (Is64 ? 64 : 32))
+        return error("memory zero differs from the target ABI width");
+      auto [It, Fresh] = MemoryWidths.try_emplace(R.Index, R.Width);
+      if (!Fresh && It->second != R.Width)
+        return error("conflicting widths for the same linear memory");
+      TOut.emitMemoryContract(R);
+      return expect(AsmToken::EndOfStatement, "EOL");
+    }
+
     if (DirectiveID.getString() == ".globaltype") {
       auto SymName = expectIdent();
       if (SymName.empty())
@@ -1023,14 +1084,30 @@ public:
       // Ideally we would have gone with immutable as the default and used `mut`
       // as the modifier to match the `.wat` format.
       bool Mutable = true;
-      if (isNext(AsmToken::Comma)) {
+      std::optional<uint64_t> InitBits;
+      while (isNext(AsmToken::Comma)) {
         TypeTok = Lexer.getTok();
         auto Id = expectIdent();
         if (Id.empty())
           return ParseStatus::Failure;
-        if (Id == "immutable")
+        if (Id == "immutable" && Mutable)
           Mutable = false;
-        else
+        else if (Id == "init" && !InitBits) {
+          int64_t Bits;
+          if (expect(AsmToken::Equal, "=") ||
+              Parser.parseAbsoluteExpression(Bits))
+            return ParseStatus::Failure;
+          if (*Type != wasm::ValType::I32 && *Type != wasm::ValType::F32 &&
+              *Type != wasm::ValType::I64 && *Type != wasm::ValType::F64)
+            return error("numeric initializer requires a numeric Wasm global");
+          if (*Type == wasm::ValType::I32 || *Type == wasm::ValType::F32) {
+            if (Bits < INT32_MIN || Bits > UINT32_MAX)
+              return error("Wasm global initializer does not fit in 32 bits");
+            InitBits = static_cast<uint32_t>(Bits);
+          } else {
+            InitBits = static_cast<uint64_t>(Bits);
+          }
+        } else
           // Should we also allow `mutable` and `mut` here for clarity?
           return error("Unknown type in .globaltype modifier: ", TypeTok);
       }
@@ -1039,6 +1116,12 @@ public:
           static_cast<MCSymbolWasm *>(Ctx.getOrCreateSymbol(SymName));
       WasmSym->setType(wasm::WASM_SYMBOL_TYPE_GLOBAL);
       WasmSym->setGlobalType(wasm::WasmGlobalType{uint8_t(*Type), Mutable});
+      if (InitBits) {
+        if (WasmSym->getGlobalInitialBits() &&
+            WasmSym->getGlobalInitialBits() != InitBits)
+          return error("conflicting Wasm global initializers");
+        WasmSym->setGlobalInitialBits(*InitBits);
+      }
       // And emit the directive again.
       TOut.emitGlobalType(WasmSym);
       return expect(AsmToken::EndOfStatement, "EOL");
@@ -1256,21 +1339,36 @@ public:
       // Fix unknown p2align operands.
       const MCInstrDesc &Desc = MII.get(Inst.getOpcode());
       auto Align = WebAssembly::GetDefaultP2AlignAny(Inst.getOpcode());
+      unsigned MemoryIndex = 0;
       if (Align != -1U) {
         unsigned I = 0;
         // It's operand 0 for regular memory ops and 1 for atomics.
         for (unsigned E = Desc.getNumOperands(); I < E; ++I) {
           if (Desc.operands()[I].OperandType == WebAssembly::OPERAND_P2ALIGN) {
             auto &Op = Inst.getOperand(I);
-            if (Op.getImm() == -1) {
-              Op.setImm(Align);
-            }
+            MemoryIndex = WebAssembly::getMemargMemoryIndex(Op.getImm());
+            if (WebAssembly::getMemargP2Align(Op.getImm()) == UINT32_MAX)
+              Op.setImm(WebAssembly::makeMemarg(Align, MemoryIndex));
             break;
           }
         }
         assert(I < 2 && "Default p2align set but operand not found");
+      } else if (!Operands.empty()) {
+        StringRef Name = static_cast<WebAssemblyOperand &>(*Operands[0]).Tok.Tok;
+        if (Name.starts_with("memtag.") || Name == "memory.size" ||
+            Name == "memory.grow" || Name == "memory.copy" || Name == "memory.fill")
+          MemoryIndex = static_cast<unsigned>(Inst.getOperand(0).getImm());
+        else if (Name == "memory.init")
+          MemoryIndex = static_cast<unsigned>(Inst.getOperand(1).getImm());
       }
-      if (Is64) {
+      if (MemoryIndex && !STI->checkFeatures("+multimemory"))
+        return error("numbered linear memories require multimemory");
+      unsigned Width =
+          MemoryIndex ? MemoryWidths.lookup(MemoryIndex) : (Is64 ? 64 : 32);
+      if (!Width)
+        return error(
+            "declare the numbered memory with .wasm_memory_type before use");
+      if (Width == 64) {
         // Upgrade 32-bit loads/stores to 64-bit. These mostly differ by having
         // an offset64 arg instead of offset32, but to the assembler matcher
         // they're both immediates so don't get selected for.
@@ -1280,8 +1378,28 @@ public:
           Inst.setOpcode(Opc64);
         }
       }
+      unsigned SrcWidth = Width;
+      StringRef Mnemonic =
+          static_cast<WebAssemblyOperand &>(*Operands[0]).Tok.Tok;
+      if (Mnemonic.starts_with("memtag.") &&
+          TagUses.insert(MemoryIndex).second) {
+        wasm::MemoryContract R;
+        R.Index = MemoryIndex;
+        R.Width = Width;
+        R.Flags = 1;
+        static_cast<WebAssemblyTargetStreamer *>(Out.getTargetStreamer())
+            ->emitMemoryContract(R);
+      }
+      if (Mnemonic == "memory.copy") {
+        unsigned SrcMemory = Inst.getOperand(1).getImm();
+        SrcWidth =
+            SrcMemory ? MemoryWidths.lookup(SrcMemory) : (Is64 ? 64 : 32);
+        if (SrcMemory && (!SrcWidth || !STI->checkFeatures("+multimemory")))
+          return error(
+              "memory.copy source requires a declared memory and multimemory");
+      }
       if (!SkipTypeCheck)
-        TC.typeCheck(IDLoc, Inst, Operands);
+        TC.typeCheck(IDLoc, Inst, Operands, Width, SrcWidth);
       Out.emitInstruction(Inst, getSTI());
       if (CurrentState == EndFunction) {
         onEndOfFunction(IDLoc);

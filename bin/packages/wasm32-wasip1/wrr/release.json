@@ -1,0 +1,90 @@
+{
+  "adm_bits": 0,
+  "archive": "wrr-4.5.1-5eddc03b93fa28554fc1.tar.xz",
+  "bytes": 2498080,
+  "language": "r",
+  "members": {
+    "shared/wasm32-wasip1-threads/core3.0-eh-nomte/R.wasm": {
+      "blas_sha256": "45de8c05fa6ddcef2fd4477bfa6491d876b58f670f4d5099836e8ed9b62f2769",
+      "bytes": 5118426,
+      "closure_sha256": "373ec64f71067e6e5da8a00817259f9067fc2cf57dac70755ab45e5e46f72eb9",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "dependencies": {
+        "libbz2.a": "5d6dec0da5ba1431cf94ac982097aba65601a01223d50b17cd68ce516e022ce9",
+        "liblzma.a": "5f23ff357a5519b79f7f946289d216feb831913da2cc2de5a452282d7290005f",
+        "libpcre2-8.a": "febbaf807b99e12a84ae18fe6e4229b3e2ac76cbd92e4c6eae530f93300356ea",
+        "libz.a": "9f293225b5115e67ff2e0c8500a84eb0fb77834a31197ae0a9e98cfa5cd2367d"
+      },
+      "flang_runtime_sha256": "91393a16caeebc69af7f1a6b485063ef0d40de9bf32ba8804262a825c75dfcc2",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm32-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "project_segment": 3,
+      "sha256": "b539b15b479b1a08ec850b26783f4cdda8da27902e6b3fc46bd1e7f91edc0da8",
+      "sysroot_sha256": "be793b8195b5d04b9b3b351cdf3fc064a0df795f487e9cc2db9e2d243081bb6f"
+    },
+    "shared/wasm32-wasip1/core3.0-eh-nomte/R.wasm": {
+      "blas_sha256": "93aaf7d5d4d98daeef9b678d1db42fc2d4657a96f0ce53eeb11c698f40a1bab3",
+      "bytes": 5075616,
+      "closure_sha256": "6c5b312783745b100c5a37764f2e1045271467657e72dcd96721e596e03a9126",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "dependencies": {
+        "libbz2.a": "d583272b181b1a358b863b790e3cb05eb845ff5c5dd5b4ad5723cff8c216ee12",
+        "liblzma.a": "d0c5e556eff9d8e8f1b6a86611488e01bc817d2b11d7e3d11c7579efa25cc093",
+        "libpcre2-8.a": "1393813979344b0e6784406b49ea38800dba4c6e6305033627ebf749d76d92c9",
+        "libz.a": "0cf8a1c40e5ebd3532ef4ff4e2a343fea7864619f0651668b4515ae75b9ac362"
+      },
+      "flang_runtime_sha256": "b3e78de576bae45ff285e2735846f0c4f295f6d28c137d02b422befbc87610ad",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm32-wasip1",
+        "wasm_version": "3.0"
+      },
+      "project_segment": 2,
+      "sha256": "5d5f94179f9f3bf6c62ef1e8cb5d0cccd6669ff4510843e81d816bc14dfabec3",
+      "sysroot_sha256": "cdd68ce397491f96d22e4be22bd0cd0fbeb9698c7634cc2a9d5df90343d922b0"
+    }
+  },
+  "producer_sources": {
+    "build_blas.py": "eea302323a01a369e8990d2f3fe9f8ed8e99d35c64d40ef072072391cbd11a8c",
+    "build_dependencies.py": "37503c4a703ff5457219329f0054aa1f1399954ee604bb4050371aa4552ebb4d",
+    "build_runtime.py": "9e7478b3672d11777ba4021977f4e84e5f64b8c13878550bfd40fd7fc6b8a0a3",
+    "configure_fortran.py": "c9c95d52284d21955486d7d272ee8946ed7502ba697e328af1b427c1c7941aa5",
+    "dependencies/sources.json": "4e8697ff12b24084d6246c34b47bda0b5dc352c0c46421cf404512ec936f81d2",
+    "embed_base.py": "8f9e49178a1e62c5ae1720cc8cc474dff6c806dc639c722888be4182ae736802",
+    "project.c": "39030a7870d807b17caecca5ba95f43aef3abcb4eee4dc1deca197c684f35620",
+    "project.py": "5556c0bebddeebf9c31fadfdceed04e1d7717af3b8b7a76ff43060f689f23ac2",
+    "project_read.S": "acbdafac595446757c09c770e27c4fecc56866af3c9424dbe51b6dfff8c7b4f5",
+    "upstream.json": "298d73a1d3b2feaa005e61ad086813a50bcb9ab3e6fef278a12e89c8e9ec577b",
+    "upstream.sha256": "e8f66840ce143cf78bd871514117bcd5d01a151dc0734451600138989454c489",
+    "wasi/posix.c": "7148c98a3353a02287913006d1d6f70632f4a7ef046cf0018250db67795971f0",
+    "wasi/posix.h": "7217e0c19a17e2ed818b7b0defa019470a076db43c8cac5b3c0e1a1a8b171746"
+  },
+  "schema": 2,
+  "sha256": "5eddc03b93fa28554fc165a033c91562df57699b75119f59eb32dcbb0e1eb427",
+  "source_index_sha256": "e8f66840ce143cf78bd871514117bcd5d01a151dc0734451600138989454c489",
+  "source_manifest_sha256": "298d73a1d3b2feaa005e61ad086813a50bcb9ab3e6fef278a12e89c8e9ec577b",
+  "upstream": "1d95a4c60b0be6766490b1a621610b98a4bf5765",
+  "upstream_archive_sha256": "3c29f587f438588160cc8a82a2b3fcc0abff392f731d930b4eaa7f85fa022a32",
+  "upstream_url": "https://cran.r-project.org/src/base/R-4/R-4.5.1.tar.xz",
+  "version": "4.5.1",
+  "width": 32
+}

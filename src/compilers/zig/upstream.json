@@ -11,13 +11,16 @@
   "local_changes_within_upstream": [
     "src/dev.zig defines the freestanding WROS compiler profile with the Zig semantic analyzer and LLVM bitcode writer.",
     "src/main.zig handles SDK commands and emits the complete reachable Zig module through the native frontend.",
-    "src/codegen/llvm.zig completes a bitcode-only WROS build after the native builder has written its output."
+    "src/codegen/llvm.zig completes a bitcode-only WROS build after the native builder has written its output.",
+    "lib/std/heap.zig uses the WASIp1 libc allocator for Zig page allocations when linked with libc, so Zig and C share the same allocation tags and free implementation.",
+    "lib/std/Thread.zig and lib/std/c.zig use WASIp1 pthread handles, target-width pthread attributes and the libc clock descriptor ABI.",
+    "lib/std/Io/Threaded.zig uses Preview 1 for fallback entropy inputs and typed Wasm futex operations for guest threads."
   ],
   "sdk_sources": {
     "mark_mte.cpp": {
       "origin": "existing SDK v2 Zig LLVM marker, from the uncommitted working tree",
       "origin_sha256": "cd0aa0673a1ee9ec0cb5b709aa96c1dcdbba54e5e41aed5b09cc8c483d75e687",
-      "changes": "Preserve original source paths emitted by the module-aware frontend and check the _start function signature."
+      "changes": "Validate the Zig target and ADM width, instrument defined storage, preserve threaded atomics and validate the freestanding entry. Map memory64 Preview 1 imports to WROS entry names."
     }
   },
   "qualification": "The native compiler packages are build inputs. Independent installation, guest execution and MTE qualification are recorded separately.",
@@ -25,5 +28,29 @@
     "url": "https://ziglang.org/download/0.16.0/zig-x86_64-linux-0.16.0.tar.xz",
     "bytes": 55478392,
     "sha256": "70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00"
+  },
+  "standard_library_overlays": {
+    "lib/std/heap.zig": {
+      "upstream_sha256": "53e48ac943e7ba5fc3f165c7bc97d625673f4c35e994f590e47f21efce738d5f",
+      "sha256": "c23c9fe90611e3c84e8d86117084488efb256a5bbef8a7d6a2f924b69497dc83"
+    },
+    "lib/std/Thread.zig": {
+      "upstream_sha256": "14260c03063b52821c5369fc09ec32456062b0366a8e1510c0f853a204ff7eeb",
+      "sha256": "7739439fc1c96ad0795adb879034a8bcaeeca6a34bc5ed781d246a299c0f8413"
+    },
+    "lib/std/Io/Threaded.zig": {
+      "upstream_sha256": "eb7bbb4ddf590ec3d0d2a1ee5c3845ef4984d9e440965a3e7c920cd0c906df94",
+      "sha256": "e6413aad8ccc120dd4f69dcb8bde8b4d187ca54a47cc48921507065645f3f3f9"
+    },
+    "lib/std/c.zig": {
+      "upstream_sha256": "f7062a55808aac78c515abd8bee5d36a596ee2de4116f61a51125107f84be158",
+      "sha256": "afa0e6911047312ef8252880fe068092bb26b868edfc2179433a56e6b756aa3f"
+    }
+  },
+  "standard_library": {
+    "url": "https://ziglang.org/download/0.16.0/zig-0.16.0.tar.xz",
+    "sha256": "43186959edc87d5c7a1be7b7d2a25efffd22ce5807c7af99067f86f99641bfdf",
+    "bytes": 22503260,
+    "top_level": "zig-0.16.0"
   }
 }

@@ -1,5 +1,6 @@
 984713a49622a96da110443c15477613bc12656b  LICENSE.TXT
 1e194f3b353a4fa1b369e843975a1e94ba90addc  THIRD-PARTY-NOTICES.TXT
+29dd3dd83bf76a2ce5894bb090a101c4bd5ea968  eng/illink.targets
 781cddbfd54685501045bab70967531ccfd75a0f  src/mono/CMakeLists.txt
 6b6a4f6aa77bfeeb706e301ee0aa3b0909fe1242  src/mono/Directory.Build.props
 f54aa3fa03b74931a7d640b51941d0253f1f95df  src/mono/Directory.Build.targets
@@ -1065,7 +1066,11 @@ b720bf592d0c4d9d786088d54bf4c8f69aa5f538  src/native/eventpipe/ep-thread.c
 bb2b6223a504f558926521219fef32b79b8ed512  src/native/eventpipe/ep-types.h
 746969028568893ecab25b9c67cfb00b690d024d  src/native/eventpipe/ep.c
 e82b247e4186baa6b5e99b233a5c0022b7d198f8  src/native/eventpipe/ep.h
+f80ee4a05a72cf4581a78df33b834ee32b8bb1ee  src/native/external/zlib-ng/cmake/detect-arch.cmake
 34926376e969ada8d1d1fb1fb9d81d9db46f8e08  src/native/inc/generatedumpflags.h
+cf8b2b47fbd67b53f88d57206ecf198069f3b2ee  src/native/libs/CMakeLists.txt
+7541132da7b188187fe28af4773eede0047642e2  src/native/libs/Common/pal_error_common.h
+1407d50e04d2c33f522111e73d761ad3fee73908  src/native/libs/System.Native/CMakeLists.txt
 04c49331036923c6e1a621045fc01aeb8d79a0e9  src/native/minipal/CMakeLists.txt
 f98c6ea31f919358fd6598859a9c66d252dea42e  src/native/minipal/UnicodeDataGenerator/Program.cs
 962ce8016a36a3bc90fc3ef9344421b8f5b2a770  src/native/minipal/UnicodeDataGenerator/UnicodeDataGenerator.csproj

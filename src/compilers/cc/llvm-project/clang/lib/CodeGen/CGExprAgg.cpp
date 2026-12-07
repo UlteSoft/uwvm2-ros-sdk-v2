@@ -233,7 +233,17 @@ public:
     EmitFinalDestCopy(E->getType(), Res);
   }
   void VisitCXXTryExpr(const CXXTryExpr *E) {
-    RValue Res = CGF.EmitHerbceptionTry(E);
+    ReturnValueSlot Slot;
+    if (!Dest.isIgnored() && !Dest.isVolatile() && !Dest.isPotentiallyAliased() &&
+        !Dest.requiresGCollection())
+      Slot = ReturnValueSlot(Dest.getAddress(), /*IsVolatile=*/false,
+                             /*IsUnused=*/false,
+                             Dest.isExternallyDestructed());
+    RValue Res = CGF.EmitHerbceptionTry(E, Slot);
+    if (!Slot.isNull() && Res.isAggregate() &&
+        Res.getAggregateAddress().getBasePointer() ==
+            Dest.getAddress().getBasePointer())
+      return;
     EmitFinalDestCopy(E->getType(), Res);
   }
   void VisitCXXCatchReturnFailureExpr(const CXXCatchReturnFailureExpr *E) {
@@ -1179,6 +1189,11 @@ static llvm::Value *EmitCompare(CGBuilderTy &Builder, CodeGenFunction &CGF,
            "member pointers may only be compared for equality");
     return CGF.CGM.getCXXABI().EmitMemberPointerComparison(
         CGF, LHS, RHS, MPT, /*IsInequality*/ false);
+  }
+
+  if (ArgTy->isPointerType()) {
+    LHS = CGF.getWasmAddressValue(LHS, ArgTy);
+    RHS = CGF.getWasmAddressValue(RHS, ArgTy);
   }
 
   // Compute the comparison instructions for the specified comparison kind.

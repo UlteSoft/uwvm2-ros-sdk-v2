@@ -16,7 +16,7 @@ const static AbiDetails mono_abi_details = {	\
 
 #ifdef MONO_CROSS_COMPILE
 
-#if TARGET_WASM
+#if TARGET_WASM && TARGET_SIZEOF_VOID_P == 4
 
 DECLARE_ABI_DETAILS (1, 2, 4, 8, 4, 8, 4)
 

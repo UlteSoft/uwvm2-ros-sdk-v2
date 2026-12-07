@@ -555,7 +555,9 @@ get_mem_manager_for_alcs (MonoAssemblyLoadContext **alcs, int nalcs)
 MonoMemoryManager*
 mono_mem_manager_get_generic (MonoImage **images, int nimages)
 {
-	MonoAssemblyLoadContext **alcs = g_newa (MonoAssemblyLoadContext*, nimages);
+	MonoAssemblyLoadContext *local_alcs [8];
+	MonoAssemblyLoadContext **alcs = nimages <= (int)G_N_ELEMENTS (local_alcs)
+		? local_alcs : g_new (MonoAssemblyLoadContext*, nimages);
 	int nalcs, j;
 
 	/* Collect the set of ALCs owning the images */
@@ -574,7 +576,10 @@ mono_mem_manager_get_generic (MonoImage **images, int nimages)
 			alcs [nalcs ++] = alc;
 	}
 
-	return get_mem_manager_for_alcs (alcs, nalcs);
+	MonoMemoryManager *result = get_mem_manager_for_alcs (alcs, nalcs);
+	if (alcs != local_alcs)
+		g_free (alcs);
+	return result;
 }
 
 /*
@@ -585,13 +590,17 @@ mono_mem_manager_get_generic (MonoImage **images, int nimages)
 MonoMemoryManager*
 mono_mem_manager_merge (MonoMemoryManager *mm1, MonoMemoryManager *mm2)
 {
-	MonoAssemblyLoadContext **alcs;
+	MonoAssemblyLoadContext *local_alcs [8];
 
 	// Common case
 	if (mm1 == mm2)
 		return mm1;
 
-	alcs = g_newa (MonoAssemblyLoadContext*, mm1->n_alcs + mm2->n_alcs);
+	size_t count = (size_t)mm1->n_alcs + mm2->n_alcs;
+	if (count > G_MAXINT32 || count > SIZE_MAX / sizeof (MonoAssemblyLoadContext*))
+		g_error ("Merged assembly load context list size is out of range");
+	MonoAssemblyLoadContext **alcs = count <= G_N_ELEMENTS (local_alcs)
+		? local_alcs : g_new (MonoAssemblyLoadContext*, count);
 
 	memcpy (alcs, mm1->alcs, sizeof (MonoAssemblyLoadContext*) * mm1->n_alcs);
 
@@ -606,7 +615,10 @@ mono_mem_manager_merge (MonoMemoryManager *mm1, MonoMemoryManager *mm2)
 		if (j == mm1->n_alcs)
 			alcs [nalcs ++] = mm2->alcs [i];
 	}
-	return get_mem_manager_for_alcs (alcs, nalcs);
+	MonoMemoryManager *result = get_mem_manager_for_alcs (alcs, nalcs);
+	if (alcs != local_alcs)
+		g_free (alcs);
+	return result;
 }
 
 /*

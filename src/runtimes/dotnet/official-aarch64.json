@@ -1,0 +1,68 @@
+{
+  "sdk_version": "10.0.404",
+  "runtime_version": "10.0.15",
+  "host": "linux-aarch64",
+  "archives": {
+    "dotnet-sdk": {
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-arm64.tar.gz",
+      "bytes": 235410674,
+      "sha256": "dcc820a4277ab6bb3f648c609d86f2a7912ba9a3d166545e7b95dff419c12f0f"
+    },
+    "Microsoft.NET.Runtime.WebAssembly.Wasi.Sdk": {
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.net.runtime.webassembly.wasi.sdk/10.0.15/microsoft.net.runtime.webassembly.wasi.sdk.10.0.15.nupkg",
+      "bytes": 4624198,
+      "sha256": "4f6cd3e6fcd39b212c953101614c7a219b7fc17e17663265fccfcc24d9d19091"
+    },
+    "Microsoft.NETCore.App.Runtime.Mono.wasi-wasm": {
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.mono.wasi-wasm/10.0.15/microsoft.netcore.app.runtime.mono.wasi-wasm.10.0.15.nupkg",
+      "bytes": 25678230,
+      "sha256": "2f455dd7678427ce8ed83f9e3d99fcaa32c09a10809552190d2bac67c6c4f1b3"
+    },
+    "Microsoft.NET.ILLink.Tasks": {
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.net.illink.tasks/10.0.15/microsoft.net.illink.tasks.10.0.15.nupkg",
+      "bytes": 1533411,
+      "sha256": "214a4264933e9143fc1c39ba31e37640d03b6b71b4ec834c21d2bc07987f2ed9"
+    },
+    "Microsoft.NETCore.App.Runtime.AOT.linux-arm64.Cross.wasi-wasm": {
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.aot.linux-arm64.cross.wasi-wasm/10.0.15/microsoft.netcore.app.runtime.aot.linux-arm64.cross.wasi-wasm.10.0.15.nupkg",
+      "bytes": 7086882,
+      "sha256": "3b531a11507d23ec99684ae56d3f22b22e0cfaaa42b4c1c3e8b95f19e5df6142"
+    }
+  },
+  "mono_llvm_sdk": {
+    "repository": "https://github.com/dotnet/llvm-project",
+    "commit": "2cfe42ea4a7fe364dcb197beca469af8edec0ad6",
+    "license": "Apache-2.0 WITH LLVM-exception",
+    "version": "19.1.0-alpha.1.25461.1",
+    "host": "linux-arm64",
+    "url": "https://pkgs.dev.azure.com/dnceng/9ee6d478-d288-47f7-aacc-f6e6d082ae6d/_packaging/299b99f1-f3f1-4630-81e2-4fb223c52e70/nuget/v3/flat2/runtime.linux-arm64.microsoft.netcore.runtime.mono.llvm.sdk/19.1.0-alpha.1.25461.1/runtime.linux-arm64.microsoft.netcore.runtime.mono.llvm.sdk.19.1.0-alpha.1.25461.1.nupkg",
+    "sha256": "0a507e26e9ef7c1c70a698ad07ed6c18a7b9fc8771ce97fa59490a50db902c09",
+    "bytes": 237227896
+  },
+  "host_icu": {
+    "package": "libicu72",
+    "version": "72.1-3+deb12u1",
+    "debian_arch": "arm64",
+    "url": "https://deb.debian.org/debian/pool/main/i/icu/libicu72_72.1-3+deb12u1_arm64.deb",
+    "bytes": 9202292,
+    "sha256": "4f5d892fd81110435e45ed0a5f1b12899d7ff989d51db283cbc043f5631646d8",
+    "members": {
+      "usr/lib/aarch64-linux-gnu/libicudata.so.72.1": {
+        "destination": "libicudata.so.72",
+        "sha256": "d0619595f7b31f7ee5210a2a195f0367fc7251e80a0489ce6405c31f6efea23d"
+      },
+      "usr/lib/aarch64-linux-gnu/libicui18n.so.72.1": {
+        "destination": "libicui18n.so.72",
+        "sha256": "8831af0ffb1a88a7ea751469acc39530e22d6dd5db96d3eebd8e0aeba54aa9bb"
+      },
+      "usr/lib/aarch64-linux-gnu/libicuuc.so.72.1": {
+        "destination": "libicuuc.so.72",
+        "sha256": "7796e0b797561d4e63693dcebf48b69342f96b22069486c83c850772ce8a9d45"
+      },
+      "usr/share/doc/libicu72/copyright": {
+        "destination": "COPYRIGHT",
+        "sha256": "5bbff5f646ce750ac0a347e7f91793279b7422a1119820b5f75d98879c201c68"
+      }
+    }
+  }
+}

@@ -226,6 +226,8 @@ typedef struct MonoAotOptions {
 	gboolean try_llvm;
 	gboolean llvm;
 	gboolean llvm_only;
+	gboolean wasm_memtag;
+	unsigned wasm_adm_bits;
 	int nthreads;
 	int ntrampolines;
 	int nrgctx_trampolines;
@@ -7972,9 +7974,6 @@ emit_klass_info (MonoAotCompile *acfg, guint32 token)
 		return res;
 	}
 
-	buf_size = 10240 + (m_class_get_vtable_size (klass) * 16);
-	p = buf = (guint8 *)g_malloc (buf_size);
-
 	g_assert (klass);
 
 	mono_class_init_internal (klass);
@@ -7983,6 +7982,8 @@ emit_klass_info (MonoAotCompile *acfg, guint32 token)
 	g_assert (m_class_is_nested_classes_inited (klass));
 
 	mono_class_setup_vtable (klass);
+	int vtable_size = m_class_get_vtable_size (klass);
+	MonoMethod **klass_vtable = m_class_get_vtable (klass);
 
 	/*
 	 * Emit all the information which is required for creating vtables so
@@ -7992,25 +7993,28 @@ emit_klass_info (MonoAotCompile *acfg, guint32 token)
 
 	no_special_static = !mono_class_has_special_static_fields (klass);
 
-	/* Check whenever we have enough info to encode the vtable */
-	cant_encode = FALSE;
-	MonoMethod **klass_vtable = m_class_get_vtable (klass);
-	for (i = 0; i < m_class_get_vtable_size (klass); ++i) {
+	/* A generic definition or a failed class has no cached class record.
+	 * Interface setup may also leave a class without a materialized table. */
+	cant_encode = mono_class_is_gtd (klass) || mono_class_has_failure (klass) || (vtable_size && !klass_vtable);
+	for (i = 0; !cant_encode && i < vtable_size; ++i) {
 		MonoMethod *cm = klass_vtable [i];
-
-		if (cm && mono_method_signature_internal (cm)->is_inflated && !g_hash_table_lookup (acfg->token_info_hash, cm))
-			cant_encode = TRUE;
+		if (cm) {
+			MonoMethodSignature *sig = mono_method_signature_internal (cm);
+			cant_encode = !sig || (sig->is_inflated && !g_hash_table_lookup (acfg->token_info_hash, cm));
+		}
 	}
 
 	mono_class_has_finalizer (klass);
 	if (mono_class_has_failure (klass))
 		cant_encode = TRUE;
 
-	if (mono_class_is_gtd (klass) || cant_encode) {
+	buf_size = cant_encode ? 16 : 10240 + (vtable_size * 16);
+	p = buf = (guint8 *)g_malloc (buf_size);
+	if (cant_encode) {
 		encode_value (-1, p, &p);
 	} else {
 		gboolean has_nested = mono_class_get_nested_classes_property (klass) != NULL;
-		encode_value (m_class_get_vtable_size (klass), p, &p);
+		encode_value (vtable_size, p, &p);
 		encode_value ((m_class_has_deferred_failure (klass) << 10) | (m_class_has_weak_fields (klass) << 9) | (mono_class_is_gtd (klass) ? (1 << 8) : 0) | (no_special_static << 7) | (m_class_has_static_refs (klass) << 6) | (m_class_has_references (klass) << 5) | ((m_class_is_blittable (klass) << 4) | (has_nested ? 1 : 0) << 3) | (m_class_has_cctor (klass) << 2) | (m_class_has_finalize (klass) << 1) | m_class_is_ghcimpl (klass), p, &p);
 		if (m_class_has_cctor (klass))
 			encode_method_ref (acfg, mono_class_get_cctor (klass), p, &p);
@@ -8022,7 +8026,7 @@ emit_klass_info (MonoAotCompile *acfg, guint32 token)
 		encode_value (m_class_get_packing_size (klass), p, &p);
 		encode_value (m_class_get_min_align (klass), p, &p);
 
-		for (i = 0; i < m_class_get_vtable_size (klass); ++i) {
+		for (i = 0; i < vtable_size; ++i) {
 			MonoMethod *cm = klass_vtable [i];
 
 			if (cm)
@@ -8910,6 +8914,17 @@ mono_aot_parse_options (const char *aot_options, MonoAotOptions *opts)
 			opts->outfile = g_strdup (arg + strlen ("outfile="));
 		} else if (str_begins_with (arg, "llvm-outfile=")) {
 			opts->llvm_outfile = g_strdup (arg + strlen ("llvm-outfile="));
+		} else if (str_begins_with (arg, "wasm-adm-bits=")) {
+			const char *value = arg + strlen ("wasm-adm-bits=");
+			char *end;
+			unsigned long bits = strtoul (value, &end, 10);
+			if (value [0] < '0' || value [0] > '9' || *end || bits >= 64) {
+				fprintf (stderr, "Invalid wasm-adm-bits value: %s\n", value);
+				exit (1);
+			}
+			opts->wasm_adm_bits = (unsigned)bits;
+		} else if (!strcmp (arg, "wasm-memtag")) {
+			opts->wasm_memtag = TRUE;
 		} else if (str_begins_with (arg, "export-symbols-outfile=")) {
 			opts->export_symbols_outfile = g_strdup (arg + strlen ("export-symbols-outfile="));
 		} else if (str_begins_with (arg, "trimming-eligible-methods-outfile=")) {
@@ -9153,6 +9168,8 @@ mono_aot_parse_options (const char *aot_options, MonoAotOptions *opts)
 			printf ("    llvmonly                             - \n");
 			printf ("    llvm-outfile=<string>                - \n");
 			printf ("    llvm-path=<string>                   - \n");
+			printf ("    wasm-adm-bits=<value>                - Record the Wasm primary-memory address mask width.\n");
+			printf ("    wasm-memtag                          - Mark Wasm LLVM bitcode for WROS memory tagging.\n");
 			printf ("    msym-dir=<string>                    - \n");
 			printf ("    mtriple                              - \n");
 			printf ("    nimt-trampolines=<value>             - \n");
@@ -15097,6 +15114,27 @@ aot_assembly (MonoAssembly *ass, guint32 jit_opts, MonoAotOptions *aot_options)
 		}
 	}
 
+	if (acfg->aot_opts.wasm_adm_bits || acfg->aot_opts.wasm_memtag) {
+#if defined(ENABLE_LLVM) && defined(TARGET_WASM)
+		if (!acfg->llvm || !acfg->aot_opts.llvm_only || !acfg->aot_opts.asm_only || !acfg->aot_opts.llvm_outfile) {
+			aot_printerrf (acfg, "Wasm ADM and MTE require LLVM-only output with asmonly and llvm-outfile.\n");
+			return 1;
+		}
+		if (acfg->aot_opts.wasm_adm_bits >= TARGET_SIZEOF_VOID_P * 8 ||
+		    (acfg->aot_opts.wasm_memtag && acfg->aot_opts.wasm_adm_bits < 4)) {
+			aot_printerrf (acfg, "Invalid Wasm ADM width for the selected pointer size or MTE mode.\n");
+			return 1;
+		}
+		if (acfg->aot_opts.wasm_memtag && !acfg->aot_opts.interp) {
+			aot_printerrf (acfg, "WasmMTE requires interpreter support for dynamically sized managed stack allocations.\n");
+			return 1;
+		}
+#else
+		aot_printerrf (acfg, "Wasm ADM and MTE require a Wasm LLVM AOT compiler.\n");
+		return 1;
+#endif
+	}
+
 	if (mono_aot_mode_is_full (&acfg->aot_opts)) {
 		acfg->flags = (MonoAotFileFlags)(acfg->flags | MONO_AOT_FILE_FLAG_FULL_AOT);
 		acfg->is_full_aot = TRUE;
@@ -15268,6 +15306,8 @@ aot_assembly (MonoAssembly *ass, guint32 jit_opts, MonoAotOptions *aot_options)
 			flags = (LLVMModuleFlags)(flags | LLVM_MODULE_FLAG_LLVM_ONLY);
 		if (acfg->aot_opts.interp)
 			flags = (LLVMModuleFlags)(flags | LLVM_MODULE_FLAG_INTERP);
+		if (acfg->aot_opts.wasm_memtag)
+			flags = (LLVMModuleFlags)(flags | LLVM_MODULE_FLAG_WASM_MEMTAG);
 		mono_llvm_create_aot_module (acfg->image->assembly, acfg->global_prefix, acfg->nshared_got_entries, flags);
 
 		add_lazy_init_wrappers (acfg);
@@ -15653,7 +15693,8 @@ emit_aot_image (MonoAotCompile *acfg)
 
 #ifdef ENABLE_LLVM
 	if (acfg->llvm)
-		mono_llvm_emit_aot_module (acfg->bc_fname, g_path_get_basename (acfg->image->name));
+		mono_llvm_emit_aot_module (acfg->bc_fname, g_path_get_basename (acfg->image->name),
+			acfg->aot_opts.wasm_adm_bits);
 #endif
 
 	emit_library_info (acfg);

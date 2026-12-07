@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/JetBrains/kotlin",
+  "tag": "v2.2.21",
+  "commit": "2146684dcba708e5a304758b41a9e4ec9c7eff71",
+  "license": "Apache-2.0",
+  "license_path": "license/LICENSE.txt",
+  "local_changes": [],
+  "download": {
+    "url": "https://github.com/JetBrains/kotlin/releases/download/v2.2.21/kotlin-compiler-2.2.21.zip",
+    "bytes": 78710880,
+    "sha256": "a623871f1cd9c938946948b70ef9170879f0758043885bbd30c32f024e511714"
+  }
+}

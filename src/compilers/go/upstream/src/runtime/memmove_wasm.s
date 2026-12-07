@@ -3,6 +3,7 @@
 // license that can be found in the LICENSE file.
 
 #include "textflag.h"
+#include "wasm_addr.h"
 
 // See memmove Go doc for important implementation constraints.
 
@@ -13,10 +14,10 @@ TEXT runtime·memmove(SB), NOSPLIT, $0-24
 	MOVD n+16(FP), R2
 
 	Get R0
-	I32WrapI64
+	WasmAddrFromI64
 	Get R1
-	I32WrapI64
+	WasmAddrFromI64
 	Get R2
-	I32WrapI64
+	WasmAddrFromI64
 	MemoryCopy
 	RET

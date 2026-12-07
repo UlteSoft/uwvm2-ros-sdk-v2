@@ -103,9 +103,8 @@ static std::string getOutputPath() {
     extension = target.dll_ext.ptr;
   } else if (triple.isOSWindows()) {
     extension = "exe";
-  } else if (triple.getArch() == llvm::Triple::wasm32 ||
-             triple.getArch() == llvm::Triple::wasm64) {
-    extension = "wasm";
+  } else if (triple.isWasm()) {
+    extension = triple.isOSEmscripten() ? "js" : "wasm";
   }
 
   if (global.params.exefile.length) {
@@ -192,14 +191,10 @@ static std::vector<std::string> getDefaultLibNames() {
 
 //////////////////////////////////////////////////////////////////////////////
 
-llvm::Optional<std::vector<std::string>> getExplicitPlatformLibs() {
+std::optional<std::vector<std::string>> getExplicitPlatformLibs() {
   if (platformLib.getNumOccurrences() > 0)
     return parseLibNames(platformLib);
-#if LDC_LLVM_VER < 1600
-  return llvm::None;
-#else
   return std::nullopt;
-#endif
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -222,9 +217,9 @@ cl::boolOrDefault linkFullyStatic() { return staticFlag; }
 bool linkAgainstSharedDefaultLibs() {
   // -static enforces static default libs.
   // Default to shared default libs for DLLs.
-  return staticFlag != cl::BOU_TRUE &&
-         (linkDefaultLibShared == cl::BOU_TRUE ||
-          (linkDefaultLibShared == cl::BOU_UNSET && global.params.dll));
+  return staticFlag != cl::boolOrDefault::BOU_TRUE &&
+         (linkDefaultLibShared == cl::boolOrDefault::BOU_TRUE ||
+          (linkDefaultLibShared == cl::boolOrDefault::BOU_UNSET && global.params.dll));
 }
 
 //////////////////////////////////////////////////////////////////////////////

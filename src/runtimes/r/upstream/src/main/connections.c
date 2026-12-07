@@ -1507,6 +1507,7 @@ static int fifo_fgetc_internal(Rconnection con)
 
 #endif // WIN32
 
+#if (defined(HAVE_MKFIFO) && defined(HAVE_FCNTL_H)) || defined(_WIN32)
 static Rconnection newfifo(const char *description, const char *mode)
 {
     Rconnection new;
@@ -1544,6 +1545,8 @@ static Rconnection newfifo(const char *description, const char *mode)
     }
     return new;
 }
+
+#endif
 
 static void cend_con_destroy(void *data)
 {

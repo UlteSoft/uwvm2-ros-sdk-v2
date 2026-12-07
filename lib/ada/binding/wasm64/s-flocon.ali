@@ -1,0 +1,31 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm64-unknown-wasi
+P
+
+RN
+
+U system.float_control%b  s-flocon.adb		ebbca372 NE OL PK
+W system%s		system.ads		system.ali
+
+U system.float_control%s  s-flocon.ads		7ad604c9 BN NE OL PU PK
+W system%s		system.ads		system.ali
+
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-flocon.ads		20000101000000 e0fc433c system.float_control%s
+D s-flocon.adb		20000101000000 0b40e04e system.float_control%b
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [reset system__float_control 39 14 none]
+X 1 system.ads
+65K9*System 173e11 2|34r9 59r5 3|35r14 46r5
+X 2 s-flocon.ads
+34K16*Float_Control 1|65k9 2|59l12 59e25 3|35b21 46l12 46t25
+39U14*Reset 40r19 3|41b14 44l8 44t13
+

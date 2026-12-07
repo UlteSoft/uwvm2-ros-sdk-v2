@@ -3,61 +3,73 @@
   "host": "linux-x86_64",
   "packages": {
     "clang": {
-      "bytes": 94096304,
-      "compressed_bytes": 25407624,
-      "compressed_sha256": "058dc811b59fff14952b0fd65aeebdc6904b2826c1b4b65f0d05844387f8b56e",
       "format": "tar.xz",
-      "host": "linux-x86_64",
       "member": "clang",
-      "path": "bin/packages/linux-x86_64/wrcc/clang.tar.xz",
-      "sha256": "2974c4cf12d71dae8adf08585f866ed2c7dadbbf34f2e4e4192a820744a6ecd8"
+      "compressed_bytes": 25454188,
+      "compressed_sha256": "b80a6d3bc01617d2b97268b8bfa9731913a3a2f9e796071e0a9a9fed648bb935",
+      "bytes": 94208816,
+      "sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "host": "linux-x86_64",
+      "path": "bin/packages/linux-x86_64/wrcc/clang-b80a6d3bc01617d2b972.tar.xz"
     },
     "llvm-ar": {
-      "bytes": 6037032,
-      "compressed_bytes": 1601048,
-      "compressed_sha256": "ee9dddbe82253663d02b82ea087283cadcdca8a0d98c98f228f33e5fc497df50",
       "format": "tar.xz",
-      "host": "linux-x86_64",
       "member": "llvm-ar",
-      "path": "bin/packages/linux-x86_64/wrcc/llvm-ar.tar.xz",
-      "sha256": "3ac3b52a37acd5c7933dff6380dc0acec016644ca0d3709c13ec991e05a52dd0"
+      "compressed_bytes": 1605768,
+      "compressed_sha256": "e6ef5a23ed66beaee5422d11a99de852c265f0af3be087520421e703052c3236",
+      "bytes": 6049368,
+      "sha256": "0240fab62d9b2c36f4cb64445a36e41e532305d7b752c06c305d0a9a66544791",
+      "host": "linux-x86_64",
+      "path": "bin/packages/linux-x86_64/wrcc/llvm-ar-e6ef5a23ed66beaee542.tar.xz"
     },
     "wasm-ld": {
-      "bytes": 49859032,
-      "compressed_bytes": 14196880,
-      "compressed_sha256": "4881ba27a4a30f1b0035838b72a471774c4cec881ce4a145931b583ec0fbb40c",
       "format": "tar.xz",
-      "host": "linux-x86_64",
       "member": "wasm-ld",
-      "path": "bin/packages/linux-x86_64/wrcc/wasm-ld.tar.xz",
-      "sha256": "51299b4068033e9785caa170acc1f065b7ef974900536cbc412fcb01f9569d1c"
+      "compressed_bytes": 14238688,
+      "compressed_sha256": "48ea2938d06894b550aad332de3ae1661f8ff5682595131783726599f0beeebe",
+      "bytes": 49973480,
+      "sha256": "85f7642cf61e6d73d09ac39c377c5dfd00418c4d69d4d93e11736da2a3de764e",
+      "host": "linux-x86_64",
+      "path": "bin/packages/linux-x86_64/wrcc/wasm-ld-48ea2938d06894b550aa.tar.xz"
     },
     "wrwat": {
       "format": "tar.xz",
       "member": "wrwat",
-      "compressed_bytes": 724380,
-      "compressed_sha256": "1cb9692aaf96f7c0fd6ff99f1b2b8b372e52b5d2e199c7d5127978191d7ba35d",
-      "bytes": 3379368,
-      "sha256": "f39cb97af211322990c0fcfbdb42a01b7113d3c7928fa45e9f9d0516f7b4986c",
+      "compressed_bytes": 769832,
+      "compressed_sha256": "c13a3be51249bb418d1d4b920c2d312ecf6c9d4386a88725a4668832bd878b9a",
+      "bytes": 3553768,
+      "sha256": "284f19dab87ba745d93cedd3b264a12740aa960221ecf55f0454e3674da0c6fb",
       "path": "bin/packages/linux-x86_64/wrwat/wrwat.tar.xz"
     },
     "wrrs": {
-      "bytes": 67904,
-      "compressed_bytes": 25504,
-      "compressed_sha256": "ed3689868ebfd06651c6497c081d90db1d3e876c8653fa96fb74dfd8bbd4db2a",
+      "bytes": 13024,
+      "compressed_bytes": 5076,
+      "compressed_sha256": "0cc10dd0771a55d3f296ca9180a02d10eb8f7e80b6f56d98939428d1bbd895a0",
       "format": "tar.xz",
       "member": "wrrs",
-      "path": "bin/packages/linux-x86_64/wrrs/wrrs-ed3689868ebfd06651c6.tar.xz",
-      "sha256": "ee0e171194012efc4beb9ac4b6b29a28ce7bdd6e67d105da559b33759df049b9"
+      "path": "bin/packages/linux-x86_64/wrrs/wrrs-0cc10dd0771a55d3f296.tar.xz",
+      "sha256": "b768f7085492600ea08290569a364332e8fee964254eaa759d3194b82a0a05d3"
     },
     "wrrs-librustc-driver-aff9448c053be314-so": {
-      "bytes": 152465104,
-      "compressed_bytes": 41567080,
-      "compressed_sha256": "8a99747417c5699f26f0c3689e9d16827133dab1145e03642eae58e08527838f",
+      "bytes": 152492400,
+      "compressed_bytes": 41573628,
+      "compressed_sha256": "d325317e67517f21ad512b3f3878d482c8dad12155c239e0749fb2bf291ff42e",
       "format": "tar.xz",
       "member": "wrrs-librustc-driver-aff9448c053be314-so",
-      "path": "bin/packages/linux-x86_64/wrrs/wrrs-librustc-driver-aff9448c053be314-so-8a99747417c5699f26f0.tar.xz",
-      "sha256": "002f2f423911cad122cc20cc6bb0672e788dfe734cbb62240d696b1db1b277db"
+      "path": "bin/packages/linux-x86_64/wrrs/wrrs-librustc-driver-aff9448c053be314-so-d325317e67517f21ad51.tar.xz",
+      "sha256": "c10fd4d8008de11f75ce746c7c8058f7b4c4bcbe7a3db2f0c55b4c633972f155"
+    },
+    "wrrs-clang-memtag": {
+      "format": "tar.xz",
+      "member": "clang-rust-memtag",
+      "compressed_bytes": 25458300,
+      "compressed_sha256": "15fbc8cf15ffdb2536f0a1c9d7f7dfa38de51f44323b39734f876ae4b1a724f1",
+      "bytes": 94241840,
+      "sha256": "8bd62b9deacfe06a8ccee003782588ec11e80249bae415484c9eff43c1813337",
+      "path": "bin/packages/linux-x86_64/wrrs/wrrs-clang-memtag-15fbc8cf15ffdb2536f0.tar.xz",
+      "sources": "src/compilers/cc/llvm-project",
+      "recipe": "src/compilers/cc/rebuild.py",
+      "stack_tagger_sha256": "5f6681d02c2956f7301625d7d1ba265c58c8a286d42a15eff2dd6a1ce3ad79b6"
     }
   },
   "selections": {
@@ -82,23 +94,7 @@
         "src/compilers/cc/distribution/licenses",
         "include/sysroot/c",
         "include/sysroot/c++",
-        "share/toolchains/portable/sysroots",
-        "lib/wasm32-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm32-wasip1/core3.0-eh-mte",
-        "lib/wasm32-wasip1/core3.0-eh-nomte",
-        "lib/wasm32-wasip1/core3.0-noeh-mte",
-        "lib/wasm32-wasip1/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1/core3.0-eh-mte",
-        "lib/wasm64-wasip1/core3.0-eh-nomte",
-        "lib/wasm64-wasip1/core3.0-noeh-mte",
-        "lib/wasm64-wasip1/core3.0-noeh-nomte"
+        "share/toolchains/portable/sysroots"
       ],
       "source_roots": [
         "src/compilers/cc",
@@ -114,23 +110,7 @@
       "binary_support_roots": [
         "include/sysroot/c",
         "include/sysroot/c++",
-        "share/toolchains/portable/sysroots",
-        "lib/wasm32-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm32-wasip1/core3.0-eh-mte",
-        "lib/wasm32-wasip1/core3.0-eh-nomte",
-        "lib/wasm32-wasip1/core3.0-noeh-mte",
-        "lib/wasm32-wasip1/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1/core3.0-eh-mte",
-        "lib/wasm64-wasip1/core3.0-eh-nomte",
-        "lib/wasm64-wasip1/core3.0-noeh-mte",
-        "lib/wasm64-wasip1/core3.0-noeh-nomte"
+        "share/toolchains/portable/sysroots"
       ]
     },
     "cpp": {
@@ -155,23 +135,7 @@
         "src/compilers/cc/distribution/licenses",
         "include/sysroot/c",
         "include/sysroot/c++",
-        "share/toolchains/portable/sysroots",
-        "lib/wasm32-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm32-wasip1/core3.0-eh-mte",
-        "lib/wasm32-wasip1/core3.0-eh-nomte",
-        "lib/wasm32-wasip1/core3.0-noeh-mte",
-        "lib/wasm32-wasip1/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1/core3.0-eh-mte",
-        "lib/wasm64-wasip1/core3.0-eh-nomte",
-        "lib/wasm64-wasip1/core3.0-noeh-mte",
-        "lib/wasm64-wasip1/core3.0-noeh-nomte"
+        "share/toolchains/portable/sysroots"
       ],
       "source_roots": [
         "src/compilers/cc",
@@ -187,23 +151,7 @@
       "binary_support_roots": [
         "include/sysroot/c",
         "include/sysroot/c++",
-        "share/toolchains/portable/sysroots",
-        "lib/wasm32-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm32-wasip1/core3.0-eh-mte",
-        "lib/wasm32-wasip1/core3.0-eh-nomte",
-        "lib/wasm32-wasip1/core3.0-noeh-mte",
-        "lib/wasm32-wasip1/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1/core3.0-eh-mte",
-        "lib/wasm64-wasip1/core3.0-eh-nomte",
-        "lib/wasm64-wasip1/core3.0-noeh-mte",
-        "lib/wasm64-wasip1/core3.0-noeh-nomte"
+        "share/toolchains/portable/sysroots"
       ]
     },
     "wat": {
@@ -231,298 +179,6 @@
         "src/compilers/wrwat/release/linux-x86_64.json": "third-parties/wat-mte/release.json"
       }
     },
-    "as": {
-      "artifacts": {},
-      "support_roots": [
-        "src/compilers/sdk_layout.py",
-        "src/compilers/script_command.py",
-        "src/compilers/as/compile.mjs",
-        "src/compilers/as/driver.py",
-        "src/compilers/as/driver_lowering.mjs",
-        "src/compilers/as/staging.ts",
-        "src/compilers/as/compiler",
-        "src/compilers/as/compiler.json",
-        "src/compilers/as/licenses",
-        "src/compilers/as/UPSTREAM.json",
-        "src/compilers/cc/policy/imports.py",
-        "src/compilers/cc/policy/artifacts.py",
-        "src/compilers/node/UPSTREAM.json",
-        "src/compilers/node/upstream/LICENSE",
-        "src/compilers/official_dist.py"
-      ],
-      "source_roots": [
-        "src/compilers/as/upstream",
-        "src/compilers/as/fixtures",
-        "src/compilers/as/prove_imports.py",
-        "src/compilers/as/README.md",
-        "src/compilers/node"
-      ],
-      "support_map": {
-        "src/compilers/script_command.py": "bin/wras"
-      },
-      "host_tools": {}
-    },
-    "js": {
-      "artifacts": {},
-      "support_roots": [
-        "src/compilers/sdk_layout.py",
-        "src/compilers/script_command.py",
-        "src/compilers/js/driver.py",
-        "src/compilers/js/entry.c",
-        "src/compilers/js/quickjs"
-      ],
-      "source_roots": [
-        "src/compilers/js/prove_imports.py",
-        "src/compilers/js/README.md"
-      ],
-      "support_map": {
-        "src/compilers/script_command.py": "bin/wrjs"
-      },
-      "native_backend": "c"
-    },
-    "typescript": {
-      "artifacts": {},
-      "support_roots": [
-        "src/compilers/sdk_layout.py",
-        "src/compilers/script_command.py",
-        "src/compilers/typescript/driver.py",
-        "src/compilers/typescript/compile.cjs",
-        "src/compilers/typescript/compiler",
-        "src/compilers/typescript/release.json",
-        "src/compilers/typescript/LICENSE.txt",
-        "src/compilers/typescript/ThirdPartyNoticeText.txt",
-        "src/compilers/typescript/UPSTREAM.json",
-        "src/compilers/js/driver.py",
-        "src/compilers/js/entry.c",
-        "src/compilers/js/quickjs",
-        "src/compilers/node/UPSTREAM.json",
-        "src/compilers/node/upstream/LICENSE",
-        "src/compilers/official_dist.py"
-      ],
-      "source_roots": [
-        "src/compilers/typescript/upstream",
-        "src/compilers/typescript/README.md",
-        "src/compilers/js/README.md",
-        "src/compilers/js/prove_imports.py",
-        "src/compilers/node"
-      ],
-      "support_map": {
-        "src/compilers/script_command.py": "bin/wrts"
-      },
-      "native_backend": "c",
-      "host_tools": {}
-    },
-    "rust": {
-      "artifacts": {
-        "wrrs": [
-          "bin/wrrs",
-          "bin/rustc"
-        ],
-        "wrrs-librustc-driver-aff9448c053be314-so": [
-          "lib/librustc_driver-aff9448c053be314.so"
-        ]
-      },
-      "host_tools": {
-        "clang": [
-          "share/toolchains/portable/bin/clang"
-        ],
-        "wasm-ld": [
-          "share/toolchains/portable/bin/wasm-ld",
-          "lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
-        ]
-      },
-      "support_roots": [
-        "src/abi/contract.json",
-        "src/compilers/cc/policy",
-        "src/compilers/rust/lower.py",
-        "src/compilers/rust/runtime.rs",
-        "src/compilers/rust/UPSTREAM.json",
-        "src/compilers/rust/upstream/LICENSE-MIT",
-        "src/compilers/rust/upstream/LICENSE-APACHE",
-        "src/compilers/rust/upstream/LICENSES",
-        "src/compilers/rust/upstream/COPYRIGHT",
-        "src/compilers/rust/upstream/license-metadata.json",
-        "src/compilers/rust/upstream/library/core",
-        "src/compilers/rust/upstream/library/compiler-builtins/compiler-builtins",
-        "src/compilers/rust/upstream/library/stdarch/crates/core_arch",
-        "src/compilers/rust/upstream/library/portable-simd/crates/core_simd",
-        "src/compilers/rust/upstream/library/compiler-builtins/libm",
-        "lib/wasm32-wasip1/core3.0-eh-mte/libc++abi.a",
-        "lib/wasm32-wasip1/core3.0-eh-mte/libunwind.a",
-        "lib/wasm32-wasip1/core3.0-eh-mte/libc.a",
-        "lib/wasm32-wasip1/core3.0-eh-mte/libclang_rt.builtins.a",
-        "lib/wasm64-wasip1/core3.0-eh-mte/libc++abi.a",
-        "lib/wasm64-wasip1/core3.0-eh-mte/libunwind.a",
-        "lib/wasm64-wasip1/core3.0-eh-mte/libc.a",
-        "lib/wasm64-wasip1/core3.0-eh-mte/libclang_rt.builtins.a",
-        "src/compilers/cc/distribution/licenses",
-        "src/compilers/rust/upstream/library/compiler-builtins/LICENSE.txt",
-        "src/compilers/rust/upstream/library/portable-simd/LICENSE-APACHE",
-        "src/compilers/rust/upstream/library/portable-simd/LICENSE-MIT",
-        "src/compilers/rust/upstream/library/stdarch/LICENSE-APACHE",
-        "src/compilers/rust/upstream/library/stdarch/LICENSE-MIT"
-      ],
-      "source_roots": [
-        "src/compilers/rust",
-        "src/compilers/package_native.py",
-        "src/compilers/official_dist.py",
-        "install/install.py"
-      ],
-      "support_map": {
-        "src/abi/contract.json": "share/abi/ros.json",
-        "src/compilers/cc/policy": "install",
-        "src/compilers/cc/distribution/licenses": "share/toolchains/portable/licenses"
-      },
-      "system_libraries": [
-        "ld-linux-x86-64.so.2",
-        "libc.so.6",
-        "libgcc_s.so.1",
-        "libm.so.6",
-        "libstdc++.so.6",
-        "libz.so.1"
-      ]
-    },
-    "go": {
-      "artifacts": {},
-      "native_outputs": {
-        "go-asm": [
-          "share/toolchains/go/asm"
-        ],
-        "go-compile": [
-          "share/toolchains/go/compile"
-        ],
-        "go-link": [
-          "share/toolchains/go/link"
-        ],
-        "go-wrgo": [
-          "bin/wrgo"
-        ]
-      },
-      "release_record": "bin/packages/linux-x86_64/wrgo/go/native.json",
-      "source_roots": [
-        "src/compilers/go",
-        "src/compilers/package_native.py"
-      ],
-      "support_roots": [
-        "src/compilers/go/host_package.py",
-        "src/compilers/go/rebuild.py",
-        "src/compilers/go/test-fixtures.json",
-        "src/compilers/go/upstream.json",
-        "src/compilers/go/upstream/LICENSE",
-        "src/compilers/go/upstream/PATENTS",
-        "src/compilers/go/upstream/src/cmd/internal/obj/wasm/a.out.go",
-        "src/compilers/go/upstream/src/cmd/internal/obj/wasm/anames.go",
-        "src/compilers/go/upstream/src/cmd/internal/obj/wasm/wasmobj.go",
-        "src/compilers/go/upstream/src/cmd/link/internal/wasm/asm.go",
-        "src/compilers/go/upstream/src/runtime/panic.go",
-        "src/compilers/go/upstream/src/runtime/panic_wros_default.go",
-        "src/compilers/go/upstream/src/runtime/panic_wros_wasm.go",
-        "src/compilers/go/upstream/src/runtime/panic_wros_wasm.s",
-        "src/compilers/go/upstream/src/runtime/stack.go",
-        "src/compilers/go/upstream/src/runtime/stack_wros_default.go",
-        "src/compilers/go/upstream/src/runtime/stack_wros_wasm.go",
-        "src/compilers/go/upstream/src/runtime/stack_wros_wasm.s",
-        "src/compilers/official_dist.py",
-        "src/compilers/go/test_fixtures.py"
-      ]
-    },
-    "tinygo": {
-      "artifacts": {},
-      "host_tools": {
-        "clang": [
-          "share/toolchains/tinygo-llvm/clang"
-        ],
-        "wasm-ld": [
-          "share/toolchains/tinygo-llvm/wasm-ld"
-        ]
-      },
-      "llvm_source_roots": [
-        "src/compilers/cc/llvm-project/llvm",
-        "src/compilers/cc/llvm-project/cmake",
-        "src/compilers/cc/llvm-project/libc",
-        "src/compilers/cc/llvm-project/third-party"
-      ],
-      "native_outputs": {
-        "tinygo-prepare-ir": [
-          "share/toolchains/tinygo-llvm/prepare-ir"
-        ],
-        "tinygo-wrtg": [
-          "bin/wrtg"
-        ]
-      },
-      "release_record": "bin/packages/linux-x86_64/wrgo/tinygo/native.json",
-      "source_roots": [
-        "src/compilers/tinygo",
-        "src/compilers/go/command",
-        "src/compilers/package_native.py"
-      ],
-      "support_roots": [
-        "src/compilers/cc/distribution/licenses",
-        "src/compilers/go/host_package.py",
-        "src/compilers/go/rebuild.py",
-        "src/compilers/go/test-fixtures.json",
-        "src/compilers/go/upstream/LICENSE",
-        "src/compilers/go/upstream/PATENTS",
-        "src/compilers/tinygo/runtime",
-        "src/compilers/tinygo/upstream.json",
-        "src/compilers/tinygo/upstream/LICENSE",
-        "src/compilers/tinygo/upstream/src/runtime/arch_tinygowasm.go",
-        "src/compilers/tinygo/upstream/src/runtime/gc_blocks.go",
-        "src/compilers/tinygo/upstream/src/runtime/gc_blocks_wros.go",
-        "src/compilers/tinygo/upstream/src/runtime/gc_wros.go",
-        "src/compilers/tinygo/upstream/src/runtime/gc_wros_default.go",
-        "src/compilers/tinygo/upstream/src/runtime/panic.go",
-        "src/compilers/tinygo/upstream/src/runtime/panic_unwind.go",
-        "src/compilers/tinygo/upstream/src/runtime/panic_wros.go",
-        "src/compilers/tinygo/upstream/src/runtime/panic_wros_default.go",
-        "src/compilers/tinygo/upstream/src/runtime/runtime_tinygowasm.go",
-        "src/compilers/tinygo/upstream/src/runtime/runtime_wasip1.go",
-        "src/compilers/tinygo/upstream/src/runtime/runtime_wros_io.go",
-        "src/compilers/tinygo/upstream/src/runtime/runtime_wros_wasip1.go",
-        "src/compilers/official_dist.py",
-        "src/compilers/go/test_fixtures.py",
-        "src/compilers/go/upstream.json"
-      ]
-    },
-    "py": {
-      "artifacts": {},
-      "native_backend": "c",
-      "binary_support_roots": [
-        "lib/wasm32-wasip1/cpython3.14",
-        "bin/packages/wasm32-wasip1/wrpy/core3.0-eh-mte",
-        "src/runtimes/cpython/config/wasm32-wasip1",
-        "share/uwros/cpython/wasm32-wasip1/producer.json"
-      ],
-      "source_roots": [
-        "src/runtimes/cpython/upstream",
-        "src/runtimes/cpython/upstream.sha256",
-        "src/runtimes/cpython/freeze_encodings.py",
-        "src/runtimes/cpython/runtime_paths.mk"
-      ],
-      "support_map": {
-        "src/compilers/py/wrpy.py": "bin/wrpy.py",
-        "bin/packages/wasm32-wasip1/wrpy/core3.0-eh-mte": "shared/wasm32-wasip1/core3.0-eh-mte"
-      },
-      "support_roots": [
-        "src/compilers/py/wrpy.py",
-        "src/compilers/cc/wasi-libc/libc-bottom-half/sources/preopens.c",
-        "src/compilers/cc/wasi-libc/libc-top-half/musl/src/internal/lock.h",
-        "src/runtimes/cpython/build_runtime.py",
-        "src/runtimes/cpython/upstream.json",
-        "src/runtimes/cpython/upstream/LICENSE",
-        "src/runtimes/cpython/upstream/Include",
-        "src/runtimes/cpython/upstream/Lib",
-        "src/runtimes/cpython/link.py",
-        "src/runtimes/cpython/entry.c",
-        "src/runtimes/cpython/bundle.py",
-        "src/runtimes/cpython/bootstrap.py",
-        "src/runtimes/cpython/wasip1.py",
-        "lib/wasm32-wasip1/cpython3.14",
-        "bin/packages/wasm32-wasip1/wrpy/core3.0-eh-mte",
-        "src/runtimes/cpython/config/wasm32-wasip1",
-        "share/uwros/cpython/wasm32-wasip1/producer.json"
-      ]
-    },
     "objc": {
       "artifacts": {
         "clang": [
@@ -549,24 +205,61 @@
         "include/sysroot/c",
         "include/sysroot/c++",
         "share/toolchains/portable/sysroots",
-        "lib/wasm32-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm32-wasip1/core3.0-eh-mte",
-        "lib/wasm32-wasip1/core3.0-eh-nomte",
-        "lib/wasm32-wasip1/core3.0-noeh-mte",
-        "lib/wasm32-wasip1/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1/core3.0-eh-mte",
-        "lib/wasm64-wasip1/core3.0-eh-nomte",
-        "lib/wasm64-wasip1/core3.0-noeh-mte",
-        "lib/wasm64-wasip1/core3.0-noeh-nomte",
         "include/sysroot/objc",
-        "share/uwros/objc"
+        "lib/wasm32-wasip1-threads/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm32-wasip1-threads/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte/libuwrosobjc.a",
+        "lib/wasm32-wasip1/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm32-wasip1/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm32-wasip1/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm32-wasip1/core3.0-noeh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/sjlj/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/sjlj/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/sjlj/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/sjlj/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte/libuwrosobjc.a",
+        "share/uwros/objc/sources/compiler.json",
+        "share/uwros/objc/sources/runtime.json",
+        "share/uwros/objc/wasm32-wasip1-threads/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm32-wasip1-threads/core3.0-noeh-nomte/runtime.json",
+        "share/uwros/objc/wasm32-wasip1/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm32-wasip1/core3.0-noeh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-eh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-noeh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-eh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-eh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-noeh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-noeh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-noeh-nomte/runtime.json"
       ],
       "source_roots": [
         "src/compilers/cc",
@@ -584,24 +277,61 @@
         "include/sysroot/c",
         "include/sysroot/c++",
         "share/toolchains/portable/sysroots",
-        "lib/wasm32-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm32-wasip1/core3.0-eh-mte",
-        "lib/wasm32-wasip1/core3.0-eh-nomte",
-        "lib/wasm32-wasip1/core3.0-noeh-mte",
-        "lib/wasm32-wasip1/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1/core3.0-eh-mte",
-        "lib/wasm64-wasip1/core3.0-eh-nomte",
-        "lib/wasm64-wasip1/core3.0-noeh-mte",
-        "lib/wasm64-wasip1/core3.0-noeh-nomte",
         "include/sysroot/objc",
-        "share/uwros/objc"
+        "lib/wasm32-wasip1-threads/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm32-wasip1-threads/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte/libuwrosobjc.a",
+        "lib/wasm32-wasip1/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm32-wasip1/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm32-wasip1/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm32-wasip1/core3.0-noeh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/sjlj/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/sjlj/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/sjlj/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/sjlj/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte/libuwrosobjc.a",
+        "share/uwros/objc/sources/compiler.json",
+        "share/uwros/objc/sources/runtime.json",
+        "share/uwros/objc/wasm32-wasip1-threads/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm32-wasip1-threads/core3.0-noeh-nomte/runtime.json",
+        "share/uwros/objc/wasm32-wasip1/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm32-wasip1/core3.0-noeh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-eh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-noeh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-eh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-eh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-noeh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-noeh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-noeh-nomte/runtime.json"
       ]
     },
     "objcpp": {
@@ -630,24 +360,61 @@
         "include/sysroot/c",
         "include/sysroot/c++",
         "share/toolchains/portable/sysroots",
-        "lib/wasm32-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm32-wasip1/core3.0-eh-mte",
-        "lib/wasm32-wasip1/core3.0-eh-nomte",
-        "lib/wasm32-wasip1/core3.0-noeh-mte",
-        "lib/wasm32-wasip1/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1/core3.0-eh-mte",
-        "lib/wasm64-wasip1/core3.0-eh-nomte",
-        "lib/wasm64-wasip1/core3.0-noeh-mte",
-        "lib/wasm64-wasip1/core3.0-noeh-nomte",
         "include/sysroot/objc",
-        "share/uwros/objc"
+        "lib/wasm32-wasip1-threads/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm32-wasip1-threads/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte/libuwrosobjc.a",
+        "lib/wasm32-wasip1/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm32-wasip1/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm32-wasip1/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm32-wasip1/core3.0-noeh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/sjlj/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/sjlj/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/sjlj/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/sjlj/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte/libuwrosobjc.a",
+        "share/uwros/objc/sources/compiler.json",
+        "share/uwros/objc/sources/runtime.json",
+        "share/uwros/objc/wasm32-wasip1-threads/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm32-wasip1-threads/core3.0-noeh-nomte/runtime.json",
+        "share/uwros/objc/wasm32-wasip1/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm32-wasip1/core3.0-noeh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-eh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-noeh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-eh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-eh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-noeh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-noeh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-noeh-nomte/runtime.json"
       ],
       "source_roots": [
         "src/compilers/cc",
@@ -665,24 +432,127 @@
         "include/sysroot/c",
         "include/sysroot/c++",
         "share/toolchains/portable/sysroots",
-        "lib/wasm32-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm32-wasip1/core3.0-eh-mte",
-        "lib/wasm32-wasip1/core3.0-eh-nomte",
-        "lib/wasm32-wasip1/core3.0-noeh-mte",
-        "lib/wasm32-wasip1/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-eh-nomte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-mte",
-        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte",
-        "lib/wasm64-wasip1/core3.0-eh-mte",
-        "lib/wasm64-wasip1/core3.0-eh-nomte",
-        "lib/wasm64-wasip1/core3.0-noeh-mte",
-        "lib/wasm64-wasip1/core3.0-noeh-nomte",
         "include/sysroot/objc",
-        "share/uwros/objc"
+        "lib/wasm32-wasip1-threads/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm32-wasip1-threads/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm32-wasip1-threads/core3.0-noeh-nomte/libuwrosobjc.a",
+        "lib/wasm32-wasip1/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm32-wasip1/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm32-wasip1/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm32-wasip1/core3.0-noeh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/sjlj/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-mte-adm16/sjlj/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm64-wasip1-threads/core3.0-noeh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/sjlj/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-mte-adm16/sjlj/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-eh-nomte/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-mte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-mte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte-adm16/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte-adm16/libuwrosobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte/libobjc.a",
+        "lib/wasm64-wasip1/core3.0-noeh-nomte/libuwrosobjc.a",
+        "share/uwros/objc/sources/compiler.json",
+        "share/uwros/objc/sources/runtime.json",
+        "share/uwros/objc/wasm32-wasip1-threads/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm32-wasip1-threads/core3.0-noeh-nomte/runtime.json",
+        "share/uwros/objc/wasm32-wasip1/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm32-wasip1/core3.0-noeh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-eh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-eh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-noeh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-noeh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1-threads/core3.0-noeh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-eh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-eh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-eh-nomte/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-noeh-mte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-noeh-nomte-adm16/runtime.json",
+        "share/uwros/objc/wasm64-wasip1/core3.0-noeh-nomte/runtime.json"
+      ]
+    },
+    "rust": {
+      "support_roots": [
+        "src/compilers/rust/driver.py",
+        "src/compilers/rust/profiles.py",
+        "src/compilers/rust/lower.py",
+        "src/compilers/rust/bulk_memory.S",
+        "src/compilers/rust/scalar_memory.c",
+        "src/compilers/rust/bundle.py",
+        "src/compilers/rust/runtime.rs",
+        "src/compilers/rust/wasi_signatures.py",
+        "src/compilers/rust/UPSTREAM.json",
+        "src/compilers/cc/policy",
+        "src/compilers/rust/upstream/COPYRIGHT",
+        "src/compilers/rust/upstream/LICENSE-APACHE",
+        "src/compilers/rust/upstream/LICENSE-MIT",
+        "src/compilers/rust/upstream/LICENSES",
+        "src/compilers/rust/upstream/license-metadata.json"
+      ],
+      "source_roots": [
+        "src/compilers/rust/upstream",
+        "src/compilers/rust/rebuild.py",
+        "src/compilers/rust/build_sysroots.py",
+        "src/compilers/rust/hosts.py",
+        "src/compilers/package_native.py",
+        "src/compilers/official_dist.py"
+      ],
+      "support_map": {
+        "src/compilers/cc/policy": "install",
+        "src/compilers/rust/upstream/COPYRIGHT": "share/licenses/rust/COPYRIGHT",
+        "src/compilers/rust/upstream/LICENSE-APACHE": "share/licenses/rust/LICENSE-APACHE",
+        "src/compilers/rust/upstream/LICENSE-MIT": "share/licenses/rust/LICENSE-MIT",
+        "src/compilers/rust/upstream/LICENSES": "share/licenses/rust/LICENSES",
+        "src/compilers/rust/upstream/license-metadata.json": "share/licenses/rust/license-metadata.json"
+      },
+      "host_tools": {
+        "clang": [
+          "share/toolchains/portable/bin/clang"
+        ],
+        "llvm-ar": [
+          "share/toolchains/portable/bin/llvm-ar"
+        ],
+        "wasm-ld": [
+          "share/toolchains/portable/bin/wasm-ld"
+        ]
+      },
+      "artifacts": {
+        "wrrs": [
+          "bin/wrrs",
+          "bin/rustc"
+        ],
+        "wrrs-librustc-driver-aff9448c053be314-so": [
+          "lib/librustc_driver-aff9448c053be314.so"
+        ],
+        "wrrs-clang-memtag": [
+          "share/toolchains/portable/bin/clang-rust-memtag"
+        ]
+      },
+      "system_libraries": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6",
+        "libz.so.1"
       ]
     }
   }

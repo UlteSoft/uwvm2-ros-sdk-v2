@@ -174,7 +174,9 @@ Where:\n\
   -deps             print module dependencies (imports/file/version/debug/lib)\n\
   -deps=<filename>  write module dependencies to filename (only imports)\n\
   -dllimport=<value>\n\
-                    Windows only: select symbols to dllimport (none/defaultLibsOnly/all)\n\
+                    Windows only: select symbols to dllimport (none/defaultLibsOnly/externalOnly/all)\n\
+  -edition[=<NNNN>[<filename>]]\n\
+                    set language edition to edition year, apply to <filename>\n\
   -extern-std=<standard>\n\
                     set C++ name mangling compatibility with <standard>\n"
 #if 0
@@ -210,6 +212,7 @@ Where:\n\
   -HCf=<filename>   write C++ 'header' file to filename instead of stdout\n\
   --help            print help and exit\n\
   -I=<directory>    look for imports also in directory\n\
+  -extI=<directory> look for imports that are out of the currently compiling binary, used to set the module as DllImport\n\
   -i[=<pattern>]    include imported modules in the compilation\n\
   -identifiers=<table>\n\
                     specify the non-ASCII tables for D identifiers\n\
@@ -242,6 +245,8 @@ Where:\n\
                     use <filespec> as source file for <package.module>\n\
   -noboundscheck    no array bounds checking (deprecated, use -boundscheck=off)\n\
   -nothrow          assume no Exceptions will be thrown\n\
+  -nothrow-optimizations\n\
+                    allow skipping destructors when an Error unwinds through a nothrow function\n\
   -O                optimize\n\
   -o-               do not write object file\n\
   -od=<directory>   write object & library files to directory\n\
@@ -431,7 +436,7 @@ void translateArgs(const llvm::SmallVectorImpl<const char *> &ldmdArgs,
        */
       else if (startsWith(p + 1, "check=")) {
         // Parse:
-        //      -check=[assert|bounds|in|invariant|out|switch][=[on|off]]
+        //      -check=[assert|bounds|in|invariant|out|switch|nullderef][=[on|off]]
         const char *arg = p + 7;
         if (strcmp(arg, "on") == 0) {
           ldcArgs.push_back("-boundscheck=on");
@@ -475,6 +480,10 @@ void translateArgs(const llvm::SmallVectorImpl<const char *> &ldmdArgs,
 
           if (kindLength == 6 && memcmp(arg, "bounds", 6) == 0) {
             ldcArgs.push_back(enabled ? "-boundscheck=on" : "-boundscheck=off");
+          } else if (kindLength == 9 && memcmp(arg, "nullderef", 9) == 0) {
+            // TODO: implement?
+            if (enabled)
+              goto Lnot_in_ldc;
           } else if (!(check(6, "assert", "asserts") ||
                        check(2, "in", "preconditions") ||
                        check(9, "invariant", "invariants") ||
@@ -512,6 +521,11 @@ void translateArgs(const llvm::SmallVectorImpl<const char *> &ldmdArgs,
         ldcArgs.push_back(concat("-fvisibility=", p + 12));
       }
       /* -dllimport
+       */
+      else if (strcmp(p + 1, "edition") == 0) {
+        ldcArgs.push_back("-edition=");
+      }
+      /* -edition=…
        */
       else if (strcmp(p + 1, "dylib") == 0) {
         ldcArgs.push_back("-shared");
@@ -686,9 +700,12 @@ void translateArgs(const llvm::SmallVectorImpl<const char *> &ldmdArgs,
        */
       else if (strcmp(p + 1, "nothrow") == 0) {
         ldcArgs.push_back("-fno-exceptions");
+      } else if (strcmp(p + 1, "nothrow-optimizations") == 0) {
+        ldcArgs.push_back("-foptimize-nothrow");
       }
       /* -unittest
        * -I
+       * -extI
        * -J
        */
       else if (startsWith(p + 1, "debug") && p[6] != 'l') {
@@ -730,7 +747,7 @@ void translateArgs(const llvm::SmallVectorImpl<const char *> &ldmdArgs,
        * -main
        */
       else if (startsWith(p + 1, "man")) {
-        browse("http://wiki.dlang.org/LDC");
+        browse("https://wiki.dlang.org/LDC");
         exit(EXIT_SUCCESS);
       } else if (strcmp(p + 1, "run") == 0) {
         ldcArgs.insert(ldcArgs.end(), args.begin() + i, args.end());

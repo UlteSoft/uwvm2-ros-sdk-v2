@@ -1,0 +1,75 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm32-unknown-wasi
+P
+
+RN
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_RECURSION
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_IMPLEMENTATION_ATTRIBUTES
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U system.fat_lflt%s	s-fatlfl.ads		7f2a9194 NE OL PU PK
+W ada%s			ada.ads			ada.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+Z ada.unchecked_conversion%s
+W system%s		system.ads		system.ali
+W system.fat_gen%s
+Z system.unsigned_types%s  s-unstyp.ads		s-unstyp.ali
+
+D ada.ads		20000101000000 76789da1 ada%s
+D a-except.ads		20000101000000 c2853d17 ada.exceptions%s
+D a-stream.ads		20000101000000 119b8fb3 ada.streams%s
+D a-string.ads		20000101000000 90ac6797 ada.strings%s
+D a-sttebu.ads		20000101000000 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20000101000000 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20000101000000 9eaa38c6 ada.tags%s
+D a-unccon.ads		20000101000000 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20000101000000 44f60a17 interfaces%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-fatgen.ads		20000101000000 d28c6cfe system.fat_gen%s
+D s-fatgen.adb		20000101000000 6cc1fec9 system.fat_gen%b
+D s-fatlfl.ads		20000101000000 378cba9f system.fat_lflt%s
+D s-putima.ads		20000101000000 17291fe4 system.put_images%s
+D s-stoele.ads		20000101000000 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20000101000000 fa2a7f59 system.unsigned_types%s
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s s [adjacent system__fat_lflt__attr_long_float 53 13 45_4]
+G c Z s s [ceiling system__fat_lflt__attr_long_float 55 13 45_4]
+G c Z s s [compose system__fat_lflt__attr_long_float 57 13 45_4]
+G c Z s s [copy_sign system__fat_lflt__attr_long_float 59 13 45_4]
+G c Z s s [exponent system__fat_lflt__attr_long_float 61 13 45_4]
+G c Z s s [floor system__fat_lflt__attr_long_float 63 13 45_4]
+G c Z s s [fraction system__fat_lflt__attr_long_float 65 13 45_4]
+G c Z s s [leading_part system__fat_lflt__attr_long_float 67 13 45_4]
+G c Z s s [machine system__fat_lflt__attr_long_float 69 13 45_4]
+G c Z s s [machine_rounding system__fat_lflt__attr_long_float 71 13 45_4]
+G c Z s s [model system__fat_lflt__attr_long_float 73 13 45_4]
+G c Z s s [pred system__fat_lflt__attr_long_float 75 13 45_4]
+G c Z s s [remainder system__fat_lflt__attr_long_float 77 13 45_4]
+G c Z s s [rounding system__fat_lflt__attr_long_float 79 13 45_4]
+G c Z s s [scaling system__fat_lflt__attr_long_float 81 13 45_4]
+G c Z s s [succ system__fat_lflt__attr_long_float 83 13 45_4]
+G c Z s s [truncation system__fat_lflt__attr_long_float 85 13 45_4]
+G c Z s s [unbiased_rounding system__fat_lflt__attr_long_float 87 13 45_4]
+G c Z s s [valid system__fat_lflt__attr_long_float 89 13 45_4]
+G c Z s s [decompose system__fat_lflt__attr_long_float 150 14 45_4]
+G c Z s s [finite_succ system__fat_lflt__attr_long_float 156 13 45_4]
+X 10 system.ads
+65K9*System 173e11 13|35r6 37r9 45r35 47r5
+X 11 s-fatgen.ads
+40k16*Fat_Gen 117e19 13|35w13 45r42
+X 13 s-fatlfl.ads
+37K16*Fat_LFlt 10|65k9 13|47l12 47e20
+45K12*Attr_Long_Float[11|40]
+

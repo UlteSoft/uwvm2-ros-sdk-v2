@@ -1,0 +1,11 @@
+set_project("ros1-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("ros1-observation")
+    set_kind("binary")
+    set_language("zig")
+    set_ros_platform("ros1")
+    add_files("main.zig")
+    set_wros_test_queries("zig-runtime")
+    add_wros_tests("int", "aot")
+target_end()

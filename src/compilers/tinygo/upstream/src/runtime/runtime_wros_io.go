@@ -15,17 +15,17 @@ type __wasi_iovec_t struct {
 	bufLen uint
 }
 
-//go:wasmimport wasi_snapshot_preview1 fd_write
-func fd_write(id uint32, iovs *__wasi_iovec_t, iovs_len uint, nwritten *uint) (errno uint)
+//export __wasi_fd_write
+func fd_write(id uint32, iovs *__wasi_iovec_t, iovs_len uint, nwritten *uint) (errno uint16)
 
 // See:
 // https://github.com/WebAssembly/WASI/blob/main/phases/snapshot/docs.md#-proc_exitrval-exitcode
 //
-//go:wasmimport wasi_snapshot_preview1 proc_exit
+//export __wasi_proc_exit
 func proc_exit(exitcode uint32)
 
-//go:wasmimport wasi_snapshot_preview1 random_get
-func wrosRandom(data unsafe.Pointer, length uint32) uint32
+//export __wasi_random_get
+func wrosRandom(data unsafe.Pointer, length uint) uint16
 
 const (
 	putcharBufferSize = 120

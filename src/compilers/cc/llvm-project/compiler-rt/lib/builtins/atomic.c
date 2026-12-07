@@ -123,7 +123,11 @@ static Lock locks[SPINLOCK_COUNT];
 
 /// Returns a lock to use for a given pointer.
 static __inline Lock *lock_for_pointer(void *ptr) {
+#if __has_builtin(__builtin_wasm_memory_offset)
+  uintptr_t hash = __builtin_wasm_memory_offset(ptr);
+#else
   intptr_t hash = (intptr_t)ptr;
+#endif
   // Disregard the lowest 4 bits.  We want all values that may be part of the
   // same memory operation to hash to the same value and therefore use the same
   // lock.

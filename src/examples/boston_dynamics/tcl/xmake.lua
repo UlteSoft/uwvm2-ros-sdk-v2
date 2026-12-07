@@ -1,0 +1,12 @@
+set_project("boston_dynamics-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("boston_dynamics-observation")
+    set_kind("binary")
+    set_language("tcl")
+    set_ros_platform("boston_dynamics")
+    set_wros_entry("main.tcl")
+    add_files("main.tcl")
+    set_wros_test_queries("tcl-runtime")
+    add_wros_tests("int", "aot")
+target_end()

@@ -1,13 +1,19 @@
-# TypeScript 工程
+# TypeScript 客体
 
-使用 `--language typescript` 安装，随后将 `examples/typescript` 复制到可写目录。SDK 默认使用随包提供的 `share/toolchains/node/bin/node`。如需改用固定版本 Node.js 22.22.3 的另一份官方 Linux x64 可执行文件，可将 `WROS_NODE` 指向它。`bin/wrts` 先用固定版本的 TypeScript 5.9.3 按 ES2022 严格模式检查类型，再用 JavaScript 工程使用的私有 QuickJS 后端编译产出的模块。
+使用 `--language typescript` 安装指定提交。安装器下载宿主的预编译工具、TypeScript 5.9.3 检查器和配套 JavaScript SDK。安装得到的 `wrts.py` 在严格模式下检查 ES2022 项目，用户可从自己的项目目录构建和运行。
 
 ```sh
-"$UWVM_ROS_SDK_ROOT/bin/wrts" main.ts filter.ts --ros-operation abi -o guest.wasm
+python3 install.py install --commit "$WROS_SDK_COMMIT" --language typescript \
+  --platform generic --prefix "$PWD/sdk" > install.json
+export UWVM_ROS_SDK_ROOT="$(python3 -c 'import json; print(json.load(open("install.json"))["directory"])')"
+export PATH="$UWVM_ROS_SDK_ROOT/bin:$PATH"
+cp -R "$UWVM_ROS_SDK_ROOT/examples/typescript" ts-app && cd ts-app
+wrts.py main.ts filter.ts --ros-operation abi --build-receipt -o app.wasm
+xmake f -c
 xmake build
 xmake test -j1
 ```
 
-命令行首先传入入口文件，再列出其他 `.ts` 文件。若项目公共根目录位于入口目录的上层，传入 `--project-root`。在 Xmake 中使用 `add_files("main.ts", "filter.ts")` 声明文件，并用 `set_wros_entry("main.ts")` 指定入口。用 `--ros-operation` 或 `add_wros_operations` 声明宿主导入，类型检查器据此提供 `uwrosv2/<domain>` 中对应的原始函数。i64 参数使用 `bigint`，i32 参数使用 `number`。QuickJS 需要 WASIp1 实时时钟，示例为本地运行声明了这项权限。
+直接构建时先传入口文件，再传项目依赖，用 `--project-root` 指定多层目录的共同根。Xmake 用 `add_files` 声明源码，`set_wros_entry` 选择入口，`add_wros_operations` 声明 ROS 导入。工具先完成类型检查，再生成 Wasm。平台接口的声明和 JavaScript 实现来自同一安装选择。宿主分别授予 WASI 和 ROS 权限。
 
-专用平台解码示例位于 `examples/<platform>/typescript`。类型声明取自 `include/u2rosv2/platform/<platform>/typescript`，实际解码代码取自同一提交中的 JavaScript 绑定。以 `Uint8Array` 传入平台手册指定格式的记录。[安装与 Xmake](../install-xmake.md)
+默认 ABI 是 wasm64 ADM16，开启 MTE 和 EH，关闭线程。16 档预编译解释器覆盖普通 wasm32、普通 wasm64、ADM16 插桩开关和独立的 EH、线程开关。普通 wasm32 可用 `--target wasm32 --no-mte`；带线程的 ADM16 可用 `--threads`。可选构建收据记录 TypeScript 输入、生成的 JS 模块、客体配置及 Wasm 摘要。[安装与 Xmake](../install-xmake.md)

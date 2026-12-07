@@ -148,7 +148,7 @@ static void addExplicitArguments(std::vector<LLValue *> &args, AttrSet &attrs,
     DValue *const dval = DtoArgument(formalParam, argexp);
 
     // load from lvalue/let TargetABI rewrite it/...
-    bool isLValueExp = argexp->isLvalue();
+    bool isLValueExp = isLvalue(argexp);
     // regard temporaries as rvalues here
     if (isLValueExp) {
       auto ae = argexp;
@@ -350,10 +350,10 @@ bool DtoLowerMagicIntrinsic(IRState *p, FuncDeclaration *fndecl, CallExp *e,
       fatal();
     }
     auto atomicOrdering =
-        static_cast<llvm::AtomicOrdering>((*e->arguments)[0]->toInteger());
+        static_cast<llvm::AtomicOrdering>(toInteger((*e->arguments)[0]));
     llvm::SyncScope::ID scope = llvm::SyncScope::System;
     if (e->arguments->length == 2) {
-      scope = static_cast<llvm::SyncScope::ID>((*e->arguments)[1]->toInteger());
+      scope = static_cast<llvm::SyncScope::ID>(toInteger((*e->arguments)[1]));
     }
     // orderings below acquire are invalid; like clang, don't emit any
     // instruction in those cases
@@ -372,7 +372,7 @@ bool DtoLowerMagicIntrinsic(IRState *p, FuncDeclaration *fndecl, CallExp *e,
     }
     Expression *exp1 = (*e->arguments)[0];
     Expression *exp2 = (*e->arguments)[1];
-    int atomicOrdering = (*e->arguments)[2]->toInteger();
+    int atomicOrdering = toInteger((*e->arguments)[2]);
 
     DValue *dval = toElem(exp1);
     LLValue *ptr = DtoRVal(exp2);
@@ -407,7 +407,7 @@ bool DtoLowerMagicIntrinsic(IRState *p, FuncDeclaration *fndecl, CallExp *e,
     }
 
     Expression *exp = (*e->arguments)[0];
-    int atomicOrdering = (*e->arguments)[1]->toInteger();
+    int atomicOrdering = toInteger((*e->arguments)[1]);
 
     LLValue *ptr = DtoRVal(exp);
     LLType *pointeeType = DtoType(e->type);
@@ -455,10 +455,10 @@ bool DtoLowerMagicIntrinsic(IRState *p, FuncDeclaration *fndecl, CallExp *e,
     Expression *exp2 = (*e->arguments)[1];
     Expression *exp3 = (*e->arguments)[2];
     const auto successOrdering =
-        llvm::AtomicOrdering((*e->arguments)[3]->toInteger());
+        llvm::AtomicOrdering(toInteger((*e->arguments)[3]));
     const auto failureOrdering =
-        llvm::AtomicOrdering((*e->arguments)[4]->toInteger());
-    const bool isWeak = (*e->arguments)[5]->toInteger() != 0;
+        llvm::AtomicOrdering(toInteger((*e->arguments)[4]));
+    const bool isWeak = toInteger((*e->arguments)[5]) != 0;
 
     LLValue *ptr = DtoRVal(exp1);
     LLType *pointeeType = DtoType(exp1->type->isTypePointer()->nextOf());
@@ -528,7 +528,7 @@ bool DtoLowerMagicIntrinsic(IRState *p, FuncDeclaration *fndecl, CallExp *e,
 
     Expression *exp1 = (*e->arguments)[0];
     Expression *exp2 = (*e->arguments)[1];
-    int atomicOrdering = (*e->arguments)[2]->toInteger();
+    int atomicOrdering = toInteger((*e->arguments)[2]);
     LLValue *ptr = DtoRVal(exp1);
     LLValue *val = DtoRVal(exp2);
     LLValue *ret =
@@ -624,6 +624,68 @@ bool DtoLowerMagicIntrinsic(IRState *p, FuncDeclaration *fndecl, CallExp *e,
     LLValue *ptr = DtoRVal(exp1);
     LLValue *val = DtoRVal(exp2);
     DtoVolatileStore(val, ptr);
+    return true;
+  }
+
+  if (fndecl->llvmInternal == LLVMconvertvector) {
+    if (e->arguments->length != 1) {
+      error(e->loc, "`convertvector` intrinsic expects 1 argument");
+      fatal();
+    }
+
+    Expression *exp1 = (*e->arguments)[0];
+    LLValue *srcVal = DtoRVal(exp1);
+    LLType *toLLType = DtoType(e->type);
+
+    auto *fromVecTy = llvm::cast<llvm::FixedVectorType>(srcVal->getType());
+    LLType *fromElemTy = fromVecTy->getElementType();
+
+    auto *toVecTy = llvm::cast<llvm::FixedVectorType>(toLLType);
+    LLType *toElemTy = toVecTy->getElementType();
+
+    Type *fromDType = exp1->type->toBasetype();
+    Type *toDType = e->type->toBasetype();
+    assert(fromDType->ty == TY::Tvector && toDType->ty == TY::Tvector);
+    Type *fromElemDType = static_cast<TypeVector *>(fromDType)->elementType();
+    Type *toElemDType = static_cast<TypeVector *>(toDType)->elementType();
+    bool fromUnsigned = isUnsigned(fromElemDType);
+    bool toUnsigned = isUnsigned(toElemDType);
+
+    unsigned fromBits = fromElemTy->getPrimitiveSizeInBits();
+    unsigned toBits = toElemTy->getPrimitiveSizeInBits();
+
+    LLValue *val;
+    if (fromElemTy->isIntegerTy() && toElemTy->isIntegerTy()) {
+      if (fromBits < toBits) {
+        val = fromUnsigned
+                  ? p->ir->CreateZExt(srcVal, toLLType)
+                  : p->ir->CreateSExt(srcVal, toLLType);
+      } else if (fromBits > toBits) {
+        val = p->ir->CreateTrunc(srcVal, toLLType);
+      } else {
+        val = srcVal;
+      }
+    } else if (fromElemTy->isIntegerTy() && toElemTy->isFloatingPointTy()) {
+      val = fromUnsigned ? p->ir->CreateUIToFP(srcVal, toLLType)
+                         : p->ir->CreateSIToFP(srcVal, toLLType);
+    } else if (fromElemTy->isFloatingPointTy() && toElemTy->isIntegerTy()) {
+      val = toUnsigned ? p->ir->CreateFPToUI(srcVal, toLLType)
+                       : p->ir->CreateFPToSI(srcVal, toLLType);
+    } else if (fromElemTy->isFloatingPointTy() && toElemTy->isFloatingPointTy()) {
+      if (fromBits < toBits) {
+        val = p->ir->CreateFPExt(srcVal, toLLType);
+      } else if (fromBits > toBits) {
+        val = p->ir->CreateFPTrunc(srcVal, toLLType);
+      } else {
+        val = srcVal;
+      }
+    } else {
+      error(e->loc, "unsupported vector element conversion from `%s` to `%s`",
+            exp1->type->toChars(), e->type->toChars());
+      fatal();
+    }
+
+    result = new DImValue(e->type, val);
     return true;
   }
 
@@ -734,7 +796,7 @@ private:
       }
       args.push_back(thisptrLval);
     } else if (thiscall && dfnval && dfnval->vthis) {
-      
+
       if (objccall && directcall) {
 
         // ... or a Objective-c direct call argument
@@ -1044,7 +1106,11 @@ DValue *DtoCallFunction(Loc loc, Type *resulttype, DValue *fnval,
     call->setCallingConv(cf->getCallingConv());
     if (cf->isIntrinsic()) { // override intrinsic attrs
       attrlist =
-          llvm::Intrinsic::getAttributes(gIR->context(), cf->getIntrinsicID());
+          llvm::Intrinsic::getAttributes(gIR->context(), cf->getIntrinsicID()
+#if LLVM_VERSION_MAJOR >= 21
+                                         ,cf->getFunctionType()
+#endif
+                                         );
     }
   } else if (dfnval) {
     call->setCallingConv(getCallingConvention(dfnval->func));

@@ -1,77 +1,74 @@
 {
   "project": "LDC",
   "url": "https://github.com/ldc-developers/ldc",
-  "tag": "v1.41.0",
-  "tag_object": "63d51231a5a9468384b9182a424e9b3679f2f5ba",
-  "commit": "90e39b6a6e61d36ef5f5d0ab6ae0667130fd8549",
+  "tag": "v1.43.0",
+  "tag_object": "53510737f3bc2b25c7a684c15070877eabd32a2a",
+  "commit": "ad42ba07be491c79a16a04e17ce54c06d8943c03",
+  "source_archive": {
+    "url": "https://github.com/ldc-developers/ldc/releases/download/v1.43.0/ldc-1.43.0-src.tar.gz",
+    "sha256": "d655aad0daf0ce9a17b2ffffb947bb79ec6968bc7fb88bc918316dbe78c616e7"
+  },
+  "source_path": "upstream",
   "license": "BSD-3-Clause with upstream component-specific exceptions",
   "license_path": "upstream/LICENSE",
-  "paths": [
-    "CMakeLists.txt",
-    "CMakeCPack.cmake",
-    "CHANGELOG.md",
-    "LICENSE",
-    "README.md",
-    "cmake",
-    "driver",
-    "gen",
-    "ir",
-    "dmd",
-    "docs",
-    "utils",
-    "tools",
-    "packaging",
-    "ldc2.conf.in",
-    "ldc2_install.conf.in",
-    "ldc2_phobos.conf.in",
-    "runtime",
-    "tests/CMakeLists.txt",
-    "tests/dmd/CMakeLists.txt",
-    "tests/dmd/run.d",
-    "tests/dmd/tools/paths.d",
-    "tests/lit.site.cfg.in",
-    "tests/runlit.py"
-  ],
-  "excluded_paths": [
-    "runtime/druntime/test/"
-  ],
-  "verified_upstream_blobs": 1182,
+  "frontend_tree": "12058bc4ae92a053a2c29f07ddbb5fa8133cae40",
+  "druntime_tree": "91f6e6544ed3dddee36d4ff3e77526c2ca2a10e3",
   "phobos": {
     "url": "https://github.com/ldc-developers/phobos",
-    "owner_tag": "LDC v1.41.0",
-    "commit": "983294523d02c9b48130902c805bce7af085de70",
+    "commit": "4d4842eff1f50b9edd90b9a7fc470a7b2fc4e85c",
     "source_gitlink": "runtime/phobos",
     "license": "BSL-1.0",
-    "license_path": "upstream/runtime/phobos/LICENSE_1_0.txt",
-    "paths": [
-      "std",
-      "phobos",
-      "etc",
-      "LICENSE_1_0.txt",
-      "Makefile",
-      "posix.mak",
-      "README.md",
-      "index.dd",
-      "project.ddoc",
-      "build_v3.d",
-      "unittest.d"
-    ],
-    "verified_upstream_blobs": 226
+    "license_path": "upstream/runtime/phobos/LICENSE_1_0.txt"
   },
-  "upstream_modifications": [],
+  "upstream_modifications": [
+    {
+      "path": "gen/llvmhelpers.cpp",
+      "description": "Add opt-in local-exec TLS for WASIp1 guest threads.",
+      "upstream_sha256": "b9fb59cc3f6248dc67ddc8a084d33985f3257e5c30ecc96090ac5e23fb091c51",
+      "sdk_sha256": "da263edcb1990372ed2c38c09f1ebd3a109a326b050bc328211f6585b0aae062"
+    },
+    {
+      "path": "gen/passes/WasmPointersSpill.cpp",
+      "description": "Keep Wasm GC root discovery and split-edge emission in IR order for reproducible code generation. Classify LLVM lifetime and scalar intrinsics without collector callbacks as non-safepoints. In WROS MTE builds, omit redundant GC root stores of statically in-bounds stack addresses. Place private, word-sized scalar roots in one aligned frame. Preserve volatile root stores and clear each cell when its root lifetime ends.",
+      "upstream_sha256": "5bbffb925b9437a8ec58e52307ba9e5dad0b155af8cee52e5e36e579bac41919",
+      "sdk_sha256": "98b64e7774186f34be3f8e7bdeaa1a70b6b30efc055e7749d4fee1fd4f0fb1df"
+    },
+    {
+      "path": "runtime/druntime/src/core/thread/osthread.d",
+      "description": "Declare the WebAssembly linker-defined __stack_high symbol as shared storage.",
+      "upstream_sha256": "9dac3e61ddb1c009e530489121dee2554e8d1303419096b90756d6788876750e",
+      "sdk_sha256": "8e5c5d9f4e938b69336e2cb13c0c3caf80e3adc573962eaab08987513a2a01bc"
+    },
+    {
+      "path": "runtime/druntime/src/rt/dmain2.d",
+      "description": "Use the heap for dynamically sized entry temporaries when compiling the editable runtime with WROSWasmMTE.",
+      "upstream_sha256": "f4800f2cb0e50d5154dccc6087770d053d3d76c0f34137f622ac46194bdabfe7",
+      "sdk_sha256": "87c2ecb5e4e15d08e323d47e9103377a00b510375b167aa1393be5c36bbde515"
+    },
+    {
+      "path": "runtime/druntime/src/rt/sections_wasm.d",
+      "description": "Compute WebAssembly linker-defined section lengths without including boundary tags.",
+      "upstream_sha256": "c39e77f6c6b018df570fc8c264782e4002d5a20a83f8578eb0e748ccca670424",
+      "sdk_sha256": "4d67d8a81cd7549a7f926f294d3f89c471458946735207d25a4be34f9aab5143"
+    },
+    {
+      "path": "runtime/phobos/std/regex/internal/thompson.d",
+      "description": "Keep stable bytecode and dispatch table slices in locals while initializing a Thompson matcher. Preserve the original bounds, dispatch order and checked accesses to program and table entries.",
+      "upstream_sha256": "16862fcdbade7072d5cb2e65d971d5cd00cb7b2bb5427e6ee8c47c8f7ccc9fcf",
+      "sdk_sha256": "5a1e2fcaf0f4c50aa94043a43a7ab2832491471491f098f6622cb0d589184170"
+    },
+    {
+      "path": "runtime/druntime/src/core/internal/util/array.d",
+      "description": "Construct array length and overlap diagnostics on their error paths so a successful check does not need their tagged stack storage.",
+      "upstream_sha256": "21232bc38a02f48af0688f51c4210015356d1d6ef4aa139dfbf090e2d803019e",
+      "sdk_sha256": "ca53bde43020049d8d0c5a58f4cf01b1050e92dd51837fe4c750e88c5ecbf278"
+    }
+  ],
   "wros_sources": {
     "sdk_commit": "476799fc80b1ebeea82721a82d658dee75fce9a6",
-    "files": [
-      {
-        "source": "language/d/entry.c",
-        "path": "betterc/entry.c",
-        "sha256": "b91a77daeea55272e823e51fd7062db6b02af52b78fc0b1570610f9f86a435ae"
-      },
-      {
-        "source": "language/d/frontend.conf",
-        "path": "betterc/frontend.conf",
-        "sha256": "4b1c3b7ec3b86efc0e0f30bd8835df4336522a07cad0de905c90580b112d68ca"
-      }
-    ]
+    "paths": {
+      "language/d/entry.c": "betterc/entry.c",
+      "language/d/frontend.conf": "betterc/frontend.conf"
+    }
   }
 }

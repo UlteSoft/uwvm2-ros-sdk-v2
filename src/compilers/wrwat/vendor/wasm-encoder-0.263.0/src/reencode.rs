@@ -1071,6 +1071,8 @@ pub mod utils {
             memory64: memory_ty.memory64,
             shared: memory_ty.shared,
             page_size_log2: memory_ty.page_size_log2,
+            adm_bits: None,
+            memtag: false,
         }
     }
 

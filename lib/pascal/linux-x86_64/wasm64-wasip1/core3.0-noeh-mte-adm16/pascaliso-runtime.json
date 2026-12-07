@@ -1,0 +1,23 @@
+{
+  "profile": {
+    "address_bits": 64,
+    "wasm_version": "3.0",
+    "threads": false,
+    "mte": true,
+    "exceptions": "noeh",
+    "adm_bits": 16,
+    "triple": "wasm64-wasip1",
+    "abi": "uwvm-preview1-memory64-extension",
+    "memtag_wire": "adm-tag4-v1",
+    "extensions": [
+      "wasmadm",
+      "wasmmte"
+    ]
+  },
+  "sdk_sysroot_sha256": "bdead2317676a30cb12226dfadb8a263232f0e5939bb0bfd7c6151affcc38b8d",
+  "archive_sha256": "92c3dfde7ebc594fb8a5c35662609ac94856f894d3235d69f8c3f4b3ed8a7841",
+  "runtime_sources": {
+    "p2c/p2c.h": "a55e2d6522395e48ff77ab6fab937c96da98ce47d90dd81ee0fb8f4c823b616c",
+    "p2clib.c": "f151bab0ff6f20ad0100c5c743193763de1499d7cace5a0551fe7ecf8574f48d"
+  }
+}

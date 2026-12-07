@@ -1,0 +1,5 @@
+module examples.local/leju-go
+
+go 1.24.0
+
+require github.com/UlteSoft/uwvm2-ros-sdk-v2/leju v0.0.0

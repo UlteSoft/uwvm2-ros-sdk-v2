@@ -476,7 +476,13 @@ template ThompsonOps(E, S, bool withInput:true)
             uint n = re.ir[t.pc].data;
             Group!DataIndex* source = re.ir[t.pc].localRef ? t.matches.ptr : backrefed.ptr;
             assert(source);
-            if (source[n].begin == source[n].end)//zero-width Backref!
+            if (!source[n])  // unmatched group
+            {
+                recycle(t);
+                t = worklist.fetch();
+                return t != null;
+            }
+            if (source[n].begin == source[n].end)  // zero-width match
             {
                 t.pc += IRL!(IR.Backref);
                 return true;
@@ -681,7 +687,7 @@ template ThompsonOps(E,S, bool withInput:false)
         return state.popState(e);
     }
 
-    // special case of zero-width backref
+    // special case of zero-width or unmatched backref
     static bool op(IR code:IR.Backref)(E e, S* state)
     {
         with(e) with(state)
@@ -689,7 +695,9 @@ template ThompsonOps(E,S, bool withInput:false)
             uint n = re.ir[t.pc].data;
             Group!DataIndex* source = re.ir[t.pc].localRef ? t.matches.ptr : backrefed.ptr;
             assert(source);
-            if (source[n].begin == source[n].end)//zero-width Backref!
+            if (!source[n])  // unmatched group
+                return popState(e);
+            if (source[n].begin == source[n].end)  // zero-width match
             {
                 t.pc += IRL!(IR.Backref);
                 return true;
@@ -817,29 +825,34 @@ final:
             merge = arrayInChunk!(DataIndex)(re.hotspotTableSize, memory);
             merge[] = 0;
         }
-        opCacheTrue = arrayInChunk!(OpFunc)(re.ir.length, memory);
-        opCacheFalse = arrayInChunk!(OpFunc)(re.ir.length, memory);
-        opCacheBackTrue = arrayInChunk!(OpBackFunc)(re.ir.length, memory);
-        opCacheBackFalse = arrayInChunk!(OpBackFunc)(re.ir.length, memory);
+        // The bytecode and all four dispatch tables keep their bounds and
+        // addresses while this matcher fills the tables in its own workspace.
+        const program = re.ir;
+        auto forwardTrue = opCacheTrue = arrayInChunk!(OpFunc)(program.length, memory);
+        auto forwardFalse = opCacheFalse = arrayInChunk!(OpFunc)(program.length, memory);
+        auto backwardTrue = opCacheBackTrue = arrayInChunk!(OpBackFunc)(program.length, memory);
+        auto backwardFalse = opCacheBackFalse = arrayInChunk!(OpBackFunc)(program.length, memory);
 
-        for (uint pc = 0; pc<re.ir.length; pc += re.ir[pc].length)
+        for (uint pc = 0; pc < program.length;)
         {
+            const instruction = program[pc];
         L_dispatch:
-            switch (re.ir[pc].code)
+            switch (instruction.code)
             {
                 foreach (e; __traits(allMembers, IR))
                 {
             mixin(`case IR.`~e~`:
-                    opCacheTrue[pc] = &Ops!(true).op!(IR.`~e~`);
-                    opCacheBackTrue[pc] = &BackOps!(true).op!(IR.`~e~`);
-                    opCacheFalse[pc] = &Ops!(false).op!(IR.`~e~`);
-                    opCacheBackFalse[pc] = &BackOps!(false).op!(IR.`~e~`);
+                    forwardTrue[pc] = &Ops!(true).op!(IR.`~e~`);
+                    backwardTrue[pc] = &BackOps!(true).op!(IR.`~e~`);
+                    forwardFalse[pc] = &Ops!(false).op!(IR.`~e~`);
+                    backwardFalse[pc] = &BackOps!(false).op!(IR.`~e~`);
                 break L_dispatch;
                 `);
                 }
             default:
-                assert(0, "Unrecognized instruction "~re.ir[pc].mnemonic);
+                assert(0, "Unrecognized instruction "~instruction.mnemonic);
             }
+            pc += instruction.length;
         }
     }
 

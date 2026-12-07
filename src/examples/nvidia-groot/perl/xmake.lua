@@ -1,0 +1,12 @@
+set_project("nvidia-groot-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("nvidia-groot-observation")
+    set_kind("binary")
+    set_language("perl")
+    set_ros_platform("nvidia-groot")
+    set_wros_entry("main.pl")
+    add_files("main.pl")
+    set_wros_test_queries("perl-runtime")
+    add_wros_tests("int", "aot")
+target_end()

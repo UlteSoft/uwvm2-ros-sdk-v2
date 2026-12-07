@@ -1,0 +1,52 @@
+{
+  "go-asm": {
+    "bytes": 4325524,
+    "compressed_bytes": 1208620,
+    "compressed_sha256": "6e32c10cddeed2b884c3e68bdcd01313afd80522d41c8834b42e99091ab9db9c",
+    "format": "tar.xz",
+    "host": "linux-aarch64",
+    "member": "asm",
+    "path": "bin/packages/linux-aarch64/wrgo/go/asm-6e32c10cddeed2b884c3.tar.xz",
+    "sha256": "7bfd5f4a54559f79633e667d0ec64cc5ac70bccc7400ec33afee2073bc83ce71"
+  },
+  "go-compile": {
+    "bytes": 18350228,
+    "compressed_bytes": 4585384,
+    "compressed_sha256": "f3a0b2bc75a1822ae3205b2f16c06a3c103a4f2e5a45644ec4c85d3aad952f52",
+    "format": "tar.xz",
+    "host": "linux-aarch64",
+    "member": "compile",
+    "path": "bin/packages/linux-aarch64/wrgo/go/compile-f3a0b2bc75a1822ae320.tar.xz",
+    "sha256": "7a003c8bfb23ef0fcfe254bd60bb17f0ee49f94cf3ef1c477896eeeabd9b3424"
+  },
+  "go-go": {
+    "bytes": 12451988,
+    "compressed_bytes": 3610944,
+    "compressed_sha256": "030b3b04a573c0161ddf3b4e110f5804f29e98cada77fedd51b1b73167d412a7",
+    "format": "tar.xz",
+    "host": "linux-aarch64",
+    "member": "go",
+    "path": "bin/packages/linux-aarch64/wrgo/go/go-030b3b04a573c0161ddf.tar.xz",
+    "sha256": "027c54292321974dcf3dac21f9ec9e3848d2e3917122ef0e6f5cec323a89cbfa"
+  },
+  "go-link": {
+    "bytes": 5701780,
+    "compressed_bytes": 1674592,
+    "compressed_sha256": "7f2ef6ce3e157575fb7dff9bf4266b0767ff1c6926e3a96f22d1ca233826fe19",
+    "format": "tar.xz",
+    "host": "linux-aarch64",
+    "member": "link",
+    "path": "bin/packages/linux-aarch64/wrgo/go/link-7f2ef6ce3e157575fb7d.tar.xz",
+    "sha256": "b97cbaee85813017babf630617329000898f11e752afc17939c58c03d29d581e"
+  },
+  "go-wrgo": {
+    "bytes": 2162836,
+    "compressed_bytes": 693992,
+    "compressed_sha256": "dc34fc6f6464ec8f70cc80e0653f6274b3d305b1315fd44f425fad2bc2e16a15",
+    "format": "tar.xz",
+    "host": "linux-aarch64",
+    "member": "wrgo",
+    "path": "bin/packages/linux-aarch64/wrgo/go/wrgo-dc34fc6f6464ec8f70cc.tar.xz",
+    "sha256": "c1509baed93680693cbc927756bae2da2c505ea2bdf3f31bbeca2e8dcab84da3"
+  }
+}

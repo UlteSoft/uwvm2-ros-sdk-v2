@@ -1,15 +1,31 @@
-# AssemblyScript 工程
+# AssemblyScript 客体
 
-使用 `--language as` 安装。SDK 自带 Linux x64 版 Node.js 22.22.3，默认路径是 `share/toolchains/node/bin/node`。需要改用同一发行二进制的其他副本时，可将 `WROS_NODE` 指向该文件。`bin/wras` 会核对宿主程序及配套的 AssemblyScript 0.28.20、Binaryen 和 long 包。将 `examples/as` 复制到可写目录即可使用标量示例。
+AssemblyScript 编译器从 `.ts` 源码生成 Core Wasm。应用导出 `_start(): void`，通过 `./uwrosv2/<功能域>` 引入 SDK 接口。编译器在最终 Wasm 中核对每个导入函数的模块名、名称和签名。
+
+## 构建应用
+
+所选 SDK 提交在当前宿主列出 AssemblyScript 时，可以用 `--language as` 安装。将 `UWVM_ROS_SDK_ROOT` 指向安装前缀，再把其中的 `examples/as` 复制到自己的工程目录。在工程中执行下面的命令。
 
 ```sh
-"$UWVM_ROS_SDK_ROOT/bin/wras" main.ts --ros-abi -g -o guest.wasm
-xmake build
-xmake test -j1
+"$UWVM_ROS_SDK_ROOT/bin/wras.py" main.ts --ros-abi --build-receipt -o guest.wasm
+"$UWVM_ROS_SDK_ROOT/bin/xmake" build
+"$UWVM_ROS_SDK_ROOT/bin/xmake" test -j1
 ```
 
-可从 `./uwrosv2/<domain>` 导入标量 ABI 函数。`include/u2rosv2/universal/as/uwrosv2` 中的声明说明了 VM 注册的 163 个导入。标量前端生成没有线性内存的 wasm32 程序，入口为用户定义的 `_start(): void`，可选的宿主导入为 `abi`。
+默认目标为 `wasm64_adm16`，开启 MTE 和 EH，关闭线程。构建记录包含生成的内存类型、编译器与客体的摘要，以及实际导入。需要 64 位引用和普通内存时，可以显式选择目标。
 
-专用平台工程位于 `examples/<platform>/as`。使用 `wras main.ts --ros-driver -o guest.wasm` 编译，也可直接运行工程的 Xmake 命令。工程使用 `set_wros_profile({as_driver = true})` 启用有界暂存区，可通过 `./wros` 写入 512 字节的请求缓冲区。平台模块还可读取上一次成功的驱动回复。附带样本可离线运行。使用真实驱动的应用可重复指定 `--ros-operation`，核对产物的导入集合。
+```sh
+"$UWVM_ROS_SDK_ROOT/bin/wras.py" main.ts --target wasm64 --no-mte --ros-abi -o plain.wasm
+```
 
-原始导入模块逐项说明 VM 契约。链接和执行的验证记录按提交区分。[安装与 Xmake](../install-xmake.md)
+`--target wasm32` 选择 32 位引用。`wasmN_admM` 中的 N 表示指针宽度，M 表示访问该内存时忽略的地址高位数。`--memory64` 可以为 wasm32 引用 ABI 独立启用指令集。当前 AssemblyScript 运行时支持单线程客体。EH 开关控制 Wasm 特性，语言层的 `try/catch` 和 ADM 源码映射尚未支持。
+
+## 平台驱动
+
+需要有界请求和应答缓冲区时，将安装目录的 `examples/<平台>/as` 复制到自己的工程。该示例的 Xmake 配置选择 `wasm32`、普通内存和 `as_driver = true`。也可在工程目录直接编译。
+
+```sh
+"$UWVM_ROS_SDK_ROOT/bin/wras.py" main.ts --target wasm32 --no-mte --ros-driver -o guest.wasm
+```
+
+驱动暂存区使用一页固定的私有内存。使用源码定义的数据、堆对象或 ADM 内存时，选择通用应用模式。各宿主发行状态以相应提交的安装包和实机或 QEMU 执行结果为准。[安装与 Xmake](../install-xmake.md)

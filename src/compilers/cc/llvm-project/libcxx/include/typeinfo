@@ -203,7 +203,11 @@ struct __string_impl_base {
 
 struct __unique_impl : __string_impl_base {
   _LIBCPP_HIDE_FROM_ABI _LIBCPP_ALWAYS_INLINE static size_t __hash(__type_name_t __v) _NOEXCEPT {
+#if __has_builtin(__builtin_wasm_memory_offset)
+    return __builtin_wasm_memory_offset(__v);
+#else
     return reinterpret_cast<size_t>(__v);
+#endif
   }
   _LIBCPP_HIDE_FROM_ABI _LIBCPP_ALWAYS_INLINE static bool __eq(__type_name_t __lhs, __type_name_t __rhs) _NOEXCEPT {
     return __lhs == __rhs;

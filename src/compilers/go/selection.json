@@ -12,6 +12,9 @@
     ],
     "go-wrgo": [
       "bin/wrgo"
+    ],
+    "go-go": [
+      "share/toolchains/go/go"
     ]
   },
   "release_record": "bin/packages/linux-x86_64/wrgo/go/native.json",

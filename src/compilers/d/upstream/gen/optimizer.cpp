@@ -26,6 +26,7 @@
 #include "gen/passes/GarbageCollect2Stack.h"
 #include "gen/passes/StripExternals.h"
 #include "gen/passes/SimplifyDRuntimeCalls.h"
+#include "gen/passes/WasmPointersSpill.h"
 #include "gen/passes/Passes.h"
 
 #ifndef IN_JITRT
@@ -34,13 +35,11 @@
 #include "driver/cl_options_sanitizers.h"
 #include "driver/plugins.h"
 #include "driver/targetmachine.h"
+
+#include "dmd/globals.h"
 #endif
 
-#if LDC_LLVM_VER < 1700
-#include "llvm/ADT/Triple.h"
-#else
 #include "llvm/TargetParser/Triple.h"
-#endif
 #include "llvm/Analysis/InlineCost.h"
 #include "llvm/Analysis/TargetLibraryInfo.h"
 #include "llvm/Analysis/TargetTransformInfo.h"
@@ -52,15 +51,12 @@
 #include "llvm/LinkAllPasses.h"
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Target/TargetMachine.h"
-#if LDC_LLVM_VER >= 2000
+#if LLVM_VERSION_MAJOR >= 20
 #include "llvm/Transforms/Utils/Instrumentation.h"
 #else
 #include "llvm/Transforms/Instrumentation.h"
 #endif
 #include "llvm/Transforms/IPO.h"
-#if LDC_LLVM_VER < 1700
-#include "llvm/Transforms/IPO/PassManagerBuilder.h"
-#endif
 #include "llvm/Transforms/Instrumentation/MemorySanitizer.h"
 #include "llvm/Transforms/Instrumentation/ThreadSanitizer.h"
 #include "llvm/Transforms/Instrumentation/AddressSanitizer.h"
@@ -115,6 +111,12 @@ static cl::opt<bool> disableGCToStack(
     "disable-gc2stack", cl::ZeroOrMore,
     cl::desc("Disable promotion of GC allocations to stack memory"));
 
+static cl::opt<bool> disableWasmPtrsSpill(
+    "disable-wasm-ptrs-spill", cl::ZeroOrMore,
+    cl::desc("Disable inserting stack spills of values to aid GC on Wasm."
+             "Doing so can cause GC collections to free memory referenced"
+             " only on the stack."));
+
 #ifndef IN_JITRT
 static cl::opt<cl::boolOrDefault, false, opts::FlagParser<cl::boolOrDefault>>
     enableInlining(
@@ -159,8 +161,8 @@ bool willInline() {
 #ifdef IN_JITRT
   return false;
 #else
-  return enableInlining == cl::BOU_TRUE ||
-         (enableInlining == cl::BOU_UNSET && optLevel() > 1);
+  return enableInlining == cl::boolOrDefault::BOU_TRUE ||
+         (enableInlining == cl::boolOrDefault::BOU_UNSET && optLevel() > 1);
 #endif
 }
 
@@ -168,7 +170,7 @@ bool willCrossModuleInline() {
 #ifdef IN_JITRT
   return false;
 #else
-  return enableCrossModuleInlining == llvm::cl::BOU_TRUE && willInline();
+  return enableCrossModuleInlining == llvm::cl::boolOrDefault::BOU_TRUE && willInline();
 #endif
 }
 
@@ -201,8 +203,13 @@ static OptimizationLevel getOptimizationLevel(){
     case 3:
     case 4:
     case 5: return OptimizationLevel::O3;
+#if LLVM_VERSION_MAJOR >= 23
+    case -1: return OptimizationLevel::O2;
+    case -2: return OptimizationLevel::O2;
+#else
     case -1: return OptimizationLevel::Os;
     case -2: return OptimizationLevel::Oz;
+#endif
   }
   //This should never be reached
   llvm_unreachable("Unexpected optimizeLevel.");
@@ -212,7 +219,7 @@ static OptimizationLevel getOptimizationLevel(){
 #ifndef IN_JITRT
 static void addAddressSanitizerPasses(ModulePassManager &mpm,
                                       OptimizationLevel level
-#if LDC_LLVM_VER >= 2000
+#if LLVM_VERSION_MAJOR >= 20
                                       ,
                                       ThinOrFullLTOPhase
 #endif
@@ -223,11 +230,7 @@ static void addAddressSanitizerPasses(ModulePassManager &mpm,
   aso.UseAfterScope = true;
   aso.UseAfterReturn = opts::fSanitizeAddressUseAfterReturn;
 
-#if LDC_LLVM_VER >= 1600
   mpm.addPass(AddressSanitizerPass(aso));
-#else
-  mpm.addPass(ModuleAddressSanitizerPass(aso));
-#endif
 }
 
 static void addMemorySanitizerPass(ModulePassManager &mpm,
@@ -236,13 +239,8 @@ static void addMemorySanitizerPass(ModulePassManager &mpm,
   int trackOrigins = fSanitizeMemoryTrackOrigins;
   bool recover = opts::isSanitizerRecoveryEnabled(opts::MemorySanitizer);
   bool kernel = false;
-#if LDC_LLVM_VER >= 1600
   mpm.addPass(MemorySanitizerPass(
       MemorySanitizerOptions{trackOrigins, recover, kernel}));
-#else
-  fpm.addPass(MemorySanitizerPass(
-      MemorySanitizerOptions{trackOrigins, recover, kernel}));
-#endif
 
   // MemorySanitizer inserts complex instrumentation that mostly follows
   // the logic of the original code, but operates on "shadow" values.
@@ -260,7 +258,7 @@ static void addMemorySanitizerPass(ModulePassManager &mpm,
 }
 static void addThreadSanitizerPass(ModulePassManager &mpm,
                                    OptimizationLevel level
-#if LDC_LLVM_VER >= 2000
+#if LLVM_VERSION_MAJOR >= 20
                                    ,
                                    ThinOrFullLTOPhase
 #endif
@@ -271,18 +269,13 @@ static void addThreadSanitizerPass(ModulePassManager &mpm,
 
 static void addSanitizerCoveragePass(ModulePassManager &mpm,
                                      OptimizationLevel level
-#if LDC_LLVM_VER >= 2000
+#if LLVM_VERSION_MAJOR >= 20
                                      ,
                                      ThinOrFullLTOPhase
 #endif
 ) {
-#if LDC_LLVM_VER >= 1600
   mpm.addPass(SanitizerCoveragePass(
       opts::getSanitizerCoverageOptions()));
-#else
-  mpm.addPass(ModuleSanitizerCoveragePass(
-      opts::getSanitizerCoverageOptions()));
-#endif
 }
 // Adds PGO instrumentation generation and use passes.
 static void addPGOPasses(ModulePassManager &mpm, OptimizationLevel level) {
@@ -291,13 +284,7 @@ static void addPGOPasses(ModulePassManager &mpm, OptimizationLevel level) {
     options.NoRedZone = global.params.disableRedZone;
     if (global.params.datafileInstrProf)
       options.InstrProfileOutput = global.params.datafileInstrProf;
-    mpm.addPass(
-#if LDC_LLVM_VER < 1800
-      InstrProfiling(options)
-#else
-      InstrProfilingLoweringPass(options)
-#endif // LDC_LLVM_VER < 1800
-    );
+    mpm.addPass(InstrProfilingLoweringPass(options));
   } else if (opts::isUsingASTBasedPGOProfile()) {
     // We are generating code with PGO profile information available.
     // Do indirect call promotion from -O1
@@ -310,7 +297,7 @@ static void addPGOPasses(ModulePassManager &mpm, OptimizationLevel level) {
 
 static void addStripExternalsPass(ModulePassManager &mpm,
                                   OptimizationLevel level
-#if LDC_LLVM_VER >= 2000
+#if LLVM_VERSION_MAJOR >= 20
                                   ,
                                   ThinOrFullLTOPhase
 #endif
@@ -327,7 +314,7 @@ static void addStripExternalsPass(ModulePassManager &mpm,
 
 static void addSimplifyDRuntimeCallsPass(ModulePassManager &mpm,
                                          OptimizationLevel level
-#if LDC_LLVM_VER >= 2000
+#if LLVM_VERSION_MAJOR >= 20
                                          ,
                                          ThinOrFullLTOPhase
 #endif
@@ -342,7 +329,7 @@ static void addSimplifyDRuntimeCallsPass(ModulePassManager &mpm,
 
 static void addGarbageCollect2StackPass(ModulePassManager &mpm,
                                         OptimizationLevel level
-#if LDC_LLVM_VER >= 2000
+#if LLVM_VERSION_MAJOR >= 20
                                         ,
                                         ThinOrFullLTOPhase
 #endif
@@ -356,72 +343,75 @@ static void addGarbageCollect2StackPass(ModulePassManager &mpm,
 }
 
 #ifndef IN_JITRT
-static llvm::Optional<PGOOptions> getPGOOptions() {
+static void addWasmPointersSpillPass(ModulePassManager &mpm,
+                                         OptimizationLevel level
+#if LLVM_VERSION_MAJOR >= 20
+                                         ,
+                                         ThinOrFullLTOPhase
+#endif
+) {
+  mpm.addPass(createModuleToFunctionPassAdaptor(WasmPointersSpillPass()));
+  if (verifyEach) {
+    mpm.addPass(VerifierPass());
+  }
+}
+#endif
+
+#ifndef IN_JITRT
+static std::optional<PGOOptions> getPGOOptions() {
   // FIXME: Do we have these anywhere?
   bool debugInfoForProfiling = false;
   bool pseudoProbeForProfiling = false;
   if (opts::isInstrumentingForIRBasedPGO()) {
     return PGOOptions(
         global.params.datafileInstrProf, "", "",
-#if LDC_LLVM_VER >= 1700
-        "" /*MemoryProfileUsePath*/, llvm::vfs::getRealFileSystem(),
+        "" /*MemoryProfileUsePath*/,
+#if LLVM_VERSION_MAJOR < 22
+        llvm::vfs::getRealFileSystem(),
 #endif
         PGOOptions::PGOAction::IRInstr, PGOOptions::CSPGOAction::NoCSAction,
-#if LDC_LLVM_VER >= 1900
+#if LLVM_VERSION_MAJOR >= 19
         PGOOptions::ColdFuncOpt::Default,
 #endif
         debugInfoForProfiling, pseudoProbeForProfiling);
   } else if (opts::isUsingIRBasedPGOProfile()) {
     return PGOOptions(
         global.params.datafileInstrProf, "", "",
-#if LDC_LLVM_VER >= 1700
-        "" /*MemoryProfileUsePath*/, llvm::vfs::getRealFileSystem(),
+        "" /*MemoryProfileUsePath*/,
+#if LLVM_VERSION_MAJOR < 22
+        llvm::vfs::getRealFileSystem(),
 #endif
         PGOOptions::PGOAction::IRUse, PGOOptions::CSPGOAction::NoCSAction,
-#if LDC_LLVM_VER >= 1900
+#if LLVM_VERSION_MAJOR >= 19
         PGOOptions::ColdFuncOpt::Default,
 #endif
         debugInfoForProfiling, pseudoProbeForProfiling);
   } else if (opts::isUsingSampleBasedPGOProfile()) {
     return PGOOptions(
         global.params.datafileInstrProf, "", "",
-#if LDC_LLVM_VER >= 1700
-        "" /*MemoryProfileUsePath*/, llvm::vfs::getRealFileSystem(),
+        "" /*MemoryProfileUsePath*/,
+#if LLVM_VERSION_MAJOR < 22
+        llvm::vfs::getRealFileSystem(),
 #endif
         PGOOptions::PGOAction::SampleUse, PGOOptions::CSPGOAction::NoCSAction,
-#if LDC_LLVM_VER >= 1900
+#if LLVM_VERSION_MAJOR >= 19
         PGOOptions::ColdFuncOpt::Default,
 #endif
         debugInfoForProfiling, pseudoProbeForProfiling);
   }
-#if LDC_LLVM_VER < 1600
-  return None;
-#else
   return std::nullopt;
-#endif
 }
 #endif // !IN_JITRT
 
 static PipelineTuningOptions getPipelineTuningOptions(unsigned optLevelVal, unsigned sizeLevelVal) {
   PipelineTuningOptions pto;
 
-  pto.LoopUnrolling = optLevelVal > 0;
-
-  pto.LoopUnrolling = !((disableLoopUnrolling.getNumOccurrences() > 0)
-                                   ? disableLoopUnrolling
-                                   : optLevelVal == 0);
-
-  // This is final, unless there is a #pragma vectorize enable
-  if (disableLoopVectorization) {
-    pto.LoopVectorization = false;
-    // If option wasn't forced via cmd line (-vectorize-loops, -loop-vectorize)
-  } else if (!pto.LoopVectorization) {
-    pto.LoopVectorization = optLevelVal > 1 && sizeLevelVal < 2;
-  }
-
-  // When #pragma vectorize is on for SLP, do the same as above
-  pto.SLPVectorization =
-      disableSLPVectorization ? false : optLevelVal > 1 && sizeLevelVal < 2;
+  pto.LoopUnrolling = !disableLoopUnrolling && optLevelVal > 0;
+  // loop vectorizer disabled with -Oz
+  pto.LoopVectorization =
+      !disableLoopVectorization && optLevelVal > 1 && sizeLevelVal < 2;
+  // SLP vectorizer enabled with -Oz
+  pto.SLPVectorization = !disableSLPVectorization && optLevelVal > 1;
 
   return pto;
 }
@@ -463,17 +453,9 @@ void runOptimizationPasses(llvm::Module *M, llvm::TargetMachine *TM) {
   bool debugLogging = false;
   ppo.Indent = false;
   ppo.SkipAnalyses = false;
-#if LDC_LLVM_VER < 1600
-  StandardInstrumentations si(debugLogging, /*VerifyEach=*/false, ppo);
-#else
   StandardInstrumentations si(M->getContext(), debugLogging, /*VerifyEach=*/false, ppo);
-#endif
 
-#if LDC_LLVM_VER < 1700
-  si.registerCallbacks(pic, &fam);
-#else
   si.registerCallbacks(pic, &mam);
-#endif
 
   PassBuilder pb(TM, getPipelineTuningOptions(optLevelVal, sizeLevelVal),
 #ifdef IN_JITRT
@@ -543,6 +525,15 @@ void runOptimizationPasses(llvm::Module *M, llvm::TargetMachine *TM) {
   pb.registerOptimizerLastEPCallback(addStripExternalsPass);
 
 #ifndef IN_JITRT
+  // `global` can't be accessed in JITRT, and it doesn't support
+  // Wasm anyway.
+  if (!disableWasmPtrsSpill && TM->getTargetTriple().isWasm() &&
+      global.params.useGC) {
+    pb.registerOptimizerLastEPCallback(addWasmPointersSpillPass);
+  }
+#endif
+
+#ifndef IN_JITRT
   registerAllPluginsWithPassBuilder(pb);
 #endif
 
@@ -557,14 +548,14 @@ void runOptimizationPasses(llvm::Module *M, llvm::TargetMachine *TM) {
 
   if (optLevelVal == 0) {
 #ifdef IN_JITRT
-#if LDC_LLVM_VER >= 2000
+#if LLVM_VERSION_MAJOR >= 20
     const ThinOrFullLTOPhase ltoPrelink = ThinOrFullLTOPhase::None;
 #else
     const bool ltoPrelink = false;
-#endif // LDC_LLVM_VER >= 2000
+#endif
     mpm = pb.buildO0DefaultPipeline(level, ltoPrelink);
-#else
-#if LDC_LLVM_VER >= 2000
+#else // !IN_JITRT
+#if LLVM_VERSION_MAJOR >= 20
     const ThinOrFullLTOPhase ltoPrelink =
         opts::isUsingLTO()
             ? (opts::isUsingThinLTO() ? ThinOrFullLTOPhase::ThinLTOPreLink
@@ -572,15 +563,13 @@ void runOptimizationPasses(llvm::Module *M, llvm::TargetMachine *TM) {
             : ThinOrFullLTOPhase::None;
 #else
     const bool ltoPrelink = opts::isUsingLTO();
-#endif // LDC_LLVM_VER >= 2000
+#endif
     mpm = pb.buildO0DefaultPipeline(level, ltoPrelink);
-#if LDC_LLVM_VER >= 1700
   } else if (opts::ltoFatObjects && opts::isUsingLTO()) {
     mpm = pb.buildFatLTODefaultPipeline(level,
                                         opts::isUsingThinLTO(),
                                         opts::isUsingThinLTO()
     );
-#endif
   } else if (opts::isUsingThinLTO()) {
     mpm = pb.buildThinLTOPreLinkDefaultPipeline(level);
   } else if (opts::isUsingLTO()) {

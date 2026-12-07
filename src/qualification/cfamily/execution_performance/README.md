@@ -1,6 +1,10 @@
 # C-family execution matrix
 
-The runner builds one pinned library workload with each installed C, C++, Objective-C or Objective-C++ frontend. Its plan has 640 cells across five Linux host ABIs. Each host and language has sixteen combinations of guest pointer width, exception handling, threads and SIMD for each MTE setting. `--list` prints one JSON object per planned cell. Execution collects the cells for one host per invocation. [Acceptance criteria](../../../../document/en/qualification.md#c-family-execution-comparisons)
+Use `matrix.py --full-matrix` for the execution-only five-host matrix. It times ordinary wasm32/64, pure ADM16 and both check settings on the same tagged module, covers scalar and bulk lowering, and resumes per engine cell. [Commands and evidence format](PAIRED.md) · [中文](PAIRED.zh.md)
+
+## Per-profile compatibility mode
+
+The runner builds one pinned library workload with each installed C, C++, Objective-C or Objective-C++ frontend. Its plan has 640 cells across five Linux host ABIs. Each host and language runs the 16 release profiles with SIMD on and off. The four memory configurations are plain wasm32, plain wasm64, untagged wasm64_adm16 and tagged wasm64_adm16. Each has private and threaded variants with EH on and off. `--list` prints one JSON object per planned cell. Execution collects the cells for one host per invocation. [Acceptance criteria](../../../../document/en/qualification.md#c-family-execution-comparisons)
 
 ## Run one cell
 
@@ -14,7 +18,7 @@ export TMPDIR="$scratch/tmp"
 python3 -I -B "$suite/matrix.py" --list > "$scratch/plan.jsonl"
 python3 -I -B "$suite/matrix.py" \
     --host linux-x86_64 --language c --cc-sdk "$C_SDK" \
-    --profile wasm32-wasip1-noeh-nomte --simd on \
+    --profile wasm32-wasip1-core3.0-noeh-nomte --simd on \
     --vm "$VM" --decoder "$DECODER" \
     --wasmtime-host "$CAPI_HOST" --wasmtime-cli "$WASMTIME" \
     --work "$scratch/lz4-wasm32"
@@ -22,27 +26,39 @@ python3 -I -B "$suite/matrix.py" \
 
 The VM must match a build or installed host-tools receipt. `--vm-receipt FILE` selects its location. `--vm-target FILE` selects the intended revision using the fields `vm_commit` and `vm_tree`. The default target is the SDK's reviewed runtime qualification pin. Build the decoder from its locked Cargo manifest with the qualified vendored dependencies. [Decoder source](../decoder) · [VM identity and shared-memory policy](../sysroot_suite.py)
 
-A complete host run uses all four installations. Set `CXX_SDK`, `OBJC_SDK` and `OBJCPP_SDK` to their respective installed roots. Set `WAVM` to the adapted mt-2 binary. The same command runs inside an AArch64 system-QEMU guest using `--environment system-qemu` and that guest's VM and reference ELFs.
+A complete host run uses all four installations. Set `CXX_SDK`, `OBJC_SDK` and `OBJCPP_SDK` to their respective installed roots. The same command runs inside an AArch64 system-QEMU guest using `--environment system-qemu` and that guest's VM and reference ELFs.
 
 ```sh
 python3 -I -B "$suite/matrix.py" \
     --cc-sdk "$C_SDK" --cxx-sdk "$CXX_SDK" \
     --objc-sdk "$OBJC_SDK" --objcpp-sdk "$OBJCPP_SDK" \
     --vm "$VM" --decoder "$DECODER" --wasmtime-host "$CAPI_HOST" \
-    --wasmtime-cli "$WASMTIME" --wavm "$WAVM" \
+    --wasmtime-cli "$WASMTIME" \
     --work "$scratch/full-host"
 ```
 
-The runner infers the host from the VM's ELF header. Valid selectors include `--width 32|64` and `--eh`, `--threads`, `--simd`, `--mte` with `on|off`. `--language objc --mte on` selects sixteen cells. Each independent run takes an empty work directory. The default is a fresh directory under the checkout's `.tmp`. Compiler temporaries, caches, captures and generated Wasm stay within the run. `--cpu N` chooses the logical CPU. `--samples N` sets an even number of pairs, with ten by default. `--correctness-only` or `--environment user-qemu` collects functional evidence only. `--isolation-receipt FILE` records the external isolation receipt's hash.
+The runner infers the host from the VM's ELF header. Use `--adm-bits 0` for plain Wasmtime comparisons, or `--adm-bits 16 --mte off|on` to select an ADM16 layout. Other selectors include `--width 32|64` and `--eh`, `--threads` and `--simd` with `on|off`. Each run takes an empty work directory under the checkout's `.tmp` by default. Compiler temporaries, caches, captures and generated Wasm stay within the run. `--cpu N` chooses the logical CPU. `--samples N` sets an even number of rounds, with ten by default. `--isolation-receipt FILE` records the external isolation receipt's hash.
+
+`--correctness-only` and `--environment user-qemu` build the full workload with its benchmark clock reads and elapsed-time output omitted. All required engines execute the same resulting Wasm. The build receipt identifies this variant. An ADM16-only selection needs the WROS VM, decoder and selected SDKs.
 
 ## Workloads and expected output
 
 - C compresses and decompresses sixteen deterministic 16 KiB blocks with LZ4 v1.10.0, checks the round trip, then hashes the decoded bytes. The timed loop processes 8 MiB of input. [LZ4 source pin](../external-libraries.json) · [Guest](lz4.c)
+- Select `--workload cjson` to compile the complete cJSON v1.7.18 library with the installed C frontend. The guest cycles through four documents 8,192 times in total. Each iteration parses a document, checks the integer, decimal, Boolean, array and string fields, updates the checksum and deletes the parse tree. The independent oracle expects `49b500bc9ef42325`. [cJSON source pin](../external-libraries.json) · [Guest](cjson.c)
 - C++ uses the existing fast_float v8.0.2 parser fixture on 262,144 strings. Its fixed batch fits the 128-page shared memory in both guest ABIs. The host computes the expected bits from the same decimal inputs with Python's binary64 conversion. [Source pin](../external-libraries.json) · [Guest](workloads.cpp)
 - Objective-C runs the existing GCC Object client, then times 65,536 dispatches through GCC 15.2.0's `class` and `isEqual:` methods on two live objects. [Source pin](../../objc/upstreams.json) · [Client](../../objc/clients/gcc-object.m) · [Guest](gcc-object.m)
 - Objective-C++ runs the Chromium 143 swizzler client, then times 4,096 scoped swaps, calls to the original implementation and restored dispatches. The independent oracle sums the two original scores and the replacement score. [Source pin](../../objc/upstreams.json) · [Client](../../objc/clients/chromium-swizzler.mm) · [Guest](chromium-swizzler.mm)
 
-Each cell records the installed selection, frontend, sysroot closure, upstream commits, source hashes, exact build arguments, SDK sidecar, actual imports and linked-opcode counts. A threaded profile uses an owner with the same limits as the guest's shared `env.memory`. The workload runs on one guest thread. An EH or SIMD setting records which operations the compiler may use. The opcode counts show what appeared in the linked module. Dedicated feature probes exercise exception paths and alternative vector and bulk-memory lowering. [ISA qualification](../../../../document/en/cfamily-optional-instructions.md)
+Each cell records the installed selection, frontend, sysroot closure, upstream commits, source hashes, exact build arguments, SDK sidecar, actual imports and linked-opcode counts. A threaded profile uses an owner with the same bounds, width, ADM bits, tag mode and page geometry as the guest's shared `env.memory`. The workload runs on one guest thread. An EH or SIMD setting records which operations the compiler may use. The opcode counts show what appeared in the linked module. Dedicated feature probes exercise exception paths and alternative vector and bulk-memory lowering. [ISA qualification](../../../../document/en/cfamily-optional-instructions.md)
+
+To reproduce the private ADM16 cJSON workload with the selected VM's production AOT strategy, run the following cell. The released workload enables SIMD and EH. The default four-workload matrix uses the balanced AOT strategy. The inputs receipt records the selected strategy, and the timed tagged cell also builds the matching uninstrumented control.
+
+```sh
+python3 -I -B "$suite/matrix.py" --workload cjson --cc-sdk "$C_SDK" \
+    --host linux-x86_64 --profile wasm64-wasip1-core3.0-eh-mte-adm16 --simd on \
+    --vm "$VM" --decoder "$DECODER" --aot-policy vm-default \
+    --work "$scratch/cjson-adm16"
+```
 
 ## Reference engines
 
@@ -54,14 +70,24 @@ c++ -std=c++17 -O2 -I"$CAPI/include" "$suite/native-wasmtime-host.cpp" \
 export CAPI_HOST="$scratch/qualification-host"
 ```
 
-The stock CLI supplies an independent comparison for private wasm32 guests. The C API adapter also implements the SDK's `_wasm64` interfaces and supplies the shared-memory owner when the guest's imports are supported. A stock wasm64 import or an unsupplied shared owner has a specific capability entry. An actual `wasi.thread-spawn` import exceeds the C API adapter's current coverage. Wasmtime 32-bit Pulley observations are diagnostic. The runner checks the reference ELF, the VM ELF, the selected execution environment and the native compilation backend before computing a performance ratio.
+Plain wasm32 and wasm64 require both WROS engines and at least one successful Wasmtime execution of that same Wasm. The stock CLI supplies the reference for private wasm32 when available. The C API adapter can run private or shared guests at both widths, subject to the actual imports. It supplies the shared `env.memory` and binds SDK `_wasm64` interfaces. A real `wasi.thread-spawn` import exceeds its coverage. The runner records CLI and C API results separately and skips the CLI for SDK wasm64 or shared-memory guests. Missing executables, mismatched ELFs, unsupported imports and execution failures have individual receipts. A 32-bit Pulley run can supply a functional result. Native timing requires a verified Cranelift backend on the VM's host.
 
-For a tagged module, supply WAVM mt-2 with the WROS wire and private ownership patches. The runner verifies the exposed ownership and checked software-MTE options, fingerprints the executable and loaded WAVM library, and enables direct tail calls if the build advertises them. Shared ownership and 32-bit WAVM hosts remain open under this port. Unsupported opcodes and unresolved imports retain their diagnostics. The WROS software-MTE comparison executes the same tagged guest with checking enabled and disabled, including when the external reference is unavailable. [WAVM source and build](../wavm_reference/UPSTREAM.md)
+The identified i686 Pulley32 adapter supports private guests for correctness and rejects the shared-memory threads configuration. The runner recognizes that exact binary or the explicit pre-execution Wasmtime diagnostic. A cross-host replay can check an i686 producer's identical Wasm and owner separately. Native i686 Wasmtime timing remains unavailable.
+
+Untagged and tagged ADM16 require WROS INT and LLVM AOT, each checked against the numerical oracle. Stock Wasmtime supports plain memory declarations. The archived WAVM mt-2 sources and results document the historical packed-v1 comparison. [Historical WAVM source and build](../wavm_reference/UPSTREAM.md)
 
 ## Read the evidence
 
-Every engine executes a guest warmup before the monotonic timing interval. The runner first checks WROS INT, balanced LLVM AOT and each applicable reference against the expected item count, checksum and runtime tag witness. The C API also verifies the reported interval against its independent host clock log. Each timed pair alternates the launch order on the same logical CPU. Guest initialization, compilation, instantiation, warmup, output validation and process startup fall outside the reported guest interval.
+Every engine must return the independently expected item count and checksum plus a valid tag witness. A tagged memory retains a nonzero witness with ordinary access checks both on and off. Each invocation rechecks the Wasm and shared-owner digests. Timed runs read the guest's monotonic clock around the workload and check the output again. The C API host also corroborates the guest interval in its clock log. Compilation, instantiation, startup and host output validation fall outside the reported interval. The cJSON guest starts its interval immediately before its first parse.
 
-`inputs.json` identifies the inputs and engines. Each cell has its Wasm, compiler output, decoder output, raw stdout and stderr, plus its own `result.json`. `results.jsonl` records all observations. `summary.json` counts completed cells and per-reference outcomes. External comparisons divide the WROS AOT guest interval by the reference engine's interval for the same Wasm. For tagged cells, `aot-disabled` divides the checked AOT interval by the interval for the same module with runtime MTE disabled.
+`inputs.json` identifies the inputs, engines and execution mode. Each cell has its Wasm, compiler and decoder output, raw stdout and stderr, and `result.json`. `results.jsonl` contains all cells. `summary.json` groups correctness and timing statuses under plain wasm32, plain wasm64, ADM16 without MTE and ADM16 with MTE. Each native Wasmtime comparison runs INT, AOT and that reference once per round on one logical CPU. It reports INT / Wasmtime and AOT / Wasmtime from those intervals.
 
-The `int-disabled-vs-no-mte` and `aot-disabled-vs-no-mte` comparisons measure the cost that remains when runtime checks are disabled. Each divides the instrumented guest interval by the uninstrumented guest interval on the same engine. The control uses the same installed SDK, workload, guest ABI, EH, threads and SIMD settings. Its build receipt and Wasm hash are in `no_mte_control`. Each comparison records the order, guest times and ratio for every pair, plus quartiles and range. A median above 1.5 in any of the three WROS MTE comparisons fails the cell. Exit 1 reports a failure or an exceeded threshold. Exit 77 reports missing comparisons. Exit 0 requires all selected cells to pass with the required timings.
+For tagged ADM16, `int-mte` and `aot-mte` each run three variants per round. The checked and unchecked variants use the identical tagged Wasm. The uninstrumented control is built by the same installed SDK with matching ADM16 ABI, workload, EH, threads and SIMD. Its build receipt and Wasm hash appear in `no_mte_control`. Every round records its launch order, individual guest intervals and three ratios. Consecutive rounds reverse the order, and successive pairs rotate the first variant.
+
+| Paired ratio | Cost measured |
+| --- | --- |
+| `checked_over_no_mte` | Full software MTE relative to the uninstrumented ADM16 build |
+| `checked_over_disabled` | Ordinary access checks on the same tagged Wasm |
+| `disabled_over_no_mte` | Instrumentation and tag operations that remain with ordinary checks off |
+
+The report includes quartiles and range. Each ratio's median must be at most 1.5 on each WROS engine. An untagged ADM16 cell completes on its two numerical checks and supplies the baseline when its tagged counterpart is timed. Exit 0 means the requested functional checks and applicable timings passed. Exit 1 indicates a failure or exceeded target. Exit 77 identifies a plain-memory selection still missing its required Wasmtime result or native timing. A correctness-only pass has `correctness_status=pass`, `timing_status=not-requested` and zero timing samples.

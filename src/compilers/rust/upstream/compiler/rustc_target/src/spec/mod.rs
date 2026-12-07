@@ -1410,7 +1410,7 @@ macro_rules! supported_targets {
         fn load_builtin(target: &str) -> Option<Target> {
             let t = match target {
                 $( $tuple => targets::$module::target(), )+
-                _ => return None,
+                _ => return targets::wasm64_wasip1::adm_target(target),
             };
             debug!("got builtin target: {:?}", t);
             Some(t)
@@ -1646,12 +1646,13 @@ supported_targets! {
     ("wasm32-unknown-unknown", wasm32_unknown_unknown),
     ("wasm32v1-none", wasm32v1_none),
     ("wasm32-wasip1", wasm32_wasip1),
-    ("wasm32-wasip2", wasm32_wasip2),
-    ("wasm32-wasip3", wasm32_wasip3),
     ("wasm32-wasip1-threads", wasm32_wasip1_threads),
     ("wasm32-wali-linux-musl", wasm32_wali_linux_musl),
     ("wasm64-unknown-unknown", wasm64_unknown_unknown),
     ("wasm64-wasip1", wasm64_wasip1),
+    ("wasm64-wasip1-threads", wasm64_wasip1_threads),
+    ("wasm64-wasip1-adm16", wasm64_wasip1_adm16),
+    ("wasm64-wasip1-adm16-threads", wasm64_wasip1_adm16_threads),
 
     ("thumbv6m-none-eabi", thumbv6m_none_eabi),
     ("thumbv7m-none-eabi", thumbv7m_none_eabi),
@@ -2070,6 +2071,7 @@ crate::target_spec_enum! {
     /// See the `cfg_abi` field of [`TargetOptions`] for more details.
     pub enum CfgAbi {
         Abi64 = "abi64",
+        WasmAdm16 = "adm16",
         AbiV2 = "abiv2",
         AbiV2Hf = "abiv2hf",
         Eabi = "eabi",
@@ -3586,6 +3588,19 @@ impl Target {
             }
             Arch::Wasm32 | Arch::Wasm64 => {
                 check!(
+                    !matches!(self.env, Env::P2 | Env::P3)
+                        && !(self.os == Os::Wasi && self.env != Env::P1)
+                        && !self.llvm_target.contains("wasip2")
+                        && !self.llvm_target.contains("wasip3"),
+                    "WROS supports WASI Preview 1 core modules"
+                );
+                if self.cfg_abi.desc().starts_with("adm") {
+                    check!(
+                        self.wasm_adm_bits() != 0,
+                        "ADM requires WASI Preview 1 and an ignored-bit count smaller than the pointer width"
+                    );
+                }
+                check!(
                     self.llvm_abiname == LlvmAbi::Unspecified,
                     "`llvm_abiname` is unused on wasm"
                 );
@@ -3593,7 +3608,7 @@ impl Target {
                 check!(self.rustc_abi.is_none(), "`rustc_abi` is unused on wasm");
                 check_matches!(
                     self.cfg_abi,
-                    CfgAbi::Unspecified | CfgAbi::Other(_),
+                    CfgAbi::Unspecified | CfgAbi::WasmAdm16 | CfgAbi::Other(_),
                     "invalid `target_abi` for wasm"
                 );
             }
@@ -3773,6 +3788,20 @@ impl Target {
             }
             TargetTuple::TargetJson { ref contents, .. } => Target::from_json(contents),
         }
+    }
+
+    /// Number of upper pointer bits ignored by the primary memory. Zero uses
+    /// a plain Core WebAssembly memory.
+    pub fn wasm_adm_bits(&self) -> u8 {
+        if !matches!(self.arch, Arch::Wasm32 | Arch::Wasm64)
+            || self.os != Os::Wasi || self.env != Env::P1
+        {
+            return 0;
+        }
+        self.cfg_abi.desc().strip_prefix("adm")
+            .and_then(|bits| bits.parse::<u8>().ok())
+            .filter(|bits| u16::from(*bits) < self.pointer_width)
+            .unwrap_or(0)
     }
 
     /// Return the target's small data threshold support, converting

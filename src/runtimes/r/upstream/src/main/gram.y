@@ -106,7 +106,7 @@ static void growID( int ) ;
 #define ID_PARENT( i )  INTEGER(PS_IDS)[ 2*(i) + 1 ]
 
 static void modif_token( yyltype*, int ) ;
-static void recordParents( int, yyltype*, int) ;
+static void recordParents(int, const yyltype *, int);
 
 static int _current_token ;
 
@@ -137,12 +137,7 @@ static void setId(yyltype loc){
 	    (Current).id = identifier ; 				\
 	    _current_token = yyr1[yyn] ; 				\
 	    if (ParseState.keepSrcRefs && ParseState.keepParseData) {	\
-	        yyltype childs[N];					\
-	        int ii = 0; 						\
-	        for(ii=0; ii<N; ii++){					\
-		      childs[ii] = YYRHSLOC (Rhs, (ii+1) ) ; 		\
-	        } 							\
-	        recordParents( identifier, childs, N) ; 		\
+		recordParents(identifier, &YYRHSLOC(Rhs, 1), N);	\
 	    }								\
 	} else	{							\
 	  (Current).first_line   = (Current).last_line   =		\
@@ -724,7 +719,9 @@ static void finish_mbcs_in_parse_context(void)
 	return;
 
     /* copy the context to a linear buffer */
-    char buf[nbytes + R_MB_CUR_MAX];
+    const void *vmax = vmaxget();
+    size_t buflen = (size_t) nbytes + R_MB_CUR_MAX;
+    char *buf = R_alloc(buflen, sizeof(char));
 
     for(i = 0; i < nbytes; i++)
 	buf[i] = R_ParseContext[(first + i) % PARSE_CONTEXT_SIZE];
@@ -736,7 +733,7 @@ static void finish_mbcs_in_parse_context(void)
 	
 	mbs_init(&mb_st);
 	res = (int) mbrtowc(&wc, buf + i, nbytes - i, &mb_st);
-	while (res == -2 && nbytes < sizeof(buf)) {
+	while (res == -2 && nbytes < buflen) {
 	    /* This is not necessarily correct for stateful MBCS */
 	    buf[nbytes++] = (char) add_mbcs_byte_to_parse_context();
 	    mbs_init(&mb_st);
@@ -747,6 +744,7 @@ static void finish_mbcs_in_parse_context(void)
 	        _("invalid multibyte character in parser (%s:%d:%d)"));
 	i += res - 1;
     }
+    vmaxset(vmax);
 }
 
 /*
@@ -1835,7 +1833,8 @@ SEXP R_Parse1Buffer(IoBuffer *buffer, int gencode, ParseStatus *status)
     if (gencode && keepSource) {
     	if (ParseState.didAttach) {
    	    int buflen = R_IoBufferReadOffset(buffer);
-   	    char buf[buflen+1];
+	    const void *vmax = vmaxget();
+	    char *buf = R_alloc((size_t) buflen + 1, sizeof(char));
    	    SEXP class;
    	    R_IoBufferReadReset(buffer);
    	    for (int i=0; i<buflen; i++)
@@ -1846,6 +1845,7 @@ SEXP R_Parse1Buffer(IoBuffer *buffer, int gencode, ParseStatus *status)
 	    defineVar(s_filename, ScalarString(mkChar("")), PS_ORIGINAL);
 	    SEXP s_lines = install("lines");
 	    defineVar(s_lines, ScalarString(mkChar2(buf)), PS_ORIGINAL);
+	    vmaxset(vmax);
     	    PROTECT(class = allocVector(STRSXP, 2));
             SET_STRING_ELT(class, 0, mkChar("srcfilecopy"));
             SET_STRING_ELT(class, 1, mkChar("srcfile"));
@@ -2804,14 +2804,15 @@ static SEXP mkStringUTF8(const ucs_t *wcs, int cnt)
 #else
     nb = cnt*6;
 #endif
-    R_CheckStack2(nb);
-    char s[nb];
+    const void *vmax = vmaxget();
+    char *s = R_alloc(nb, sizeof(char));
     if (nb)
 	memset(s, 0, nb); /* safety */
     // This used to differentiate WC_NOT_UNICODE but not needed
-    wcstoutf8(s, (const wchar_t *)wcs, sizeof(s));
+    wcstoutf8(s, (const wchar_t *)wcs, nb);
     PROTECT(t = allocVector(STRSXP, 1));
     SET_STRING_ELT(t, 0, mkCharCE(s, CE_UTF8));
+    vmaxset(vmax);
     UNPROTECT(1); /* t */
     return t;
 }
@@ -4077,7 +4078,7 @@ static void record_( int first_parsed, int first_column, int last_parsed, int la
  * @param childs array of location information for all child symbols
  * @param nchilds number of childs
  */
-static void recordParents( int parent, yyltype * childs, int nchilds){
+static void recordParents(int parent, const yyltype *childs, int nchilds){
 	
 	if( parent > ID_COUNT ){
 		growID(parent) ;

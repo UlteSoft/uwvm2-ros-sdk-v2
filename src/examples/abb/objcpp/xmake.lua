@@ -1,0 +1,11 @@
+set_project("abb-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("abb-observation")
+    set_kind("binary")
+    set_language("objcpp")
+    set_ros_platform("abb")
+    set_wros_profile({std = "c++17"})
+    add_files("main.mm")
+    add_wros_tests("int", "aot")
+target_end()

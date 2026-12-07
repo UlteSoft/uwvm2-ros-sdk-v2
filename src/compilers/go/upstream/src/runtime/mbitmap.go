@@ -152,9 +152,15 @@ type typePointers struct {
 //
 //go:nosplit
 func (span *mspan) typePointersOf(addr, size uintptr) typePointers {
+	raw := wasmHeapAddress(addr)
+	tag := addr - raw
 	base := span.objBase(addr)
 	tp := span.typePointersOfUnchecked(base)
-	if base == addr && size == span.elemsize {
+	if tp.addr != 0 {
+		tp.addr += tag
+		tp.elem += tag
+	}
+	if base == raw && size == span.elemsize {
 		return tp
 	}
 	return tp.fastForward(addr-tp.addr, addr+size)
@@ -188,7 +194,7 @@ func (span *mspan) typePointersOfUnchecked(addr uintptr) typePointers {
 	var typ *_type
 	if spc.sizeclass() != 0 {
 		// Pull the allocation header from the first word of the object.
-		typ = *(**_type)(unsafe.Pointer(addr))
+		typ = *(**_type)(unsafe.Pointer(wasmHeapAccess(addr)))
 		addr += mallocHeaderSize
 	} else {
 		typ = span.largeType
@@ -438,7 +444,7 @@ func bulkBarrierPreWrite(dst, src, size uintptr, typ *abi.Type) {
 			}
 		}
 		return
-	} else if s.state.get() != mSpanInUse || dst < s.base() || s.limit <= dst {
+	} else if p := wasmHeapAddress(dst); s.state.get() != mSpanInUse || p < s.base() || s.limit <= p {
 		// dst was heap memory at some point, but isn't now.
 		// It can't be a global. It must be either our stack,
 		// or in the case of direct channel sends, it could be
@@ -1146,7 +1152,7 @@ func (s *mspan) divideByElemSize(n uintptr) uintptr {
 //
 //go:nosplit
 func (s *mspan) objIndex(p uintptr) uintptr {
-	return s.divideByElemSize(p - s.base())
+	return s.divideByElemSize(wasmHeapAddress(p) - s.base())
 }
 
 func markBitsForAddr(p uintptr) markBits {
@@ -1269,6 +1275,7 @@ func badPointer(s *mspan, p, refBase, refOff uintptr) {
 //go:linkname findObject
 //go:nosplit
 func findObject(p, refBase, refOff uintptr) (base uintptr, s *mspan, objIndex uintptr) {
+	p = wasmHeapAddress(p)
 	s = spanOf(p)
 	// If s is nil, the virtual address has never been part of the heap.
 	// This pointer may be to some mmap'd region, so we allow it.

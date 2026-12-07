@@ -219,7 +219,7 @@ func (c *compilerContext) getFunction(fn *ssa.Function) (llvm.Type, llvm.Value) 
 	// External/exported functions may not retain pointer values.
 	// https://golang.org/cmd/cgo/#hdr-Passing_pointers
 	if info.exported {
-		if c.archFamily() == "wasm32" && len(fn.Blocks) == 0 {
+		if (c.archFamily() == "wasm32" || c.archFamily() == "wasm64") && len(fn.Blocks) == 0 {
 			// We need to add the wasm-import-module and the wasm-import-name
 			// attributes.
 			if info.wasmModule != "" {
@@ -389,7 +389,7 @@ func (c *compilerContext) parsePragmas(info *functionInfo, f *ssa.Function) {
 				c.addError(f.Pos(), fmt.Sprintf("//go:wasmexport does not allow main.main to be exported with -buildmode=%s", c.BuildMode))
 				continue
 			}
-			if c.archFamily() != "wasm32" {
+			if c.archFamily() != "wasm32" && c.archFamily() != "wasm64" {
 				c.addError(f.Pos(), "//go:wasmexport is only supported on wasm")
 			}
 			c.checkWasmImportExport(f, comment.Text)

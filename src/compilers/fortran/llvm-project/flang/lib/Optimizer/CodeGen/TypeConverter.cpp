@@ -74,7 +74,8 @@ LLVMTypeConverter::LLVMTypeConverter(mlir::ModuleOp module, bool applyTBAA,
           dl, getTuneCPU(module))),
       tbaaBuilder(std::make_unique<TBAABuilder>(module->getContext(), applyTBAA,
                                                 forceUnifiedTBAATree)),
-      dataLayout{&dl} {
+      dataLayout{&dl},
+      isWasm32{getTargetTriple(module).getArch() == llvm::Triple::wasm32} {
   LLVM_DEBUG(llvm::dbgs() << "FIR type converter\n");
 
   // Each conversion should return a value of type mlir::Type.
@@ -260,6 +261,11 @@ mlir::Type LLVMTypeConverter::convertBoxTypeAsStruct(BaseBoxType box,
         getExtendedDescFieldTypeModel<kOptTypePtrPosInBox>()(&getContext()));
     auto rowTy =
         getExtendedDescFieldTypeModel<kOptRowTypePosInBox>()(&getContext());
+    if (isWasm32) {
+      // Match DescriptorAddendum's four-byte-aligned LEN parameter storage.
+      auto word = mlir::IntegerType::get(&getContext(), 32);
+      rowTy = mlir::LLVM::LLVMArrayType::get(word, 2);
+    }
     dataDescFields.push_back(mlir::LLVM::LLVMArrayType::get(rowTy, 1));
     if (auto recTy =
             mlir::dyn_cast<fir::RecordType>(fir::unwrapSequenceType(ele)))

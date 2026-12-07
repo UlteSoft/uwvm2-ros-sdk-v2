@@ -2,7 +2,9 @@
 /** Raw capability imports from uwvm_ros_v2. */
 
 /**
- * abi. Returns major 2 only when explicitly exposed; errors encoded in same i32 result.
+ * abi. ABI discovery returns the constant major version 2 to a bound caller by default. The host
+ * may deny the call (13) or hide the import. Reading the version does not enroll a caller, prepare
+ * a provider or consume a resource grant.
  *
  * The deployment must expose abi to the immediate caller.
  *

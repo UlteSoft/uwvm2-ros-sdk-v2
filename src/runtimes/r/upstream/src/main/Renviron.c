@@ -175,6 +175,11 @@ static char *findterm(char *s)
 {
     char *p, *q, *r2, *ss=s;
     static char ans[BUF_SIZE];
+#ifdef __wasi__
+    /* findterm builds one expansion at a time in the static answer buffer.
+       subterm only recurses within this scratch string. */
+    static char r[BUF_SIZE];
+#endif
 
     if(!strlen(s)) return "";
     ans[0] = '\0';
@@ -186,8 +191,15 @@ static char *findterm(char *s)
 	if(!q) break;
 	/* copy over leading part */
 	size_t nans = strlen(ans);
-	strncat(ans, s, (size_t) (p - s)); ans[nans + p - s] = '\0';
+	size_t prefix = (size_t)(p - s);
+	if (prefix >= BUF_SIZE - nans) return ss;
+	memcpy(ans + nans, s, prefix);
+	ans[nans + prefix] = '\0';
+#ifdef __wasi__
+	if ((size_t)(q - p + 1) >= sizeof(r)) return ss;
+#else
 	char r[q - p + 2];
+#endif
 	strncpy(r, p, (size_t) (q - p + 1));
 	r[q - p + 1] = '\0';
 	r2 = subterm(r);

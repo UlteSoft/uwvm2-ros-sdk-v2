@@ -1,0 +1,21 @@
+{
+  "upstream": "https://gcc.gnu.org/git/gcc.git",
+  "mirror": "https://github.com/gcc-mirror/gcc",
+  "tag": "releases/gcc-14.2.0",
+  "commit": "04696df09633baf97cdbbdd6e9929b9d472161d3",
+  "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+  "upstream_files": {
+    "futex.cc": "libstdc++-v3/src/c++11/futex.cc",
+    "COPYING3": "COPYING3",
+    "COPYING.RUNTIME": "COPYING.RUNTIME"
+  },
+  "source_sha256": {
+    "COPYING.RUNTIME": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
+    "COPYING3": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    "futex.cc": "b2f392d5bc43d6e9dd899f0ad4a32200ecf9ba29b93136f3ff837c2f68f1d572"
+  },
+  "integration": {
+    "llvm-project/flang/tools/flang-driver/CMakeLists.txt": "9fa5d49d4d5c7a6692a250c89a83b812e2c13956ec3792ee4804db364f57f35b"
+  },
+  "change": "Link the unmodified libstdc++ futex implementation into the ARM soft-float Flang driver built with Clang."
+}

@@ -111,7 +111,8 @@ WebAssemblyTargetLowering::WebAssemblyTargetLowering(
     }
   }
 
-  setOperationAction(ISD::GlobalAddress, MVTPtr, Custom);
+  setOperationAction(ISD::GlobalAddress, {MVT::i32, MVT::i64}, Custom);
+  setOperationAction(ISD::ADDRSPACECAST, {MVT::i32, MVT::i64}, Custom);
   setOperationAction(ISD::GlobalTLSAddress, MVTPtr, Custom);
   setOperationAction(ISD::ExternalSymbol, MVTPtr, Custom);
   setOperationAction(ISD::JumpTable, MVTPtr, Custom);
@@ -1319,6 +1320,15 @@ WebAssemblyTargetLowering::LowerCall(CallLoweringInfo &CLI,
     if (CLI.IsVarArg)
       NoTail("WebAssembly does not support varargs tail calls");
 
+    // Byval arguments materialize a stack copy in the caller's frame (see
+    // CreateStackObject below), which is popped before return_call executes.
+    for (const ISD::OutputArg &Out : CLI.Outs) {
+      if (Out.Flags.isByVal() && Out.Flags.getByValSize() != 0) {
+        NoTail("WebAssembly does not support tail calling with byval arguments");
+        break;
+      }
+    }
+
     // Do not tail call unless caller and callee return types match
     const Function &F = MF.getFunction();
     const TargetMachine &TM = getTargetMachine();
@@ -1334,20 +1344,56 @@ WebAssemblyTargetLowering::LowerCall(CallLoweringInfo &CLI,
       NoTail("WebAssembly tail call requires caller and callee return types to "
              "match");
 
-    // If pointers to local stack values are passed, we cannot tail call
-    if (CLI.CB) {
-      for (auto &Arg : CLI.CB->args()) {
-        Value *Val = Arg.get();
-        // Trace the value back through pointer operations
-        while (true) {
-          Value *Src = Val->stripPointerCastsAndAliases();
-          if (auto *GEP = dyn_cast<GetElementPtrInst>(Src))
-            Src = GEP->getPointerOperand();
-          if (Val == Src)
-            break;
-          Val = Src;
+    // If pointers to local stack values are passed (including through
+    // address-tagging intrinsics, pointer-integer casts, selects, or PHIs),
+    // we cannot tail call.
+    if (CLI.CB && CLI.IsTailCall) {
+      auto MayReferToLocalAlloca = [](Value *Root) -> bool {
+        SmallPtrSet<Value *, 16> Visited;
+        SmallVector<Value *, 16> Work;
+        Work.push_back(Root);
+        while (!Work.empty()) {
+          Value *V = Work.pop_back_val()->stripPointerCastsAndAliases();
+          if (!Visited.insert(V).second)
+            continue;
+          if (Visited.size() > 32)
+            return false;
+          if (isa<AllocaInst>(V))
+            return true;
+          if (auto *GEP = dyn_cast<GetElementPtrInst>(V)) {
+            Work.push_back(GEP->getPointerOperand());
+          } else if (auto *Cast = dyn_cast<CastInst>(V)) {
+            if (isa<IntToPtrInst>(Cast) || isa<PtrToIntInst>(Cast))
+              Work.push_back(Cast->getOperand(0));
+          } else if (auto *Sel = dyn_cast<SelectInst>(V)) {
+            Work.push_back(Sel->getTrueValue());
+            Work.push_back(Sel->getFalseValue());
+          } else if (auto *Phi = dyn_cast<PHINode>(V)) {
+            for (Value *Inc : Phi->incoming_values())
+              Work.push_back(Inc);
+          } else if (auto *BO = dyn_cast<BinaryOperator>(V)) {
+            if (BO->getOpcode() == Instruction::Add ||
+                BO->getOpcode() == Instruction::Or ||
+                BO->getOpcode() == Instruction::And) {
+              Work.push_back(BO->getOperand(0));
+              Work.push_back(BO->getOperand(1));
+            }
+          } else if (auto *II = dyn_cast<IntrinsicInst>(V)) {
+            StringRef Name = II->getCalledFunction()
+                                 ? II->getCalledFunction()->getName()
+                                 : StringRef();
+            if (Name.starts_with("llvm.wasm.memtag.")) {
+              for (Value *Op : II->args())
+                if (Op->getType()->isPointerTy() ||
+                    Op->getType()->isIntegerTy())
+                  Work.push_back(Op);
+            }
+          }
         }
-        if (isa<AllocaInst>(Val)) {
+        return false;
+      };
+      for (auto &Arg : CLI.CB->args()) {
+        if (MayReferToLocalAlloca(Arg.get())) {
           NoTail(
               "WebAssembly does not support tail calling with stack arguments");
           break;
@@ -1757,6 +1803,11 @@ SDValue WebAssemblyTargetLowering::LowerOperation(SDValue Op,
     return LowerFrameIndex(Op, DAG);
   case ISD::GlobalAddress:
     return LowerGlobalAddress(Op, DAG);
+  case ISD::ADDRSPACECAST:
+    fail(SDLoc(Op), DAG, "cannot convert a pointer between distinct WebAssembly "
+                         "memories; explicitly convert the memory offset through "
+                         "an integer of the source pointer width");
+    return DAG.getUNDEF(Op.getValueType());
   case ISD::GlobalTLSAddress:
     return LowerGlobalTLSAddress(Op, DAG);
   case ISD::ExternalSymbol:

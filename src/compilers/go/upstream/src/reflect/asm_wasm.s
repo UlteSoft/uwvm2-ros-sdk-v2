@@ -16,7 +16,9 @@ TEXT ·makeFuncStub(SB),(NOSPLIT|WRAPPER),$40
 
 	Get SP
 	Get SP
+#ifndef GOWASM_memory64
 	I64ExtendI32U
+#endif
 	I64Const $argframe+0(FP)
 	I64Add
 	I64Store $8
@@ -39,7 +41,9 @@ TEXT ·methodValueCall(SB),(NOSPLIT|WRAPPER),$40
 
 	Get SP
 	Get SP
+#ifndef GOWASM_memory64
 	I64ExtendI32U
+#endif
 	I64Const $argframe+0(FP)
 	I64Add
 	I64Store $8

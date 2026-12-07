@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "host": "linux-armhf",
+  "source": "92ad823c4bd7d9f510c89ac71b551707d03ddf28",
+  "packages": {
+    "odin": {
+      "format": "tar.xz",
+      "member": "odin",
+      "compressed_bytes": 1424912,
+      "compressed_sha256": "9970c6f14e463754657affbfd1acb508ff65d90feceec4158634adb877ea13d1",
+      "bytes": 4978832,
+      "sha256": "eed25a9b469917d8dc3e32b6d6e4a3ed7716dfb516ee73ee0815c2310382e298",
+      "host": "linux-armhf",
+      "path": "bin/packages/linux-armhf/wrodin/odin-9970c6f14e463754657a.tar.xz"
+    },
+    "wros-odin-prepare-ir": {
+      "format": "tar.xz",
+      "member": "wros-odin-prepare-ir",
+      "compressed_bytes": 3397756,
+      "compressed_sha256": "958739eccaa462abb416f9001c81471ee20926a3bbd8953a660e97477a1b8402",
+      "bytes": 14973996,
+      "sha256": "51587540e079c897d3b30ec605bf52efdeca929fee92814ab7e6f86517dd755a",
+      "host": "linux-armhf",
+      "path": "bin/packages/linux-armhf/wrodin/wros-odin-prepare-ir-958739eccaa462abb416.tar.xz"
+    }
+  }
+}

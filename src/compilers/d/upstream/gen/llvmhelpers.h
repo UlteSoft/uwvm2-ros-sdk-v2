@@ -113,7 +113,7 @@ void DtoResolveVariable(VarDeclaration *var);
 
 // declaration inside a declarationexp
 void DtoVarDeclaration(VarDeclaration *var);
-DValue *DtoDeclarationExp(Dsymbol *declaration);
+void DtoDeclarationExp(Dsymbol *declaration);
 LLValue *DtoRawVarDeclaration(VarDeclaration *var, LLValue *addr = nullptr);
 
 // initializer helpers
@@ -156,8 +156,6 @@ llvm::CallInst *DtoInlineAsmExpr(Loc loc, llvm::StringRef code,
 /// functions without problems.
 LLValue *makeLValue(Loc loc, DValue *value);
 
-void callPostblit(Loc loc, Expression *exp, LLValue *val);
-
 /// Returns whether the given variable is a DMD-internal "ref variable".
 ///
 /// D doesn't have reference variables (the ref keyword is only usable in
@@ -186,6 +184,11 @@ llvm::ICmpInst::Predicate eqTokToICmpPred(EXP op, bool invert = false);
 /// `(lhs1 != rhs1) | (lhs2 != rhs2)` for inequality/not-identity.
 LLValue *createIPairCmp(EXP op, LLValue *lhs1, LLValue *lhs2, LLValue *rhs1,
                         LLValue *rhs2);
+llvm::Instruction *createBranch(LLValue* cond,
+                                llvm::BasicBlock * _if,
+                                llvm::BasicBlock * _else,
+                                llvm::BasicBlock *insertAfter = nullptr);
+llvm::Instruction *createBranch(llvm::BasicBlock *label, llvm::BasicBlock *insertAfter = nullptr);
 
 ////////////////////////////////////////////
 // gen/tocall.cpp stuff below

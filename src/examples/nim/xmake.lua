@@ -1,0 +1,10 @@
+set_project("wros-nim-sequence")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("sequence")
+    set_kind("binary")
+    set_language("nim")
+    add_files("sequence.nim")
+    set_wros_test_queries("nim-runtime")
+    add_wros_tests("int", "aot")
+target_end()

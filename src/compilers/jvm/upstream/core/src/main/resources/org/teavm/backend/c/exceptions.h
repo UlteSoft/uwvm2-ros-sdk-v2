@@ -28,7 +28,8 @@
                 switch (teavm_exceptionHandler) {
     #define TEAVM_END_TRY \
                     default: \
-                        __builtin_trap(); \
+                        if (!teavm_shadowStack.header.jmpTarget) __builtin_trap(); \
+                        longjmp(teavm_shadowStack.header.jmpTarget->buffer, teavm_exceptionHandler); \
                         break; \
                 } \
             } \
@@ -36,7 +37,7 @@
 
     #define TEAVM_JUMP_TO_FRAME(frame, id) \
         teavm_stackTop = (TeaVM_StackFrame*) (frame); \
-        __builtin_trap()
+        longjmp(teavm_stackTop->jmpTarget->buffer, id)
 
 
     #if TEAVM_UNIX

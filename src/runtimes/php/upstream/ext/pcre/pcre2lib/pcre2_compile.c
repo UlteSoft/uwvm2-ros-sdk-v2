@@ -5632,6 +5632,15 @@ Returns:            0 There's been an error, *errorcodeptr is non-zero
                    -1 Success, this branch may match an empty string
 */
 
+/* A branch owns its pre-compile length accumulator for the entire call. With
+   WROS stack tagging, inlining this into the alternative loop lets Clang
+   hoist the pointer passed to recursive groups across separate lifetimes of
+   that slot. Keep the call boundary so each group receives the current tag. */
+#if defined(__wasm_memtag__) && defined(__clang__)
+# if __has_feature(memtag_stack)
+__attribute__((noinline))
+# endif
+#endif
 static int
 compile_branch(uint32_t *optionsptr, uint32_t *xoptionsptr,
   PCRE2_UCHAR **codeptr, uint32_t **pptrptr, int *errorcodeptr,

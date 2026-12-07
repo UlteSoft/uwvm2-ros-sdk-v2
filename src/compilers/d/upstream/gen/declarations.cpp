@@ -15,6 +15,7 @@
 #include "dmd/id.h"
 #include "dmd/import.h"
 #include "dmd/init.h"
+#include "dmd/module.h"
 #include "dmd/nspace.h"
 #include "dmd/root/rmem.h"
 #include "dmd/target.h"
@@ -253,9 +254,8 @@ public:
                            decl->toPrettyChars());
     LOG_SCOPE;
 
-    if (decl->ir->isDefined()) {
+    if (decl->ir->isDefined())
       return;
-    }
 
     if (decl->type->ty == TY::Terror) {
       error(decl->loc, "%s `%s` had semantic errors when compiling",
@@ -264,23 +264,31 @@ public:
       return;
     }
 
-    DtoResolveVariable(decl);
-    decl->ir->setDefined();
-
     // just forward aliases
     if (decl->aliasTuple) {
       Logger::println("aliasTuple");
-      decl->toAlias()->accept(this);
+      toAlias(decl)->accept(this);
+      return;
+    }
+
+    if (!decl->canTakeAddressOf()) {
+      Logger::println("manifest constant, skipping");
       return;
     }
 
     // global variable
     if (decl->isDataseg()) {
-      Logger::println("data segment");
+      // skip external declarations (IR-declared lazily)
+      if (decl->storage_class & STCextern) {
+        Logger::println("external global, skipping");
+        return;
+      }
 
-      assert(!(decl->storage_class & STCmanifest) &&
-             "manifest constant being codegen'd!");
+      Logger::println("global variable");
       assert(!irs->dcomputetarget);
+
+      DtoResolveVariable(decl);
+      decl->ir->setDefined();
 
       getIrGlobal(decl)->getValue(/*define=*/true);
     }
@@ -339,20 +347,28 @@ public:
     // is sufficient. Speculative ones are lazily emitted if actually referenced
     // during codegen - per IR module.
     if ((global.params.linkonceTemplates == LinkonceTemplates::aggressive &&
-         decl->isDiscardable()) ||
+         isDiscardable(decl)) ||
         (global.params.linkonceTemplates != LinkonceTemplates::aggressive &&
-         !decl->needsCodegen())) {
+         !needsCodegen(decl))) {
       Logger::println("Does not need codegen, skipping.");
       return;
     }
 
-    if (irs->dcomputetarget && (decl->tempdecl == Type::rtinfo ||
-                                decl->tempdecl == Type::rtinfoImpl)) {
-      // Emitting object.RTInfo(Impl) template instantiations in dcompute
-      // modules would require dcompute support for global variables.
-      Logger::println("Skipping object.RTInfo(Impl) template instantiations "
-                      "in dcompute modules.");
-      return;
+    if (irs->dcomputetarget && decl->tempdecl) {
+      if (decl->tempdecl == Type::rtinfo || decl->tempdecl == Type::rtinfoImpl) {
+        // Emitting object.RTInfo(Impl) template instantiations in dcompute
+        // modules would require dcompute support for global variables.
+        Logger::println("Skipping object.RTInfo(Impl) template instantiations "
+                        "in dcompute modules.");
+        return;
+      }
+      Module *m = decl->tempdecl->getModule();
+      if (m && hasComputeAttr(m) == DComputeCompileFor::hostOnly &&
+          !isDeviceArrayComparisonHook(decl->tempdecl)) {
+        Logger::println("Skipping host-side template instantiations "
+                        "in dcompute modules.");
+        return;
+      }
     }
 
     for (auto &m : *decl->members) {
@@ -405,24 +421,19 @@ public:
   void visit(PragmaDeclaration *decl) override {
     const auto &triple = *global.params.targetTriple;
 
-#if LDC_LLVM_VER >= 1800
-    #define endswith ends_with
-    #define startswith starts_with
-#endif
-
     if (decl->ident == Id::lib) {
       assert(!irs->dcomputetarget);
       llvm::StringRef name = getPragmaStringArg(decl);
 
       if (triple.isWindowsGNUEnvironment()) {
-        if (name.endswith(".lib")) {
+        if (name.ends_with(".lib")) {
           // On MinGW, strip the .lib suffix, if any, to improve compatibility
           // with code written for DMD (we pass the name to GCC via -l, just as
           // on Posix).
           name = name.drop_back(4);
         }
 
-        if (name.startswith("shell32")) {
+        if (name.starts_with("shell32")) {
           // Another DMD compatibility kludge: Ignore
           // pragma(lib, "shell32.lib"), it is implicitly provided by
           // MinGW.
@@ -431,10 +442,10 @@ public:
       }
 
       if (triple.isWindowsMSVCEnvironment()) {
-        if (name.endswith(".a")) {
+        if (name.ends_with(".a")) {
           name = name.drop_back(2);
         }
-        if (name.endswith(".lib")) {
+        if (name.ends_with(".lib")) {
           name = name.drop_back(4);
         }
 
@@ -443,7 +454,7 @@ public:
         std::string arg = ("/DEFAULTLIB:\"" + name + "\"").str();
         gIR->addLinkerOption(llvm::StringRef(arg));
       } else {
-        const bool isStaticLib = name.endswith(".a");
+        const bool isStaticLib = name.ends_with(".a");
         const size_t nameLen = name.size();
 
         char *arg = nullptr;
@@ -483,11 +494,6 @@ public:
       }
     }
     visit(static_cast<AttribDeclaration *>(decl));
-
-#if LDC_LLVM_VER >= 1800
-    #undef endswith
-    #undef startswith
-#endif
   }
 
   //////////////////////////////////////////////////////////////////////////
@@ -504,7 +510,7 @@ public:
 
     DString str = se->peekString();
     if (str.length)
-      irs->module.appendModuleInlineAsm({str.ptr, str.length});
+      irs->module.appendModuleInlineAsm(llvm::StringRef(str.ptr, str.length));
   }
 };
 

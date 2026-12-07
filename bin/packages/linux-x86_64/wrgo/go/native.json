@@ -1,38 +1,52 @@
 {
   "go-asm": {
-    "bytes": 6288457,
-    "compressed_bytes": 3047420,
-    "compressed_sha256": "893de23e8a6e28072a0c985120296b0cd80e35432ce9ee75b3999e2e42e910b3",
+    "bytes": 4395156,
+    "compressed_bytes": 1396284,
+    "compressed_sha256": "5d9aa68f78a2b04464c863b10af6f233a215bf6821f185e5fed82c48dee33309",
     "format": "tar.xz",
+    "host": "linux-x86_64",
     "member": "asm",
-    "path": "bin/packages/linux-x86_64/wrgo/go/asm-893de23e8a6e28072a0c.tar.xz",
-    "sha256": "7e3c7a0ceca56852b77b7bc0467998c6d5cb7f67b00de6fc9a516b7f8c654936"
+    "path": "bin/packages/linux-x86_64/wrgo/go/asm-5d9aa68f78a2b04464c8.tar.xz",
+    "sha256": "992d5366481539352259ff4946661d7f615dd66fa28d84f580356ebf059ae0b2"
   },
   "go-compile": {
-    "bytes": 28139575,
-    "compressed_bytes": 12833368,
-    "compressed_sha256": "c2176c3d5512b7e60a6d96f35770cb7ceb619b3e69370df5e72ab7ee872d38ef",
+    "bytes": 19370132,
+    "compressed_bytes": 5498012,
+    "compressed_sha256": "9c79fccf56867fd4d07587930e19470ef93bbf7494b7fbe062ff83be62b3117c",
     "format": "tar.xz",
+    "host": "linux-x86_64",
     "member": "compile",
-    "path": "bin/packages/linux-x86_64/wrgo/go/compile-c2176c3d5512b7e60a6d.tar.xz",
-    "sha256": "f87bf970700c71a5f251a7adf4912a1c391c10aba84158109bb17a6ad0668416"
+    "path": "bin/packages/linux-x86_64/wrgo/go/compile-9c79fccf56867fd4d075.tar.xz",
+    "sha256": "2f630780972f83e2b7d8a9a60185882c88ec195c9376e5beffacebba16769941"
+  },
+  "go-go": {
+    "bytes": 13205652,
+    "compressed_bytes": 4229260,
+    "compressed_sha256": "90b2f4037d74dde64b2b62b821a27a9bf7b4fe319344a30d6aa460e936445b46",
+    "format": "tar.xz",
+    "host": "linux-x86_64",
+    "member": "go",
+    "path": "bin/packages/linux-x86_64/wrgo/go/go-90b2f4037d74dde64b2b.tar.xz",
+    "sha256": "48be1ab2b7ca88131ebae8b74be9902ea86aa761f4d149de6e9dc5468003ff1f"
   },
   "go-link": {
-    "bytes": 8660113,
-    "compressed_bytes": 4438772,
-    "compressed_sha256": "61ceebb5e13d4851b043ec779be48b7273783f5b9f360776127ea66489901091",
+    "bytes": 5861524,
+    "compressed_bytes": 1961316,
+    "compressed_sha256": "4d2a4539762a4201d988d24cab15ec96271d8eea6b84d17b01db5290e21ff7a8",
     "format": "tar.xz",
+    "host": "linux-x86_64",
     "member": "link",
-    "path": "bin/packages/linux-x86_64/wrgo/go/link-61ceebb5e13d4851b043.tar.xz",
-    "sha256": "22632f3e008b5e279c37a4e300e997b0955efbf0db484487c52f9082de7646dc"
+    "path": "bin/packages/linux-x86_64/wrgo/go/link-4d2a4539762a4201d988.tar.xz",
+    "sha256": "86abe22643adc07a31231b867e54ce99643e51ec8e8d11edda72d9d02e7912ec"
   },
   "go-wrgo": {
-    "bytes": 3344749,
-    "compressed_bytes": 1798956,
-    "compressed_sha256": "390ca7a3cebbf2345183a2d810b29dcdfed064abcb0c81bb94a542c081a6be04",
+    "bytes": 2211988,
+    "compressed_bytes": 802680,
+    "compressed_sha256": "36c1f8d5748f489866818ba7cc6ab653f22106b1047752338cbd3e9447bc174b",
     "format": "tar.xz",
+    "host": "linux-x86_64",
     "member": "wrgo",
-    "path": "bin/packages/linux-x86_64/wrgo/go/wrgo-390ca7a3cebbf2345183.tar.xz",
-    "sha256": "191ff76fb4ce2de8cf3888c04126fe219e2a74d5867939c48d26c735c10ff2a0"
+    "path": "bin/packages/linux-x86_64/wrgo/go/wrgo-36c1f8d5748f48986681.tar.xz",
+    "sha256": "d1f629e5997fc928a3cfa5b64f103b62080fc4c6ffe2accfa6004ab366c7d442"
   }
 }

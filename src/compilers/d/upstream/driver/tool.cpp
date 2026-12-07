@@ -20,6 +20,7 @@
 #include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/Path.h"
 #include "llvm/Target/TargetMachine.h"
+#include "llvm/TargetParser/Host.h"
 
 #ifdef _WIN32
 #include <Windows.h>
@@ -52,6 +53,89 @@ static std::string findProgramByName(llvm::StringRef name) {
 
 //////////////////////////////////////////////////////////////////////////////
 
+namespace {
+llvm::SmallVector<std::string, 2> findCCFallback() {
+  const auto &triple = *global.params.targetTriple;
+  llvm::Triple nativeTriple{ llvm::sys::getDefaultTargetTriple() };
+  const auto isNativeBuild =
+    opts::mTargetTriple.empty() || triple.isCompatibleWith(nativeTriple);
+
+  llvm::SmallVector<llvm::SmallVector<std::string, 2>, 3> choices;
+  if (triple.isWindowsMSVCEnvironment()) {
+#ifdef _WIN32
+    // by default, prefer clang-cl.exe (if in PATH) over cl.exe
+    // (e.g., no echoing of source filename being preprocessed to stderr)
+    choices = {
+      { "clang-cl.exe" },
+      { "cl.exe" },
+    };
+#else
+    choices = { { "clang-cl" } };
+#endif
+  } else if (isNativeBuild) {
+    choices = { { "cc" } };
+  } else if (triple.isOSDarwin()) {
+    // Cross-compiling for Apple is most probably done on an Apple machine
+    choices = { { "cc" } };
+  } else if (triple.isOSWASI() && triple.isArch32Bit()) {
+    // default to cross-clang names from WASI SDK
+    switch (triple.getOS()) {
+#if LLVM_VERSION_MAJOR >= 22
+    case llvm::Triple::WASIp1:
+      choices = {{"wasm32-wasip1-clang"}};
+      break;
+    case llvm::Triple::WASIp2:
+      choices = {{"wasm32-wasip2-clang"}};
+      break;
+    case llvm::Triple::WASIp3:
+      choices = {{"wasm32-wasip3-clang"}};
+      break;
+#endif
+    case llvm::Triple::WASI:
+    default:
+      choices = {{"wasm32-wasi-clang"}};
+      break;
+    }
+  } else if (triple.isOSEmscripten()) {
+    choices = { { "emcc" } };
+  } else {
+    choices = {
+      { opts::mTargetTriple + "-gcc" },
+      { opts::mTargetTriple + "-clang" },
+      { "clang", "--target=" + triple.getTriple() },
+    };
+  }
+
+
+  const auto verbose = global.params.v.verbose;
+  const auto logCross = verbose && !isNativeBuild;
+  if (logCross) message("Trying to find a C cross-compiler");
+
+  for (auto &choice : choices) {
+    auto fullPath = findProgramByName(choice[0]);
+    if (fullPath.empty()) {
+      if (logCross) message("Did not find C cross-compiler: `%s`", choice[0].c_str());
+      continue;
+    }
+
+    if (logCross) message("Found C cross-compiler: `%s`", fullPath.c_str());
+    choice[0] = fullPath;
+    return choice;
+  }
+
+  if (isNativeBuild) {
+    error(Loc(), "could not find C compiler `%s`", choices[0][0].c_str());
+  } else {
+    error(Loc(), "could not find a C cross-compiler for this cross-compilation");
+    tip("make sure you have a compiler like `%s` installed and set $CC or pass -gcc accordingly", choices[0][0].c_str());
+  }
+
+  fatal();
+}
+} // anonymous namespace
+
+////////////////////////////////////////////////////////////////////////////////
+
 std::string getProgram(const char *fallbackName,
                        const llvm::cl::opt<std::string> *opt,
                        const char *envVar) {
@@ -76,19 +160,24 @@ std::string getProgram(const char *fallbackName,
 
 ////////////////////////////////////////////////////////////////////////////////
 
-std::string getGcc(std::vector<std::string> &additional_args,
-                   const char *fallback) {
+namespace {
+std::string getCCImpl(std::vector<std::string> &additional_args) {
+  if (!gcc.empty())
+    return getProgram(nullptr, &gcc);
+
+  std::string cc = env::get("CC");
+  if (cc.empty()) {
+    auto fallback = findCCFallback();
+    additional_args.insert(additional_args.end(), fallback.begin() + 1, fallback.end());
+    return fallback[0];
+  }
+
 #ifdef _WIN32
   // spaces in $CC are to be expected on Windows
   // (e.g., `C:\Program Files\LLVM\bin\clang-cl.exe`)
-  return getProgram(fallback, &gcc, "CC");
+  return getProgram(cc.c_str(), &gcc);
 #else
   // Posix: in case $CC contains spaces split it into a command and arguments
-  std::string cc = env::get("CC");
-  if (cc.empty())
-    return getProgram(fallback, &gcc);
-
-  // $CC is set so fallback doesn't matter anymore.
   if (cc.find(' ') == cc.npos)
     return getProgram(cc.c_str(), &gcc);
 
@@ -102,6 +191,18 @@ std::string getGcc(std::vector<std::string> &additional_args,
     additional_args.emplace_back(args[i].str());
   return getProgram(args[0].str().c_str(), &gcc);
 #endif
+}
+} // anonymous namespace
+
+std::string getCC(std::vector<std::string> &additional_args) {
+  static std::string cachedResult;
+  static std::vector<std::string> cachedArgs;
+
+  if (cachedResult.empty())
+    cachedResult = getCCImpl(cachedArgs);
+
+  additional_args.insert(additional_args.end(), cachedArgs.begin(), cachedArgs.end());
+  return cachedResult;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -128,12 +229,10 @@ void appendTargetArgsForGcc(std::vector<std::string> &args) {
   case Triple::nvptx64:
     args.push_back(triple.isArch64Bit() ? "-m64" : "-m32");
     return;
-#if LDC_LLVM_VER >= 1600
   // LoongArch does not use -m32/-m64 and uses -mabi=.
   case Triple::loongarch64:
     args.emplace_back(triple.isArch64Bit() ? "-mabi=lp64d" : "-mabi=ilp32d");
     return;
-#endif // LDC_LLVM_VER >= 1600
   // MIPS does not have -m32/-m64 but requires -mabi=.
   case Triple::mips64:
   case Triple::mips64el:

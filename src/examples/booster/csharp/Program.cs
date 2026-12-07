@@ -1,0 +1,18 @@
+using UwRosV2.Platform;
+internal static class Program {
+    private static bool Check(byte[] data) {
+        ulong bits;
+        if (!Observation.ReadBits_rpy(data, data.Length, 1, out bits) || bits != 1048576000UL) return false;
+        if (Observation.ReadBits_rpy(data, data.Length - 1, 1, out bits)) return false;
+        if (!Observation.ReadBits_gyro(data, data.Length, 1, out bits) || bits != 3217031168UL) return false;
+        if (Observation.ReadBits_gyro(data, data.Length - 1, 1, out bits)) return false;
+        if (!Observation.ReadBits_acc(data, data.Length, 1, out bits) || bits != 1092354048UL) return false;
+        if (Observation.ReadBits_acc(data, data.Length - 1, 1, out bits)) return false;
+        return true;
+    }
+    public static int Main() {
+        if (!Check(Observation.SampleFrame())) return 1;
+        if (!Check(new byte[]{0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xbf, 0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x41, 0x1c, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00})) return 2;
+        return 0;
+    }
+}

@@ -43,6 +43,10 @@ when supportedSystem:
 
   import std/private/ossymlinks
   export ossymlinks
+elif defined(wrosWasiRuntime):
+  # In-memory archive readers use these metadata values without using host
+  # file-permission APIs, which Preview1 does not provide.
+  export FilePermission
 
 import std/private/osappdirs
 export osappdirs

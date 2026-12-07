@@ -593,7 +593,7 @@ func (sc spanClass) noscan() bool {
 //
 //go:nosplit
 func arenaIndex(p uintptr) arenaIdx {
-	return arenaIdx((p - arenaBaseOffset) / heapArenaBytes)
+	return arenaIdx((wasmHeapAddress(p) - arenaBaseOffset) / heapArenaBytes)
 }
 
 // arenaBase returns the low address of the region covered by heap
@@ -720,6 +720,7 @@ func spanOfUnchecked(p uintptr) *mspan {
 //
 //go:nosplit
 func spanOfHeap(p uintptr) *mspan {
+	p = wasmHeapAddress(p)
 	s := spanOf(p)
 	// s is nil if it's never been allocated. Otherwise, we check
 	// its state first because we don't trust this pointer, so we
@@ -1877,7 +1878,7 @@ func addspecial(p unsafe.Pointer, s *special, force bool) bool {
 	mp := acquirem()
 	span.ensureSwept()
 
-	offset := uintptr(p) - span.base()
+	offset := wasmHeapAddress(uintptr(p)) - span.base()
 	kind := s.kind
 
 	lock(&span.speciallock)
@@ -1915,7 +1916,7 @@ func removespecial(p unsafe.Pointer, kind uint8) *special {
 	mp := acquirem()
 	span.ensureSwept()
 
-	offset := uintptr(p) - span.base()
+	offset := wasmHeapAddress(uintptr(p)) - span.base()
 
 	var result *special
 	lock(&span.speciallock)
@@ -2275,7 +2276,7 @@ func getWeakHandle(p unsafe.Pointer) *atomic.Uintptr {
 	mp := acquirem()
 	span.ensureSwept()
 
-	offset := uintptr(p) - span.base()
+	offset := wasmHeapAddress(uintptr(p)) - span.base()
 
 	lock(&span.speciallock)
 

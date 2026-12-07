@@ -1,0 +1,52 @@
+{
+  "go-asm": {
+    "bytes": 4133012,
+    "compressed_bytes": 1328744,
+    "compressed_sha256": "778fb29a018b8be918c77b8f4052c81ff2659aa45d0363fc376b5b7a85efe5b4",
+    "format": "tar.xz",
+    "host": "linux-i686",
+    "member": "asm",
+    "path": "bin/packages/linux-i686/wrgo/go/asm-778fb29a018b8be918c7.tar.xz",
+    "sha256": "d688d3caedc2e1c19201db1629ad239a89d274fc71e7fc767528eb57a63c97c5"
+  },
+  "go-compile": {
+    "bytes": 18456724,
+    "compressed_bytes": 5084776,
+    "compressed_sha256": "d8efcc5c9f3a3f3345c322e2c6f47b7616cf87c8379b6a1a51f0f5043b05f0bc",
+    "format": "tar.xz",
+    "host": "linux-i686",
+    "member": "compile",
+    "path": "bin/packages/linux-i686/wrgo/go/compile-d8efcc5c9f3a3f3345c3.tar.xz",
+    "sha256": "3bf558be3f281658db6ac2a78ff4f661b877618259a2a6096f3c9167550de227"
+  },
+  "go-go": {
+    "bytes": 12714132,
+    "compressed_bytes": 3984640,
+    "compressed_sha256": "52a69ed0545758253080cbf84585a6c729112579bce4d18acc65a483859bc6b8",
+    "format": "tar.xz",
+    "host": "linux-i686",
+    "member": "go",
+    "path": "bin/packages/linux-i686/wrgo/go/go-52a69ed0545758253080.tar.xz",
+    "sha256": "1b014c3fea46720adae9ca6e2f04ddf7f68a3a7d6dfd3bf4748e441a39d23e3b"
+  },
+  "go-link": {
+    "bytes": 5632148,
+    "compressed_bytes": 1853548,
+    "compressed_sha256": "0ac2cb9fc4fda68f6abc590ed5273dbb5bf52dd646d855c77e92127487c6d764",
+    "format": "tar.xz",
+    "host": "linux-i686",
+    "member": "link",
+    "path": "bin/packages/linux-i686/wrgo/go/link-0ac2cb9fc4fda68f6abc.tar.xz",
+    "sha256": "a58b8798990f1814ce9870bd09f48c3ee79594d9e5dfd85f852fb502039320c4"
+  },
+  "go-wrgo": {
+    "bytes": 2117780,
+    "compressed_bytes": 767388,
+    "compressed_sha256": "efa496a4f07ec0747c09f548fae8855b669368303f249925fe1b7d55787c1dd3",
+    "format": "tar.xz",
+    "host": "linux-i686",
+    "member": "wrgo",
+    "path": "bin/packages/linux-i686/wrgo/go/wrgo-efa496a4f07ec0747c09.tar.xz",
+    "sha256": "e0cc5261937ca9201f51328f1a1939c0416c66954b366df2b9a328eed09065ac"
+  }
+}

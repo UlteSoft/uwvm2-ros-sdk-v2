@@ -1,0 +1,22 @@
+{
+  "archives": {
+    "libdruntime-ldc.a": "1caddd0daf28032eaed5dad6ebb432668be9270f39f2709d47195de28285d13a",
+    "libphobos2-ldc.a": "f83ad4e4e627e06ade3cc7fe3bdfec1825cc013cffd03efe9c7108fa983f8466"
+  },
+  "format": "wros-d-runtime-v2",
+  "ldc_release": "1.43.0",
+  "profile": {
+    "abi": "wasi_snapshot_preview1",
+    "address_bits": 32,
+    "adm_bits": 0,
+    "exceptions": "noeh",
+    "extensions": [],
+    "memtag_wire": null,
+    "mte": false,
+    "threads": false,
+    "triple": "wasm32-wasip1",
+    "wasm_version": "3.0"
+  },
+  "source_sha256": "59545d18505880ef4ac2184db7f3f2596f187a181b5a4ffaa09f90e10d232a62",
+  "sysroots_sha256": "02b33a5a04687b0fbd61895c101b12d8b5f2b9143fd07d846529d0b61e710bcb"
+}

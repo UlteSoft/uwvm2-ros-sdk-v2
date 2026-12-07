@@ -1,0 +1,25 @@
+{
+  "repository": "https://github.com/godunko/adawebpack",
+  "tag": "24.0.0",
+  "commit": "cd0c10ae6785e74f005db92ff0554df2454754e4",
+  "gnat_llvm_repository": "https://github.com/AdaCore/gnat-llvm",
+  "gnat_llvm_reference_commit": "66e36d929524972353600db5d604d0189cf0308f",
+  "license": "GNAT runtime: GPL-3.0-or-later WITH GCC-exception-3.1; Web API bindings: BSD-3-Clause",
+  "license_url": "https://github.com/godunko/adawebpack/blob/cd0c10ae6785e74f005db92ff0554df2454754e4/README.md#license",
+  "native": {
+    "linux-x86_64": {
+      "url": "https://github.com/godunko/adawebpack/releases/download/24.0.0/adawebpack-24.0.0.tar.gz",
+      "size": 105944905,
+      "sha256": "8edaae8b9987a20aec430d750f30033f12f953ce2b6437afb87fbf8cc1063796",
+      "files": 4,
+      "expanded_sha256": "7ba137b7bbfe1b14f9aeaf515d208df89ed1722ab3510082a5b3b6bc5bf486c9"
+    }
+  },
+  "modified_upstream_sources": [],
+  "runtime_source_date_epoch": 946684800,
+  "runtime_provenance": "src/runtimes/ada/upstream.json",
+  "local_changes": [
+    "wrada.py selects the GNAT integer and address model, runs GNAT's binder for hosted commands, and lowers GNAT LLVM IR with the WROS ADM and MTE backend.",
+    "scoped_storage.cpp preserves the lifetimes and alignment of GNAT variable-sized primary-stack objects using the selected WASIp1 allocator on MTE targets."
+  ]
+}

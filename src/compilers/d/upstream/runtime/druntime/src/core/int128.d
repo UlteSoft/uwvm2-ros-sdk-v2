@@ -40,6 +40,12 @@ else
     else             private enum Cent_alignment = (size_t.sizeof * 2);
 }
 
+version (X86_64)
+{
+    version (GNU) version = GNU_OR_LDC_X86_64;
+    version (LDC) version = GNU_OR_LDC_X86_64;
+}
+
 version (LDC)
 {
     pragma(inline, true)
@@ -131,6 +137,20 @@ Cent neg(Cent c)
         c.hi = ~c.hi;
     }
     return c;
+}
+
+/*****************************
+ * Absolute value
+ * Note: This is a signed operation.
+ * Params:
+ *      c = Cent to get absolute value of
+ * Returns:
+ *      absolute value of c
+ */
+pure
+Cent abs(Cent c)
+{
+    return (cast(I)c.hi < 0) ? neg(c) : c;
 }
 
 /*****************************
@@ -269,6 +289,9 @@ in (n < Ubits * 2)
 
 /*****************************
  * Arithmetic shift right n bits
+ *
+ * Note: This is a signed shift (preserves the sign bit).
+ *
  * Params:
  *      c = Cent to shift
  *      n = number of bits to shift
@@ -485,6 +508,7 @@ Cent sub(Cent c1, Cent c2)
 
 /****************************
  * Multiply c1 * c2.
+ * Note: The algorithm is identical for both signed and unsigned multiplication.
  * Params:
  *      c1 = operand 1
  *      c2 = operand 2
@@ -531,6 +555,55 @@ Cent mul(Cent c1, Cent c2)
     const Cent ret = { lo:(r0 & mulmask) + (r1 & mulmask) * (mulmask + 1),
                        hi:(r2 & mulmask) + (r3 & mulmask) * (mulmask + 1) };
     return ret;
+}
+
+/****************************
+ * Multiply 64-bit operands u1 * u2 in 128-bit precision.
+ * Params:
+ *      u1 = operand 1
+ *      u2 = operand 2
+ * Returns:
+ *      u1 * u2 in 128-bit precision
+ */
+pure
+Cent mul(ulong u1, ulong u2)
+{
+    if (!__ctfe)
+    {
+        version (GNU_OR_LDC_X86_64)
+        {
+            Cent ret = void;
+            asm pure @trusted nothrow @nogc
+            {
+                "mulq %3"
+                : "=a"(ret.lo), "=d"(ret.hi)
+                : "a"(u1), "r"(u2)
+                : "cc";
+            }
+            return ret;
+        }
+        else version (D_InlineAsm_X86_64)
+        {
+            U lo = void;
+            U hi = void;
+            asm pure @trusted nothrow @nogc
+            {
+                mov RAX, u1;
+                mul u2;
+                mov lo, RAX;
+                mov hi, RDX;
+            }
+            return Cent(lo: lo, hi: hi);
+        }
+    }
+
+    return mul(Cent(lo: u1), Cent(lo: u2));
+}
+
+unittest
+{
+    assert(mul(3, 42) == Cent(lo: 126));
+    assert(mul(1L << 60, 1 << 10) == Cent(hi: 1 << 6));
 }
 
 
@@ -658,12 +731,6 @@ Cent udivmod(Cent c1, Cent c2, out Cent modulus)
     return quotient;
 }
 
-version (X86_64)
-{
-    version (GNU) version = GNU_OR_LDC_X86_64;
-    version (LDC) version = GNU_OR_LDC_X86_64;
-}
-
 /****************************
  * Unsigned divide 128-bit c1 / 64-bit c2. The result must fit in 64 bits.
  * The remainder after division is stored to modulus.
@@ -683,6 +750,11 @@ U udivmod(Cent c1, U c2, out U modulus)
     {
         version (GNU_OR_LDC_X86_64)
         {
+            // FIXME: https://github.com/ldc-developers/ldc/issues/4916
+            // An AMD CPU with -mattr=bmi2 fails std.int128 unittests.
+            // As a workaround, not inlining fixes it.
+            static if (__traits(targetHasFeature, "bmi2"))
+                pragma(inline, false);
             U ret = void;
             asm pure @trusted nothrow @nogc
             {
@@ -768,6 +840,7 @@ U udivmod(Cent c1, U c2, out U modulus)
 
 /****************************
  * Signed divide c1 / c2.
+ * Note: Performs signed division. Use udiv() for unsigned division.
  * Params:
  *      c1 = dividend
  *      c2 = divisor
@@ -829,6 +902,38 @@ Cent divmod(Cent c1, Cent c2, out Cent modulus)
     }
     else
         return udivmod(c1, c2, modulus);
+}
+
+/*****************************
+ * Unsigned remainder c1 % c2.
+ * Params:
+ *      c1 = dividend
+ *      c2 = divisor
+ * Returns:
+ *      remainder c1 % c2
+ */
+pure
+Cent urem(Cent c1, Cent c2)
+{
+    Cent modulus;
+    udivmod(c1, c2, modulus);
+    return modulus;
+}
+
+/*****************************
+ * Signed remainder c1 % c2.
+ * Params:
+ *      c1 = dividend
+ *      c2 = divisor
+ * Returns:
+ *      remainder c1 % c2
+ */
+pure
+Cent rem(Cent c1, Cent c2)
+{
+    Cent modulus;
+    divmod(c1, c2, modulus);
+    return modulus;
 }
 
 /****************************
@@ -1115,4 +1220,16 @@ unittest
     assert(ror(C7_9, 1) == ror1(C7_9));
     assert(rol(C7_9, 0) == C7_9);
     assert(ror(C7_9, 0) == C7_9);
+
+    // Test abs()
+    assert(abs(Cm10) == C10);
+    assert(abs(C10) == C10);
+    assert(abs(C0) == C0);
+
+    // Test rem/urem
+    assert(rem(C10, C3) == C1);   // 10 % 3 = 1
+    assert(urem(C10, C3) == C1);
+    assert(rem(Cm10, C3) == Cm1); // -10 % 3 = -1
+
+    assert(urem(Cm10, C3) == C0);
 }

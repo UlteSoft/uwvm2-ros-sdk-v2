@@ -17,35 +17,25 @@ project(ldc)
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/Modules")
 
+include(LdcCommon)
+
 include(FindDCompiler)
 include(CheckCXXCompilerFlag)
 include(CheckDSourceCompiles)
 include(CheckLinkFlag)
 include(BuildDExecutable)
 
-# Helper function
-function(append value)
-    foreach(variable ${ARGN})
-        if(${variable} STREQUAL "")
-            set(${variable} "${value}" PARENT_SCOPE)
-        else()
-            set(${variable} "${${variable}} ${value}" PARENT_SCOPE)
-        endif()
-    endforeach(variable)
-endfunction()
-
 #
 # Locate LLVM.
 #
 
-find_package(LLVM 15.0 REQUIRED
+find_package(LLVM 18.0 REQUIRED
     all-targets analysis asmparser asmprinter bitreader bitwriter codegen core
     debuginfodwarf debuginfomsf debuginfopdb demangle
     instcombine ipo instrumentation irreader libdriver linker lto mc
     mcdisassembler mcparser objcarcopts object option profiledata scalaropts
     selectiondag support tablegen target transformutils vectorize
     windowsdriver windowsmanifest symbolize ${EXTRA_LLVM_MODULES})
-math(EXPR LDC_LLVM_VER ${LLVM_VERSION_MAJOR}*100+${LLVM_VERSION_MINOR})
 message(STATUS "Using LLVM Version ${LLVM_VERSION_MAJOR}.${LLVM_VERSION_MINOR}")
 # Remove LLVMTableGen library from list of libraries
 string(REGEX MATCH "[^;]*LLVMTableGen[^;]*" LLVM_TABLEGEN_LIBRARY "${LLVM_LIBRARIES}")
@@ -58,7 +48,7 @@ endforeach()
 
 # Set MLIR support variables if it is found.
 # FIXME: LLVM 14+ (`mlir::OwningModuleRef` replacement)
-if(NOT LDC_WITH_MLIR STREQUAL "OFF" AND LDC_LLVM_VER LESS 1400)
+if(NOT LDC_WITH_MLIR STREQUAL "OFF" AND LLVM_VERSION_MAJOR LESS 14)
     include(FindMLIR)
     if(MLIR_FOUND)
         message(STATUS "-- Building LDC with MLIR support (${MLIR_ROOT_DIR})")
@@ -68,46 +58,6 @@ if(NOT LDC_WITH_MLIR STREQUAL "OFF" AND LDC_LLVM_VER LESS 1400)
     else()
         message(STATUS "-- Building LDC without MLIR support: not found")
     endif()
-endif()
-
-# Check and adapt for LLVMSPIRVLib (Khronos SPIRV-LLVM-Translator)
-set(LLVM_SPIRV_FOUND OFF)
-if (LDC_LLVM_VER LESS 1600)
-if(MSVC)
-    if(EXISTS "${LLVM_LIBRARY_DIRS}/LLVMSPIRVLib.lib")
-        set(LLVM_SPIRV_FOUND ON)
-        set(LLVM_LIBRARIES "${LLVM_LIBRARY_DIRS}/LLVMSPIRVLib.lib" ${LLVM_LIBRARIES})
-    endif()
-else()
-    if((EXISTS "${LLVM_LIBRARY_DIRS}/libLLVMSPIRVLib.a") OR
-       (EXISTS "${LLVM_LIBRARY_DIRS}/libLLVMSPIRVLib.so") OR
-       (EXISTS "${LLVM_LIBRARY_DIRS}/libLLVMSPIRVLib.dylib"))
-        set(LLVM_SPIRV_FOUND ON)
-        set(LLVM_LIBRARIES -lLLVMSPIRVLib ${LLVM_LIBRARIES})
-    endif()
-endif()
-if(NOT LLVM_SPIRV_FOUND)
-    find_package(PkgConfig)
-    if(PkgConfig_FOUND)
-        if(MSVC)
-            # make pkg-config use -LC:\path\to\build\LLVMSPIRVLib.lib not -L-lLLVMSPIRVLib
-            set(PKG_CONFIG_EXECUTABLE "${PKG_CONFIG_EXECUTABLE} --msvc-syntax")
-        endif()
-        pkg_check_modules(LLVM_SPIRV LLVMSPIRVLib)
-        if(LLVM_SPIRV_FOUND)
-            set(LLVM_SPIRV_FOUND ON) # translate 1 to ON
-            include_directories(${LLVM_SPIRV_INCLUDE_DIRS})
-        else()
-            set(LLVM_SPIRV_FOUND OFF)
-        endif()
-    endif()
-endif()
-if(LLVM_SPIRV_FOUND)
-    message(STATUS "-- Building LDC with SPIR-V support")
-    add_definitions("-DLDC_LLVM_SUPPORTED_TARGET_SPIRV=1")
-else()
-    message(STATUS "-- Building LDC without SPIR-V support: not found")
-endif()
 endif()
 
 #
@@ -121,27 +71,16 @@ include(GetLinuxDistribution)
 #
 
 # Version information
-set(LDC_VERSION "1.41.0") # May be overridden by git hash tag
+set(LDC_VERSION "1.43.0") # May be overridden by git hash tag
 set(DMDFE_MAJOR_VERSION   2)
-set(DMDFE_MINOR_VERSION   111)
+set(DMDFE_MINOR_VERSION   113)
 set(DMDFE_PATCH_VERSION   0)
 
 set(DMD_VERSION ${DMDFE_MAJOR_VERSION}.${DMDFE_MINOR_VERSION}.${DMDFE_PATCH_VERSION})
 
-# Generally, we want to install everything into CMAKE_INSTALL_PREFIX, but when
-# it is /usr, put the config files into /etc to meet common practice.
-if(NOT DEFINED SYSCONF_INSTALL_DIR)
-    if(CMAKE_INSTALL_PREFIX STREQUAL "/usr")
-        set(SYSCONF_INSTALL_DIR "/etc")
-    else()
-        set(SYSCONF_INSTALL_DIR "${CMAKE_INSTALL_PREFIX}/etc")
-    endif()
-endif()
-
 set(D_VERSION ${DMDFE_MAJOR_VERSION} CACHE STRING "D language version")
 set(PROGRAM_PREFIX "" CACHE STRING "Prepended to ldc/ldmd binary names")
 set(PROGRAM_SUFFIX "" CACHE STRING "Appended to ldc/ldmd binary names")
-set(CONF_INST_DIR ${SYSCONF_INSTALL_DIR} CACHE PATH "Directory ldc2.conf is installed to")
 set(INCLUDE_INSTALL_DIR ${CMAKE_INSTALL_PREFIX}/include/d CACHE PATH "Path to install D modules to")
 
 # Note: LIB_SUFFIX should perhaps be renamed to LDC_LIBDIR_SUFFIX.
@@ -156,6 +95,9 @@ set(ALTERNATIVE_MALLOC_O   ""     CACHE STRING "If specified, adds ALTERNATIVE_M
 
 # Most linux distributions have a policy of not bundling dependencies like zlib
 set(PHOBOS_SYSTEM_ZLIB OFF CACHE BOOL "Use system zlib instead of Phobos' vendored version")
+
+# Force use of softfloat for compiler
+option(LDC_FORCE_SOFTFLOAT_REAL "Force LDC to be built with 80-bit real in software" OFF)
 
 if(D_VERSION EQUAL 1)
     message(FATAL_ERROR "D version 1 is no longer supported.
@@ -195,6 +137,7 @@ if(NOT MSVC_IDE)
 endif()
 
 if(MSVC)
+    set(LDC_FORCE_SOFTFLOAT_REAL ON)
     if(CMAKE_SIZEOF_VOID_P EQUAL 8)
         message(STATUS "Let D host compiler output 64-bit object files")
         append("-m64" DFLAGS_BASE)
@@ -224,6 +167,11 @@ if(MSVC)
             string(REGEX REPLACE "/Ob[0-2]" "${llvm_ob_flag}" ${flag_var} "${${flag_var}}")
         endif()
     endforeach()
+endif()
+
+if (LDC_FORCE_SOFTFLOAT_REAL)
+    append("-version=LDC_real_softfloat" DFLAGS_LDC)
+    append("-DLDC_real_softfloat" LDC_CXXFLAGS)
 endif()
 
 # Use separate compiler flags for the frontend and for the LDC-specific parts,
@@ -455,10 +403,8 @@ include(HandleLTOPGOBuildOptions)
 set(LDC_DYNAMIC_COMPILE "AUTO" CACHE STRING "Support dynamic compilation (ON|OFF). Enabled by default; not supported for LLVM < 18.")
 option(LDC_DYNAMIC_COMPILE_USE_CUSTOM_PASSES "Use custom LDC passes in jit" ON)
 if(LDC_DYNAMIC_COMPILE STREQUAL "AUTO")
-    if(LDC_LLVM_VER LESS 1800)
-        set(LDC_DYNAMIC_COMPILE OFF)
     # FIXME: dynamic-compile regressions with LLVM 20
-    elseif(LDC_LLVM_VER LESS 2000)
+    if(LLVM_VERSION_MAJOR LESS 20)
         set(LDC_DYNAMIC_COMPILE ON)
     else()
         set(LDC_DYNAMIC_COMPILE OFF)
@@ -495,13 +441,11 @@ append("-J${PROJECT_SOURCE_DIR}/dmd/res" DFLAGS_LDC)
 
 append("-version=IN_LLVM" DFLAGS_LDC)
 append("-DIN_LLVM" LDC_CXXFLAGS)
-append("-DOPAQUE_VTBLS" LDC_CXXFLAGS)
 # Predefine LDC_INSTALL_PREFIX as raw string literal, requiring shell + CMake escaping.
 # E.g., for CMAKE_INSTALL_PREFIX=`C:\dir with space`:
 #   g++ "-DLDC_INSTALL_PREFIX=R\"(C:\dir with space)\"" ...
 #   => LDC_INSTALL_PREFIX defined as `R"(C:\dir with space)"`
 append("\"-DLDC_INSTALL_PREFIX=R\\\"(${CMAKE_INSTALL_PREFIX})\\\"\"" LDC_CXXFLAGS)
-append("-DLDC_LLVM_VER=${LDC_LLVM_VER}" LDC_CXXFLAGS)
 append("\"-DLDC_LIBDIR_SUFFIX=R\\\"(${LIB_SUFFIX})\\\"\"" LDC_CXXFLAGS)
 append("-DLDC_HOST_${D_COMPILER_ID}=1" LDC_CXXFLAGS)
 append("-DLDC_HOST_FE_VER=${D_COMPILER_FE_VERSION}" LDC_CXXFLAGS)
@@ -600,9 +544,6 @@ if(WIN32)
 elseif(${CMAKE_SYSTEM_NAME} MATCHES "Linux")
     target_link_libraries(${LDC_LIB} dl)
 endif()
-if(LLVM_SPIRV_FOUND)
-    target_link_libraries(${LDC_LIB} ${LLVM_SPIRV_LIBRARIES} ${LLVM_SPIRV_LDFLAGS})
-endif()
 
 set(LDC_EXE_FULL ${PROJECT_BINARY_DIR}/bin/${LDC_EXE_NAME}${CMAKE_EXECUTABLE_SUFFIX})
 set(LDMD_EXE_FULL ${PROJECT_BINARY_DIR}/bin/${LDMD_EXE_NAME}${CMAKE_EXECUTABLE_SUFFIX})
@@ -621,25 +562,33 @@ if(MSVC)
     endif()
 endif()
 if(LDC_WITH_LLD)
-    if(MSVC)
-        list(APPEND LDC_LINKERFLAG_LIST LLVMSymbolize.lib)
-    else()
-        set(LDC_LINKERFLAG_LIST -lLLVMSymbolize ${LDC_LINKERFLAG_LIST})
+    if(LLVM_VERSION_MAJOR GREATER 21)
+        if(MSVC)
+            list(APPEND LDC_LINKERFLAG_LIST LLVMDTLTO.lib)
+        else()
+            set(LDC_LINKERFLAG_LIST -lLLVMDTLTO ${LDC_LINKERFLAG_LIST})
+        endif()
     endif()
     if(MSVC)
-        list(APPEND LDC_LINKERFLAG_LIST lldMinGW.lib lldCOFF.lib lldELF.lib lldMachO.lib lldWasm.lib lldCommon.lib)
+        list(APPEND LDC_LINKERFLAG_LIST lldMinGW.lib lldCOFF.lib lldELF.lib lldMachO.lib lldWasm.lib lldCommon.lib LLVMSymbolize.lib)
     else()
-        set(LDC_LINKERFLAG_LIST -llldMinGW -llldCOFF -llldELF -llldMachO -llldWasm -llldCommon ${LDC_LINKERFLAG_LIST})
+        set(LDC_LINKERFLAG_LIST -llldMinGW -llldCOFF -llldELF -llldMachO -llldWasm -llldCommon -lLLVMSymbolize ${LDC_LINKERFLAG_LIST})
     endif()
-    if(APPLE)
-        # LLD 13.0.0 on Mac needs libxar
-        list(APPEND LDC_LINKERFLAG_LIST -lxar)
-    endif()
-    if(${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD")
-        # FreeBSD LLVM port links to zstd, but does not convey this information via CMake
-        # Workaround it here until it is fixed in the port
-        find_package(zstd)
-        list(APPEND LDC_LINKERFLAG_LIST "$<TARGET_LINKER_FILE:zstd::libzstd_shared>")
+    if(LLVM_IS_SHARED)
+        # LLD's ELF backend references zstd (OutputSection::maybeCompress). A shared
+        # libLLVM only loads libzstd privately -- it does not re-export those symbols --
+        # and `llvm-config --system-libs` reports nothing in shared mode, so the
+        # statically-linked lld archives are left with unresolved ZSTD_* symbols.
+        # Link libzstd explicitly here; the full path from find_package also covers
+        # installs outside the default linker search path (e.g. Homebrew's
+        # /opt/homebrew/opt/zstd). This subsumes the former FreeBSD-only workaround
+        # (that port ships a shared LLVM with the exact same gap).
+        find_package(zstd QUIET)
+        if(TARGET zstd::libzstd_shared)
+            list(APPEND LDC_LINKERFLAG_LIST "$<TARGET_LINKER_FILE:zstd::libzstd_shared>")
+        elseif(TARGET zstd::libzstd_static)
+            list(APPEND LDC_LINKERFLAG_LIST "$<TARGET_LINKER_FILE:zstd::libzstd_static>")
+        endif()
     endif()
 endif()
 
@@ -819,11 +768,7 @@ endif()
 # another directory.
 set(COMPILER_RT_BASE_DIR "${LLVM_LIBRARY_DIRS}/clang" CACHE PATH "Base path of compiler-rt libraries. If they in are /usr/lib/clang/17/lib/linux/libclang_rt* you should set this value to /usr/lib/clang")
 set(COMPILER_RT_LIBDIR "${COMPILER_RT_BASE_DIR}")
-if(LDC_LLVM_VER LESS 1600)
-    set(COMPILER_RT_LIBDIR "${COMPILER_RT_LIBDIR}/${LLVM_VERSION_BASE_STRING}")
-else()
-    set(COMPILER_RT_LIBDIR "${COMPILER_RT_LIBDIR}/${LLVM_VERSION_MAJOR}")
-endif()
+set(COMPILER_RT_LIBDIR "${COMPILER_RT_LIBDIR}/${LLVM_VERSION_MAJOR}")
 set(COMPILER_RT_LIBDIR "${COMPILER_RT_LIBDIR}/lib")
 if(APPLE)
     set(COMPILER_RT_LIBDIR "${COMPILER_RT_LIBDIR}/darwin")
@@ -901,7 +846,7 @@ if (LDC_INSTALL_LLVM_RUNTIME_LIBS)
         if(CMAKE_SIZEOF_VOID_P EQUAL 4)
             set(compilerrt_arch_suffix "i386")
         endif()
-        if(LDC_LLVM_VER LESS 2000)
+        if(LLVM_VERSION_MAJOR LESS 20)
             copy_compilerrt_lib("clang_rt.asan-${compilerrt_arch_suffix}.lib" "ldc_rt.asan.lib" FALSE)
             copy_compilerrt_lib("clang_rt.lsan-${compilerrt_arch_suffix}.lib" "ldc_rt.lsan.lib" FALSE)
         else()
@@ -922,10 +867,6 @@ if(NOT DEFINED COMPILER_RT_LIBDIR_CONFIG)
     if(NOT LDC_INSTALL_LLVM_RUNTIME_LIBS)
         set(COMPILER_RT_LIBDIR_CONFIG "${COMPILER_RT_LIBDIR}")
     endif()
-endif()
-if(DEFINED COMPILER_RT_LIBDIR_CONFIG)
-    message(STATUS "Adding ${COMPILER_RT_LIBDIR_CONFIG} to lib-dirs in configuration file")
-    set(OPTIONAL_COMPILER_RT_DIR "\n        \"${COMPILER_RT_LIBDIR_CONFIG}\", // compiler-rt directory")
 endif()
 
 #
@@ -975,6 +916,72 @@ endif()
 add_subdirectory(tools)
 
 #
+# Compiler ldc2.conf configuration
+#
+
+set(switches "-defaultlib=phobos2-ldc,druntime-ldc")
+makeConfSection(NAME "30-compiler" SECTION "default"
+    BUILD
+    SWITCHES ${switches}
+    # -defaultlib is configure in runtime/CMakeLists.txt
+    POST_SWITCHES
+        "-I${PROJECT_SOURCE_DIR}/runtime/druntime/src"
+        "-I${PROJECT_BINARY_DIR}/import"
+        "-I${PROJECT_SOURCE_DIR}/runtime/phobos"
+        "-I${PROJECT_SOURCE_DIR}/runtime/jit-rt/d"
+
+    INSTALL
+    SWITCHES ${switches}
+    POST_SWITCHES "-I${INCLUDE_INSTALL_DIR}"
+)
+
+# Add a base config for all wasm targets, setting some linker defaults and enabling EH.
+set(wasm_eh_switches --wasm-enable-eh)
+if(LLVM_VERSION_MAJOR GREATER_EQUAL 20)
+    list(APPEND wasm_eh_switches --wasm-use-legacy-eh=false)
+elseif(LLVM_VERSION_MAJOR GREATER_EQUAL 19)
+    list(APPEND wasm_eh_switches --wasm-enable-exnref)
+endif()
+makeConfSection(NAME "51-target-wasm-base"
+    SECTION "^wasm(32|64)-"
+    SWITCHES
+        # Default wasm stack is only 64kb, this is rather small, let's bump it to 1mb
+        -L-z -Lstack-size=1048576
+        # Protect from stack overflow overwriting global memory
+        -L--stack-first
+        ${wasm_eh_switches}
+)
+
+# Add a convenience config for *naked* wasm targets, omitting druntime/Phobos/libc
+# (and preferring built-in lld for linking) automatically.
+set(wasm_naked_switches)
+if(LDC_WITH_LLD)
+    list(APPEND wasm_naked_switches -link-internally)
+else()
+    # clang as default cross-linker driver usually works, with -nostdlib
+    list(APPEND wasm_naked_switches -Xcc=-nostdlib)
+endif()
+makeConfSection(NAME "55-target-wasm-naked"
+    SECTION "^wasm(32|64)-.*-(unknown|none)"
+    SWITCHES
+        -defaultlib=
+        ${wasm_naked_switches}
+    LIB_DIRS OVERRIDE
+)
+
+if(DEFINED COMPILER_RT_LIBDIR_CONFIG)
+    message(STATUS "Adding ${COMPILER_RT_LIBDIR_CONFIG} to lib-dirs in configuration file")
+
+    makeConfSection(NAME "70-compiler-rt" SECTION "default"
+        BUILD
+        LIB_DIRS ${COMPILER_RT_LIBDIR_CONFIG}
+
+        INSTALL
+        LIB_DIRS ${COMPILER_RT_LIBDIR_CONFIG}
+    )
+endif()
+
+#
 # Test and runtime targets. Note that enable_testing() is order-sensitive!
 #
 enable_testing()
@@ -983,11 +990,15 @@ enable_testing()
 set(LDC_UNITTEST_EXE ${LDC_EXE}-unittest)
 set(LDC_UNITTEST_EXE_NAME ${PROGRAM_PREFIX}${LDC_UNITTEST_EXE}${PROGRAM_SUFFIX})
 set(LDC_UNITTEST_EXE_FULL ${PROJECT_BINARY_DIR}/bin/${LDC_UNITTEST_EXE_NAME}${CMAKE_EXECUTABLE_SUFFIX})
+# Remove a potential `-fprofile-use` in DFLAGS_LDC to disable PGO for the
+# unittest executable (profile gathered from normal ldc2 executable).
+set(DFLAGS_LDC_UT "${DFLAGS_LDC}")
+string(REGEX REPLACE "(^| )-fprofile-use=[^ ]+( |$)" " " DFLAGS_LDC_UT ${DFLAGS_LDC_UT})
 build_d_executable(
     "${LDC_UNITTEST_EXE}"
     "${LDC_UNITTEST_EXE_FULL}"
     "${LDC_D_SOURCE_FILES}"
-    "-g -unittest ${DFLAGS_LDC}"
+    "-g -unittest ${DFLAGS_LDC_UT}"
     "${LDC_LINKERFLAG_LIST};${FULLY_STATIC_LDFLAG}"
     ""
     "${LDC_LIB}"
@@ -1006,6 +1017,15 @@ option(LDC_BUILD_RUNTIME "Build the runtime libraries" ${_LDC_BUILD_RUNTIME_DEFA
 
 if(LDC_BUILD_RUNTIME)
     add_subdirectory(runtime)
+
+    # POST_BUILD can't be used for targets in a different directory so
+    # runtime/CMakeLists.txt can't directly add the commands.
+    if(_LDC_POST_BUILD_COMMANDS)
+        add_custom_command(TARGET ${LDC_EXE} POST_BUILD
+            ${_LDC_POST_BUILD_COMMANDS}
+            BYPRODUCTS ${_LDC_POST_BUILD_BYPRODUCTS}
+        )
+    endif()
 else()
     message(STATUS "NOT building the runtime libraries (LDC_BUILD_RUNTIME=OFF)")
 endif()
@@ -1043,6 +1063,11 @@ if(${BUILD_SHARED})
     # While it might theoretically be possible to use LDC as a static library
     # as well, for the time being this just bloats the normal packages.
     install(TARGETS ${LDC_LIB} DESTINATION ${CMAKE_INSTALL_PREFIX}/lib${LIB_SUFFIX})
+endif()
+
+# Add some documentation to the installed config files
+if(NOT DONT_INSTALL_CONF)
+    install(FILES "ldc2.conf.header" DESTINATION "${CONF_INST_DIR}/ldc2.conf" RENAME 00-docs.conf)
 endif()
 
 if(${CMAKE_SYSTEM_NAME} MATCHES "Linux")

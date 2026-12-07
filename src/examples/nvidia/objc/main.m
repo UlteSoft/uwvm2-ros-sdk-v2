@@ -1,0 +1,33 @@
+#include <uwrosv2/nvidia/Observation.h>
+static const volatile uint8_t sample_le[] = {
+    0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x06, 0x00, 0x00, 0x00, 0x66, 0x72, 0x61, 0x6d, 0x65, 0x00, 0x00, 0x00,
+    0x78, 0x56, 0x34, 0x12, 0xb1, 0xcb, 0x74, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x05, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00
+};
+static const volatile uint8_t sample_be[] = {
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x06, 0x66, 0x72, 0x61, 0x6d, 0x65, 0x00, 0x00, 0x00,
+    0x12, 0x34, 0x56, 0x78, 0x00, 0x74, 0xcb, 0xb1, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x05
+};
+static void check_buf(const volatile uint8_t *src, size_t sz) {
+    uint8_t buf[sizeof sample_le];
+    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
+    { uint32_t v = 0;
+      if (!uwrosv2_nvidia_read_left_ticks(buf, sz, &v) || v != 305419896) __builtin_trap();
+      if (uwrosv2_nvidia_read_left_ticks(buf, sz - 1, &v)) __builtin_trap(); }
+    { uint32_t v = 0;
+      if (!uwrosv2_nvidia_read_right_ticks(buf, sz, &v) || v != 7654321) __builtin_trap();
+      if (uwrosv2_nvidia_read_right_ticks(buf, sz - 1, &v)) __builtin_trap(); }
+    { uint64_t v = 0;
+      if (!uwrosv2_nvidia_read_encoder_timestamp(buf, sz, &v) || v != UINT64_C(4294967301)) __builtin_trap();
+      if (uwrosv2_nvidia_read_encoder_timestamp(buf, sz - 1, &v)) __builtin_trap(); }
+}
+void _start(void) {
+    UWRObsNvidia *obj = [UWRObsNvidia create];
+    if (!obj || [UWRObsNvidia sampleSize] != sizeof sample_le) __builtin_trap();
+    check_buf(sample_le, sizeof sample_le);
+    check_buf(sample_be, sizeof sample_be);
+    [obj dispose];
+}

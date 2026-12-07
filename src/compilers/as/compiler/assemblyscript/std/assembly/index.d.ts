@@ -1779,9 +1779,9 @@ declare namespace memory {
   /** Whether the memory managed interface is implemented. */
   export const implemented: bool;
   /** Returns the current memory size in units of pages. One page is 64kb. */
-  export function size(): i32;
+  export function size(): isize;
   /** Grows linear memory by a given unsigned delta of pages. One page is 64kb. Returns the previous memory size in units of pages or `-1` on failure. */
-  export function grow(value: i32): i32;
+  export function grow(value: isize): isize;
   /** Sets n bytes beginning at the specified destination in memory to the specified byte value. */
   export function fill(dst: usize, value: u8, count: usize): void;
   /** Copies n bytes from the specified source to the specified destination in memory. These regions may overlap. */

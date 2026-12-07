@@ -4541,6 +4541,8 @@ declare module "types:assemblyscript/src/compiler" {
         constructor();
         /** WebAssembly target. Defaults to {@link Target.Wasm32}. */
         target: Target;
+        /** Materialize static pointers with the owning allocation tag. */
+        staticTags: boolean;
         /** Runtime type. Defaults to Incremental GC. */
         runtime: Runtime;
         /** If true, indicates that debug information will be emitted by Binaryen. */
@@ -4705,6 +4707,11 @@ declare module "types:assemblyscript/src/compiler" {
         memoryOffset: i64;
         /** Memory segments being compiled. */
         memorySegments: MemorySegment[];
+        private staticPointers;
+        private staticExtents;
+        private relocations;
+        private staticBaseInitializers;
+        staticGlobalInitializers: ExpressionRef[];
         /** Map of already compiled static string segments. */
         stringSegments: Map<string, MemorySegment>;
         /** Set of static GC object offsets. tostack is unnecessary for them. */
@@ -4769,10 +4776,21 @@ declare module "types:assemblyscript/src/compiler" {
         private makeBuiltinFieldGetter;
         /** Makes a built-in setter of a property that is a field. */
         private makeBuiltinFieldSetter;
+        /** Read a permanent object's tag once, before any user initializer can observe its address. */
+        staticAddress(raw: i64): ExpressionRef;
+        /** Recover an address only from an explicit symbol or a constant displacement from one. */
+        private staticPointerOf;
+        precomputeStaticValue(expr: ExpressionRef): ExpressionRef;
+        private addStaticFixup;
+        private staticPointerValue;
+        private writeStaticPointerField;
+        /** Version 2 declares permanent extents. Fill pointer-valued slots before user initialization. */
+        private finishStaticTags;
         /** Adds a static memory segment with the specified data. */
         addAlignedMemorySegment(buffer: Uint8Array, alignment?: number): MemorySegment;
         /** Adds a static memory segment representing a runtime object. */
         addRuntimeMemorySegment(buffer: Uint8Array): MemorySegment;
+        private addMemorySegment;
         /** Ensures that a string exists in static memory and returns a pointer expression. Deduplicates. */
         ensureStaticString(stringValue: string): ExpressionRef;
         /** Ensures that a string exists in static memory and returns a pointer to it. Deduplicates. */
@@ -9359,6 +9377,9 @@ declare module "types:assemblyscript/src/index-wasm" {
     export function newOptions(): Options;
     /** Sets the `target` option. */
     export function setTarget(options: Options, target: Target): void;
+    export function setStaticTags(options: Options, enabled: boolean): void;
+    export const TARGET_WASM32 = Target.Wasm32;
+    export const TARGET_WASM64 = Target.Wasm64;
     export function setRuntime(options: Options, runtime: Runtime): void;
     /** Sets the `noAssert` option. */
     export function setNoAssert(options: Options, noAssert: boolean): void;

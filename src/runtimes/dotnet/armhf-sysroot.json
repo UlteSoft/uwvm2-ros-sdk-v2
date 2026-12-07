@@ -1,0 +1,96 @@
+{
+  "index_sha256": "2352d9caa6e740390e3cb2d26c0a63b3ce3a91bddae7df6af5e3832339d41d7b",
+  "origin": "https://deb.debian.org/debian/dists/bookworm/InRelease",
+  "packages": {
+    "libatomic1": {
+      "architecture": "armhf",
+      "bytes": 6932,
+      "sha256": "9fefdd86958961a384bbb07de3105e6502d581831ba8f69bb8e1a84ab0e63baa",
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libatomic1_12.2.0-14+deb12u1_armhf.deb",
+      "version": "12.2.0-14+deb12u1"
+    },
+    "libc6": {
+      "architecture": "armhf",
+      "bytes": 2146016,
+      "sha256": "758c68b92654747025b48476a45c315bf16df1321224abdd9be672bfd120be45",
+      "url": "https://deb.debian.org/debian/pool/main/g/glibc/libc6_2.36-9+deb12u14_armhf.deb",
+      "version": "2.36-9+deb12u14"
+    },
+    "libc6-dev": {
+      "architecture": "armhf",
+      "bytes": 1270320,
+      "sha256": "ca9486dc7f2dfb25c61c0c93d561c01f8abdf9866bd4c157f0ccd518295bbbb7",
+      "url": "https://deb.debian.org/debian/pool/main/g/glibc/libc6-dev_2.36-9+deb12u14_armhf.deb",
+      "version": "2.36-9+deb12u14"
+    },
+    "libcrypt-dev": {
+      "architecture": "armhf",
+      "bytes": 124528,
+      "sha256": "57e8ee416fab69ed529c0ff4963f60e590613df51e46cb2293cdfcd23e10abc0",
+      "url": "https://deb.debian.org/debian/pool/main/libx/libxcrypt/libcrypt-dev_4.4.33-2_armhf.deb",
+      "version": "1:4.4.33-2"
+    },
+    "libcrypt1": {
+      "architecture": "armhf",
+      "bytes": 95644,
+      "sha256": "6bb061a2279a27ff61791cda6edc8925455e5423e475e5e6c41ad7e04d8efc3c",
+      "url": "https://deb.debian.org/debian/pool/main/libx/libxcrypt/libcrypt1_4.4.33-2_armhf.deb",
+      "version": "1:4.4.33-2"
+    },
+    "libgcc-12-dev": {
+      "architecture": "armhf",
+      "bytes": 741008,
+      "sha256": "f4af3b766ae50185d8c94933bfb369266aeb4b9288916d2c9789bf0283f3df5a",
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libgcc-12-dev_12.2.0-14+deb12u1_armhf.deb",
+      "version": "12.2.0-14+deb12u1"
+    },
+    "libgcc-s1": {
+      "architecture": "armhf",
+      "bytes": 36464,
+      "sha256": "f58562bf01efd6112b914182147ee149e0d4c90869046e31844da8803669eeb3",
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libgcc-s1_12.2.0-14+deb12u1_armhf.deb",
+      "version": "12.2.0-14+deb12u1"
+    },
+    "libstdc++-12-dev": {
+      "architecture": "armhf",
+      "bytes": 2084908,
+      "sha256": "77dc865277bf0486ec2fbdebb51dc701cfd90e7702d214f2356270e722e3b6ec",
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libstdc++-12-dev_12.2.0-14+deb12u1_armhf.deb",
+      "version": "12.2.0-14+deb12u1"
+    },
+    "libstdc++6": {
+      "architecture": "armhf",
+      "bytes": 519216,
+      "sha256": "66d53ddeb10a37f22e455611c2c515f9d444e523b55d873ff48bde47267963db",
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libstdc++6_12.2.0-14+deb12u1_armhf.deb",
+      "version": "12.2.0-14+deb12u1"
+    },
+    "linux-libc-dev": {
+      "architecture": "armhf",
+      "bytes": 2265432,
+      "sha256": "5641c2f8c252bacc210abb9456deb4344357ccf32ca5821cb8ffe3a9a193a1fb",
+      "url": "https://deb.debian.org/debian/pool/main/l/linux/linux-libc-dev_6.1.176-1_armhf.deb",
+      "version": "6.1.176-1"
+    },
+    "zlib1g": {
+      "architecture": "armhf",
+      "bytes": 73844,
+      "sha256": "b52fcc443085ff9c676648b4d0fc97cd31b8f119bdd4e7534e50b6e9386502ba",
+      "url": "https://deb.debian.org/debian/pool/main/z/zlib/zlib1g_1.2.13.dfsg-1_armhf.deb",
+      "version": "1:1.2.13.dfsg-1"
+    },
+    "zlib1g-dev": {
+      "architecture": "armhf",
+      "bytes": 902156,
+      "sha256": "4fbb63530bb52324d74f42f6d69b6b1c6e3c09bd2cb84cecc121f688191e04f5",
+      "url": "https://deb.debian.org/debian/pool/main/z/zlib/zlib1g-dev_1.2.13.dfsg-1_armhf.deb",
+      "version": "1:1.2.13.dfsg-1"
+    }
+  },
+  "release_sha256": "77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa",
+  "signers": [
+    "04B54C3CDCA79751B16BC6B5225629DF75B188BD",
+    "4D64FEC119C2029067D6E791F8D2585B8783D481",
+    "B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8"
+  ]
+}

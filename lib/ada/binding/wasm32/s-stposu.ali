@@ -1,0 +1,316 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm32-unknown-wasi
+P SS
+
+RN
+RV NO_ALLOCATORS
+RV NO_DISPATCH
+RV NO_DISPATCHING_CALLS
+RV NO_ENUMERATION_MAPS
+RV NO_EXCEPTIONS
+RV NO_FINALIZATION
+RV NO_LOCAL_ALLOCATORS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_UNCHECKED_ACCESS
+RV NO_UNCHECKED_CONVERSION
+RV NO_DEFAULT_INITIALIZATION
+RV NO_IMPLEMENTATION_ATTRIBUTES
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_ALIASING
+RV NO_ELABORATION_CODE
+
+U system.storage_pools.subpools%b  s-stposu.adb	c065c336 NE OL PK
+W ada%s			ada.ads			ada.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W ada.unchecked_conversion%s
+W system%s		system.ads		system.ali
+W system.address_image%s  s-addima.adb		s-addima.ali
+W system.finalization_masters%s  s-finmas.adb	s-finmas.ali
+W system.io%s		s-io.adb		s-io.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+W system.soft_links%s	s-soflin.adb		s-soflin.ali
+W system.storage_elements%s  s-stoele.ads	s-stoele.ali
+W system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
+W system.storage_pools.subpools%s  s-stposu.adb	s-stposu.ali
+W system.storage_pools.subpools.finalization%s  s-spsufi.adb  s-spsufi.ali
+
+U system.storage_pools.subpools%s  s-stposu.ads	50a294f1 EE OL PF PR PK
+W ada%s			ada.ads			ada.ali
+W ada.finalization%s	a-finali.ads		a-finali.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W system%s		system.ads		system.ali
+W system.finalization_masters%s  s-finmas.adb	s-finmas.ali
+Z system.put_images%s	s-putima.adb		s-putima.ali
+W system.storage_elements%s  s-stoele.ads	s-stoele.ali
+W system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
+
+D ada.ads		20000101000000 76789da1 ada%s
+D a-except.ads		20000101000000 c2853d17 ada.exceptions%s
+D a-finali.ads		20000101000000 bf4f806b ada.finalization%s
+D a-stream.ads		20000101000000 119b8fb3 ada.streams%s
+D a-string.ads		20000101000000 90ac6797 ada.strings%s
+D a-sttebu.ads		20000101000000 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20000101000000 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20000101000000 9eaa38c6 ada.tags%s
+D a-unccon.ads		20000101000000 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20000101000000 44f60a17 interfaces%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-addima.ads		20000101000000 a1ec9d3a system.address_image%s
+D s-finmas.ads		20000101000000 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20000101000000 4ff27390 system.finalization_root%s
+D s-io.ads		20000101000000 9e42f74f system.io%s
+D s-parame.ads		20000101000000 eada5532 system.parameters%s
+D s-putima.ads		20000101000000 17291fe4 system.put_images%s
+D s-secsta.ads		20000101000000 578279f5 system.secondary_stack%s
+D s-soflin.ads		20000101000000 46993306 system.soft_links%s
+D s-stoele.ads		20000101000000 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20000101000000 e9fa2dd8 system.storage_pools%s
+D s-stposu.ads		20000101000000 e251976f system.storage_pools.subpools%s
+D s-stposu.adb		20000101000000 05ae3af0 system.storage_pools.subpools%b
+D s-spsufi.ads		20000101000000 b470be98 system.storage_pools.subpools.finalization%s
+D s-unstyp.ads		20000101000000 fa2a7f59 system.unsigned_types%s
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [allocate system__storage_pools__subpools 61 25 none]
+G c Z s s [deallocate system__storage_pools__subpools 89 25 none]
+G c Z s b [default_subpool_for_pool system__storage_pools__subpools 107 13 none]
+G c Z s b [pool_of_subpool system__storage_pools__subpools 114 13 none]
+G c Z s b [set_pool_of_subpool system__storage_pools__subpools 119 14 none]
+G c Z s s [storage_size system__storage_pools__subpools 126 24 none]
+G c Z s b [adjust_controlled_dereference system__storage_pools__subpools 254 14 none]
+G c Z s b [allocate_any_controlled system__storage_pools__subpools 265 14 none]
+G c Z s b [deallocate_any_controlled system__storage_pools__subpools 307 14 none]
+G c Z s b [detach system__storage_pools__subpools 330 14 none]
+G c Z s b [finalize system__storage_pools__subpools 333 25 none]
+G c Z s b [finalize_pool system__storage_pools__subpools 336 14 none]
+G c Z s b [header_size_with_padding system__storage_pools__subpools 341 13 none]
+G c Z s b [initialize system__storage_pools__subpools 348 25 none]
+G c Z s b [initialize_pool system__storage_pools__subpools 351 14 none]
+G c Z s b [print_pool system__storage_pools__subpools 354 14 none]
+G c Z s b [print_subpool system__storage_pools__subpools 357 14 none]
+G c Z s s [sp_nodeIP system__storage_pools__subpools 177 9 none]
+G c Z s s [pool_controllerDF system__storage_pools__subpools 167 9 none]
+G c Z s s [pool_controllerIP system__storage_pools__subpools 167 9 none]
+G c Z s s [root_storage_pool_with_subpoolsDF system__storage_pools__subpools 200 9 none]
+G c Z s s [root_storage_pool_with_subpoolsDI system__storage_pools__subpools 200 9 none]
+G c Z s s [root_storage_pool_with_subpoolsIP system__storage_pools__subpools 200 9 none]
+G c Z s s [root_subpoolDF system__storage_pools__subpools 242 9 none]
+G c Z s s [root_subpoolDI system__storage_pools__subpools 242 9 none]
+G c Z s s [root_subpoolIP system__storage_pools__subpools 242 9 none]
+G c Z b b [address_to_fm_node_ptr system__storage_pools__subpools 53 13 none]
+G c Z b b [attach system__storage_pools__subpools 56 14 none]
+X 1 ada.ads
+16K9*Ada 20e8 22|36r6 168r13 23|35r6 54r10
+X 3 a-finali.ads
+40K13*Finalization 68e21 22|36w10 168r17
+50H9*Limited_Controlled<14|40R9> 66e55 22|168r30
+53U14*Initialize<14|44p14>
+54U14*Finalize<14|43p14>
+X 8 a-tags.ads
+652V13 CW_Membership{boolean} 23|120s38
+X 9 a-unccon.ads
+20v14*Unchecked_Conversion 23|35w10 54r14
+X 11 system.ads
+65K9*System 173e11 22|37r6 38r6 40r9 63r38 64r34 65r34 72r38 73r34 74r34
+. 91r34 92r34 93r34 128r14 130r8 246r24 255r29 256r29 257r22 270r29 271r25
+. 272r25 309r23 310r23 311r23 342r19 343r14 360r5 23|37r6 38r6 38r39 39r6
+. 39r39 40r6 40r39 41r6 41r39 43r6 44r6 46r14 64r29 65r29 66r22 87r38 88r34
+. 89r34 113r29 114r25 115r25 377r23 378r23 379r23 595r19 596r14 833r5
+91M9*Address 22|63r45 72r45 91r41 255r36 270r36 309r30 23|54r36 64r36 87r45
+. 113r36 123r17 377r30 382r16
+X 12 s-addima.ads
+39V17*Address_Image{string} 23|37w13 663s17 666s17 711s15 723s23 731s23 739s23
+. 767s20 771s17 783s20
+X 13 s-finmas.ads
+36K16*Finalization_Masters 196e32 22|37w13 246r31 268r25 269r25 23|38w13
+. 38r46 111r25 112r25
+45P9*Finalize_Address_Ptr 22|269r46 23|112r46
+50P9*FM_Node_Ptr(49R9) 23|54r45 124r17 383r16
+65R9*Finalization_Master<3|50R9> 174e14 22|246r52
+71P9*Finalization_Master_Ptr(65R9) 22|268r46 23|111r46 122r17
+74U14*Attach_Unprotected 23|287s10
+79U14*Delete_Finalize_Address_Unprotected 23|406s16
+83U14*Detach_Unprotected 23|436s13
+101V13*Finalization_Started{boolean} 23|215s13
+104V13*Header_Size{20|53I12} 23|280s66 427s53 598s40
+107V13*Is_Homogeneous{boolean} 23|304s20
+110V13*Objects{50P9} 23|287s37
+113U14*Print_Master 23|786s7
+122U14*Set_Finalize_Address_Unprotected 23|310s13
+127U14*Set_Heterogeneous_Finalize_Address_Unprotected 23|322s13
+135U14*Set_Is_Heterogeneous 23|830s7
+X 14 s-finroo.ads
+42U14*Adjust
+X 15 s-io.ads
+37K16*IO 64e14 23|39w13 39r46
+44U14*Put 23|662s7 665s7 668s7 671s7 710s10 711s10 718s10 726s10 734s10 763s7
+. 770s7 773s7 775s10
+45U14*Put_Line 23|663s7 666s7 669s7 673s10 675s10 680s10 695s13 700s13 705s13
+. 713s13 715s13 721s13 723s13 729s13 731s13 737s13 739s13 753s10 765s10 767s10
+. 771s7 778s13 780s13 783s10
+X 19 s-soflin.ads
+50K16*Soft_Links 421e22 23|40w13 40r46
+67P9*No_Param_Proc
+192p4*Lock_Task{67P9} 23|210r10 358r7 394r10 498r7
+202p4*Unlock_Task{67P9} 23|326r10 365r7 448r13 505r7
+X 20 s-stoele.ads
+40K16*Storage_Elements 90e28 22|38w13 64r41 65r41 73r41 74r41 92r41 93r41
+. 128r21 130r15 256r36 257r29 271r32 272r32 310r30 311r30 342r26 343r21 23|41w13
+. 41r46 65r36 66r29 88r41 89r41 114r32 115r32 378r30 379r30 595r26 596r21
+51I9*Storage_Offset<integer> 23|68r37 128r28 386r28
+53I12*Storage_Count{51I9} 22|64r58 65r58 73r58 74r58 92r58 93r58 128r38 130r32
+. 256r53 257r46 271r49 272r49 310r47 311r47 342r43 343r38 23|65r53 66r46
+. 88r58 89r58 114r49 115r49 125r17 378r47 379r47 384r16 595r43 596r38 598r23
+67V14*"+"{11|91M9} 23|280r43 292r25
+71V14*"-"{11|91M9} 23|74r20 280r64 427r51 441r28
+X 21 s-stopoo.ads
+39K16*Storage_Pools 11|65k9 21|100e25 22|40r16 360r12 23|43r13 44r13 46r21
+. 833r12
+42H9*Root_Storage_Pool<3|50R9> 67e62 22|44r10 201r10 266r32 308r30 23|109r32
+. 376r30
+46x14*Allocate 23|254R10
+53x14*Deallocate 23|471R7
+X 22 s-stposu.ads
+40K30*Subpools 21|39k16 22|160E9 360l26 360e34 23|43r27 44r27 46b35 833l26
+. 833t34
+43H9*Root_Storage_Pool_With_Subpools<21|42R9> 3|53P14 54P14 14|42p14 22|45r41
+. 61P25 62r41 70p14 71r41 83p13 84r21 89P25 90r41 96p14 97r24 107p13 108r21
+. 116r21 121r24 126P24 127r14 161r20 200c9 213r23 216e14 336p14 336r43 351p14
+. 351r45 354p14 354r33 23|86r41 96r10 101r13 120r41 146r18 157r15 247r13
+. 479r21 524r43 625r45 639r21 649r33 795r24
+51H9*Root_Subpool 52r41 56r38 242c9 252e14
+56P9*Subpool_Handle(51R9) 57r8 75r43 85r23 98r24 109r23 115r26 120r26 180r17
+. 267r25 357r39 23|110r25 126r17 480r23 638r26 750r39 794r26
+61U25*Allocate<21|46p14> 62=7 63<7 64>7 65>7 23|85b25 102l8 102t16
+62r7 Pool{43R9} 23|86b7 96m49 96r49 101m52 101r52
+63m7 Storage_Address{11|91M9} 23|87b7 97m10
+64i7 Size_In_Storage_Elements{20|53I12} 23|88b7 98r10
+65i7 Alignment{20|53I12} 23|89b7 99r10
+70x14*Allocate_From_Subpool 71=7 72<7 73>7 74>7 75>7 23|95R7 246R10
+71r7 Pool{43R9}
+72m7 Storage_Address{11|91M9}
+73i7 Size_In_Storage_Elements{20|53I12}
+74i7 Alignment{20|53I12}
+75p7 Subpool{56P9}
+83y13*Create_Subpool{56P9} 84=7
+84r7 Pool{43R9}
+89U25*Deallocate<21|53p14> 90=7 91>7 92>7 93>7
+90r7 Pool{43R9}
+91m7 Storage_Address{11|91M9}
+92i7 Size_In_Storage_Elements{20|53I12}
+93i7 Alignment{20|53I12}
+96x14*Deallocate_Subpool 97=7 98=7
+97r7 Pool{43R9}
+98p7 Subpool{56P9}
+107V13*Default_Subpool_For_Pool{56P9} 108=7 23|100R10 145R15 478b13 486l8
+. 486t32
+108r7 Pool{43R9} 23|479b7 482r28
+114V13*Pool_Of_Subpool(43R9) 115>7 23|637b13 643l8 643t23
+115p7 Subpool{56P9} 23|638b7 642r14
+119U14*Set_Pool_Of_Subpool 120>7 121=7 23|793b14 831l8 831t27
+120p7 Subpool{56P9} 23|794b7 803r10 815r7 822r24 823r7 830r29
+121c7 To<43R9> 23|795b7 810r10 815m24 815r24 825m22 825r22
+126V24*Storage_Size{20|53I12}<21|60p13> 127>7
+127r7 Pool{43R9}
+160P9 Any_Storage_Pool_With_Subpools_Ptr(43R9) 162r8 167r43 243r15
+167R9 Pool_Controller<3|50R9> 14|42p14 22|167d26 168e65 212r20 333P25 333r55
+. 348P25 348r57 23|515r55 616r57
+167p26*Enclosing_Pool{160P9} 23|517r33 618r35
+174R9 SP_Node 175r35 177c9 181e14 203r26 23|821r20
+175P9 SP_Node_Ptr(174R9) 178r17 179r17 249r14 330r35 23|56r35 56r61 352r35
+. 352r61 492r35 525r18 529r44 536r44 650r28 652r19 797r15
+177R9 SP_Node
+178p7*Prev{175P9} 23|159r33 356r24 360m14 363m9 496r48 500r9 501m14 501r24
+. 502m9 538r39 630m21 694r20 699r23 720r20 723r45
+179p7*Next{175P9} 23|160r33 356r47 360r9 361m9 361r19 362m9 496r24 500m14
+. 500r24 501r9 503m9 538r19 559r36 629m21 699r28 728r20 731r45 742r27
+180p7*Subpool{56P9} 23|570m47 736r20 739r45 822m13
+203r7 Subpools{177R9} 23|558m37 559r27 629m12 629m34 630m12 630m34 650m48
+. 666m37 825m25
+206b7 Finalization_Started{boolean} 23|547r15 556m12 669r22 810r13
+212r7 Controller{167R9} 23|672r15
+243p7*Owner{160P9} 23|156r21 642r22 764r18 767m43 777r21 803r18 815m15
+246r7*Master{13|65R9} 23|165m28 771m40 786r29 830m37
+249p7*Node{175P9} 23|158r28 159r28 160r28 774r18 783m43 823m15
+254U14 Adjust_Controlled_Dereference 255=7 256=7 257>7 23|63b14 79l8 79t37
+255m7 Addr{11|91M9} 23|64b7 74m7 74r15
+256i7 Storage_Size{20|53I12} 23|65b7 78m7 78r23
+257i7 Alignment{20|53I12} 23|66b7 69r56
+265U14 Allocate_Any_Controlled 266=7 267>7 268>7 269>7 270<7 271>7 272>7
+. 273>7 274>7 23|108b14 346l8 346t31
+266c7 Pool<21|42R9> 23|109b7 120r33 146m57 146r57 157m54 157r54 247m52 247r52
+. 254m20
+267p7 Context_Subpool{56P9} 23|110b7 143r13 151r24 181r13
+268p7 Context_Master{13|71P9} 23|111b7 175r13 195r20
+269p7 Fin_Address{13|45P9} 23|112b7 224r13 310r59 322r67
+270m7 Addr{11|91M9} 23|113b7 292m10 322r61 331m10
+271i7 Storage_Size{20|53I12} 23|114b7 232r20 237r20
+272i7 Alignment{20|53I12} 23|115b7 230r58 248r29 254r42
+273b7 Is_Controlled{boolean} 23|116b7 204r10 259r10
+274b7 On_Subpool{boolean} 23|117b7 190r13
+307U14 Deallocate_Any_Controlled 308=7 309>7 310>7 311>7 312>7 23|375b14
+. 472l8 472t33
+308c7 Pool<21|42R9> 23|376b7 471m19
+309m7 Addr{11|91M9} 23|377b7 406r53 427r46 441r23 461r20
+310i7 Storage_Size{20|53I12} 23|378b7 446r23 462r20
+311i7 Alignment{20|53I12} 23|379b7 412r61 471r41
+312b7 Is_Controlled{boolean} 23|380b7 393r10
+330U14 Detach 330>22 23|492b14 509l8 509t14
+330p22 N{175P9} 23|492b22 496r22 496r46 500r7 500r22 501r7 501r22 502r7 503r7
+333U25 Finalize<3|54p14> 333=35 23|515b25 518l8 518t16
+333r35 Controller{167R9} 23|515b35 517r22
+336U14 Finalize_Pool 336=29 23|517R7 524b14 588l8 588t21
+336r29 Pool{43R9} 23|524b29 547r10 556m7 558m32 558r32 559r22
+341V13 Header_Size_With_Padding{20|53I12} 342>7 23|69s30 230s32 412s35 594b13
+. 610l8 610t32
+342i7 Alignment{20|53I12} 23|595b7 601r19 608r26 608r43 608r56
+348U25 Initialize<3|53p14> 348=37 23|616b25 619l8 619t18
+348r37 Controller{167R9} 23|616b37 618r24
+351U14 Initialize_Pool 351=31 23|618R7 625b14 631l8 631t23
+351r31 Pool{43R9} 23|625b31 629m7 629m29 629r29 630m7 630m29 630r29
+354U14 Print_Pool 354>26 23|649b14 744l8 744t18
+354r26 Pool{43R9} 23|649b26 650r43 663r32 666r32 669r17 672r10 672r43
+357U14 Print_Subpool 357>29 23|750b14 787l8 787t21
+357p29 Subpool{56P9} 23|750b29 752r10 764r10 767r35 771r32 774r10 777r13
+. 783r35 786r21
+X 23 s-stposu.adb
+48b4 Finalize_Address_Table_In_Use{boolean} 323m13 400r16
+53V13 Address_To_FM_Node_Ptr[9|20]{13|50P9} 280s12 427s22
+56U14 Attach 56>22 56>48 352b14 369l8 369t14 825s7
+56p22 N{22|175P9} 352b22 356r22 356r45 360r22 361r7 362r17 363r7
+56p48 L{22|175P9} 352b48 360r7 361r17 362r7 363r17
+68i7 Header_And_Padding{20|51I9} 74r22 78r38
+119b7 Is_Subpool_Allocation{boolean} 138r10 245r10
+122p7 Master{13|71P9} 165m10 195m10 215r35 287r46 304r13 310r47
+123m7 N_Addr{11|91M9} 248m13 254m26 280r36 292r18 331r18
+124p7 N_Ptr{13|50P9} 279m10 287r30
+125i7 N_Size{20|53I12} 232m10 237m10 248r21 254r34
+126p7 Subpool{22|56P9} 144m13 151m13 156r13 158r20 159r20 160r20 165r20 248r40
+128i7 Header_And_Padding{20|51I9} 230m10 232r35 280r45 292r27
+382m7 N_Addr{11|91M9} 441m13 461m10 471r25
+383p7 N_Ptr{13|50P9} 427m13 436r33
+384i7 N_Size{20|53I12} 446m13 462m10 471r33
+386i7 Header_And_Padding{20|51I9} 412m13 441r30 446r38
+525p7 Curr_Ptr{22|175P9} 559m10 570r38
+529V16 Is_Empty_List{boolean} 529>31 536b16 539l11 539t24 558s17
+529p31 L{22|175P9} 536b31 538r17 538r26 538r37 538r46
+598i7 Size{20|53I12} 601r10 602r17 608r19
+650p7 Head{22|175P9} 678r17 685r22 712r22
+651b7 Head_Seen{boolean} 686r23 688m13
+652p7 SP_Ptr{22|175P9} 678m7 679r13 685r13 694r13 699r16 699r35 711r30 712r13
+. 720r13 723r38 728r13 731r38 736r13 739r38 742m10 742r20
+797p7 N_Ptr{22|175P9} 821m7 822r7 823r23 825r15
+X 24 s-spsufi.ads
+32K39*Finalization 23|43w36 44r36 24|46e47
+39U14*Finalize_And_Deallocate 23|570s13
+

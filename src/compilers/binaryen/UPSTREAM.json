@@ -1,0 +1,142 @@
+{
+  "repository": "https://github.com/WebAssembly/binaryen",
+  "tag": "version_133",
+  "commit": "fba5005a132d85d578be5bd010e0487ed8e2ce3e",
+  "license": "Apache-2.0",
+  "license_file": "upstream/LICENSE",
+  "source_archive_sha256": "02ac4342e030c85a1849f3d0094c04cfa04c9ec11e5978f70349a588a659eac5",
+  "included": [
+    "src",
+    "scripts",
+    "third_party (build dependencies)",
+    "CMakeLists.txt",
+    "README.md",
+    "LICENSE",
+    "config.h.in",
+    "ubsan.blacklist",
+    "test/lit/CMakeLists.txt",
+    "test/lit/lit.site.cfg.py.in"
+  ],
+  "selected_files": 814,
+  "local_modifications": {
+    "src/abi/stack.h": {
+      "upstream_sha256": "1cac5c55a35bdd1489e9623a1c85bbb60cca1e9168ac7818d4f5b8d16e43fcbd",
+      "modified_sha256": "330a60c7613c381147f349fbad2140b6fa06146d0301b89c9cba4b17d1b5c5f9"
+    },
+    "src/interpreter/interpreter.cpp": {
+      "upstream_sha256": "c4805acf1a356f7614a51a4c3b1c187c096df83b0ea8438aa56dd7a1430f53aa",
+      "modified_sha256": "4f21d1714c47a123a5b2c4fccb4a7fe694bc2249dca6eeb49b700d8efa95df42"
+    },
+    "src/ir/ReFinalize.cpp": {
+      "upstream_sha256": "86a1dba406863a2735e1ac32924ff4c3becfff38cc34e235a0b66b342f2c35e3",
+      "modified_sha256": "aa9eeda5e533c0d6d54a557355e59fe4e5d77a06b99ac8752de0ebe2e9a537a8"
+    },
+    "src/ir/child-typer.h": {
+      "upstream_sha256": "cf0184b2be63ae97f51dfd2046347564093bd72eae9e23d8c60bbd8c2b90cb9c",
+      "modified_sha256": "603fa08e10bbdb0239ea2989de7498c4dfd5820b9575e8c7aedb4555bd67159f"
+    },
+    "src/ir/cost.h": {
+      "upstream_sha256": "d3861478dd47df86b204e99b5be8266231979f3f72aea762506e9e15f2b198bb",
+      "modified_sha256": "7cb99e69574ce89dc374595b47b341bbcdc6ed4217e15e1a9fa15242e7a2ea7b"
+    },
+    "src/ir/effects.h": {
+      "upstream_sha256": "7b3a36538b1ede1d2a3912b8127212f52416390764f5fadb978a50ed4d342e13",
+      "modified_sha256": "834f27f3f23ed78ff55648d4ebcfe4bbb9332c11e54969789177cadf0ab95d3e"
+    },
+    "src/ir/memory-utils.cpp": {
+      "upstream_sha256": "018700ef649fa57b702b9841a91d84bd5f70b33c5d5357cc87f5cad9e04a92bd",
+      "modified_sha256": "56456e807663cc5abe2a7117608a0c03950f41f48f49dfe4aa5dbb6d54b2d560"
+    },
+    "src/ir/memory-utils.h": {
+      "upstream_sha256": "25fdd7b7fd9743dd35bc803825919d66ff6cf8b4e807c3ca4268da2659299931",
+      "modified_sha256": "248be2b173c621d0e3b3d3e09e1f4129d01e8e8b55dc9f11b7b1438cba0636e0"
+    },
+    "src/ir/module-utils.cpp": {
+      "upstream_sha256": "9b7d67b5e548e889d389c2c6a566d36b7bfcffdc81d97ce2d504916087593b35",
+      "modified_sha256": "040d0561c1a95b657bcf046de7b8c8ef8f1b5caefde370afd578aa6653b0c5a2"
+    },
+    "src/ir/possible-contents.cpp": {
+      "upstream_sha256": "ffa7b1ec3687f52c42c08eadc5061850a9bde36b5fea542aeac71928f3e0ab90",
+      "modified_sha256": "ea846f3a321c03fd785884a1b9ef637069eebc62e6a2b61b6ebd428ac18c77cc"
+    },
+    "src/ir/subtype-exprs.h": {
+      "upstream_sha256": "345941ed361add948ab83d4bd7a82fa72b03e48a65e4c45ca7f14e4cefaba427",
+      "modified_sha256": "6cba7e33271db37b604ae17fd69eabdb7ffa66d5e010c41924d2ee60983413c7"
+    },
+    "src/passes/Asyncify.cpp": {
+      "upstream_sha256": "f12cea63d036cc8f5bf47c4fdf10045963239b4e8773b088f7977d40d7a34517",
+      "modified_sha256": "8fe8c307ed21822073dc56ca27d266f4b9f2a33962ad1482e066e38a7bb33dff"
+    },
+    "src/passes/OptimizeAddedConstants.cpp": {
+      "upstream_sha256": "e34f2b4b595f8a781200f7b20bf446bbf3d1291d14eb8ab6f2970158a58c44fa",
+      "modified_sha256": "9eedfb0218dc52b63d5b74d032cc6e8e1831907db21dba80f12153f208d39e7a"
+    },
+    "src/passes/OptimizeInstructions.cpp": {
+      "upstream_sha256": "1b80eb436f76ae1bce745f5b135bcbd0a5b9fda74118ce9fac1b0741bb80c3e6",
+      "modified_sha256": "7071011b90c0537acc55bbf905dd6774a4d468ed9a1db13f1e54075fe73a4606"
+    },
+    "src/passes/Print.cpp": {
+      "upstream_sha256": "42f0a417b202aa33eb41c85ecff6d9b854130655400bde7a9dc66826643df5b9",
+      "modified_sha256": "6f8311451b87c1095c35545fc2182122e93f7c1bbbdca77949c4b4a771d1a479"
+    },
+    "src/passes/TypeGeneralizing.cpp": {
+      "upstream_sha256": "264193cf722a662f54a2e9ed7ca462ae4fea535a790883c5381eaeb4277895e5",
+      "modified_sha256": "321984aa538158d5dd41674c06e5b09f9dfd6c35d871247c7c592c50b81b2534"
+    },
+    "src/tools/wasm-shell.cpp": {
+      "upstream_sha256": "edd82976b9b2e94e4b82faa9a98936f5c1dc9a9985cc0b28bacf2b209ab6103a",
+      "modified_sha256": "e986e1cbd10d213321698d5f53919a77005cb32ba69fd8f30b7390d3ebbd4050"
+    },
+    "src/wasm-binary.h": {
+      "upstream_sha256": "e09236f1f7272d1ac73638db436a2ed66a849516b43e2d35d54598d2b78791c4",
+      "modified_sha256": "4ca5e97f956a23033e37cc4eaa701e2a7a696913f2ceb139b00129f240c0fe55"
+    },
+    "src/wasm-delegations-fields.def": {
+      "upstream_sha256": "bf18dea867f856f0a3d477727fa862118be0501b0a819ffd7b62b23fa71d24d6",
+      "modified_sha256": "0829be0c46e9eee7f1b53bb93f50b36c84e0ffc927ee2392e6468b3d3502439d"
+    },
+    "src/wasm-delegations.def": {
+      "upstream_sha256": "6df8ec85e388dbda1cc8ea1649d14e439d6e3ef4b34c8ab6635e0100190a4be0",
+      "modified_sha256": "e11b7e7ecfdf92a459a172f0bf111b0f985237b3c936715090ddd67c8b5d3033"
+    },
+    "src/wasm-interpreter.h": {
+      "upstream_sha256": "ca5c7b7633b4c7e00a0f549f5cda0042d0fa068fa0ad2b5f9b60ee844ce185e0",
+      "modified_sha256": "f1869712e5debffb326fcb230108d47a06763ba70f74234a6d512e600c635984"
+    },
+    "src/wasm-ir-builder.h": {
+      "upstream_sha256": "a752e34ee15799e6c1872656526c4dece7e075bbc9701d5804213cb44d6aa0c7",
+      "modified_sha256": "e3bee7849ecb9d0e9aac4c993af4e7c598c22d6651dd5589ce2b0e861df1ab01"
+    },
+    "src/wasm.h": {
+      "upstream_sha256": "56c6c5cc7309effaab1caa81c5c46643abdd21593e83cf5c8f6774251536e173",
+      "modified_sha256": "f2513ad548d8faa2ab07873b8fa6019a01cb36c3574b654f25e769aff4fa6a3c"
+    },
+    "src/wasm/wasm-binary.cpp": {
+      "upstream_sha256": "8a7bda438c0bccc57d66bfbc63733208b4500f5c3a13f34fa580dc37de6f88cf",
+      "modified_sha256": "25cb3f7a5cd2620fb65be911c0e1893785873d040694aeee100d48967002f15d"
+    },
+    "src/wasm/wasm-ir-builder.cpp": {
+      "upstream_sha256": "c163e85fcac70f05766e1d054b9362daeef08c4b4eeb63c729ca53c487706fa7",
+      "modified_sha256": "5f82559c4633bfe9bc4309a03aa335007c06c392217ad34c2ceb8f039e6f2177"
+    },
+    "src/wasm/wasm-stack.cpp": {
+      "upstream_sha256": "650bbb848ee5e942b1b9c353d9e73a1e54396a3288ded3547b994c728aa4debc",
+      "modified_sha256": "a23132eafd20a9269d7b2ebbd4a87ab06d355e545c303de3c4900e670775bfa9"
+    },
+    "src/wasm/wasm-validator.cpp": {
+      "upstream_sha256": "ac5aa43ef9f9ea90e3a6624f5733dbbedda130ecc095e3723198d7faf888ba7b",
+      "modified_sha256": "3f944a85456930b831fbe0720cede886029704ee73a4afce35b4f5802db91b74"
+    },
+    "src/wasm/wasm.cpp": {
+      "upstream_sha256": "739093f407e3a2d2bcbcb8434b906bfcd9734612f8a08f50b2ae0b34c10e8fe2",
+      "modified_sha256": "63fe1d994061746f18378554d101b99f35ad91184642fecbd009ffeb64d52314"
+    },
+    "src/wasm2js.h": {
+      "upstream_sha256": "7fe34e457c0a5f270ee3ee77d4062caabb0e30d5b40e812ef7ab4b8c1642873a",
+      "modified_sha256": "df648070f00691f1e6fb4ddb57ca5a0839a207d5dce7e63d84bb79dca6863684"
+    }
+  },
+  "added_files": {
+    "src/wasm-memory-tag.h": "37e6bdfbee425ea1da7d457964e91efdd92cb2d525b6c6cf72da4b0514855437"
+  }
+}

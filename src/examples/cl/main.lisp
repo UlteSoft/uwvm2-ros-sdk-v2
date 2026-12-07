@@ -1,0 +1,6 @@
+(load "lib/readings.lisp" :verbose nil :print nil)
+(let* ((weights '(5 2 3 1))
+       (samples '(12 7 9 4))
+       (total (weighted-total samples weights)))
+  (assert (= total 105))
+  (format t "samples=~D weighted=~D~%" (length samples) total))

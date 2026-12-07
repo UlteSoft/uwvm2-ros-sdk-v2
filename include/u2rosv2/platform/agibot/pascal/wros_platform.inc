@@ -1,0 +1,1 @@
+{ WROS Pascal platform bridge }

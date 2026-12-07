@@ -41,6 +41,17 @@ version (SystemZ) version = IBMZ_Any;
 version (X86)     version = X86_Any;
 version (X86_64)  version = X86_Any;
 
+version (CRuntime_WASI)
+{
+    version (WASI_EMULATED_SIGNAL)
+        version = Supported;
+    else
+        pragma(msg, "wasm lacks signal support; to enable minimal signal"~
+                    " emulation, compile with --d-version=WASI_EMULATED_SIGNAL"~
+                    " and link with -lwasi-emulated-signal");
+} else version = Supported;
+
+version (Supported):
 version (Posix):
 extern (C):
 //nothrow:  // this causes http://issues.dlang.org/show_bug.cgi?id=12738 (which has been fixed)
@@ -108,34 +119,33 @@ int raise(int sig);                    (defined in core.stdc.signal)
 
 //sig_atomic_t (defined in core.stdc.signal)
 
-private alias void function(int) sigfn_t;
-private alias void function(int, siginfo_t*, void*) sigactfn_t;
+private alias sigfn_t = void function(int);
+private alias sigfn_t2 = void function(int) nothrow @nogc;
 
-// nothrow versions
-nothrow @nogc
+version (CRuntime_WASI) {}
+else
 {
-    private alias void function(int) sigfn_t2;
-    private alias void function(int, siginfo_t*, void*) sigactfn_t2;
-}
+    private alias sigactfn_t = void function(int, siginfo_t*, void*);
+    private alias sigactfn_t2 = void function(int, siginfo_t*, void*) nothrow @nogc;
 
-enum
-{
-  SIGEV_SIGNAL,
-  SIGEV_NONE,
-  SIGEV_THREAD
-}
+    enum
+    {
+        SIGEV_SIGNAL,
+        SIGEV_NONE,
+        SIGEV_THREAD
+    }
 
-union sigval
-{
-    int     sival_int;
-    void*   sival_ptr;
+    union sigval
+    {
+        int     sival_int;
+        void*   sival_ptr;
+    }
 }
 
 version (Solaris)
 {
-    import core.sys.posix.unistd;
-
     @property int SIGRTMIN() nothrow @nogc {
+        import core.sys.posix.unistd : sysconf, _SC_SIGRT_MIN;
         __gshared int sig = -1;
         if (sig == -1) {
             sig = cast(int)sysconf(_SC_SIGRT_MIN);
@@ -144,6 +154,7 @@ version (Solaris)
     }
 
     @property int SIGRTMAX() nothrow @nogc {
+        import core.sys.posix.unistd : sysconf, _SC_SIGRT_MAX;
         __gshared int sig = -1;
         if (sig == -1) {
             sig = cast(int)sysconf(_SC_SIGRT_MAX);
@@ -179,7 +190,7 @@ else version (linux)
         int __libc_current_sigrtmax();
     }
 
-    @property int SIGRTMIN() nothrow @nogc {
+    @property int SIGRTMIN()() nothrow @nogc {
         __gshared int sig = -1;
         if (sig == -1) {
             sig = __libc_current_sigrtmin();
@@ -187,7 +198,7 @@ else version (linux)
         return sig;
     }
 
-    @property int SIGRTMAX() nothrow @nogc {
+    @property int SIGRTMAX()() nothrow @nogc {
         __gshared int sig = -1;
         if (sig == -1) {
             sig = __libc_current_sigrtmax();
@@ -561,6 +572,64 @@ else version (Solaris)
     enum SIGUSR2 = 17;
     enum SIGURG = 21;
 }
+else version (Emscripten)
+{
+    enum SIGHUP     = 1;
+    //SIGINT (defined in core.stdc.signal)
+    enum SIGQUIT    = 3;
+    //SIGILL (defined in core.stdc.signal)
+    //SIGABRT (defined in core.stdc.signal)
+    enum SIGIOT     = SIGABRT;
+    enum SIGBUS     = 7;
+    //SIGFPE (defined in core.stdc.signal)
+    enum SIGKILL    = 9;
+    enum SIGUSR1    = 10;
+    //SIGSEGV (defined in core.stdc.signal)
+    enum SIGUSR2    = 12;
+    enum SIGPIPE    = 13;
+    enum SIGALRM    = 14;
+    //SIGTERM (defined in core.stdc.signal)
+    enum SIGSTKFLT  = 16;
+    enum SIGCHLD    = 17;
+    enum SIGCONT    = 18;
+    enum SIGSTOP    = 19;
+    enum SIGTSTP    = 20;
+    enum SIGTTIN    = 21;
+    enum SIGTTOU    = 22;
+    enum SIGURG     = 23;
+    enum SIGWINCH   = 28;
+    enum SIGIO      = 29;
+    enum SIGPWR     = 30;
+}
+else version (CRuntime_WASI)
+{
+    enum SIGHUP     = 1;
+    //SIGINT (defined in core.stdc.signal)
+    enum SIGQUIT    = 3;
+    //SIGILL (defined in core.stdc.signal)
+    //SIGABRT (defined in core.stdc.signal)
+    enum SIGIOT     = SIGABRT;
+    enum SIGBUS     = 7;
+    //SIGFPE (defined in core.stdc.signal)
+    enum SIGKILL    = 9;
+    enum SIGUSR1    = 10;
+    //SIGSEGV (defined in core.stdc.signal)
+    enum SIGUSR2    = 12;
+    enum SIGPIPE    = 13;
+    enum SIGALRM    = 14;
+    //SIGTERM (defined in core.stdc.signal)
+    enum SIGSTKFLT  = 16;
+    enum SIGCHLD    = 17;
+    enum SIGCONT    = 18;
+    enum SIGSTOP    = 19;
+    enum SIGTSTP    = 20;
+    enum SIGTTIN    = 21;
+    enum SIGTTOU    = 22;
+    enum SIGURG     = 23;
+    enum SIGWINCH   = 28;
+    enum SIGIO      = 29;
+    enum SIGPWR     = 30;
+}
 else
 {
     static assert(false, "Unsupported platform");
@@ -848,6 +917,23 @@ else version (Darwin)
         int             sa_flags;
     }
 }
+else version (Emscripten)
+{
+    struct sigaction_t
+    {
+        union
+        {
+            sigfn_t     sa_handler;
+            sigactfn_t  sa_sigaction;
+        }
+        sigset_t        sa_mask;
+        int             sa_flags;
+        void function() sa_restorer;
+    }
+}
+else version (CRuntime_WASI)
+{
+}
 else
 {
     static assert(false, "Unsupported platform");
@@ -1012,12 +1098,12 @@ version (linux)
         } _sifields_t _sifields;
 
     nothrow @nogc:
-        @property ref pid_t si_pid() return { return _sifields._kill.si_pid; }
-        @property ref uid_t si_uid() return { return _sifields._kill.si_uid; }
-        @property ref void* si_addr() return { return _sifields._sigfault.si_addr; }
-        @property ref int si_status() return { return _sifields._sigchld.si_status; }
-        @property ref c_long si_band() return { return _sifields._sigpoll.si_band; }
-        @property ref sigval si_value() return { return _sifields._rt.si_sigval; }
+        @property ref pid_t si_pid()() { return _sifields._kill.si_pid; }
+        @property ref uid_t si_uid()() { return _sifields._kill.si_uid; }
+        @property ref void* si_addr()() { return _sifields._sigfault.si_addr; }
+        @property ref int si_status()() { return _sifields._sigchld.si_status; }
+        @property ref c_long si_band()() { return _sifields._sigpoll.si_band; }
+        @property ref sigval si_value()() { return _sifields._rt.si_sigval; }
     }
 
     enum
@@ -1037,7 +1123,7 @@ else version (Darwin)
 {
     enum SIG_HOLD = cast(sigfn_t2) 5;
 
-    alias uint sigset_t;
+    alias sigset_t = uint;
 
     enum SA_NOCLDSTOP = 8; // (CX|XSI)
 
@@ -1417,6 +1503,122 @@ else version (Solaris)
     enum SI_ASYNCIO = -4;
     enum SI_MESGQ   = -5;
 }
+else version (Emscripten)
+{
+    enum SIG_HOLD = cast(sigfn_t2) 2;
+
+    struct sigset_t
+    {
+        c_ulong[2] __bits;
+    }
+
+    enum SA_NOCLDSTOP   = 1;
+
+    enum SIG_BLOCK      = 0;
+    enum SIG_UNBLOCK    = 1;
+    enum SIG_SETMASK    = 2;
+
+    struct siginfo_t
+    {
+        int si_signo;
+        int si_errno;
+        int si_code;
+
+        union /* __si_fields */
+        {
+            byte[128 - 2 * int.sizeof - c_long.sizeof] __pad;
+
+            struct /* __si_common */
+            {
+                union /* __first */
+                {
+                    struct /* __piduid */
+                    {
+                        pid_t si_pid;
+                        uid_t si_uid;
+                    }
+                    struct /* __timer */
+                    {
+                        int si_timerid;
+                        int si_overrun;
+                    }
+                }
+                union /* __second */
+                {
+                    sigval si_value;
+                    struct /* __sigchld */
+                    {
+                        int si_status;
+                        clock_t si_utime;
+                        clock_t si_stime;
+                    }
+                }
+            }
+
+            struct /* __sigfault */
+            {
+                void* si_addr;
+                short si_addr_lsb;
+                union /* __first */
+                {
+                    struct /* __addr_bnd */
+                    {
+                        void* si_lower;
+                        void* si_upper;
+                    }
+                    uint si_pkey;
+                }
+            }
+
+            struct /* __sigpoll */
+            {
+                c_long si_band;
+                int si_fd;
+            }
+
+            struct /* __sigsys */
+            {
+                void* si_call_addr;
+                int si_syscall;
+                uint si_arch;
+            }
+        }
+    }
+
+    enum
+    {
+        SI_ASYNCNL = -60,
+        SI_TKILL   = -6,
+        SI_SIGIO,
+        SI_ASYNCIO,
+        SI_MESGQ,
+        SI_TIMER,
+        SI_QUEUE,
+        SI_USER,
+        SI_KERNEL  = 0x80
+    }
+}
+else version (CRuntime_WASI)
+{
+    alias sigset_t = ubyte;
+
+    enum SIG_BLOCK      = 0;
+    enum SIG_UNBLOCK    = 1;
+    enum SIG_SETMASK    = 2;
+
+    enum
+    {
+        SI_ASYNCNL = -60,
+        SI_TKILL   = -6,
+        SI_SIGIO,
+        SI_ASYNCIO,
+        SI_MESGQ,
+        SI_TIMER,
+        SI_QUEUE,
+        SI_USER,
+        SI_KERNEL  = 0x80
+    }
+}
 else
 {
     static assert(false, "Unsupported platform");
@@ -1492,15 +1694,15 @@ else version (NetBSD)
     int __sigsuspend14(const scope sigset_t*);
     int sigwait(const scope sigset_t*, int*);
 
-    alias __sigaction14 sigaction;
-    alias __sigaddset14 sigaddset;
-    alias __sigdelset14 sigdelset;
-    alias __sigemptyset14 sigemptyset;
-    alias __sigfillset14 sigfillset;
-    alias __sigismember14 sigismember;
-    alias __sigpending14 sigpending;
-    alias __sigprocmask14 sigprocmask;
-    alias __sigsuspend14 sigsuspend;
+    alias sigaction = __sigaction14;
+    alias sigaddset = __sigaddset14;
+    alias sigdelset = __sigdelset14;
+    alias sigemptyset = __sigemptyset14;
+    alias sigfillset = __sigfillset14;
+    alias sigismember = __sigismember14;
+    alias sigpending = __sigpending14;
+    alias sigprocmask = __sigprocmask14;
+    alias sigsuspend = __sigsuspend14;
 }
 else version (OpenBSD)
 {
@@ -1609,6 +1811,9 @@ else version (CRuntime_Musl)
     int sigprocmask(int, const scope sigset_t*, sigset_t*);
     int sigsuspend(const scope sigset_t*);
     int sigwait(const scope sigset_t*, int*);
+}
+else version (CRuntime_WASI)
+{
 }
 else version (CRuntime_UClibc)
 {
@@ -2375,6 +2580,101 @@ else version (Solaris)
         POLL_HUP,
     }
 }
+else version (Emscripten)
+{
+    enum SIGPOLL    = 29;
+    enum SIGPROF    = 27;
+    enum SIGSYS     = 31;
+    enum SIGTRAP    = 5;
+    enum SIGVTALRM  = 26;
+    enum SIGXCPU    = 24;
+    enum SIGXFSZ    = 25;
+    enum SIGUNUSED  = SIGSYS;
+
+    enum SA_ONSTACK   = 0x08000000;
+    enum SA_RESETHAND = 0x80000000;
+    enum SA_RESTART   = 0x10000000;
+    enum SA_SIGINFO   = 4;
+    enum SA_NOCLDWAIT = 2;
+    enum SA_NODEFER   = 0x40000000;
+
+    enum SA_NOMASK      = SA_NODEFER;
+    enum SA_ONESHOT     = SA_RESETHAND;
+
+    enum
+    {
+        ILL_ILLOPC = 1,
+        ILL_ILLOPN,
+        ILL_ILLADR,
+        ILL_ILLTRP,
+        ILL_PRVOPC,
+        ILL_PRVREG,
+        ILL_COPROC,
+        ILL_BADSTK
+    }
+
+    enum
+    {
+        FPE_INTDIV = 1,
+        FPE_INTOVF,
+        FPE_FLTDIV,
+        FPE_FLTOVF,
+        FPE_FLTUND,
+        FPE_FLTRES,
+        FPE_FLTINV,
+        FPE_FLTSUB
+    }
+
+    enum
+    {
+        SEGV_MAPERR = 1,
+        SEGV_ACCERR
+    }
+
+    enum
+    {
+        BUS_ADRALN = 1,
+        BUS_ADRERR,
+        BUS_OBJERR
+    }
+
+    enum
+    {
+        TRAP_BRKPT = 1,
+        TRAP_TRACE
+    }
+
+    enum
+    {
+        CLD_EXITED = 1,
+        CLD_KILLED,
+        CLD_DUMPED,
+        CLD_TRAPPED,
+        CLD_STOPPED,
+        CLD_CONTINUED
+    }
+
+    enum
+    {
+        POLL_IN = 1,
+        POLL_OUT,
+        POLL_MSG,
+        POLL_ERR,
+        POLL_PRI,
+        POLL_HUP
+    }
+}
+else version (CRuntime_WASI)
+{
+    enum SIGPOLL    = 29;
+    enum SIGPROF    = 27;
+    enum SIGSYS     = 31;
+    enum SIGTRAP    = 5;
+    enum SIGVTALRM  = 26;
+    enum SIGXCPU    = 24;
+    enum SIGXFSZ    = 25;
+    enum SIGUNUSED  = SIGSYS;
+}
 else
 {
     static assert(false, "Unsupported platform");
@@ -2763,6 +3063,16 @@ else version (CRuntime_Musl)
         enum MINSIGSTKSZ = 4096;
         enum SIGSTKSZ    = 16384;
     }
+    else version (RISCV64)
+    {
+        enum MINSIGSTKSZ = 2048;
+        enum SIGSTKSZ    = 8192;
+    }
+    else version (Emscripten)
+    {
+        enum MINSIGSTKSZ = 2048;
+        enum SIGSTKSZ    = 8192;
+    }
     else
         static assert(0, "unimplemented");
 
@@ -2803,6 +3113,14 @@ else version (CRuntime_Musl)
     int siginterrupt(int, int);
     int sigpause(int);
     int sigrelse(int);
+}
+else version (CRuntime_WASI)
+{
+    sigfn_t bsd_signal(int sig, sigfn_t func);
+
+  nothrow:
+  @nogc:
+    sigfn_t2 bsd_signal(int sig, sigfn_t2 func);
 }
 else version (CRuntime_UClibc)
 {
@@ -2985,6 +3303,29 @@ else version (Solaris)
         int __sigev_pad2;
     }
 }
+else version (Emscripten)
+{
+    struct sigevent
+    {
+        sigval sigev_value;
+        int sigev_signo;
+        int sigev_notify;
+
+        union /* __sev_fields */
+        {
+            byte[64 - 2 * int.sizeof - sigval.sizeof] __pad;
+            pid_t sigev_notify_thread_id;
+            struct /* __sev_thread */
+            {
+                void function(sigval) sigev_notify_function;
+                pthread_attr_t* sigev_notify_attributes;
+            }
+        }
+    }
+}
+else version (CRuntime_WASI)
+{
+}
 else
 {
     static assert(false, "Unsupported platform");
@@ -3014,6 +3355,7 @@ else version (FreeBSD)
 else version (NetBSD)
 {
     int sigqueue(pid_t, int, const sigval);
+    pragma(mangle, "__sigtimedwait50")
     int sigtimedwait(const scope sigset_t*, siginfo_t*, const scope timespec*);
     int sigwaitinfo(const scope sigset_t*, siginfo_t*);
 }
@@ -3044,6 +3386,9 @@ else version (CRuntime_Musl)
     pragma(mangle, muslRedirTime64Mangle!("sigtimedwait", "__sigtimedwait_time64"))
     int sigtimedwait(const scope sigset_t*, siginfo_t*, const scope timespec*);
     int sigwaitinfo(const scope sigset_t*, siginfo_t*);
+}
+else version (CRuntime_WASI)
+{
 }
 else version (CRuntime_UClibc)
 {
@@ -3108,6 +3453,9 @@ else version (CRuntime_Musl)
 {
     int pthread_kill(pthread_t, int);
     int pthread_sigmask(int, const scope sigset_t*, sigset_t*);
+}
+else version (CRuntime_WASI)
+{
 }
 else version (CRuntime_UClibc)
 {

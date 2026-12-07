@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "host": "linux-aarch64",
+  "producer": {
+    "host": "linux-aarch64",
+    "binaryen": "fba5005a132d85d578be5bd010e0487ed8e2ce3e",
+    "source_sha256": "b2b7051277f30f8f05b6351e606caca3a923d3b3a501a9568dcde9ee09c9c202",
+    "cmake_sha256": "f3460e689ba4a0a67c1e68f7407acf47e4b1c13d755ef51bf28c02bb534fc3c2",
+    "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "clang_target": "aarch64-linux-gnu",
+    "static": true,
+    "binaryen_manifest_sha256": "fee054291501c6c2ffa573fa8749b36a76801a44abc90b58894d2d46aa424522",
+    "bytes": 17056808,
+    "sha256": "aa67e3e7ba3b0bb1a2ef08981d05559088a3fa0d55169c1a4ce51ce96a99727c"
+  },
+  "packages": {
+    "wras-memory": {
+      "format": "tar.xz",
+      "member": "wras-memory",
+      "compressed_bytes": 3362312,
+      "compressed_sha256": "59a7dd9a4d5550531c112c1d954cf7968fb3db59d6147dc1e0d2669eb432a00a",
+      "bytes": 17056808,
+      "sha256": "aa67e3e7ba3b0bb1a2ef08981d05559088a3fa0d55169c1a4ce51ce96a99727c",
+      "path": "bin/packages/linux-aarch64/wras/wras-memory.tar.xz"
+    }
+  }
+}

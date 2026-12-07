@@ -1,0 +1,10 @@
+set_project("wros-fortran-sequence")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("sequence")
+    set_kind("binary")
+    set_language("fortran")
+    add_files("sequence.f90")
+    set_wros_test_queries("fortran-runtime")
+    add_wros_tests("int", "aot")
+target_end()

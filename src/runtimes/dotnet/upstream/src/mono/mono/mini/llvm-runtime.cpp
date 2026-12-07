@@ -8,7 +8,7 @@
 #include <mono/metadata/profiler.h>
 #include "trace.h"
 
-#ifdef HOST_WASM
+#ifdef HOST_BROWSER
 #include <emscripten.h>
 #endif
 
@@ -34,7 +34,7 @@ mono_llvm_cpp_throw_exception (void)
 
 MONO_RESTORE_WARNING
 
-#ifdef HOST_WASM
+#ifdef HOST_BROWSER
 EMSCRIPTEN_KEEPALIVE
 #endif
 
@@ -49,7 +49,7 @@ mono_llvm_cpp_catch_exception (MonoLLVMInvokeCallback cb, gpointer arg, gboolean
 	}
 }
 
-#ifdef HOST_WASM
+#ifdef HOST_BROWSER
 
 // https://itanium-cxx-abi.github.io/cxx-abi/abi-eh.html
 void *__cxa_begin_catch (void *exceptionObject);

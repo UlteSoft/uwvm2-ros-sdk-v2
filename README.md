@@ -14,10 +14,27 @@ export TMPDIR="$PWD/.tmp" TMP="$PWD/.tmp" TEMP="$PWD/.tmp"
 revision=$(git ls-remote --exit-code https://github.com/UlteSoft/uwvm2-ros-sdk-v2.git refs/heads/main | cut -f1)
 curl -fsSL --retry 3 "https://raw.githubusercontent.com/UlteSoft/uwvm2-ros-sdk-v2/$revision/install.py" -o install.py
 python3 -I -B install.py plan --commit "$revision" --platform generic --language c --prefix "$PWD/sdk"
-python3 -I -B install.py install --commit "$revision" --platform generic --language c --prefix "$PWD/sdk"
+python3 -I -B install.py install --commit "$revision" --platform generic --language c --prefix "$PWD/sdk" > selection.json
 ```
 
-The installer obtains the VM for all five Linux ABIs from the [official prerelease](https://github.com/UlteSoft/uwvm2-ros/releases/tag/wros-vm-2f99ad98847c). To build from source, use the separate `rebuild` command. `plan --mode source` previews its inputs. [Host tools](document/en/host-tools.md) · [Source rebuild instructions](document/en/install-xmake.md#rebuild-a-compiler-from-source)
+Build the installed C example in your own project directory. It includes the public scene header and checks the ABI version. Xmake builds the guest again and runs it on both the interpreter and LLVM AOT.
+
+```sh
+export UWVM_ROS_SDK_ROOT="$(python3 -c 'import json; print(json.load(open("selection.json"))["directory"])')"
+export PATH="$UWVM_ROS_SDK_ROOT/bin:$PATH"
+export XMAKE_TMPDIR="$TMPDIR" XMAKE_GLOBALDIR="$TMPDIR/xmake-global" XMAKE_CONFIGDIR="$TMPDIR/xmake-config"
+cp -R "$UWVM_ROS_SDK_ROOT/examples/c" my-guest
+cd my-guest
+wrc main.c --reactor --export _start -o direct.wasm
+xmake build
+xmake test -j1
+```
+
+The per-memory ADM release provides C, C++, Objective-C, Objective-C++ and WAT on five Linux ABIs. The four C-family drivers default to `wasm64_adm16` with MTE instrumentation and standard Wasm EH enabled and threads disabled. Use `--no-eh` to select the no-EH sysroot. Objective-C selections use the generic platform. On Linux x86-64, `--language rust` installs `wrrs` and sixteen WASIp1 standard-library profiles. The default Rust target is `wasm64_adm16-wasip1` with MTE and EH enabled and threads disabled. Use `--language rust --mode bindings --no-mte` for bindings with an external compiler. Run `install.py list --commit REV` with a full commit ID to list selections for the current host. [Rust guide](document/en/languages/rust.md)
+
+The Lua, mruby, Tcl, PHP, QuickJS, CPython and GNU R base guest packages provide separate wasm32, wasm64 and wasm64 ADM16 archives. The default guest uses 64-bit ADM16 memory, MTE instrumentation and Wasm EH with threads disabled. The GNU R package supports scripts, data files, command-line arguments and stdin. [Install and run an R project](document/en/languages/r.md) · [Run Lua with three MTE policies](document/en/install-xmake.md#guest-runtime-archives)
+
+The selected SDK commit pins the VM, its source tree and the assets for each host. Use `rebuild` for a source build. [Host tools](document/en/host-tools.md) · [Rebuild instructions](document/en/install-xmake.md#rebuild-a-compiler-from-source)
 
 ## Binary distribution
 
@@ -103,7 +120,7 @@ xmake build
 xmake test -j1
 ```
 
-Use `--language c` for the C headers and `wrc`. Use `--language wat` for the assembler. The source tree contains wasm32 and wasm64 WASIp1 libraries for the Core 3.0, EH, single-threaded WasmMTE configuration. Configuration support and runtime qualification depend on the selected compiler and target.
+Use `--language c` for the C headers and `wrc`. Use `--language wat` for the assembler. That historical revision shipped single-threaded WasmMTE libraries for both pointer widths. The current release profiles are listed in the [C-family release guide](document/en/cfamily-release.md).
 
 The common bindings live in `include/u2rosv2/universal/<language>`. All 36 dedicated platforms have C, C++, Rust, AssemblyScript, JavaScript, TypeScript and WAT interfaces under `include/u2rosv2/platform/<platform>`. ABB, Franka and Unitree also provide Go modules for both standard Go and TinyGo. Each platform guide lists the messages and fields its bindings cover. Select `generic` for the common ABI alone. The C++ directory is named `c++` and its installer ID is `cpp`. [Public bindings](include/u2rosv2/) · [Platform guides](platform/README.md)
 
@@ -131,4 +148,5 @@ The review tree contains the native `wrrs` sources based on Rust 1.98.0. Release
 - [VM contract](src/abi/contract.json) and [independent import and authorization results](document/qualification/bindings.json)
 - [ROS porting cohort and pinned archive digests](src/qualification/corpus/selection.json)
 - [Qualification by revision](document/en/qualification.md)
+- [C-family execution matrix for plain wasm32, plain wasm64 and both ADM16 profiles](src/qualification/cfamily/execution_performance/README.md)
 - [Language selections and migration status](document/en/language-coverage.md)

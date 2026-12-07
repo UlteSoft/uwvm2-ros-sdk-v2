@@ -2340,57 +2340,15 @@ struct AsmProcessor {
                   AsmCode *asmcode, AsmArgMode mode = Mode_Input) {
     using namespace dmd;
 
-    if (sc->func->isNaked()) {
-      switch (type) {
-      case Arg_Integer:
-        if (e->type->isUnsigned()) {
-          insnTemplate << "$" << e->toUInteger();
-        } else {
+    if (type == Arg_Integer) {
+      if (dmd::isUnsigned(e->type)) {
+        insnTemplate << "$$" << dmd::toUInteger(e);
+      } else {
 #ifndef ASM_X86_64
-          insnTemplate << "$" << static_cast<sinteger_t>(e->toInteger());
+        insnTemplate << "$$" << static_cast<sinteger_t>(dmd::toInteger(e));
 #else
-          insnTemplate << "$" << e->toInteger();
+        insnTemplate << "$$" << dmd::toInteger(e);
 #endif
-        }
-        break;
-
-      case Arg_Pointer:
-        error(stmt->loc, "unsupported pointer reference to `%s` in naked asm",
-                    e->toChars());
-        break;
-
-      case Arg_Memory:
-        // Peel off one layer of explicitly taking the address, if present.
-        if (auto ae = e->isAddrExp()) {
-          e = ae->e1;
-        }
-
-        if (auto v = e->isVarExp()) {
-          if (VarDeclaration *vd = v->var->isVarDeclaration()) {
-            if (!vd->isDataseg()) {
-              error(stmt->loc, "only global variables can be referenced by "
-                          "identifier in naked asm");
-              break;
-            }
-
-            // print out the mangle
-            if (prependExtraUnderscore(vd->resolvedLinkage())) {
-              insnTemplate << "_";
-            }
-            OutBuffer buf;
-            mangleToBuffer(vd, buf);
-            insnTemplate << buf.peekChars();
-            getIrGlobal(vd, true)->nakedUse = true;
-            break;
-          }
-        }
-        error(stmt->loc, "unsupported memory reference to `%s` in naked asm",
-                    e->toChars());
-        break;
-
-      default:
-        llvm_unreachable("Unsupported argument in asm.");
-        break;
       }
     } else {
       insnTemplate << fmt << "<<" << (mode == Mode_Input ? "in" : "out")
@@ -2401,13 +2359,6 @@ struct AsmProcessor {
   void addOperand2(const char *fmtpre, const char *fmtpost, AsmArgType type,
                    Expression *e, AsmCode *asmcode,
                    AsmArgMode mode = Mode_Input) {
-    if (sc->func->isNaked()) {
-      // taken from above
-      error(stmt->loc, "only global variables can be referenced by identifier in "
-                  "naked asm");
-      return;
-    }
-
     insnTemplate << fmtpre << "<<" << (mode == Mode_Input ? "in" : "out")
                  << ">>" << fmtpost;
     asmcode->args.push_back(AsmArg(type, e, mode));
@@ -3078,11 +3029,9 @@ struct AsmProcessor {
               // If we subtract 8 from our const-displacement, then we can use the `H` modifier to ensure
               // that we always end up with a valid syntax for a memory operand with an offset.
               // So, we do just that when we have const-displacement in play.
-              // (Only for non-naked asm, as this isn't an issue for naked asm.)
               //
               // See also: https://lists.llvm.org/pipermail/llvm-dev/2017-August/116244.html
-              const auto forceLeadingDisplacement = hasConstDisplacement && !sc->func->isNaked();
-              if (forceLeadingDisplacement) {
+              if (hasConstDisplacement) {
                 // Subtract 8 from our const-displacement, and prepare to add the 8 from the `H` modifier.
                 insnTemplate << "-8+";
               }
@@ -3092,14 +3041,11 @@ struct AsmProcessor {
                 use_star = false;
               }
 
-              if (!sc->func->isNaked()) // no addrexp in naked asm please :)
-              {
-                Type *tt = pointerTo(e->type);
-                e = createAddrExp(Loc(), e);
-                e->type = tt;
-              }
+              Type *tt = pointerTo(e->type);
+              e = createAddrExp(Loc(), e);
+              e->type = tt;
 
-              if (forceLeadingDisplacement) {
+              if (hasConstDisplacement) {
                 // We have a const-displacement in play, so we add the `H` modifier, as described earlier.
                 insnTemplate << "${" << "<<" << (mode == Mode_Input ? "in" : "out")
                              << asmcode->args.size() << ">>" << ":H}";
@@ -3174,6 +3120,11 @@ struct AsmProcessor {
   }
 #endif
 
+  Reg regFromRegExp(Expression *exp) {
+    assert(isRegExp(exp));
+    return static_cast<Reg>(static_cast<IntegerExp *>(exp)->value);
+  }
+
   void slotExp(Expression *exp) {
     /*
       if offset, make a note
@@ -3199,7 +3150,7 @@ struct AsmProcessor {
       if (is_offset) {
         invalidExpression();
       }
-      operand->constDisplacement += exp->toInteger();
+      operand->constDisplacement += dmd::toInteger(exp);
       if (!operand->inBracket) {
         operand->hasNumber = 1;
       }
@@ -3209,15 +3160,15 @@ struct AsmProcessor {
       }
       if (!operand->inBracket) {
         if (operand->reg == Reg_Invalid) {
-          operand->reg = static_cast<Reg>(exp->toInteger());
+          operand->reg = regFromRegExp(exp);
         } else {
           error(stmt->loc, "too many registers in operand (use brackets)");
         }
       } else {
         if (operand->baseReg == Reg_Invalid) {
-          operand->baseReg = static_cast<Reg>(exp->toInteger());
+          operand->baseReg = regFromRegExp(exp);
         } else if (operand->indexReg == Reg_Invalid) {
-          operand->indexReg = static_cast<Reg>(exp->toInteger());
+          operand->indexReg = regFromRegExp(exp);
           operand->scale = 1;
         } else {
           error(stmt->loc, "too many registers memory operand");
@@ -3232,7 +3183,7 @@ struct AsmProcessor {
           operand->hasNumber = 1;
         }
       } else {
-        if (v && v->type->isScalar()) {
+        if (v && dmd::isScalar(v->type)) {
           // DMD doesn't check Tcomplex*, and counts Tcomplex32 as
           // Tfloat64
           TY ty = v->type->toBasetype()->ty;
@@ -3289,7 +3240,7 @@ struct AsmProcessor {
     Expression *exp = parseAsmExp();
     slotExp(exp);
     if (isRegExp(exp)) {
-      operand->dataSize = static_cast<PtrType>(regInfo[exp->toInteger()].size);
+      operand->dataSize = static_cast<PtrType>(regInfo[regFromRegExp(exp)].size);
     }
   }
 
@@ -3305,7 +3256,7 @@ struct AsmProcessor {
       }
       nextToken();
       Expression *exp3 = parseCondExp();
-      exp = exp->toUInteger() ? exp2 : exp3;
+      exp = dmd::toUInteger(exp) ? exp2 : exp3;
     }
     return exp;
   }
@@ -3496,8 +3447,8 @@ struct AsmProcessor {
         return true;
       }
 
-      operand->indexReg = static_cast<Reg>(e1->toInteger());
-      operand->scale = e2->toInteger();
+      operand->indexReg = regFromRegExp(e1);
+      operand->scale = dmd::toInteger(e2);
       switch (operand->scale) {
       case 1:
       case 2:
@@ -3743,7 +3694,7 @@ struct AsmProcessor {
         for (int i = 0; i < N_Regs; i++) {
           const auto reg = regInfo[i].ident;
           const auto matchesRegister =
-              stmt->caseSensitive
+              stmt->caseSensitive()
                   ? ident == reg
                   : reg && llvm::StringRef(ident->toChars())
                                .equals_insensitive(reg->toChars());
@@ -3795,7 +3746,7 @@ struct AsmProcessor {
         // DMD uses labels secondarily to other symbols, so check
         // if IdentifierExp::semantic won't find anything.
         Dsymbol *scopesym;
-        if (!sc->search(stmt->loc, ident, scopesym)) {
+        if (!dmd::search(sc, stmt->loc, ident, scopesym)) {
           if (LabelDsymbol *labelsym = sc->func->searchLabel(ident, stmt->loc)) {
             e = createDsymbolExp(stmt->loc, labelsym);
             if (opTakesLabel()) {
@@ -3812,7 +3763,7 @@ struct AsmProcessor {
       // Special case for floating point constant declarations.
       if (e->op == EXP::float64) {
         Dsymbol *scopesym;
-        Dsymbol *sym = sc->search(stmt->loc, ident, scopesym);
+        Dsymbol *sym = dmd::search(sc, stmt->loc, ident, scopesym);
         if (sym) {
           VarDeclaration *v = sym->isVarDeclaration();
           if (v) {
@@ -3849,7 +3800,7 @@ struct AsmProcessor {
     // parse primary: DMD allows 'MyAlign' (const int) but not '2+2'
     // GAS is padding with NOPs last time I checked.
     Expression *e = ctfeInterpret(parseAsmExp());
-    uinteger_t align = e->toUInteger();
+    uinteger_t align = dmd::toUInteger(e);
 
     if ((align & (align - 1)) == 0) {
 // FIXME: This printf is not portable. The use of `align` varies from

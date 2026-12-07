@@ -1,0 +1,35 @@
+{
+  "archives": {
+    "libdruntime-ldc.a": "7bba7a28a723296fb28130e1980d3bbdb12bc9ed34959314a9abc633995cf655",
+    "libphobos2-ldc.a": "b92ab2b17c2018e4308c2578e559b718caa0de4223d87321c13e1399b3f39f98"
+  },
+  "format": "wros-d-runtime-v2",
+  "ldc_release": "1.43.0",
+  "producer_sha256": {
+    "clang": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+    "ir_adapter": "aa9e25431ed41d925c09156ac76917f5e0c181301930670eed072705b18e2667",
+    "ldc": "c85d2ab639001e2708a3a20a487f5b9eb658866134d7e7297e50a9e0908d0ea9"
+  },
+  "profile": {
+    "abi": "uwvm-preview1-memory64-extension",
+    "address_bits": 64,
+    "adm_bits": 16,
+    "exceptions": "eh",
+    "extensions": [
+      "wasmadm",
+      "wasmmte"
+    ],
+    "memtag_wire": "adm-tag4-v1",
+    "mte": true,
+    "threads": false,
+    "triple": "wasm64-wasip1",
+    "wasm_version": "3.0"
+  },
+  "source_sha256": "59545d18505880ef4ac2184db7f3f2596f187a181b5a4ffaa09f90e10d232a62",
+  "stack_tagging_options": [
+    "-wasm-memtag-defer-inactive-stack",
+    "-wasm-memtag-defer-inactive-eh-stack",
+    "-wasm-memtag-align-small-stack-slots"
+  ],
+  "sysroots_sha256": "08ee13134e20b42481ca51f0a2a861f7c8d9fa5e6cd8fe7d89b0366c841bcf93"
+}

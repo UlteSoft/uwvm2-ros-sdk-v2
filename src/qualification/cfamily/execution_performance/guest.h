@@ -32,10 +32,36 @@ static inline void bench_report_mode(void)
     printf("mte=%" PRIu32 "\n", tag);
 }
 
-static inline void bench_result(const char *name, uint64_t items, uint64_t checksum, uint64_t start, uint64_t end)
+struct bench_interval { uint64_t start, end; };
+
+static inline void bench_start(struct bench_interval *interval)
 {
-    if (end <= start)
+#ifdef EXECUTION_CORRECTNESS_ONLY
+    (void)interval;
+#else
+    interval->start = bench_tick();
+#endif
+}
+
+static inline void bench_stop(struct bench_interval *interval)
+{
+#ifdef EXECUTION_CORRECTNESS_ONLY
+    (void)interval;
+#else
+    interval->end = bench_tick();
+#endif
+}
+
+static inline void bench_result(const char *name, uint64_t items, uint64_t checksum, const struct bench_interval *interval)
+{
+    printf("%s items=%" PRIu64 " checksum=%016" PRIx64, name, items, checksum);
+#ifdef EXECUTION_CORRECTNESS_ONLY
+    (void)interval;
+#else
+    if (interval->end <= interval->start)
         abort();
-    printf("%s items=%" PRIu64 " checksum=%016" PRIx64 " ns=%" PRIu64 "\n", name, items, checksum, end - start);
+    printf(" ns=%" PRIu64, interval->end - interval->start);
+#endif
+    putchar('\n');
 }
 #endif

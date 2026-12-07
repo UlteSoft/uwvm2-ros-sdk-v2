@@ -4,7 +4,7 @@ set -euxo pipefail
 # This script creates a fresh temporary clone of the DMD repo and rewrites
 # it (via `git filter-repo`) according to LDC requirements (removing
 # unnecessary files and transforming the directory structure).
-# Then it pushes new tags and updated master/stable branches (all prefixed
+# Then it pushes new tags and updated master/stable/v2.* branches (all prefixed
 # with `dmd-rewrite-`) to the LDC repo, i.e., the rewritten updates to
 # the DMD repo since the last successful script invocation.
 #
@@ -18,6 +18,7 @@ set -euxo pipefail
 
 initialize="${INITIALIZE:-0}" # set INITIALIZE=1 for the very first rewrite
 refs_prefix="dmd-rewrite-"
+branches=(master stable v2.113 v2.114)
 
 temp_dir="$(mktemp -d)"
 cd "$temp_dir"
@@ -31,7 +32,7 @@ This reverts commit 4b76bfcb2eb24bb8786bd293201a5711fbf747fe==>This reverts comm
 EOF
 
 # clone DMD monorepo
-git clone git@github.com:dlang/dmd.git dmd.tmp
+git clone https://github.com/dlang/dmd.git dmd.tmp
 cd dmd.tmp
 
 # only for initialization:
@@ -45,7 +46,7 @@ fi
 # extract a subset of the dmd monorepo (druntime source + tests + Makefiles, dmd source + tests + osmodel.mak)
 git filter-repo --force \
   --path druntime/src --path druntime/test --path druntime/Makefile --path-glob 'druntime/*.mak' \
-  --path compiler/src/dmd --path compiler/test --path compiler/src/osmodel.mak \
+  --path compiler/src/dmd --path compiler/include/dmd --path compiler/test --path compiler/src/osmodel.mak \
   --path src --path test # required to keep git history before upstream druntime-merge (and associated directory movals)
 # remove unused files
 git filter-repo --invert-paths \
@@ -64,14 +65,16 @@ git filter-repo --invert-paths \
   --path-regex '(compiler/)?src/dmd/link\.d' \
   --path-regex '(compiler/)?src/dmd/(e|s)2ir\.d' \
   --path-regex '(compiler/)?src/dmd/to(csym|ctype|cvdebug|dt|ir|obj)\.d' \
+  --path-regex '(compiler/)?src/dmd/(objc_)?glue\.d' \
+  --path 'compiler/src/dmd/glue/' \
   --path-regex '(compiler/)?src/dmd/iasm(|dmd)\.d' \
   --path-regex 'compiler/src/dmd/iasm/(package|dmd(aarch64|x86))\.d' \
-  --path-regex '(compiler/)?src/dmd/(objc_)?glue\.d' \
   --path-glob 'src/*.mak' # remaining Makefiles after moving dmd into compiler/
 git filter-repo \
   `# move dirs/files` \
   --path-rename druntime/:runtime/druntime/ \
   --path-rename compiler/src/dmd/:dmd/ \
+  --path-rename compiler/include/dmd/:dmd/ \
   --path-rename compiler/test/:tests/dmd/ \
   --path-rename compiler/src/osmodel.mak:dmd/osmodel.mak \
   `# prefix tags` \
@@ -79,12 +82,17 @@ git filter-repo \
   `# replace GitHub refs in commit messages` \
   --replace-message ../message-filters.txt
 
-# create prefixed master/stable branches
-git branch --no-track "${refs_prefix}master" master
-git branch --no-track "${refs_prefix}stable" stable
+# create prefixed branches
+for b in ${branches[@]}; do
+  git branch --no-track "${refs_prefix}$b" $b
+done
 
 # add LDC repo as `ldc` remote
-git remote add ldc git@github.com:ldc-developers/ldc.git
+if [[ -v GITHUB_TOKEN ]]; then
+  git remote add ldc https://git:${GITHUB_TOKEN}@github.com/ldc-developers/ldc.git
+else
+  git remote add ldc git@github.com:ldc-developers/ldc.git
+fi
 
 # check for newly added DMD source files
 if [[ "$initialize" != 1 ]]; then
@@ -109,8 +117,8 @@ if [[ "$initialize" != 1 ]]; then
   fi
 fi
 
-# push prefixed master/stable branches and tags
-git push --tags --atomic ldc "${refs_prefix}master" "${refs_prefix}stable"
+# push prefixed branches and tags
+git push --tags --atomic ldc ${branches[@]/#/${refs_prefix}}
 
 cd ../..
 rm -rf "$temp_dir"

@@ -318,8 +318,13 @@ func goriscv64() int {
 }
 
 type gowasmFeatures struct {
-	SatConv bool
-	SignExt bool
+	SatConv      bool
+	SignExt      bool
+	Memory64     bool
+	ADMBits      int
+	Memtag       bool
+	SIMD128      bool
+	NoBulkMemory bool
 }
 
 func (f gowasmFeatures) String() string {
@@ -329,6 +334,21 @@ func (f gowasmFeatures) String() string {
 	}
 	if f.SignExt {
 		flags = append(flags, "signext")
+	}
+	if f.Memory64 {
+		flags = append(flags, "memory64")
+	}
+	if f.ADMBits != 0 {
+		flags = append(flags, "adm"+strconv.Itoa(f.ADMBits))
+	}
+	if f.Memtag {
+		flags = append(flags, "memtag")
+	}
+	if f.SIMD128 {
+		flags = append(flags, "simd128")
+	}
+	if f.NoBulkMemory {
+		flags = append(flags, "nobulk")
 	}
 	return strings.Join(flags, ",")
 }
@@ -340,11 +360,38 @@ func gowasm() (f gowasmFeatures) {
 			f.SatConv = true
 		case "signext":
 			f.SignExt = true
+		case "memory64":
+			f.Memory64 = true
+		case "memtag":
+			f.Memtag = true
+		case "simd128":
+			f.SIMD128 = true
+		case "nobulk":
+			f.NoBulkMemory = true
 		case "":
 			// ignore
 		default:
-			Error = fmt.Errorf("invalid GOWASM: no such feature %q", opt)
+			adm, ok := strings.CutPrefix(opt, "adm")
+			bits, err := strconv.Atoi(adm)
+			if !ok || err != nil || bits <= 0 || strconv.Itoa(bits) != adm || f.ADMBits != 0 {
+				Error = fmt.Errorf("invalid GOWASM: no such feature or repeated ADM width %q", opt)
+				continue
+			}
+			f.ADMBits = bits
 		}
+	}
+	if GOARCH == "wasm" && (f.Memory64 || f.ADMBits != 0 || f.Memtag) && GOOS != "wasip1" {
+		Error = fmt.Errorf("invalid GOWASM: memory64 and ADM profiles require GOOS=wasip1")
+	}
+	width := 32
+	if f.Memory64 {
+		width = 64
+	}
+	if f.ADMBits >= width {
+		Error = fmt.Errorf("invalid GOWASM: ADM ignored bits must be below %d", width)
+	}
+	if f.Memtag && f.ADMBits < 4 {
+		Error = fmt.Errorf("invalid GOWASM: memtag requires at least four ADM bits")
 	}
 	return
 }
@@ -449,6 +496,15 @@ func gogoarchTags() []string {
 		}
 		if GOWASM.SignExt {
 			list = append(list, GOARCH+".signext")
+		}
+		if GOWASM.Memory64 {
+			list = append(list, "wasm.memory64")
+		}
+		if GOWASM.Memory64 && GOWASM.ADMBits == 16 {
+			list = append(list, "wasm.adm16")
+		}
+		if GOWASM.Memtag {
+			list = append(list, "wasm.memtag")
 		}
 		return list
 	}

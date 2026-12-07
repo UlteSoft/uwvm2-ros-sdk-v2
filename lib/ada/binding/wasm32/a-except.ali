@@ -1,0 +1,96 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm32-unknown-wasi
+P SS
+
+RN
+RV NO_ALLOCATORS
+RV NO_DISPATCH
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LOCAL_ALLOCATORS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_STREAMS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ada.exceptions%b	a-except.adb		6889c7d7 NE OL PK
+W ada%s			ada.ads			ada.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+Z ada.streams%s		a-stream.adb		a-stream.ali
+Z system%s		system.ads		system.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.stream_attributes%s  s-stratt.adb	s-stratt.ali
+
+U ada.exceptions%s	a-except.ads		3f4c68f0 NE OL PR PK
+W ada%s			ada.ads			ada.ali
+W ada.streams%s		a-stream.adb		a-stream.ali
+W system%s		system.ads		system.ali
+
+D ada.ads		20000101000000 76789da1 ada%s
+D a-except.ads		20000101000000 c2853d17 ada.exceptions%s
+D a-except.adb		20000101000000 aa0cfac0 ada.exceptions%b
+D a-stream.ads		20000101000000 119b8fb3 ada.streams%s
+D a-string.ads		20000101000000 90ac6797 ada.strings%s
+D a-sttebu.ads		20000101000000 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20000101000000 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20000101000000 9eaa38c6 ada.tags%s
+D a-unccon.ads		20000101000000 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20000101000000 44f60a17 interfaces%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-parame.ads		20000101000000 eada5532 system.parameters%s
+D s-putima.ads		20000101000000 17291fe4 system.put_images%s
+D s-secsta.ads		20000101000000 578279f5 system.secondary_stack%s
+D s-stoele.ads		20000101000000 ccded4e8 system.storage_elements%s
+D s-stratt.ads		20000101000000 a1861007 system.stream_attributes%s
+D s-unstyp.ads		20000101000000 fa2a7f59 system.unsigned_types%s
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [raise_exception ada__exceptions 34 14 none]
+G c Z s b [reraise_occurrence ada__exceptions 46 14 none]
+G c Z s b [read_exception_occurrence ada__exceptions 62 14 none]
+G c Z s b [write_exception_occurrence ada__exceptions 66 14 none]
+G c Z s b [raise_from_controlled_operation ada__exceptions 75 14 none]
+G c Z b b [report_and_stop ada__exceptions 23 14 none]
+X 1 ada.ads
+16K9*Ada 20e8 2|23r6 25r9 63r32 67r32 83r5 3|21r14 88r32 116r32 126r5
+X 2 a-except.ads
+25K13*Exceptions 1|16k9 2|55E9 83l9 83e19 3|21b18 126l9 126t19
+29P9*Exception_Id 30r41 32r23 34r35 55c9 56r23 3|31r35
+32p4*Null_Id{29P9} 56c4
+34U14*Raise_Exception 34>31 34>49 35r22 3|31b14 36l8 36t23 107s10
+34p31 E{29P9} 3|31b31 33r28
+34a49 Message{string} 3|31b49 35r24 35r41
+43P9*Exception_Occurrence 44r41 46r38 47r31 60c9 64r20 68r16 70r8 71r8 73r31
+. 75r51 3|42r51 89r20 104r38 117r16
+46U14*Reraise_Occurrence 46>34 3|104b14 109l8 109t26
+46p34 X{43P9} 3|104b34 106r10 107r51
+47p4*Null_Occurrence{43P9} 73c4 3|94r18 106r15 119r17
+62U14 Read_Exception_Occurrence 63^7 64<7 70r38 3|87b14 98l8 98t33
+63p7 Stream(4|39R9) 3|88b7 91r47
+64p7 Item{43P9} 3|89b7 94m10 96m10
+66U14 Write_Exception_Occurrence 67^7 68>7 71r39 3|115b14 124l8 124t34
+67p7 Stream(4|39R9) 3|116b7 120r25 122r25
+68p7 Item{43P9} 3|117b7 119r10 122r33
+75U14 Raise_From_Controlled_Operation 75>47 76r22 78r12 3|42b14 81l8 81t39
+75p47 X{43P9} 3|42b47
+X 3 a-except.adb
+23U14 Report_And_Stop 24>7 24>33 35s7 52s7
+24m7 Message{11|91M9}
+24i33 Length{natural}
+43a7 Prefix{string} 52r24 52r40
+91a7 Text{string} 93r10 96r30
+X 4 a-stream.ads
+36K13*Streams 2|23w10 63r36 67r36 3|88r36 116r36 4|87e16
+39H9*Root_Stream_Type 2|63r44 67r44 3|88r44 116r44 4|70e64
+X 11 system.ads
+65K9*System 2|22w6 55r36 3|24r17 11|173e11
+91M9*Address 2|55r43 3|24r24
+

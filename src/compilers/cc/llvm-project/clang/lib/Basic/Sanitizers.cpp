@@ -72,6 +72,8 @@ SanitizerMaskCutoffs::getAllScaled(unsigned ScalingFactor) const {
 #include "clang/Basic/Sanitizers.def"
 
 SanitizerMask clang::parseSanitizerValue(StringRef Value, bool AllowGroups) {
+  if (Value == "mte" || Value == "memorytag")
+    Value = "memtag";
   SanitizerMask ParsedKind = llvm::StringSwitch<SanitizerMask>(Value)
 #define SANITIZER(NAME, ID) .Case(NAME, SanitizerKind::ID)
 #define SANITIZER_GROUP(NAME, ID, ALIAS)                                       \

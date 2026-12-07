@@ -2,6 +2,9 @@
 
 # RUN: wasm-ld --no-entry --no-gc-sections --shared-memory --features=atomics,bulk-memory %t1.o -o - | obj2yaml | FileCheck %s --check-prefix SHARED
 
+# RUN: wasm-ld --no-entry --no-gc-sections --shared-memory --no-growable-memory --features=atomics,bulk-memory %t1.o -o - | obj2yaml | FileCheck %s --check-prefix FIXED
+# RUN: wasm-ld --no-entry --no-gc-sections --shared-memory --max-memory=8388608 --features=atomics,bulk-memory %t1.o -o - | obj2yaml | FileCheck %s --check-prefix LIMITED
+
 # RUN: not wasm-ld --no-entry --no-gc-sections --shared-memory --max-memory=100000 %t1.o -o - 2>&1 | FileCheck %s --check-prefix SHARED-UNALIGNED
 
 # RUN: not wasm-ld --no-entry --no-gc-sections --shared-memory --max-memory=131072 --features=bulk-memory %t1.o -o - 2>&1 | FileCheck %s --check-prefix SHARED-NO-ATOMICS
@@ -71,4 +74,8 @@ Sections:
 # SHARED-NEXT:     Memories:
 # SHARED-NEXT:       - Flags:           [ HAS_MAX, IS_SHARED ]
 # SHARED-NEXT:         Minimum:         0x2
-# SHARED-NEXT:         Maximum:         0x2
+# SHARED-NEXT:         Maximum:         0x402
+# FIXED:               Minimum:         0x2
+# FIXED-NEXT:          Maximum:         0x2
+# LIMITED:             Minimum:         0x2
+# LIMITED-NEXT:        Maximum:         0x80

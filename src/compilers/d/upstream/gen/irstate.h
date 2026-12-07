@@ -24,6 +24,7 @@
 #include "llvm/ProfileData/InstrProfReader.h"
 #include <deque>
 #include <memory>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <vector>
@@ -93,9 +94,6 @@ struct IRAsmBlock {
   std::set<std::string> clobs;
   size_t outputcount;
 
-  // stores the labels within the asm block
-  std::vector<Identifier *> internalLabels;
-
   CompoundAsmStatement *asmBlock;
   LLType *retty;
   unsigned retn;
@@ -154,7 +152,12 @@ public:
   FuncGenState &funcGen();
   IrFunction *func();
   llvm::Function *topfunc();
-  llvm::Instruction *topallocapoint();
+
+#if LLVM_VERSION_MAJOR >= 19
+  llvm::BasicBlock::iterator nextAllocaPos();
+#else
+  llvm::BasicBlock *nextAllocaPos();
+#endif
 
   // Use this to set the IRBuilder's insertion point for a new function.
   // The previous IRBuilder state is restored when the returned value is
@@ -214,7 +217,6 @@ public:
 
   // for inline asm
   IRAsmBlock *asmBlock = nullptr;
-  std::ostringstream nakedAsm;
 
   // Globals to pin in the llvm.used array to make sure they are not
   // eliminated.
@@ -248,7 +250,9 @@ public:
   // calls with a StringExp with matching data will return the same variable.
   // Exception: ulong[]-typed hex strings (not null-terminated either).
   llvm::GlobalVariable *getCachedStringLiteral(StringExp *se);
-  llvm::GlobalVariable *getCachedStringLiteral(llvm::StringRef s);
+  llvm::GlobalVariable *
+  getCachedStringLiteral(llvm::StringRef s,
+                         std::optional<unsigned> = std::nullopt);
 
   // List of functions with cpu or features attributes overriden by user
   std::vector<IrFunction *> targetCpuOrFeaturesOverridden;
@@ -285,3 +289,4 @@ public:
 void Statement_toIR(Statement *s, IRState *irs);
 
 bool useMSVCEH();
+bool useWasmEH();

@@ -77,7 +77,9 @@ if (MSVC AND CMAKE_CXX_COMPILER_ID MATCHES Clang)
   endif()
 endif()
 
-if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+option(FLANG_ENABLE_WROS_32BIT_HOST "Build the WROS cross-compiler for a 32-bit Linux host" OFF)
+if(CMAKE_SIZEOF_VOID_P EQUAL 4 AND NOT
+   (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND FLANG_ENABLE_WROS_32BIT_HOST))
   message(FATAL_ERROR "flang isn't supported on 32 bit CPUs")
 endif()
 

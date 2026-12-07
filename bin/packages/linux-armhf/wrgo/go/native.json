@@ -1,0 +1,67 @@
+{
+  "go-asm": {
+    "bytes": 4391060,
+    "compressed_bytes": 1243400,
+    "compressed_sha256": "90bc6dc18ebbba48bf168d2fea940306e7c2ce56f08018e09085c3b663938d42",
+    "format": "tar.xz",
+    "host": "linux-armhf",
+    "member": "asm",
+    "path": "bin/packages/linux-armhf/wrgo/go/asm-90bc6dc18ebbba48bf16.tar.xz",
+    "required_hwcap": [
+      "vfp"
+    ],
+    "sha256": "6d59a4558f07f794b059fe79d49d207506cb18ccc2c6fd69fe2e9c3506bb3aad"
+  },
+  "go-compile": {
+    "bytes": 18808980,
+    "compressed_bytes": 4689328,
+    "compressed_sha256": "d6492e605ddf2256694203b1a454deb635b421a2094917713bf2d08919b6137e",
+    "format": "tar.xz",
+    "host": "linux-armhf",
+    "member": "compile",
+    "path": "bin/packages/linux-armhf/wrgo/go/compile-d6492e605ddf22566942.tar.xz",
+    "required_hwcap": [
+      "vfp"
+    ],
+    "sha256": "654a9801bd81caf62010ad51f7ecd6c1647e6c7ec41c94d1051243015490332d"
+  },
+  "go-go": {
+    "bytes": 12779668,
+    "compressed_bytes": 3703540,
+    "compressed_sha256": "b50692794a39282fee5f59ed7077eef3d7c0df51542964a0791b4ee6dd18e736",
+    "format": "tar.xz",
+    "host": "linux-armhf",
+    "member": "go",
+    "path": "bin/packages/linux-armhf/wrgo/go/go-b50692794a39282fee5f.tar.xz",
+    "required_hwcap": [
+      "vfp"
+    ],
+    "sha256": "24fd50ad44ef79864acbc07753f5c20e1eb4f3579ad7e0a2c8b999927a9d61f1"
+  },
+  "go-link": {
+    "bytes": 5767316,
+    "compressed_bytes": 1719588,
+    "compressed_sha256": "8d26a73391f856d5776083eb40a1db6b07968829b29f1f969d8ac73de0ec720d",
+    "format": "tar.xz",
+    "host": "linux-armhf",
+    "member": "link",
+    "path": "bin/packages/linux-armhf/wrgo/go/link-8d26a73391f856d57760.tar.xz",
+    "required_hwcap": [
+      "vfp"
+    ],
+    "sha256": "8538d6ce0f36cd0eba9e9730b7528e2142f9a4c4b5d1c49cd6722704bd8d1e6c"
+  },
+  "go-wrgo": {
+    "bytes": 2228372,
+    "compressed_bytes": 697856,
+    "compressed_sha256": "7c42e280b5665837cd40f87bacb2acf423edaaaa6309d8a26c978c2ad311b8ed",
+    "format": "tar.xz",
+    "host": "linux-armhf",
+    "member": "wrgo",
+    "path": "bin/packages/linux-armhf/wrgo/go/wrgo-7c42e280b5665837cd40.tar.xz",
+    "required_hwcap": [
+      "vfp"
+    ],
+    "sha256": "9bb7df891d539fd8b5271793d1a47b9a0c8fdea3140729726e45f3a210d28cd7"
+  }
+}

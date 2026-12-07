@@ -633,7 +633,24 @@ static void readConfigs(opt::InputArgList &args) {
 
   ctx.arg.tableBase = args::getInteger(args, OPT_table_base, 0);
   ctx.arg.globalBase = args::getInteger(args, OPT_global_base, 0);
+  if (args.hasArg(OPT_heap_base)) {
+    int64_t base = args::getInteger(args, OPT_heap_base, 0);
+    if (base < 0)
+      error("--heap-base must be nonnegative");
+    else
+      ctx.arg.heapBase = base;
+  }
   ctx.arg.initialHeap = args::getInteger(args, OPT_initial_heap, 0);
+  ctx.arg.memoryAdmBitsExplicit = args.hasArg(OPT_memory_adm_bits);
+  int64_t admBits = args::getInteger(args, OPT_memory_adm_bits, 0);
+  if (admBits < 0 || admBits >= 64)
+    error("--memory-adm-bits must be in the range 0..63");
+  else
+    ctx.arg.memoryAdmBits = static_cast<uint8_t>(admBits);
+  ctx.arg.memtagMemory = args.hasArg(OPT_memtag_memory);
+  if (ctx.arg.memtagMemory && ctx.arg.memoryAdmBitsExplicit &&
+      ctx.arg.memoryAdmBits < 4)
+    error("--memtag-memory requires at least four ADM bits");
   ctx.arg.initialMemory = args::getInteger(args, OPT_initial_memory, 0);
   ctx.arg.maxMemory = args::getInteger(args, OPT_max_memory, 0);
   ctx.arg.noGrowableMemory = args.hasArg(OPT_no_growable_memory);
@@ -808,6 +825,9 @@ static void checkOptions(opt::InputArgList &args) {
     if (ctx.arg.globalBase)
       error("-r and --global-base may not by used together");
   }
+
+  if (ctx.arg.heapBase && (ctx.arg.relocatable || ctx.isPic))
+    error("--heap-base requires a final, non-PIC link");
 
   if (ctx.arg.bsymbolic && !ctx.arg.shared) {
     warn("-Bsymbolic is only meaningful when combined with -shared");
@@ -1034,6 +1054,8 @@ static void createOptionalSymbols() {
     ctx.sym.stackHigh = symtab->addOptionalDataSymbol("__stack_high");
     ctx.sym.globalBase = symtab->addOptionalDataSymbol("__global_base");
     ctx.sym.heapBase = symtab->addOptionalDataSymbol("__heap_base");
+    if (ctx.arg.heapBase && !ctx.sym.heapBase && symtab->find("__heap_base"))
+      error("--heap-base requires the linker-defined __heap_base");
     ctx.sym.heapEnd = symtab->addOptionalDataSymbol("__heap_end");
     ctx.sym.memoryBase = createOptionalGlobal("__memory_base", false);
     ctx.sym.tableBase = createOptionalGlobal("__table_base", false);

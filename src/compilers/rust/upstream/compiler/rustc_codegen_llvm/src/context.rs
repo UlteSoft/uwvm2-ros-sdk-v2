@@ -185,6 +185,13 @@ pub(crate) unsafe fn create_module<'ll>(
 
     let cx = SimpleCx::new(llmod, llcx, tcx.data_layout.pointer_size());
 
+    let adm_bits = sess.target.wasm_adm_bits();
+    if adm_bits != 0 {
+        llvm::add_module_flag_u32(
+            llmod, llvm::ModuleFlagMergeBehavior::Error, "wasm.abi.adm.bits", u32::from(adm_bits),
+        );
+    }
+
     let mut target_data_layout = sess.target.data_layout.to_string();
     let llvm_version = llvm_util::get_version();
 

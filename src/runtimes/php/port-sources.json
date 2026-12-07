@@ -1,0 +1,36 @@
+{
+  "repository": "https://github.com/UlteSoft/uwvm2-ros-sdk-v1",
+  "commit": "466ec1647ae8577bc2c16bd4f8df8162636817f4",
+  "source_directories": {
+    "asyncify": "src/language/common/asyncify/asyncify",
+    "network": "src/language/php/port/network"
+  },
+  "license_files": [
+    "wasi/LICENSE",
+    "wasi/asyncify/COPYING",
+    "wasi/asyncify/BSDL",
+    "wasi/network/COPYRIGHT",
+    "wasi/network/LICENSE",
+    "wasi/network/LICENSE-APACHE",
+    "wasi/network/LICENSE-MIT",
+    "wasi/network/LICENSE-APACHE-LLVM"
+  ],
+  "changes": {
+    "asyncify/runtime.c": {
+      "source_sha256": "762a94da75498ed56c577a98a317bab244c4237d7c0dfccf34468e011583693f",
+      "local_sha256": "ed53dbdfe605293eb9473db601f15509d8a138600c278231e21027f6a3b854b3"
+    },
+    "asyncify/ucontext.c": {
+      "source_sha256": "973b9d5c5fe67eb8db6da2662c61a8f6f2521ebeff4d9e9e72e68404165c443c",
+      "local_sha256": "772d3dae72c513991fc2316867baf103a00bc0e604700997ba85ae6dc873ea81"
+    },
+    "asyncify/wasm/fiber.c": {
+      "source_sha256": "618cf18230834e0f5d01acdcfc56b057299a253a289131b7432ca8a160c7bcea",
+      "local_sha256": "7052be849e5cf564a0f4ac2d245363ea62e54ac6c1593b22b5a60f00884c95ad"
+    },
+    "asyncify/wasm/fiber.h": {
+      "source_sha256": "5f5c503d69b193d190d60a3dc374dfcbd74058cac39c1c19e16d5a5f5ba49e39",
+      "local_sha256": "4bcf9b3fc79c8a0e25e02ef228dc16290a9e02e75a45e760e1f249def769a7cf"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Install a pinned upstream JDK and Maven inputs, then compile the WROS TeaVM classes."""
+"""Install pinned Java inputs or explicitly rebuild the WROS TeaVM classes."""
 import argparse
 import gzip
 import hashlib
@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import posixpath
+import re
 import runpy
 import shutil
 import subprocess
@@ -85,13 +86,42 @@ def install_inputs(rows, destination, cache):
     return list(files.values())
 
 
+def unpack_classes(archive, lock, toolchain):
+    if lock.get("schema") != 1:
+        raise ValueError("unsupported WROS Java class archive")
+    verify(archive, lock["bytes"], lock["sha256"])
+    members = lock["members"]
+    seen = set()
+    with tarfile.open(archive, "r|xz") as stream:
+        for item in stream:
+            path = item.name
+            if (path in seen or path not in members or not item.isfile() or
+                    not re.fullmatch(r"(host|runtime)/(?:[A-Za-z0-9_$]+/)*[A-Za-z0-9_$]+\.class", path)):
+                raise ValueError("invalid Java class bundle member: " + path)
+            record = members[path]
+            if not 0 < item.size <= 2 << 20 or item.size != record["bytes"]:
+                raise ValueError("unexpected Java class size: " + path)
+            with stream.extractfile(item) as member:
+                data = member.read()
+            if data[:4] != b"\xca\xfe\xba\xbe" or hashlib.sha256(data).hexdigest() != record["sha256"]:
+                raise ValueError("Java class digest mismatch: " + path)
+            dest = toolchain / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            with dest.open("xb") as out:
+                out.write(data)
+            seen.add(path)
+    if seen != members.keys():
+        raise ValueError("Java class archive is missing recorded classes")
+
+
 def prepare(sdk, host, platform, mode, work, cache=None):
-    if mode != "source":
-        raise ValueError("the WROS TeaVM driver and runtime classes require the explicit SDK rebuild action")
+    if mode not in ("source", "binary"):
+        raise ValueError("expected one Java installation mode")
+    if not re.fullmatch(r"[a-z][a-z0-9_-]*", platform):
+        raise ValueError("invalid SDK platform name")
     cache = Path(cache or os.environ.get("WROS_DIST_CACHE", work / "sha256")).resolve()
     root = sdk / "src/compilers/jvm"
     core = root / "upstream/core/src/main"
-    port = core / "java/org/teavm"
     records = json.loads((sdk / "bin/packages" / host / "wrjava/java.json").read_bytes())
     if records["host"] != host:
         raise ValueError("unexpected Java package host")
@@ -117,7 +147,8 @@ def prepare(sdk, host, platform, mode, work, cache=None):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
             target.chmod(0o755 if os.access(source, os.X_OK) else 0o644)
-        install_inputs(jdk_lock["source"], root / "openjdk/debian", cache)
+        if mode == "source":
+            install_inputs(jdk_lock["source"], root / "openjdk/debian", cache)
     native = runpy.run_path(str(sdk / "install/install.py"))
     for file in jdk.rglob("*"):
         if file.is_file():
@@ -129,8 +160,42 @@ def prepare(sdk, host, platform, mode, work, cache=None):
             raise ValueError("missing JDK component: " + required)
     jars = install_inputs(json.loads((root / "java-jars.json").read_bytes()), toolchain / "jars", cache)
     (toolchain / "jars.list").write_text("".join(jar.name + "\n" for jar in jars))
-    install_inputs(json.loads((root / "java-source-jars.json").read_bytes()), toolchain / "source-jars", cache)
-    # Verify the patched backend files and runtime templates against the port manifest.
+    host_classes, runtime = toolchain / "host", toolchain / "runtime"
+    if mode == "source":
+        install_inputs(json.loads((root / "java-source-jars.json").read_bytes()), toolchain / "source-jars", cache)
+        build_classes(root, jdk, jars, toolchain, work)
+        (sdk / "bin").mkdir(exist_ok=True)
+        env = dict(os.environ, TMPDIR=str(work))
+        subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-Os", root / "driver/wrjava.c",
+                        "-o", sdk / "bin/wrjava"], check=True, env=env)
+    else:
+        release = sdk / "bin/packages/jar/wrjava"
+        lock = json.loads((release / "release.json").read_bytes())
+        if not re.fullmatch(r"teavm-wros-[0-9a-f]{20}\.tar\.xz", lock["archive"]):
+            raise ValueError("invalid Java archive filename")
+        unpack_classes(release / lock["archive"], lock, toolchain)
+        (release / lock["archive"]).unlink()
+    native["require_host"](sdk / "bin/wrjava", host)
+    extra_java = sorted((sdk / "include/u2rosv2/universal/java").rglob("*.java")) if (sdk / "include/u2rosv2/universal/java").is_dir() else []
+    if platform != "generic" and (sdk / "include/u2rosv2/platform" / platform / "java").is_dir():
+        extra_java.extend(sorted((sdk / "include/u2rosv2/platform" / platform / "java").rglob("*.java")))
+    if extra_java:
+        env = dict(os.environ, TMPDIR=str(work))
+        subprocess.run(
+            [jdk / "bin/java", "-XX:-UsePerfData", "-Djava.io.tmpdir=" + str(work),
+             "-m", "jdk.compiler/com.sun.tools.javac.Main", "-source", "21", "-target", "21", "-g",
+             "-encoding", "UTF-8", "-proc:none", "-cp", os.pathsep.join(map(str, [runtime, *jars])),
+             "-d", runtime, *extra_java],
+            check=True,
+            env=env,
+        )
+    (toolchain / "platform").write_text(platform + "\n")
+    paths = [host_classes, core / "resources", runtime, *jars]
+    (toolchain / "classpath").write_text("".join("/" + str(path.relative_to(sdk)) + "\n" for path in paths))
+
+
+def build_classes(root, jdk, jars, toolchain, work):
+    # Verify local source changes before creating a runtime or compiler bundle.
     for patch in json.loads((root / "upstream.json").read_bytes())["local_changes"]:
         changed = root / "upstream" / patch["path"]
         verify(changed, changed.stat().st_size, patch["sdk_sha256"])
@@ -141,23 +206,20 @@ def prepare(sdk, host, platform, mode, work, cache=None):
     javac = [jdk / "bin/java", "-XX:-UsePerfData", "-Djava.io.tmpdir=" + str(work),
              "-m", "jdk.compiler/com.sun.tools.javac.Main", "-source", "21", "-target", "21", "-g",
              "-encoding", "UTF-8", "-proc:none", "-cp", os.pathsep.join(map(str, jars))]
+    port = root / "upstream/core/src/main/java/org/teavm"
+    backend = [port / path for path in (root / "driver/backend-sources.list").read_text().splitlines()]
     subprocess.run([*javac, "-d", host_classes, root / "driver/WrosJava.java", root / "driver/Translate.java",
-                    port / "backend/c/CTarget.java", port / "backend/c/generate/ClassGenerator.java"], check=True, env=env)
-    subprocess.run([*javac, "-d", runtime, port / "runtime/GC.java", port / "runtime/Allocator.java"], check=True, env=env)
-    (toolchain / "platform").write_text(platform + "\n")
-    paths = [host_classes, core / "resources", runtime, *jars]
-    (toolchain / "classpath").write_text("".join("/" + str(path.relative_to(sdk)) + "\n" for path in paths))
-    (sdk / "bin").mkdir(exist_ok=True)
-    subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-Os", root / "driver/wrjava.c",
-                    "-o", sdk / "bin/wrjava"], check=True, env=env)
-    native["require_host"](sdk / "bin/wrjava", host)
+                    *backend], check=True, env=env)
+    console = root / "upstream/classlib/src/main/java/org/teavm/classlib/impl/console/Console.java"
+    subprocess.run([*javac, "-d", runtime, port / "runtime/GC.java", port / "runtime/Allocator.java", console],
+                   check=True, env=env)
 
 
 if __name__ == "__main__":
     arg = argparse.ArgumentParser(description=__doc__)
     arg.add_argument("--sdk", type=Path, required=True)
     arg.add_argument("--host", required=True)
-    arg.add_argument("--platform", choices=("abb", "generic"), required=True)
+    arg.add_argument("--platform", required=True)
     arg.add_argument("--mode", choices=("source",), required=True)
     arg.add_argument("--work", type=Path, required=True)
     arg.add_argument("--download-cache", type=Path, help="directory for verified, SHA-256-addressed upstream inputs")

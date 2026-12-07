@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "version": "1.0.0-rc1+3c0520448",
+  "core": {
+    "url": "https://cli.moonbitlang.com/cores/core-1.0.0-rc1%2B3c0520448.tar.gz",
+    "bytes": 2954196,
+    "sha256": "a3f7d82f1195e28ad9aad7b9b8b4cbca490cbf8146b306a376ea3beba4173751"
+  },
+  "hosts": {
+    "linux-x86_64": {
+      "url": "https://cli.moonbitlang.com/binaries/1.0.0-rc1%2B3c0520448/moonbit-linux-x86_64.tar.gz",
+      "bytes": 103051227,
+      "sha256": "113527a9037fe12e463e6ac1e7698116bf703730243096328e4ac7e2774307c0",
+      "programs": {
+        "moon": {
+          "bytes": 11676864,
+          "sha256": "d67a95d0f7d7264bd3275eae58b4f6f5b9b0272f36abb26f849245e046eca438"
+        },
+        "moonc": {
+          "bytes": 24180408,
+          "sha256": "7906a2bde979fad1ff9894f350ffb1be81466318d2e4304a2ed5e59402e34126"
+        }
+      }
+    },
+    "linux-aarch64": {
+      "url": "https://cli.moonbitlang.com/binaries/1.0.0-rc1%2B3c0520448/moonbit-linux-aarch64.tar.gz",
+      "sha256": "258cbac118ab59c45fc3b419b6984d2b25cdeab43dd821f3d4cb1d2f671c16d2",
+      "bytes": 115403602,
+      "programs": {
+        "moon": {
+          "bytes": 10000984,
+          "sha256": "672f854a9c29c2ce654768cc3413065a3e86e3c7fcffe1e519136b96b39cb4d7"
+        },
+        "moonc": {
+          "bytes": 28966432,
+          "sha256": "4a49755781ca3986cf267a0de8dcd105049a7f2246a749e31a1a1dafcf39c6ae"
+        }
+      },
+      "archive_producer": "linux-x86_64"
+    }
+  },
+  "bundle": {
+    "sha256": "dea5a8df9d5a9f2c4de5bd71d24e00b7447aff7df0c55f77671a7675a815fb1c",
+    "bytes": 3593700
+  },
+  "runtime_sources": {
+    "include/backtrace.h": "d2ac7d5c6910c011f860d04a04a4a6a6fbea2882f23878f1f5f6721831a28acd",
+    "include/moonbit-fundamental.h": "afd2c5d1ecb6b5cabb6781207d87a1074d9e87b54dfd85367d91e8a45ebbd567",
+    "include/moonbit.h": "36196f493a6457c381ea4d391f289216ffb8aa44032271c62e19e238b7e0ccea",
+    "include/moonbit_runtime.h": "b13838093287d9979f8fb29e6f4b4e9a1c56cacfc945a1e42f0d49c8fe292885",
+    "include/moonbit_simd.h": "4995faa31ac633768430bad1b7ea28699ab601e216fb357739a092cbea455022",
+    "lib/runtime/backtrace.c": "8d2fa5b7a2f968fa17a121546f93d9688ddc481adcb6437eee8a6b06159e6d0d",
+    "lib/runtime/env.c": "d41227b4aeae63aab116c3eda137ee1e1509d22a0c73f6a3fad9fd1c8c4e4dea",
+    "lib/runtime/runtime.c": "be462b73946e28981ce792a0b214fef7cdd74847f89f0f86d990f677038ec693",
+    "lib/runtime/utf.c": "b5a564f1439c2d242188b4a84bbb1f97f47cb201b7dc2022fa5f067d2c1e3b50"
+  }
+}

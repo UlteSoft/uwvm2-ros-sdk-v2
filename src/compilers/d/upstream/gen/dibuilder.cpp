@@ -34,6 +34,7 @@
 #include "ir/irfuncty.h"
 #include "ir/irmodule.h"
 #include "ir/irtypeaggr.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallString.h"
 #include "llvm/Support/FileSystem.h"
 #include "llvm/Support/Path.h"
@@ -45,13 +46,6 @@ using namespace dmd;
 
 namespace cl = llvm::cl;
 using LLMetadata = llvm::Metadata;
-
-#if LDC_LLVM_VER >= 1600
-namespace llvm {
-  template <typename T> using Optional = std::optional<T>;
-  inline constexpr std::nullopt_t None = std::nullopt;
-}
-#endif
 
 static cl::opt<cl::boolOrDefault> emitColumnInfo(
     "gcolumn-info", cl::ZeroOrMore, cl::Hidden,
@@ -135,7 +129,7 @@ DIScope DIBuilder::GetSymbolScope(Dsymbol *s) {
     // parent composite types have to get declared
     while (!parent->isModule()) {
       if (parent->isAggregateDeclaration())
-        CreateCompositeType(parent->getType());
+        CreateCompositeType(getType(parent));
       parent = parent->toParent();
     }
   }
@@ -145,7 +139,7 @@ DIScope DIBuilder::GetSymbolScope(Dsymbol *s) {
   } else if (auto m = parent->isModule()) {
     return EmitModule(m);
   } else if (parent->isAggregateDeclaration()) {
-    return CreateCompositeType(parent->getType());
+    return CreateCompositeType(getType(parent));
   } else if (auto fd = parent->isFuncDeclaration()) {
     DtoDeclareFunction(fd);
     return EmitSubProgram(fd);
@@ -154,7 +148,7 @@ DIScope DIBuilder::GetSymbolScope(Dsymbol *s) {
   } else if (auto fwd = parent->isForwardingScopeDsymbol()) {
     return GetSymbolScope(fwd);
   } else if (auto ed = parent->isEnumDeclaration()) {
-    auto et = CreateEnumType(ed->getType()->isTypeEnum());
+    auto et = CreateEnumType(getType(ed)->isTypeEnum());
     if (llvm::isa<llvm::DICompositeType>(et))
       return et;
     return EmitNamespace(ed, ed->toChars());
@@ -218,27 +212,71 @@ void DIBuilder::SetValue(Loc loc, llvm::Value *value,
                                    IR->scopebb());
 }
 
+std::string DIBuilder::remapDIPath(llvm::StringRef path) {
+  llvm::SmallString<256> P = path;
+  for (auto &[from, to] : llvm::reverse(opts::debugPrefixMap))
+    if (llvm::sys::path::replace_path_prefix(P, from, to))
+      break;
+  return P.str().str();
+}
+
 DIFile DIBuilder::CreateFile(const char *filename) {
   if (!filename)
     filename = IR->dmodule->srcfile.toChars();
 
-  // clang appears to use the curent working dir as 'directory' for relative
-  // source paths, and the root path for absolute ones:
-  // clang -g -emit-llvm -S ..\blub.c =>
-  //   !DIFile(filename: "..\\blub.c", directory: "C:\\LDC\\ninja-ldc", ...)
-  //   !DIFile(filename: "Program
-  //   Files\\LLVM\\lib\\clang\\11.0.1\\include\\stddef.h", directory: "C:\\",
-  //   ...)
+  // Mimic clang's behavior as much as possible, including fdebug-prefix-map
+  // remap behavior. See LLVM source clang/lib/CodeGen/CGDebugInfo.cpp
 
-  if (llvm::sys::path::is_absolute(filename)) {
-    return DBuilder.createFile(llvm::sys::path::relative_path(filename),
-                               llvm::sys::path::root_path(filename));
+  // First check cache
+  auto iter = filenameToDIFileCache.find(filename);
+  if (iter != filenameToDIFileCache.end()) {
+    // Verify that the information still exists.
+    if (llvm::Metadata *value = iter->second)
+      return llvm::cast<llvm::DIFile>(value);
   }
+
+  // Cache miss, create a new DIFile
+
+  auto remappedFile = remapDIPath(filename);
 
   llvm::SmallString<128> cwd;
   llvm::sys::fs::current_path(cwd);
+  auto currentDir = remapDIPath(cwd);
 
-  return DBuilder.createFile(filename, cwd);
+  llvm::StringRef debuginfoDir;
+  llvm::StringRef debuginfoFile;
+
+  llvm::SmallString<128> DirBuf;
+  llvm::SmallString<128> FileBuf;
+  if (llvm::sys::path::is_absolute(remappedFile)) {
+    // Strip the common prefix (if it is more than just "/" or "C:\") from
+    // current directory and filename for a more space-efficient encoding.
+    auto FileIt = llvm::sys::path::begin(remappedFile);
+    auto FileE = llvm::sys::path::end(remappedFile);
+    auto CurDirIt = llvm::sys::path::begin(currentDir);
+    auto CurDirE = llvm::sys::path::end(currentDir);
+    for (; CurDirIt != CurDirE && *CurDirIt == *FileIt; ++CurDirIt, ++FileIt)
+      llvm::sys::path::append(DirBuf, *CurDirIt);
+    if (llvm::sys::path::root_path(DirBuf) == DirBuf) {
+      // Don't strip the common prefix if it is only the root ("/" or "C:\")
+      // since that would make diagnostic locations confusing.
+      debuginfoDir = {};
+      debuginfoFile = remappedFile;
+    } else {
+      for (; FileIt != FileE; ++FileIt)
+        llvm::sys::path::append(FileBuf, *FileIt);
+      debuginfoDir = DirBuf;
+      debuginfoFile = FileBuf;
+    }
+  } else {
+    if (!llvm::sys::path::is_absolute(filename))
+      debuginfoDir = currentDir;
+    debuginfoFile = remappedFile;
+  }
+
+  auto difile = DBuilder.createFile(debuginfoFile, debuginfoDir);
+  filenameToDIFileCache[filename].reset(difile);
+  return difile;
 }
 
 DIFile DIBuilder::CreateFile(Loc loc) {
@@ -353,7 +391,7 @@ DIType DIBuilder::CreateEnumType(TypeEnum *type) {
 
   // just emit a typedef for non-integral base types
   auto tb = type->toBasetype();
-  if (!tb->isIntegral()) {
+  if (!isIntegral(tb)) {
     auto tbase = CreateTypeDescription(tb);
     return DBuilder.createTypedef(tbase, name, file, lineNumber, scope);
   }
@@ -364,7 +402,7 @@ DIType DIBuilder::CreateEnumType(TypeEnum *type) {
       EnumMember *em = m->isEnumMember();
       if (auto ie = em->value()->isIntegerExp()) {
         subscripts.push_back(
-            DBuilder.createEnumerator(em->toChars(), ie->toInteger()));
+            DBuilder.createEnumerator(em->toChars(), toInteger(ie)));
       }
     }
   }
@@ -381,7 +419,7 @@ DIType DIBuilder::CreateEnumType(TypeEnum *type) {
 DIType DIBuilder::CreatePointerType(TypePointer *type) {
   // TODO: The addressspace is important for dcompute targets. See e.g.
   // https://www.mail-archive.com/dwarf-discuss@lists.dwarfstd.org/msg00326.html
-  const llvm::Optional<unsigned> DWARFAddressSpace = llvm::None;
+  const std::optional<unsigned> DWARFAddressSpace;
 
   const auto name = processDIName(type->toPrettyChars(true));
 
@@ -393,7 +431,7 @@ DIType DIBuilder::CreatePointerType(TypePointer *type) {
 DIType DIBuilder::CreateVectorType(TypeVector *type) {
   LLType *T = DtoType(type);
 
-  const auto dim = type->basetype->isTypeSArray()->dim->toInteger();
+  const auto dim = toInteger(type->basetype->isTypeSArray()->dim);
   const auto Dim = llvm::ConstantAsMetadata::get(DtoConstSize_t(dim));
   auto subscript = DBuilder.getOrCreateSubrange(Dim, nullptr, nullptr, nullptr);
 
@@ -504,7 +542,7 @@ void DIBuilder::AddStaticMembers(AggregateDeclaration *ad, DIFile file,
   if (!members)
     return;
 
-  auto scope = CreateCompositeType(ad->getType());
+  auto scope = CreateCompositeType(getType(ad));
 
   std::function<void(Dsymbols *)> visitMembers = [&](Dsymbols *members) {
     for (auto s : *members) {
@@ -607,7 +645,7 @@ DIType DIBuilder::CreateCompositeType(Type *t) {
   {
     ClassDeclaration *classDecl = ad->isClassDeclaration();
     if (classDecl && classDecl->baseClass) {
-      derivedFrom = CreateCompositeType(classDecl->baseClass->getType());
+      derivedFrom = CreateCompositeType(getType(classDecl->baseClass));
       auto dt = DBuilder.createInheritance(irAggr->diCompositeType,
                                            derivedFrom, // base class type
                                            0,           // offset of base class
@@ -627,10 +665,7 @@ DIType DIBuilder::CreateCompositeType(Type *t) {
     ret = DBuilder.createClassType(
         scope, name, file, lineNum, sizeInBits, alignmentInBits,
         classOffsetInBits, DIFlags::FlagZero, derivedFrom, elemsArray,
-#if LDC_LLVM_VER >= 1800
-        runtimeLang,
-#endif
-        vtableHolder, templateParams, uniqueIdentifier);
+        runtimeLang, vtableHolder, templateParams, uniqueIdentifier);
   } else {
     ret = DBuilder.createStructType(scope, name, file, lineNum, sizeInBits,
                                     alignmentInBits, DIFlags::FlagZero,
@@ -676,7 +711,7 @@ DIType DIBuilder::CreateSArrayType(TypeSArray *type) {
   llvm::SmallVector<LLMetadata *, 8> subscripts;
   for (; te->ty == TY::Tsarray; te = te->nextOf()) {
     TypeSArray *tsa = static_cast<TypeSArray *>(te);
-    const auto count = tsa->dim->toInteger();
+    const auto count = toInteger(tsa->dim);
     const auto Count = llvm::ConstantAsMetadata::get(DtoConstSize_t(count));
     const auto subscript =
         DBuilder.getOrCreateSubrange(Count, nullptr, nullptr, nullptr);
@@ -754,7 +789,7 @@ DISubroutineType DIBuilder::CreateFunctionType(Type *type,
       DIType ditype = DBuilder.createReferenceType(
           llvm::dwarf::DW_TAG_pointer_type, pointeeType, target.ptrsize * 8);
       ditype = DBuilder.createObjectPointerType(ditype
-#if LDC_LLVM_VER >= 2000
+#if LLVM_VERSION_MAJOR >= 20
       , /* Implicit */ true
 #endif
       );
@@ -774,7 +809,7 @@ DISubroutineType DIBuilder::CreateFunctionType(Type *type,
 }
 
 DISubroutineType DIBuilder::CreateEmptyFunctionType() {
-  auto paramsArray = DBuilder.getOrCreateTypeArray(llvm::None);
+  auto paramsArray = DBuilder.getOrCreateTypeArray({});
   return DBuilder.createSubroutineType(paramsArray);
 }
 
@@ -820,13 +855,13 @@ DIType DIBuilder::CreateTypeDescription(Type *t, bool voidToUbyte) {
     // display null as void*
     return DBuilder.createPointerType(
         CreateTypeDescription(Type::tvoid), target.ptrsize * 8, 0,
-        /* DWARFAddressSpace */ llvm::None, "typeof(null)");
+        /* DWARFAddressSpace */ std::nullopt, "typeof(null)");
   }
   if (auto te = t->isTypeEnum())
     return CreateEnumType(te);
   if (auto tv = t->isTypeVector())
     return CreateVectorType(tv);
-  if (t->isIntegral() || t->isFloating())
+  if (isIntegral(t) || isFloating(t))
     return CreateBasicType(t);
   if (auto tp = t->isTypePointer())
     return CreatePointerType(tp);
@@ -843,7 +878,7 @@ DIType DIBuilder::CreateTypeDescription(Type *t, bool voidToUbyte) {
     const auto name =
         (tc->sym->toPrettyChars(true) + llvm::StringRef("*")).str();
     return DBuilder.createPointerType(aggregateDIType, target.ptrsize * 8, 0,
-                                      llvm::None, processDIName(name));
+                                      std::nullopt, processDIName(name));
   }
   if (auto tf = t->isTypeFunction())
     return CreateFunctionType(tf);
@@ -1180,7 +1215,7 @@ void DIBuilder::EmitValue(llvm::Value *val, VarDeclaration *vd) {
   auto instr = DBuilder.insertDbgValueIntrinsic(
       val, debugVariable, DBuilder.createExpression(),
       IR->ir->getCurrentDebugLocation(), IR->scopebb());
-#if LDC_LLVM_VER >= 1900
+#if LLVM_VERSION_MAJOR >= 19
   llvm::cast<llvm::DbgRecord *>
 #endif
   (instr)->setDebugLoc(IR->ir->getCurrentDebugLocation());

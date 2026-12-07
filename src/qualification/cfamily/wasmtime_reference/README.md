@@ -1,6 +1,6 @@
 # Wasmtime reference for the C/C++ qualification suites
 
-This opt-in host runs each original non-MTE Core module from the external suite on Wasmtime's Cranelift engine. Use the stock Wasmtime CLI results to assess stock WASIp1 compatibility. Use the adapter results to compare guest execution with the recorded UWVM interpreter and AOT runs under the suite's capability profile.
+This opt-in host runs the eight plain-memory release profiles from the external suite on Wasmtime's Cranelift engine. ADM16 modules require the extended memory grammar, including those built with MTE disabled. Use the stock Wasmtime CLI results to assess stock WASIp1 compatibility. Use the adapter results to compare guest execution with the recorded UWVM interpreter and AOT runs under the suite's capability profile.
 
 The same adapter can replay production sysroot qualifications. [English sysroot instructions](../../../../document/en/cfamily-sysroot-tests.md#wasmtime-reference) · [中文 sysroot 使用说明](../../../../document/zh/cfamily-sysroot-tests.md#wasmtime-对照)
 
@@ -8,7 +8,7 @@ The same adapter can replay production sysroot qualifications. [English sysroot 
 
 Use the official Wasmtime 42.0.1 C API release, commit `6844a83b530f86ad13a65175282fe2dbcd33cad1`. Stage `wasmtime-v42.0.1-x86_64-linux-c-api.tar.xz` as a read-only input. Its published SHA-256 is `2097a47351918a446b26c7e65f487278f63bc947591b71897db547cd90c05082`. [Release](https://github.com/bytecodealliance/wasmtime/releases/tag/v42.0.1) · [C API archive](https://github.com/bytecodealliance/wasmtime/releases/download/v42.0.1/wasmtime-v42.0.1-x86_64-linux-c-api.tar.xz)
 
-Run these commands in the qualification environment with a C++17 compiler and Python 3.11 or newer. In this example `/inputs/suite` is a read-only copy of `src/qualification/cfamily`, `/inputs/original` contains the original external suite's `inputs.json`, `results.jsonl` and per-case artifact and capture directories, and `/work` is the writable work directory. Give each rerun its own empty `--work` output directory.
+Run these commands in the qualification environment with a C++17 compiler and Python 3.11 or newer. In this example `/inputs/suite` is a read-only copy of `src/qualification/cfamily`, `/inputs/original` contains the original external suite's `inputs.json`, `results.jsonl` and per-case artifact and capture directories, and `/work` is the writable work directory. Mount the matching `src/compilers/cc` directory at `$WROS_QUALIFICATION_CC` when the suite is outside the checkout. Give each rerun its own empty `--work` output directory.
 
 ```sh
 set -eu
@@ -33,9 +33,11 @@ The private-memory profiles use the calling guest's public `memory` export. For 
 
 The sysroot suite runs `--run <guest.wasm>` with the producer's absolute output path. After verifying both engine commands, the driver passes that exact path to the host as `guest-argv0` when the profile grants `args`. `args_sizes_get` reports one argument and its byte count including the NUL. `args_get` writes one guest pointer and the terminated path. Both imports require their individual interface permission and the `args` grant. The external corpus imports no argument functions.
 
-The host also implements `clock_time_get`, `environ_get`, `environ_sizes_get`, `fd_fdstat_get`, `fd_write`, `proc_exit`, and `sched_yield` under the recorded grants. The monotonic clock returns host nanoseconds and records each value. The guest environment and preopen list are empty. Standard input is at EOF and `fd_read` is denied. Output descriptors identify the regular capture files and report write and file-metadata rights when granted. The adapter checks the full iovec array, each payload, and the return buffer before publishing guest bytes. It uses 8-byte entries on wasm32 and 16-byte entries on wasm64.
+The host also implements `clock_time_get`, `environ_get`, `environ_sizes_get`, `fd_fdstat_get`, `fd_write`, `proc_exit`, `sched_yield` and `random_get` under the recorded grants. The monotonic and realtime clocks return host nanoseconds and record each value. One clock subscription per `poll_oneoff` call supports the Go scheduler's timer. The guest environment and preopen list are empty. Standard input is at EOF and `fd_read` is denied. Output descriptors identify the regular capture files and report write and file-metadata rights when granted. The adapter checks the full iovec array, each payload, and the return buffer before publishing guest bytes. It uses 8-byte entries on wasm32 and 16-byte entries on wasm64.
 
-The external suite denies `fd_close`, `fd_prestat_dir_name`, `fd_prestat_get`, `fd_read`, and `fd_seek`. These imports return Preview1 `ENOTCAPABLE` before accessing guest memory or a descriptor. Unknown imports, mismatched signatures, mismatched interface entries, and attempts to enable these five operations fail qualification setup.
+The external suite denies `fd_close`, `fd_fdstat_set_flags`, `fd_prestat_dir_name`, `fd_prestat_get`, `fd_read`, `fd_seek`, and `path_open`. These interfaces return Preview1 `ENOTCAPABLE` when denied. An authorized `fd_prestat_get` finds no preopened directory and returns `EBADF`. Unknown imports, mismatched signatures, mismatched interface entries, and attempts to enable unimplemented operations fail qualification setup.
+
+The C-family profile request fixture authorizes only `fd_write` on stdout. Its Objective-C runtime also links a clock import and, in threaded builds, poll and yield imports. The host binds their exact types under the recorded deny policy. Calling one returns errno 76, while an unused import produces no callback entry in `host.log`. A different fixture can grant `monotonic-clock` for time reads, `sched-yield` for scheduling, or `monotonic-timer` and `realtime-timer` for single-clock subscriptions. [Profile imports and constraints](../../../../document/en/cfamily-profile-requests.md)
 
 ## Check the argument ABI
 

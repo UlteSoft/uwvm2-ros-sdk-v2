@@ -1,0 +1,78 @@
+{
+  "project": "Tcl",
+  "upstream": "https://github.com/tcltk/tcl",
+  "tag": "core-8-6-18",
+  "commit": "515167c897a7c8066abfbd71e8fe7bd8bf3569de",
+  "version": "8.6.18",
+  "archive_sha256": "a505b3e801896e2273be4d922ef46179ee3c4f8d77823d9a53a64bddd1965978",
+  "license_file": "upstream/license.terms",
+  "source_paths": [
+    "compat",
+    "generic",
+    "libtommath",
+    "library",
+    "unix",
+    "license.terms",
+    "README.md"
+  ],
+  "local_changes": {
+    "generic/tclClock.c": {
+      "sha256": "f74f847dfb97edc6070e90467a63f67bd28524abd4d1f9de12aa72f7bd8342ea",
+      "description": "Use the WASIp1 UTC clock without calling a host tzset."
+    },
+    "generic/tclCmdAH.c": {
+      "sha256": "1c52c2bc0b64e03776265465eee6dad68dbaa2836abe10b8d0b28bb8825b2606",
+      "description": "Do not infer native file ownership from guest stat fields."
+    },
+    "generic/tclIOSock.c": {
+      "sha256": "7d4628994702265030dcaa87cd141004339e747e0a74a82199bd983a2e1e4497",
+      "description": "Report unavailable socket buffer sizing in WASIp1."
+    },
+    "unix/tclUnixFCmd.c": {
+      "sha256": "ba6085e0568e844e9394886b2f4e16cc3b2b66b0587e9ba6118bd39a73e17fbe",
+      "description": "Retain ordinary WASIp1 file operations, create exclusive temporary files inside granted directories, and reject unavailable special-file creation."
+    },
+    "unix/tclUnixPipe.c": {
+      "sha256": "78cbf35bc0052f9720035cbc1c37df2560fa88294a99b399d72b4c8edc19de91",
+      "description": "WASIp1 reports unavailable child processes and native pipes at Tcl’s platform boundary."
+    },
+    "unix/tclUnixSock.c": {
+      "sha256": "091af2faa78ee9269d491bd6bdb87c162e7bcbce5eed0e13b755281027280529",
+      "description": "Report unsupported TCP and host lookup through the public Tcl API."
+    },
+    "unix/tclUnixTime.c": {
+      "sha256": "b3ae2c4e54a754fa41495e861c4a7ed00630c1a703bec8e3646ce37cfbe3b9c0",
+      "description": "Use the WASIp1 UTC clock without calling a host tzset."
+    },
+    "compat/waitpid.c": {
+      "sha256": "e1008db04c5240f7cf10f2e696d60a9a6e57ef2a9db19ce29a43400262b7ecc1",
+      "description": "The compatibility wait call reports that a WASIp1 guest has no child processes."
+    },
+    "unix/Makefile.in": {
+      "sha256": "a5c4a79f679dac120aefd34b021e3701b6c67a0700a7a39551ee4e9bee5bc9c5",
+      "description": "Accept a pinned source identifier from the build directory with a read-only source tree."
+    },
+    "unix/tclUnixThrd.c": {
+      "sha256": "9a27fae653c70461fc6a298a6d9ad4cc13cd789c2e4cf83ffd9650d97c777b6c",
+      "description": "Use a correctly typed WASIp1 thread entry and deliver its status through pthread_join."
+    },
+    "unix/tclUnixNotfy.c": {
+      "sha256": "e6a3af7f66c9287e5949a2a1681ff3618e91cb2d70482e1e63c8ce78091aac6d",
+      "description": "Wake Tcl threads with their condition variable and poll subscribed WASIp1 descriptors without an ambient Unix pipe."
+    },
+    "unix/tclUnixInit.c": {
+      "sha256": "a2d74829022ef0e12d72565ca230b89a4e63440130114a85785347785a0bcc64",
+      "description": "Locate the packaged Tcl library from child interpreters and worker threads."
+    }
+  },
+  "thread_extension": {
+    "version": "2.8.13",
+    "repository": "https://github.com/tcltk/thread",
+    "tag": "thread-2-8-13",
+    "commit": "0e69b0a4e091170f6610b7adf6c55b0b0661dee1",
+    "archive_sha256": "2fddef6a540b4cc567ebfca8ab7b2c4076aadc85eb0f449193c7f13f77c898c2",
+    "license": "thread/license.terms",
+    "source_index": "thread.sha256",
+    "local_changes": {}
+  }
+}

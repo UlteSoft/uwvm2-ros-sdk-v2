@@ -151,6 +151,18 @@
     "type": "b",
     "default": false
   },
+  "wrosStaticTags": {
+    "category": "Features",
+    "description": "Emit permanent static allocation ranges and typed address initializers for the WROS memory backend.",
+    "type": "b",
+    "default": false
+  },
+  "addressBits": {
+    "category": "Features",
+    "description": "Width of isize, usize, references and the default linear memory (32 or 64).",
+    "type": "i",
+    "default": 32
+  },
   "zeroFilledMemory": {
     "category": "Features",
     "description": "Assume imported memory is zeroed. Requires importMemory.",

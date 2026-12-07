@@ -18,13 +18,14 @@ static char *join(const char *a, const char *b) {
 
 int main(int argc, char **argv) {
     if (argc == 2 && strcmp(argv[1], "--version") == 0) {
-        puts("wrjava 1 (OpenJDK 21 / TeaVM 0.13.1 / WROS wasm32 Core 3.0, EH, MTE)");
+        puts("wrjava 2 (OpenJDK 21 / TeaVM 0.13.1 / WROS Core Wasm 3.0)");
         return 0;
     }
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
-        puts("wrjava --main-class PACKAGE.Main [-o OUTPUT.wasm] [--source-root DIR] [--keep-work NEW_DIR] [-O0..3|-Os|-Oz] [-g] [--] FILE.java ...\n"
+        puts("wrjava --main-class PACKAGE.Main -o OUTPUT.wasm [--source-root DIR] [--class-path JAR] [-g] [--] FILE.java ...\n"
              "Pass source files or one or more source directories. Output is required.\n"
-             "The selected SDK supplies the platform, compiler, bindings and runtime.");
+             "Select --target wasm32, wasm64 or a packaged wasmN_admM ABI.\n"
+             "Default: wasm64_adm16, --eh, --mte, --no-threads. Set --no-eh or --no-mte to change the profile.");
         return 0;
     }
     char executable[PATH_MAX];
@@ -73,6 +74,11 @@ int main(int argc, char **argv) {
     size_t i = 0;
     args[i++] = java;
     args[i++] = "-XX:-UsePerfData";
+#if defined(__arm__)
+    /* Bound ergonomic sizing to an amount that fits the ARM JVM's address
+       space. An explicit Java heap size still takes precedence. */
+    args[i++] = "-XX:MaxRAM=1g";
+#endif
     args[i++] = join("-Djava.io.tmpdir=", tmp);
     args[i++] = "-cp";
     args[i++] = cp;

@@ -45,7 +45,18 @@ IrFunction *IRState::func() { return &funcGen().irFunc; }
 
 llvm::Function *IRState::topfunc() { return func()->getLLVMFunc(); }
 
-llvm::Instruction *IRState::topallocapoint() { return funcGen().allocapoint; }
+#if LLVM_VERSION_MAJOR >= 19
+llvm::BasicBlock::iterator IRState::nextAllocaPos() {
+#else
+llvm::BasicBlock *IRState::nextAllocaPos() {
+#endif
+  return funcGen()
+      .allocasBlock
+#if LLVM_VERSION_MAJOR >= 19
+      ->end()
+#endif
+      ;
+}
 
 std::unique_ptr<IRBuilderScope> IRState::setInsertPoint(llvm::BasicBlock *bb) {
   auto savedScope = std::make_unique<IRBuilderScope>(builder);
@@ -119,6 +130,12 @@ llvm::Instruction *IRState::CreateCallOrInvoke(LLFunction *Callee,
 }
 
 bool IRState::emitArrayBoundsChecks() {
+  // Bounds checks throw `RangeError`, which is illegal in `@compute` device code
+  // (and the `_d_arraybounds_index` handler has no device implementation), so
+  // never emit them for device code.
+  if (dcomputetarget)
+    return false;
+
   if (global.params.useArrayBounds != CHECKENABLEsafeonly) {
     return global.params.useArrayBounds == CHECKENABLEon;
   }
@@ -191,7 +208,9 @@ template <typename F>
 LLGlobalVariable *
 getCachedStringLiteralImpl(llvm::Module &module,
                            llvm::StringMap<LLGlobalVariable *> &cache,
-                           llvm::StringRef key, F initFactory) {
+                           llvm::StringRef key,
+                           std::optional< unsigned > addrspace,
+                           F initFactory) {
   auto iter = cache.find(key);
   if (iter != cache.end()) {
     return iter->second;
@@ -199,9 +218,9 @@ getCachedStringLiteralImpl(llvm::Module &module,
 
   LLConstant *constant = initFactory();
 
-  auto gvar =
-      new LLGlobalVariable(module, constant->getType(), true,
-                           LLGlobalValue::PrivateLinkage, constant, ".str");
+  auto gvar = new LLGlobalVariable(
+      module, constant->getType(), true, LLGlobalValue::PrivateLinkage,
+      constant, ".str", nullptr, llvm::GlobalValue::NotThreadLocal, addrspace);
   gvar->setUnnamedAddr(LLGlobalValue::UnnamedAddr::Global);
 
   cache[key] = gvar;
@@ -241,16 +260,18 @@ LLGlobalVariable *IRState::getCachedStringLiteral(StringExp *se) {
   const llvm::StringRef key(reinterpret_cast<const char *>(keyData.ptr),
                             keyData.length);
 
-  return getCachedStringLiteralImpl(module, *cache, key, [se]() {
+  return getCachedStringLiteralImpl(module, *cache, key, std::nullopt, [se]() {
     // null-terminate
     return buildStringLiteralConstant(se, se->len + 1);
   });
 }
 
-LLGlobalVariable *IRState::getCachedStringLiteral(llvm::StringRef s) {
-  return getCachedStringLiteralImpl(module, cachedStringLiterals, s, [&]() {
-    return llvm::ConstantDataArray::getString(context(), s, true);
-  });
+LLGlobalVariable *
+IRState::getCachedStringLiteral(llvm::StringRef s,
+                                std::optional<unsigned> addrspace) {
+  return getCachedStringLiteralImpl(
+      module, cachedStringLiterals, s, addrspace,
+      [&]() { return llvm::ConstantDataArray::getString(context(), s, true); });
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -327,4 +348,8 @@ IRBuilder<> *IRBuilderHelper::operator->() {
 
 bool useMSVCEH() {
   return global.params.targetTriple->isWindowsMSVCEnvironment();
+}
+
+bool useWasmEH() {
+  return global.params.targetTriple->isWasm();
 }

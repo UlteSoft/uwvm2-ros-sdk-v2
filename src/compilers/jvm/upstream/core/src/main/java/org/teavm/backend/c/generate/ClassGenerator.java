@@ -70,8 +70,11 @@ import org.teavm.model.instructions.ClassConstantInstruction;
 import org.teavm.model.instructions.ConstructArrayInstruction;
 import org.teavm.model.instructions.ConstructInstruction;
 import org.teavm.model.instructions.ConstructMultiArrayInstruction;
+import org.teavm.model.instructions.GetFieldInstruction;
 import org.teavm.model.instructions.InstructionVisitor;
+import org.teavm.model.instructions.InvokeInstruction;
 import org.teavm.model.instructions.IsInstanceInstruction;
+import org.teavm.model.instructions.PutFieldInstruction;
 import org.teavm.model.instructions.StringConstantInstruction;
 import org.teavm.model.lowlevel.CallSiteDescriptor;
 import org.teavm.model.lowlevel.Characteristics;
@@ -350,6 +353,9 @@ public class ClassGenerator {
                 codeGenerator.setCallSites(callSites);
             }
 
+            if (isProvenPureManagedJava(cls, method)) {
+                codeWriter.print("WROS_NO_SANITIZE_MEMTAG ");
+            }
             codeGenerator.generateMethod(methodNode);
 
             if (context.isIncremental()) {
@@ -357,6 +363,142 @@ public class ClassGenerator {
                 codeWriter.println("#undef TEAVM_ALLOC_STACK");
             }
         }
+    }
+
+    private boolean isInteropClass(String className) {
+        if (className == null) {
+            return true;
+        }
+        if (className.startsWith("org.teavm.interop.")
+                || className.startsWith("org.teavm.backend.")) {
+            return true;
+        }
+        return context.getCharacteristics().isStructure(className);
+    }
+
+    private boolean isTeaVmRuntimeClass(String className) {
+        return className != null && className.startsWith("org.teavm.runtime.");
+    }
+
+    private boolean isSafeTeaVmRuntimeHelper(String className) {
+        return "org.teavm.runtime.ShadowStack".equals(className)
+                || "org.teavm.runtime.Allocator".equals(className)
+                || "org.teavm.runtime.ExceptionHandling".equals(className)
+                || "org.teavm.runtime.GC".equals(className)
+                || "org.teavm.runtime.RuntimeClass".equals(className)
+                || "org.teavm.runtime.RuntimeObject".equals(className)
+                || "org.teavm.runtime.RuntimeArray".equals(className)
+                || "org.teavm.runtime.Mutator".equals(className)
+                || "org.teavm.runtime.StringInternPool".equals(className);
+    }
+
+    private boolean isInteropValueType(ValueType type) {
+        while (type instanceof ValueType.Array) {
+            type = ((ValueType.Array) type).getItemType();
+        }
+        if (type instanceof ValueType.Object) {
+            String name = ((ValueType.Object) type).getClassName();
+            return isInteropClass(name) || isTeaVmRuntimeClass(name);
+        }
+        return false;
+    }
+
+    private boolean hasInteropAnnotation(org.teavm.model.AnnotationContainerReader annotations) {
+        return annotations.get("org.teavm.interop.Unmanaged") != null
+                || annotations.get("org.teavm.interop.Import") != null
+                || annotations.get("org.teavm.interop.Export") != null
+                || annotations.get("org.teavm.interop.DelegateTo") != null;
+    }
+
+    private boolean isProvenPureManagedJava(ClassHolder cls, MethodHolder method) {
+        if (method.hasModifier(ElementModifier.NATIVE)
+                || isInteropClass(cls.getName())
+                || isTeaVmRuntimeClass(cls.getName())) {
+            return false;
+        }
+        if (hasInteropAnnotation(cls.getAnnotations()) || hasInteropAnnotation(method.getAnnotations())) {
+            return false;
+        }
+        MethodDescriptor desc = method.getDescriptor();
+        if (isInteropValueType(desc.getResultType())) {
+            return false;
+        }
+        for (int i = 0; i < desc.parameterCount(); ++i) {
+            if (isInteropValueType(desc.parameterType(i))) {
+                return false;
+            }
+        }
+        Program program = method.getProgram();
+        if (program == null) {
+            return false;
+        }
+        for (int bi = 0; bi < program.basicBlockCount(); ++bi) {
+            BasicBlock block = program.basicBlockAt(bi);
+            for (Instruction insn : block) {
+                if (insn instanceof InvokeInstruction) {
+                    MethodReference ref = ((InvokeInstruction) insn).getMethod();
+                    String targetName = ref.getClassName();
+                    if (isSafeTeaVmRuntimeHelper(targetName)) {
+                        continue;
+                    }
+                    if (isInteropClass(targetName) || isTeaVmRuntimeClass(targetName)
+                            || isInteropValueType(ref.getReturnType())) {
+                        return false;
+                    }
+                    for (int i = 0; i < ref.parameterCount(); ++i) {
+                        if (isInteropValueType(ref.parameterType(i))) {
+                            return false;
+                        }
+                    }
+                    ClassReader targetCls = context.getClassSource().get(targetName);
+                    if (targetCls != null) {
+                        if (hasInteropAnnotation(targetCls.getAnnotations())) {
+                            return false;
+                        }
+                        MethodReader targetMethod = targetCls.getMethod(ref.getDescriptor());
+                        if (targetMethod != null) {
+                            if (hasInteropAnnotation(targetMethod.getAnnotations())) {
+                                return false;
+                            }
+                            if (targetMethod.hasModifier(ElementModifier.NATIVE)
+                                    && !targetName.startsWith("java.")) {
+                                return false;
+                            }
+                        }
+                    }
+                } else if (insn instanceof GetFieldInstruction) {
+                    GetFieldInstruction gf = (GetFieldInstruction) insn;
+                    String owner = gf.getField().getClassName();
+                    if (isInteropClass(owner)
+                            || (isTeaVmRuntimeClass(owner) && !isSafeTeaVmRuntimeHelper(owner))
+                            || isInteropValueType(gf.getFieldType())) {
+                        return false;
+                    }
+                } else if (insn instanceof PutFieldInstruction) {
+                    PutFieldInstruction pf = (PutFieldInstruction) insn;
+                    String owner = pf.getField().getClassName();
+                    if (isInteropClass(owner)
+                            || (isTeaVmRuntimeClass(owner) && !isSafeTeaVmRuntimeHelper(owner))
+                            || isInteropValueType(pf.getFieldType())) {
+                        return false;
+                    }
+                } else if (insn instanceof ConstructInstruction) {
+                    String typeName = ((ConstructInstruction) insn).getType();
+                    if (isInteropClass(typeName) || isTeaVmRuntimeClass(typeName)) {
+                        return false;
+                    }
+                } else if (insn instanceof CastInstruction) {
+                    if (isInteropValueType(((CastInstruction) insn).getTargetType())) {
+                        return false;
+                    }
+                } else if (insn instanceof IsInstanceInstruction) {
+                    if (isInteropValueType(((IsInstanceInstruction) insn).getType())) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     private void addToVirtualTable(MethodReader method) {

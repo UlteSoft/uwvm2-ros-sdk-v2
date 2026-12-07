@@ -1,0 +1,12 @@
+set_project("pal-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("pal-observation")
+    set_kind("binary")
+    set_language("ruby")
+    set_ros_platform("pal")
+    set_wros_entry("main.rb")
+    add_files("main.rb")
+    set_wros_test_queries("ruby-runtime")
+    add_wros_tests("int", "aot")
+target_end()

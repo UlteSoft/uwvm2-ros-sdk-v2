@@ -30,7 +30,6 @@
 #include <Fileio.h>
 #include <Rversion.h>
 #include <R_ext/Riconv.h>
-#include <R_ext/RS.h>           /* for CallocCharBuf, R_Free */
 #include <errno.h>
 #include <ctype.h>		/* for isspace */
 #include <stdarg.h>
@@ -1627,33 +1626,24 @@ static SEXP
 ConvertChar(void *obj, char *inp, size_t inplen, cetype_t enc)
 {
     size_t buflen = inplen;
+    char small[256];
 
-    for(;;) {
+    for (;;) {
+	const void *vmax = vmaxget();
 	size_t bufleft = buflen;
-	if (buflen < 1000) {
-	    char buf[buflen + 1];
-	    if (TryConvertString(obj, inp, inplen, buf, &bufleft) == -1) {
-		if (errno == E2BIG) {
-		    buflen *= 2;
-		    continue;
-		} else
-		    return R_NilValue;
-	    }
-	    return mkCharLenCE(buf, (int)(buflen - bufleft), enc);
-	} else {
-	    char *buf = CallocCharBuf(buflen);
-	    if (TryConvertString(obj, inp, inplen, buf, &bufleft) == -1) {
-		R_Free(buf);
-		if (errno == E2BIG) {
-		    buflen *= 2;
-		    continue;
-		} else
-		    return R_NilValue;
-	    }
+	char *buf = buflen < sizeof(small) ? small :
+	    R_alloc(buflen + 1, sizeof(char));
+	if (TryConvertString(obj, inp, inplen, buf, &bufleft) != -1) {
 	    SEXP ans = mkCharLenCE(buf, (int)(buflen - bufleft), enc);
-	    R_Free(buf);
+	    vmaxset(vmax);
 	    return ans;
 	}
+	bool grow = errno == E2BIG;
+	vmaxset(vmax);
+	if (!grow) return R_NilValue;
+	if (buflen >= INT_MAX) error(_("result would exceed 2^31-1 bytes"));
+	buflen = buflen <= INT_MAX / 2 ? 2 * buflen : INT_MAX;
+	if (!buflen) buflen = 1;
     }
 }
 
@@ -1982,37 +1972,31 @@ static SEXP ReadItem_Recursive (int flags, SEXP ref_table, R_inpstream_t stream)
 	    break;
 	case SPECIALSXP:
 	case BUILTINSXP:
-	    {
-		/* These are all short strings */
-		length = InInteger(stream);
-		if (length < 0)
-		    error(_("invalid length"));
-		R_CheckStack2(length+1);
-		char cbuf[length+1];
-		InString(stream, cbuf, length);
-		cbuf[length] = '\0';
-		int index = StrToInternal(cbuf);
-		if (index == NA_INTEGER) {
-		    warning(_("unrecognized internal function name \"%s\""), cbuf);
-		    PROTECT(s = R_NilValue);
-		} else
-		    PROTECT(s = mkPRIMSXP(index, type == BUILTINSXP));
-	    }
-	    break;
 	case CHARSXP:
-	    /* these are currently limited to 2^31 -1 bytes */
-	    length = InInteger(stream);
-	    if (length < -1)
-		error(_("invalid length"));
-	    else if (length == -1)
-		PROTECT(s = NA_STRING);
-	    else if (length < 1000) {
-		char cbuf[length+1];
-		PROTECT(s = ReadChar(stream, cbuf, length, levs));
-	    } else {
-		char *cbuf = CallocCharBuf(length);
-		PROTECT(s = ReadChar(stream, cbuf, length, levs));
-		R_Free(cbuf);
+	    {
+		length = InInteger(stream);
+		if (type == CHARSXP && length == -1) {
+		    PROTECT(s = NA_STRING);
+		    break;
+		}
+		if (length < 0) error(_("invalid length"));
+		const void *vmax = vmaxget();
+		char small[128];
+		char *buf = (size_t) length < sizeof(small) ? small :
+		    R_alloc((size_t) length + 1, sizeof(char));
+		if (type == CHARSXP)
+		    PROTECT(s = ReadChar(stream, buf, length, levs));
+		else {
+		    InString(stream, buf, length);
+		    buf[length] = '\0';
+		    int index = StrToInternal(buf);
+		    if (index == NA_INTEGER) {
+			warning(_("unrecognized internal function name \"%s\""), buf);
+			PROTECT(s = R_NilValue);
+		    } else
+			PROTECT(s = mkPRIMSXP(index, type == BUILTINSXP));
+		}
+		vmaxset(vmax);
 	    }
 	    break;
 	case LGLSXP:
@@ -2344,7 +2328,7 @@ attribute_hidden SEXP R_SerializeInfo(R_inpstream_t stream)
 	int nelen = InInteger(stream);
 	if (nelen > R_CODESET_MAX || nelen < 0)
 	    error(_("invalid length of encoding name"));
-	char nbuf[nelen + 1];
+	char nbuf[R_CODESET_MAX + 1];
 	InString(stream, nbuf, nelen);
 	nbuf[nelen] = '\0';
 	SET_VECTOR_ELT(ans, 4, mkString(nbuf));

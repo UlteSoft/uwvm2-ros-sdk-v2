@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/PCRE2Project/pcre2",
+  "tag": "pcre2-10.44",
+  "commit": "6ae58beca071f13ccfed31d03b3f479ab520639b",
+  "path": "LICENCE",
+  "sha256": "030087e2e8dd7c1bdd26057d25d4ded8f45bbf01ad458d68665ad04b8b0fbedf"
+}

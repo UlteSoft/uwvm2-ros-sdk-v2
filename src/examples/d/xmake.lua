@@ -1,0 +1,10 @@
+set_project("wros-d-sequence")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("sequence")
+    set_kind("binary")
+    set_language("d")
+    add_files("sequence.d")
+    set_wros_test_queries("d-runtime")
+    add_wros_tests("int", "aot")
+target_end()

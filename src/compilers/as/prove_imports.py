@@ -10,7 +10,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from driver import HERE, digest, unpack_compiler
+from driver import HERE, digest, node_command, unpack_compiler
 from imports import inspect
 from sdk_layout import CONTRACT, INCLUDE
 
@@ -30,7 +30,7 @@ def main():
         shutil.copytree(INCLUDE / "universal/as/uwrosv2", work / "uwrosv2")
         shutil.copy2(HERE / "fixtures/all_imports.ts", work)
         shutil.copy2(HERE / "fixtures/link.mjs", work)
-        subprocess.run([node, "link.mjs"], cwd=work, check=True, timeout=120,
+        subprocess.run([*node_command(node), "link.mjs"], cwd=work, check=True, timeout=120,
                        env={"LC_ALL": "C", "TMPDIR": str(work), "PATH": "/nonexistent"})
         artifact = work / "all_imports.wasm"
         actual = sorted(inspect(artifact.read_bytes()), key=lambda row: (row["module"], row["name"]))

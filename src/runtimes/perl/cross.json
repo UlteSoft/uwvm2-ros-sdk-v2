@@ -1,0 +1,18 @@
+{
+  "project": "perl-cross",
+  "url": "https://github.com/arsv/perl-cross",
+  "tag": "1.6.3",
+  "commit": "fb1aa0d6327bb6d75403853ce955047d01e1da4b",
+  "release_sha256": "cd57d8f8017727dc7e19cca55e1e9f22664edecf6c9f04c3515ecc13fd88e4f3",
+  "release_url": "https://github.com/arsv/perl-cross/releases/download/1.6.3/perl-cross-1.6.3.tar.gz",
+  "license": "Artistic-1.0-Perl OR GPL-1.0-or-later",
+  "license_paths": [
+    "cross/LICENSE",
+    "cross/Artistic",
+    "cross/Copying"
+  ],
+  "local_changes": [],
+  "purpose": "Target-only configure modules for Perl 5.42.0. The retained patch marks the supported release for configure_version.sh and is not applied to Perl.",
+  "retained_files": 32,
+  "git_blobs_sha256": "cad774c733e9527dfcb7b7763dba275561616bf5f7765bcdf145c61f94100ae6"
+}

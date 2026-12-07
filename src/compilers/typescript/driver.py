@@ -6,16 +6,15 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import platform
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+PROGRAM = Path(__file__).resolve()
+HERE = PROGRAM.parents[1] / "src/compilers/typescript" if PROGRAM.parent.name == "bin" else PROGRAM.parent
+sys.path.insert(0, str(HERE.parent))
 from sdk_layout import CONTRACT, ROOT, include_root, selected_platform
-HERE = Path(__file__).resolve().parent
 RELEASE = "1581ad9a53c0c2e95847b9ab4d4b576dedc4d0d1db2c3ad5e5e8fe0f89e038bc"
 SOURCE_LIMIT = 1024 * 1024
 
@@ -26,46 +25,73 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def compiler(stage):
-    """@brief Verify and unpack the registered compiler into a private build directory.
-    @return Paths to the TypeScript library and its build-host executable.
-    """
-    if platform.system() != "Linux" or platform.machine() not in ("x86_64", "amd64"):
-        raise ValueError("the bundled TypeScript build host requires Linux x86-64")
+def compiler():
+    """Return the verified TypeScript release and its installed native QuickJS host."""
     manifest = HERE / "release.json"
     if digest(manifest) != RELEASE:
         raise ValueError("unrecognized TypeScript release")
     inputs = json.loads(manifest.read_bytes())
-    bundled_node = ROOT / "share/toolchains/node/bin/node"
-    default_node = str(bundled_node) if bundled_node.is_file() or (ROOT / "selection.json").is_file() else "node"
-    node = shutil.which(os.environ.get("WROS_NODE", default_node))
-    if not node or digest(Path(node)) != inputs["node_binary_sha256"]:
-        raise ValueError("set WROS_NODE to the pinned Linux x64 Node.js 22.22.3 executable")
-    directory = stage / "compiler"
-    directory.mkdir()
+    directory = HERE / "compiler"
     for name, expected in inputs["files"].items():
-        source = HERE / "compiler" / name
-        target = directory / name
-        shutil.copyfile(source, target)
-        if digest(target) != expected:
+        if digest(directory / name) != expected:
             raise ValueError("unexpected TypeScript compiler input: " + name)
-    return directory, str(Path(node).resolve())
+    selection = json.loads((ROOT / "selection.json").read_bytes())
+    host = ROOT / "share/toolchains/typescript-host"
+    installed = json.loads((host / "host.json").read_bytes())
+    locks = json.loads((HERE / "debian-hosts.json").read_bytes())
+    package = locks["hosts"][selection["host"]]
+    js = ROOT.parent.parent / "js/binary"
+    companion = json.loads((js / "selection.json").read_bytes())
+    if (companion["language"] != "js" or companion["mode"] != "binary" or
+            any(companion[k] != selection[k] for k in ("commit", "platform", "host"))):
+        raise ValueError("TypeScript requires the JavaScript SDK from the same selection")
+    if installed.get("provider") == "host-node" and os.environ.get("WROS_OFFLINE_HOST_FALLBACK") == "1":
+        return directory, [Path(installed["node"])], js
+    if (selection["language"] != "typescript" or installed["host"] != selection["host"] or
+            installed["version"] != locks["version"] or installed["loader"] != package["loader"] or
+            digest(host / "bin/qjs") != package["elf_sha256"]):
+        raise ValueError("unexpected TypeScript native compiler host")
+    native = [host / "lib" / package["loader"], "--inhibit-cache", "--library-path", host / "lib", host / "bin/qjs"]
+    return directory, native, js
 
 
-def sdk_declarations(operations):
+ALL_NON_GENERIC = (
+    "abb", "agibot", "agilex", "booster", "boston_dynamics", "clearpath", "deep_robotics", "dobot",
+    "doosan", "elephant", "fanuc", "flexiv", "fourier", "franka", "hello_robot", "kinova", "kuka",
+    "leju", "limx", "nvidia", "nvidia-groot", "nvidia-isaac-ros", "nvidia-isaac-sim", "pal",
+    "realman", "robotis", "ros", "ros1", "ros2", "trossen", "ubtech", "ufactory", "unitree",
+    "universal_robots", "wasi", "yaskawa",
+)
+AIMDK_FIELDS = ("version", "cdr.encode", "cdr.decode", "feedback.submit", "feedback.take", "command.submit", "command.result")
+AGILEX_FIELDS = ("version", "profile", "wire.encode", "wire.decode", "feedback.submit", "feedback.take", "command.submit", "command.result")
+
+
+def sdk_declarations(operations, platform="generic"):
     """@brief Declare only the selected, registered ROSv2 methods for strict type checking."""
     catalog = json.loads(CONTRACT.read_bytes())
     published = {row["name"] for row in catalog["operations"]}
+    universal = set(published)
+    if platform in ALL_NON_GENERIC:
+        fields = AIMDK_FIELDS if platform == "agibot" else AGILEX_FIELDS + ("rt.compute", "rt.validate") if platform == "franka" else AGILEX_FIELDS
+        for prefix in {platform, platform.replace("-", "_")}:
+            for field in fields:
+                published.add(f"{prefix}.{field}")
     if unknown := set(operations) - published:
         raise ValueError("unknown ROSv2 operations: " + ", ".join(sorted(unknown)))
     methods = {"abi": "abi(): number", "capability.open": "open(alias: string): WrosCapability | number",
                "capability.close": "close(handle: WrosCapability): number"}
-    body = ["interface WrosCapability { readonly __wrosCapability: unique symbol }",
+    body = ["declare function print(...data: unknown[]): void;",
+            "declare const console: { log(...data: unknown[]): void };",
+            "interface WrosCapability { readonly __wrosCapability: unique symbol }",
             "interface WrosReply { readonly status: number; readonly written: bigint; readonly data: ArrayBuffer | null }",
-            "declare const wros: {"]
+            "declare const wros: {",
+            "  addressOf(buffer: ArrayBuffer): bigint;",
+            "  raw?: Record<string, (...args: Array<number | bigint>) => number>;",
+            ]
     for op in operations:
-        body.append("  " + methods.get(op, json.dumps(op) +
-                    "(handle: WrosCapability | null, input: ArrayBuffer, capacity: number): WrosReply") + ";")
+        if op in universal:
+            body.append("  " + methods.get(op, json.dumps(op) +
+                        "(handle: WrosCapability | null, input: ArrayBuffer, capacity: number): WrosReply") + ";")
     return "\n".join([*body, "};", ""])
 
 
@@ -123,13 +149,12 @@ def main():
     p.add_argument("-o", "--output", type=Path, required=True)
     p.add_argument("--platform", help="platform ID (default: installed selection or generic)")
     p.add_argument("--project-root", type=Path, help="common module root (default: entry directory)")
-    p.add_argument("--target", choices=["wasm32"], default="wasm32")
-    p.add_argument("--mte", action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument("--target", default="wasm64_adm16")
+    p.add_argument("--core", choices=("3.0",), default="3.0")
+    for option, default in (("threads", False), ("eh", True), ("mte", None), ("memory64", None)):
+        p.add_argument("--" + option, action=argparse.BooleanOptionalAction, default=default)
     p.add_argument("--ros-operation", action="append", default=[])
     p.add_argument("--ros-abi", action="store_true")
-    p.add_argument("--toolchain", type=Path)
-    p.add_argument("--sysroots", type=Path, action="append", default=[])
-    p.add_argument("--require-qualified", action="store_true")
     p.add_argument("--build-receipt", action="store_true")
     args = p.parse_args()
     platform_name = selected_platform(args.platform)
@@ -137,18 +162,17 @@ def main():
     if args.output.suffix != ".wasm":
         raise ValueError("choose a .wasm output")
     operations = sorted(set(args.ros_operation) | ({"abi"} if args.ros_abi else set()))
-    declarations = sdk_declarations(operations)
+    declarations = sdk_declarations(operations, platform_name)
     with tempfile.TemporaryDirectory(dir=args.output.parent) as work:
         stage = Path(work).resolve()
-        directory, node = compiler(stage)
+        directory, native, backend_sdk = compiler()
         request = stage / "project.json"
         request.write_text(json.dumps(dict(sources=files, entry=files[0]["name"], declarations=declarations,
                                            sdkModules=sdk_modules(operations, platform_name))))
         emitted, wasm = stage / "modules.json", stage / "application.wasm"
-        driver = HERE / "compile.cjs"
-        subprocess.run([node, "--jitless", "--single-threaded", "--no-addons", "--max-old-space-size=256",
-                        driver, directory, request, emitted], cwd=stage, env={"LANG": "C", "TZ": "UTC", "TMPDIR": str(stage)},
-                       check=True, timeout=90)
+        driver = (HERE / "compile.cjs") if native[-1].name == "node" else (HERE / "compile.mjs")
+        subprocess.run([*native, driver, directory, request, emitted], cwd=stage,
+                       env={"LANG": "C", "TZ": "UTC", "TMPDIR": str(stage)}, check=True)
         output = json.loads(emitted.read_bytes())
         entry = output["entry"]
         expected = {str(Path(name).with_suffix(".js")) for name in hashes}
@@ -161,40 +185,40 @@ def main():
             path.write_text(text)
             paths[name] = path
         script = paths[entry]
-        args_js = [sys.executable, "-B", HERE.parent / "js/driver.py", script, "--entry-name", entry, "-o", wasm,
-                   "--target", args.target, "--platform", platform_name, "--mte" if args.mte else "--no-mte", "--build-receipt"]
+        args_js = [sys.executable, "-IB", backend_sdk / "bin/wrjs.py", script, "--entry-name", entry,
+                   "-o", wasm, "--target", args.target, "--core", args.core, "--platform", platform_name]
+        for key in ("threads", "eh", "mte", "memory64"):
+            value = getattr(args, key)
+            if value is not None:
+                args_js.append(("--" if value else "--no-") + key)
+        if args.build_receipt:
+            args_js.append("--build-receipt")
         for name, path in paths.items():
             if name != entry:
                 args_js.extend(["--module", name + "=" + str(path)])
-        if args.require_qualified:
-            args_js.append("--require-qualified")
-        if args.toolchain:
-            args_js.extend(["--toolchain", args.toolchain])
-        for receipt in args.sysroots:
-            args_js.extend(["--sysroots", receipt])
         for op in operations:
             args_js.extend(["--ros-operation", op])
-        subprocess.run(args_js, check=True)
+        subprocess.run(args_js, check=True, env=dict(os.environ, UWVM_ROS_SDK_ROOT=str(backend_sdk)))
         if args.build_receipt:
             backend = Path(str(wasm) + ".wros-js.json")
             js = json.loads(backend.read_bytes())
-            if (digest(script) != js["script_sha256"] or digest(wasm) != js["wasm_sha256"] or js["operations"] != operations
+            if (digest(wasm) != js["wasm_sha256"] or js["operations"] != operations
                     or any(js["modules"].get(name) != digest(path) for name, path in paths.items())):
                 raise ValueError("TypeScript and JavaScript receipts disagree")
             note = dict(language="typescript", compiler_release_sha256=RELEASE, compiler="TypeScript 5.9.3",
-                        compiler_driver_sha256=digest(driver), target="ES2022", strict=True,
+                        compiler_driver_sha256=digest(driver), project_checker_sha256=digest(HERE / "project.mjs"),
+                        profile=js["profile"], target="ES2022", strict=True,
                         modules="ES2022", entry=files[0]["name"], inputs=hashes, operations=operations,
                         javascript_sha256=digest(script), emitted_modules={name: digest(path) for name, path in paths.items()}, interpreter_receipt_sha256=digest(backend),
                         wasm_sha256=js["wasm_sha256"])
             (stage / "note").write_text(json.dumps(note, indent=2) + "\n")
             os.replace(stage / "note", str(args.output) + ".wros-ts.json")
-            for suffix in (".wros-build.json", ".wros-js.json"):
-                os.replace(str(wasm) + suffix, str(args.output) + suffix)
+            os.replace(backend, str(args.output) + ".wros-js.json")
         os.replace(wasm, args.output)
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError, subprocess.SubprocessError) as error:
+    except (KeyError, ValueError, OSError, subprocess.SubprocessError) as error:
         sys.exit("wrts: " + str(error))

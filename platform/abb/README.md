@@ -1,10 +1,6 @@
 # ABB
 
-C, C++, Rust and Go encode and decode 25 ABB ROS 1 messages, 22 service request/response pairs and the shared Header. [ROS1 message and service records](ros1.md)
-
-Select `--platform abb --language go` for `wrgo`, or `--platform abb --language tinygo` for `wrtg`. Each installs a complete Go module and an external Xmake project. The Go guide covers the EGM, RAPID, StateMachine and RWS packages, wire sizes and connection headers. [ABB Go module and installation](../../include/u2rosv2/platform/abb/go/README.md)
-
-Select `--platform abb --language java` for the native `wrjava` toolchain and a user project with EGM, RAPID, controller, StateMachine and GetRAPIDNum readers. The Java selection awaits independent qualification. [Java readers and external build](../../include/u2rosv2/platform/abb/java/README.md)
+C, C++ and Rust encode and decode 25 ABB ROS 1 messages, 22 service request/response pairs and the shared Header. [ROS1 message and service records](ros1.md)
 
 ## Read-only observation API
 

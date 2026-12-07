@@ -5442,7 +5442,8 @@ bool SimplifyCFGOpt::simplifyResume(ResumeInst *RI, IRBuilder<> &Builder) {
 }
 
 // Check if cleanup block is empty
-static bool isCleanupBlockEmpty(iterator_range<BasicBlock::iterator> R) {
+static bool isCleanupBlockEmpty(iterator_range<BasicBlock::iterator> R,
+                                bool PreserveLifetimeEnd = false) {
   for (Instruction &I : R) {
     auto *II = dyn_cast<IntrinsicInst>(&I);
     if (!II)
@@ -5453,7 +5454,10 @@ static bool isCleanupBlockEmpty(iterator_range<BasicBlock::iterator> R) {
     case Intrinsic::dbg_declare:
     case Intrinsic::dbg_value:
     case Intrinsic::dbg_label:
+      break;
     case Intrinsic::lifetime_end:
+      if (PreserveLifetimeEnd)
+        return false;
       break;
     default:
       return false;
@@ -5576,8 +5580,12 @@ static bool removeEmptyCleanup(CleanupReturnInst *RI, DomTreeUpdater *DTU) {
     return false;
 
   // Check that there are no other instructions except for benign intrinsics.
+  // When unwinding to an in-function destination (!unwindsToCaller()), keep
+  // lifetime.end under SanitizeMemTag so scoped stack tags retire before catch.
   if (!isCleanupBlockEmpty(
-          make_range<Instruction *>(CPInst->getNextNode(), RI)))
+          make_range<Instruction *>(CPInst->getNextNode(), RI),
+          !RI->unwindsToCaller() &&
+              BB->getParent()->hasFnAttribute(Attribute::SanitizeMemTag)))
     return false;
 
   // If the cleanup return we are simplifying unwinds to the caller, this will

@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "archive": "teavm-wros-ac32528ad3405f9cfab6.tar.xz",
+  "bytes": 89036,
+  "sha256": "ac32528ad3405f9cfab62524b6f5f4cc815ee5ab617a861f3a88572bf40a4749",
+  "members": {
+    "host/Translate.class": {
+      "bytes": 5656,
+      "sha256": "5208b98a2378bb6384b48c0ab100dc4694d100713e92084f6fee443a1fb41320"
+    },
+    "host/WrosJava$1.class": {
+      "bytes": 3646,
+      "sha256": "b4ec7be0787f6bf5da02c0d32cd53eeee0a17db05afa43b4de4aaeced01c7930"
+    },
+    "host/WrosJava.class": {
+      "bytes": 17569,
+      "sha256": "e7b7bbcded7a3610e44f07ad5b312dfa246b7e31764774c1d82ed55843751820"
+    },
+    "host/org/teavm/backend/c/CTarget$FiberIntrinsic.class": {
+      "bytes": 2751,
+      "sha256": "b905819a31dce93d0716ad7c06568e766988f160343b2287973d752c9c828d1c"
+    },
+    "host/org/teavm/backend/c/CTarget.class": {
+      "bytes": 46574,
+      "sha256": "7d32b35340d5e9eb57b28bf9070a56b035e943f5b8dffc1b2cb57ea3b15c1ebf"
+    },
+    "host/org/teavm/backend/c/generate/ClassGenerator$1.class": {
+      "bytes": 2963,
+      "sha256": "44cd6be66b66ed85dea5d4649bd4ec2135bf281ab581d19529cb807d071219b7"
+    },
+    "host/org/teavm/backend/c/generate/ClassGenerator$2.class": {
+      "bytes": 1037,
+      "sha256": "e19d2fd74d245772ac0a1b659b85176552eeabcff5bda57c997f38e5a5fbbae3"
+    },
+    "host/org/teavm/backend/c/generate/ClassGenerator$FieldInitializer.class": {
+      "bytes": 633,
+      "sha256": "517d2e6d9a765478cbfd804dd95ed668a87ed0833483b0d84414caba9368c941"
+    },
+    "host/org/teavm/backend/c/generate/ClassGenerator$HeapDumpField.class": {
+      "bytes": 687,
+      "sha256": "2acbd6314c175dd66dd18c143555d723de06fed7666be34c2323d045b805fb2c"
+    },
+    "host/org/teavm/backend/c/generate/ClassGenerator.class": {
+      "bytes": 50886,
+      "sha256": "03c9063847b35016f203d164ce57a6367f46d02a12a96344d1ca0353e15a1e6d"
+    },
+    "host/org/teavm/backend/c/generate/CodeGenerationVisitor$1.class": {
+      "bytes": 3071,
+      "sha256": "f1c3e5972192fdf82d2ce593bf04c53c7389e487c7627f46da4ad5ee1b98a547"
+    },
+    "host/org/teavm/backend/c/generate/CodeGenerationVisitor$2.class": {
+      "bytes": 4026,
+      "sha256": "df49df24817760125697d20b2d269931cc43e3119ff1524ff987a5d10ab8ecf1"
+    },
+    "host/org/teavm/backend/c/generate/CodeGenerationVisitor$LocationStackEntry.class": {
+      "bytes": 632,
+      "sha256": "a6260933c0343971956b9afa0d6fbe6684bc4f40fe619c1e3c69b0cc958a2f42"
+    },
+    "host/org/teavm/backend/c/generate/CodeGenerationVisitor.class": {
+      "bytes": 45930,
+      "sha256": "e2f1e92c305d8ea592593f1062454f4e1f9d709dc5b6129cbf70ae3fddb1154b"
+    },
+    "host/org/teavm/backend/c/generate/CodeGenerator.class": {
+      "bytes": 7626,
+      "sha256": "ee56066c2b978a64438617c547a746cf984ba478731c6ae17253a7cbf16123f0"
+    },
+    "host/org/teavm/backend/c/generate/GenerationContext.class": {
+      "bytes": 9496,
+      "sha256": "9d4e5a7233c47205482f03352e473f6d6ce60c37f89b0c5c1d1c5c84d488de86"
+    },
+    "host/org/teavm/model/lowlevel/ExceptionHandlingShadowStackContributor$1.class": {
+      "bytes": 1104,
+      "sha256": "ef69ba38314394b7cbb602060bff67c834e865ea5156ffe28c2b147dba206157"
+    },
+    "host/org/teavm/model/lowlevel/ExceptionHandlingShadowStackContributor.class": {
+      "bytes": 19971,
+      "sha256": "369b09a02c137af01292d35eb3d3e497c38614d68a03986123b3c00e5e96df89"
+    },
+    "host/org/teavm/model/lowlevel/ShadowStackTransformer.class": {
+      "bytes": 8661,
+      "sha256": "223ea90e00fa205facd05e8946947ec3efed36382e2062b85f51285d47daf100"
+    },
+    "runtime/org/teavm/classlib/impl/console/Console.class": {
+      "bytes": 2151,
+      "sha256": "2ce425cce4adb845532128aa30ad5bd50e90aa1b279ed727153a1d83593dc0eb"
+    },
+    "runtime/org/teavm/runtime/Allocator.class": {
+      "bytes": 2650,
+      "sha256": "da48a772fec957fe064e33b2fefc0a230de05c9120529c25f7b9f09e2ddc16f2"
+    },
+    "runtime/org/teavm/runtime/GC$Region.class": {
+      "bytes": 397,
+      "sha256": "9f6f62f5822657f9afb4674ad2f84944ab47e82c7d2ed8049d7fd319db3d413f"
+    },
+    "runtime/org/teavm/runtime/GC.class": {
+      "bytes": 30678,
+      "sha256": "0a29facb662e88d59ddb4050dc103611d51fb972234b8b112f8d70b9e55553f3"
+    }
+  }
+}

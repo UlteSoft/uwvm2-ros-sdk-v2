@@ -117,7 +117,7 @@ gb_internal void unpark_all(Parker *p);
 gb_internal u32  thread_current_id(void);
 
 gb_internal void thread_init                     (ThreadPool *pool, Thread *t, isize idx);
-gb_internal void thread_init_and_start           (ThreadPool *pool, Thread *t, isize idx);
+gb_internal void thread_start                    (Thread *t);
 gb_internal void thread_join_and_destroy(Thread *t);
 gb_internal void thread_set_name        (Thread *t, char const *name);
 
@@ -576,9 +576,13 @@ gb_internal gb_inline void yield_thread(void) {
 	__asm__ volatile ("yield" : : : "memory");
 	#endif
 #elif defined(GB_CPU_X86)
-	_mm_pause();
+	__asm__ volatile ("pause" : : : "memory");
 #elif defined(GB_CPU_ARM)
+	#if defined(__aarch64__) || (defined(__ARM_ARCH) && __ARM_ARCH >= 7)
 	__asm__ volatile ("yield" : : : "memory");
+	#else
+	__asm__ volatile ("" : : : "memory");
+	#endif
 #elif defined(GB_CPU_RISCV)
 	// I guess?
 	__asm__ volatile ("nop" : : : "memory");
@@ -646,8 +650,7 @@ gb_internal void thread_init(ThreadPool *pool, Thread *t, isize idx) {
 	thread_init_arenas(t);
 }
 
-gb_internal void thread_init_and_start(ThreadPool *pool, Thread *t, isize idx) {
-	thread_init(pool, t, idx);
+gb_internal void thread_start(Thread *t) {
 	isize stack_size = 1 * 1024 * 1024; // 1 MiB (LLVM takes a lot of stack space)
 
 #if defined(GB_SYSTEM_WINDOWS)

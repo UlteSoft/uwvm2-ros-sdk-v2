@@ -24,6 +24,9 @@
 #include "llvm/ADT/Statistic.h"
 #include "llvm/ADT/StringMap.h"
 #include "llvm/ADT/StringSwitch.h"
+#if LLVM_VERSION_MAJOR >= 21
+#include "llvm/IR/AbstractCallSite.h"
+#endif
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/DataLayout.h"
 #include "llvm/IR/Dominators.h"
@@ -93,12 +96,16 @@ Value* FunctionInfo::promote(CallBase *CB, IRBuilder<> &B, const G2StackAnalysis
   NumGcToStack++;
 
   auto &BB = CB->getCaller()->getEntryBlock();
-  Instruction *Begin = &(*BB.begin());
 
   // FIXME: set alignment on alloca?
-  return new AllocaInst(Ty,
-      BB.getModule()->getDataLayout().getAllocaAddrSpace(),
-      ".nongc_mem", Begin);
+  return new AllocaInst(
+      Ty, BB.getModule()->getDataLayout().getAllocaAddrSpace(), ".nongc_mem",
+#if LLVM_VERSION_MAJOR >= 19
+      BB.begin()
+#else
+      &(*BB.begin())
+#endif
+  );
 }
 
 static bool isKnownLessThan(Value *Val, uint64_t Limit, const G2StackAnalysis &A) {
@@ -344,13 +351,35 @@ static void RemoveCall(CallBase *CB, const G2StackAnalysis &A) {
   // immediately before it. Ideally, we would find a way to not invalidate
   // the dominator tree here.
   if (auto Invoke = dyn_cast<InvokeInst>(static_cast<Instruction *>(CB))) {
+#if   LLVM_VERSION_MAJOR >= 23
+    UncondBrInst::Create(Invoke->getNormalDest(), Invoke->getIterator());
+#elif LLVM_VERSION_MAJOR >= 19
+    BranchInst::Create(Invoke->getNormalDest(), Invoke->getIterator());
+#else
     BranchInst::Create(Invoke->getNormalDest(), Invoke);
+#endif
     Invoke->getUnwindDest()->removePredecessor(CB->getParent());
   }
 
   // Remove the runtime call.
   if (A.CGNode) {
+#if LLVM_VERSION_MAJOR >= 21
+    //FIXME: Look into using `LazyCallGraph` and the new pass manager
+    for (auto I = A.CGNode->begin(); ; I++) {
+      assert(I != A.CGNode->end() && "Cannot find callsite to remove!");
+      if (I->first && *I->first == CB) {
+        A.CGNode->removeCallEdge(I);
+
+        // Remove all references to callback functions if there are any.
+        forEachCallbackFunction(*CB, [=](Function *_CB) {
+          A.CGNode->removeOneAbstractEdgeTo(A.CG->getOrInsertFunction(_CB));
+        });
+        break;
+      }
+    }
+#else
     A.CGNode->removeCallEdgeFor(*CB);
+#endif
   }
   static_cast<Instruction *>(CB)->eraseFromParent();
 }
@@ -582,7 +611,11 @@ static bool mayBeUsedAfterRealloc(Instruction *Def, BasicBlock::iterator Alloc,
 
     // All instructions after the starting point in this block have been
     // accounted for. Look for successors to add to the work list.
+#if LLVM_VERSION_MAJOR >= 23
+    auto *Term = B->getTerminatorOrNull();
+#else
     auto *Term = B->getTerminator();
+#endif
     unsigned SuccCount = Term->getNumSuccessors();
     for (unsigned i = 0; i < SuccCount; i++) {
       BasicBlock *Succ = Term->getSuccessor(i);
@@ -726,7 +759,14 @@ bool isSafeToStackAllocate(BasicBlock::iterator Alloc, Value *V,
       auto B = CB->arg_begin(), E = CB->arg_end();
       for (auto A = B; A != E; ++A) {
         if (A->get() == V) {
+#if LLVM_VERSION_MAJOR >= 21
+          if (!(CB->paramHasAttr(A - B, llvm::Attribute::AttrKind::Captures) &&
+                capturesNothing(
+                    CB->getParamAttr(A - B, llvm::Attribute::AttrKind::Captures)
+                        .getCaptureInfo()))) {
+#else
           if (!CB->paramHasAttr(A - B, llvm::Attribute::AttrKind::NoCapture)) {
+#endif
             // The parameter is not marked 'nocapture' - captured.
             return false;
           }

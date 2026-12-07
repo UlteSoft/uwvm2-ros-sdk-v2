@@ -1,0 +1,26 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm64-unknown-wasi
+P
+
+RN
+
+U system.libm_prefix%s	s-libpre.ads		63169d61 NE OL PU PK
+W system%s		system.ads		system.ali
+
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-libpre.ads		20000101000000 f93cda94 system.libm_prefix%s
+D wasip1.atp		20000101000000 00000000
+G a e
+X 1 system.ads
+65K9*System 173e11 2|34r9 38r5
+X 2 s-libpre.ads
+34K16*Libm_Prefix 1|65k9 2|38l12 38e23
+37a4*Prefix{string}
+

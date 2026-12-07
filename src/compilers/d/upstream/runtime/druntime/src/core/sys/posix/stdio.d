@@ -115,21 +115,21 @@ version (CRuntime_Glibc)
     static if ( __USE_FILE_OFFSET64 )
     {
         int   fgetpos64(FILE*, fpos_t *);
-        alias fgetpos64 fgetpos;
+        alias fgetpos = fgetpos64;
 
         FILE* fopen64(const scope char*, const scope char*);
-        alias fopen64 fopen;
+        alias fopen = fopen64;
 
         FILE* freopen64(const scope char*, const scope char*, FILE*);
-        alias freopen64 freopen;
+        alias freopen = freopen64;
 
         int   fseek(FILE*, c_long, int);
 
         int   fsetpos64(FILE*, const scope fpos_t*);
-        alias fsetpos64 fsetpos;
+        alias fsetpos = fsetpos64;
 
         FILE* tmpfile64();
-        alias tmpfile64 tmpfile;
+        alias tmpfile = tmpfile64;
     }
     else
     {
@@ -154,21 +154,21 @@ else version (CRuntime_UClibc)
     static if ( __USE_FILE_OFFSET64 )
     {
         int   fgetpos64(FILE*, fpos_t *);
-        alias fgetpos64 fgetpos;
+        alias fgetpos = fgetpos64;
 
         FILE* fopen64(const scope char*, const scope char*);
-        alias fopen64 fopen;
+        alias fopen = fopen64;
 
         FILE* freopen64(const scope char*, const scope char*, FILE*);
-        alias freopen64 freopen;
+        alias freopen = freopen64;
 
         int   fseek(FILE*, c_long, int);
 
         int   fsetpos64(FILE*, const scope fpos_t*);
-        alias fsetpos64 fsetpos;
+        alias fsetpos = fsetpos64;
 
         FILE* tmpfile64();
-        alias tmpfile64 tmpfile;
+        alias tmpfile = tmpfile64;
     }
     else
     {
@@ -182,34 +182,38 @@ else version (CRuntime_UClibc)
 }
 else version (CRuntime_Musl)
 {
-    static if ( __USE_FILE_OFFSET64 )
+    int   fgetpos(FILE*, fpos_t *);
+    FILE* fopen(const scope char*, const scope char*);
+    FILE* freopen(const scope char*, const scope char*, FILE*);
+    int   fseek(FILE*, c_long, int);
+    int   fsetpos(FILE*, const scope fpos_t*);
+    FILE* tmpfile();
+
+    static if (__USE_LARGEFILE64)
     {
-        int   fgetpos64(FILE*, fpos_t *);
-        alias fgetpos64 fgetpos;
-
-        FILE* fopen64(const scope char*, const scope char*);
-        alias fopen64 fopen;
-
-        FILE* freopen64(const scope char*, const scope char*, FILE*);
-        alias freopen64 freopen;
-
-        int   fseek(FILE*, c_long, int);
-
-        int   fsetpos64(FILE*, const scope fpos_t*);
-        alias fsetpos64 fsetpos;
-
-        FILE* tmpfile64();
-        alias tmpfile64 tmpfile;
+        alias fgetpos64 = fgetpos;
+        alias fopen64 = fopen;
+        alias freopen64 = freopen;
+        alias fsetpos64 = fsetpos;
+        alias tmpfile64 = tmpfile;
     }
-    else
-    {
-        int   fgetpos(FILE*, fpos_t *);
-        FILE* fopen(const scope char*, const scope char*);
-        FILE* freopen(const scope char*, const scope char*, FILE*);
-        int   fseek(FILE*, c_long, int);
-        int   fsetpos(FILE*, const scope fpos_t*);
-        FILE* tmpfile();
-    }
+}
+else version (CRuntime_WASI)
+{
+    int   fgetpos(FILE*, fpos_t *);
+    FILE* fopen(const scope char*, const scope char*);
+    FILE* freopen(const scope char*, const scope char*, FILE*);
+    int   fseek(FILE*, c_long, int);
+    int   fsetpos(FILE*, const scope fpos_t*);
+
+    deprecated("tmpfile is not defined on WASI")
+    FILE* tmpfile();
+
+    alias fgetpos64 = fgetpos;
+    alias fopen64 = fopen;
+    alias freopen64 = freopen;
+    alias fsetpos64 = fsetpos;
+    alias tmpfile64 = tmpfile;
 }
 else version (Solaris)
 {
@@ -259,6 +263,7 @@ ssize_t getline(char**, size_t*, FILE*);
 char*   gets(char*);
 int     pclose(FILE*);
 FILE*   popen(const scope char*, const scope char*);
+int     renameat(int, const scope char*, int, const scope char*);
 */
 
 version (CRuntime_Glibc)
@@ -268,7 +273,7 @@ version (CRuntime_Glibc)
     static if ( __USE_FILE_OFFSET64 )
     {
         int   fseeko64(FILE*, off_t, int);
-        alias fseeko64 fseeko;
+        alias fseeko = fseeko64;
     }
     else
     {
@@ -278,7 +283,7 @@ version (CRuntime_Glibc)
     static if ( __USE_FILE_OFFSET64 )
     {
         off_t ftello64(FILE*);
-        alias ftello64 ftello;
+        alias ftello = ftello64;
     }
     else
     {
@@ -287,6 +292,7 @@ version (CRuntime_Glibc)
 
     ssize_t getdelim(char**, size_t*, int, FILE*);
     ssize_t getline(char**, size_t*, FILE*);
+    int     renameat(int, const scope char*, int, const scope char*);
 }
 else version (CRuntime_UClibc)
 {
@@ -296,7 +302,7 @@ else version (CRuntime_UClibc)
     static if ( __USE_FILE_OFFSET64 )
     {
         int   fseeko64(FILE*, off_t, int);
-        alias fseeko64 fseeko;
+        alias fseeko = fseeko64;
     }
     else
     {
@@ -306,7 +312,7 @@ else version (CRuntime_UClibc)
     static if ( __USE_FILE_OFFSET64 )
     {
         off_t ftello64(FILE*);
-        alias ftello64 ftello;
+        alias ftello = ftello64;
     }
     else
     {
@@ -315,33 +321,38 @@ else version (CRuntime_UClibc)
 
     ssize_t getdelim(char**, size_t*, int, FILE*);
     ssize_t getline(char**, size_t*, FILE*);
+    int     renameat(int, const scope char*, int, const scope char*);
 }
 else version (CRuntime_Musl)
 {
     enum L_ctermid = 20;
 
-    static if ( __USE_FILE_OFFSET64 )
-    {
-        int   fseeko64(FILE*, off_t, int);
-        alias fseeko64 fseeko;
-    }
-    else
-    {
-        int   fseeko(FILE*, off_t, int);
-    }
+    int   fseeko(FILE*, off_t, int);
+    off_t ftello(FILE*);
 
-    static if ( __USE_FILE_OFFSET64 )
+    static if (__USE_LARGEFILE64)
     {
-        off_t ftello64(FILE*);
-        alias ftello64 ftello;
-    }
-    else
-    {
-        off_t ftello(FILE*);
+        alias fseeko64 = fseeko;
+        alias ftello64 = ftello;
     }
 
     ssize_t getdelim(char**, size_t*, int, FILE*);
     ssize_t getline(char**, size_t*, FILE*);
+    int     renameat(int, const scope char*, int, const scope char*);
+}
+else version (CRuntime_WASI)
+{
+    enum L_ctermid = 20;
+
+    int   fseeko(FILE*, off_t, int);
+    off_t ftello(FILE*);
+
+    alias fseeko64 = fseeko;
+    alias ftello64 = ftello;
+
+    ssize_t getdelim(char**, size_t*, int, FILE*);
+    ssize_t getline(char**, size_t*, FILE*);
+    int     renameat(int, const scope char*, int, const scope char*);
 }
 else version (CRuntime_Bionic)
 {
@@ -350,7 +361,7 @@ else version (CRuntime_Bionic)
     static if ( __USE_FILE_OFFSET64 )
     {
         int   fseeko64(FILE*, off_t, int);
-        alias fseeko64 fseeko;
+        alias fseeko = fseeko64;
     }
     else
     {
@@ -360,7 +371,7 @@ else version (CRuntime_Bionic)
     static if ( __USE_FILE_OFFSET64 )
     {
         off_t ftello64(FILE*);
-        alias ftello64 ftello;
+        alias ftello = ftello64;
     }
     else
     {
@@ -369,6 +380,7 @@ else version (CRuntime_Bionic)
 
     ssize_t getdelim(char**, size_t*, int, FILE*);
     ssize_t getline(char**, size_t*, FILE*);
+    int     renameat(int, const scope char*, int, const scope char*);
 }
 else version (Darwin)
 {
@@ -379,6 +391,7 @@ else version (Darwin)
 
     ssize_t getdelim(char**, size_t*, int, FILE*);
     ssize_t getline(char**, size_t*, FILE*);
+    int     renameat(int, const scope char*, int, const scope char*);
 }
 else version (FreeBSD)
 {
@@ -393,6 +406,7 @@ else version (FreeBSD)
     {
         ssize_t getdelim(char**, size_t*, int, FILE*);
         ssize_t getline(char**, size_t*, FILE*);
+        int     renameat(int, const scope char*, int, const scope char*);
     }
 }
 else version (NetBSD)
@@ -414,6 +428,7 @@ else version (OpenBSD)
 
     ssize_t getdelim(char**, size_t*, int, FILE*);
     ssize_t getline(char**, size_t*, FILE*);
+    int     renameat(int, const scope char*, int, const scope char*);
 }
 else version (DragonFlyBSD)
 {
@@ -424,6 +439,7 @@ else version (DragonFlyBSD)
 
     ssize_t getdelim(char**, size_t*, int, FILE*);
     ssize_t getline(char**, size_t*, FILE*);
+    int     renameat(int, const scope char*, int, const scope char*);
 }
 else version (Solaris)
 {
@@ -452,6 +468,7 @@ else version (Solaris)
 
     ssize_t getdelim(char**, size_t*, int, FILE*);
     ssize_t getline(char**, size_t*, FILE*);
+    int     renameat(int, const scope char*, int, const scope char*);
 }
 else version (Posix)
 {
@@ -463,8 +480,13 @@ char*  ctermid(char*);
 FILE*  fdopen(int, const scope char*);
 int    fileno(FILE*);
 char*  gets(char*);
-int    pclose(FILE*);
-FILE*  popen(const scope char*, const scope char*);
+
+version (CRuntime_WASI) {}
+else
+{
+    int    pclose(FILE*);
+    FILE*  popen(const scope char*, const scope char*);
+}
 
 
 // memstream functions are conforming to POSIX.1-2008.  These functions are
@@ -482,6 +504,8 @@ else version (CRuntime_UClibc)
     version = HaveMemstream;
 // http://git.musl-libc.org/cgit/musl/commit/src/stdio/open_memstream.c?id=b158b32a44d56ef20407d4285b58180447ffff1f
 else version (CRuntime_Musl)
+    version = HaveMemstream;
+else version (CRuntime_WASI)
     version = HaveMemstream;
 
 version (HaveMemstream)
@@ -516,6 +540,16 @@ version (CRuntime_Glibc)
     int    putchar_unlocked(int);
 }
 else version (CRuntime_Musl)
+{
+    void   flockfile(FILE*);
+    int    ftrylockfile(FILE*);
+    void   funlockfile(FILE*);
+    int    getc_unlocked(FILE*);
+    int    getchar_unlocked();
+    int    putc_unlocked(int, FILE*);
+    int    putchar_unlocked(int);
+}
+else version (CRuntime_WASI)
 {
     void   flockfile(FILE*);
     int    ftrylockfile(FILE*);
@@ -616,7 +650,11 @@ va_list (defined in core.stdc.stdarg)
 char*  tempnam(const scope char*, const scope char*);
 */
 
-char*  tempnam(const scope char*, const scope char*);
+version (CRuntime_WASI) {}
+else
+{
+    char*  tempnam(const scope char*, const scope char*);
+}
 
 version (CRuntime_Glibc)
 {

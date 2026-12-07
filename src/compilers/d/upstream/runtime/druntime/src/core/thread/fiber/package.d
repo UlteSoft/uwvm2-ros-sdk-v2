@@ -11,6 +11,10 @@
 
 module core.thread.fiber;
 
+// No Fiber support on WebAssembly (arch issue)
+// TODO: Investigate Wasm `stack-switching` proposal as solution
+version(WebAssembly) {} else:
+
 import core.thread.context;
 import core.thread.fiber.base : fiber_entryPoint, FiberBase;
 import core.thread.threadbase;
@@ -924,8 +928,18 @@ protected:
         }
         else
         {
-            version (Posix) import core.sys.posix.sys.mman : MAP_ANON, MAP_FAILED, MAP_PRIVATE, mmap,
-                mprotect, PROT_NONE, PROT_READ, PROT_WRITE;
+            version (Posix)
+            {
+                static import core.sys.posix.sys.mman;
+                static if (__traits(compiles, core.sys.posix.sys.mman.mmap))
+                {
+                    import core.sys.posix.sys.mman : MAP_ANON, MAP_FAILED, MAP_PRIVATE, mmap,
+                        mprotect, PROT_NONE, PROT_READ, PROT_WRITE;
+                }
+                static import core.sys.posix.stdlib;
+                static if (__traits(compiles, core.sys.posix.stdlib.valloc))
+                    import core.sys.posix.stdlib : valloc;
+            }
             version (OpenBSD) import core.sys.posix.sys.mman : MAP_STACK;
 
             static if ( __traits( compiles, ucontext_t ) )
@@ -1293,7 +1307,16 @@ protected:
         {
             push( 0x00000000_00000000 );                            // Return address of fiber_entryPoint call
             push( cast(size_t) &fiber_entryPoint );                 // RIP
-            push( cast(size_t) m_ctxt.bstack );                     // RBP
+            version (OSX)
+            {
+                // backtrace() needs this to be null to terminate
+                // the stack walk on macOS x86_64
+                push( 0x00000000_00000000 );                        // RBP
+            }
+            else
+            {
+                push( cast(size_t) m_ctxt.bstack );                 // RBP
+            }
             push( 0x00000000_00000000 );                            // RBX
             push( 0x00000000_00000000 );                            // R12
             push( 0x00000000_00000000 );                            // R13
@@ -1638,7 +1661,9 @@ protected:
         }
         else static if ( __traits( compiles, ucontext_t ) )
         {
-            getcontext( &m_utxt );
+            const status = getcontext( &m_utxt );
+            assert( status == 0 );
+
             m_utxt.uc_stack.ss_sp   = m_pmem;
             m_utxt.uc_stack.ss_size = m_size;
             makecontext( &m_utxt, &fiber_entryPoint, 0 );

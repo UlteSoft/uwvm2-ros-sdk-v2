@@ -1,6 +1,12 @@
 {
   "bootstrap": "https://github.com/tinygo-org/tinygo/releases/download/v0.38.0/tinygo0.38.0.linux-amd64.tar.gz",
   "commit": "733a17d470870afc9c821524ce291ec5062d682b",
+  "frontend_files": {
+    "builder/build.go": "7d62ed69df49bd90e2251ef53c641a6be463fd0a16f8f4464d9ccd0296567f80",
+    "compileopts/config.go": "01118706c53abfb951dbfdf22ee2a728436cf8dcb0a041556223af38a029cd60",
+    "compiler/defer.go": "08bdb5444b65baa0b93812785732bd76586f487b1a1a99aa3c67d8e08461eb85",
+    "compiler/symbol.go": "4b47eab2123b0363c83b4347d6b98a4a3480daca602497dfafc936a06f02bc52"
+  },
   "frontend_llvm": {
     "branch": "xtensa_release_19.1.2",
     "commit": "510a078c1ad4aee4460818bcb38ff0ba3fbf6a83",
@@ -8,12 +14,15 @@
     "tree": "66f80f04a78c41c1c4f4081511e9d3c3ceccd6b8"
   },
   "license": "upstream/LICENSE",
-  "local_changes": "Wasm conservative GC tag and lifetime management, Preview1 runtime IO/clocks, and terminal panic dispatch. prepare_ir.cpp attaches target policy before LLVM object generation. Binary mode uses the pinned TinyGo release. Source mode builds the frontend with the upstream GNUmakefile, the vendored Espressif LLVM sources and the Go dependencies listed in frontend/sources.json.",
+  "local_changes": "Native TinyGo frontend with wasm32 and wasm64 Preview1 targets. WROS LLVM 23 lowers the selected ADM and MTE properties. TinyGo's allocator and collector retain allocation tags across object access and retire them during sweeping.",
   "local_files": {
-    "src/runtime/arch_tinygowasm.go": "818ce316afec2567cd264e41d1d90e42dfa6e54eeb2ac9a010392499704334d9",
+    "src/runtime/arch_tinygowasm.go": "cf48ca1f70fc3048d903de17c0dd28d895f49a40a758c5ee5591c1f7f0d2b701",
+    "src/runtime/arch_tinygowasm_memory32.go": "3f1192b3a12b6a64e9fcf5e3403ac3092c572149390d83c24c11cd59d50176ac",
+    "src/runtime/arch_tinygowasm_memory64.go": "502ca900e48eb3b53f1c68232f9508fc9b1c8e5fd30ab67a94a9199181e0dee4",
+    "src/runtime/asm_tinygowasm.S": "a4933d82eb5d59a97dfe0422ca546925a8f8b4d12755eaa800a452edb601b41d",
     "src/runtime/gc_blocks.go": "04faec361d4fe967674cdda863ae67b661605f9bb70c7ce950b0a22cc860cb8e",
-    "src/runtime/gc_blocks_wros.go": "9ab109f353f15d151989e27428830fc7a931e6a4801f07dc01a0dc4595190bf4",
-    "src/runtime/gc_wros.go": "7db0e74c1bf39a49a8ae5c0f76db95f375df4df3107e8f6851eda956247cf8fa",
+    "src/runtime/gc_blocks_wros.go": "f75161b0b2e4c80d21be23f31c394dbc4983c8a986af19572eb7f2258fe80c2c",
+    "src/runtime/gc_wros.go": "20bc42836a57ecff603789fd9f425e22664e47e27c964b6611fcb853344dd61e",
     "src/runtime/gc_wros_default.go": "5a59d513c80aa355b2ad9abbfb7d1a16135b592c413824ef7b7ea2c3fe06f7c9",
     "src/runtime/panic.go": "4018d59fe05e256fb76665b3c13dd944370cf99c6b29578edf150aac6b82d425",
     "src/runtime/panic_unwind.go": "2053681cdf0ede6d324df16e3eb8ebb9fcf5b581c7484c439d5976493c6f65aa",
@@ -21,8 +30,10 @@
     "src/runtime/panic_wros_default.go": "dc8a4dd6551951bb100d6fb9973930fc52e8919d1375069371750960fb14412e",
     "src/runtime/runtime_tinygowasm.go": "4acf6c1c22c14d039ed627657890314cd22ce978894e81532ddfe4bbdd7b4030",
     "src/runtime/runtime_wasip1.go": "9d00df5d62ea5b6726603e91308fa3e342bc8f7cc2e883a1b84d7d09b57c89a9",
-    "src/runtime/runtime_wros_io.go": "1a84fc39359e9bfbbcb22ad966d4fd64c1caa349e84f5f660a47288c86b2016a",
-    "src/runtime/runtime_wros_wasip1.go": "a79fcea1a0f3b727651a2d9fc9a5aacd660af352c778eb9d7dd89c600b2a9eb6"
+    "src/runtime/runtime_wros_io.go": "eb95d550c0ad19254aa6f3d47641d0b80be839387ba3ed26add7d63e2705ca0d",
+    "src/runtime/runtime_wros_wasip1.go": "cf75d1362cf7bf573934ee49a59aadf53bfe91611d9b4d92afa2f73228fc179b",
+    "targets/wros-wasip1-memory64.json": "efee7c8398e5c821de135727e2a4448c37818ef329882e7bdc6189a72a7fe842",
+    "targets/wros-wasip1.json": "7db0e5f15723a1897949934f78d966aec9041e5d8c4d2b9ca6998e2c58a51e46"
   },
   "origin": "https://github.com/tinygo-org/tinygo",
   "submodules": {

@@ -26,6 +26,16 @@
   "verification": "Selected Git blobs are byte-identical to the listed revisions. The current driver uses the release distribution. An offline bootstrap rebuild of the host compiler is pending.",
   "sdk_integration": [
     "driver.py",
-    "compile.cjs"
-  ]
+    "project.mjs",
+    "compile.mjs",
+    "compile.cjs",
+    "install_host.py",
+    "debian-hosts.json"
+  ],
+  "build_host": {
+    "package": "Debian quickjs",
+    "version": "2025.04.26-1",
+    "manifest": "debian-hosts.json",
+    "role": "Runs the unmodified TypeScript 5.9.3 compiler at project build time."
+  }
 }

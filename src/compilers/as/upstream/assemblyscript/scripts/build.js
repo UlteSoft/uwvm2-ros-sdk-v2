@@ -14,11 +14,13 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 const watch = process.argv[2] === "--watch";
 
 function prelude(name) {
+  const epoch = process.env.SOURCE_DATE_EPOCH;
+  const year = epoch === undefined ? new Date().getFullYear() : new Date(Number(epoch) * 1000).getUTCFullYear();
   return [
     "/**\n",
     " * @license\n",
     " * ", name, "\n",
-    " * Copyright ", new Date().getFullYear().toString(), " Daniel Wirtz / The AssemblyScript Authors\n",
+    " * Copyright ", year.toString(), " Daniel Wirtz / The AssemblyScript Authors\n",
     " * SPDX-License-Identifier: Apache-2.0\n",
     " */"
   ].join("");

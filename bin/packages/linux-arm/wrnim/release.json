@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "host": "linux-arm",
+  "source": "dbd378461c7f7de30018abf848f9b9aa61cc8278",
+  "packages": {
+    "wrnim-lower": {
+      "format": "tar.xz",
+      "member": "wrnim-lower",
+      "compressed_bytes": 1821568,
+      "compressed_sha256": "0d299f7d0b7d4dae503f324202ce6d88b4d33d6b169b00916fc7218d73c5ccb1",
+      "bytes": 6382196,
+      "sha256": "7422a3304bf18b7eda4c945430a911c88059a419a9dfd8e1202a4826323624d9",
+      "host": "linux-arm",
+      "path": "bin/packages/linux-arm/wrnim/wrnim-lower-0d299f7d0b7d4dae503f.tar.xz"
+    }
+  },
+  "startup_archives": true,
+  "startup_c_compiler_sha256": "01e943174d706ca3f66746ae887947f64d0bb016fcb3af3500e3b91f94501b53"
+}

@@ -945,10 +945,13 @@ int Rcons_vprintf(const char *format, va_list arg)
 #else
     if(res >= R_BUFSIZE) { /* res is the desired output length */
 	usedRalloc = TRUE;
-	/* dummy_vfprintf protects against `res` being counted short; we do not
-	   do that here */
-	p = R_alloc(res+1, sizeof(char));
-	vnsprintf(p, res + 1, format, arg);
+	size_t size = (size_t) res + 1;
+	p = R_alloc(size, sizeof(char));
+	res = Rvsnprintf_mbcs(p, size, format, arg);
+	if (res < 0 || (size_t) res >= size) {
+	    if (res < 0) p = buf;
+	    warning(_("printing of extremely long output is truncated"));
+	}
     } else if(res < 0) {
 	/* Some non-C99 conforming vsnprintf implementations return -1 on
 	   truncation instead of only on error. */

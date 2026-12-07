@@ -89,12 +89,22 @@ TEXT runtime·osyield(SB), NOSPLIT, $0-0
 TEXT runtime·currentMemory(SB), NOSPLIT, $0
 	Get SP
 	CurrentMemory
-	I32Store ret+0(FP)
+#ifndef GOWASM_memory64
+	I64ExtendI32U
+#endif
+	I64Store ret+0(FP)
 	RET
 
 TEXT runtime·growMemory(SB), NOSPLIT, $0
 	Get SP
+#ifdef GOWASM_memory64
+	I64Load pages+0(FP)
+#else
 	I32Load pages+0(FP)
+#endif
 	GrowMemory
-	I32Store ret+8(FP)
+#ifndef GOWASM_memory64
+	I64ExtendI32S // Preserve the failure sentinel of -1.
+#endif
+	I64Store ret+8(FP)
 	RET

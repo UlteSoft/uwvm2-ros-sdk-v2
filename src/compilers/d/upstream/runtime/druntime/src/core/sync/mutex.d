@@ -100,7 +100,8 @@ class Mutex :
                 abort("Error: pthread_mutex_init failed.");
         }
 
-        m_proxy.link = this;
+        auto self = cast(Mutex) this;
+        self.m_proxy.link = self;
         this.__monitor = cast(void*) &m_proxy;
     }
 
@@ -183,13 +184,14 @@ class Mutex :
     final void lock_nothrow(this Q)() nothrow @trusted @nogc
         if (is(Q == Mutex) || is(Q == shared Mutex))
     {
+        auto self = cast(Mutex) this;
         version (Windows)
         {
-            EnterCriticalSection(&m_hndl);
+            EnterCriticalSection(&self.m_hndl);
         }
         else version (Posix)
         {
-            if (pthread_mutex_lock(&m_hndl) == 0)
+            if (pthread_mutex_lock(&self.m_hndl) == 0)
                 return;
 
             SyncError syncErr = cast(SyncError) __traits(initSymbol, SyncError).ptr;
@@ -221,13 +223,14 @@ class Mutex :
     final void unlock_nothrow(this Q)() nothrow @trusted @nogc
         if (is(Q == Mutex) || is(Q == shared Mutex))
     {
+        auto self = cast(Mutex) this;
         version (Windows)
         {
-            LeaveCriticalSection(&m_hndl);
+            LeaveCriticalSection(&self.m_hndl);
         }
         else version (Posix)
         {
-            if (pthread_mutex_unlock(&m_hndl) == 0)
+            if (pthread_mutex_unlock(&self.m_hndl) == 0)
                 return;
 
             SyncError syncErr = cast(SyncError) __traits(initSymbol, SyncError).ptr;
@@ -263,13 +266,14 @@ class Mutex :
     final bool tryLock_nothrow(this Q)() nothrow @trusted @nogc
         if (is(Q == Mutex) || is(Q == shared Mutex))
     {
+        auto self = cast(Mutex) this;
         version (Windows)
         {
-            return TryEnterCriticalSection(&m_hndl) != 0;
+            return TryEnterCriticalSection(&self.m_hndl) != 0;
         }
         else version (Posix)
         {
-            return pthread_mutex_trylock(&m_hndl) == 0;
+            return pthread_mutex_trylock(&self.m_hndl) == 0;
         }
     }
 
@@ -305,6 +309,8 @@ package:
 ///
 /* @safe nothrow -> see druntime PR 1726 */
 // Test regular usage.
+version (WASI) {} // WASI is single-threaded
+else
 unittest
 {
     import core.thread : Thread;
@@ -374,12 +380,13 @@ unittest
     // Verify that the underlying implementation has been destroyed by checking
     // that locking is not possible. This assumes that the underlying
     // implementation is well behaved and makes the object non-lockable upon
-    // destruction. The Bionic, DragonFly, Musl, and Solaris C runtimes don't
-    // appear to do so, so skip this test.
+    // destruction. The Bionic, DragonFly, Musl, Solaris, and WASI C runtimes
+    // don't appear to do so, so skip this test.
     version (CRuntime_Bionic) {} else
     version (CRuntime_Musl) {} else
     version (DragonFlyBSD) {} else
     version (Solaris) {} else
+    version (CRuntime_WASI) {} else
     assert(!mtx.tryLock_nothrow());
 
     free(cast(void*) mtx);
@@ -398,6 +405,8 @@ unittest
     m.unlock();
 }
 
+version (WASI) {} // WASI is single-threaded
+else
 unittest
 {
     import core.thread;

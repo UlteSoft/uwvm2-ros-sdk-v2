@@ -1,0 +1,12 @@
+set_project("kuka-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("kuka-observation")
+    set_kind("binary")
+    set_language("php")
+    set_ros_platform("kuka")
+    set_wros_entry("main.php")
+    add_files("main.php")
+    set_wros_test_queries("php-runtime")
+    add_wros_tests("int", "aot")
+target_end()

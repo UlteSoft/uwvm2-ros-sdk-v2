@@ -2587,6 +2587,20 @@ do_runtime_invoke (MonoMethod *method, void *obj, void **params, MonoObject **ex
 	return result;
 }
 
+typedef struct _InvokeNullableStorage {
+	struct _InvokeNullableStorage *next;
+	void *value;
+} InvokeNullableStorage;
+
+static gpointer
+invoke_root_alloc (size_t size, MonoError *error)
+{
+	gpointer storage = mono_gc_alloc_fixed (size, MONO_GC_DESCRIPTOR_NULL, MONO_ROOT_SOURCE_REFLECTION, NULL, "Runtime invoke arguments");
+	if (!storage)
+		mono_error_set_out_of_memory (error, "Could not allocate runtime invocation arguments");
+	return storage;
+}
+
 /**
  * mono_runtime_invoke:
  * \param method method to invoke
@@ -2622,12 +2636,15 @@ do_runtime_invoke (MonoMethod *method, void *obj, void **params, MonoObject **ex
 MonoObject*
 mono_runtime_invoke (MonoMethod *method, void *obj, void **params, MonoObject **exc)
 {
-	MonoObject *res;
+	MonoObject *res = NULL;
 	MONO_ENTER_GC_UNSAFE;
 	ERROR_DECL (error);
 	gboolean has_byref_nullables = FALSE;
+	InvokeNullableStorage *nullables = NULL;
 	void **params_copy = NULL;
 	void **params_arg;
+	if (exc)
+		*exc = NULL;
 
 	MonoMethodSignature *sig = mono_method_signature_internal (method);
 	for (int i = 0; i < sig->param_count; i++) {
@@ -2635,7 +2652,20 @@ mono_runtime_invoke (MonoMethod *method, void *obj, void **params, MonoObject **
 		if (t->type == MONO_TYPE_GENERICINST && m_type_data_get_generic_class_unchecked (t)->container_class == mono_defaults.generic_nullable_class) {
 			MonoClass *klass = mono_class_from_mono_type_internal (t);
 			MonoObject *boxed_vt = (MonoObject*)params [i];
-			gpointer nullable_vt = g_alloca (mono_class_value_size (klass, NULL));
+			if (!params_copy) {
+				params_copy = (void **)invoke_root_alloc (sig->param_count * sizeof (void*), error);
+				goto_if_nok (error, done);
+				memcpy (params_copy, params, sig->param_count * sizeof (void*));
+			}
+
+			// Nullable<T> may itself contain managed references. Keep the
+			// temporary pinned and visible to the collector during invocation.
+			gpointer nullable_vt = invoke_root_alloc (mono_class_value_size (klass, NULL), error);
+			goto_if_nok (error, done);
+			InvokeNullableStorage *owned = g_new (InvokeNullableStorage, 1);
+			owned->value = nullable_vt;
+			owned->next = nullables;
+			nullables = owned;
 
 			gpointer unboxed_vt;
 			if (boxed_vt)
@@ -2644,10 +2674,6 @@ mono_runtime_invoke (MonoMethod *method, void *obj, void **params, MonoObject **
 				unboxed_vt = NULL;
 
 			mono_nullable_init_unboxed (nullable_vt, unboxed_vt, klass);
-			if (!params_copy) {
-				params_copy = g_alloca (sig->param_count * sizeof (void*));
-				memcpy (params_copy, params, sig->param_count * sizeof (void*));
-			}
 			params_copy [i] = nullable_vt;
 			if (m_type_is_byref (t))
 				has_byref_nullables = TRUE;
@@ -2661,14 +2687,10 @@ mono_runtime_invoke (MonoMethod *method, void *obj, void **params, MonoObject **
 
 	if (exc) {
 		res = mono_runtime_try_invoke (method, obj, params_arg, exc, error);
-		if (*exc == NULL && !is_ok(error)) {
-			*exc = (MonoObject*) mono_error_convert_to_exception (error);
-		} else
-			mono_error_cleanup (error);
 	} else {
 		res = mono_runtime_invoke_checked (method, obj, params_arg, error);
-		mono_error_raise_exception_deprecated (error); /* OK to throw, external only without a good alternative */
 	}
+	goto_if_nok (error, done);
 
 	if (has_byref_nullables) {
 		// The params_args will contain the ref to the modified nullable. We need
@@ -2679,10 +2701,28 @@ mono_runtime_invoke (MonoMethod *method, void *obj, void **params, MonoObject **
 				MonoClass *klass = mono_class_from_mono_type_internal (t);
 				gpointer nullable_vt = params_arg [i];
 				params [i] = mono_nullable_box (nullable_vt, klass, error);
+				goto_if_nok (error, done);
 			}
 		}
 	}
 
+done:
+	while (nullables) {
+		InvokeNullableStorage *current = nullables;
+		nullables = current->next;
+		mono_gc_free_fixed (current->value);
+		g_free (current);
+	}
+	if (params_copy)
+		mono_gc_free_fixed (params_copy);
+	if (!is_ok (error)) {
+		if (!exc)
+			mono_error_raise_exception_deprecated (error); /* OK to throw, external only without a good alternative */
+		else if (*exc)
+			mono_error_cleanup (error);
+		else
+			*exc = (MonoObject*)mono_error_convert_to_exception (error);
+	}
 	MONO_EXIT_GC_UNSAFE;
 	return res;
 }
@@ -5059,8 +5099,10 @@ mono_runtime_invoke_array (MonoMethod *method, void *obj, MonoArray *params,
 	MONO_ENTER_GC_UNSAFE;
 	ERROR_DECL (error);
 	gpointer *pa = NULL;
+	gpointer small_args [16];
 	MonoMethodSignature *sig = mono_method_signature_internal (method);
 	gboolean has_byref_nullables = FALSE;
+	gboolean raise_error = FALSE;
 	int param_count = sig->param_count;
 
 	// This method has similar behavior as mono_runtime_try_invoke_byrefs. The only
@@ -5070,7 +5112,9 @@ mono_runtime_invoke_array (MonoMethod *method, void *obj, MonoArray *params,
 	// to what is required by the runtime invoke wrapper.
 
 	if (param_count) {
-		pa = g_newa (gpointer, param_count);
+		pa = param_count <= (int)G_N_ELEMENTS (small_args) ? small_args
+			: (gpointer *)invoke_root_alloc (param_count * sizeof (gpointer), error);
+		goto_if_nok (error, return_error);
 		for (int i = 0; i < sig->param_count; i++) {
 			MonoType *t = sig->params [i];
 			pa [i] = invoke_array_extract_argument (params, i, t, &has_byref_nullables, error);
@@ -5099,7 +5143,10 @@ mono_runtime_invoke_array (MonoMethod *method, void *obj, MonoArray *params,
 		}
 	} else {
 		invoke_res = mono_runtime_invoke_checked (method, obj, pa, error);
-		mono_error_raise_exception_deprecated (error); /* OK to throw, external only without a good alternative */
+		if (!is_ok (error)) {
+			raise_error = TRUE;
+			goto return_error;
+		}
 	}
 
 	if (!res)
@@ -5129,6 +5176,10 @@ return_error:
 	if (exc)
 		*exc = (MonoObject*)mono_error_convert_to_exception (error);
 return_res:
+	if (pa && pa != small_args)
+		mono_gc_free_fixed (pa);
+	if (raise_error)
+		mono_error_raise_exception_deprecated (error); /* OK to throw, external only without a good alternative */
 	MONO_EXIT_GC_UNSAFE;
 	return res;
 }
@@ -5190,10 +5241,13 @@ mono_runtime_try_invoke_byrefs (MonoMethod *method, void *obj, gpointer *params_
 	MonoMethodSignature *sig = mono_method_signature_internal (method);
 	int params_length = sig->param_count;
 	gpointer *pa = NULL;
+	gpointer small_args [16];
 	MonoObject *res;
 
 	if (params_length > 0) {
-		pa = g_newa (gpointer, params_length);
+		pa = params_length <= (int)G_N_ELEMENTS (small_args) ? small_args
+			: (gpointer *)invoke_root_alloc (params_length * sizeof (gpointer), error);
+		goto_if_nok (error, exit_null);
 		for (int i = 0; i < params_length; i++) {
 			MonoType *t = sig->params [i];
 			pa [i] = invoke_byrefs_extract_argument (params_byref, i, t);
@@ -5231,6 +5285,8 @@ mono_runtime_try_invoke_byrefs (MonoMethod *method, void *obj, gpointer *params_
 exit_null:
 	res = NULL;
 exit:
+	if (pa && pa != small_args)
+		mono_gc_free_fixed (pa);
 	return res;
 }
 
@@ -5728,8 +5784,8 @@ mono_array_clone_in_domain (MonoArrayHandle array_handle, MonoError *error)
 		size *= mono_array_element_size (klass);
 	} else {
 		guint8 klass_rank = m_class_get_rank (klass);
-		uintptr_t *sizes = g_newa (uintptr_t, klass_rank);
-		intptr_t *lower_bounds = g_newa (intptr_t, klass_rank);
+		uintptr_t sizes [UINT8_MAX];
+		intptr_t lower_bounds [UINT8_MAX];
 		size = mono_array_element_size (klass);
 		for (int i = 0; i < klass_rank; ++i) {
 			sizes [i] = array_bounds [i].length;

@@ -533,7 +533,7 @@ struct Asm_amd64 {
 	// Companion run index: ENCODE_RUNS[mnemonic] -> contiguous run in ENCODE_FORMS.
 	struct EncodeRun {
 		u32 start; // start index in ENCODE_FORMS
-		u32 count; // number of forms for this mnemonic
+		i32 count; // number of forms for this mnemonic
 	};
 
 

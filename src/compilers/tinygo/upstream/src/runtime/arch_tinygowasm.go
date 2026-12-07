@@ -9,7 +9,7 @@ import (
 const GOARCH = "wasm"
 
 // The bitness of the CPU (e.g. 8, 32, 64).
-const TargetBits = 32
+const TargetBits = 8 * unsafe.Sizeof(uintptr(0))
 
 const deferExtraRegs = 0
 
@@ -40,21 +40,6 @@ const (
 	wasmPageSize = 64 * 1024
 )
 
-// wasm_memory_size invokes the "memory.size" instruction, which returns the
-// current size to the memory at the given index (always wasmMemoryIndex), in
-// pages.
-//
-//export llvm.wasm.memory.size.i32
-func wasm_memory_size(index int32) int32
-
-// wasm_memory_grow invokes the "memory.grow" instruction, which attempts to
-// increase the size of the memory at the given index (always wasmMemoryIndex),
-// by the delta (in pages). This returns the previous size on success of -1 on
-// failure.
-//
-//export llvm.wasm.memory.grow.i32
-func wasm_memory_grow(index int32, delta int32) int32
-
 var (
 	// heapStart is the current memory offset which starts the heap. The heap
 	// extends from this offset until heapEnd (exclusive).
@@ -84,11 +69,11 @@ func getCurrentStackPointer() uintptr
 func growHeap() bool {
 	// Grow memory by the available size, which means the heap size is doubled.
 	memorySize := wasm_memory_size(wasmMemoryIndex)
-	if wrosTaggedHeap && memorySize > (1<<28)/(2*wasmPageSize) {
+	if memorySize > ^uintptr(0)/wasmPageSize/2 {
 		return false
 	}
 	result := wasm_memory_grow(wasmMemoryIndex, memorySize)
-	if result == -1 {
+	if result == ^uintptr(0) {
 		// Grow failed.
 		return false
 	}

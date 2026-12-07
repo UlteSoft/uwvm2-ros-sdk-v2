@@ -3,9 +3,6 @@
   "url": "https://bellard.org/quickjs/quickjs-2026-06-04.tar.xz",
   "archive": "quickjs-2026-06-04.tar.xz",
   "archive_sha256": "b376e839b322978313d929fd20663b11ba58b75df5a46c126dd19ea2fa70ad2a",
-  "patch": "official-source.patch.xz",
-  "patch_sha256": "a028d3a6c178d8fce6560152563e9b1fb48811cd05ef6bced44711f8f3d2595f",
-  "patch_bytes": 3706252,
   "files": {
     "LICENSE": {
       "source_sha256": "598fd7fc928e4350abce36e337ba5a1346923c5c692f5be92c3d8e29ddd7c18d",
@@ -65,7 +62,7 @@
     },
     "quickjs.c": {
       "source_sha256": "a00762d2eee42316cecbc9c15efc4549b715ec500461845cd91b2a6c38190d08",
-      "sdk_sha256": "13c18837b29fd7b63b3c4f99ef1c9bfae080625cd273a1bbca4fd2de4d41500c"
+      "sdk_sha256": "2ab05715ea626a63378db0538df27b036fed3d05eed68f324ebde318164e12f1"
     },
     "quickjs.h": {
       "source_sha256": "2165f47772af9faee1798999a599fa9de850d1bf0259502dade1c25d4a588316",

@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
         return 2;
     unsigned mode = (unsigned)(argv[1][0] - '0'), delta = 0;
     for (const char *p = argv[2]; *p; ++p) {
-        if (*p < '0' || *p > '9' || (delta = delta * 10 + (unsigned)(*p - '0')) > 255)
+        if (*p < '0' || *p > '9' || (delta = delta * 10 + (unsigned)(*p - '0')) > 15)
             return 2;
     }
     if (mode < 4) {

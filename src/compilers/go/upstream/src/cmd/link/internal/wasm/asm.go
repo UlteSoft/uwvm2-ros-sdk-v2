@@ -165,6 +165,15 @@ func asmb2(ctxt *ld.Link, ldr *loader.Loader) {
 			if r.Type() == objabi.R_WASMIMPORT {
 				if wsym := ldr.WasmImportSym(fn); wsym != 0 {
 					wi := readWasmImport(ldr, wsym)
+					// Widen the standard library's Preview1 imports together
+					// with its imported records and slice sizes. User imports
+					// keep the exact module and name requested in the source.
+					if buildcfg.GOWASM.Memory64 && wi.Module == "wasi_snapshot_preview1" {
+						switch ldr.SymPkg(fn) {
+						case "runtime", "syscall", "internal/syscall/unix":
+							wi.Name += "_wasm64"
+						}
+					}
 					hostImportMap[fn] = int64(len(hostImports))
 					hostImports = append(hostImports, &wasmFunc{
 						Module: wi.Module,
@@ -260,7 +269,10 @@ func asmb2(ctxt *ld.Link, ldr *loader.Loader) {
 	writeImportSec(ctxt, hostImports)
 	writeFunctionSec(ctxt, fns)
 	writeTableSec(ctxt, fns)
-	writeMemorySec(ctxt, ldr, taggedStacks)
+	if taggedStacks != buildcfg.GOWASM.Memtag {
+		ld.Exitf("Go runtime stack instrumentation differs from the GOWASM memory profile")
+	}
+	writeMemorySec(ctxt, ldr)
 	if panicTag {
 		// A module-defined tag with an empty payload, used only when a
 		// Go panic has exhausted its defer/recover chain.
@@ -275,6 +287,9 @@ func asmb2(ctxt *ld.Link, ldr *loader.Loader) {
 	writeElementSec(ctxt, uint64(len(hostImports)), uint64(len(fns)))
 	writeCodeSec(ctxt, fns)
 	writeDataSec(ctxt)
+	if buildcfg.GOWASM.Memtag {
+		writeMemtagGlobalsSec(ctxt)
+	}
 	writeProducerSec(ctxt)
 	if !*ld.FlagS {
 		writeNameSec(ctxt, len(hostImports), fns)
@@ -384,7 +399,7 @@ func writeTableSec(ctxt *ld.Link, fns []*wasmFunc) {
 
 // writeMemorySec writes the section that declares linear memories. Currently one linear memory is being used.
 // Linear memory always starts at address zero. More memory can be requested with the GrowMemory instruction.
-func writeMemorySec(ctxt *ld.Link, ldr *loader.Loader, taggedStacks bool) {
+func writeMemorySec(ctxt *ld.Link, ldr *loader.Loader) {
 	sizeOffset := writeSecHeader(ctxt, sectionMemory)
 
 	dataEnd := uint64(ldr.SymValue(ldr.Lookup("runtime.end", 0)))
@@ -393,20 +408,28 @@ func writeMemorySec(ctxt *ld.Link, ldr *loader.Loader, taggedStacks bool) {
 	const wasmPageSize = 64 << 10 // 64KB
 
 	writeUleb128(ctxt.Out, 1)
-	minPages := initialSize / wasmPageSize
-	if taggedStacks {
-		// The upper four address bits carry the WasmMTE tag.
-		const maxPages = 1 << 28 / wasmPageSize
-		if minPages > maxPages {
-			ld.Exitf("Go data and initial heap exceed WasmMTE wasm32 address space")
-		}
-		ctxt.Out.WriteByte(1)
-		writeUleb128(ctxt.Out, minPages)
-		writeUleb128(ctxt.Out, maxPages)
-	} else {
-		ctxt.Out.WriteByte(0)
-		writeUleb128(ctxt.Out, minPages)
+	minPages := (initialSize + wasmPageSize - 1) / wasmPageSize
+	var flags byte
+	bits := 32
+	if buildcfg.GOWASM.Memory64 {
+		flags |= 0x04
+		bits = 64
 	}
+	if buildcfg.GOWASM.ADMBits != 0 {
+		flags |= 0x10
+		bits -= buildcfg.GOWASM.ADMBits
+	}
+	if buildcfg.GOWASM.Memtag {
+		flags |= 0x20
+	}
+	if bits < 16 || minPages > uint64(1)<<(bits-16) {
+		ld.Exitf("initial Go linear memory (%d pages) exceeds the selected %d-bit address space", minPages, bits)
+	}
+	ctxt.Out.WriteByte(flags)
+	if buildcfg.GOWASM.ADMBits != 0 {
+		ctxt.Out.WriteByte(byte(buildcfg.GOWASM.ADMBits))
+	}
+	writeUleb128(ctxt.Out, minPages)
 
 	writeSecSize(ctxt, sizeOffset)
 }
@@ -416,14 +439,14 @@ func writeGlobalSec(ctxt *ld.Link) {
 	sizeOffset := writeSecHeader(ctxt, sectionGlobal)
 
 	globalRegs := []byte{
-		I32, // 0: SP
-		I64, // 1: CTXT
-		I64, // 2: g
-		I64, // 3: RET0
-		I64, // 4: RET1
-		I64, // 5: RET2
-		I64, // 6: RET3
-		I32, // 7: PAUSE
+		memoryIndexType(), // 0: SP
+		I64,               // 1: CTXT
+		I64,               // 2: g
+		I64,               // 3: RET0
+		I64,               // 4: RET1
+		I64,               // 5: RET2
+		I64,               // 6: RET3
+		I32,               // 7: PAUSE
 	}
 
 	writeUleb128(ctxt.Out, uint64(len(globalRegs))) // number of globals
@@ -545,7 +568,7 @@ func writeDataSec(ctxt *ld.Link) {
 	sizeOffset := writeSecHeader(ctxt, sectionData)
 
 	type dataSegment struct {
-		offset int32
+		offset int64
 		data   []byte
 	}
 
@@ -560,7 +583,7 @@ func writeDataSec(ctxt *ld.Link) {
 	var segments []*dataSegment
 	for secIndex, ds := range dataSects {
 		data := ds.data
-		offset := int32(ds.sect.Vaddr)
+		offset := int64(ds.sect.Vaddr)
 
 		// skip leading zeroes
 		for len(data) > 0 && data[0] == 0 {
@@ -598,19 +621,36 @@ func writeDataSec(ctxt *ld.Link) {
 				data:   data[:segmentEnd],
 			})
 			data = data[zeroEnd:]
-			offset += zeroEnd
+			offset += int64(zeroEnd)
 		}
 	}
 
 	writeUleb128(ctxt.Out, uint64(len(segments))) // number of data entries
 	for _, seg := range segments {
 		writeUleb128(ctxt.Out, 0) // memidx
-		writeI32Const(ctxt.Out, seg.offset)
+		if buildcfg.GOWASM.Memory64 {
+			writeI64Const(ctxt.Out, seg.offset)
+		} else {
+			writeI32Const(ctxt.Out, int32(seg.offset))
+		}
 		ctxt.Out.WriteByte(0x0b) // end
 		writeUleb128(ctxt.Out, uint64(len(seg.data)))
 		ctxt.Out.Write(seg.data)
 	}
 
+	writeSecSize(ctxt, sizeOffset)
+}
+
+// writeMemtagGlobalsSec registers Go's reserved 4 KiB zero page [0, 4096) as a
+// tagged guard allocation so untagged low-address dereferences trap under MTE.
+func writeMemtagGlobalsSec(ctxt *ld.Link) {
+	sizeOffset := writeSecHeader(ctxt, sectionCustom)
+	writeName(ctxt.Out, "uwvm.memtag.linear.globals")
+	writeUleb128(ctxt.Out, 2)    // version 2: explicit linear-memory index
+	writeUleb128(ctxt.Out, 1)    // 1 descriptor: Go reserved zero page
+	writeUleb128(ctxt.Out, 0)    // linear memory 0
+	writeUleb128(ctxt.Out, 0)    // base address 0
+	writeUleb128(ctxt.Out, 4096) // size 4096 (below wasmMinDataAddr = 4096 + 8192)
 	writeSecSize(ctxt, sizeOffset)
 }
 
@@ -719,12 +759,21 @@ func writeSleb128(w io.ByteWriter, v int64) {
 	}
 }
 
+func memoryIndexType() byte {
+	if buildcfg.GOWASM.Memory64 {
+		return I64
+	}
+	return I32
+}
+
 func fieldsToTypes(fields []obj.WasmField) []byte {
 	b := make([]byte, len(fields))
 	for i, f := range fields {
 		switch f.Type {
-		case obj.WasmI32, obj.WasmPtr, obj.WasmBool:
+		case obj.WasmI32, obj.WasmBool:
 			b[i] = I32
+		case obj.WasmPtr:
+			b[i] = memoryIndexType()
 		case obj.WasmI64:
 			b[i] = I64
 		case obj.WasmF32:

@@ -277,6 +277,36 @@ double R_getClockIncrement(void)
 # include <sys/wait.h>
 #endif
 
+#ifdef __wasi__
+/* Preview 1 has no process groups or child processes. */
+attribute_hidden FILE *R_popen_pg(const char *cmd, const char *type)
+{
+    (void)cmd;
+    (void)type;
+    errno = ENOSYS;
+    return NULL;
+}
+attribute_hidden int R_pclose_pg(FILE *fp)
+{
+    (void)fp;
+    errno = ENOSYS;
+    return -1;
+}
+static FILE *R_popen_timeout(const char *cmd, const char *type, int timeout)
+{
+    (void)timeout;
+    return R_popen_pg(cmd, type);
+}
+static int R_pclose_timeout(FILE *fp) { return R_pclose_pg(fp); }
+static int R_system_timeout(const char *cmd, int timeout)
+{
+    (void)cmd;
+    (void)timeout;
+    errno = ENOSYS;
+    return -1;
+}
+static int command_timed_out(int timeout) { (void)timeout; return 0; }
+#else
 /* The timeout support is inspired by timeout utility from coreutils.
    However, here the child process creates a new process group rather than
    the parent (R) process, because changing the group leader for the whole
@@ -849,6 +879,9 @@ attribute_hidden int R_pclose_pg(FILE *fp)
     return -1;
 }
 
+static int command_timed_out(int timeout) { return timeout && tost.timedout; }
+#endif
+
 static void warn_status(const char *cmd, int res)
 {
     if (!res)
@@ -1017,7 +1050,7 @@ attribute_hidden SEXP do_system(SEXP call, SEXP op, SEXP args, SEXP rho)
 		cmdError(cmd, _("error in running command"));
 	}
 
-	if (timeout && tost.timedout) {
+	if (command_timed_out(timeout)) {
 	    res = 124;
 	    warning(_("command '%s' timed out after %ds"), cmd, timeout);
 	} else
@@ -1075,7 +1108,7 @@ attribute_hidden SEXP do_system(SEXP call, SEXP op, SEXP args, SEXP rho)
 	    res = R_system_timeout(cmd, timeout);
 	if (res == 127) 
 	    warning(_("error in running command"));
-	if (timeout && tost.timedout) {
+	if (command_timed_out(timeout)) {
 	    res = 124;
 	    warning(_("command '%s' timed out after %ds"), cmd, timeout);
 	} 

@@ -1,0 +1,11 @@
+set_project("boston_dynamics-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("boston_dynamics-observation")
+    set_kind("binary")
+    set_language("objcpp")
+    set_ros_platform("boston_dynamics")
+    set_wros_profile({std = "c++17"})
+    add_files("main.mm")
+    add_wros_tests("int", "aot")
+target_end()

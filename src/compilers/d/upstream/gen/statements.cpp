@@ -37,6 +37,7 @@
 #include "ir/irmodule.h"
 #include "llvm/IR/CFG.h"
 #include "llvm/IR/InlineAsm.h"
+#include "llvm/Support/Casting.h"
 #include <fstream>
 #include <math.h>
 #include <stdio.h>
@@ -214,24 +215,23 @@ public:
         DLValue returnValue(rt, sretPointer);
 
         // try to construct the return value in-place
-        const bool constructed = toInPlaceConstruction(&returnValue, stmt->exp);
+        bool constructed = toInPlaceConstruction(&returnValue, stmt->exp);
         if (!constructed) {
-          DValue *e = toElem(stmt->exp);
+          DValue *dval = toElem(stmt->exp);
 
-          // store the return value unless NRVO already used the sret pointer
-          if (!e->isLVal() || DtoLVal(e) != sretPointer) {
-            // call postblit if the expression is a D lvalue
-            // exceptions: NRVO and special __result variable (out contracts)
-            bool doPostblit = !(fd->isNRVO() && fd->nrvo_var);
-            if (doPostblit) {
-              if (auto ve = stmt->exp->isVarExp())
-                if (ve->var->isResult())
-                  doPostblit = false;
-            }
+          // if the return expression comma-ends with the NRVO or __result var,
+          // the return value was already constructed in-place too
+          Expression *tail = stmt->exp;
+          if (auto ce = tail->isCommaExp())
+            tail = ce->getTail();
+          if (auto ve = tail->isVarExp())
+            if (auto vd = ve->var->isVarDeclaration())
+              if (vd->isResult() || (fd->isNRVO() && fd->nrvo_var == vd))
+                constructed = true;
 
-            DtoAssign(stmt->loc, &returnValue, e, EXP::blit);
-            if (doPostblit)
-              callPostblit(stmt->loc, stmt->exp, sretPointer);
+          // else store it to the caller-allocated memory
+          if (!constructed) {
+            DtoAssign(stmt->loc, &returnValue, dval, EXP::blit);
           }
         }
       } else {
@@ -239,17 +239,9 @@ public:
         if (stmt->exp->op == EXP::null_) {
           stmt->exp->type = rt;
         }
-        DValue *dval = nullptr;
-        // call postblit if necessary
-        if (!f->type->isRef()) {
-          dval = toElem(stmt->exp);
-          LLValue *vthis =
-              (DtoIsInMemoryOnly(dval->type) ? DtoLVal(dval) : DtoRVal(dval));
-          callPostblit(stmt->loc, stmt->exp, vthis);
-        } else {
-          Expression *ae = stmt->exp;
-          dval = toElem(ae);
-        }
+
+        DValue *dval = toElem(stmt->exp);
+
         // do abi specific transformations on the return value
         returnValue = getIrFunc(fd)->irFty.putRet(dval);
 
@@ -307,6 +299,11 @@ public:
           irs->DBuilder.EmitStopPoint(fd->endloc);
         }
 
+        if (returnValue->getType() != funcType->getReturnType()) {
+          assert(llvm::cast<llvm::AllocaInst>(returnValue)->getAllocatedType() == funcType->getReturnType());
+          returnValue = DtoLoad(funcType->getReturnType(), returnValue);
+        }
+
         irs->ir->CreateRet(
             useRetValSlot ? DtoLoad(funcType->getReturnType(), funcGen.retValSlot)
                           : returnValue);
@@ -354,8 +351,8 @@ public:
   //////////////////////////////////////////////////////////////////////////
 
   bool dcomputeReflectMatches(CallExp *ce) {
-    auto arg1 = (DComputeTarget::ID)(*ce->arguments)[0]->toInteger();
-    auto arg2 = (*ce->arguments)[1]->toInteger();
+    auto arg1 = (DComputeTarget::ID)toInteger((*ce->arguments)[0]);
+    auto arg2 = toInteger((*ce->arguments)[1]);
     auto dct = irs->dcomputetarget;
     if (!dct) {
       return arg1 == DComputeTarget::ID::Host;
@@ -425,7 +422,11 @@ public:
     if (llvm::ConstantInt *const_val = llvm::dyn_cast<llvm::ConstantInt>(cond_val)) {
       Statement *executed = stmt->ifbody;
       Statement *skipped = stmt->elsebody;
+#if LLVM_VERSION_MAJOR >= 21
+      if (const_val->isZero()) {
+#else
       if (const_val->isZeroValue()) {
+#endif
         std::swap(executed, skipped);
       }
       if (!containsLabel(skipped)) {
@@ -435,7 +436,11 @@ public:
           irs->DBuilder.EmitBlockStart(executed->loc);
         }
         // True condition, the branch is taken so emit counter increment.
+#if LLVM_VERSION_MAJOR >= 21
+        if (!const_val->isZero()) {
+#else
         if (!const_val->isZeroValue()) {
+#endif
           PGO.emitCounterIncrement(stmt);
         }
         if (executed) {
@@ -452,8 +457,7 @@ public:
     llvm::BasicBlock *elsebb =
         stmt->elsebody ? irs->insertBBAfter(ifbb, "else") : endbb;
 
-    auto brinstr =
-        llvm::BranchInst::Create(ifbb, elsebb, cond_val, irs->scopebb());
+    auto brinstr = createBranch(cond_val, ifbb, elsebb,  irs->scopebb());
     PGO.addBranchWeights(brinstr, brweights);
 
     // replace current scope
@@ -468,7 +472,7 @@ public:
       irs->DBuilder.EmitBlockEnd();
     }
     if (!irs->scopereturned()) {
-      llvm::BranchInst::Create(endbb, irs->scopebb());
+      createBranch(endbb, irs->scopebb());
     }
 
     if (stmt->elsebody) {
@@ -476,7 +480,7 @@ public:
       irs->DBuilder.EmitBlockStart(stmt->elsebody->loc);
       stmt->elsebody->accept(this);
       if (!irs->scopereturned()) {
-        llvm::BranchInst::Create(endbb, irs->scopebb());
+        createBranch(endbb, irs->scopebb());
       }
       irs->DBuilder.EmitBlockEnd();
     }
@@ -540,8 +544,7 @@ public:
     delete cond_e;
 
     // conditional branch
-    auto branchinst =
-        llvm::BranchInst::Create(whilebodybb, endbb, cond_val, irs->scopebb());
+    auto branchinst = createBranch(cond_val, whilebodybb, endbb, irs->scopebb());
     {
       auto loopcount = PGO.getRegionCount(stmt);
       auto brweights =
@@ -562,7 +565,7 @@ public:
 
     // loop
     if (!irs->scopereturned()) {
-      llvm::BranchInst::Create(whilebb, irs->scopebb());
+      createBranch(whilebb, irs->scopebb());
     }
 
     // rewrite the scope
@@ -591,7 +594,7 @@ public:
 
     // move into the while block
     assert(!irs->scopereturned());
-    llvm::BranchInst::Create(dowhilebb, irs->scopebb());
+    createBranch(dowhilebb, irs->scopebb());
 
     // replace current scope
     irs->ir->SetInsertPoint(dowhilebb);
@@ -605,7 +608,7 @@ public:
     irs->funcGen().jumpTargets.popLoopTarget();
 
     // branch to condition block
-    llvm::BranchInst::Create(condbb, irs->scopebb());
+    createBranch(condbb, irs->scopebb());
     irs->ir->SetInsertPoint(condbb);
 
     // create the condition
@@ -615,8 +618,7 @@ public:
     delete cond_e;
 
     // conditional branch
-    auto branchinst =
-        llvm::BranchInst::Create(dowhilebb, endbb, cond_val, irs->scopebb());
+    auto branchinst = createBranch(cond_val, dowhilebb, endbb, irs->scopebb());
     {
       // The region counter includes fallthrough from the previous statement.
       // Subtract parent count to get the true branch count of the loop
@@ -660,7 +662,7 @@ public:
 
     // move into the for condition block, ie. start the loop
     assert(!irs->scopereturned());
-    llvm::BranchInst::Create(forbb, irs->scopebb());
+    createBranch(forbb, irs->scopebb());
 
     // In case of loops that have been rewritten to a composite statement
     // containing the initializers and then the actual loop, we need to
@@ -687,8 +689,7 @@ public:
 
     // conditional branch
     assert(!irs->scopereturned());
-    auto branchinst =
-        llvm::BranchInst::Create(forbodybb, endbb, cond_val, irs->scopebb());
+    auto branchinst = createBranch(cond_val, forbodybb, endbb, irs->scopebb());
     {
       auto brweights = PGO.createProfileWeightsForLoop(stmt);
       PGO.addBranchWeights(branchinst, brweights);
@@ -705,7 +706,7 @@ public:
 
     // move into the for increment block
     if (!irs->scopereturned()) {
-      llvm::BranchInst::Create(forincbb, irs->scopebb());
+      createBranch(forincbb, irs->scopebb());
     }
     irs->ir->SetInsertPoint(forincbb);
 
@@ -718,7 +719,7 @@ public:
 
     // loop
     if (!irs->scopereturned()) {
-      llvm::BranchInst::Create(forbb, irs->scopebb());
+      createBranch(forbb, irs->scopebb());
     }
 
     irs->funcGen().jumpTargets.popLoopTarget();
@@ -921,7 +922,7 @@ public:
     irs->DBuilder.EmitBlockEnd();
 
     if (!irs->scopereturned())
-      llvm::BranchInst::Create(endbb, irs->scopebb());
+      createBranch(endbb, irs->scopebb());
 
     irs->funcGen().scopes.popTryCatch();
 
@@ -1010,7 +1011,7 @@ public:
     stmt->_body->accept(this);
     funcGen.jumpTargets.popBreakTarget();
     if (!irs->scopereturned()) {
-      llvm::BranchInst::Create(endbb, irs->scopebb());
+      createBranch(endbb, irs->scopebb());
     }
 
     irs->ir->SetInsertPoint(oldbb);
@@ -1040,7 +1041,7 @@ public:
           irs->ir->SetInsertPoint(defaultcntr);
           if (stmt->sdefault)
               PGO.emitCounterIncrement(stmt->sdefault);
-          llvm::BranchInst::Create(defaultTargetBB, defaultcntr);
+          createBranch(defaultTargetBB, defaultcntr);
           // Create switch
           si = llvm::SwitchInst::Create(condVal, defaultcntr, caseCount,
                                         switchbb);
@@ -1054,7 +1055,7 @@ public:
           auto casecntr = irs->insertBBBefore(body, "casecntr");
           irs->ir->SetInsertPoint(casecntr);
           PGO.emitCounterIncrement(cs);
-          llvm::BranchInst::Create(body, casecntr);
+          createBranch(body, casecntr);
           si->addCase(isaConstantInt(indices[i]), casecntr);
         }
       }
@@ -1081,7 +1082,7 @@ public:
       LLValue *condVal = DtoRVal(cond);
 
       llvm::BasicBlock *nextbb = irs->insertBBBefore(endbb, "checkcase");
-      llvm::BranchInst::Create(nextbb, irs->scopebb());
+      createBranch(nextbb, irs->scopebb());
 
       if (stmt->sdefault && PGO.emitsInstrumentation()) {
         // Prepend extra BB to "default:" to increment profiling counter.
@@ -1089,7 +1090,7 @@ public:
             irs->insertBBBefore(defaultTargetBB, "defaultcntr");
         irs->ir->SetInsertPoint(defaultcntr);
         PGO.emitCounterIncrement(stmt->sdefault);
-        llvm::BranchInst::Create(defaultTargetBB, defaultcntr);
+        createBranch(defaultTargetBB, defaultcntr);
         defaultTargetBB = defaultcntr;
       }
 
@@ -1109,13 +1110,14 @@ public:
           const auto savedInsertPoint = irs->saveInsertPoint();
           irs->ir->SetInsertPoint(casecntr);
           PGO.emitCounterIncrement(cs);
-          llvm::BranchInst::Create(casejumptargetbb, casecntr);
+          createBranch(casejumptargetbb, casecntr);
           casejumptargetbb = casecntr;
         }
 
         // Create the comparison branch for this case
-        auto branchinst = llvm::BranchInst::Create(casejumptargetbb, nextbb,
-                                                   cmp, irs->scopebb());
+        auto branchinst = createBranch(cmp,
+                                       casejumptargetbb, nextbb,
+                                       irs->scopebb());
 
         // Calculate and apply PGO branch weights
         {
@@ -1131,7 +1133,7 @@ public:
         irs->ir->SetInsertPoint(nextbb);
       }
 
-      llvm::BranchInst::Create(defaultTargetBB, irs->scopebb());
+      createBranch(defaultTargetBB, irs->scopebb());
     }
 
     irs->ir->SetInsertPoint(endbb);
@@ -1155,7 +1157,7 @@ public:
     body->moveAfter(irs->scopebb());
 
     if (!irs->scopereturned()) {
-      llvm::BranchInst::Create(body, irs->scopebb());
+      createBranch(body, irs->scopebb());
     }
 
     irs->ir->SetInsertPoint(body);
@@ -1188,7 +1190,7 @@ public:
     body->moveAfter(irs->scopebb());
 
     if (!irs->scopereturned()) {
-      llvm::BranchInst::Create(body, irs->scopebb());
+      createBranch(body, irs->scopebb());
     }
 
     irs->ir->SetInsertPoint(body);
@@ -1352,7 +1354,7 @@ public:
     llvm::BasicBlock *nextbb = irs->insertBBAfter(bodybb, "foreachnext");
     llvm::BasicBlock *endbb = irs->insertBBAfter(nextbb, "foreachend");
 
-    llvm::BranchInst::Create(condbb, irs->scopebb());
+    createBranch(condbb, irs->scopebb());
 
     // condition
     irs->ir->SetInsertPoint(condbb);
@@ -1366,8 +1368,8 @@ public:
       load = irs->ir->CreateSub(load, LLConstantInt::get(keytype, 1, false));
       DtoStore(load, keyvar);
     }
-    auto branchinst =
-        llvm::BranchInst::Create(bodybb, endbb, done, irs->scopebb());
+    auto branchinst = createBranch(done, bodybb, endbb, irs->scopebb());
+
     {
       auto brweights = PGO.createProfileWeightsForeach(stmt);
       PGO.addBranchWeights(branchinst, brweights);
@@ -1400,7 +1402,7 @@ public:
     irs->funcGen().jumpTargets.popLoopTarget();
 
     if (!irs->scopereturned()) {
-      llvm::BranchInst::Create(nextbb, irs->scopebb());
+      createBranch(nextbb, irs->scopebb());
     }
 
     // next
@@ -1410,7 +1412,7 @@ public:
       load = irs->ir->CreateAdd(load, LLConstantInt::get(keytype, 1, false));
       DtoStore(load, keyvar);
     }
-    llvm::BranchInst::Create(condbb, irs->scopebb());
+    createBranch(condbb, irs->scopebb());
 
     // end the dwarf lexical block
     irs->DBuilder.EmitBlockEnd();
@@ -1433,13 +1435,13 @@ public:
     irs->DBuilder.EmitBlockStart(stmt->loc);
 
     // evaluate lwr/upr
-    assert(stmt->lwr->type->isIntegral());
+    assert(isIntegral(stmt->lwr->type));
     LLValue *lower = DtoRVal(toElemDtor(stmt->lwr));
-    assert(stmt->upr->type->isIntegral());
+    assert(isIntegral(stmt->upr->type));
     LLValue *upper = DtoRVal(toElemDtor(stmt->upr));
 
     // handle key
-    assert(stmt->key->type->isIntegral());
+    assert(isIntegral(stmt->key->type));
     LLValue *keyval  = DtoRawVarDeclaration(stmt->key);
     LLType  *keytype = DtoType(stmt->key->type);
     // store initial value in key
@@ -1456,7 +1458,7 @@ public:
     llvm::BasicBlock *endbb = irs->insertBBAfter(nextbb, "foreachrange_end");
 
     // jump to condition
-    llvm::BranchInst::Create(condbb, irs->scopebb());
+    createBranch(condbb, irs->scopebb());
 
     // CONDITION
     irs->ir->SetInsertPoint(condbb);
@@ -1475,8 +1477,8 @@ public:
     LLValue *cond = irs->ir->CreateICmp(cmpop, lower, upper);
 
     // jump to the body if range is ok, to the end if not
-    auto branchinst =
-        llvm::BranchInst::Create(bodybb, endbb, cond, irs->scopebb());
+    auto branchinst = createBranch(cond, bodybb, endbb, irs->scopebb());
+
     {
       auto brweights = PGO.createProfileWeightsForeachRange(stmt);
       PGO.addBranchWeights(branchinst, brweights);
@@ -1503,7 +1505,7 @@ public:
 
     // jump to next iteration
     if (!irs->scopereturned()) {
-      llvm::BranchInst::Create(nextbb, irs->scopebb());
+      createBranch(nextbb, irs->scopebb());
     }
 
     // NEXT
@@ -1518,7 +1520,7 @@ public:
     }
 
     // jump to condition
-    llvm::BranchInst::Create(condbb, irs->scopebb());
+    createBranch(condbb, irs->scopebb());
 
     // end the dwarf lexical block
     irs->DBuilder.EmitBlockEnd();
@@ -1536,17 +1538,21 @@ public:
     auto &PGO = irs->funcGen().pgo;
     PGO.setCurrentStmt(stmt);
 
+    auto fd = irs->func()->decl;
+
+    const auto getFullAsmLabelString = [stmt, fd]() {
+      std::stringstream s;
+      printLabelName(s, mangleExact(fd), stmt->ident->toChars());
+      s << ":";
+      return s.str();
+    };
+
     // if it's an inline asm label, we don't create a basicblock, just emit it
     // in the asm
     if (irs->asmBlock) {
       auto a = new IRAsmStmt;
-      std::stringstream label;
-      printLabelName(label, mangleExact(irs->func()->decl),
-                     stmt->ident->toChars());
-      label << ":";
-      a->code = label.str();
+      a->code = getFullAsmLabelString();
       irs->asmBlock->s.push_back(a);
-      irs->asmBlock->internalLabels.push_back(stmt->ident);
 
       // disable inlining
       irs->func()->setNeverInline();
@@ -1556,10 +1562,17 @@ public:
       irs->funcGen().jumpTargets.addLabelTarget(stmt->ident, labelBB);
 
       if (!irs->scopereturned()) {
-        llvm::BranchInst::Create(labelBB, irs->scopebb());
+        createBranch(labelBB, irs->scopebb());
       }
 
       irs->ir->SetInsertPoint(labelBB);
+
+      // in a naked DMD-style inline-asm function, create an assembly label too
+      // (so that inline-asm can jump to it directly)
+      if (fd->isNaked()) {
+        DtoInlineAsmExpr(stmt->loc, getFullAsmLabelString(), "", {}, {},
+                         irs->ir->getVoidTy());
+      }
     }
 
     PGO.emitCounterIncrement(stmt);
@@ -1607,7 +1620,7 @@ public:
     assert(!irs->scopereturned());
 
     const auto defaultBB = funcGen.switchTargets.get(stmt->sw->sdefault);
-    llvm::BranchInst::Create(defaultBB, irs->scopebb());
+    createBranch(defaultBB, irs->scopebb());
 
     // TODO: Should not be needed.
     llvm::BasicBlock *bb = irs->insertBB("aftergotodefault");
@@ -1633,7 +1646,7 @@ public:
 
     const auto caseBB =
         funcGen.switchTargets.getOrCreate(stmt->cs, "goto_case", *irs);
-    llvm::BranchInst::Create(caseBB, irs->scopebb());
+    createBranch(caseBB, irs->scopebb());
 
     // TODO: Should not be needed.
     llvm::BasicBlock *bb = irs->insertBB("aftergotocase");

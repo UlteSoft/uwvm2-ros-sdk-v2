@@ -34,6 +34,10 @@
 #include "zend_fibers.h"
 #include "zend_fibers_arginfo.h"
 
+#ifdef WROS_FIBER_MEMTAG
+# include <malloc.h>
+#endif
+
 #ifdef HAVE_VALGRIND
 # include <valgrind/valgrind.h>
 #endif
@@ -83,6 +87,13 @@
 struct _zend_fiber_stack {
 	void *pointer;
 	size_t size;
+#ifdef WROS_FIBER_MEMTAG
+	size_t backing_size;
+#endif
+#ifdef WROS_ASYNCIFY_FIBERS
+	/* The destination copies this message after the source stack has returned. */
+	zend_fiber_transfer completion;
+#endif
 
 #ifdef HAVE_VALGRIND
 	unsigned int valgrind_stack_id;
@@ -240,6 +251,16 @@ static zend_fiber_stack *zend_fiber_stack_allocate(size_t size)
 		return NULL;
 	}
 # endif
+#elif defined(WROS_FIBER_MEMTAG)
+	/* An ordinary WASI mmap is one tagged malloc object. Inside a fiber
+	 * stack, Clang owns each frame's tag for its full suspended lifetime. */
+	void *allocation = calloc(1, alloc_size);
+	if (!allocation) {
+		zend_throw_exception_ex(NULL, 0, "Fiber stack allocation failed");
+		return NULL;
+	}
+	size_t backing_size = malloc_usable_size(allocation);
+	pointer = __builtin_wasm_memtag_release(0, allocation, backing_size);
 #else
 	pointer = mmap(NULL, alloc_size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_STACK, -1, 0);
 
@@ -269,6 +290,9 @@ static zend_fiber_stack *zend_fiber_stack_allocate(size_t size)
 
 	stack->pointer = (void *) ((uintptr_t) pointer + ZEND_FIBER_GUARD_PAGES * page_size);
 	stack->size = stack_size;
+#ifdef WROS_FIBER_MEMTAG
+	stack->backing_size = backing_size;
+#endif
 
 #if !defined(ZEND_FIBER_UCONTEXT) && BOOST_CONTEXT_SHADOW_STACK
 	/* shadow stack saves ret address only, need less space */
@@ -318,6 +342,10 @@ static void zend_fiber_stack_free(zend_fiber_stack *stack)
 
 #ifdef ZEND_WIN32
 	VirtualFree(pointer, 0, MEM_RELEASE);
+#elif defined(WROS_FIBER_MEMTAG)
+	/* All live C frames must have returned. The exact-size claim also
+	 * checks that no frame still owns any part of the backing storage. */
+	free(__builtin_wasm_memtag_claim(0, pointer, stack->backing_size));
 #else
 	munmap(pointer, stack->size + ZEND_FIBER_GUARD_PAGES * page_size);
 #endif
@@ -353,7 +381,9 @@ ZEND_API void* zend_fiber_stack_base(zend_fiber_stack *stack)
 }
 #endif
 
-#ifdef ZEND_FIBER_UCONTEXT
+#ifdef WROS_ASYNCIFY_FIBERS
+static void zend_fiber_trampoline(void)
+#elif defined(ZEND_FIBER_UCONTEXT)
 static ZEND_NORETURN void zend_fiber_trampoline(void)
 #else
 static ZEND_NORETURN void zend_fiber_trampoline(boost_context_data data)
@@ -390,8 +420,10 @@ static ZEND_NORETURN void zend_fiber_trampoline(boost_context_data data)
 	/* Final context switch, the fiber must not be resumed afterwards! */
 	zend_fiber_switch_context(&transfer);
 
-	/* Abort here because we are in an inconsistent program state. */
+	#ifndef WROS_ASYNCIFY_FIBERS
+	/* Native context switches do not return from a completed fiber. */
 	abort();
+#endif
 }
 
 ZEND_API void zend_fiber_switch_block(void)
@@ -512,6 +544,14 @@ ZEND_API void zend_fiber_switch_context(zend_fiber_transfer *transfer)
 #endif
 
 #ifdef ZEND_FIBER_UCONTEXT
+	#ifdef WROS_ASYNCIFY_FIBERS
+	if (from->status == ZEND_FIBER_STATUS_DEAD) {
+		from->stack->completion = *transfer;
+		transfer_data = &from->stack->completion;
+		((ucontext_t *) from->handle)->uc_link = to->handle;
+		return;
+	}
+#endif
 	transfer_data = transfer;
 
 	swapcontext(from->handle, to->handle);

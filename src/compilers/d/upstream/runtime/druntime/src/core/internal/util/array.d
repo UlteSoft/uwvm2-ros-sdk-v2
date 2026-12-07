@@ -29,16 +29,24 @@ private char[] errorMessage(Args...)(scope const(char*) format,
 void enforceRawArraysConformable(const char[] action, const size_t elementSize,
     const void[] a1, const void[] a2, const bool allowOverlap = false)
 {
-    _enforceSameLength(action, a1.length, a2.length);
+    if (a1.length != a2.length)
+        reportLengthMismatch(action, a1.length, a2.length);
     if (!allowOverlap)
-        _enforceNoOverlap(action, arrayToPtr(a1), arrayToPtr(a2), elementSize * a1.length);
+    {
+        const ptr1 = arrayToPtr(a1), ptr2 = arrayToPtr(a2);
+        const distance = ptr1 > ptr2 ? ptr1 - ptr2 : ptr2 - ptr1;
+        const bytes = elementSize * a1.length;
+        if (distance < bytes)
+            reportOverlap(action, bytes - distance, bytes);
+    }
 }
 
-private void _enforceSameLength(const char[] action,
+// Formatting an assertion message takes addressable stack storage. Keep its
+// tagged lifetime on the error path even when druntime is built with inlining.
+private void reportLengthMismatch(const char[] action,
     const size_t length1, const size_t length2)
 {
-    if (length1 == length2)
-        return;
+    version (WROSWasmMTE) pragma(inline, false);
 
     UnsignedStringBuf tmpBuff = void;
     string msg = "Array lengths don't match for ";
@@ -50,13 +58,10 @@ private void _enforceSameLength(const char[] action,
     assert(0, msg);
 }
 
-private void _enforceNoOverlap(const char[] action,
-    uintptr_t ptr1, uintptr_t ptr2, const size_t bytes)
+private void reportOverlap(const char[] action, const size_t overlappedBytes,
+    const size_t bytes)
 {
-    const d = ptr1 > ptr2 ? ptr1 - ptr2 : ptr2 - ptr1;
-    if (d >= bytes)
-        return;
-    const overlappedBytes = bytes - d;
+    version (WROSWasmMTE) pragma(inline, false);
 
     UnsignedStringBuf tmpBuff = void;
     string msg = "Overlapping arrays in ";

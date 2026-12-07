@@ -22,15 +22,15 @@
     "unknown_enums": "reject",
     "trailing_bytes": "reject",
     "maximum_depth": "required_by_trusted_schema",
-    "default_limits": "Optional attenuation omitted means unlimited within exact authority; finite resource reservations required by effect profile.",
+    "default_limits": "An omitted rate adds no limit to an authorized operation. Each provider profile still requires its declared capacity reservations.",
     "variant_tags": "u64 discriminant from explicit variant_tags map, followed by only that alternative. JSON key order has no wire meaning.",
     "closed_text_selectors": "Text-typed fields remain length-prefixed UTF-8 and are validated against listed enums or the immutable profile schema; no numeric conversion is implied.",
     "immutable_input": "Exact checked records in scene/artifact_contract.h: raw 32-byte SHA256 and raw read data have no length prefix. Common result-length slot gives actual data bytes.",
     "volatile_cache": "Exact records in scene/output_contract.h. Append uses 3 LE u64 words then raw payload. Mutations/status/receipt return nine LE u64 words; carrier success only means delivery, effect_status is the effect outcome. Only cache/volatile-output is implemented; no durable or schema-validated publication."
   },
   "source_sha256": {
-    "src/uwvm2/imported/ros/runtime/contract.h": "9754c1c164b67e05cb2a4d4ec6edd884853472c81b26a09a765888e7010d13b7",
-    "src/uwvm2/imported/ros/runtime/resources.h": "af0ab0673ad4fe83bc95d5654564dad65fd80591697ec40deaeb051f2304cd35",
+    "src/uwvm2/imported/ros/runtime/contract.h": "ba9574613d6d47c4d6b2c4b72a6a4c2469faaa9ca5266b1a4cdff419fd47dc00",
+    "src/uwvm2/imported/ros/runtime/resources.h": "9d8089657e1a6d014154897c3530b12a7ff5293457f848b651a3569fafca4c9c",
     "src/uwvm2/imported/ros/scene/artifact_contract.h": "ca1c640de78dece2ed09e543dc29dc630fa6ade6d611dd78104855bf4e3a97a0",
     "src/uwvm2/imported/ros/scene/buffer_contract.h": "947bac9571d3c458ea4136571e655a39a43b65d1844a8316a2655cbcfb45c30a",
     "src/uwvm2/imported/ros/scene/communication_action_contract.h": "e578df302afbbe034babc21ebcf82738a2a38792f724016354c8a6ac390a7521",
@@ -52,11 +52,11 @@
     "src/uwvm2/imported/ros/scene/revocation_contract.h": "1ec18ad92deae113adbb59b2f12c030bfba7238d318db16a2478bc5701e23f99",
     "src/uwvm2/imported/ros/scene/robot_provider_contract.h": "32c9fb8aaf9c690f4e55143331b231499e83a63742e546b4858de84e73f11461",
     "src/uwvm2/imported/ros/scene/sensor_contract.h": "f2e9d6db3bb035404aeeec5cbdbff90f24f1539be7c1637559e2ef01ed2b8497",
-    "src/uwvm2/imported/ros/scene/transform_contract.h": "6a608e3e06d19ba04a67d3cf0101659aa4bccb6de40f597cb6583f3380f76043",
+    "src/uwvm2/imported/ros/scene/transform_contract.h": "e7c024e2351cdbd6e6b9126523bc42e7b6f7bb783613d605154eaa2853298721",
     "src/uwvm2/imported/ros/scene/wire.h": "131ee621282adc7c4642b38f91804d5a976f273bdea3bf760844eb4bc35b020e",
-    "src/uwvm2/uwvm/imported/scene/host.h": "381f7c68b59236986a7cca7c6e3487a8634b9c7b1b0fa36f6032ff732f2ce509",
-    "tools/ros_scene/interface-catalogue.json": "d233b040809fb98e98dd794172bee5f68b521d57b12e9ad19a7c884908a98809",
-    "tools/ros_scene/operation-contracts.json": "057f8eef32ca0c439964174823ac54e72a91d661c06bba66bc71d0416a6478f4"
+    "src/uwvm2/uwvm/imported/scene/host.h": "39d46600dff58df7724b745db075439c8c3055f2d4ad86e758d359e420edec21",
+    "tools/ros_scene/interface-catalogue.json": "c034039531caaabb5edbca1570e65717c9ad5d22272f1644b971991fe4bf31d4",
+    "tools/ros_scene/operation-contracts.json": "78dc72155f7cd88fe2a53125436f2aaebcacfb74c39ca8abee5bf3d99b6a03ba"
   },
   "schemas": {
     "request_key": {
@@ -2627,7 +2627,7 @@
           "type": "u32"
         }
       ],
-      "contract": "Returns major 2 only when explicitly exposed; errors encoded in same i32 result.",
+      "contract": "ABI discovery returns the constant major version 2 to a bound caller by default. The host may deny the call (13) or hide the import. Reading the version does not enroll a caller, prepare a provider or consume a resource grant.",
       "domain": "capability",
       "parameters": [],
       "wasm_signature": {

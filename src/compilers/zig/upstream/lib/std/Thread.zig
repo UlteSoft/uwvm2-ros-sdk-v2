@@ -13,7 +13,8 @@ const posix = std.posix;
 const windows = std.os.windows;
 const testing = std.testing;
 
-pub const use_pthreads = native_os != .windows and native_os != .wasi and builtin.link_libc;
+pub const use_pthreads = builtin.link_libc and native_os != .windows and
+    (native_os != .wasi or !builtin.single_threaded);
 
 const Impl = if (native_os == .windows)
     WindowsThreadImpl
@@ -266,9 +267,10 @@ pub const Id = switch (native_os) {
     .freebsd,
     .openbsd,
     .haiku,
-    .wasi,
     .serenity,
     => u32,
+    // A live WASI pthread handle is a pointer at the guest ABI width.
+    .wasi => if (use_pthreads) usize else u32,
     .driverkit, .ios, .maccatalyst, .macos, .tvos, .visionos, .watchos => u64,
     .windows => windows.DWORD,
     else => usize,
@@ -692,6 +694,7 @@ const PosixThreadImpl = struct {
 
     fn getCpuCount() !usize {
         switch (native_os) {
+            .wasi => return error.Unsupported,
             .linux => {
                 return LinuxThreadImpl.getCpuCount();
             },
@@ -763,8 +766,10 @@ const PosixThreadImpl = struct {
 
         // Use the same set of parameters used by the libc-less impl.
         const stack_size = @max(config.stack_size, 16 * 1024);
-        assert(c.pthread_attr_setstacksize(&attr, stack_size) == .SUCCESS);
-        assert(c.pthread_attr_setguardsize(&attr, std.heap.pageSize()) == .SUCCESS);
+        if (c.pthread_attr_setstacksize(&attr, stack_size) != .SUCCESS) return error.SystemResources;
+        // WASIp1 has no per-thread guard-page operation. Its libc accepts only zero.
+        if (native_os != .wasi)
+            assert(c.pthread_attr_setguardsize(&attr, std.heap.pageSize()) == .SUCCESS);
 
         var handle: c.pthread_t = undefined;
         switch (c.pthread_create(
@@ -1007,7 +1012,7 @@ const WasiThreadImpl = struct {
     }
 
     comptime {
-        if (!builtin.single_threaded) {
+        if (!builtin.single_threaded and !use_pthreads) {
             @export(&wasi_thread_start, .{ .name = "wasi_thread_start" });
         }
     }

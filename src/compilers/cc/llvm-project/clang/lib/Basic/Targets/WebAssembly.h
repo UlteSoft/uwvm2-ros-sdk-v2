@@ -17,6 +17,7 @@
 #include "clang/Basic/TargetOptions.h"
 #include "llvm/Support/Compiler.h"
 #include "llvm/TargetParser/Triple.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 
 namespace clang {
 namespace targets {
@@ -70,6 +71,8 @@ class LLVM_LIBRARY_VISIBILITY WebAssemblyTargetInfo : public TargetInfo {
   bool HasFP16 = false;
   bool HasGC = false;
   bool HasLibcallThreadContext = false;
+  bool HasAdm = false;
+  bool HasMemtag = false;
   bool HasMultiMemory = false;
   bool HasMultivalue = false;
   bool HasMutableGlobals = false;
@@ -122,6 +125,25 @@ public:
   bool setABI(const std::string &Name) override;
 
 protected:
+  uint64_t getPointerWidthV(LangAS AS) const override {
+    unsigned TargetAS = getTargetAddressSpace(AS);
+    return llvm::wasm::isTypedMemoryAddressSpace(TargetAS)
+               ? llvm::wasm::getTypedMemoryPointerWidth(TargetAS)
+               : PointerWidth;
+  }
+
+  uint64_t getPointerAlignV(LangAS AS) const override {
+    return getPointerWidthV(AS);
+  }
+
+  IntType getPtrDiffTypeV(LangAS AS) const override {
+    unsigned TargetAS = getTargetAddressSpace(AS);
+    return llvm::wasm::isTypedMemoryAddressSpace(TargetAS)
+               ? getIntTypeByWidth(llvm::wasm::getTypedMemoryPointerWidth(TargetAS),
+                                   /*IsSigned=*/true)
+               : PtrDiffType;
+  }
+
   void getTargetDefines(const LangOptions &Opts,
                         MacroBuilder &Builder) const override;
 

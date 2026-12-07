@@ -5,6 +5,6 @@ import runpy
 import sys
 
 command = Path(__file__).resolve()
-language = {"wras": "as", "wrjs": "js", "wrts": "typescript"}[command.name]
+language = {"wras": "as", "wrjs": "js", "wrts": "typescript"}[command.name.removesuffix(".py")]
 sys.dont_write_bytecode = True
 runpy.run_path(str(command.parents[1] / "src/compilers" / language / "driver.py"), run_name="__main__")

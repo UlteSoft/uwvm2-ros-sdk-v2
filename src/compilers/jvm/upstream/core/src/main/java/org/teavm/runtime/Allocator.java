@@ -26,9 +26,9 @@ public final class Allocator {
     private Allocator() {
     }
 
+    // The WASIp1 collector returns calloc-initialized storage, including after a GC retry.
     public static Address allocate(RuntimeClass tag) {
         RuntimeObject object = GC.alloc(tag.size);
-        Address.fillZero(object.toAddress(), tag.size);
         object.classReference = tag.pack();
         return object.toAddress();
     }
@@ -42,7 +42,6 @@ public final class Allocator {
         sizeInBytes += itemSize * size;
         sizeInBytes = Address.align(Address.fromInt(sizeInBytes), Address.sizeOf()).toInt();
         Address result = GC.alloc(sizeInBytes).toAddress();
-        Address.fillZero(result, sizeInBytes);
 
         RuntimeArray array = result.toStructure();
         array.classReference = tag.pack();

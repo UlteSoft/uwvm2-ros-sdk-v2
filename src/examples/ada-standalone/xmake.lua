@@ -1,0 +1,11 @@
+set_project("ada-manifest")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("manifest")
+    set_kind("binary")
+    set_language("ada")
+    add_files("manifest.adb", "shipments.adb")
+    set_wros_entry("manifest.adb")
+    set_wros_test_queries("ada-runtime")
+    add_wros_tests("int", "aot")
+target_end()

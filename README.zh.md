@@ -14,10 +14,27 @@ export TMPDIR="$PWD/.tmp" TMP="$PWD/.tmp" TEMP="$PWD/.tmp"
 revision=$(git ls-remote --exit-code https://github.com/UlteSoft/uwvm2-ros-sdk-v2.git refs/heads/main | cut -f1)
 curl -fsSL --retry 3 "https://raw.githubusercontent.com/UlteSoft/uwvm2-ros-sdk-v2/$revision/install.py" -o install.py
 python3 -I -B install.py plan --commit "$revision" --platform generic --language c --prefix "$PWD/sdk"
-python3 -I -B install.py install --commit "$revision" --platform generic --language c --prefix "$PWD/sdk"
+python3 -I -B install.py install --commit "$revision" --platform generic --language c --prefix "$PWD/sdk" > selection.json
 ```
 
-五种 Linux ABI 的 VM 均由安装器从固定的[官方预发行版](https://github.com/UlteSoft/uwvm2-ros/releases/tag/wros-vm-2f99ad98847c)下载。需要从源码构建时，使用独立命令 `rebuild`，可先用 `plan --mode source` 查看重建输入。[宿主工具](document/zh/host-tools.md) · [源码重建说明](document/zh/install-xmake.md#从源码重建编译器)
+将已安装的 C 示例复制到自己的工程目录。示例包含公开的 scene 头文件并检查 ABI 版本。Xmake 构建该 Wasm，并分别用解释器和 LLVM AOT 运行。
+
+```sh
+export UWVM_ROS_SDK_ROOT="$(python3 -c 'import json; print(json.load(open("selection.json"))["directory"])')"
+export PATH="$UWVM_ROS_SDK_ROOT/bin:$PATH"
+export XMAKE_TMPDIR="$TMPDIR" XMAKE_GLOBALDIR="$TMPDIR/xmake-global" XMAKE_CONFIGDIR="$TMPDIR/xmake-config"
+cp -R "$UWVM_ROS_SDK_ROOT/examples/c" my-guest
+cd my-guest
+wrc main.c --reactor --export _start -o direct.wasm
+xmake build
+xmake test -j1
+```
+
+采用逐内存 ADM 的版本在五种 Linux ABI 上提供 C、C++、Objective-C、Objective-C++ 和 WAT，四个 C 系驱动默认选择 `wasm64_adm16`，开启 MTE 插桩和标准 Wasm EH，关闭线程。使用 `--no-eh` 可选用关闭异常处理的 sysroot。Objective-C 系列使用 generic 平台。Linux x86-64 上，`--language rust` 安装 `wrrs` 和 16 套 WASIp1 标准库。Rust 默认目标为 `wasm64_adm16-wasip1`，开启 MTE 和 EH，关闭线程。`--language rust --mode bindings --no-mte` 可安装配合外部编译器使用的 Rust 绑定。将完整提交号传给 `install.py list --commit REV` 可查看当前宿主在该版本支持的安装选项。[Rust 手册](document/zh/languages/rust.md)
+
+Lua、mruby、Tcl、PHP、QuickJS、CPython 和 GNU R base 的客体包均提供 wasm32、wasm64 和 wasm64 ADM16 三个归档。默认客体采用 64 位 ADM16 内存，启用 MTE 插桩和 Wasm EH，关闭线程。GNU R 可以打包多文件脚本和数据、接收命令行参数，也可以从标准输入执行脚本。[安装并运行 R 项目](document/zh/languages/r.md) · [用三种 MTE 模式运行 Lua](document/zh/install-xmake.md#客体运行时发行包)
+
+所选 SDK 提交固定 VM、其源码树和各宿主的发行资产。源码构建使用独立命令 `rebuild`。[宿主工具](document/zh/host-tools.md) · [源码重建说明](document/zh/install-xmake.md#从源码重建编译器)
 
 ## 二进制发行规则
 
@@ -103,7 +120,7 @@ xmake build
 xmake test -j1
 ```
 
-选择 `--language c` 安装 C 头文件和 wrc，选择 `--language wat` 安装汇编器。审阅目录现已包含 wasm32 和 wasm64 的 WASIp1 库，配置为 Core 3.0、EH、WasmMTE、单线程。其他目标的源码进度和已验收组合按编译器分别记录。
+选择 `--language c` 安装 C 头文件和 wrc，选择 `--language wat` 安装汇编器。该历史版本曾为两种指针宽度提供单线程 WasmMTE 库。当前发行档位见 [C 系发行说明](document/zh/cfamily-release.md)。
 
 通用绑定位于 `include/u2rosv2/universal/<language>`。36 个专用平台的公共绑定在 `include/u2rosv2/platform/<platform>` 下，均有 C、C++、Rust、AssemblyScript、JavaScript、TypeScript 和 WAT 接口。ABB、Franka 和 Unitree 另有标准 Go 与 TinyGo 共用的 Go 模块。各平台实现的消息和字段见各自手册。选择 `generic` 可单独安装通用 ABI。C++ 的目录名为 `c++`，安装器语言 ID 为 `cpp`。[公共绑定](include/u2rosv2/) · [平台手册](platform/README.zh.md)
 
@@ -131,4 +148,5 @@ Python 选择提供 `wrpy.py`、CPython 3.14.8 的共享 Wasm 命令及目标静
 - [VM 契约](src/abi/contract.json)及[三语导入与授权验收记录](document/qualification/bindings.json)
 - [300 个 ROS 移植样本及源码摘要](src/qualification/corpus/selection.json)
 - [按提交区分的验收结果](document/zh/qualification.md)
+- [普通 wasm32、普通 wasm64 和两种 ADM16 的 C 系执行验收矩阵](src/qualification/cfamily/execution_performance/README.zh.md)
 - [语言选择与移植进度](document/zh/language-coverage.md)

@@ -51,7 +51,9 @@ def encode_json(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def package_release(tool, host, root):
+def package_release(tool, host, root, source_commit=None):
+    if source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", source_commit):
+        raise ValueError("expected the full source commit of the built executable")
     bootstrap = BUILD["bootstrap_lock"](host)
     rustc, linker = inspect_program(tool, host, bootstrap)
     original = json.loads((SDK / SOURCE_LOCK).read_bytes())
@@ -66,7 +68,6 @@ def package_release(tool, host, root):
     if host != BUILD["GNU_X86_64"]:
         template["support_roots"][template["support_roots"].index(SOURCE_LOCK)] = lock_path.as_posix()
         template["support_map"][lock_path.as_posix()] = template["support_map"].pop(SOURCE_LOCK)
-        template["source_roots"].append(bootstrap["target_std"]["path"])
     scratch = root / ".tmp"
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch, prefix="wrwat-package-") as temporary:
@@ -82,10 +83,13 @@ def package_release(tool, host, root):
             package["required_hwcap"] = ["vfp", "vfpv3"]
         release = dict(wasm_tools_commit=upstream["upstream"]["commit"],
                        wasmparser_memtag_commit=upstream["reader_fork"]["commit"], rustc=rustc,
-                       wire=original["wire"], binary_bytes=package["bytes"], binary_sha256=package["sha256"],
+                       wire=original["wire"], memory_type_wire="adm-u8-tag4-v1",
+                       binary_bytes=package["bytes"], binary_sha256=package["sha256"],
                        host=host, executable="bin/wrwat", source_root="src/compilers/wrwat",
                        package=package["path"], compressed_sha256=package["compressed_sha256"],
                        compressed_bytes=package["compressed_bytes"], package_member="wrwat")
+        if source_commit is not None:
+            release["source_commit"] = source_commit
         if host != BUILD["GNU_X86_64"]:
             release.update(rust_target=bootstrap["target"], rustc_commit=bootstrap["rust_commit"],
                            cargo=bootstrap["cargo"], linker=linker)
@@ -116,8 +120,9 @@ def main():
     parser.add_argument("--host", choices=INSTALLER["HOSTS"], required=True)
     parser.add_argument("--executable", type=Path, required=True)
     parser.add_argument("--output-root", type=Path, default=SDK, help="SDK tree to write (default: this checkout)")
+    parser.add_argument("--source-commit", help="record the full SDK commit used to build this executable")
     args = parser.parse_args()
-    package_release(args.executable, args.host, args.output_root.resolve())
+    package_release(args.executable, args.host, args.output_root.resolve(), args.source_commit)
 
 
 if __name__ == "__main__":

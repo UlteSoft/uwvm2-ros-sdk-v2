@@ -1,0 +1,11 @@
+set_project("boston_dynamics-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("boston_dynamics-observation")
+    set_kind("binary")
+    set_language("go")
+    set_ros_platform("boston_dynamics")
+    add_files("go.mod")
+    set_wros_test_queries("go-runtime")
+    add_wros_tests("int", "aot")
+target_end()

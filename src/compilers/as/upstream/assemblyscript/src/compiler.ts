@@ -39,6 +39,9 @@ import {
   Index,
   getExpressionId,
   getExpressionType,
+  getBinaryOp,
+  getBinaryLeft,
+  getBinaryRight,
   getConstValueI32,
   getConstValueI64Low,
   getConstValueI64High,
@@ -235,6 +238,8 @@ export class Options {
 
   /** WebAssembly target. Defaults to {@link Target.Wasm32}. */
   target: Target = Target.Wasm32;
+  /** Materialize static pointers with the owning allocation tag. */
+  staticTags: bool = false;
   /** Runtime type. Defaults to Incremental GC. */
   runtime: Runtime = Runtime.Incremental;
   /** If true, indicates that debug information will be emitted by Binaryen. */
@@ -428,6 +433,27 @@ export const runtimeFunctions = [ "__new", "__pin", "__unpin", "__collect" ];
 /** Globals to export if `--exportRuntime` is set. */
 export const runtimeGlobals = [ "__rtti_base" ];
 
+/** A static reference retains its allocation even when its displacement points past the end. */
+class StaticPointer {
+  constructor(public symbol: i64, public addend: i64) {}
+}
+
+class StaticFixup {
+  constructor(public offset: i32, public pointer: StaticPointer) {}
+}
+
+class StaticExtent {
+  constructor(public symbol: i64, public end: i64) {}
+}
+
+function appendStaticULEB(bytes: u8[], value: i64): void {
+  do {
+    let next = i64_shr_u(value, i64_new(7));
+    bytes.push(<u8>((i64_low(value) & 127) | (i64_eq(next, i64_zero) ? 0 : 128)));
+    value = next;
+  } while (!i64_eq(value, i64_zero));
+}
+
 /** Compiler interface. */
 export class Compiler extends DiagnosticEmitter {
 
@@ -452,6 +478,11 @@ export class Compiler extends DiagnosticEmitter {
   memoryOffset: i64;
   /** Memory segments being compiled. */
   memorySegments: MemorySegment[] = [];
+  private staticPointers: Map<string,StaticPointer> = new Map();
+  private staticExtents: StaticExtent[] = [];
+  private relocations: Map<Uint8Array,StaticFixup[]> = new Map();
+  private staticBaseInitializers: ExpressionRef[] = [];
+  staticGlobalInitializers: ExpressionRef[] = [];
   /** Map of already compiled static string segments. */
   stringSegments: Map<string,MemorySegment> = new Map();
   /** Set of static GC object offsets. tostack is unnecessary for them. */
@@ -712,6 +743,7 @@ export class Compiler extends DiagnosticEmitter {
 
     // setup default memory & table
     this.initDefaultMemory(memoryOffset);
+    if (options.staticTags) startFunctionBody = this.finishStaticTags().concat(startFunctionBody);
     this.initDefaultTable();
 
     // expose the arguments length helper if there are varargs exports
@@ -1317,6 +1349,7 @@ export class Compiler extends DiagnosticEmitter {
     // The MVP does not yet support initializer expressions other than constants and gets of
     // imported immutable globals, hence such initializations must be performed in the start.
     let initializeInStart = false;
+    let inlineStaticPointer = false;
 
     // Evaluate initializer if present
     if (initializerNode) {
@@ -1332,7 +1365,12 @@ export class Compiler extends DiagnosticEmitter {
       }
 
       // If not a constant expression, attempt to precompute
-      if (!module.isConstExpression(initExpr)) {
+      let pointer = isDeclaredConstant ? this.staticPointerOf(initExpr) : null;
+      if (pointer) {
+        this.staticPointers.set(global.internalName, pointer);
+        initializeInStart = true;
+        inlineStaticPointer = isDeclaredInline;
+      } else if (!module.isConstExpression(initExpr)) {
         if (isDeclaredConstant) {
           let precomp = module.runExpression(initExpr, ExpressionRunnerFlags.PreserveSideeffects);
           if (precomp) {
@@ -1359,7 +1397,9 @@ export class Compiler extends DiagnosticEmitter {
 
       // Explicitly inline if annotated
       if (isDeclaredInline) {
-        if (initializeInStart) {
+        if (inlineStaticPointer) {
+          global.set(CommonFlags.Inlined);
+        } else if (initializeInStart) {
           this.warning(
             DiagnosticCode.Mutable_value_cannot_be_inlined,
             initializerNode.range
@@ -1414,7 +1454,7 @@ export class Compiler extends DiagnosticEmitter {
     let internalName = global.internalName;
 
     if (initializeInStart) { // initialize to mutable zero and set the actual value in start
-      if (isDeclaredInline) {
+      if (isDeclaredInline && !inlineStaticPointer) {
         this.error(
           DiagnosticCode.Decorator_0_is_not_valid_here,
           findDecorator(DecoratorKind.Inline, global.decoratorNodes)!.range, "inline"
@@ -1965,22 +2005,140 @@ export class Compiler extends DiagnosticEmitter {
 
   // === Memory ===================================================================================
 
+  /** Read a permanent object's tag once, before any user initializer can observe its address. */
+  staticAddress(raw: i64): ExpressionRef {
+    let module = this.module;
+    if (!this.options.staticTags || i64_eq(raw, i64_zero)) return module.usize(raw);
+    let name = "~wros/as/static/" + i64_to_string(raw);
+    let width = this.options.sizeTypeRef;
+    if (!this.staticPointers.has(name)) {
+      const intrinsic = "~wros/as/static-address";
+      if (!module.hasFunction(intrinsic)) {
+        module.addFunctionImport(intrinsic, "wros.as.memtag", "0.load", width, width);
+      }
+      module.addGlobal(name, width, true, module.usize(i64_zero));
+      this.staticPointers.set(name, new StaticPointer(raw, i64_zero));
+      this.staticBaseInitializers.push(
+        module.global_set(name, module.call(intrinsic, [module.usize(raw)], width))
+      );
+    }
+    return module.global_get(name, width);
+  }
+
+  /** Recover an address only from an explicit symbol or a constant displacement from one. */
+  private staticPointerOf(expr: ExpressionRef): StaticPointer | null {
+    if (!this.options.staticTags || getExpressionType(expr) != this.options.sizeTypeRef) return null;
+    switch (getExpressionId(expr)) {
+      case ExpressionId.GlobalGet: {
+        let name = assert(getGlobalGetName(expr));
+        return this.staticPointers.has(name) ? assert(this.staticPointers.get(name)) : null;
+      }
+      case ExpressionId.Binary: {
+        let op = getBinaryOp(expr);
+        let add = op == BinaryOp.AddI32 || op == BinaryOp.AddI64;
+        if (!add && op != BinaryOp.SubI32 && op != BinaryOp.SubI64) break;
+        let term = getBinaryRight(expr);
+        let pointer = this.staticPointerOf(getBinaryLeft(expr));
+        if (!pointer && add) {
+          pointer = this.staticPointerOf(term);
+          term = getBinaryLeft(expr);
+        }
+        if (!pointer) break;
+        if (getExpressionId(term) != ExpressionId.Const) {
+          term = this.module.runExpression(term, ExpressionRunnerFlags.PreserveSideeffects);
+        }
+        if (term && getExpressionId(term) == ExpressionId.Const) {
+          let offset = getConstValueInteger(term, this.options.isWasm64);
+          return new StaticPointer(pointer.symbol, add ? i64_add(pointer.addend, offset) : i64_sub(pointer.addend, offset));
+        }
+        break;
+      }
+    }
+    return null;
+  }
+
+  precomputeStaticValue(expr: ExpressionRef): ExpressionRef {
+    if (this.options.staticTags && this.staticPointerOf(expr)) return expr;
+    return this.module.runExpression(expr, ExpressionRunnerFlags.PreserveSideeffects);
+  }
+
+  private addStaticFixup(buffer: Uint8Array, offset: i32, pointer: StaticPointer): void {
+    if (!this.relocations.has(buffer)) this.relocations.set(buffer, []);
+    assert(this.relocations.get(buffer)).push(new StaticFixup(offset, pointer));
+  }
+
+  private staticPointerValue(pointer: StaticPointer): ExpressionRef {
+    let base = this.staticAddress(pointer.symbol);
+    return i64_eq(pointer.addend, i64_zero) ? base :
+      this.module.binary(BinaryOp.AddSize, base, this.module.usize(pointer.addend));
+  }
+
+  private writeStaticPointerField(instance: Class, buffer: Uint8Array, field: string, symbol: i64): void {
+    if (this.options.staticTags) {
+      let offset = this.program.totalOverhead + instance.offsetof(field);
+      this.addStaticFixup(buffer, offset, new StaticPointer(symbol, i64_zero));
+    } else {
+      assert(instance.writeField(field, symbol, buffer));
+    }
+  }
+
+  /** Version 2 declares permanent extents. Fill pointer-valued slots before user initialization. */
+  private finishStaticTags(): ExpressionRef[] {
+    let segments = this.memorySegments;
+    if (!segments.length) return [];
+    let bytes: u8[] = [2];
+    appendStaticULEB(bytes, i64_new(segments.length));
+    let init = this.staticGlobalInitializers;
+    let module = this.module;
+    let width = this.options.usizeType.byteSize;
+    for (let i = 0; i < segments.length; ++i) {
+      let segment = segments[i];
+      let extent = this.staticExtents[i];
+      let begin = i64_and(segment.offset, i64_new(-16, -1));
+      bytes.push(0); // AS default memory index
+      appendStaticULEB(bytes, begin);
+      appendStaticULEB(bytes, i64_sub(extent.end, begin));
+      if (!this.relocations.has(segment.buffer)) continue;
+      let fixups = assert(this.relocations.get(segment.buffer));
+      for (let j = 0; j < fixups.length; ++j) {
+        let fix = fixups[j];
+        let value = this.staticPointerValue(fix.pointer);
+        let slot = fix.offset - i64_low(i64_sub(extent.symbol, segment.offset));
+        assert(slot >= 0 && fix.offset + width <= segment.buffer.length);
+        init.push(module.store(width, this.staticAddress(extent.symbol), value, this.options.sizeTypeRef, slot, 1));
+      }
+    }
+    let payload = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; ++i) payload[i] = bytes[i];
+    module.addCustomSection("uwvm.memtag.linear.globals", payload);
+    return this.staticBaseInitializers.concat(init);
+  }
+
   /** Adds a static memory segment with the specified data. */
   addAlignedMemorySegment(buffer: Uint8Array, alignment: i32 = 16): MemorySegment {
     assert(isPowerOf2(alignment));
+    if (this.options.staticTags) alignment = max<i32>(16, alignment);
     let memoryOffset = i64_align(this.memoryOffset, alignment);
-    let segment = new MemorySegment(buffer, memoryOffset);
-    this.memorySegments.push(segment);
-    this.memoryOffset = i64_add(memoryOffset, i64_new(buffer.length));
-    return segment;
+    return this.addMemorySegment(buffer, memoryOffset, 0);
   }
 
   /** Adds a static memory segment representing a runtime object. */
   addRuntimeMemorySegment(buffer: Uint8Array): MemorySegment {
-    let memoryOffset = this.program.computeBlockStart64(this.memoryOffset);
-    let segment = new MemorySegment(buffer, memoryOffset);
+    let cursor = this.options.staticTags ? i64_align(this.memoryOffset, 16) : this.memoryOffset;
+    let memoryOffset = this.program.computeBlockStart64(cursor);
+    return this.addMemorySegment(buffer, memoryOffset, this.program.totalOverhead);
+  }
+
+  private addMemorySegment(buffer: Uint8Array, offset: i64, headerSize: i32): MemorySegment {
+    let segment = new MemorySegment(buffer, offset);
     this.memorySegments.push(segment);
-    this.memoryOffset = i64_add(memoryOffset, i64_new(buffer.length));
+    this.memoryOffset = i64_add(offset, i64_new(buffer.length));
+    if (this.options.staticTags) {
+      // The payload address of an empty string or array must belong to this object, too.
+      let size = max<i32>(buffer.length, headerSize + 1);
+      this.memoryOffset = i64_align(i64_add(offset, i64_new(size)), 16);
+      this.staticExtents.push(new StaticExtent(i64_add(offset, i64_new(headerSize)), this.memoryOffset));
+    }
     return segment;
   }
 
@@ -1988,7 +2146,7 @@ export class Compiler extends DiagnosticEmitter {
   ensureStaticString(stringValue: string): ExpressionRef {
     let ptr = this.ensureStaticStringPtr(stringValue);
     this.currentType = this.program.stringInstance.type;
-    return this.module.usize(ptr);
+    return this.staticAddress(ptr);
   }
 
   /** Ensures that a string exists in static memory and returns a pointer to it. Deduplicates. */
@@ -2026,6 +2184,17 @@ export class Compiler extends DiagnosticEmitter {
     let length = values.length;
     let byteSize = elementType.byteSize;
     let elementTypeRef = elementType.toRef();
+    if (this.options.staticTags && elementTypeRef == this.options.sizeTypeRef &&
+        byteSize == this.options.usizeType.byteSize) {
+      values = values.slice();
+      for (let i = 0; i < length; ++i) {
+        let pointer = this.staticPointerOf(values[i]);
+        if (pointer) {
+          this.addStaticFixup(buf, pos + i * byteSize, pointer);
+          values[i] = this.module.usize(i64_zero);
+        }
+      }
+    }
     switch (<u32>elementTypeRef) {
       case <u32>TypeRef.I32: {
         switch (byteSize) {
@@ -2137,8 +2306,8 @@ export class Compiler extends DiagnosticEmitter {
     let arrayLength = i32(bufferLength / elementType.byteSize);
     let bufferAddress = i64_add(bufferSegment.offset, i64_new(program.totalOverhead));
     let buf = arrayInstance.createBuffer();
-    assert(arrayInstance.writeField("buffer", bufferAddress, buf));
-    assert(arrayInstance.writeField("dataStart", bufferAddress, buf));
+    this.writeStaticPointerField(arrayInstance, buf, "buffer", bufferAddress);
+    this.writeStaticPointerField(arrayInstance, buf, "dataStart", bufferAddress);
     assert(arrayInstance.writeField("byteLength", bufferLength, buf));
     assert(arrayInstance.writeField("length_", arrayLength, buf));
     return this.addRuntimeMemorySegment(buf);
@@ -3385,6 +3554,9 @@ export class Compiler extends DiagnosticEmitter {
     assert(element.is(CommonFlags.Inlined | CommonFlags.Resolved));
     let type = element.type;
     this.currentType = type;
+    if (element.kind == ElementKind.Global && this.staticPointers.has(element.internalName)) {
+      return this.staticPointerValue(assert(this.staticPointers.get(element.internalName)));
+    }
     switch (type.kind) {
       case TypeKind.Bool: {
         return this.module.i32(
@@ -7350,9 +7522,7 @@ export class Compiler extends DiagnosticEmitter {
     }
 
     let offset = this.ensureRuntimeFunction(instance); // reports
-    let expr = this.options.isWasm64
-      ? module.i64(i64_low(offset), i64_high(offset))
-      : module.i32(i64_low(offset));
+    let expr = this.staticAddress(offset);
 
     // add a constant local referring to the function if applicable
     if (!isSemanticallyAnonymous) {
@@ -7658,9 +7828,7 @@ export class Compiler extends DiagnosticEmitter {
         }
         let offset = this.ensureRuntimeFunction(functionInstance);
         this.currentType = functionInstance.signature.type;
-        return this.options.isWasm64
-          ? module.i64(i64_low(offset), i64_high(offset))
-          : module.i32(i64_low(offset));
+        return this.staticAddress(offset);
       }
     }
     this.error(
@@ -8253,13 +8421,13 @@ export class Compiler extends DiagnosticEmitter {
       // Populate the static array with the toString'ed subexpressions and call .join("")
       for (let i = 0; i < numExpressions; ++i) {
         stmts[numExpressions + i] = this.makeCallDirect(indexedSetInstance, [
-          module.usize(offset),
+          this.staticAddress(offset),
           module.i32(expressionPositions[i]),
           module.local_get(temps[i].index, stringType.toRef())
         ], expression);
       }
       stmts[2 * numExpressions] = this.makeCallDirect(joinInstance, [
-        module.usize(offset),
+        this.staticAddress(offset),
         this.ensureStaticString("")
       ], expression);
       return module.flatten(stmts, stringType.toRef());
@@ -8318,10 +8486,8 @@ export class Compiler extends DiagnosticEmitter {
       let rawHeaderSegment = this.addStaticArrayHeader(stringType,
         this.addStaticBuffer(this.options.usizeType, rawExprs)
       );
-      arrayInstance.writeField("raw",
-        i64_add(rawHeaderSegment.offset, i64_new(this.program.totalOverhead)),
-        arraySegment.buffer
-      );
+      let raw = i64_add(rawHeaderSegment.offset, i64_new(this.program.totalOverhead));
+      this.writeStaticPointerField(arrayInstance, arraySegment.buffer, "raw", raw);
     } else {
       arraySegment = this.addStaticArrayHeader(stringType,
         this.addStaticBuffer(this.options.usizeType, partExprs),
@@ -8333,7 +8499,7 @@ export class Compiler extends DiagnosticEmitter {
     let args = expressions.slice();
     args.unshift(
       Node.createCompiledExpression(
-        module.usize(i64_add(arraySegment.offset, i64_new(this.program.totalOverhead))),
+        this.staticAddress(i64_add(arraySegment.offset, i64_new(this.program.totalOverhead))),
         arrayInstance.type,
         Source.native.range
       )
@@ -8384,7 +8550,7 @@ export class Compiler extends DiagnosticEmitter {
         if (getExpressionType(expr) != elementType.toRef()) {
           isStatic = false;
         } else {
-          let precomp = module.runExpression(expr, ExpressionRunnerFlags.PreserveSideeffects);
+          let precomp = this.precomputeStaticValue(expr);
           if (precomp) {
             expr = precomp;
           } else {
@@ -8409,9 +8575,7 @@ export class Compiler extends DiagnosticEmitter {
         let arraySegment = this.addStaticArrayHeader(elementType, bufferSegment);
         let arrayAddress = i64_add(arraySegment.offset, i64_new(totalOverhead));
         this.currentType = arrayType;
-        return program.options.isWasm64
-          ? this.module.i64(i64_low(arrayAddress), i64_high(arrayAddress))
-          : this.module.i32(i64_low(arrayAddress));
+        return this.staticAddress(arrayAddress);
 
       // otherwise allocate a new array header and make it wrap a copy of the static buffer
       } else {
@@ -8488,9 +8652,7 @@ export class Compiler extends DiagnosticEmitter {
         ? module.i64(elementType.alignLog2)
         : module.i32(elementType.alignLog2),
       module.i32(arrayInstance.id),
-      program.options.isWasm64
-        ? module.i64(i64_low(source), i64_high(source))
-        : module.i32(i64_low(source))
+      this.staticAddress(source)
     ], reportNode);
     this.currentType = arrayInstance.type;
     return expr;
@@ -8524,7 +8686,7 @@ export class Compiler extends DiagnosticEmitter {
       let elementExpression = expressions[i];
       if (elementExpression.kind != NodeKind.Omitted) {
         let expr = this.compileExpression(elementExpression, elementType, Constraints.ConvImplicit);
-        let precomp = module.runExpression(expr, ExpressionRunnerFlags.PreserveSideeffects);
+        let precomp = this.precomputeStaticValue(expr);
         if (precomp) {
           expr = precomp;
         } else {
@@ -8546,9 +8708,7 @@ export class Compiler extends DiagnosticEmitter {
 
       // return the static buffer directly if assigned to a global
       if (constraints & Constraints.PreferStatic) {
-        let expr = this.options.isWasm64
-          ? module.i64(i64_low(bufferAddress), i64_high(bufferAddress))
-          : module.i32(i64_low(bufferAddress));
+        let expr = this.staticAddress(bufferAddress);
         this.currentType = arrayType;
         return expr;
 
@@ -8560,9 +8720,7 @@ export class Compiler extends DiagnosticEmitter {
             ? module.i64(bufferSize)
             : module.i32(bufferSize),
           module.i32(arrayInstance.id),
-          isWasm64
-            ? module.i64(i64_low(bufferAddress), i64_high(bufferAddress))
-            : module.i32(i64_low(bufferAddress))
+          this.staticAddress(bufferAddress)
         ], expression);
         this.currentType = arrayType;
         return expr;
@@ -9237,9 +9395,7 @@ export class Compiler extends DiagnosticEmitter {
         }
 
         let offset = this.ensureRuntimeFunction(functionInstance);
-        return this.options.isWasm64
-          ? module.i64(i64_low(offset), i64_high(offset))
-          : module.i32(i64_low(offset));
+        return this.staticAddress(offset);
       }
     }
     this.error(

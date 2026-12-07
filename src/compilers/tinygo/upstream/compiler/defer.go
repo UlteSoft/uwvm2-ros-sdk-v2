@@ -27,7 +27,7 @@ import (
 // for the current architecture.
 func (b *builder) supportsRecover() bool {
 	switch b.archFamily() {
-	case "wasm32":
+	case "wasm32", "wasm64":
 		// Probably needs to be implemented using the exception handling
 		// proposal of WebAssembly:
 		// https://github.com/WebAssembly/exception-handling

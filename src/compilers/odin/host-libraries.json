@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "host": "linux-x86_64",
+  "loader": "ld-linux-x86-64.so.2",
+  "packages": {
+    "libc6": {
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/g/glibc/libc6_2.42-17_amd64.deb",
+      "version": "2.42-17",
+      "sha256": "23b27afdc6463a607187337c30659d2e3f8d79e83c545e65220ee7692e5b88dc",
+      "size": 1789916,
+      "members": {
+        "usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": {
+          "installed": "ld-linux-x86-64.so.2",
+          "sha256": "25881bb87cba6b787b71dbfaf80a0248af791f0764c0a4d0f26308efb457b3fd"
+        },
+        "usr/lib/x86_64-linux-gnu/libc.so.6": {
+          "installed": "libc.so.6",
+          "sha256": "91dda8307e039398a773bbb010936df016607e411e7f594b619393c31c2b70d6"
+        },
+        "usr/lib/x86_64-linux-gnu/libm.so.6": {
+          "installed": "libm.so.6",
+          "sha256": "b3c4eff8090b116f5cf0a65e34685b790d76f96de1341abced9d1ca33998049c"
+        }
+      }
+    },
+    "libllvm20": {
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/l/llvm-toolchain-20/libllvm20_20.1.8-1+b4_amd64.deb",
+      "version": "1:20.1.8-1+b4",
+      "sha256": "ab3cf4a3a506a5ebd98cce4628f5773acf2b41758bd87f93884c2715899d3ac9",
+      "size": 27702660,
+      "members": {
+        "usr/lib/x86_64-linux-gnu/libLLVM.so.20.1": {
+          "installed": "libLLVM.so.20.1",
+          "sha256": "5213a8b68207e205f90bbabaa9d6d4bb30d7145c935c778b406e25da3113205c"
+        }
+      }
+    },
+    "libbsd0": {
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/libb/libbsd/libbsd0_0.12.2-3_amd64.deb",
+      "version": "0.12.2-3",
+      "sha256": "0383e47d704a5e58080606cbcafd2f2aa725702767ccf8b877fb224d04ff38c5",
+      "size": 131912,
+      "members": {
+        "usr/lib/x86_64-linux-gnu/libbsd.so.0.12.2": {
+          "installed": "libbsd.so.0",
+          "sha256": "b73a3395d7086150e891ca7db4098894101a5e457f9dea60d52087c1b441b08b"
+        }
+      }
+    },
+    "libedit2": {
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/libe/libedit/libedit2_3.1-20260512-1_amd64.deb",
+      "version": "3.1-20260512-1",
+      "sha256": "85133718b6f81f44c88c4d95162e4e39af1521fbbd97d108d36294a37076a4cd",
+      "size": 93600,
+      "members": {
+        "usr/lib/x86_64-linux-gnu/libedit.so.2.0.78": {
+          "installed": "libedit.so.2",
+          "sha256": "8ba8874130a4b26e71d18f328b8ae2a5ed65d6088af671b420886948fe60f096"
+        }
+      }
+    },
+    "libffi8": {
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/libf/libffi/libffi8_3.5.2-4_amd64.deb",
+      "version": "3.5.2-4",
+      "sha256": "1883c3b720014b5fd7bed17f3a27afdc5af079517d762192f687b8dd407e5820",
+      "size": 25180,
+      "members": {
+        "usr/lib/x86_64-linux-gnu/libffi.so.8.2.0": {
+          "installed": "libffi.so.8",
+          "sha256": "e6f625d65c4bd762407b6dca2e9ced9a1a5ce14af79721b3bd9dee39c6595b51"
+        }
+      }
+    },
+    "libgcc-s1": {
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/g/gcc-16/libgcc-s1_16.1.0-2_amd64.deb",
+      "version": "16.1.0-2",
+      "sha256": "a0b3de44fb6a7763460c4457a9ffb4e84b503a50d64c27cb921ecf0b2a7c7fd4",
+      "size": 74092,
+      "members": {
+        "usr/lib/x86_64-linux-gnu/libgcc_s.so.1": {
+          "installed": "libgcc_s.so.1",
+          "sha256": "d65ae864682cbac005bb7f2406849ea362e6b08724afdfce62dee9e1d50c2b7d"
+        }
+      }
+    },
+    "libmd0": {
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/libm/libmd/libmd0_1.2.0-2_amd64.deb",
+      "version": "1.2.0-2",
+      "sha256": "53d413d8d4635b1f613085e989b0ec96adec158cae285f3646a9a79ba27de520",
+      "size": 43212,
+      "members": {
+        "usr/lib/x86_64-linux-gnu/libmd.so.0.2.0": {
+          "installed": "libmd.so.0",
+          "sha256": "954ac3b48727458a9464d90b2214fb3d9dbe1e54fc52a334ee00c9f1ebb8a971"
+        }
+      }
+    },
+    "libstdc++6": {
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/g/gcc-16/libstdc++6_16.1.0-2_amd64.deb",
+      "version": "16.1.0-2",
+      "sha256": "74748a4c5f0bf11b4e1b905c699aa547ea44e6d07534f722f9ec9ceb7f90bff4",
+      "size": 822444,
+      "members": {
+        "usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.35": {
+          "installed": "libstdc++.so.6",
+          "sha256": "10aa5bfeba957224cad55335b2147461791c6847ce0734c1792127b1929d2642"
+        }
+      }
+    },
+    "libtinfo6": {
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/n/ncurses/libtinfo6_6.6+20251231-1+b1_amd64.deb",
+      "version": "6.6+20251231-1+b1",
+      "sha256": "adc32779d98abd9fc7a0a76569abd114fe74e9fea8fa9da88a246b09295553ff",
+      "size": 350360,
+      "members": {
+        "usr/lib/x86_64-linux-gnu/libtinfo.so.6.6": {
+          "installed": "libtinfo.so.6",
+          "sha256": "697786948cef1fdd56e25787d3c4f9c40a969f1f77f888a098e622801bfab362"
+        }
+      }
+    },
+    "libxml2-16": {
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/libx/libxml2/libxml2-16_2.15.3+dfsg-1_amd64.deb",
+      "version": "2.15.3+dfsg-1",
+      "sha256": "b920f80146fb87f38402508ce1abda303bd3c8f4acb1f8c1b9b2f68a3c11e478",
+      "size": 642080,
+      "members": {
+        "usr/lib/x86_64-linux-gnu/libxml2.so.16.1.3": {
+          "installed": "libxml2.so.16",
+          "sha256": "a75a63f4ec291764d97fd654e2fe8ff800dc761ee636ec38dd2f6b709387d02c"
+        }
+      }
+    },
+    "zlib1g": {
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/z/zlib/zlib1g_1.3.dfsg+really1.3.2-3_amd64.deb",
+      "version": "1:1.3.dfsg+really1.3.2-3",
+      "sha256": "52c585b07bea72ef36df9ddd5d1937f4739d3caec057d827954baec256292651",
+      "size": 90912,
+      "members": {
+        "usr/lib/x86_64-linux-gnu/libz.so.1.3.2": {
+          "installed": "libz.so.1",
+          "sha256": "032754aa5f865b32034dbc2e6b70153f29f38cf182dc41fa36aa469143fa53ca"
+        }
+      }
+    },
+    "libz3-4": {
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/z/z3/libz3-4_4.13.3-1.1_amd64.deb",
+      "version": "4.13.3-1.1",
+      "sha256": "17a0b6d5dba8db60732334ae3eb6be5f0c58f72a77304311add514a4d55bc434",
+      "size": 8643868,
+      "members": {
+        "usr/lib/x86_64-linux-gnu/libz3.so.4": {
+          "installed": "libz3.so.4",
+          "sha256": "e26d720018b47bf8551eaadb9570c828ae96c9898a46463d05c924ab30948795"
+        }
+      }
+    },
+    "libzstd1": {
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/libz/libzstd/libzstd1_1.5.7+dfsg-3+b2_amd64.deb",
+      "version": "1.5.7+dfsg-3+b2",
+      "sha256": "5ce884018be1a8bd7a3beb0db95c7b18e1d49246afdfd08889bc9faa48375933",
+      "size": 304640,
+      "members": {
+        "usr/lib/x86_64-linux-gnu/libzstd.so.1.5.7": {
+          "installed": "libzstd.so.1",
+          "sha256": "896b66f9ef94f389d1162a7588ba2e3de5f6a968d1539b9c708e45e3d7fa7d78"
+        }
+      }
+    }
+  }
+}

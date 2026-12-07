@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "host": "linux-i686",
+  "ldc_commit": "ad42ba07be491c79a16a04e17ce54c06d8943c03",
+  "adapter_source_sha256": "541e532fc6edcd1dacdac3409f035d57437f30a4bd5e1901ba298082e183bff5",
+  "runtime_archive_producer": "linux-x86_64",
+  "packages": {
+    "wros-d-prepare-ir": {
+      "format": "tar.xz",
+      "member": "wros-d-prepare-ir",
+      "compressed_bytes": 5650280,
+      "compressed_sha256": "f29b67ea2285084e7a45141f86a91fd772a1c06cbcaf36c54f5d5865cce02c2f",
+      "bytes": 24049200,
+      "sha256": "a5b90305d0792e882114688ac1218107cc6ad315c232998aa70569dbcda9e98a",
+      "path": "bin/packages/linux-i686/wrd/wros-d-prepare-ir.tar.xz"
+    },
+    "ldc2": {
+      "format": "tar.xz",
+      "member": "ldc2",
+      "compressed_bytes": 2011500,
+      "compressed_sha256": "6a67d66f2f1040ab473e9a8d7958bc72ba3183037c1b293d20b594d3118d462f",
+      "bytes": 7052316,
+      "sha256": "62f7972a9e3f3782107c1377e8be317804ed891ccdb378b0b7ff4eadeddb29e7",
+      "path": "bin/packages/linux-i686/wrd/ldc2-6a67d66f2f1040ab473e.tar.xz"
+    }
+  },
+  "compiler_build": {
+    "ldc_version": "1.43.0",
+    "llvm_version": "21.1.8",
+    "host_triple": "i686-linux-gnu",
+    "linkage": "private Debian LLVM 21",
+    "recipe": "src/compilers/d/build_i686_frontend.py",
+    "tls_source_sha256": "da263edcb1990372ed2c38c09f1ebd3a109a326b050bc328211f6585b0aae062",
+    "root_spill_source_sha256": "98b64e7774186f34be3f8e7bdeaa1a70b6b30efc055e7749d4fee1fd4f0fb1df",
+    "llvm_packages": {
+      "llvm-21": {
+        "url": "https://snapshot.debian.org/archive/debian/20261108T203330Z/pool/main/l/llvm-toolchain-21/llvm-21_21.1.8-14_i386.deb",
+        "sha256": "09f9ff2cca808aedf976e4d578815b7b7e4ad943fac3fd8b001cda2df47a2df8"
+      },
+      "llvm-21-dev": {
+        "url": "https://snapshot.debian.org/archive/debian/20261108T203330Z/pool/main/l/llvm-toolchain-21/llvm-21-dev_21.1.8-14_i386.deb",
+        "sha256": "11ba822deedbb9fe6b418b774e5f3feb13e8f12464a5be6284941c1f5ccc82e7"
+      }
+    }
+  }
+}

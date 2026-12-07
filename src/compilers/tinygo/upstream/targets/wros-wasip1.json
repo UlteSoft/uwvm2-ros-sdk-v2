@@ -1,0 +1,14 @@
+{
+	"llvm-target": "wasm32-unknown-wasi",
+	"cpu": "generic",
+	"features": "+bulk-memory,+mutable-globals,+nontrapping-fptoint,+sign-ext",
+	"build-tags": ["tinygo.wasm", "u2ros", "custommalloc"],
+	"goos": "wasip1",
+	"goarch": "wasm",
+	"gc": "conservative",
+	"scheduler": "none",
+	"buildmode": "wasi-legacy",
+	"linker": "wasm-ld",
+	"default-stack-size": 65536,
+	"cflags": ["-isystem{root}/../../include/sysroot/c/config/nomte", "-isystem{root}/../../include/sysroot/c"]
+}

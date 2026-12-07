@@ -136,6 +136,7 @@ typedef struct {
 	gboolean static_link;
 	gboolean llvm_only;
 	gboolean interp;
+	gboolean wasm_memtag;
 	GHashTable *idx_to_lmethod;
 	GHashTable *idx_to_unbox_tramp;
 	GPtrArray *callsite_list;
@@ -150,6 +151,7 @@ typedef struct {
 	int unbox_tramp_num, unbox_tramp_elemsize;
 	GHashTable *got_idx_to_type;
 	GHashTable *no_method_table_lmethods;
+	GHashTable *memtag_skip_lmethods;
 	GHashTable *intrins_id_to_intrins;
 	GHashTable *intrins_id_to_type;
 	LLVMPassManagerRef func_pass_manager;
@@ -3961,6 +3963,20 @@ emit_unbox_tramp (EmitContext *ctx, const char *method_name, LLVMTypeRef method_
 		}
 	}
 	call = LLVMBuildCall2 (builder, method_type, method, args, nargs, "");
+#ifdef TARGET_WASM
+	/* The bare LLVM function type omits byval, including its pointee type.
+	 * Preserve the managed value-type ABI at both ends of the trampoline. */
+	for (int p = 0; p < ctx->sig->param_count; ++p) {
+		LLVMArgInfo *ainfo = &linfo->args [p + ctx->sig->hasthis];
+		if (ainfo->storage == LLVMArgVtypeByVal || ainfo->storage == LLVMArgVtypeByRef) {
+			int index = ainfo->pindex;
+			LLVMTypeRef etype = ctx->param_etypes [index];
+			g_assert (etype);
+			mono_llvm_add_param_byval_attr (LLVMGetParam (tramp, index), etype);
+			mono_llvm_add_instr_byval_attr (call, 1 + index, etype);
+		}
+	}
+#endif
 	if (!ctx->llvm_only && ctx->rgctx_arg_pindex != -1)
 		mono_llvm_add_instr_attr (call, 1 + ctx->rgctx_arg_pindex, LLVM_ATTR_IN_REG);
 	if (linfo->ret.storage == LLVMArgVtypeByRef)
@@ -7035,11 +7051,31 @@ MONO_RESTORE_WARNING
 			break;
 		case OP_LOCALLOC_IMM: {
 			LLVMValueRef v;
-
 			guint32 size = GTMREG_TO_UINT32 (ins->inst_imm);
 			size = (size + (MONO_ARCH_FRAME_ALIGNMENT - 1)) & ~ (MONO_ARCH_FRAME_ALIGNMENT - 1);
 
-			v = mono_llvm_build_alloca (builder, LLVMInt8Type (), const_int32 (size), MONO_ARCH_FRAME_ALIGNMENT, "");
+			if (ctx->module->wasm_memtag && LLVMGetInsertBlock (builder) != LLVMGetEntryBasicBlock (ctx->lmethod)) {
+				/* The generated delegate call descriptor belongs to this activation.
+				 * Both words are overwritten before every synchronous trampoline
+				 * call, including subsequent iterations of a multicast invocation. */
+				gboolean reusable = (ins->flags & MONO_INST_DELEGATE_CALL_DESCRIPTOR) != 0;
+				if ((reusable || (bb->nesting == 0 && !(bb->flags & BB_EXCEPTION_HANDLER))) && size > 0 && size <= 65536) {
+					LLVMBasicBlockRef entry_bb = LLVMGetEntryBasicBlock (ctx->lmethod);
+					LLVMBuilderRef entry_builder = LLVMCreateBuilder ();
+					LLVMValueRef first = LLVMGetFirstInstruction (entry_bb);
+					if (first)
+						LLVMPositionBuilderBefore (entry_builder, first);
+					else
+						LLVMPositionBuilderAtEnd (entry_builder, entry_bb);
+					v = mono_llvm_build_alloca (entry_builder, LLVMInt8Type (), const_int32 (size), MONO_ARCH_FRAME_ALIGNMENT, "");
+					LLVMDisposeBuilder (entry_builder);
+				} else {
+					set_failure (ctx, "WasmMTE allocation outside the static entry frame");
+					break;
+				}
+			} else {
+				v = mono_llvm_build_alloca (builder, LLVMInt8Type (), const_int32 (size), MONO_ARCH_FRAME_ALIGNMENT, "");
+			}
 
 			if (ins->flags & MONO_INST_INIT)
 				emit_memset (ctx, v, NULL, const_int32 (size), MONO_ARCH_FRAME_ALIGNMENT);
@@ -7052,6 +7088,29 @@ MONO_RESTORE_WARNING
 
 			size = LLVMBuildAnd (builder, LLVMBuildAdd (builder, convert (ctx, lhs, LLVMInt32Type ()), const_int32 (MONO_ARCH_FRAME_ALIGNMENT - 1), ""), const_int32 (~ (MONO_ARCH_FRAME_ALIGNMENT - 1)), "");
 
+			if (ctx->module->wasm_memtag && (!LLVMIsAConstantInt (size) ||
+			    LLVMGetInsertBlock (builder) != LLVMGetEntryBasicBlock (ctx->lmethod))) {
+				if (LLVMIsAConstantInt (size) && bb->nesting == 0 && !(bb->flags & BB_EXCEPTION_HANDLER)) {
+					guint64 csz = LLVMConstIntGetZExtValue (size);
+					if (csz > 0 && csz <= 65536) {
+						LLVMBasicBlockRef entry_bb = LLVMGetEntryBasicBlock (ctx->lmethod);
+						LLVMBuilderRef entry_builder = LLVMCreateBuilder ();
+						LLVMValueRef first = LLVMGetFirstInstruction (entry_bb);
+						if (first)
+							LLVMPositionBuilderBefore (entry_builder, first);
+						else
+							LLVMPositionBuilderAtEnd (entry_builder, entry_bb);
+						v = mono_llvm_build_alloca (entry_builder, LLVMInt8Type (), size, MONO_ARCH_FRAME_ALIGNMENT, "");
+						LLVMDisposeBuilder (entry_builder);
+						if (ins->flags & MONO_INST_INIT)
+							emit_memset (ctx, v, NULL, size, MONO_ARCH_FRAME_ALIGNMENT);
+						values [ins->dreg] = v;
+						break;
+					}
+				}
+				set_failure (ctx, "dynamic WasmMTE stack allocation");
+				break;
+			}
 			v = mono_llvm_build_alloca (builder, LLVMInt8Type (), size, MONO_ARCH_FRAME_ALIGNMENT, "");
 
 			if (ins->flags & MONO_INST_INIT)
@@ -13745,6 +13804,61 @@ after_codegen:
 	if (ctx->module->method_to_lmethod)
 		g_hash_table_insert (ctx->module->method_to_lmethod, cfg->method, ctx->lmethod);
 
+	if (ctx->module->wasm_memtag && ctx->module->memtag_skip_lmethods &&
+	    cfg->method && cfg->method->wrapper_type == MONO_WRAPPER_NONE && ctx->lmethod && !ctx->has_got_access) {
+		MonoClass *mk = cfg->method->klass;
+		const char *mns = mk ? m_class_get_name_space (mk) : NULL;
+		const char *mcn = mk ? m_class_get_name (mk) : NULL;
+		gboolean needs_tag = (mns && strncmp (mns, "System.Runtime.InteropServices", 30) == 0) ||
+		                     (mcn && strcmp (mcn, "Unsafe") == 0);
+		MonoMethodSignature *msig = mono_method_signature_internal (cfg->method);
+		if (!needs_tag && msig) {
+			MonoTypeEnum rt = msig->ret ? msig->ret->type : MONO_TYPE_VOID;
+			if (rt == MONO_TYPE_PTR || rt == MONO_TYPE_FNPTR || rt == MONO_TYPE_I || rt == MONO_TYPE_U)
+				needs_tag = TRUE;
+			for (int p = 0; !needs_tag && p < msig->param_count; ++p) {
+				MonoTypeEnum pt = msig->params [p]->type;
+				if (pt == MONO_TYPE_PTR || pt == MONO_TYPE_FNPTR || pt == MONO_TYPE_I || pt == MONO_TYPE_U)
+					needs_tag = TRUE;
+			}
+		}
+		for (int vi = 0; !needs_tag && vi < cfg->num_varinfo; ++vi) {
+			MonoInst *var = cfg->varinfo [vi];
+			if (!var) continue;
+			if (var->flags & MONO_INST_INDIRECT) { needs_tag = TRUE; break; }
+			if (var->inst_vtype) {
+				MonoTypeEnum vt = var->inst_vtype->type;
+				if (vt == MONO_TYPE_PTR || vt == MONO_TYPE_FNPTR || vt == MONO_TYPE_I || vt == MONO_TYPE_U)
+					needs_tag = TRUE;
+			}
+		}
+		for (MonoBasicBlock *mbb = cfg->bb_entry; !needs_tag && mbb; mbb = mbb->next_bb) {
+			for (MonoInst *mins = mbb->code; mins; mins = mins->next) {
+				switch (mins->opcode) {
+				case OP_LOCALLOC_IMM:
+				case OP_LOCALLOC:
+				case OP_LDADDR:
+				case OP_VTARG_ADDR:
+				case OP_CALL_REG:
+				case OP_VOIDCALL_REG:
+				case OP_FCALL_REG:
+				case OP_LCALL_REG:
+				case OP_VCALL_REG:
+				case OP_RCALL_REG:
+				case OP_CALL_MEMBASE:
+				case OP_VOIDCALL_MEMBASE:
+					needs_tag = TRUE;
+					break;
+				default:
+					break;
+				}
+				if (needs_tag) break;
+			}
+		}
+		if (!needs_tag)
+			g_hash_table_insert (ctx->module->memtag_skip_lmethods, ctx->lmethod, ctx->lmethod);
+	}
+
 	if (ctx->module->idx_to_lmethod)
 		g_hash_table_insert (ctx->module->idx_to_lmethod, GINT_TO_POINTER (cfg->method_index), ctx->lmethod);
 
@@ -14138,6 +14252,7 @@ mono_llvm_create_aot_module (MonoAssembly *assembly, const char *global_prefix, 
 	module->static_link = static_link;
 	module->llvm_only = llvm_only;
 	module->interp = interp;
+	module->wasm_memtag = (flags & LLVM_MODULE_FLAG_WASM_MEMTAG) != 0;
 	/* The first few entries are reserved */
 	module->max_got_offset = initial_got_size;
 	module->context = LLVMGetGlobalContext ();
@@ -14152,6 +14267,7 @@ mono_llvm_create_aot_module (MonoAssembly *assembly, const char *global_prefix, 
 	module->method_to_call_info = g_hash_table_new (NULL, NULL);
 	module->idx_to_unbox_tramp = g_hash_table_new (NULL, NULL);
 	module->no_method_table_lmethods = g_hash_table_new (NULL, NULL);
+	module->memtag_skip_lmethods = g_hash_table_new (NULL, NULL);
 	module->callsite_list = g_ptr_array_new ();
 
 	if (llvm_only)
@@ -14294,6 +14410,8 @@ mono_llvm_free_aot_module (void)
 	g_hash_table_destroy (module->idx_to_unbox_tramp);
 	g_hash_table_destroy (module->got_idx_to_type);
 	g_hash_table_destroy (module->no_method_table_lmethods);
+	if (module->memtag_skip_lmethods)
+		g_hash_table_destroy (module->memtag_skip_lmethods);
 	g_hash_table_destroy (module->intrins_id_to_intrins);
 	g_hash_table_destroy (module->intrins_id_to_type);
 
@@ -14536,6 +14654,38 @@ create_aot_info_var (MonoLLVMModule *module)
 	module->info_var = info_var;
 	module->info_var_type = file_info_type;
 	module->info_var_eltypes = eltypes;
+}
+
+static gboolean
+wros_llvm_val_refs_global (LLVMValueRef val, int depth)
+{
+	if (!val || depth > 8)
+		return FALSE;
+	if (LLVMIsAGlobalVariable (val))
+		return TRUE;
+	if (LLVMIsAConstantExpr (val) || LLVMIsAConstantArray (val) || LLVMIsAConstantStruct (val)) {
+		int n = LLVMGetNumOperands (val);
+		for (int i = 0; i < n; ++i) {
+			if (wros_llvm_val_refs_global (LLVMGetOperand (val, i), depth + 1))
+				return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+static gboolean
+wros_llvm_func_refs_global (LLVMValueRef f)
+{
+	for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock (f); bb; bb = LLVMGetNextBasicBlock (bb)) {
+		for (LLVMValueRef ins = LLVMGetFirstInstruction (bb); ins; ins = LLVMGetNextInstruction (ins)) {
+			int n = LLVMGetNumOperands (ins);
+			for (int i = 0; i < n; ++i) {
+				if (wros_llvm_val_refs_global (LLVMGetOperand (ins, i), 0))
+					return TRUE;
+			}
+		}
+	}
+	return FALSE;
 }
 
 static void
@@ -14879,7 +15029,7 @@ mono_llvm_propagate_nonnull_final (GHashTable *all_specializable, MonoLLVMModule
  * Emit the aot module into the LLVM bitcode file FILENAME.
  */
 void
-mono_llvm_emit_aot_module (const char *filename, const char *cu_name)
+mono_llvm_emit_aot_module (const char *filename, const char *cu_name, unsigned wasm_adm_bits)
 {
 	LLVMTypeRef inited_type;
 	LLVMValueRef real_inited;
@@ -14982,6 +15132,31 @@ mono_llvm_emit_aot_module (const char *filename, const char *cu_name)
 		}
 	}
 #endif
+
+	if (wasm_adm_bits) {
+		const char key [] = "wasm.abi.adm.bits";
+		LLVMAddModuleFlag (module->lmodule, LLVMModuleFlagBehaviorError, key, sizeof (key) - 1,
+			LLVMValueAsMetadata (const_int32 (wasm_adm_bits)));
+	}
+	if (module->wasm_memtag) {
+#ifdef TARGET_WASM
+		mono_llvm_materialize_wasm_byval (module->lmodule);
+#endif
+		const char attribute_name [] = "sanitize_memtag";
+		unsigned kind = LLVMGetEnumAttributeKindForName (attribute_name, sizeof (attribute_name) - 1);
+		if (!kind)
+			g_error ("The LLVM backend does not support the Wasm memory tagging attribute");
+		LLVMAttributeRef attribute = LLVMCreateEnumAttribute (LLVMGetModuleContext (module->lmodule), kind, 0);
+		for (LLVMValueRef f = LLVMGetFirstFunction (module->lmodule); f; f = LLVMGetNextFunction (f)) {
+			if (!LLVMIsDeclaration (f)) {
+				gboolean skip = module->memtag_skip_lmethods &&
+				                g_hash_table_lookup (module->memtag_skip_lmethods, f) &&
+				                !wros_llvm_func_refs_global (f);
+				if (!skip)
+					LLVMAddAttributeAtIndex (f, LLVMAttributeFunctionIndex, attribute);
+			}
+		}
+	}
 
 	/* Note: You can still dump an invalid bitcode file by running `llvm-dis`
 	 * in a debugger, set a breakpoint on `LLVMVerifyModule` and fake its

@@ -32,7 +32,7 @@ public final class Console {
         if (PlatformDetector.isC()) {
             for (int i = 0; i < len; ++i) {
                 byte b = data[i + off];
-                writeC(b & 0xFF);
+                writeCStderr(b & 0xFF);
             }
         } else if (PlatformDetector.isWebAssembly()) {
             WasmSupport.putCharsStderr(Address.ofData(data).add(off), len);
@@ -78,4 +78,9 @@ public final class Console {
     @Import(name = "teavm_logchar")
     @RuntimeInclude("log.h")
     private static native void writeC(int b);
+
+    @Unmanaged
+    @Import(name = "teavm_log_stderr_byte")
+    @RuntimeInclude("log.h")
+    private static native void writeCStderr(int b);
 }

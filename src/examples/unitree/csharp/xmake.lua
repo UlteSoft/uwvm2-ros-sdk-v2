@@ -1,0 +1,11 @@
+set_project("unitree-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("unitree-observation")
+    set_kind("binary")
+    set_language("csharp")
+    set_ros_platform("unitree")
+    add_files("Program.cs")
+    set_wros_test_queries("dotnet-runtime")
+    add_wros_tests("int", "aot")
+target_end()

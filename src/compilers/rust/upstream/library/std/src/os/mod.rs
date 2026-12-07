@@ -40,7 +40,6 @@ cfg_select! {
         pub mod linux;
         pub mod unix;
         pub mod wasi;
-        pub mod wasip2;
         pub mod windows;
     }
 }
@@ -54,10 +53,8 @@ cfg_select! {
         pub mod linux;
     }
     target_family = "wasm" => {
-        #[cfg(any(target_env = "p1", target_env = "p2"))]
+        #[cfg(target_env = "p1")]
         pub mod wasi;
-        #[cfg(target_env = "p2")]
-        pub mod wasip2;
     }
     target_family = "windows" => {
         pub mod windows;

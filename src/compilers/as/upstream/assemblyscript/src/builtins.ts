@@ -2454,10 +2454,6 @@ function builtin_load(ctx: BuiltinFunctionContext): ExpressionRef {
   let immAlign = type.byteSize;
   if (numOperands >= 2) {
     immOffset = evaluateImmediateOffset(operands[1], compiler); // reports
-    if (immOffset < 0) {
-      compiler.currentType = outType;
-      return module.unreachable();
-    }
     if (numOperands == 3) {
       immAlign = evaluateImmediateAlign(operands[2], immAlign, compiler); // reports
       if (immAlign < 0) {
@@ -2529,10 +2525,6 @@ function builtin_store(ctx: BuiltinFunctionContext): ExpressionRef {
   let immAlign = type.byteSize;
   if (numOperands >= 3) {
     immOffset = evaluateImmediateOffset(operands[2], compiler); // reports
-    if (immOffset < 0) {
-      compiler.currentType = Type.void;
-      return module.unreachable();
-    }
     if (numOperands == 4) {
       immAlign = evaluateImmediateAlign(operands[3], immAlign, compiler); // reports
       if (immAlign < 0) {
@@ -3300,29 +3292,32 @@ builtinFunctions.set(BuiltinNames.unreachable, builtin_unreachable);
 
 // === Memory =================================================================================
 
-// memory.size() -> i32
+// memory.size() -> isize
 function builtin_memory_size(ctx: BuiltinFunctionContext): ExpressionRef {
   let compiler = ctx.compiler;
   let module = compiler.module;
-  compiler.currentType = Type.i32;
+  compiler.currentType = compiler.options.isizeType;
   if (
     checkTypeAbsent(ctx) |
     checkArgsRequired(ctx, 0)
   ) return module.unreachable();
-  return module.memory_size();
+  return module.memory_size(CommonNames.DefaultMemory, compiler.options.isWasm64);
 }
 builtinFunctions.set(BuiltinNames.memory_size, builtin_memory_size);
 
-// memory.grow(pages: i32) -> i32
+// memory.grow(pages: isize) -> isize
 function builtin_memory_grow(ctx: BuiltinFunctionContext): ExpressionRef {
   let compiler = ctx.compiler;
   let module = compiler.module;
-  compiler.currentType = Type.i32;
+  let type = compiler.options.isizeType;
+  compiler.currentType = type;
   if (
     checkTypeAbsent(ctx) |
     checkArgsRequired(ctx, 1)
   ) return module.unreachable();
-  return module.memory_grow(compiler.compileExpression(ctx.operands[0], Type.i32, Constraints.ConvImplicit));
+  let pages = compiler.compileExpression(ctx.operands[0], type, Constraints.ConvImplicit);
+  compiler.currentType = type;
+  return module.memory_grow(pages, CommonNames.DefaultMemory, compiler.options.isWasm64);
 }
 builtinFunctions.set(BuiltinNames.memory_grow, builtin_memory_grow);
 
@@ -3420,7 +3415,7 @@ function builtin_memory_data(ctx: BuiltinFunctionContext): ExpressionRef {
       let elementExpression = expressions[i];
       if (elementExpression.kind != NodeKind.Omitted) {
         let expr = compiler.compileExpression(elementExpression, elementType, Constraints.ConvImplicit);
-        let precomp = module.runExpression(expr, ExpressionRunnerFlags.PreserveSideeffects);
+        let precomp = compiler.precomputeStaticValue(expr);
         if (precomp) {
           expr = precomp;
         } else {
@@ -3482,12 +3477,7 @@ function builtin_memory_data(ctx: BuiltinFunctionContext): ExpressionRef {
   }
   // FIXME: what if recompiles happen? recompiles are bad.
   compiler.currentType = usizeType;
-  if (usizeType == Type.usize32) {
-    assert(!i64_high(offset));
-    return module.i32(i64_low(offset));
-  } else {
-    return module.i64(i64_low(offset), i64_high(offset));
-  }
+  return compiler.staticAddress(offset);
 }
 builtinFunctions.set(BuiltinNames.memory_data, builtin_memory_data);
 
@@ -4663,10 +4653,6 @@ function builtin_v128_load_splat(ctx: BuiltinFunctionContext): ExpressionRef {
   let immAlign = type.byteSize;
   if (numOperands >= 2) {
     immOffset = evaluateImmediateOffset(operands[1], compiler); // reports
-    if (immOffset < 0) {
-      compiler.currentType = Type.v128;
-      return module.unreachable();
-    }
     if (numOperands == 3) {
       immAlign = evaluateImmediateAlign(operands[2], immAlign, compiler); // reports
       if (immAlign < 0) {
@@ -4731,10 +4717,6 @@ function builtin_v128_load_ext(ctx: BuiltinFunctionContext): ExpressionRef {
   let immAlign = type.byteSize;
   if (numOperands >= 2) {
     immOffset = evaluateImmediateOffset(operands[1], compiler); // reports
-    if (immOffset < 0) {
-      compiler.currentType = Type.v128;
-      return module.unreachable();
-    }
     if (numOperands == 3) {
       immAlign = evaluateImmediateAlign(operands[2], immAlign, compiler); // reports
       if (immAlign < 0) {
@@ -4788,10 +4770,6 @@ function builtin_v128_load_zero(ctx: BuiltinFunctionContext): ExpressionRef {
   let immAlign = type.byteSize;
   if (numOperands >= 2) {
     immOffset = evaluateImmediateOffset(operands[1], compiler); // reports
-    if (immOffset < 0) {
-      compiler.currentType = Type.v128;
-      return module.unreachable();
-    }
     if (numOperands == 3) {
       immAlign = evaluateImmediateAlign(operands[2], immAlign, compiler); // reports
       if (immAlign < 0) {
@@ -4860,10 +4838,6 @@ function builtin_v128_load_lane(ctx: BuiltinFunctionContext): ExpressionRef {
   let immAlign = type.byteSize;
   if (numOperands >= 4) {
     immOffset = evaluateImmediateOffset(operands[3], compiler); // reports
-    if (immOffset < 0) {
-      compiler.currentType = Type.v128;
-      return module.unreachable();
-    }
     if (numOperands == 5) {
       immAlign = evaluateImmediateAlign(operands[4], immAlign, compiler); // reports
       if (immAlign < 0) {
@@ -4946,10 +4920,6 @@ function builtin_v128_store_lane(ctx: BuiltinFunctionContext): ExpressionRef {
   let immAlign = type.byteSize;
   if (numOperands >= 4) {
     immOffset = evaluateImmediateOffset(operands[3], compiler); // reports
-    if (immOffset < 0) {
-      compiler.currentType = Type.v128;
-      return module.unreachable();
-    }
     if (numOperands == 5) {
       immAlign = evaluateImmediateAlign(operands[4], immAlign, compiler); // reports
       if (immAlign < 0) {
@@ -11133,6 +11103,12 @@ export function compileRTTI(compiler: Compiler): void {
   assert(off == size);
   let usizeType = program.options.usizeType;
   let segment = compiler.addAlignedMemorySegment(data);
+  if (compiler.options.staticTags) {
+    let width = compiler.options.sizeTypeRef;
+    module.addGlobal(BuiltinNames.rtti_base, width, true, module.usize(i64_zero));
+    compiler.staticGlobalInitializers.push(module.global_set(BuiltinNames.rtti_base, compiler.staticAddress(segment.offset)));
+    return;
+  }
   if (usizeType.size == 8) {
     let offset = segment.offset;
     module.addGlobal(BuiltinNames.rtti_base, TypeRef.I64, false, module.i64(i64_low(offset), i64_high(offset)));
@@ -11199,44 +11175,29 @@ function reifyConstantType(ctx: BuiltinFunctionContext, expr: ExpressionRef): Ex
   return expr;
 }
 
-/** Evaluates a compile-time constant immediate offset argument.*/
-function evaluateImmediateOffset(expression: Expression, compiler: Compiler): i32 {
-  let module = compiler.module;
-  let value: i32;
-  if (compiler.options.isWasm64) {
-    let expr = compiler.compileExpression(expression, Type.usize64, Constraints.ConvImplicit);
-    let precomp = module.runExpression(expr, ExpressionRunnerFlags.PreserveSideeffects);
-    if (precomp) {
-      assert(getConstValueI64High(precomp) == 0); // TODO
-      value = getConstValueI64Low(precomp);
-    } else {
-      compiler.error(
-        DiagnosticCode.Expression_must_be_a_compile_time_constant,
-        expression.range
-      );
-      value = -1;
-    }
-  } else {
-    let expr = compiler.compileExpression(expression, Type.usize32, Constraints.ConvImplicit);
-    let precomp = module.runExpression(expr, ExpressionRunnerFlags.PreserveSideeffects);
-    if (precomp) {
-      value = getConstValueI32(precomp);
-    } else {
-      compiler.error(
-        DiagnosticCode.Expression_must_be_a_compile_time_constant,
-        expression.range
-      );
-      value = -1;
-    }
+/** Evaluates the unsigned offset accepted by the Binaryen C API. */
+function evaluateImmediateOffset(expression: Expression, compiler: Compiler): u32 {
+  let expr = compiler.compileExpression(expression, compiler.options.usizeType, Constraints.ConvImplicit);
+  let precomp = compiler.module.runExpression(expr, ExpressionRunnerFlags.PreserveSideeffects);
+  if (!precomp) {
+    compiler.error(DiagnosticCode.Expression_must_be_a_compile_time_constant, expression.range);
+    return 0;
   }
-  return value;
+  if (compiler.options.isWasm64) {
+    if (getConstValueI64High(precomp) != 0) {
+      compiler.error(DiagnosticCode._0_must_be_a_value_between_1_and_2_inclusive,
+        expression.range, "Memory instruction immediate", "0", "4294967295");
+      return 0;
+    }
+    return <u32>getConstValueI64Low(precomp);
+  }
+  return <u32>getConstValueI32(precomp);
 }
 
 /** Evaluates a compile-time constant immediate align argument. */
 function evaluateImmediateAlign(expression: Expression, naturalAlign: i32, compiler: Compiler): i32 {
   let align = evaluateImmediateOffset(expression, compiler);
-  if (align < 0) return align;
-  if (align < 1 || naturalAlign > 16) {
+  if (align < 1 || align > <u32>naturalAlign) {
     compiler.error(
       DiagnosticCode._0_must_be_a_value_between_1_and_2_inclusive,
       expression.range, "Alignment", "1", naturalAlign.toString()

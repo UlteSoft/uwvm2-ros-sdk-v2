@@ -41,10 +41,6 @@ cfg_select! {
         mod wasip1;
         pub use wasip1::*;
     }
-    all(target_os = "wasi", any(target_env = "p2", target_env = "p3")) => {
-        mod wasi;
-        pub use wasi::*;
-    }
     all(target_family = "wasm", target_os = "linux") => {
         mod wali;
         pub use wali::*;

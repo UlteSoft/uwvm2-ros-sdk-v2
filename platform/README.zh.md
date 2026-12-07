@@ -6,7 +6,6 @@
 单个平台的开发流程和完整上游验收要求见[平台验收](../document/zh/platform-qualification.md)。
 
 - 通用场景 ABI。[generic](generic/README.zh.md)
-- Go 提供 25 种 ABB ROS 1 消息、22 对服务请求和响应以及 Header 的类型和双向编解码器。[ABB](abb/README.zh.md)
 - Go 支持 43 种 Unitree ROS 2 消息类型，Go2 与 HG LowState 有双端序编解码器。[unitree](unitree/README.zh.md)
 - C、C++ 和 Rust 可编解码 25 种 ABB ROS 1 消息、22 对服务请求与响应，以及公共的 Header。 [abb](abb/README.zh.md)
 - aimdk_msgs/JointState. [agibot](agibot/README.zh.md)
@@ -21,7 +20,7 @@
 - fanuc_msgs/ForceSensor. [fanuc](fanuc/README.zh.md)
 - flexiv_msgs/Digital. [flexiv](flexiv/README.zh.md)
 - simulator_pub_msg. [fourier](fourier/README.zh.md)
-- C、C++ 和 Rust 可编解码 137 个 ROS 2 XCDRv1 记录，覆盖 Franka 机械臂、夹爪、脊柱及其标准依赖。 [franka](franka/README.zh.md)
+- C、C++、Rust 和 Go（标准 Go 与 TinyGo）可编解码 137 个 ROS 2 XCDRv1 记录，覆盖 Franka 机械臂、夹爪、脊柱及其标准依赖。 [franka](franka/README.zh.md)
 - Wacc_Protocol_P0.unpack_status. [hello_robot](hello_robot/README.zh.md)
 - kortex_driver/ActuatorCyclic_Feedback. [kinova](kinova/README.zh.md)
 - kuka_driver_interfaces/KssStatus. [kuka](kuka/README.zh.md)
@@ -40,6 +39,6 @@
 - interbotix_xs_msgs/JointTemps. [trossen](trossen/README.zh.md)
 - grab_demo_msgs/GraspCandidate. [ubtech](ubtech/README.zh.md)
 - xarm_msgs/IOState. [ufactory](ufactory/README.zh.md)
-- ur_dashboard_msgs/SafetyStatus. [universal_robots](universal_robots/README.zh.md)
+- C、C++ 和 Rust 提供 Universal Robots ROS 2 Driver 7.3.0 中全部八种 ur_dashboard_msgs 消息的类型与 XCDRv1 编解码器，独立验收待完成。 [universal_robots](universal_robots/README.zh.md)
 - __wasi_fdstat_t. [wasi](wasi/README.zh.md)
 - motoros2_interfaces/ErrorInfo. [yaskawa](yaskawa/README.zh.md)

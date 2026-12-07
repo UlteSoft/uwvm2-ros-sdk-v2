@@ -61,6 +61,9 @@ typedef struct yy_buffer_state *YY_BUFFER_STATE;
 #include <math.h>
 #include <time.h>
 #include <stdio.h>
+#ifdef __wasi__
+# include "uwvm_syslog_constants.h"
+#endif
 
 #ifndef PHP_WIN32
 #include <sys/types.h>

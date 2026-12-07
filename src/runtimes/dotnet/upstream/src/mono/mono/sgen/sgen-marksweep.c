@@ -32,6 +32,7 @@
 #include "mono/sgen/sgen-thread-pool.h"
 #include "mono/sgen/sgen-client.h"
 #include "mono/utils/mono-memory-model.h"
+#include "mono/utils/mono-mmap.h"
 #include "mono/utils/mono-proclib.h"
 #include "mono/utils/options.h"
 
@@ -43,7 +44,11 @@ static int ms_block_size;
  */
 #define MS_BLOCK_SIZE_MIN (1024 * 16)
 
+#ifdef HOST_WASM
+#define CARDS_PER_BLOCK (MAX (MONO_WASM_PAGE_SIZE, MS_BLOCK_SIZE_MIN) / CARD_SIZE_IN_BYTES)
+#else
 #define CARDS_PER_BLOCK (ms_block_size / CARD_SIZE_IN_BYTES)
+#endif
 
 /*
  * Don't allocate single blocks, but alloc a contingent of this many
@@ -1025,11 +1030,8 @@ static void
 major_dump_heap (FILE *heap_dump_file)
 {
 	MSBlockInfo *block;
-	int *slots_available = g_newa (int, num_block_obj_sizes);
-	int *slots_used = g_newa (int, num_block_obj_sizes);
-
-	for (int i = 0; i < num_block_obj_sizes; ++i)
-		slots_available [i] = slots_used [i] = 0;
+	int *slots_available = g_new0 (int, num_block_obj_sizes);
+	int *slots_used = g_new0 (int, num_block_obj_sizes);
 
 	FOREACH_BLOCK_NO_LOCK (block) {
 		int index = ms_find_block_obj_size_index (block->obj_size);
@@ -1048,6 +1050,8 @@ major_dump_heap (FILE *heap_dump_file)
 				block_obj_sizes [i], slots_available [i], slots_used [i]);
 	}
 	fprintf (heap_dump_file, "</occupancies>\n");
+	g_free (slots_used);
+	g_free (slots_available);
 
 	FOREACH_BLOCK_NO_LOCK (block) {
 		int count = MS_BLOCK_FREE / block->obj_size;;

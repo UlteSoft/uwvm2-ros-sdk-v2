@@ -4,11 +4,11 @@
   "launcher": {
     "format": "tar.xz",
     "member": "wrjava",
-    "compressed_bytes": 11096,
-    "compressed_sha256": "8f4b8eaf75da7c17dcd4057c0bf9e151485b82dbdc53e115f0f121a395326256",
-    "bytes": 22152,
-    "sha256": "9edad6f39de5530a2e126fc16b7fa3527d7bd9526f3def9ad53e91aeb1569f33",
-    "path": "bin/packages/linux-armhf/wrjava/java/wrjava-9edad6f39de5530a2e12.tar.xz",
+    "compressed_bytes": 11112,
+    "compressed_sha256": "708e647e2c28f34af01b6b1f4c67c26d370d039bc1c1826cb4bb5ab31736275e",
+    "bytes": 22224,
+    "sha256": "4efb9b70f8881e742cdb2793a07849fd151c82062d767d4e46a85f2d40663faf",
+    "path": "bin/packages/linux-armhf/wrjava/java/wrjava-4efb9b70f8881e742cdb.tar.xz",
     "required_hwcap": [
       "vfp",
       "vfpv3",

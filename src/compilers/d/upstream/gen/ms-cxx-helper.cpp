@@ -36,10 +36,18 @@ void findSuccessors(std::vector<llvm::BasicBlock *> &blocks,
                     llvm::BasicBlock *bb, llvm::BasicBlock *ebb) {
   blocks.push_back(bb);
   if (bb != ebb) {
+#if LLVM_VERSION_MAJOR >= 23
+    assert(bb->getTerminatorOrNull());
+#else
     assert(bb->getTerminator());
+#endif
     for (size_t pos = 0; pos < blocks.size(); ++pos) {
       bb = blocks[pos];
+#if LLVM_VERSION_MAJOR >= 23
+      if (auto term = bb->getTerminatorOrNull()) {
+#else
       if (auto term = bb->getTerminator()) {
+#endif
         llvm::BasicBlock *unwindDest = getUnwindDest(term);
         unsigned cnt = term->getNumSuccessors();
         for (unsigned s = 0; s < cnt; s++) {
@@ -84,10 +92,16 @@ void cloneBlocks(const std::vector<llvm::BasicBlock *> &srcblocks,
                  llvm::Value *funclet) {
   llvm::ValueToValueMapTy VMap;
   // map the terminal branch to the new target
-  if (continueWith)
-    if (auto term = srcblocks.back()->getTerminator())
-      if (auto succ = term->getSuccessor(0))
-        VMap[succ] = continueWith;
+  if (continueWith) {
+#if LLVM_VERSION_MAJOR >= 23
+    auto term = srcblocks.back()->getTerminatorOrNull();
+#else
+    auto term = srcblocks.back()->getTerminator();
+#endif
+    if (term)  
+      if (auto succ = term->getSuccessor(0))  
+            VMap[succ] = continueWith;  
+  }
 
   for (auto bb : srcblocks) {
     llvm::Function *F = bb->getParent();
@@ -107,17 +121,13 @@ void cloneBlocks(const std::vector<llvm::BasicBlock *> &srcblocks,
               CInst, llvm::OperandBundleDef("funclet", funclet));
           newInst = call;
         } else if (funclet && llvm::isa<llvm::UnreachableInst>(Inst)) {
-          newInst = llvm::BranchInst::Create(continueWith); // to cleanupret
+          newInst = createBranch(continueWith);
         }
       }
       if (!newInst)
         newInst = Inst->clone();
 
-#if LDC_LLVM_VER < 1600
-      nbb->getInstList().push_back(newInst);
-#else
       newInst->insertInto(nbb, nbb->end());
-#endif
 
       VMap[Inst] = newInst; // Add instruction map to value.
       if (unwindTo)
@@ -190,11 +200,10 @@ llvm::GlobalVariable *getTypeDescriptor(IRState &irs, ClassDeclaration *cd) {
   llvm::StructType *TypeDescriptorType =
       getTypeDescriptorType(irs, TypeNameString);
 
-  const LinkageWithCOMDAT lwc = {LLGlobalVariable::LinkOnceODRLinkage, true};
   Var = defineGlobal(cd->loc, gIR->module, TypeDescName,
                      llvm::ConstantStruct::get(TypeDescriptorType, Fields),
-                     lwc.first, /*isConstant=*/true);
-  setLinkage(lwc, Var);
+                     LLGlobalValue::LinkOnceODRLinkage, /*isConstant=*/true);
+  setLinkOnceODRLinkageAndVisibility(Var);
 
   return Var;
 }

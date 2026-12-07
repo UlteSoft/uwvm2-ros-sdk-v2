@@ -1,0 +1,205 @@
+{
+  "project": "Embeddable Common Lisp",
+  "repository": "https://gitlab.com/embeddable-common-lisp/ecl.git",
+  "tag": "26.5.5",
+  "commit": "74780fa2cd2874889793a657d55b557488d3e346",
+  "tree": "6a2c2c971d33e3bd852c1fc18cd68f2cb08b012f",
+  "source": "upstream",
+  "license": "LGPL-2.1-or-later (ECL core); bundled components retain the licenses listed in upstream/LICENSE",
+  "local_source_modifications": {
+    "src/bdwgc/include/private/gcconfig.h": {
+      "upstream_git_blob": "c1cf80fb1fb9fde95e14b0839a70d7ba421bf88f",
+      "upstream_sha256": "7f8a82c18d4ecba6bdd4c960d49de56733acec0ab0b6440b2425352d2c5df0e0",
+      "modified_sha256": "e817b7a909b609b04d7a126f60fbe30b5977195c6fc76c741b0ab4420bd5afb6",
+      "change": "Identify WASIp1 pointer width and linker data/stack bounds, canonicalize ADM candidates for the conservative heap index, and use page-aligned memory growth."
+    },
+    "src/bdwgc/os_dep.c": {
+      "upstream_git_blob": "e90c7725011df1263ba7fcdadb839837a7e1b3d7",
+      "upstream_sha256": "137514b150b38700157b72d6fbffb6aa72c38f50e6e531790610b52b714d0401",
+      "modified_sha256": "01163a0939d72799486d8926f3a653a39547e49ad24cc140e4a93332810f2c1a",
+      "change": "Use the actual linear memory page size when growing the collector heap through WASIp1 sbrk."
+    },
+    "src/aclocal.m4": {
+      "upstream_git_blob": "4393b8afc977519ef39fbbf62bf1d491d5370e2c",
+      "upstream_sha256": "20b03e2b7a761975e2539cc304bacd541f992d744aa2df0f217764e8013d0606",
+      "modified_sha256": "9c58fbf923751b94d32d974bc1a34d358491520f219934474a8a0b682e8ae137",
+      "change": "Select Core Wasm program suffix and the C varargs dispatch ABI for WASIp1."
+    },
+    "src/configure.ac": {
+      "upstream_git_blob": "af6f149c7edd157c0a2c6edf6690925b4b38103f",
+      "upstream_sha256": "f26d3a70899514a4773b2d6cd91b236e884f33f4db225e54f4687dcec6f47cdf",
+      "modified_sha256": "de137d87bee1a966dca76d26accfe2e3337dc4fdd1e879de41f32e1e1496df27",
+      "change": "Keep the requested reentrant heap temporary allocation strategy when configuring bundled GMP."
+    },
+    "src/configure": {
+      "upstream_git_blob": "e197ef240f4c4d3da284cceb3d9e22eac235e13f",
+      "upstream_sha256": "f7d681af4a1bda3ef9e05ccee6329864393d65ded7afec08d2e9d918ce0ca0d2",
+      "modified_sha256": "a397e015b9e08e5e65f2d6cbb5b893a362f48e1f8503ff3d57254074857a2aa3",
+      "change": "Synchronize the generated form of the WASIp1 target and bundled GMP argument changes."
+    },
+    "src/c/unixfsys.d": {
+      "upstream_git_blob": "56a6e48ea5dc8cea89bea3d6c214b1e77ef22fbc",
+      "upstream_sha256": "a007eb9287c457cc0a5992890328afa57f829f47d4df787379141cc4ac4b0a08",
+      "modified_sha256": "ffa011e957d9ad7e0e6fd49e2ec024dd4e83a39d66bdabadd5e925792a1f5c8c",
+      "change": "Use exclusive creation with fresh WASIp1 random bytes in the directory named by the caller."
+    },
+    "src/c/unixsys.d": {
+      "upstream_git_blob": "32eae16c0c5220e6e7c1e27d92c2aa19c478a4af",
+      "upstream_sha256": "32378f3bf507b0a1e1df6d7304b3430e0e237e429780b8aa44a799a5324399a2",
+      "modified_sha256": "1f4ac1a51de3917a1a52bdcc94439a705d6cf13126a1306b6bdb8ed0b11e1e04",
+      "change": "Signal Lisp conditions for process identities, child processes and process pipes unavailable in WASIp1."
+    },
+    "src/bdwgc/include/private/gc_priv.h": {
+      "upstream_git_blob": "a398e48d57f0660495c1085237cb0ca5f2465e92",
+      "upstream_sha256": "102843a0ebd35b27aa55a07c3f15ed03ef7efdbd8da88f8fa496615288df664c",
+      "modified_sha256": "74cb456d201ac9da3af75bc35f456cba419c998dc18d15a76f1bddb91b22d789",
+      "change": "Use the WASIp1 monotonic clock and read aligned conservative root slots with the allocation tag of the slot."
+    },
+    "src/bdwgc/mark.c": {
+      "upstream_git_blob": "50e6cfd7ce634ebddf1cc56f9fe4f8f9fb2afc56",
+      "upstream_sha256": "adb98ba158942ff19a8e5afa4f7628dbc5f2fc1168752e91d52fb3867e5f0d9c",
+      "modified_sha256": "45fd6fc89e63ce803cee4dbefe14284be7302fd904c8d8d968075be8fc518de1",
+      "change": "Use the same storage-tag-aware conservative read in the marker's deferred root prefetch loop."
+    },
+    "src/c/alloc_2.d": {
+      "upstream_git_blob": "57f945305a16e2bd6a932d49bfa928c11ae091ff",
+      "upstream_sha256": "d7492e257e5dc9a143bb86461686b6f3e030b1d741c93c31ab645a9f74d2f5d7",
+      "modified_sha256": "396a47360e7cd45f9850bce5d17f08f631129faaf1a9206bac65082a1e80cbc2",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/compiler.d": {
+      "upstream_git_blob": "23b4930b03be2b6828a0dfcb3d3dc6d8c18d2980",
+      "upstream_sha256": "8fa223d75f70a15c37fbd15a87569420cbc35983de57243e28ecc7ec0d8aba49",
+      "modified_sha256": "2ad78530dff92b0c37a2363948f798a9ea4d6464db1b09ee90ebc79b41dc8311",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/ffi/libraries.d": {
+      "upstream_git_blob": "098cd483d41c32f2e93eccbf25f3f9276a424016",
+      "upstream_sha256": "d6a4dfbbd3aad93f344faf85cec8096c26fffeb72fb1d029d2a9865f2a6c649c",
+      "modified_sha256": "31442d642c3bacdb2e93c92d0599f0f54447f108315281c8d4362f66480f15db",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/hash.d": {
+      "upstream_git_blob": "d9c3320b49b6dca33ebce3a516be2aa5b7d95746",
+      "upstream_sha256": "1eaa1e5dfd6b35e1ceffcba09063952f72ec74840c2323e7cbdca45926a501a6",
+      "modified_sha256": "9f05df133dfebd5d33d43ec7b27c965a0e7e5e416977a95c7c7ccca7282733a1",
+      "change": "Use the same identity representation as the Lisp predicates when hashing and comparing table keys."
+    },
+    "src/c/num_arith.d": {
+      "upstream_git_blob": "c15885c79e5282a54cd221254bb32b6cab9d9cef",
+      "upstream_sha256": "86993b4728db359300fab4fa9a5505338410fa88dd3522089673019ab6f4ffb2",
+      "modified_sha256": "3a6744d9d802e4efa41c3f2612319850d29bd33a88e2b8735d4d80d08f58aa0e",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/num_log.d": {
+      "upstream_git_blob": "9ee6301498378ed54848b0e258c31e565a0e9c1b",
+      "upstream_sha256": "b4cbf1d64fc3c1d5046ab6b9cf16118484a2ea3c68fd09f128aae1a818d8e904",
+      "modified_sha256": "b04bfa71b505f2faa527dbea11babc727b657795e8227b6b3989c56983b9a09f",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/number.d": {
+      "upstream_git_blob": "62fc3abd86c34a7b17a50a24188ae864e0aa8e1d",
+      "upstream_sha256": "f53d3bcf1b955b770fb1746b6bd9b989ab11e6e91914a9f8e1caafa42f645556",
+      "modified_sha256": "bb10a218ce60b0b427cdb2f4aed9196eb47a9df5e50c05813e23df387405c426",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/numbers/divide.d": {
+      "upstream_git_blob": "2d8393963b93cef1379d52fc5a068545eb485c17",
+      "upstream_sha256": "8defcd017f8c7ffc9fc052869c28947d719690ffa60729fb855deab29d7f1b8a",
+      "modified_sha256": "2ef725c69da1657b1dfe86a25db9dd74e25b1c61f6100e8c7b7efbb5cf2b3ab3",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/numbers/number_equalp.d": {
+      "upstream_git_blob": "2add26919c375fb8d68fd66e4c20e62831f5a47f",
+      "upstream_sha256": "6781d571b65f7836f7c697e034c0f91c368e1b962dbc14cb6760db5b0e66d927",
+      "modified_sha256": "c5a679f3a126c11f462061d4fce4a2f1da11920aaafeb33182f8a007f6cb6783",
+      "change": "Compare the decoded signed fixnum values in numeric equality."
+    },
+    "src/c/numbers/one_minus.d": {
+      "upstream_git_blob": "1a7c1289914971fa43727add9d881791e11aefa8",
+      "upstream_sha256": "7e7bb45cdf45231683103c1ac6860e095aad8b7a45c5d04447cecdd07f7664bf",
+      "modified_sha256": "05a3d428d89bb2cf2798a92f331138dfab78bfc19a8322beca4cbb3b2092385a",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/numbers/one_plus.d": {
+      "upstream_git_blob": "5add18b946cb4b4a7e9278d45bcf1153fccd9477",
+      "upstream_sha256": "2632ef3024798164f7c62ceaa954fe335ea700686cc9d438ddf4ac2441a31645",
+      "modified_sha256": "8f633455926d91036f04be7b6e838fb83ebff3245d3fd7fee20f96625ddf7b17",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/numbers/zerop.d": {
+      "upstream_git_blob": "c99ab0875b026f8597669fb18230e593626cb09e",
+      "upstream_sha256": "af1965970334fd35a0c4eaec6102f652df6ad23771ebc9247d6885bea3c9092f",
+      "modified_sha256": "f7db38147b1803910fdec4dded501cafd3d4c6255e1c2d6374b369208a5d5aa8",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/pathname.d": {
+      "upstream_git_blob": "c9819f84a2fb36bf2c4cc96b06dd39e179640f71",
+      "upstream_sha256": "e83124dd3b1e159dd5e9eb58279cf2523bc7e203f90744ac328a4d787f3a822c",
+      "modified_sha256": "ba08a13a75507c94234249dc72c4efdd02be20e05de5b6e925009ee019372d85",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/predicate.d": {
+      "upstream_git_blob": "bb71b225c7c9ef54f55ed06d86733086f1dd84ce",
+      "upstream_sha256": "65929b87573af7d1dd6bf9ac50a30c9b02f8ccdc699500354361215cf26d0d95",
+      "modified_sha256": "c5daa171f2999245be4278a0298c68ee3aa1645f3b04582da37ac972c34769c6",
+      "change": "Use the Lisp value identity test in EQ, EQL, EQUAL and EQUALP."
+    },
+    "src/c/printer/integer_to_string.d": {
+      "upstream_git_blob": "dc73396ae4d43d6195873abb611ece9644cdc803",
+      "upstream_sha256": "424af5aa99042de36e2a1c62491ac390c54d823993693de972a0dd67489e41f7",
+      "modified_sha256": "71ee7f9f98c43c1d7ea6fba8e12eb07814938a4571b02a494b4714da1aa1eb7f",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/read.d": {
+      "upstream_git_blob": "8296de71397186a4069bed0432165d44d2657af3",
+      "upstream_sha256": "523d1760c827349baa0d1cb0842f77d1d383b315ecbeb8a4c1f83ca118adf4e3",
+      "modified_sha256": "1803525cfc8f5b49243e321a157b1675e9cae7d8a794b722552b49205b077204",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/reader/parse_number.d": {
+      "upstream_git_blob": "135666bb7411fd5c734ff00f5b90a3dbc5fa8b1f",
+      "upstream_sha256": "7b0775fadb84f9b543cca91a8ac76505d09ff5a8de4b5c51fab5df11b80ec1db",
+      "modified_sha256": "215b02f759f484b03773eaafcaa5777a69e3019ee41a0c5232c0d3f9e9e23ecf",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/streams/strm_os.d": {
+      "upstream_git_blob": "8be4822db30cc77227a63d0a9aad890e729d79d9",
+      "upstream_sha256": "4295c7acaf47d925081519b2fec99d0e70c25d1bc1d55ddbab80e0c11883896c",
+      "modified_sha256": "df63cafda5aa322a28a026f6b8e0386ce766d578d71a9e5b8540f1e7e53bf592",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/c/unixint.d": {
+      "upstream_git_blob": "7d6ad09ada3dfb8a6808ee3ec0251befd695ef14",
+      "upstream_sha256": "25c3c740eddcf1cfefc1ce4563637e7dbf1b9297449c9b4293a61ba921f46abe",
+      "modified_sha256": "79dace16b342ad0e838b0e0fb62a32b23b1b0147c4d5b81d9ff9205dcc4aefc1",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    },
+    "src/cmp/cmpbackend-cxx/cmpc-inl-sysfun.lsp": {
+      "upstream_git_blob": "bf3c0fd0369976e6d6bcfc3db6e0af7b8a42d0ab",
+      "upstream_sha256": "f00ea2021d007908c1400a1ca2bcee9eb6b80087ceea14e51a909ff287d4cdbb",
+      "modified_sha256": "b64eded53dc1f510ec266d0e532e028fcc5f025570026e9b2ab6842c46acb8fb",
+      "change": "Emit the Lisp identity predicate for boxed EQ and EQL arguments in compiled code."
+    },
+    "src/h/object.h": {
+      "upstream_git_blob": "11d353d20b493fb416dbe157dc28ae9b7b0b3ec8",
+      "upstream_sha256": "0f0ed3758feb676bd847509beeea76fa6932e41ae59c0df21bb9870d1130cc4e",
+      "modified_sha256": "8ef5b216365a378ec4cc27e2cf76446f1e58e9043312f60a4bae0bed01bd1916",
+      "change": "Encode fixnums with an unsigned shift and distinguish full-width immediate identity from the linear address identity of heap references."
+    },
+    "src/h/stacks.h": {
+      "upstream_git_blob": "0fa79433c01c073f2e1445e81939b51d33be1b8a",
+      "upstream_sha256": "d242224c410055e78ef858340d3c39b2916679b13fdbd6821dedb52cfd93f8f6",
+      "modified_sha256": "776b7b81a2a42b61e12e758ac8c586f2b605f29f2a64bbf43757fd6ce8e8f170",
+      "change": "Compare immediate Lisp fixnums using all value bits on ADM memories."
+    }
+  },
+  "port_references": [
+    {
+      "repository": "https://github.com/bdwgc/bdwgc.git",
+      "commit": "b14ac78d534dc38133788bed15cde6d4429c8809",
+      "path": "include/private/gcconfig.h",
+      "use": "WASI system recognition and separation of machine width from operating system."
+    }
+  ]
+}

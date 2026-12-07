@@ -1,0 +1,12 @@
+set_project("hello_robot-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("hello_robot-observation")
+    set_kind("binary")
+    set_language("kotlin")
+    set_ros_platform("hello_robot")
+    set_wros_main_class("example.MainKt")
+    add_files("Main.kt")
+    set_wros_test_queries("realtime-clock", "java-runtime")
+    add_wros_tests("int", "aot")
+target_end()

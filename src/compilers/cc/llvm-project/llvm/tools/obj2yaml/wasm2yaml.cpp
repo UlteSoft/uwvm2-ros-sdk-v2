@@ -38,6 +38,7 @@ static WasmYAML::Limits makeLimits(const wasm::WasmLimits &Limits) {
   L.Minimum = Limits.Minimum;
   L.Maximum = Limits.Maximum;
   L.PageSize = Limits.PageSize;
+  L.AdmBits = Limits.AdmBits;
   return L;
 }
 

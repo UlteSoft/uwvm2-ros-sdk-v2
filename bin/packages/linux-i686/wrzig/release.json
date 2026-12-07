@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "host": "linux-i686",
+  "packages": {
+    "wrzig": {
+      "format": "tar.xz",
+      "member": "wrzig",
+      "compressed_bytes": 1563976,
+      "compressed_sha256": "9eff3197ef43ae3ec979b7e7d7886253e526c07782f9dbd156afe5fdd38d2dba",
+      "bytes": 4331944,
+      "sha256": "047a9503f806d4a236c92912134881c3de55ddf128ac32594128d491d530f01f",
+      "path": "bin/packages/linux-i686/wrzig/wrzig-047a9503f806d4a236c9.tar.xz",
+      "host": "linux-i686"
+    },
+    "wros-zig-mte": {
+      "format": "tar.xz",
+      "member": "wros-zig-mte",
+      "compressed_bytes": 4406056,
+      "compressed_sha256": "b8cd72bb015d3dc69d9ace669e543b85bb4fc988ac77859e8fad40689dff8dda",
+      "bytes": 16176452,
+      "sha256": "f8a1d5ecc9334c215c0cb626dea119109147e547751081148fe536b58d24348d",
+      "path": "bin/packages/linux-i686/wrzig/wros-zig-mte-f8a1d5ecc9334c215c0c.tar.xz",
+      "host": "linux-i686"
+    }
+  }
+}

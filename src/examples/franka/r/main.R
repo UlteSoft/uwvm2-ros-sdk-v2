@@ -1,0 +1,15 @@
+sys.source("uwrosv2/platform/franka/observation.R", envir = environment())
+check <- function(d) {
+  stopifnot(identical(wros_project_bytes(d, length(d), 1L, 0L, 1L), c(0L, 0L, 0L, 0L, 0L, 0L, 240L, 191L)))
+  stopifnot(is.null(wros_project_bytes(d, length(d) - 1L, 1L, 0L, 1L)))
+  stopifnot(identical(wros_project_bytes(d, length(d), 1L, 1L, 1L), c(0L, 0L, 0L, 0L, 0L, 0L, 240L, 63L)))
+  stopifnot(is.null(wros_project_bytes(d, length(d) - 1L, 1L, 1L, 1L)))
+  stopifnot(identical(wros_project_bytes(d, length(d), 1L, 2L, 1L), c(0L, 0L, 0L, 0L, 0L, 0L, 240L, 191L)))
+  stopifnot(is.null(wros_project_bytes(d, length(d) - 1L, 1L, 2L, 1L)))
+  stopifnot(identical(wros_project_bytes(d, length(d), 1L, 3L, 1L), c(0L, 0L, 0L, 0L, 0L, 0L, 176L, 191L)))
+  stopifnot(is.null(wros_project_bytes(d, length(d) - 1L, 1L, 3L, 1L)))
+  stopifnot(identical(wros_project_bytes(d, length(d), 1L, 4L, 1L), c(0L, 0L, 0L, 0L, 0L, 0L, 208L, 191L)))
+  stopifnot(is.null(wros_project_bytes(d, length(d) - 1L, 1L, 4L, 1L)))
+}
+check(wros_sample_frame)
+check(c(0L, 0L, 0L, 0L, 63L, 242L, 0L, 0L, 0L, 0L, 0L, 0L, 191L, 240L, 0L, 0L, 0L, 0L, 0L, 0L, 191L, 232L, 0L, 0L, 0L, 0L, 0L, 0L, 63L, 240L, 0L, 0L, 0L, 0L, 0L, 0L, 63L, 208L, 0L, 0L, 0L, 0L, 0L, 0L, 191L, 240L, 0L, 0L, 0L, 0L, 0L, 0L, 63L, 160L, 0L, 0L, 0L, 0L, 0L, 0L, 191L, 176L, 0L, 0L, 0L, 0L, 0L, 0L, 63L, 192L, 0L, 0L, 0L, 0L, 0L, 0L, 191L, 208L, 0L, 0L, 0L, 0L, 0L, 0L))

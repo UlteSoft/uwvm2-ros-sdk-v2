@@ -22,5 +22,20 @@
     "bytes": 124819136,
     "sha256": "e6ec2c188d83d813f81f2de8aea084d74dce603ac1abedd0a30ad941b10087b2"
   },
-  "source_rebuild_status": "unverified"
+  "source_rebuild_status": "unverified",
+  "host_distributions": "binary-hosts.json",
+  "debian_compiler_hosts": {
+    "hosts": ["linux-i686", "linux-arm"],
+    "source_package": "nodejs 20.19.2+dfsg-1",
+    "source_url": "https://sources.debian.org/src/nodejs/20.19.2%2Bdfsg-1/",
+    "node_git_tag": "v20.19.2",
+    "private_resource_locator": "debian_builtins.c",
+    "locator_build": "build_builtins.py",
+    "description": "Use Debian's Node ELF, shared libraries and six startup resources from the signed distribution. The WROS loader helper resolves the six compiled-in resource paths relative to the installed prefix for this invocation."
+  },
+  "linux_runtime": {
+    "manifest": "debian-runtime.json",
+    "source": "Debian trixie signed binary packages",
+    "license_provenance": "licenses/sources.json"
+  }
 }

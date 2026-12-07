@@ -1,0 +1,270 @@
+{
+  "schema": 1,
+  "host": "linux-arm",
+  "ldc_commit": "ad42ba07be491c79a16a04e17ce54c06d8943c03",
+  "compiler_source_sha256": "da263edcb1990372ed2c38c09f1ebd3a109a326b050bc328211f6585b0aae062",
+  "adapter_source_sha256": "541e532fc6edcd1dacdac3409f035d57437f30a4bd5e1901ba298082e183bff5",
+  "runtime_archive_producer": "linux-x86_64",
+  "compiler_build": {
+    "host_triple": "arm-linux-gnueabi",
+    "cpu": "armv5te",
+    "float_abi": "soft",
+    "llvm_version": "21.1.8",
+    "d_bootstrap": "GDC 14.2.0 with gdmd",
+    "cmake": [
+      "LDC_BUILD_RUNTIME=OFF",
+      "LLVM_IS_SHARED=ON",
+      "BUILD_TESTING=OFF"
+    ],
+    "packages": {
+      "libllvm21.armel": {
+        "version": "1:21.1.8-3~bpo13+2",
+        "url": "https://deb.debian.org/debian/pool/main/l/llvm-toolchain-21/libllvm21_21.1.8-3~bpo13+2_armel.deb",
+        "sha256": "4e25886041e4b6f6ececfae2974c0539b79fc084f7837e4f6f628901c1367d4e",
+        "bytes": 26046564,
+        "architecture": "armel",
+        "release": "trixie-backports"
+      },
+      "llvm-21.armel": {
+        "version": "1:21.1.8-3~bpo13+2",
+        "url": "https://deb.debian.org/debian/pool/main/l/llvm-toolchain-21/llvm-21_21.1.8-3~bpo13+2_armel.deb",
+        "sha256": "8ba11e9fa3d54a5313ced97edf061c637c109f4e8ad846138130241526b44d4e",
+        "bytes": 17475168,
+        "architecture": "armel",
+        "release": "trixie-backports"
+      },
+      "llvm-21-dev.armel": {
+        "version": "1:21.1.8-3~bpo13+2",
+        "url": "https://deb.debian.org/debian/pool/main/l/llvm-toolchain-21/llvm-21-dev_21.1.8-3~bpo13+2_armel.deb",
+        "sha256": "842eb85e588d00e8bd5172b9a153734a9c3971147c2ea2b0619d8469c71835eb",
+        "bytes": 48029484,
+        "architecture": "armel",
+        "release": "trixie-backports"
+      },
+      "binutils-arm-linux-gnueabi.amd64": {
+        "version": "2.44-3",
+        "url": "https://deb.debian.org/debian/pool/main/b/binutils/binutils-arm-linux-gnueabi_2.44-3_amd64.deb",
+        "sha256": "3c7505b0312464d82df9a6c0c5b1c19d75081f146ac0352f4c0e475dbf2d95cd",
+        "bytes": 1500476,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "libsframe1.amd64": {
+        "version": "2.44-3",
+        "url": "https://deb.debian.org/debian/pool/main/b/binutils/libsframe1_2.44-3_amd64.deb",
+        "sha256": "38f625dfdc582717029ac3a3e97c51d994ec2e7a0e9b230c6b44e40d1276311f",
+        "bytes": 78360,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "libc6-armel-cross.amd64": {
+        "version": "2.41-11cross1",
+        "url": "https://deb.debian.org/debian/pool/main/c/cross-toolchain-base-ports/libc6-armel-cross_2.41-11cross1_all.deb",
+        "sha256": "843c034b9c303429fca80f7d316f65aefa3695edaf1e95e60abcb64a5bcbbe9d",
+        "bytes": 942236,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "libc6-dev-armel-cross.amd64": {
+        "version": "2.41-11cross1",
+        "url": "https://deb.debian.org/debian/pool/main/c/cross-toolchain-base-ports/libc6-dev-armel-cross_2.41-11cross1_all.deb",
+        "sha256": "efb7f45e392090c24eaa3a0379ae7857886ef1f6525a03bce32d9d621c28faa6",
+        "bytes": 1357576,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "linux-libc-dev-armel-cross.amd64": {
+        "version": "6.12.38-1cross1",
+        "url": "https://deb.debian.org/debian/pool/main/c/cross-toolchain-base-ports/linux-libc-dev-armel-cross_6.12.38-1cross1_all.deb",
+        "sha256": "f686df8ff402db308effbfb3a9bc146598ed7412845e2335629455518ffc8638",
+        "bytes": 2430236,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "cpp-14-arm-linux-gnueabi.amd64": {
+        "version": "14.2.0-19cross1",
+        "url": "https://deb.debian.org/debian/pool/main/g/gcc-14-cross-ports/cpp-14-arm-linux-gnueabi_14.2.0-19cross1_amd64.deb",
+        "sha256": "b0d2a936e23939677d4e5a770b37b2eea381d22e55924171d8b8327b56b34039",
+        "bytes": 10388368,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "gcc-14-arm-linux-gnueabi.amd64": {
+        "version": "14.2.0-19cross1",
+        "url": "https://deb.debian.org/debian/pool/main/g/gcc-14-cross-ports/gcc-14-arm-linux-gnueabi_14.2.0-19cross1_amd64.deb",
+        "sha256": "a80513211b46887bd149a6c628a38f13b3b90a7068f990f034c64e5a2b06cae2",
+        "bytes": 19773372,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "gcc-14-arm-linux-gnueabi-base.amd64": {
+        "version": "14.2.0-19cross1",
+        "url": "https://deb.debian.org/debian/pool/main/g/gcc-14-cross-ports/gcc-14-arm-linux-gnueabi-base_14.2.0-19cross1_amd64.deb",
+        "sha256": "6f4999b302eac3f19b3dc5fc7655cc63dd01d1764cf168c9651fc7f3d7779763",
+        "bytes": 49672,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "gdc-14-arm-linux-gnueabi.amd64": {
+        "version": "14.2.0-19cross1",
+        "url": "https://deb.debian.org/debian/pool/main/g/gcc-14-cross-ports/gdc-14-arm-linux-gnueabi_14.2.0-19cross1_amd64.deb",
+        "sha256": "dd6dbc4e735448c8c7b6f7ee88f0dc75e1ec5fa22c0dc62875b25742f8fcd312",
+        "bytes": 11414136,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "libgcc-14-dev-armel-cross.amd64": {
+        "version": "14.2.0-19cross1",
+        "url": "https://deb.debian.org/debian/pool/main/g/gcc-14-cross-ports/libgcc-14-dev-armel-cross_14.2.0-19cross1_all.deb",
+        "sha256": "4d580fc87966c3f7794b618f24daa14455166550680ee7ac70d80805b82c60f4",
+        "bytes": 762520,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "libgcc-s1-armel-cross.amd64": {
+        "version": "14.2.0-19cross1",
+        "url": "https://deb.debian.org/debian/pool/main/g/gcc-14-cross-ports/libgcc-s1-armel-cross_14.2.0-19cross1_all.deb",
+        "sha256": "393087b77a3f174d8838c9ce4513b097a6aa6a759a7884b9b3f7ae6370c5ec76",
+        "bytes": 38952,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "libgphobos-14-dev-armel-cross.amd64": {
+        "version": "14.2.0-19cross1",
+        "url": "https://deb.debian.org/debian/pool/main/g/gcc-14-cross-ports/libgphobos-14-dev-armel-cross_14.2.0-19cross1_all.deb",
+        "sha256": "fe50d646bb31464828d28e3900e37c03c4d03d67c54a3e879b510c5c1ae5abae",
+        "bytes": 10155692,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "libgphobos5-armel-cross.amd64": {
+        "version": "14.2.0-19cross1",
+        "url": "https://deb.debian.org/debian/pool/main/g/gcc-14-cross-ports/libgphobos5-armel-cross_14.2.0-19cross1_all.deb",
+        "sha256": "e25ba5422cd8a4d562319494fc8ee18c1f927a8d9490cd93e9fb216ab45f897f",
+        "bytes": 1374896,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "gdmd.amd64": {
+        "version": "2.100+git240529-1",
+        "url": "https://deb.debian.org/debian/pool/main/g/gdmd/gdmd_2.100+git240529-1_all.deb",
+        "sha256": "348817c23bbc053d6e5fa9135e9ff3c9d29caee18219b0f8708c072baf265690",
+        "bytes": 10164,
+        "architecture": "amd64",
+        "release": "trixie"
+      },
+      "libatomic1.armel": {
+        "version": "14.2.0-19",
+        "url": "https://deb.debian.org/debian/pool/main/g/gcc-14/libatomic1_14.2.0-19_armel.deb",
+        "sha256": "133a0a2dbaeff15a8264b15b13c557f23fcd67cdc85c001c9bfc04ecaef953b3",
+        "bytes": 9572,
+        "architecture": "armel",
+        "release": "trixie"
+      },
+      "libbsd0.armel": {
+        "version": "0.12.2-2",
+        "url": "https://deb.debian.org/debian/pool/main/libb/libbsd/libbsd0_0.12.2-2_armel.deb",
+        "sha256": "20a5314511e2907870da2bca1f9874fe85ff4608f9027ec1f8231d775041abee",
+        "bytes": 126820,
+        "architecture": "armel",
+        "release": "trixie"
+      },
+      "libedit2.armel": {
+        "version": "3.1-20250104-1",
+        "url": "https://deb.debian.org/debian/pool/main/libe/libedit/libedit2_3.1-20250104-1_armel.deb",
+        "sha256": "6f1bc109269d28b2e4d3eb049bd2a109744c6995083e44c4595fac6dc2cc9d75",
+        "bytes": 77384,
+        "architecture": "armel",
+        "release": "trixie"
+      },
+      "libffi8.armel": {
+        "version": "3.4.8-2",
+        "url": "https://deb.debian.org/debian/pool/main/libf/libffi/libffi8_3.4.8-2_armel.deb",
+        "sha256": "f5ea0e2b06f6ceb1248817004c530c48b74c2192971f412cddb0cff36297c683",
+        "bytes": 20256,
+        "architecture": "armel",
+        "release": "trixie"
+      },
+      "libmd0.armel": {
+        "version": "1.1.0-2+b1",
+        "url": "https://deb.debian.org/debian/pool/main/libm/libmd/libmd0_1.1.0-2+b1_armel.deb",
+        "sha256": "03890e211bcbe6aca8cd246600f6ecb6c44b33dd423066d2b54d1bce3c269cce",
+        "bytes": 32504,
+        "architecture": "armel",
+        "release": "trixie"
+      },
+      "libpfm4.armel": {
+        "version": "4.13.0+git99-gc5587f9-1",
+        "url": "https://deb.debian.org/debian/pool/main/libp/libpfm4/libpfm4_4.13.0+git99-gc5587f9-1_armel.deb",
+        "sha256": "ec95a856239bf612591542aca37b337076640568c7b1e26ee6ecc329b9970bb6",
+        "bytes": 64224,
+        "architecture": "armel",
+        "release": "trixie"
+      },
+      "libxml2.armel": {
+        "version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "url": "https://deb.debian.org/debian/pool/main/libx/libxml2/libxml2_2.12.7+dfsg+really2.9.14-2.1+deb13u3_armel.deb",
+        "sha256": "c1e2bda146953a92f448efb14578beadd7c4bc322cd3c1e9a372b65668ac11d6",
+        "bytes": 588784,
+        "architecture": "armel",
+        "release": "trixie"
+      },
+      "libzstd1.armel": {
+        "version": "1.5.7+dfsg-1",
+        "url": "https://deb.debian.org/debian/pool/main/libz/libzstd/libzstd1_1.5.7+dfsg-1_armel.deb",
+        "sha256": "30307c39366d0e21a166407a20069354549baf874cbb9b4ef1ec7023398f4398",
+        "bytes": 269884,
+        "architecture": "armel",
+        "release": "trixie"
+      },
+      "libtinfo6.armel": {
+        "version": "6.5+20250216-2",
+        "url": "https://deb.debian.org/debian/pool/main/n/ncurses/libtinfo6_6.5+20250216-2_armel.deb",
+        "sha256": "a8196df15ce50db6bad576084e40bdba45b767ed2041bc75307acc61d86b2caa",
+        "bytes": 331936,
+        "architecture": "armel",
+        "release": "trixie"
+      },
+      "liblzma5.armel": {
+        "version": "5.8.1-1+deb13u2",
+        "url": "https://deb.debian.org/debian/pool/main/x/xz-utils/liblzma5_5.8.1-1+deb13u2_armel.deb",
+        "sha256": "8af006a8caebfad47e898fde37e78d7ad4642f6cb572231a977ccbdc9a6396a0",
+        "bytes": 296560,
+        "architecture": "armel",
+        "release": "trixie"
+      },
+      "libz3-4.armel": {
+        "version": "4.13.3-1",
+        "url": "https://deb.debian.org/debian/pool/main/z/z3/libz3-4_4.13.3-1_armel.deb",
+        "sha256": "7dc207170299b98c80c8ed6628269ea3a7628961ed2187182022a3219892a9ca",
+        "bytes": 6967784,
+        "architecture": "armel",
+        "release": "trixie"
+      }
+    },
+    "recipe": "src/compilers/d/build_armel_frontend.py",
+    "recipe_sha256": "0aea78f98c32098fd8b13119b77282de5e8a78a819fc1a19683fdae894b21ecd",
+    "tls_source_sha256": "da263edcb1990372ed2c38c09f1ebd3a109a326b050bc328211f6585b0aae062",
+    "root_spill_source_sha256": "98b64e7774186f34be3f8e7bdeaa1a70b6b30efc055e7749d4fee1fd4f0fb1df"
+  },
+  "packages": {
+    "ldc2": {
+      "format": "tar.xz",
+      "member": "ldc2",
+      "compressed_bytes": 1722908,
+      "compressed_sha256": "3a5a5c43460e6fa7a545c874501171414385987fcd486b19ebe352aaf8581d79",
+      "bytes": 6293984,
+      "sha256": "c7f9baeaad62e0109e4ee522fb4ea6ac03e5c00c86fd4c53a0bca4cfb2811c5b",
+      "path": "bin/packages/linux-arm/wrd/ldc2-3a5a5c43460e6fa7a545.tar.xz"
+    },
+    "wros-d-prepare-ir": {
+      "format": "tar.xz",
+      "member": "wros-d-prepare-ir",
+      "compressed_bytes": 4601648,
+      "compressed_sha256": "65cc0010d0c45280fcf2dbe1daf58042769dc02b046a41d1f239e4390802eb7a",
+      "bytes": 20666024,
+      "sha256": "d72f79c60f72d4c451b65154e577c2e32fd3a0d0cc8b4c4b5119a238fde3b48d",
+      "path": "bin/packages/linux-arm/wrd/wros-d-prepare-ir-65cc0010d0c45280fcf2.tar.xz"
+    }
+  }
+}

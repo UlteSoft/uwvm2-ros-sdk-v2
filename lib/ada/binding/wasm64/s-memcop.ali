@@ -1,0 +1,63 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm64-unknown-wasi
+P
+
+RN
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U system.memory_copy%b	s-memcop.adb		5c059b2b NE OL PK
+W system%s		system.ads		system.ali
+W system.memory_types%s	s-memtyp.ads		s-memtyp.ali
+W system.storage_elements%s  s-stoele.ads	s-stoele.ali
+
+U system.memory_copy%s	s-memcop.ads		477ac0c7 NE OL PK
+W system%s		system.ads		system.ali
+W system.memory_types%s	s-memtyp.ads		s-memtyp.ali
+
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-memcop.ads		20000101000000 ea61fcad system.memory_copy%s
+D s-memcop.adb		20000101000000 4d8bc8f1 system.memory_copy%b
+D s-memtyp.ads		20000101000000 37317b9f system.memory_types%s
+D s-stoele.ads		20000101000000 ccded4e8 system.storage_elements%s
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [memcpy system__memory_copy 40 13 none]
+X 1 system.ads
+65K9*System 173e11 2|35r6 37r9 47r5 3|32r6 32r31 33r6 33r35 35r14 83r5
+91M9*Address 2|41r14 41r29 41r70 3|42r14 42r29 42r57 44r11 45r11
+X 2 s-memcop.ads
+37K16*Memory_Copy 1|65k9 2|47l12 47e23 3|35b21 83l12 83t23
+40V13*memcpy{1|91M9} 41>7 41>23 41>38 42i<c,memcpy>22 3|41b13 81l8 81t14
+41m7 Dest{1|91M9} 3|42b7 44r22 80r14
+41m23 Src{1|91M9} 3|42b23 45r22
+41m38 N{4|35M9} 3|42b38 46r22
+X 3 s-memcop.adb
+44m7 D{1|91M9} 51r24 55r51 60m13 60r18 70r48 75m10 75r15
+45m7 S{1|91M9} 51r42 56r51 61m13 61r18 71r48 76m10 76r15
+46m7 C{4|35M9} 53r16 62m13 62r18 68r13 77m10 77r15
+55m16 D_W{4|47M9} 58m16
+56m16 S_W{4|47M9} 58r23
+70m13 D_B{4|40M9} 73m13
+71m13 S_B{4|40M9} 73r20
+X 4 s-memtyp.ads
+31K16*Memory_Types 2|35w13 41r42 3|32w13 32r38 4|55e24
+35M9*size_t 2|41r55 3|42r42 46r11
+40M9*Byte 3|70r19 71r19
+44N4*Byte_Unit 3|75r34 76r34 77r19
+47M9*Word 3|51r51 55r22 56r22
+52N4*Word_Unit 3|53r21 60r37 61r37 62r22
+X 5 s-stoele.ads
+40K16*Storage_Elements 3|33w13 33r42 5|90e28
+51I9*Storage_Offset<long_integer>
+53I12*Storage_Count{51I9} 3|60r22 61r22 75r19 76r19
+67V14*"+"{1|91M9} 3|60r20 61r20 75r17 76r17
+82M9*Integer_Address
+87V13*To_Integer{82M9} 3|51s12 51s30
+

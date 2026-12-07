@@ -1,0 +1,31 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm64-unknown-wasi
+P
+
+RN
+
+U ada.numerics.big_numbers%s  a-nubinu.ads	174f5472 NE OL PU PK
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+
+D ada.ads		20000101000000 76789da1 ada%s
+D a-numeri.ads		20000101000000 84bea7a3 ada.numerics%s
+D a-nubinu.ads		20000101000000 93f1f3d1 ada.numerics.big_numbers%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D wasip1.atp		20000101000000 00000000
+G a e
+X 1 ada.ads
+16K9*Ada 20e8 3|16r9 21r5
+X 2 a-numeri.ads
+16K13*Numerics 1|16k9 2|35e17 3|16r13 21r9
+X 3 a-nubinu.ads
+16K22*Big_Numbers 2|16k13 3|21l18 21e29
+19I12*Field{integer}
+20I12*Number_Base{integer}
+

@@ -1,0 +1,10 @@
+set_project("odin-storage")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("storage")
+    set_kind("binary")
+    set_language("odin")
+    add_files("storage.odin")
+    set_wros_profile({freestanding = true, max_memory_pages = 8, runtime_memtag = "checked"})
+    add_wros_tests("int", "aot")
+target_end()

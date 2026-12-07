@@ -3,7 +3,6 @@
  */
 import binaryen from "binaryen";
 
-export const claimExport = "__wros_as_claimz";
 const intrinsicModule = "wros_as_driver";
 const host = "uwvm_ros_v2";
 const capacity = 512;
@@ -26,7 +25,7 @@ export function hideDriverDeclarations(module) {
 }
 
 /** @brief Add the approved private objects after validating the scalar application. */
-export function lowerDriver(module, tagged) {
+export function lowerDriver(module) {
   const imports = new Map();
   for (let i = 0; i < module.getNumFunctions(); ++i) {
     const info = binaryen.getFunctionInfo(module.getFunctionByIndex(i));
@@ -39,15 +38,14 @@ export function lowerDriver(module, tagged) {
     if (info.name.startsWith(prefix)) throw new Error("Reserved driver function name");
   }
   if (!imports.size) throw new Error("Import the driver bindings from ./wros");
-  if (module.getExport(claimExport)) throw new Error("Reserved driver export name");
   const replyCapacity = imports.has("resultWithCapacity") ? extendedReplyCapacity : capacity;
   const tail = 16 + capacity + replyCapacity;
   const objects = [
-    ["request", 16, capacity],
-    ["reply", 16 + capacity, replyCapacity],
-    ["length", tail, 16],
-    ["handle", tail + 16, 16],
-    ["key", tail + 32, 16],
+    ["request", 16],
+    ["reply", 16 + capacity],
+    ["length", tail],
+    ["handle", tail + 16],
+    ["key", tail + 32],
   ];
 
   const c = n => module.i32.const(n);
@@ -70,8 +68,7 @@ export function lowerDriver(module, tagged) {
 
   module.setFeatures(module.getFeatures() | binaryen.Features.BulkMemory | binaryen.Features.BulkMemoryOpt);
   module.setMemory(1, 1, null, [], false, false);
-  for (const [name, base] of objects) module.addGlobal(prefix + name, i32, true, c(base));
-  module.addGlobal(prefix + "ready", i32, true, c(0));
+  for (const [name, base] of objects) module.addGlobal(prefix + name, i32, false, c(base));
   module.addGlobal(prefix + "wipe", i32, true, c(1));
   module.addGlobal(prefix + "required", i64, true, z());
   module.addFunction(prefix + "clear_reply", none, none, [], block([
@@ -80,27 +77,12 @@ export function lowerDriver(module, tagged) {
     store("length", z()),
     assign("required", z()),
   ]));
-  if (tagged) {
-    // The final byte emitter replaces this exact stub after Binaryen validation.
-    module.addFunction(prefix + "claim", width([i32, i32]), i32, [], slot(0));
-    module.addFunctionExport(prefix + "claim", claimExport);
-  }
-  if (tagged) {
-    const init = [
-      ...objects.map(([name, base, bytes]) => assign(name, module.call(prefix + "claim", [c(base), c(bytes)], i32))),
-      assign("ready", c(1)),
-    ];
-    module.addFunction(prefix + "initialize", none, none, [],
-                       module.if(module.i32.eqz(at("ready")), block(init)));
-  }
-
   function bind(name, params, result, body, locals = []) {
     const info = imports.get(name);
     if (!info) return;
     if (info.params !== width(params) || info.results !== result) throw new Error("Invalid driver intrinsic signature");
-    const entry = tagged ? [module.call(prefix + "initialize", [], none)] : [];
     module.removeFunction(info.name);
-    module.addFunction(info.name, width(params), result, locals, block([...entry, ...body()], result));
+    module.addFunction(info.name, width(params), result, locals, block(body(), result));
     imports.delete(name);
   }
 

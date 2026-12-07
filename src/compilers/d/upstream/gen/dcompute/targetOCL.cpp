@@ -24,7 +24,7 @@
 #include <string>
 
 // from SPIRVInternal.h
-#if LDC_LLVM_VER < 1900
+#if LLVM_VERSION_MAJOR < 19
 #  define SPIR_TARGETTRIPLE32 "spir-unknown-unknown"
 #  define SPIR_TARGETTRIPLE64 "spir64-unknown-unknown"
 #  define SPIR_DATALAYOUT32                                                    \
@@ -42,7 +42,7 @@
 #else // LLVM 19+
 #  define SPIR_TARGETTRIPLE32 "spirv-unknown-unknown"
 #  define SPIR_TARGETTRIPLE64 "spirv64-unknown-unknown"
-#  if LDC_LLVM_VER < 2000
+#  if LLVM_VERSION_MAJOR < 20
 #    define SPIR_DATALAYOUT32                                                  \
        "e-p:32:32-i64:64-v16:16-v24:32-v32:32-v48:64"                          \
        "-v96:128-v192:256-v256:256-v512:512-v1024:1024-G1"
@@ -73,19 +73,22 @@ public:
     const bool is64 = global.params.targetTriple->isArch64Bit();
 
     _ir = new IRState("dcomputeTargetOCL", ctx);
-    std::string targTriple = is64 ? SPIR_TARGETTRIPLE64
-                                  : SPIR_TARGETTRIPLE32;
+    std::string targTripleStr = is64 ? SPIR_TARGETTRIPLE64
+                                     : SPIR_TARGETTRIPLE32;
+#if LLVM_VERSION_MAJOR >= 21
+    llvm::Triple targTriple = llvm::Triple(targTripleStr);
+#else
+    std::string targTriple = targTripleStr;
+#endif
     _ir->module.setTargetTriple(targTriple);
 
-#if LDC_LLVM_VER >= 1600
     auto floatABI = ::FloatABI::Hard;
     targetMachine = createTargetMachine(
-            targTriple,
+            targTripleStr,
             is64 ? "spirv64" : "spirv32",
             "", {},
             is64 ? ExplicitBitness::M64 : ExplicitBitness::M32, floatABI,
             llvm::Reloc::Static, llvm::CodeModel::Medium, codeGenOptLevel(), false);
-#endif
     _ir->module.setDataLayout(is64 ? SPIR_DATALAYOUT64 : SPIR_DATALAYOUT32);
     _ir->dcomputetarget = this;
   }
@@ -138,7 +141,7 @@ public:
       KernArgMD_name,
       count_KernArgMD
   };
-  void addKernelMetadata(FuncDeclaration *fd, llvm::Function *llf) override {
+  void addKernelMetadata(FuncDeclaration *fd, llvm::Function *llf, StructLiteralExp *_unused_) override {
     // By the time we get here the ABI should have rewritten the function
     // type so that the magic types in ldc.dcompute are transformed into
     // what the LLVM backend expects.
@@ -195,7 +198,7 @@ public:
   void decodeTypes(std::array<llvm::SmallVector<llvm::Metadata *, 8>,count_KernArgMD>& attrs,
                    VarDeclaration *v)
   {
-    llvm::Optional<DcomputePointer> ptr;
+    std::optional<DcomputePointer> ptr;
     std::string typeQuals;
     std::string baseTyName;
     std::string tyName;

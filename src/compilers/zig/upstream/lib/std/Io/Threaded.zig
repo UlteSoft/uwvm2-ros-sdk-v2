@@ -956,9 +956,11 @@ const Thread = struct {
             comptime assert(builtin.cpu.has(.wasm, .atomics));
             // TODO implement cancelation for WASM futex waits by signaling the futex
             if (!uncancelable) try Thread.checkCancel();
-            const to: i64 = if (timeout_ns) |ns| ns else -1;
+            const to: i64 = if (timeout_ns) |ns| std.math.lossyCast(i64, ns) else -1;
             const signed_expect: i32 = @bitCast(expect);
-            const result = asm volatile (
+            const result = if (native_os == .wasi and builtin.link_libc)
+                WasiFutex.wros_zig_wait32(ptr, signed_expect, to)
+            else asm volatile (
                 \\local.get %[ptr]
                 \\local.get %[expected]
                 \\local.get %[timeout]
@@ -1112,7 +1114,9 @@ const Thread = struct {
             return parking_futex.wake(ptr, max_waiters);
         } else if (builtin.cpu.arch.isWasm()) {
             comptime assert(builtin.cpu.has(.wasm, .atomics));
-            const woken_count = asm volatile (
+            const woken_count = if (native_os == .wasi and builtin.link_libc)
+                WasiFutex.wros_zig_notify(ptr, max_waiters)
+            else asm volatile (
                 \\local.get %[ptr]
                 \\local.get %[waiters]
                 \\memory.atomic.notify 0
@@ -1273,7 +1277,7 @@ const Thread = struct {
         // released by the store that made `thread` available to us.
 
         switch (status.cancelation) {
-            .blocked_canceling => if (std.Thread.use_pthreads) {
+            .blocked_canceling => if (std.Thread.use_pthreads and have_sig_io) {
                 return switch (std.c.pthread_kill(thread.handle, .IO)) {
                     0 => true,
                     else => false,
@@ -1978,6 +1982,10 @@ const have_preadv = switch (native_os) {
     else => true,
 };
 const have_sig_io = posix.SIG != void and @hasField(posix.SIG, "IO");
+const WasiFutex = struct {
+    extern "c" fn wros_zig_wait32(address: *const u32, expected: i32, timeout_ns: i64) u32;
+    extern "c" fn wros_zig_notify(address: *const u32, count: u32) u32;
+};
 const have_sig_pipe = posix.SIG != void and @hasField(posix.SIG, "PIPE");
 const have_sendfile = if (builtin.link_libc) @TypeOf(std.c.sendfile) != void else native_os == .linux;
 const have_copy_file_range = switch (native_os) {
@@ -16969,7 +16977,7 @@ pub fn fallbackSeed(aslr_addr: ?*anyopaque, seed: *[Csprng.seed_len]u8) void {
     std.mem.writeInt(usize, seed[seed.len - @sizeOf(usize) ..][0..@sizeOf(usize)], @intFromPtr(aslr_addr), .native);
     const fallbackSeedImpl = switch (native_os) {
         .windows => fallbackSeedWindows,
-        .wasi => if (builtin.link_libc) fallbackSeedPosix else fallbackSeedWasi,
+        .wasi => fallbackSeedWasi,
         else => fallbackSeedPosix,
     };
     fallbackSeedImpl(seed);
@@ -16983,7 +16991,7 @@ fn fallbackSeedPosix(seed: *[Csprng.seed_len]u8) void {
     const Sec = @TypeOf(ts.sec);
     const Nsec = @TypeOf(ts.nsec);
     const i_2 = i_1 + @sizeOf(Sec);
-    switch (posix.errno(posix.system.clock_gettime(.REALTIME, &ts))) {
+    switch (posix.errno(posix.system.clock_gettime(posix.CLOCK.REALTIME, &ts))) {
         .SUCCESS => {
             std.mem.writeInt(Sec, seed[i_1..][0..@sizeOf(Sec)], ts.sec, .native);
             std.mem.writeInt(Nsec, seed[i_2..][0..@sizeOf(Nsec)], ts.nsec, .native);

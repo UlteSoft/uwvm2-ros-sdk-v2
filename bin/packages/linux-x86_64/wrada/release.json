@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "host": "linux-x86_64",
+  "packages": {
+    "wros-ada-scoped-storage": {
+      "format": "tar.xz",
+      "member": "wros-ada-scoped-storage",
+      "compressed_bytes": 2007000,
+      "compressed_sha256": "869feff2bcf9ebaf3c16b9625b881ed653ba09d7aad94a67d1abab195ff73d1d",
+      "bytes": 7557384,
+      "sha256": "6b0425e10d6291ea44c9c91f7fb5e743baac8dfe1aa773e7468297531a747c2c",
+      "path": "bin/packages/linux-x86_64/wrada/wros-ada-scoped-storage.tar.xz"
+    }
+  }
+}

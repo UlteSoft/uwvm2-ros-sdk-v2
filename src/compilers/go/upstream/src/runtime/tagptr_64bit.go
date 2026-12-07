@@ -50,7 +50,8 @@ const (
 )
 
 // The number of bits stored in the numeric tag of a taggedPointer
-const taggedPointerBits = (goos.IsAix * aixTagBits) + (goarch.IsRiscv64 * riscv64TagBits) + ((1 - goos.IsAix) * (1 - goarch.IsRiscv64) * tagBits)
+const taggedPointerBits = goos.IsAix*aixTagBits + goarch.IsRiscv64*riscv64TagBits +
+	(1-goos.IsAix)*(1-goarch.IsRiscv64)*tagBits - wasmHeapPointerTagBits
 
 // taggedPointerPack created a taggedPointer from a pointer and a tag.
 // Tag bits that don't fit in the result are discarded.
@@ -63,6 +64,13 @@ func taggedPointerPack(ptr unsafe.Pointer, tag uintptr) taggedPointer {
 	}
 	if GOARCH == "riscv64" {
 		return taggedPointer(uint64(uintptr(ptr))<<(64-riscv64AddrBits) | uint64(tag&(1<<riscv64TagBits-1)))
+	}
+	if wasmHeapMemtag {
+		p := uintptr(ptr)
+		color := uint64(wasmHeapExtract(p))
+		// Save the logical color separately from the generation counter.
+		return taggedPointer(uint64(wasmHeapAddress(p))<<(64-addrBits) |
+			color<<taggedPointerBits | uint64(tag&(1<<taggedPointerBits-1)))
 	}
 	return taggedPointer(uint64(uintptr(ptr))<<(64-addrBits) | uint64(tag&(1<<tagBits-1)))
 }
@@ -79,6 +87,10 @@ func (tp taggedPointer) pointer() unsafe.Pointer {
 	}
 	if GOARCH == "riscv64" {
 		return unsafe.Pointer(uintptr(tp >> riscv64TagBits << 3))
+	}
+	if wasmHeapMemtag {
+		color := uintptr(tp>>taggedPointerBits) & (1<<wasmHeapPointerTagBits - 1)
+		return unsafe.Pointer(wasmHeapInsert(uintptr(tp>>tagBits<<3), color))
 	}
 	return unsafe.Pointer(uintptr(tp >> tagBits << 3))
 }

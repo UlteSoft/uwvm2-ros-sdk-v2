@@ -1,0 +1,5 @@
+{
+	"inherits": ["wros-wasip1"],
+	"llvm-target": "wasm64-unknown-wasi",
+	"build-tags": ["wasm_memory64"]
+}

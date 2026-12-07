@@ -342,6 +342,10 @@ pub const page_allocator: Allocator = if (@hasDecl(root, "os") and
     @hasDecl(root.os, "heap") and
     @hasDecl(root.os.heap, "page_allocator"))
     root.os.heap.page_allocator
+// A WROS WASIp1 build uses one managed allocator for both Zig and C.
+// Direct memory.grow allocation would bypass its allocation tag lifetime.
+else if (builtin.target.cpu.arch.isWasm() and builtin.os.tag == .wasi and builtin.link_libc)
+    c_allocator
 else if (builtin.target.cpu.arch.isWasm()) .{
     .ptr = undefined,
     .vtable = &WasmAllocator.vtable,

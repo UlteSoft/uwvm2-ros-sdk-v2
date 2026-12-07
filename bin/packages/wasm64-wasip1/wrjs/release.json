@@ -1,0 +1,241 @@
+{
+  "adm_bits": 0,
+  "archive": "wrjs-2026-06-04-f7eef4695f9b06a6cf6e.tar.xz",
+  "bytes": 561308,
+  "language": "js",
+  "members": {
+    "lib/wasm64-wasip1-threads/core3.0-eh-nomte/libquickjs.a": {
+      "bytes": 1364696,
+      "closure_sha256": "0b5aca30729ba05d6029d7032c9686078ca1c7334a498dba40080adadc4dfb58",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "217ab97656badceefa512fbd92028ab39bedf725cbb91c4a708d226bb5fbc9bf"
+    },
+    "lib/wasm64-wasip1-threads/core3.0-eh-nomte/quickjs.json": {
+      "bytes": 1301,
+      "closure_sha256": "0b5aca30729ba05d6029d7032c9686078ca1c7334a498dba40080adadc4dfb58",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "225f3f2026fed0d3bbfe1dbcd94e486d15e78585673190aad4e818b5e85e2603"
+    },
+    "lib/wasm64-wasip1-threads/core3.0-noeh-nomte/libquickjs.a": {
+      "bytes": 1364606,
+      "closure_sha256": "5298255efa54734f1524184186c0e627b96487cf81fda1065647f320687a1a37",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 0,
+        "exceptions": "noeh",
+        "extensions": [
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "a1e015d6143b5012d72352846db454b806d0cd7a94ada662b4594e939f30bc8d"
+    },
+    "lib/wasm64-wasip1-threads/core3.0-noeh-nomte/quickjs.json": {
+      "bytes": 1303,
+      "closure_sha256": "5298255efa54734f1524184186c0e627b96487cf81fda1065647f320687a1a37",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 0,
+        "exceptions": "noeh",
+        "extensions": [
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "caba3414c3ea949edeb1bd2de70826e15166d6da0bfebbd61ea09c3716126522"
+    },
+    "lib/wasm64-wasip1/core3.0-eh-nomte/libquickjs.a": {
+      "bytes": 1353862,
+      "closure_sha256": "f7118151b510d35119186cf3044ce3009cd5cec2ce57c43082449033561f5481",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "f19f8c0559e8ea249d62fe5af3d79107c95db2c1ebbf46b5d17f42e8b58a1ed6"
+    },
+    "lib/wasm64-wasip1/core3.0-eh-nomte/quickjs.json": {
+      "bytes": 1273,
+      "closure_sha256": "f7118151b510d35119186cf3044ce3009cd5cec2ce57c43082449033561f5481",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "79a06659f8ff9d87505d6b70ec0313cebba7758039c2811e89ec5c7b4a8090f0"
+    },
+    "lib/wasm64-wasip1/core3.0-noeh-nomte/libquickjs.a": {
+      "bytes": 1353772,
+      "closure_sha256": "d11273c68c1ff3517a4c91755dc1e830667a5bed850371bf3eb1c83d0f766362",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 0,
+        "exceptions": "noeh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "5050e4f5ddd140ab45e99fa91f7fdee2ebd1e116a840eaa238cefa258ff91b01"
+    },
+    "lib/wasm64-wasip1/core3.0-noeh-nomte/quickjs.json": {
+      "bytes": 1275,
+      "closure_sha256": "d11273c68c1ff3517a4c91755dc1e830667a5bed850371bf3eb1c83d0f766362",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 0,
+        "exceptions": "noeh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "7ceda539e86d2595dbcd0bd72a62bc6ceb835b6678b519ba7a4dac2e98a6f1f9"
+    },
+    "shared/wasm64-wasip1-threads/core3.0-eh-nomte/quickjs.wasm": {
+      "bytes": 1177556,
+      "closure_sha256": "0b5aca30729ba05d6029d7032c9686078ca1c7334a498dba40080adadc4dfb58",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "58e273c030b934db2c8ffbd456a909d67c1087555cf24394d1680d0c2ba2988e"
+    },
+    "shared/wasm64-wasip1-threads/core3.0-noeh-nomte/quickjs.wasm": {
+      "bytes": 1177566,
+      "closure_sha256": "5298255efa54734f1524184186c0e627b96487cf81fda1065647f320687a1a37",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 0,
+        "exceptions": "noeh",
+        "extensions": [
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm64-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "397a42b3699e74a5c9255877a302512732f5e9a21decab92be5440f7c66035d9"
+    },
+    "shared/wasm64-wasip1/core3.0-eh-nomte/quickjs.wasm": {
+      "bytes": 1160078,
+      "closure_sha256": "f7118151b510d35119186cf3044ce3009cd5cec2ce57c43082449033561f5481",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "9dc5f09aae5f7b8e401e977e5fb23e0911d12f5f3b73ede0efa8a8521bfc7a9a"
+    },
+    "shared/wasm64-wasip1/core3.0-noeh-nomte/quickjs.wasm": {
+      "bytes": 1160088,
+      "closure_sha256": "d11273c68c1ff3517a4c91755dc1e830667a5bed850371bf3eb1c83d0f766362",
+      "compiler_sha256": "07de32cd3af7711eb12eb499c9ae7683e5c7b5f319a7d72521501297869e52bc",
+      "profile": {
+        "abi": "uwvm-preview1-memory64-extension",
+        "address_bits": 64,
+        "adm_bits": 0,
+        "exceptions": "noeh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm64-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "05c3a0111c3f95fc2a686739c2695900fd5d61d8e04aa8e6cbce20af22a85a82"
+    }
+  },
+  "schema": 2,
+  "sha256": "f7eef4695f9b06a6cf6e97ecdee9a3e118d050edc8a172dc7fdf55b11c3b65fa",
+  "source_index_sha256": "5e397fb53a880b5fbcd8d27ddeb4ea6926e07f89745890b6601a06caa1e9225b",
+  "version": "2026-06-04",
+  "width": 64
+}

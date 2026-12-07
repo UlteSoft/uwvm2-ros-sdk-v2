@@ -1,5 +1,15 @@
-import { AL_MASK, OBJECT, OBJECT_OVERHEAD, BLOCK_MAXSIZE, BLOCK_OVERHEAD, BLOCK, OBJECT_MAXSIZE } from "./common";
+import "./stub-object";
+import { AL_MASK, BLOCK_MAXSIZE, BLOCK_OVERHEAD, BLOCK, OBJECT, OBJECT_MAXSIZE, OBJECT_OVERHEAD } from "./common";
 import { E_ALLOCATION_TOO_LARGE } from "../util/error";
+
+// @ts-ignore: decorator
+@unsafe @global
+export function __renew(oldPtr: usize, size: usize): usize {
+  if (size > OBJECT_MAXSIZE) throw new Error(E_ALLOCATION_TOO_LARGE);
+  let newPtr = __realloc(oldPtr - OBJECT_OVERHEAD, OBJECT_OVERHEAD + size);
+  changetype<OBJECT>(newPtr - BLOCK_OVERHEAD).rtSize = <u32>size;
+  return newPtr + OBJECT_OVERHEAD;
+}
 
 // === A minimal runtime stub ===
 
@@ -13,7 +23,7 @@ function maybeGrowMemory(newOffset: usize): void {
   let pagesBefore = memory.size();
   let maxOffset = ((<usize>pagesBefore << 16) + AL_MASK) & ~AL_MASK;
   if (newOffset > maxOffset) {
-    let pagesNeeded = <i32>(((newOffset - maxOffset + 0xffff) & ~0xffff) >>> 16);
+    let pagesNeeded = <isize>(((newOffset - maxOffset + 0xffff) & ~0xffff) >>> 16);
     let pagesWanted = max(pagesBefore, pagesNeeded); // double memory
     if (memory.grow(pagesWanted) < 0) {
       if (memory.grow(pagesNeeded) < 0) unreachable(); // out of memory
@@ -78,56 +88,4 @@ export function __free(ptr: usize): void {
 @unsafe @global
 export function __reset(): void { // special
   offset = startOffset;
-}
-
-// @ts-ignore: decorator
-@unsafe @global
-export function __new(size: usize, id: u32): usize {
-  if (size > OBJECT_MAXSIZE) throw new Error(E_ALLOCATION_TOO_LARGE);
-  let ptr = __alloc(OBJECT_OVERHEAD + size);
-  let object = changetype<OBJECT>(ptr - BLOCK_OVERHEAD);
-  object.gcInfo = 0;
-  object.gcInfo2 = 0;
-  object.rtId = id;
-  object.rtSize = <u32>size;
-  return ptr + OBJECT_OVERHEAD;
-}
-
-// @ts-ignore: decorator
-@unsafe @global
-export function __renew(oldPtr: usize, size: usize): usize {
-  if (size > OBJECT_MAXSIZE) throw new Error(E_ALLOCATION_TOO_LARGE);
-  let newPtr = __realloc(oldPtr - OBJECT_OVERHEAD, OBJECT_OVERHEAD + size);
-  changetype<OBJECT>(newPtr - BLOCK_OVERHEAD).rtSize = <u32>size;
-  return newPtr + OBJECT_OVERHEAD;
-}
-
-// @ts-ignore: decorator
-@global @unsafe
-export function __link(parentPtr: usize, childPtr: usize, expectMultiple: bool): void {
-  // nop
-}
-
-// @ts-ignore: decorator
-@global @unsafe
-export function __pin(ptr: usize): usize {
-  return ptr;
-}
-
-// @ts-ignore: decorator
-@global @unsafe
-export function __unpin(ptr: usize): void {
-  // nop
-}
-
-// @ts-ignore: decorator
-@global @unsafe
-function __visit(ptr: usize, cookie: u32): void { // eslint-disable-line @typescript-eslint/no-unused-vars
-  // nop
-}
-
-// @ts-ignore: decorator
-@global @unsafe
-export function __collect(): void {
-  // nop
 }

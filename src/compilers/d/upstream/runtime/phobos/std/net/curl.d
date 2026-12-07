@@ -157,6 +157,9 @@ Distributed under the Boost Software License, Version 1.0.
 */
 module std.net.curl;
 
+version (WASI) {}
+else:
+
 public import etc.c.curl : CurlOption;
 import core.time : dur;
 import etc.c.curl : CURLcode;
@@ -1226,9 +1229,10 @@ private auto _decodeContent(T)(ubyte[] content, string encoding)
     {
         import std.exception : enforce;
         import std.format : format;
+        import std.uni : icmp;
 
         // Optimally just return the utf8 encoded content
-        if (encoding == "UTF-8")
+        if (icmp(encoding, "UTF-8") == 0)
             return cast(char[])(content);
 
         // The content has to be re-encoded to utf8
@@ -2174,7 +2178,7 @@ private mixin template Protocol()
       * auto client = HTTP("dlang.org");
       * client.onReceive = (ubyte[] data)
       * {
-      *     writeln("Got data", to!(const(char)[])(data));
+      *     writeln("Got data", bitCast!(const(char)[])(data));
       *     return data.length;
       * };
       * client.perform();
@@ -2833,7 +2837,7 @@ struct HTTP
          * auto client = HTTP("dlang.org");
          * client.onReceive = (ubyte[] data)
          * {
-         *     writeln("Got data", to!(const(char)[])(data));
+         *     writeln("Got data", bitCast!(const(char)[])(data));
          *     return data.length;
          * };
          * client.perform();
@@ -2990,7 +2994,11 @@ struct HTTP
         return p.headersIn;
     }
 
-    /// HTTP method used.
+    /**
+     * HTTP method used.
+     *
+     * See_Also: $(LREF Method)
+     */
     @property void method(Method m)
     {
         p.method = m;
@@ -3068,7 +3076,7 @@ struct HTTP
       * ----
       * import std.net.curl, std.stdio, std.conv;
       * auto http = HTTP("http://www.mydomain.com");
-      * http.onReceive = (ubyte[] data) { writeln(to!(const(char)[])(data)); return data.length; };
+      * http.onReceive = (ubyte[] data) { writeln(bitCast!(const(char)[])(data)); return data.length; };
       * http.postData = [1,2,3,4,5];
       * http.perform();
       * ----
@@ -3087,7 +3095,7 @@ struct HTTP
       * ----
       * import std.net.curl, std.stdio, std.conv;
       * auto http = HTTP("http://www.mydomain.com");
-      * http.onReceive = (ubyte[] data) { writeln(to!(const(char)[])(data)); return data.length; };
+      * http.onReceive = (ubyte[] data) { writeln(bitCast!(const(char)[])(data)); return data.length; };
       * http.postData = "The quick....";
       * http.perform();
       * ----
@@ -3106,6 +3114,8 @@ struct HTTP
      *      "application/octet-stream". See also:
      *      $(LINK2 http://en.wikipedia.org/wiki/Internet_media_type,
      *      Internet media type) on Wikipedia.
+     *
+     * Example:
      * -----
      * import std.net.curl;
      * auto http = HTTP("http://onlineform.example.com");
@@ -3159,7 +3169,7 @@ struct HTTP
       * ----
       * import std.net.curl, std.stdio, std.conv;
       * auto http = HTTP("dlang.org");
-      * http.onReceive = (ubyte[] data) { writeln(to!(const(char)[])(data)); return data.length; };
+      * http.onReceive = (ubyte[] data) { writeln(bitCast!(const(char)[])(data)); return data.length; };
       * http.onReceiveHeader = (in char[] key, in char[] value) { writeln(key, " = ", value); };
       * http.perform();
       * ----
@@ -4606,7 +4616,7 @@ struct Curl
       * Curl curl;
       * curl.initialize();
       * curl.set(CurlOption.url, "http://dlang.org");
-      * curl.onReceive = (ubyte[] data) { writeln("Got data", to!(const(char)[])(data)); return data.length;};
+      * curl.onReceive = (ubyte[] data) { writeln("Got data", bitCast!(const(char)[])(data)); return data.length;};
       * curl.perform();
       * ----
       */

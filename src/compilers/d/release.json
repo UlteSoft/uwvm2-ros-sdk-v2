@@ -1,0 +1,88 @@
+{
+  "project": "LDC",
+  "version": "1.43.0",
+  "tag": "v1.43.0",
+  "tag_object": "53510737f3bc2b25c7a684c15070877eabd32a2a",
+  "commit": "ad42ba07be491c79a16a04e17ce54c06d8943c03",
+  "phobos_commit": "4d4842eff1f50b9edd90b9a7fc470a7b2fc4e85c",
+  "memtag_gc_sha256": "a9fb6b2a93315fe90491cfe9e7871e953584c6f94abdb215582f60ac860e8871",
+  "source": {
+    "url": "https://github.com/ldc-developers/ldc/releases/download/v1.43.0/ldc-1.43.0-src.tar.gz",
+    "bytes": 9185104,
+    "sha256": "d655aad0daf0ce9a17b2ffffb947bb79ec6968bc7fb88bc918316dbe78c616e7",
+    "top_level": "ldc-1.43.0-src",
+    "overlays": {
+      "runtime/druntime/src/rt/dmain2.d": {
+        "upstream_sha256": "f4800f2cb0e50d5154dccc6087770d053d3d76c0f34137f622ac46194bdabfe7",
+        "sdk_sha256": "dabd5ab2872340c3c8bab62fd02f83c198eb76f980dc8567e124258e9b23a4ba"
+      },
+      "runtime/druntime/src/rt/sections_wasm.d": {
+        "source_path": "upstream/runtime/druntime/src/rt/sections_wasm.d",
+        "upstream_sha256": "c39e77f6c6b018df570fc8c264782e4002d5a20a83f8578eb0e748ccca670424",
+        "sdk_sha256": "4d67d8a81cd7549a7f926f294d3f89c471458946735207d25a4be34f9aab5143"
+      },
+      "runtime/druntime/src/core/internal/gc/impl/conservative/gc.d": {
+        "upstream_sha256": "d4dbced2493d347d6682f35fc88fb45ad4440e3b3e0036995d60e1f4f3c41592",
+        "sdk_sha256": "3ad46dc1d85c8bbcb7ed135f25a87ccfce33000cbc0b069eeb1f831cffbf6952"
+      },
+      "runtime/phobos/std/outbuffer.d": {
+        "upstream_sha256": "461f4eaa0d0387096af240112bc687e22b61d7b79e2c97327061274fd0dbbff7",
+        "sdk_sha256": "89bb225c5ccc05627c38b6abac8f18a2cf1f32419eff9841e74f45cdf0383c1b"
+      },
+      "runtime/phobos/etc/c/zlib.d": {
+        "upstream_sha256": "53d65f46d22f9dabf33c78e6b9cef6cfd619f6fa0b217871283c4bb44f0f756e",
+        "sdk_sha256": "37c3bc6b74aad268e973f4883e4247209a12952aa4c621a5076ad2d1be798064"
+      },
+      "runtime/phobos/std/zlib.d": {
+        "upstream_sha256": "90e203e576dfc91ec0b780aa3d2a8c85bd2327f9005228023bd9d56c46f0b917",
+        "sdk_sha256": "f9ea5d3b03e025abba116f730f0ff7dcbcbf145c22508d27fc58296cc5cbc0ff"
+      },
+      "runtime/druntime/src/core/internal/gc/os.d": {
+        "upstream_sha256": "266e554e64356dc3d95adce69523df8c33ea7299f74da1557307c487afbca964",
+        "sdk_sha256": "4a7cd3569f0518878227503817f5a26ae15e31eda861eaeb02a985c9458dea1f"
+      },
+      "runtime/phobos/std/regex/internal/thompson.d": {
+        "upstream_sha256": "16862fcdbade7072d5cb2e65d971d5cd00cb7b2bb5427e6ee8c47c8f7ccc9fcf",
+        "sdk_sha256": "5a1e2fcaf0f4c50aa94043a43a7ab2832491471491f098f6622cb0d589184170",
+        "source_path": "upstream/runtime/phobos/std/regex/internal/thompson.d"
+      },
+      "runtime/druntime/src/core/internal/util/array.d": {
+        "upstream_sha256": "21232bc38a02f48af0688f51c4210015356d1d6ef4aa139dfbf090e2d803019e",
+        "sdk_sha256": "ca53bde43020049d8d0c5a58f4cf01b1050e92dd51837fe4c750e88c5ecbf278",
+        "source_path": "upstream/runtime/druntime/src/core/internal/util/array.d"
+      }
+    }
+  },
+  "native": {
+    "linux-x86_64": {
+      "url": "https://github.com/ldc-developers/ldc/releases/download/v1.43.0/ldc2-1.43.0-linux-x86_64.tar.xz",
+      "bytes": 98222080,
+      "sha256": "35805db60f47fd1a162b2035da84d96beec37e6d1e7b1edf60498a90acfaedce",
+      "member": "ldc2-1.43.0-linux-x86_64/bin/ldc2",
+      "member_sha256": "06e4bb5bb6abe26a0201e6b112beb19810a13947c7389ebb41493c45bafe9604"
+    },
+    "linux-aarch64": {
+      "url": "https://github.com/ldc-developers/ldc/releases/download/v1.43.0/ldc2-1.43.0-linux-aarch64.tar.xz",
+      "bytes": 83383024,
+      "sha256": "f2b24edc254d4b9944234f641de3c4b3a36d5752639ec30cb2bbe122931b2283",
+      "member": "ldc2-1.43.0-linux-aarch64/bin/ldc2",
+      "member_sha256": "2e98874216e9ee1d20c65df48f8c979d630e8019621f2a8f5577beeac74eb749"
+    },
+    "linux-armhf": {
+      "url": "https://snapshot.debian.org/archive/debian/20261108T203330Z/pool/main/l/ldc/ldc_1.43.0-1_armhf.deb",
+      "bytes": 3783692,
+      "sha256": "5eaa83e67eec6c65d0e8d78cfc34d2f79ce1dd7d6275192bd7ab04f0de899dab",
+      "format": "deb",
+      "member": "./usr/bin/ldc2",
+      "member_sha256": "00c008a830610e62286f7975bc642eef287df86cd7dc0b586c5e7c57aa3e512d"
+    },
+    "linux-i686": {
+      "url": "https://snapshot.debian.org/archive/debian/20261108T203330Z/pool/main/l/ldc/ldc_1.43.0-1_i386.deb",
+      "bytes": 4639512,
+      "sha256": "d116ca197dcb719140f2fbce7d675fb80220d1f43c83ce23daaa8c2ca6f61cb0",
+      "format": "deb",
+      "member": "./usr/bin/ldc2",
+      "member_sha256": "7741be46a826efd5863c808d37ee2eeb4d8da9db95694cd91d09b5385cbca720"
+    }
+  }
+}

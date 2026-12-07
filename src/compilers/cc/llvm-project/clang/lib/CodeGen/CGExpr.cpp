@@ -442,15 +442,22 @@ pushTemporaryCleanup(CodeGenFunction &CGF, const MaterializeTemporaryExpr *M,
 
       llvm::FunctionCallee CleanupFn;
       llvm::Constant *CleanupArg;
-      if (E->getType()->isArrayType()) {
+      GlobalDecl Dtor(ReferenceTemporaryDtor, Dtor_Complete);
+      const auto &ABI = CGF.CGM.getCXXABI();
+      // __cxa_atexit and __cxa_thread_atexit call void(void *). A
+      // lifetime-extended temporary has the same callback ABI as a named
+      // static object, even when its complete destructor returns this.
+      if (E->getType()->isArrayType() ||
+          (ABI.HasThisReturn(Dtor) && !ABI.canCallMismatchedFunctionType() &&
+           (CGF.CGM.getCodeGenOpts().CXAAtExit ||
+            M->getStorageDuration() == SD_Thread))) {
         CleanupFn = CodeGenFunction(CGF.CGM).generateDestroyHelper(
             ReferenceTemporary, E->getType(), CodeGenFunction::destroyCXXObject,
             CGF.getLangOpts().Exceptions,
             dyn_cast_or_null<VarDecl>(M->getExtendingDecl()));
         CleanupArg = llvm::Constant::getNullValue(CGF.Int8PtrTy);
       } else {
-        CleanupFn = CGF.CGM.getAddrAndTypeOfCXXStructor(
-            GlobalDecl(ReferenceTemporaryDtor, Dtor_Complete));
+        CleanupFn = CGF.CGM.getAddrAndTypeOfCXXStructor(Dtor);
         CleanupArg =
             cast<llvm::Constant>(ReferenceTemporary.emitRawPointer(CGF));
       }
@@ -1535,9 +1542,15 @@ static Address EmitPointerWithAlignment(const Expr *E, LValueBaseInfo *BaseInfo,
         llvm::Type *ElemTy =
             CGF.ConvertTypeForMem(E->getType()->getPointeeType());
         Addr = Addr.withElementType(ElemTy);
-        if (CE->getCastKind() == CK_AddressSpaceConversion)
-          Addr = CGF.Builder.CreateAddrSpaceCast(
-              Addr, CGF.ConvertType(E->getType()), ElemTy);
+        if (CE->getCastKind() == CK_AddressSpaceConversion) {
+          auto *Dest = CGF.ConvertType(E->getType());
+          if (CGF.CGM.getTriple().isWasm())
+            Addr = Address(
+                CGF.performAddrSpaceCast(Addr.emitRawPointer(CGF), Dest),
+                ElemTy, Addr.getAlignment());
+          else
+            Addr = CGF.Builder.CreateAddrSpaceCast(Addr, Dest, ElemTy);
+        }
 
         return CGF.authPointerToPointerCast(Addr, CE->getSubExpr()->getType(),
                                             CE->getType());
@@ -4994,8 +5007,17 @@ LValue CodeGenFunction::EmitArraySubscriptExpr(const ArraySubscriptExpr *E,
       EmitBoundsCheck(E, E->getBase(), Idx, IdxTy, Accessed);
 
     // Extend or truncate the index type to 32 or 64-bits.
-    if (Promote && Idx->getType() != IntPtrTy)
-      Idx = Builder.CreateIntCast(Idx, IntPtrTy, IdxSigned, "idxprom");
+    llvm::Type *IndexTy = IntPtrTy;
+    if (CGM.getTriple().isWasm()) {
+      QualType Base = E->getBase()->getType();
+      if (Base->isPointerType()) {
+        unsigned AS = getContext().getTargetAddressSpace(
+            Base->getPointeeType().getAddressSpace());
+        IndexTy = CGM.getDataLayout().getIndexType(Builder.getPtrTy(AS));
+      }
+    }
+    if (Promote && Idx->getType() != IndexTy)
+      Idx = Builder.CreateIntCast(Idx, IndexTy, IdxSigned, "idxprom");
 
     return Idx;
   };

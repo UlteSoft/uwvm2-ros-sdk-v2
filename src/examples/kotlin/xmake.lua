@@ -1,0 +1,11 @@
+set_project("kotlin-scene-abi")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("kotlin-scene-abi")
+    set_kind("binary")
+    set_language("kotlin")
+    set_wros_main_class("example.MainKt")
+    add_files("src/**.kt")
+    set_wros_test_queries("abi", "realtime-clock", "java-runtime")
+    add_wros_tests("int", "aot")
+target_end()

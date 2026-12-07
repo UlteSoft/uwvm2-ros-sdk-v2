@@ -3198,7 +3198,43 @@ void llvm::InlineFunctionImpl(CallBase &CB, InlineFunctionInfo &IFI,
     if (isa<LandingPadInst>(FirstNonPHI)) {
       HandleInlinedLandingPad(II, &*FirstNewBlock, InlinedFunctionInfo);
     } else {
+      BasicBlock *CleanupBB = nullptr;
+      if (Caller->hasFnAttribute(Attribute::SanitizeMemTag) &&
+          !IFI.StaticAllocas.empty()) {
+        SmallVector<AllocaInst *, 8> LifetimeAllocas;
+        for (AllocaInst *AI : IFI.StaticAllocas) {
+          if (AI->isSwiftError())
+            continue;
+          std::optional<TypeSize> Size =
+              AI->getAllocationSize(AI->getDataLayout());
+          if (Size && Size->isZero())
+            continue;
+          LifetimeAllocas.push_back(AI);
+        }
+        if (!LifetimeAllocas.empty()) {
+          CleanupBB = BasicBlock::Create(Caller->getContext(),
+                                         "inline.lifetime.cleanup", Caller,
+                                         UnwindDest);
+          Value *ParentPad =
+              IFI.CallSiteEHPad
+                  ? static_cast<Value *>(IFI.CallSiteEHPad)
+                  : ConstantTokenNone::get(Caller->getContext());
+          IRBuilder<> CBBuilder(CleanupBB);
+          CleanupPadInst *CP = CBBuilder.CreateCleanupPad(ParentPad, {});
+          for (AllocaInst *AI : LifetimeAllocas)
+            CBBuilder.CreateLifetimeEnd(AI);
+          CBBuilder.CreateCleanupRet(CP, UnwindDest);
+          BasicBlock *InvokeBB = II->getParent();
+          for (PHINode &PHI : UnwindDest->phis())
+            PHI.replaceIncomingBlockWith(InvokeBB, CleanupBB);
+          II->setUnwindDest(CleanupBB);
+        }
+      }
       HandleInlinedEHPad(II, &*FirstNewBlock, InlinedFunctionInfo);
+      if (CleanupBB && CleanupBB->hasNPredecessors(0)) {
+        UnwindDest->removePredecessor(CleanupBB);
+        CleanupBB->eraseFromParent();
+      }
     }
   }
 

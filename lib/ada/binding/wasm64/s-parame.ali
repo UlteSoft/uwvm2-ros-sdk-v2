@@ -1,0 +1,56 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm64-unknown-wasi
+P
+
+RN
+RV NO_IMPLEMENTATION_ATTRIBUTES
+
+U system.parameters%b	s-parame.adb		7b735781 NE OL PK
+W system%s		system.ads		system.ali
+
+U system.parameters%s	s-parame.ads		70f012c7 NE OL PU PK
+W system%s		system.ads		system.ali
+
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-parame.ads		20000101000000 eada5532 system.parameters%s
+D s-parame.adb		20000101000000 91a902b3 system.parameters%b
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [default_stack_size system__parameters 68 13 none]
+G c Z s b [minimum_stack_size system__parameters 71 13 none]
+G c Z s b [adjust_storage_size system__parameters 74 13 none]
+X 1 system.ads
+65K9*System 173e11 2|49r9 105r25 190r5 3|34r14 82r5
+91M9*Address 2|105r32
+X 2 s-parame.ads
+49K16*Parameters 1|65k9 2|190l12 190e22 3|34b21 82l12 82t22
+56I9*Size_Type<long_integer> 65r32 65r45 68r39 71r39 74r41 74r59 87r46 3|40r41
+. 40r59 55r39 61r13 64r17 72r39
+65i4*Unspecified_Size{56I9} 3|42r17
+68V13*Default_Stack_Size{56I9} 3|43s17 55b13 66l8 66t26
+71V13*Minimum_Stack_Size{56I9} 3|44s20 45s17 61s46 62s17 72b13 80l8 80t26
+74V13*Adjust_Storage_Size{56I9} 74>34 3|40b13 49l8 49t27
+74i34 Size{56I9} 3|40b34 42r10 44r13 47r17
+82b4*Stack_Grows_Down{boolean}
+87i4*Runtime_Default_Sec_Stack_Size{56I9}
+91b4*Sec_Stack_Dynamic{boolean}
+99N4*long_bits
+104N4*ptr_bits
+105M12*C_Address{1|91M9}
+108a4*C_Malloc_Linkname{string}
+131b4*Garbage_Collected{boolean}
+146b4*Single_Lock{boolean}
+159b4*No_Abort{boolean}
+172N4*Max_Attribute_Count
+179N4*Max_Task_Image_Length
+186N4*Default_Exception_Msg_Max_Length
+X 3 s-parame.adb
+56i7*Default_Stack_Size{integer} 57r25 59r10 61r24 64r28
+

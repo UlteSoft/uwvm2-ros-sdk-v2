@@ -841,6 +841,9 @@ struct MonoCallArgParm {
 enum {
 	MONO_INST_HAS_METHOD = 1,
 	MONO_INST_INIT       = 1, /* in localloc */
+	/* On OP_LOCALLOC_IMM, a two-pointer delegate adapter descriptor consumed
+	 * synchronously by the call that immediately follows its initialization. */
+	MONO_INST_DELEGATE_CALL_DESCRIPTOR = 64,
 	MONO_INST_SINGLE_STEP_LOC = 1, /* in SEQ_POINT */
 	MONO_INST_IS_DEAD    = 2,
 	MONO_INST_TAILCALL   = 4,

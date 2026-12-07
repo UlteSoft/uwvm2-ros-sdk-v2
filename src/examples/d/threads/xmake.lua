@@ -1,0 +1,11 @@
+set_project("wros-d-workers")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("workers")
+    set_kind("binary")
+    set_language("d")
+    set_wros_profile({betterc = true, threads = true, max_memory_pages = 128})
+    add_files("workers.d")
+    set_wros_test_queries("d-runtime")
+    add_wros_tests("int", "aot")
+target_end()

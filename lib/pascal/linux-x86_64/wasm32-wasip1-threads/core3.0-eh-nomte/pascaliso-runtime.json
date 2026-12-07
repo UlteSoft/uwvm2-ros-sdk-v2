@@ -1,0 +1,22 @@
+{
+  "profile": {
+    "address_bits": 32,
+    "wasm_version": "3.0",
+    "threads": true,
+    "mte": false,
+    "exceptions": "eh",
+    "adm_bits": 0,
+    "triple": "wasm32-wasip1-threads",
+    "abi": "wasi_snapshot_preview1",
+    "memtag_wire": null,
+    "extensions": [
+      "threads"
+    ]
+  },
+  "sdk_sysroot_sha256": "13469da1c6d18a1e4d6a1297d00e6c788b23dd0e264be3a06b26d329b943b843",
+  "archive_sha256": "2c6d2d8f83c3f79606f4469c309688959f60cdf425d59b262f73e802fd46388b",
+  "runtime_sources": {
+    "p2c/p2c.h": "a55e2d6522395e48ff77ab6fab937c96da98ce47d90dd81ee0fb8f4c823b616c",
+    "p2clib.c": "f151bab0ff6f20ad0100c5c743193763de1499d7cace5a0551fe7ecf8574f48d"
+  }
+}

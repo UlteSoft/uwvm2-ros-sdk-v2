@@ -1,0 +1,89 @@
+{
+  "adm_bits": 0,
+  "archive": "wrruby-4.0.0-06b07404508cd4523add.tar.xz",
+  "bytes": 359912,
+  "language": "ruby",
+  "members": {
+    "shared/wasm32-wasip1-threads/core3.0-eh-nomte/mruby.wasm": {
+      "bytes": 851900,
+      "closure_sha256": "be793b8195b5d04b9b3b351cdf3fc064a0df795f487e9cc2db9e2d243081bb6f",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm32-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "3e9a5ec3a98cb72c3eeec53bdf32b8020f286183e494109dca381186cae2a392"
+    },
+    "shared/wasm32-wasip1-threads/core3.0-noeh-nomte/mruby.wasm": {
+      "bytes": 745845,
+      "closure_sha256": "6cfad514686d0def4d0cf5a55bff539eedbc506793f870759faa94ca7ff051e2",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "noeh",
+        "extensions": [
+          "threads"
+        ],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": true,
+        "triple": "wasm32-wasip1-threads",
+        "wasm_version": "3.0"
+      },
+      "sha256": "0c518fa796a2b841658da4d838756352393c83f70a31d73da6e6a2ad1ecc81dd"
+    },
+    "shared/wasm32-wasip1/core3.0-eh-nomte/mruby.wasm": {
+      "bytes": 846946,
+      "closure_sha256": "cdd68ce397491f96d22e4be22bd0cd0fbeb9698c7634cc2a9d5df90343d922b0",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "eh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm32-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "de05d89749edf7ad60de2e88a280ccf51475b7befb58e0b4076ca3526349de68"
+    },
+    "shared/wasm32-wasip1/core3.0-noeh-nomte/mruby.wasm": {
+      "bytes": 740749,
+      "closure_sha256": "59c0c09ef42ef7500c17cb3c2b49b44103dc7d76308f398136a96f78861bec04",
+      "compiler_sha256": "2a57c93f7989f7218124ac21c32ff6899187d5100bcb42e28d8100b284d609b9",
+      "profile": {
+        "abi": "wasi_snapshot_preview1",
+        "address_bits": 32,
+        "adm_bits": 0,
+        "exceptions": "noeh",
+        "extensions": [],
+        "memtag_wire": null,
+        "mte": false,
+        "threads": false,
+        "triple": "wasm32-wasip1",
+        "wasm_version": "3.0"
+      },
+      "sha256": "71ede807d48696aacbe6810b39a5bc0f557d6c8f878e950af0e3709e126d4b85"
+    }
+  },
+  "schema": 2,
+  "sha256": "06b07404508cd4523addcf08d55538527f848dfa191baca3eccf9f9591768db7",
+  "source_index_sha256": "8cf94aeda710436f7a7d2510a9d8abe0ba513fe76d7820d4ef9bdcf200f7b799",
+  "version": "4.0.0",
+  "width": 32
+}

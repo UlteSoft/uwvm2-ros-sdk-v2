@@ -129,17 +129,69 @@ else version (CRuntime_UClibc)
         wchar_t __wc = 0;
     }
 }
+else version (Windows)
+{
+    ///
+    struct __mbstate_t
+    {
+        int __count;
+        union ___value
+        {
+            wint_t __wch = 0;
+            char[4] __wchb;
+        }
+        ___value __value;
+    }
+
+    ///
+    alias mbstate_t = __mbstate_t;
+}
+else version (Emscripten)
+{
+    ///
+    struct __mbstate_t
+    {
+        uint __opaque1;
+        uint __opaque2;
+    }
+
+    ///
+    alias mbstate_t = __mbstate_t;
+}
+else version (CRuntime_WASI)
+{
+    ///
+    struct __mbstate_t
+    {
+        uint __opaque1;
+        uint __opaque2;
+    }
+
+    ///
+    alias mbstate_t = __mbstate_t;
+}
 else
 {
     ///
-    alias int mbstate_t;
+    alias mbstate_t = int;
 }
 
-///
-alias wchar_t wint_t;
+version (WASI) // incl. Emscripten
+{
+    ///
+    alias wint_t = int;
 
-///
-enum wchar_t WEOF = 0xFFFF;
+    ///
+    enum WEOF = uint.max;
+}
+else
+{
+    ///
+    alias wint_t = wchar_t;
+
+    ///
+    enum wchar_t WEOF = 0xFFFF;
+}
 
 version (CRuntime_Glibc)
 {

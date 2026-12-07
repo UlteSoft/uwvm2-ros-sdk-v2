@@ -263,17 +263,28 @@
 
 #include "WebAssembly.h"
 #include "WebAssemblyTargetMachine.h"
+#include "Utils/WasmAddressSpaces.h"
 #include "llvm/ADT/MapVector.h"
+#include "llvm/ADT/SetVector.h"
 #include "llvm/ADT/StringExtras.h"
+#include "llvm/Analysis/Loads.h"
+#include "llvm/Analysis/SimplifyQuery.h"
+#include "llvm/Analysis/StackLifetime.h"
+#include "llvm/Analysis/ValueTracking.h"
 #include "llvm/CodeGen/TargetPassConfig.h"
 #include "llvm/CodeGen/WasmEHInfo.h"
 #include "llvm/IR/DebugInfoMetadata.h"
+#include "llvm/IR/DiagnosticInfo.h"
 #include "llvm/IR/Dominators.h"
 #include "llvm/IR/IRBuilder.h"
+#include "llvm/IR/InstIterator.h"
+#include "llvm/IR/IntrinsicInst.h"
 #include "llvm/IR/IntrinsicsWebAssembly.h"
 #include "llvm/IR/Module.h"
+#include "llvm/IR/PatternMatch.h"
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
+#include "llvm/Transforms/Utils/Cloning.h"
 #include "llvm/Transforms/Utils/Local.h"
 #include "llvm/Transforms/Utils/SSAUpdater.h"
 #include "llvm/Transforms/Utils/SSAUpdaterBulk.h"
@@ -606,9 +617,13 @@ Function *WebAssemblyLowerEmscriptenEHSjLj::getInvokeWrapper(CallBase *CI) {
 }
 
 static bool canLongjmp(const Value *Callee) {
-  if (auto *CalleeF = dyn_cast<Function>(Callee))
+  if (auto *CalleeF = dyn_cast<Function>(Callee)) {
     if (CalleeF->isIntrinsic())
       return false;
+  } else if (!isa<InlineAsm>(Callee)) {
+    // SSA names on indirect callees are not linker symbols.
+    return true;
+  }
 
   // Attempting to transform inline assembly will result in something like:
   //     call void @__invoke_void(void ()* asm ...)
@@ -681,6 +696,156 @@ static bool canLongjmp(const Value *Callee) {
 
   // Otherwise we don't know
   return true;
+}
+
+// The SDK may link separately compiled C callbacks and allocators. The
+// Emscripten glue exclusions do not prove those functions cannot longjmp.
+// These two private runtime helpers only inspect or write a jmp_buf.
+bool llvm::isWebAssemblyLongjmpableCall(const CallBase &Call) {
+  const auto *F = Call.getCalledFunction();
+  if (!F)
+    return !Call.isInlineAsm();
+  if (F->isIntrinsic())
+    return F->getIntrinsicID() == Intrinsic::wasm_throw ||
+           F->getIntrinsicID() == Intrinsic::wasm_rethrow;
+  StringRef Name = F->getName();
+  return Name != "setjmp" && Name != "_setjmp" && Name != "__wasm_setjmp" &&
+         Name != "__wasm_setjmp_test";
+}
+
+// PRE can leave a load for an outer cleanup's PHI immediately before the
+// inner cleanupret. If a destructor longjmps, read the current stack field
+// after it unwinds. Restrict these reads to fixed, in-bounds stack storage.
+static bool isCleanupTailInstruction(Instruction &I) {
+  if (isa<GetElementPtrInst, TruncInst>(I))
+    return true;
+  if (auto *II = dyn_cast<IntrinsicInst>(&I))
+    return II->getIntrinsicID() == Intrinsic::lifetime_end &&
+           !II->hasOperandBundlesOtherThan({LLVMContext::OB_funclet});
+  auto *Load = dyn_cast<LoadInst>(&I);
+  if (!Load || !Load->isSimple())
+    return false;
+  Value *Ptr = Load->getPointerOperand();
+  auto *AI = dyn_cast<AllocaInst>(getUnderlyingObject(Ptr));
+  return AI && AI->isStaticAlloca() &&
+         isDereferenceableAndAlignedPointer(Ptr, Load->getType(),
+                                            Load->getAlign(), I.getDataLayout());
+}
+
+// The exceptional edge has no call result. Following only empty unconditional
+// branches proves that every other input to the tail is available on that
+// edge, including values used directly in the outer pad.
+static bool reachesCleanupTail(CallInst &Call, Instruction *First) {
+  if (!Call.use_empty())
+    return false;
+  SmallPtrSet<BasicBlock *, 4> Seen;
+  Instruction *Next = Call.getNextNode();
+  while (Next != First) {
+    auto *Br = dyn_cast<UncondBrInst>(Next);
+    if (!Br || !Seen.insert(Br->getParent()).second)
+      return false;
+    Next = &Br->getSuccessor()->front();
+  }
+  return true;
+}
+
+// Both the setjmp dispatcher and stack owner cleanup convert ordinary calls
+// to invokes. Give calls in a cleanup a common unwind destination with the
+// existing cleanupret before either pass introduces new exceptional edges.
+bool llvm::prepareWebAssemblySjLjCleanupPHIs(Function &F) {
+  if (!F.hasPersonalityFn())
+    return true;
+  auto Reject = [&](CallInst &Call) {
+    DiagnosticLocation Loc = Call.getDebugLoc()
+                                 ? DiagnosticLocation(Call.getDebugLoc())
+                                 : DiagnosticLocation(F.getSubprogram());
+    F.getContext().diagnose(DiagnosticInfoUnsupported(
+        F, "WasmMTE SjLj cannot establish the PHI values for this cleanup unwind",
+        Loc));
+    return false;
+  };
+  MapVector<CleanupPadInst *, SmallVector<CallInst *, 2>> Pads;
+  DenseMap<Instruction *, Value *> UnwindMemo;
+  for (Instruction &I : instructions(F)) {
+    auto *Call = dyn_cast<CallInst>(&I);
+    if (!Call || !isWebAssemblyLongjmpableCall(*Call))
+      continue;
+    auto Bundle = Call->getOperandBundle(LLVMContext::OB_funclet);
+    if (!Bundle)
+      continue;
+    auto *Pad = cast<Instruction>(Bundle->Inputs[0]);
+    auto *Dest = dyn_cast_or_null<Instruction>(
+        getScopedUnwindDestToken(Pad, UnwindMemo));
+    if (!Dest || Dest->getParent()->phis().empty())
+      continue;
+    auto *Cleanup = dyn_cast<CleanupPadInst>(Pad);
+    if (!Cleanup)
+      return Reject(*Call);
+    Pads[Cleanup].push_back(Call);
+  }
+
+  SmallVector<std::pair<CleanupReturnInst *, Instruction *>, 4> Tails;
+  for (auto &[Pad, Calls] : Pads) {
+    // Redirecting a cleanupret also changes the funclet's unwind destination.
+    // Every exit must agree. Nested funclets, other invokes and alternative
+    // cleanuprets need a separate proof of their outgoing state.
+    CleanupReturnInst *Ret = nullptr;
+    for (User *U : Pad->users()) {
+      if (isa<CallInst>(U))
+        continue;
+      if (Ret || !isa<CleanupReturnInst>(U))
+        return Reject(*Calls.front());
+      Ret = cast<CleanupReturnInst>(U);
+    }
+    if (!Ret || Ret->unwindsToCaller())
+      return Reject(*Calls.front());
+    Instruction *First = Ret;
+    while (auto *Prev = First->getPrevNode()) {
+      if (!isCleanupTailInstruction(*Prev))
+        break;
+      First = Prev;
+    }
+    for (CallInst *Call : Calls)
+      if (!reachesCleanupTail(*Call, First))
+        return Reject(*Call);
+    Tails.emplace_back(Ret, First);
+  }
+
+  for (auto [Ret, First] : Tails) {
+    BasicBlock *From = Ret->getParent();
+    BasicBlock *Dest = Ret->getUnwindDest();
+    auto *Forward = BasicBlock::Create(F.getContext(), "sjlj.cleanup", &F, Dest);
+    IRBuilder<> B(Forward);
+    B.SetCurrentDebugLocation(Ret->getDebugLoc());
+    auto *Pad = B.CreateCleanupPad(Ret->getCleanupPad()->getParentPad(), {});
+    auto *ForwardRet = B.CreateCleanupRet(Pad, Dest);
+    // Move the original reads and lifetime ends. Both paths execute them
+    // once and forward their own exception into the original PHIs/handlers.
+    for (Instruction &I : make_range(First->getIterator(), Ret->getIterator())) {
+      if (auto *End = dyn_cast<LifetimeIntrinsic>(&I))
+        End->replaceUsesOfWith(Ret->getCleanupPad(), Pad);
+      // Load metadata may describe state guaranteed only on a normal return.
+      if (isa<LoadInst>(I))
+        I.dropUnknownNonDebugMetadata();
+      // A moved projection of a stack field can run after an interrupted
+      // call as well. The original range proof for trunc nuw/nsw need not
+      // hold on that edge.
+      if (isa<TruncInst>(I))
+        I.dropPoisonGeneratingFlags();
+    }
+    Forward->splice(ForwardRet->getIterator(), From, First->getIterator(),
+                    Ret->getIterator());
+    Dest->replacePhiUsesWith(From, Forward);
+    Ret->setUnwindDest(Forward);
+  }
+  return true;
+}
+
+static bool canLongjmp(const CallBase &Call) {
+  if (WebAssembly::WasmEnableSjLj &&
+      Call.getFunction()->hasFnAttribute(Attribute::SanitizeMemTag))
+    return isWebAssemblyLongjmpableCall(Call);
+  return canLongjmp(Call.getCalledOperand());
 }
 
 static bool isEmAsmCall(const Value *Callee) {
@@ -878,7 +1043,7 @@ static bool containsLongjmpableCalls(const Function *F) {
   for (const auto &BB : *F)
     for (const auto &I : BB)
       if (const auto *CB = dyn_cast<CallBase>(&I))
-        if (canLongjmp(CB->getCalledOperand()))
+        if (canLongjmp(*CB))
           return true;
   return false;
 }
@@ -942,7 +1107,7 @@ bool WebAssemblyLowerEmscriptenEHSjLj::runOnModule(Module &M) {
             "longjmp and _longjmp have different function types");
     } else {
       LongjmpF = Function::Create(LongjmpF2->getFunctionType(),
-                                  GlobalValue::ExternalLinkage, "setjmp", M);
+                                  GlobalValue::ExternalLinkage, "longjmp", M);
     }
     LongjmpF2->replaceAllUsesWith(LongjmpF);
   }
@@ -1304,8 +1469,240 @@ static DebugLoc getOrCreateDebugLoc(const Instruction *InsertBefore,
   return DebugLoc();
 }
 
+static bool isSjLjADMTagDerivation(const Use &U, const APInt &IgnoredBits) {
+  using namespace PatternMatch;
+  auto *Op = dyn_cast<BinaryOperator>(U.getUser());
+  if (IgnoredBits.isZero() || !Op ||
+      !Op->getType()->isIntegerTy(IgnoredBits.getBitWidth()))
+    return false;
+
+  Value *Other = Op->getOperand(1 - U.getOperandNo());
+  if (Op->getOpcode() == Instruction::And) {
+    auto *Mask = dyn_cast<ConstantInt>(Other);
+    return Mask && Mask->getValue() == IgnoredBits;
+  }
+  if (Op->getOpcode() != Instruction::Or)
+    return false;
+
+  if (auto *Offset = dyn_cast<ConstantInt>(Other);
+      Offset && cast<PossiblyDisjointInst>(Op)->isDisjoint() &&
+      !Offset->getValue().intersects(IgnoredBits))
+    return true;
+
+  ConstantInt *HighMask, *LowMask;
+  if (!match(U.get(), m_c_And(m_Value(), m_ConstantInt(HighMask))) ||
+      HighMask->getValue() != IgnoredBits)
+    return false;
+  if (auto *C = dyn_cast<ConstantInt>(Other))
+    return !C->getValue().intersects(IgnoredBits);
+  return match(Other, m_c_And(m_Value(), m_ConstantInt(LowMask))) &&
+         !LowMask->getValue().intersects(IgnoredBits);
+}
+
+static bool isSafeSjLjLiveFieldGEP(
+    GetElementPtrInst *Field, const AllocaInst *AI, const Function *Setjmp,
+    const StackLifetime &MustLifetime,
+    DenseMap<GetElementPtrInst *, bool> &Cache) {
+  auto It = Cache.find(Field);
+  if (It != Cache.end())
+    return It->second;
+  if (!Field->hasAllConstantIndices() || Field->use_empty())
+    return Cache[Field] = false;
+  Cache[Field] = false;
+  // Taking the pointer as a value (including storing, comparing, or merging
+  // it) must preserve the generation in which it was captured. Direct memory
+  // accesses and setjmp's jmp_buf operand only access through the address
+  // without retaining it.
+  bool Safe = llvm::all_of(Field->uses(), [&](const Use &Use) {
+    auto *I = cast<Instruction>(Use.getUser());
+    if (!MustLifetime.isReachable(I))
+      return false;
+    if (auto *SubGEP = dyn_cast<GetElementPtrInst>(I);
+        SubGEP && Use.getOperandNo() == 0)
+      return isSafeSjLjLiveFieldGEP(SubGEP, AI, Setjmp, MustLifetime, Cache);
+    if (!MustLifetime.isAliveAfter(AI, I))
+      return false;
+    if (auto *CB = dyn_cast<CallBase>(I)) {
+      if (CB->getCalledFunction() == Setjmp)
+        return &CB->getArgOperandUse(0) == &Use;
+      if (auto *MSI = dyn_cast<MemSetInst>(CB))
+        return &MSI->getRawDestUse() == &Use;
+      if (auto *MTI = dyn_cast<MemTransferInst>(CB))
+        return &MTI->getRawDestUse() == &Use ||
+               &MTI->getRawSourceUse() == &Use;
+      return false;
+    }
+    return (isa<LoadInst>(I) &&
+            Use.getOperandNo() == LoadInst::getPointerOperandIndex()) ||
+           (isa<StoreInst>(I) &&
+            Use.getOperandNo() == StoreInst::getPointerOperandIndex());
+  });
+  return Cache[Field] = Safe;
+}
+
+// Splitting entry before setjmp.dispatch and repairing SSA can turn hoisted
+// stack-slot address derivations into PHIs that freeze a dead (reserved) or
+// prior-iteration tag across loop backedges and setjmp restores. Keep two
+// classes of pure derivations alongside their static alloca in Entry so stack
+// tagging rematerializes them against the active generation at each use:
+//  1) Pure address / ADM-tag derivations computed while the slot is definitely
+//     dead on the original CFG (matching WebAssemblyStackTagging's own
+//     dead-state rematerialization).
+//  2) Constant-offset field GEPs whose uses are all proven-live direct memory
+//     or setjmp buffer accesses (e.g. loop-rotated frame fields).
+// Prove liveness on the original CFG, before adding setjmp restore edges.
+static SmallVector<Instruction *>
+getSjLjEntryAddressDerivations(Function &F, ArrayRef<AllocaInst *> Allocas,
+                               const Function *Setjmp) {
+  SmallVector<AllocaInst *> Managed;
+  for (AllocaInst *AI : Allocas) {
+    if (AI->getAddressSpace() != WebAssembly::WASM_ADDRESS_SPACE_DEFAULT)
+      continue;
+    if (llvm::any_of(AI->users(), [](const User *U) {
+          auto *II = dyn_cast<IntrinsicInst>(U);
+          return II && II->getIntrinsicID() == Intrinsic::lifetime_start;
+        }))
+      Managed.push_back(AI);
+  }
+
+  SmallVector<Instruction *> Ordered;
+  if (Managed.empty())
+    return Ordered;
+
+  StackLifetime MustLifetime(F, Managed, StackLifetime::LivenessType::Must);
+  MustLifetime.run();
+  StackLifetime MayLifetime(F, Managed, StackLifetime::LivenessType::May);
+  MayLifetime.run();
+
+  const DataLayout &DL = F.getDataLayout();
+  unsigned PtrBits =
+      DL.getPointerSizeInBits(WebAssembly::WASM_ADDRESS_SPACE_DEFAULT);
+  auto *ADM = mdconst::dyn_extract_or_null<ConstantInt>(
+      F.getParent()->getModuleFlag("wasm.abi.adm.bits"));
+  APInt IgnoredBits = APInt::getHighBitsSet(
+      PtrBits, ADM ? ADM->getLimitedValue(PtrBits) : 0);
+
+  SmallSetVector<Instruction *, 8> Result;
+  SmallPtrSet<Value *, 16> Available(Allocas.begin(), Allocas.end());
+
+  for (AllocaInst *AI : Managed) {
+    SmallVector<Value *, 8> GEPBases{AI};
+    SmallVector<Value *, 8> Work{AI};
+    SmallVector<BinaryOperator *, 4> DeferredOrs;
+
+    auto ProcessDeadWorklist = [&]() {
+      while (!Work.empty()) {
+        Value *V = Work.pop_back_val();
+        for (Use &U : V->uses()) {
+          auto *I = cast<Instruction>(U.getUser());
+          if (isa<LifetimeIntrinsic>(I) || I->use_empty() ||
+              Available.contains(I) || !MayLifetime.isReachable(I) ||
+              MayLifetime.isAliveAfter(AI, I))
+            continue;
+          bool Pure = false;
+          if (U.getOperandNo() == 0) {
+            if (auto *GEP = dyn_cast<GetElementPtrInst>(I))
+              Pure = GEP->hasAllConstantIndices();
+            else
+              Pure = isa<BitCastInst, PtrToIntInst, IntToPtrInst, ZExtInst,
+                         SExtInst, TruncInst>(I);
+          }
+          if (!Pure && isSjLjADMTagDerivation(U, IgnoredBits)) {
+            auto *Op = cast<BinaryOperator>(I);
+            Value *Other = Op->getOperand(1 - U.getOperandNo());
+            if (isa<Constant>(Other) || isa<Argument>(Other) ||
+                Available.contains(Other))
+              Pure = true;
+            else if (Op->getOpcode() == Instruction::Or)
+              DeferredOrs.push_back(Op);
+          }
+          if (Pure) {
+            Result.insert(I);
+            Available.insert(I);
+            Work.push_back(I);
+            if (isa<GetElementPtrInst>(I))
+              GEPBases.push_back(I);
+          }
+        }
+      }
+    };
+
+    ProcessDeadWorklist();
+    for (BinaryOperator *Or : DeferredOrs) {
+      if (Available.contains(Or))
+        continue;
+      Value *Op0 = Or->getOperand(0);
+      Value *Op1 = Or->getOperand(1);
+      bool Op0Avail =
+          isa<Constant>(Op0) || isa<Argument>(Op0) || Available.contains(Op0);
+      bool Op1Avail =
+          isa<Constant>(Op1) || isa<Argument>(Op1) || Available.contains(Op1);
+      if (Op0Avail && Op1Avail) {
+        Result.insert(Or);
+        Available.insert(Or);
+        Work.push_back(Or);
+        continue;
+      }
+      if (!Op0Avail && !Op1Avail)
+        continue;
+      Value *Other = Op0Avail ? Op1 : Op0;
+      if (auto *Low = dyn_cast<BinaryOperator>(Other);
+          Low && Low->getOpcode() == Instruction::And &&
+          MayLifetime.isReachable(Low) && !MayLifetime.isAliveAfter(AI, Low)) {
+        Value *L0 = Low->getOperand(0);
+        Value *L1 = Low->getOperand(1);
+        auto *Mask = dyn_cast<ConstantInt>(L1);
+        Value *Base = L0;
+        if (!Mask) {
+          Mask = dyn_cast<ConstantInt>(L0);
+          Base = L1;
+        }
+        if (Mask && !Mask->getValue().intersects(IgnoredBits) &&
+            Available.contains(Base)) {
+          if (Available.insert(Low).second)
+            Result.insert(Low);
+          Result.insert(Or);
+          Available.insert(Or);
+          Work.push_back(Or);
+        }
+      }
+    }
+    ProcessDeadWorklist();
+
+    DenseMap<GetElementPtrInst *, bool> SafeFieldCache;
+    SmallVector<GetElementPtrInst *, 8> GEPWork;
+    for (Value *Base : GEPBases)
+      for (User *U : Base->users())
+        if (auto *Field = dyn_cast<GetElementPtrInst>(U);
+            Field && Field->getPointerOperand() == Base &&
+            !Available.contains(Field) &&
+            isSafeSjLjLiveFieldGEP(Field, AI, Setjmp, MustLifetime,
+                                   SafeFieldCache))
+          GEPWork.push_back(Field);
+    for (unsigned Idx = 0; Idx < GEPWork.size(); ++Idx) {
+      GetElementPtrInst *Field = GEPWork[Idx];
+      if (!Available.insert(Field).second)
+        continue;
+      Result.insert(Field);
+      for (User *U : Field->users())
+        if (auto *SubGEP = dyn_cast<GetElementPtrInst>(U);
+            SubGEP && SubGEP->getPointerOperand() == Field &&
+            !Available.contains(SubGEP) &&
+            isSafeSjLjLiveFieldGEP(SubGEP, AI, Setjmp, MustLifetime,
+                                   SafeFieldCache))
+          GEPWork.push_back(SubGEP);
+    }
+  }
+
+  Ordered.assign(Result.begin(), Result.end());
+  return Ordered;
+}
+
 bool WebAssemblyLowerEmscriptenEHSjLj::runSjLjOnFunction(Function &F) {
   assert(EnableEmSjLj || EnableWasmSjLj);
+  if (EnableWasmSjLj && F.hasFnAttribute(Attribute::SanitizeMemTag) &&
+      !prepareWebAssemblySjLjCleanupPHIs(F))
+    return false;
   Module &M = *F.getParent();
   LLVMContext &C = F.getContext();
   IRBuilder<> IRB(C);
@@ -1319,6 +1716,11 @@ bool WebAssemblyLowerEmscriptenEHSjLj::runSjLjOnFunction(Function &F) {
       if (AI->isStaticAlloca())
         StaticAllocas.push_back(AI);
 
+  Function *SetjmpF = M.getFunction("setjmp");
+  SmallVector<Instruction *> EntryDerivations;
+  if (EnableWasmSjLj && F.hasFnAttribute(Attribute::SanitizeMemTag))
+    EntryDerivations = getSjLjEntryAddressDerivations(F, StaticAllocas, SetjmpF);
+
   BasicBlock *Entry = &F.getEntryBlock();
   DebugLoc FirstDL = getOrCreateDebugLoc(&*Entry->begin(), F.getSubprogram());
   SplitBlock(Entry, &*Entry->getFirstInsertionPt());
@@ -1326,6 +1728,8 @@ bool WebAssemblyLowerEmscriptenEHSjLj::runSjLjOnFunction(Function &F) {
   // Move static allocas back into the entry block, so they stay static.
   for (AllocaInst *AI : StaticAllocas)
     AI->moveBefore(Entry->getTerminator()->getIterator());
+  for (Instruction *I : EntryDerivations)
+    I->moveBefore(Entry->getTerminator()->getIterator());
 
   IRB.SetInsertPoint(Entry->getTerminator()->getIterator());
   // This alloca'ed pointer is used by the runtime to identify function
@@ -1337,7 +1741,6 @@ bool WebAssemblyLowerEmscriptenEHSjLj::runSjLjOnFunction(Function &F) {
 
   // Setjmp transformation
   SmallVector<PHINode *, 4> SetjmpRetPHIs;
-  Function *SetjmpF = M.getFunction("setjmp");
   for (auto *U : make_early_inc_range(SetjmpF->users())) {
     auto *CB = cast<CallBase>(U);
     BasicBlock *BB = CB->getParent();
@@ -1381,7 +1784,11 @@ bool WebAssemblyLowerEmscriptenEHSjLj::runSjLjOnFunction(Function &F) {
     IRB.SetInsertPoint(CI);
     Value *Args[] = {CI->getArgOperand(0), IRB.getInt32(SetjmpRetPHIs.size()),
                      FunctionInvocationId};
-    IRB.CreateCall(WasmSetjmpF, Args);
+    auto *Save = IRB.CreateCall(WasmSetjmpF, Args);
+    if (EnableWasmSjLj && F.hasFnAttribute(Attribute::SanitizeMemTag)) {
+      Save->setDoesNotThrow();
+      Save->setMetadata("wasm.sjlj.save", MDNode::get(C, {}));
+    }
     ToErase.push_back(CI);
   }
 
@@ -1686,6 +2093,8 @@ void WebAssemblyLowerEmscriptenEHSjLj::handleLongjmpableCallsForWasmSjLj(
   Value *EnvP = IRB.CreateBitCast(Env, getAddrPtrType(&M), "env.p");
   Value *Label = IRB.CreateCall(WasmSetjmpTestF, {EnvP, FunctionInvocationId},
                                 OperandBundleDef("funclet", CatchPad), "label");
+  if (F.hasFnAttribute(Attribute::SanitizeMemTag))
+    cast<CallInst>(Label)->setDoesNotThrow();
   Value *Cmp = IRB.CreateICmpEQ(Label, IRB.getInt32(0));
   IRB.CreateCondBr(Cmp, ThenBB, EndBB);
 
@@ -1715,9 +2124,23 @@ void WebAssemblyLowerEmscriptenEHSjLj::handleLongjmpableCallsForWasmSjLj(
   // switch case). 0 means a longjmp that is not ours to handle, needs a
   // rethrow. Otherwise the index is the same as the index in P+1 (to avoid
   // 0).
+  bool Managed = F.hasFnAttribute(Attribute::SanitizeMemTag);
+  if (Managed) {
+    F.removeFnAttr(Attribute::NoUnwind);
+    SI->setMetadata("wasm.sjlj.dispatch", MDNode::get(C, {}));
+  }
   for (unsigned I = 0; I < SetjmpRetPHIs.size(); I++) {
-    SI->addCase(IRB.getInt32(I + 1), SetjmpRetPHIs[I]->getParent());
-    SetjmpRetPHIs[I]->addIncoming(Val, SetjmpDispatchBB);
+    BasicBlock *Tail = SetjmpRetPHIs[I]->getParent();
+    BasicBlock *Incoming = SetjmpDispatchBB;
+    BasicBlock *Dest = Tail;
+    if (Managed) {
+      // Only the successful, same-invocation longjmp traverses this edge.
+      // Stack tagging reconciles lexical lifetimes before user code resumes.
+      Dest = Incoming = BasicBlock::Create(C, "setjmp.restore", &F, Tail);
+      UncondBrInst::Create(Tail, Dest);
+    }
+    SI->addCase(IRB.getInt32(I + 1), Dest);
+    SetjmpRetPHIs[I]->addIncoming(Val, Incoming);
   }
 
   // Convert all longjmpable call instructions to invokes that unwind to the
@@ -1729,7 +2152,7 @@ void WebAssemblyLowerEmscriptenEHSjLj::handleLongjmpableCallsForWasmSjLj(
       if (!CI)
         continue;
       const Value *Callee = CI->getCalledOperand();
-      if (!canLongjmp(Callee))
+      if (!canLongjmp(*CI))
         continue;
       if (isEmAsmCall(Callee))
         report_fatal_error("Cannot use EM_ASM* alongside setjmp/longjmp in " +
@@ -1753,7 +2176,7 @@ void WebAssemblyLowerEmscriptenEHSjLj::handleLongjmpableCallsForWasmSjLj(
     // all C functions, it can longjmp, which means it can throw a Wasm
     // exception now.
     CI->removeFnAttr(Attribute::NoUnwind);
-    if (Function *CalleeF = CI->getCalledFunction())
+    if (Function *CalleeF = CI->getCalledFunction(); CalleeF && !CalleeF->isIntrinsic())
       CalleeF->removeFnAttr(Attribute::NoUnwind);
 
     // Change it to an invoke and make it unwind to the catch.dispatch.longjmp
@@ -1800,7 +2223,8 @@ void WebAssemblyLowerEmscriptenEHSjLj::handleLongjmpableCallsForWasmSjLj(
         ToErase.push_back(CSI);
         auto *NewCSI = IRB.CreateCatchSwitch(CSI->getParentPad(),
                                              CatchDispatchLongjmpBB, 1);
-        NewCSI->addHandler(*CSI->handler_begin());
+        for (BasicBlock *Handler : CSI->handlers())
+          NewCSI->addHandler(Handler);
         NewCSI->takeName(CSI);
         CSI->replaceAllUsesWith(NewCSI);
       }

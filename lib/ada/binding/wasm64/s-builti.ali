@@ -1,0 +1,55 @@
+V "GNAT Lib v14"
+A -S
+A -S
+A -emit-llvm
+A -O2
+A -gnatp
+A -gnatg
+A -gnatws
+A --target=wasm64-unknown-wasi
+P
+
+RN
+RV NO_FLOATING_POINT
+RV NO_UNCHECKED_CONVERSION
+
+U system.builtins%b	s-builti.adb		f4a09f6d NE OL PK
+W ada%s			ada.ads			ada.ali
+W ada.unchecked_conversion%s
+W system%s		system.ads		system.ali
+
+U system.builtins%s	s-builti.ads		f802df48 NE OL PK
+W interfaces%s		interfac.ads		interfac.ali
+W system%s		system.ads		system.ali
+
+D ada.ads		20000101000000 76789da1 ada%s
+D a-unccon.ads		20000101000000 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20000101000000 44f60a17 interfaces%s
+D system.ads		20000101000000 9a2a47f5 system%s
+D s-builti.ads		20000101000000 26de92aa system.builtins%s
+D s-builti.adb		20000101000000 dce52aa8 system.builtins%b
+D wasip1.atp		20000101000000 00000000
+G a e
+G c Z s b [builtin_inf system__builtins 39 13 none]
+G c Z s b [builtin_inff system__builtins 42 13 none]
+X 1 ada.ads
+16K9*Ada 20e8 6|32r6 42r13 55r13
+X 2 a-unccon.ads
+20v14*Unchecked_Conversion 6|32w10 42r17 55r17
+X 3 interfac.ads
+38K9*Interfaces 186e15 5|35w6 39r32 42r33 6|40r32 43r15 43r39 53r33 56r15
+. 56r39
+76M9*Unsigned_32 6|56r26
+79M9*Unsigned_64 6|43r26
+171F9*IEEE_Float_32<short_float> 5|42r44 6|53r44 56r50
+174F9*IEEE_Float_64<long_float> 5|39r43 6|40r43 43r50
+X 4 system.ads
+65K9*System 173e11 5|37r9 45r5 6|34r14 62r5
+X 5 s-builti.ads
+37K16*Builtins 4|65k9 5|45l12 45e20 6|34b21 62l12 62t20
+39V13*Builtin_Inf{3|174F9} 6|40b13 47l8 47t19
+42V13*Builtin_Inff{3|171F9} 6|53b13 60l8 60t20
+X 6 s-builti.adb
+41V16 To[2|20]{3|174F9} 46s14
+54V16 To[2|20]{3|171F9} 59s14
+

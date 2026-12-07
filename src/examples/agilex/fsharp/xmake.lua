@@ -1,0 +1,11 @@
+set_project("agilex-observation")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("agilex-observation")
+    set_kind("binary")
+    set_language("fsharp")
+    set_ros_platform("agilex")
+    add_files("Program.fs")
+    set_wros_test_queries("dotnet-runtime")
+    add_wros_tests("int", "aot")
+target_end()

@@ -19,6 +19,7 @@
  * For special casing ImportC code.
  */
 #define __IMPORTC__ 1
+#define __IMPORTC_LDC__ 1
 
 /********************
  * Some compilers define `__restrict` instead of `restrict` as C++ compilers don't
@@ -39,6 +40,7 @@
 #define __volatile__ volatile
 #define __attribute __attribute__
 #define __alignof _Alignof
+#define __alignof__ _Alignof
 #define __vector_size__ vector_size
 #define __typeof typeof
 #define __typeof__ typeof
@@ -56,10 +58,10 @@
  */
 #define __fastcall
 
-#define __forceinline
+#define __forceinline __attribute__((always_inline))
 #undef _Check_return_
 //#define _Check_return_
-#define __pragma(x)
+#define __pragma(x) _Pragma(#x)
 
 #undef _GLIBCXX_USE_FLOAT128
 
@@ -139,6 +141,13 @@ typedef unsigned long long __uint64_t;
 #define __volatile volatile
 #define __sync_synchronize()
 #define __sync_swap(A, B) 1
+
+// For whatever reason, sys/cdefs.h has to be included first even though
+// it doesn't undef __sym_compat. But without #including sys/cdefs.h first and
+// then undefing __sym_compat, the normal __sym_compat gets used.
+#include "sys/cdefs.h"
+#undef __sym_compat
+#define __sym_compat(sym, impl, verid)
 #endif
 
 #if _MSC_VER
@@ -150,11 +159,11 @@ typedef unsigned long long __uint64_t;
 #define __unaligned
 #define _NO_CRT_STDIO_INLINE 1
 #define _stdcall __stdcall
+#define _declspec __declspec
 
-// This header disables the Windows API Annotations macros
-// Need to include sal.h to get the pragma once to prevent macro redefinition.
-#include "sal.h"
-#include "no_sal2.h"
+// disable the Microsoft Source Code Annotation macros in "sal.h"
+#define _USE_DECLSPECS_FOR_SAL 0
+#define _USE_ATTRIBUTES_FOR_SAL 0
 #endif
 
 /****************************
@@ -187,7 +196,15 @@ typedef unsigned long long __uint64_t;
 #define _Float128 long double
 #define __float128 long double
 #endif
+
+#ifdef __aarch64__
+// glibc's math.h needs these types to be defined
+typedef struct {} __SVBool_t;
+typedef struct {} __SVFloat32_t;
+typedef struct {} __SVFloat64_t;
 #endif
+
+#endif // __linux__
 
 #if __APPLE__
 #undef __SIZEOF_INT128__

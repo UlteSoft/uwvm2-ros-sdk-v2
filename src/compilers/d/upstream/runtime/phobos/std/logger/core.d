@@ -13,6 +13,17 @@ import std.traits;
 
 import std.logger.filelogger;
 
+/+
+    Don’t forget to update the documentation of `std.logger` (`package.d`)
+    when changing this test. This is a copy of example code found in its
+    doc comment.
+ +/
+@system unittest
+{
+    assert(globalLogLevel == LogLevel.all);
+    assert((cast() sharedLog).logLevel == LogLevel.info);
+}
+
 /** This functions is used at runtime to determine if a `LogLevel` is
 active. The same previously defined version statements are used to disable
 certain levels. Again the version statements are associated with a compile
@@ -1555,7 +1566,8 @@ class StdForwardLogger : Logger
     auto nl1 = new StdForwardLogger(LogLevel.all);
 }
 
-@safe unittest
+version (WASI) {} // WASI is single-threaded
+else @safe unittest
 {
     import core.thread : Thread, msecs;
 
@@ -2883,7 +2895,8 @@ private void trustedStore(T)(ref shared T dst, ref T src) @trusted
 
 // check that thread-local logging does not propagate
 // to shared logger
-@system unittest
+version (WASI) {} // WASI is single-threaded
+else @system unittest
 {
     import core.thread, std.concurrency;
 

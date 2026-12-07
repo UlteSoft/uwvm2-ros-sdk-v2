@@ -1,0 +1,6 @@
+(load "uwrosv2/platform/trossen/observation.lisp" :verbose nil :print nil)
+(defun check (vec)
+  (assert (equalp (uwrosv2-obs:project-bytes vec (length vec) 0 1 1) #(41 0 0 0)))
+  (assert (null (uwrosv2-obs:project-bytes vec (- (length vec) 1) 0 1 1)))
+)
+(check uwrosv2-obs:*sample-frame*)

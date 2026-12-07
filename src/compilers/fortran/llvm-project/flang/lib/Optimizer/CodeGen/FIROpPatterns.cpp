@@ -97,6 +97,7 @@ ConvertFIRToLLVMPattern::getBoxTypePair(mlir::Type firBoxTy) const {
 mlir::Value ConvertFIRToLLVMPattern::getValueFromBox(
     mlir::Location loc, TypePair boxTy, mlir::Value box, mlir::Type resultTy,
     mlir::ConversionPatternRewriter &rewriter, int boxValue) const {
+  mlir::Value value;
   if (mlir::isa<mlir::LLVM::LLVMPointerType>(box.getType())) {
     auto pty = getLlvmPtrType(resultTy.getContext());
     auto p = mlir::LLVM::GEPOp::create(
@@ -104,11 +105,16 @@ mlir::Value ConvertFIRToLLVMPattern::getValueFromBox(
         llvm::ArrayRef<mlir::LLVM::GEPArg>{0, boxValue});
     auto fldTy = getBoxEleTy(boxTy.llvm, {boxValue});
     auto loadOp = mlir::LLVM::LoadOp::create(rewriter, loc, fldTy, p);
-    auto castOp = integerCast(loc, rewriter, resultTy, loadOp);
     attachTBAATag(loadOp, boxTy.fir, nullptr, p);
-    return castOp;
+    value = loadOp;
+  } else {
+    value = mlir::LLVM::ExtractValueOp::create(rewriter, loc, box, boxValue);
   }
-  return mlir::LLVM::ExtractValueOp::create(rewriter, loc, box, boxValue);
+  if (boxValue == kElemLenPosInBox &&
+      mlir::cast<mlir::IntegerType>(value.getType()).getWidth() <
+          mlir::cast<mlir::IntegerType>(resultTy).getWidth())
+    return mlir::LLVM::ZExtOp::create(rewriter, loc, resultTy, value);
+  return integerCast(loc, rewriter, resultTy, value);
 }
 
 /// Method to construct code sequence to get the triple for dimension `dim`
@@ -146,24 +152,24 @@ mlir::Value ConvertFIRToLLVMPattern::loadDimFieldFromBox(
          "in memory");
   mlir::LLVM::GEPOp p = genGEP(loc, boxTy.llvm, rewriter, box, 0,
                                static_cast<int>(kDimsPosInBox), dim, off);
-  auto loadOp = mlir::LLVM::LoadOp::create(rewriter, loc, ty, p);
+  // Read CFI_index_t with its target width before extending it for FIR.
+  auto fieldTy = getBoxEleTy(boxTy.llvm, {kDimsPosInBox, 0, off});
+  auto loadOp = mlir::LLVM::LoadOp::create(rewriter, loc, fieldTy, p);
   attachTBAATag(loadOp, boxTy.fir, nullptr, p);
-  return loadOp;
+  return integerCast(loc, rewriter, ty, loadOp);
 }
 
 mlir::Value ConvertFIRToLLVMPattern::getDimFieldFromBox(
     mlir::Location loc, TypePair boxTy, mlir::Value box, int dim, int off,
     mlir::Type ty, mlir::ConversionPatternRewriter &rewriter) const {
   if (mlir::isa<mlir::LLVM::LLVMPointerType>(box.getType())) {
-    mlir::LLVM::GEPOp p = genGEP(loc, boxTy.llvm, rewriter, box, 0,
-                                 static_cast<int>(kDimsPosInBox), dim, off);
-    auto loadOp = mlir::LLVM::LoadOp::create(rewriter, loc, ty, p);
-    attachTBAATag(loadOp, boxTy.fir, nullptr, p);
-    return loadOp;
+    auto index = genI32Constant(loc, rewriter, dim);
+    return loadDimFieldFromBox(loc, boxTy, box, index, off, ty, rewriter);
   }
-  return mlir::LLVM::ExtractValueOp::create(
+  auto value = mlir::LLVM::ExtractValueOp::create(
       rewriter, loc, box,
       llvm::ArrayRef<std::int64_t>{kDimsPosInBox, dim, off});
+  return integerCast(loc, rewriter, ty, value);
 }
 
 mlir::Value ConvertFIRToLLVMPattern::getStrideFromBox(

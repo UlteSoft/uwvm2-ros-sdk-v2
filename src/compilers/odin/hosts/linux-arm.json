@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "host": "linux-arm",
+  "loader": "ld-linux.so.3",
+  "packages": {
+    "libatomic1": {
+      "version": "14.2.0-19",
+      "size": 9572,
+      "sha256": "133a0a2dbaeff15a8264b15b13c557f23fcd67cdc85c001c9bfc04ecaef953b3",
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/g/gcc-14/libatomic1_14.2.0-19_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/libatomic.so.1.2.0": {
+          "installed": "libatomic.so.1",
+          "sha256": "05f025546a24fec5fd5e262cb0d6146ed779149d1eb74748c8b822a96af2abbe"
+        }
+      }
+    },
+    "libbsd0": {
+      "version": "0.12.2-2",
+      "size": 126820,
+      "sha256": "20a5314511e2907870da2bca1f9874fe85ff4608f9027ec1f8231d775041abee",
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/libb/libbsd/libbsd0_0.12.2-2_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/libbsd.so.0.12.2": {
+          "installed": "libbsd.so.0",
+          "sha256": "ab3fc29f39b152ef983aa98c8e54b7f3b1fc151072fa3c38c1ab09457ac94c18"
+        }
+      }
+    },
+    "libc6": {
+      "version": "2.41-12+deb13u3",
+      "size": 2268600,
+      "sha256": "3d4d1a813bc58f5f6d3d49bcf0f0e82ddb3c23d6f0a0674ae325d6b88f2219c4",
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/g/glibc/libc6_2.41-12+deb13u3_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/ld-linux.so.3": {
+          "installed": "ld-linux.so.3",
+          "sha256": "abe17a0a08385c6fe3c40921b7d9fdb639ff406fa60a403f302f806f98d65098"
+        },
+        "usr/lib/arm-linux-gnueabi/libc.so.6": {
+          "installed": "libc.so.6",
+          "sha256": "931356b230098c4fd779311df17da69838c7c6e55397b5727b813dc27ebc83ba"
+        },
+        "usr/lib/arm-linux-gnueabi/libm.so.6": {
+          "installed": "libm.so.6",
+          "sha256": "c1fdbc6fb883feee2e8201b77f570a4e2eecd8b238c907edd8e2612a90a55859"
+        }
+      }
+    },
+    "libedit2": {
+      "version": "3.1-20250104-1",
+      "size": 77384,
+      "sha256": "6f1bc109269d28b2e4d3eb049bd2a109744c6995083e44c4595fac6dc2cc9d75",
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/libe/libedit/libedit2_3.1-20250104-1_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/libedit.so.2.0.75": {
+          "installed": "libedit.so.2",
+          "sha256": "bc5157beb369bb8a974505cf9894409c7081adfa6381afe406f861e156db0277"
+        }
+      }
+    },
+    "libffi8": {
+      "version": "3.4.8-2",
+      "size": 20256,
+      "sha256": "f5ea0e2b06f6ceb1248817004c530c48b74c2192971f412cddb0cff36297c683",
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/libf/libffi/libffi8_3.4.8-2_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/libffi.so.8.1.4": {
+          "installed": "libffi.so.8",
+          "sha256": "e96d55b483e77a99b0627d14666a42afe49f870f6af2036c3c1eb9bd280e406b"
+        }
+      }
+    },
+    "libgcc-s1": {
+      "version": "14.2.0-19",
+      "size": 38856,
+      "sha256": "2a7efceac4acc13ee23ff73fee1ca3e865baa2b09b9537f0d8496fac7dff7d4f",
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/g/gcc-14/libgcc-s1_14.2.0-19_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/libgcc_s.so.1": {
+          "installed": "libgcc_s.so.1",
+          "sha256": "5727532409f109ec50bf8aabdf979fa8d2000ee245de42033acc93b9dc25f70b"
+        }
+      }
+    },
+    "libllvm20": {
+      "version": "1:20.1.8-1~exp1",
+      "size": 25595468,
+      "sha256": "513dc24a818d68bd400203ca113fee460f99d75768270baf83556de87341ae0c",
+      "url": "https://snapshot.debian.org/archive/debian/20250825T205037Z/pool/main/l/llvm-toolchain-20/libllvm20_20.1.8-1~exp1_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/libLLVM.so.20.1": {
+          "installed": "libLLVM.so.20.1",
+          "sha256": "70dd8d54c3b335b87bee3e696fbdd03e657a0b2ecc1a9af4b04662a9eaccdf85"
+        }
+      }
+    },
+    "liblzma5": {
+      "version": "5.8.1-1",
+      "size": 296120,
+      "sha256": "620dcc1ff107719d43ee0c9c4bcff7f3c6c8adf3a8fdd5a4c54123ef65e7f30a",
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/x/xz-utils/liblzma5_5.8.1-1_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/liblzma.so.5.8.1": {
+          "installed": "liblzma.so.5",
+          "sha256": "fa076853aeeb0549b232a77fbb53544354b802b324cdfc6fe63b4006b0199379"
+        }
+      }
+    },
+    "libmd0": {
+      "version": "1.1.0-2+b1",
+      "size": 32504,
+      "sha256": "03890e211bcbe6aca8cd246600f6ecb6c44b33dd423066d2b54d1bce3c269cce",
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/libm/libmd/libmd0_1.1.0-2+b1_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/libmd.so.0.1.0": {
+          "installed": "libmd.so.0",
+          "sha256": "a8a92cf4b841748ad70a4e02c03419fa737463b1de6597a6a7e5ae4526bc625e"
+        }
+      }
+    },
+    "libstdc++6": {
+      "version": "14.2.0-19",
+      "size": 593844,
+      "sha256": "8067dee08a90833f1018421d2b41216e51948d0642239c5a1f8522434b70281f",
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/g/gcc-14/libstdc++6_14.2.0-19_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/libstdc++.so.6.0.33": {
+          "installed": "libstdc++.so.6",
+          "sha256": "1c2e266edfa376872c09a2534c8447017a70b8ff879d2ff33f346b8023d27b88"
+        }
+      }
+    },
+    "libtinfo6": {
+      "version": "6.5+20250216-2",
+      "size": 331936,
+      "sha256": "a8196df15ce50db6bad576084e40bdba45b767ed2041bc75307acc61d86b2caa",
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/n/ncurses/libtinfo6_6.5+20250216-2_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/libtinfo.so.6.5": {
+          "installed": "libtinfo.so.6",
+          "sha256": "bce0ae264f19c8c881537a205cabb461fc042bc93071e6dd97c44ca77e11ce32"
+        }
+      }
+    },
+    "libxml2-16": {
+      "version": "2.14.5+dfsg-0.2",
+      "size": 540972,
+      "sha256": "f77dfd56825d6f968a2eca41e249cbb3d55b435ab3830e3db33c8413f99f4da4",
+      "url": "https://snapshot.debian.org/archive/debian/20250829T000000Z/pool/main/libx/libxml2/libxml2-16_2.14.5+dfsg-0.2_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/libxml2.so.16.0.5": {
+          "installed": "libxml2.so.16",
+          "sha256": "9beca035b9447cce90d2a2ca3e63880da91683c1e12940086facdab371037840"
+        }
+      }
+    },
+    "libz3-4": {
+      "version": "4.13.3-1",
+      "size": 6967784,
+      "sha256": "7dc207170299b98c80c8ed6628269ea3a7628961ed2187182022a3219892a9ca",
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/z/z3/libz3-4_4.13.3-1_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/libz3.so.4": {
+          "installed": "libz3.so.4",
+          "sha256": "0107fbafef4d054d1af067952fc66f00961546bf7d01953b6695531a09bbbdfe"
+        }
+      }
+    },
+    "libzstd1": {
+      "version": "1.5.7+dfsg-1",
+      "size": 269884,
+      "sha256": "30307c39366d0e21a166407a20069354549baf874cbb9b4ef1ec7023398f4398",
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/libz/libzstd/libzstd1_1.5.7+dfsg-1_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/libzstd.so.1.5.7": {
+          "installed": "libzstd.so.1",
+          "sha256": "6df3810a1525775d24fa8f3e1f3a3860bccea5e07e4dd48a170a78742fec646c"
+        }
+      }
+    },
+    "zlib1g": {
+      "version": "1:1.3.dfsg+really1.3.1-1+b1",
+      "size": 75320,
+      "sha256": "8445f5c7d5675de62148fa80d95199835f0fa6c521a1104f73666b4454f566b7",
+      "url": "https://snapshot.debian.org/archive/debian/20260630T000000Z/pool/main/z/zlib/zlib1g_1.3.dfsg+really1.3.1-1+b1_armel.deb",
+      "members": {
+        "usr/lib/arm-linux-gnueabi/libz.so.1.3.1": {
+          "installed": "libz.so.1",
+          "sha256": "c8d5cfd61f420fdaf4437f54e1804254a70d512cfb187fb66adb46672e43bdd9"
+        }
+      }
+    }
+  }
+}

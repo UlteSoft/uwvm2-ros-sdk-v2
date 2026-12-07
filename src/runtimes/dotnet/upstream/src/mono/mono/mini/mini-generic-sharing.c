@@ -581,6 +581,16 @@ inflate_info (MonoMemoryManager *mem_manager, MonoRuntimeGenericContextInfoTempl
 
 		mono_class_init_internal (inflated_class);
 
+		if (info_type == MONO_RGCTX_INFO_LLVMONLY_INTERP_ENTRY &&
+		    method->wrapper_type == MONO_WRAPPER_DELEGATE_INVOKE &&
+		    mono_marshal_get_wrapper_info (method)->subtype == WRAPPER_SUBTYPE_NONE) {
+			/* A delegate wrapper belongs to its constructed delegate class. Use the
+			 * cached wrapper for that class, as the AOT image loader does. */
+			MonoMethod *invoke = mono_get_delegate_invoke_internal (inflated_class);
+			g_assert (invoke);
+			return mono_marshal_get_delegate_invoke (invoke, NULL);
+		}
+
 		g_assert (!method->wrapper_type);
 
 		if (m_class_get_byval_arg (inflated_class)->type == MONO_TYPE_ARRAY ||
@@ -3815,16 +3825,16 @@ mono_method_needs_mrgctx_arg_for_eh (MonoMethod *method)
 static MonoGenericInst*
 get_object_generic_inst (int type_argc)
 {
-	MonoType **type_argv;
-	int i;
-
-	type_argv = g_newa (MonoType*, type_argc);
-
+	MonoType *small_argv [8];
+	MonoType **type_argv = type_argc <= (int)G_N_ELEMENTS (small_argv) ? small_argv : g_new (MonoType*, type_argc);
 	MonoType *object_type = mono_get_object_type ();
-	for (i = 0; i < type_argc; ++i)
+	for (int i = 0; i < type_argc; ++i)
 		type_argv [i] = object_type;
 
-	return mono_metadata_get_generic_inst (type_argc, type_argv);
+	MonoGenericInst *inst = mono_metadata_get_generic_inst (type_argc, type_argv);
+	if (type_argv != small_argv)
+		g_free (type_argv);
+	return inst;
 }
 
 /*

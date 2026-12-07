@@ -36,7 +36,9 @@
 #include "llvm/IR/GlobalVariable.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/IntrinsicsWebAssembly.h"
+#include "llvm/IR/Module.h"
 #include "llvm/IR/Operator.h"
+#include "llvm/TargetParser/WasmAddressSpace.h"
 
 using namespace llvm;
 
@@ -213,6 +215,20 @@ public:
 };
 
 } // end anonymous namespace
+
+static bool needsTypedMemorySelection(const Value *Ptr,
+                                      const MachineFunction &MF) {
+  if (!Ptr->getType()->isPointerTy())
+    return false;
+  unsigned AS = Ptr->getType()->getPointerAddressSpace();
+  if (wasm::isTypedMemoryAddressSpace(AS))
+    return true;
+  if (!AS)
+    if (auto *K = mdconst::dyn_extract_or_null<ConstantInt>(
+            MF.getFunction().getParent()->getModuleFlag("wasm.abi.adm.bits")))
+      return !K->isZero();
+  return false;
+}
 
 bool WebAssemblyFastISel::computeAddress(const Value *Obj, Address &Addr) {
   const User *U = nullptr;
@@ -434,7 +450,8 @@ void WebAssemblyFastISel::addLoadStoreOperands(const Address &Addr,
 bool WebAssemblyFastISel::emitLoad(Register ResultReg, unsigned Opc,
                                    const LoadInst *Load) {
   Address Addr;
-  if (!computeAddress(Load->getPointerOperand(), Addr))
+  if (needsTypedMemorySelection(Load->getPointerOperand(), *FuncInfo.MF) ||
+      !computeAddress(Load->getPointerOperand(), Addr))
     return false;
 
   materializeLoadStoreOperands(Addr);
@@ -1695,7 +1712,8 @@ bool WebAssemblyFastISel::selectStore(const Instruction *I) {
     return false;
 
   Address Addr;
-  if (!computeAddress(Store->getPointerOperand(), Addr))
+  if (needsTypedMemorySelection(Store->getPointerOperand(), *FuncInfo.MF) ||
+      !computeAddress(Store->getPointerOperand(), Addr))
     return false;
 
   unsigned Opc;

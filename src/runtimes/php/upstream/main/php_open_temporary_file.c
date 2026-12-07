@@ -206,7 +206,7 @@ static int php_do_open_temporary_file(const char *path, const char *pfx, zend_st
 
 	free(cwdw);
 	free(random_prefix_w);
-#elif defined(HAVE_MKSTEMP)
+#elif defined(HAVE_MKSTEMP) || defined(__wasi__)
 	fd = mkstemp(opened_path);
 #else
 	if (mktemp(opened_path)) {

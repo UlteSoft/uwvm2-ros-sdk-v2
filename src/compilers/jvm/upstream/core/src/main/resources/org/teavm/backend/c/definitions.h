@@ -70,3 +70,11 @@
 #ifndef TEAVM_OBFUSCATED
     #define TEAVM_OBFUSCATED 0
 #endif
+
+#ifndef WROS_NO_SANITIZE_MEMTAG
+    #if defined(__WASM_MEMTAG__) && defined(__clang__)
+        #define WROS_NO_SANITIZE_MEMTAG __attribute__((no_sanitize("memtag")))
+    #else
+        #define WROS_NO_SANITIZE_MEMTAG
+    #endif
+#endif

@@ -6,15 +6,14 @@
  * License:   <a href="http://www.boost.org/LICENSE_1_0.txt">Boost License 1.0</a>.
  */
 
+#if __ELF__
 /*
  * Mark the resulting object file as not requiring execution
  * permissions on stack memory. The absence of this section would mark
  * the whole resulting library as requiring an executable stack,
- * making it impossible to dynamically load druntime on several Linux
+ * making it impossible to dynamically load druntime on several
  * platforms where this is forbidden due to security policies.
  */
-
-#if (defined(__linux__) || defined(__FreeBSD__)) && defined(__ELF__)
 .section .note.GNU-stack,"",%progbits
 .previous
 #endif
@@ -52,3 +51,18 @@ _d_eh_resume_unwind:
 	pop	{r1-r3,lr}      // restore regs to state at entry
 	b	_Unwind_Resume  // r0 has returned ucb
 #endif //__ARM_EABI
+
+// TODO: remove this when we can link against libunwind
+#if __wasm__
+.globl __cpp_exception
+
+#if defined(__wasm32__)
+    .tagtype __cpp_exception i32
+#elif defined(__wasm64__)
+    .tagtype __cpp_exception i64
+#else
+#error "Unsupported Wasm architecture"
+#endif
+__cpp_exception:
+
+#endif //__wasm__

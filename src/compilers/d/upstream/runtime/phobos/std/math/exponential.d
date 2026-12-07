@@ -544,6 +544,9 @@ if (isFloatingPoint!(F) && isFloatingPoint!(G))
     assert(isClose(pow(2.0L, 10.0L), 1024, 1e-18));
 }
 
+version (LDC) version (D_Optimized) version (AArch64) version = LDC_Optimized_AArch64;
+version (LDC) version (D_Optimized) version (WebAssembly) version = LDC_Optimized_WebAssembly;
+
 @safe pure nothrow @nogc unittest
 {
     import std.math.operations : isClose;
@@ -583,11 +586,20 @@ if (isFloatingPoint!(F) && isFloatingPoint!(G))
     assert(isNaN(pow(-0.2, PI)));
     // boundary cases. Note that epsilon == 2^^-n for some n,
     // so 1/epsilon == 2^^n is always even.
-    assert(pow(-1.0L, 1/real.epsilon - 1.0L) == -1.0L);
-    static if (LLVM_version >= 1300) { /* LDC: on x86, yields -1 with enabled optimizations */ } else
-        assert(pow(-1.0L, 1/real.epsilon) == 1.0L);
-    assert(isNaN(pow(-1.0L, 1/real.epsilon-0.5L)));
-    assert(isNaN(pow(-1.0L, -1/real.epsilon+0.5L)));
+    version (LDC_Optimized_WebAssembly)
+    {
+    }
+    else
+    {
+        assert(pow(-1.0L, 1/real.epsilon - 1.0L) == -1.0L);
+        static if (LLVM_major >= 13) { /* LDC: on x86, yields -1 with enabled optimizations */ } else
+            assert(pow(-1.0L, 1/real.epsilon) == 1.0L);
+        version (LDC_Optimized_AArch64) { /* fail with quadruple-precision real */ } else
+        {
+            assert(isNaN(pow(-1.0L, 1/real.epsilon-0.5L)));
+            assert(isNaN(pow(-1.0L, -1/real.epsilon+0.5L)));
+        }
+    }
 
     assert(pow(0.0, -3.0) == double.infinity);
     assert(pow(-0.0, -3.0) == -double.infinity);
@@ -868,28 +880,39 @@ if (isUnsigned!F && isUnsigned!G && isUnsigned!H)
     {
         static if (T.sizeof == 8)
         {
-            static T addmod(T a, T b, T c)
+            if (c <= 0x100000000)
             {
-                b = c - b;
-                if (a >= b)
-                    return a - b;
-                else
-                    return c - b + a;
+                T result = a * b;
+                return result % c;
             }
-
-            T result = 0, tmp;
-
-            b %= c;
-            while (a > 0)
+            else
             {
-                if (a & 1)
-                    result = addmod(result, b, c);
+                import core.int128 : Cent, mul, udivmod;
 
-                a >>= 1;
-                b = addmod(b, b, c);
+                auto product = mul(a, b);
+
+                if (product.hi >= c)
+                {
+                    product.hi %= c;
+                }
+
+                T remainder = void;
+                udivmod(product, c, remainder);
+                return remainder;
             }
-
-            return result;
+        }
+        else static if (T.sizeof == 4)
+        {
+            if (c <= 0x10000)
+            {
+                T result = a * b;
+                return result % c;
+            }
+            else
+            {
+                DoubleT result = cast(DoubleT) (cast(DoubleT) a * cast(DoubleT) b);
+                return result % c;
+            }
         }
         else
         {

@@ -1,19 +1,20 @@
 """@file driver.py
-@brief Build and verify the AssemblyScript scalar Wasm profile."""
+@brief Build an AssemblyScript ROS guest with an explicit linear-memory ABI."""
 import argparse
 import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
-import platform
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from sdk_layout import INCLUDE, ROOT, selected_platform
+from sdk_layout import CONTRACT, INCLUDE, ROOT, selected_platform
 from artifacts import MAGIC, sections, uleb
+from guest_profile import CFAMILY_DEFAULT, Profile
 from imports import Reader, inspect, require_core
 
 HERE = Path(__file__).resolve().parent
@@ -28,9 +29,6 @@ DRIVER_OPERATIONS = {
     **{"driver." + name: ["i64", "i32", "i64", "i64", "i64", "i64", "i64"]
        for name in ("connect", "submit", "result", "describe", "disconnect")},
 }
-CLAIM_EXPORT = "__wros_as_claimz"
-CLAIM_STUB = b"\x00\x20\x00\x0b"
-CLAIM_BODY = b"\x00\x20\x00\x20\x01\xff" + uleb(0x01010041) + b"\x00\x0b"
 
 
 def digest(path):
@@ -44,11 +42,21 @@ def digest(path):
 
 def unpack_compiler(stage, lock):
     """@brief Start an exact release using a private fixed-layout staging directory."""
-    bundled_node = ROOT / "share/toolchains/node/bin/node"
-    default_node = str(bundled_node) if bundled_node.is_file() or (ROOT / "selection.json").is_file() else "node"
-    node = shutil.which(os.environ.get("WROS_NODE", default_node))
-    if not node or digest(Path(node)) != lock["node"]["binary_sha256"]:
-        raise ValueError("set WROS_NODE to the pinned Linux x64 Node.js 22.22.3 executable")
+    system = runpy.run_path(str(ROOT / "install/install.py"))
+    host = system["current_host"]()
+    node_host = runpy.run_path(str(ROOT / "src/compilers/node/install_host.py"))
+    release = node_host["release"](ROOT, host)
+    selection = ROOT / "selection.json"
+    if selection.is_file():
+        installed = json.loads(selection.read_bytes())
+        if (installed["host"], installed["language"]) != (host, "as"):
+            raise ValueError("the installed AssemblyScript tools belong to a different selection")
+        node = ROOT / "share/toolchains/node/bin/node"
+    else:
+        node = shutil.which(os.environ.get("WROS_NODE", "node"))
+    if not node or not Path(node).is_file() or digest(Path(node)) != release["sha256"]:
+        raise ValueError("expected the pinned Node.js executable for " + host)
+    system["require_host"](node, host)
     for name, expected in lock["files"].items():
         path = PurePosixPath(name)
         if (path.is_absolute() or ".." in path.parts or len(path.parts) < 2
@@ -63,20 +71,77 @@ def unpack_compiler(stage, lock):
     return str(Path(node).resolve())
 
 
-def check_output(data, ros_abi):
-    """@brief Verify the core module's lack of memory and exact optional host import."""
-    if inspect(data) != ([ABI] if ros_abi else []):
-        raise ValueError("the module must import precisely the selected ROSv2 abi function, or nothing")
-    reader = Reader(data)
-    require_core(reader)
-    while reader.position < len(reader.data):
-        section = reader.byte()
-        body = reader.take(reader.uint())
-        if section in (5, 11, 12):
-            vector = Reader(body)
-            if vector.uint() != 0:
-                raise ValueError("linear memory and data are outside the scalar profile")
-            vector.end()
+def node_command(node):
+    """Return the command for the Node executable already verified by unpack_compiler."""
+    runner = runpy.run_path(str(ROOT / "src/compilers/node/install_host.py"))["run_node"]
+    return runner(ROOT, node)
+
+
+def check_output(data, profile, ros_abi, driver, operations, platform="generic"):
+    """Read the final imports, defined command entry and actual memory layout."""
+    layouts, exports, public_memories = [], {}, {}
+    imports = inspect(data, memory_layouts=layouts, defined_function_exports=exports,
+                      defined_memory_exports=public_memories)
+    if exports.get("_start") != ([], []):
+        raise ValueError("export a function named _start with signature () -> ()")
+    if layouts != [(profile.address_bits, profile.adm_bits, profile.mte, 16)]:
+        raise ValueError("the emitted memory layout differs from the requested target")
+    if driver:
+        if public_memories:
+            raise ValueError("the bounded driver must own a private memory")
+        allowed = {(ABI["module"], name): (params, ["i32"]) for name, params in DRIVER_OPERATIONS.items()}
+        if platform and platform != "generic":
+            ext_mod = f"uwvm_ros_v2.platform_extension.{platform}.v1"
+            for fn in ("version", "profile"):
+                allowed[(ext_mod, fn)] = ([], ["i32"])
+            for fn in ("wire.encode", "wire.decode", "cdr.encode", "cdr.decode",
+                       "feedback.submit", "feedback.take", "command.submit", "command.result",
+                       "rt.compute", "rt.validate"):
+                allowed[(ext_mod, fn)] = (["i64", "i32", "i64", "i64", "i64", "i64", "i64"], ["i32"])
+        # Recheck the private one-page geometry, including flags, in the emitted binary.
+        reader = Reader(data)
+        require_core(reader)
+        while reader.position < len(data):
+            section = reader.byte()
+            body = Reader(reader.take(reader.uint()))
+            if section == 5:
+                if body.uint() != 1 or body.limits(memory=True) != (1, 1, 1):
+                    raise ValueError("the bounded driver requires one fixed wasm32 page")
+                body.end()
+            elif section in (11, 12):
+                if body.uint() != 0:
+                    raise ValueError("the bounded driver requires zero-initialized buffers")
+                body.end()
+    else:
+        memory = public_memories.get("memory")
+        if len(public_memories) != 1 or not memory or memory["shared"] or memory["minimum"] < 1:
+            raise ValueError("expected the application's private, initialized linear-memory export")
+        if ros_abi and imports != [ABI]:
+            raise ValueError("--ros-abi requires exactly the ROSv2 abi import")
+        allowed = {}
+        for op in json.loads(CONTRACT.read_bytes())["operations"]:
+            signature = op["wasm_signature"]
+            allowed[(ABI["module"], op["name"])] = signature["parameters"], signature["results"]
+        if platform and platform != "generic":
+            ext_mod = f"uwvm_ros_v2.platform_extension.{platform}.v1"
+            for fn in ("version", "profile"):
+                allowed[(ext_mod, fn)] = ([], ["i32"])
+            for fn in ("wire.encode", "wire.decode", "cdr.encode", "cdr.decode",
+                       "feedback.submit", "feedback.take", "command.submit", "command.result",
+                       "rt.compute", "rt.validate"):
+                allowed[(ext_mod, fn)] = (["i64", "i32", "i64", "i64", "i64", "i64", "i64"], ["i32"])
+    names = set()
+    for entry in imports:
+        mod = entry["module"]
+        name = entry["name"]
+        key = (mod, name)
+        if (entry["kind"] != 0 or key in names or
+                allowed.get(key) != (entry.get("params"), entry.get("results"))):
+            raise ValueError("unexpected or mistyped AssemblyScript import: " + mod + "." + name)
+        names.add(key)
+    if operations and (len(operations) != len(set(operations)) or {n for mod, n in names if mod == ABI["module"]} != set(operations)):
+        raise ValueError("driver host imports differ from the requested operations")
+    return {f"{mod}.{n}" for mod, n in names}
 
 
 def embed_source_map(data, staged_map, source):
@@ -118,83 +183,31 @@ def embed_source_map(data, staged_map, source):
     return b"".join(result)
 
 
-def driver_wasm(data, tagged, selected):
-    """@brief Check private staging and replace one compiler-owned body with managed claimz."""
-    imports = inspect(data)
-    names = set()
-    for entry in imports:
-        name = entry["name"]
-        if (name not in DRIVER_OPERATIONS or name in names or
-                entry != {"module": "uwvm_ros_v2", "name": name, "kind": 0,
-                          "params": DRIVER_OPERATIONS[name], "results": ["i32"]}):
-            raise ValueError("driver host imports must exactly match approved signatures")
-        names.add(name)
-    if selected and (len(selected) != len(set(selected)) or names != set(selected)):
-        raise ValueError("driver host imports differ from the requested operations")
-
-    source = Reader(data)
-    require_core(source)
-    module = [bytes(source.data[:8])]
-    claim = None
-    memory = False
-    patched = False
-    while source.position < len(data):
-        start = source.position
-        section = source.byte()
-        body = Reader(source.take(source.uint()))
-        replacement = None
-        if section == 5:
-            if memory or tuple(body.uint() for _ in range(4)) != (1, 1, 1, 1):
-                raise ValueError("the driver profile requires exactly one private fixed wasm32 page")
-            body.end()
-            memory = True
-        elif section in (11, 12):
-            if body.uint() != 0:
-                raise ValueError("the driver profile requires zero-initialized private buffers")
-            body.end()
-        elif section == 7:
-            exports = []
-            for _ in range(body.count()):
-                offset = body.position
-                name, kind, index = body.name(), body.byte(), body.uint()
-                if kind == 2:
-                    raise ValueError("the driver profile does not export its memory")
-                if name == CLAIM_EXPORT:
-                    if not tagged or claim is not None or kind != 0 or index < len(imports):
-                        raise ValueError("invalid compiler-owned claim stub")
-                    claim = index - len(imports)
-                else:
-                    exports.append(body.data[offset:body.position])
-            body.end()
-            if claim is not None:
-                replacement = uleb(len(exports)) + b"".join(exports)
-        elif section == 10 and tagged:
-            count = body.count()
-            if claim is None or claim >= count:
-                raise ValueError("invalid compiler-owned claim function index")
-            functions = [uleb(count)]
-            for index in range(count):
-                code = body.take(body.uint())
-                if index == claim:
-                    if code != CLAIM_STUB:
-                        raise ValueError("the compiler-owned claim stub changed")
-                    code, patched = CLAIM_BODY, True
-                functions.extend((uleb(len(code)), code))
-            body.end()
-            replacement = b"".join(functions)
-        if replacement is None:
-            module.append(source.data[start:source.position])
-        else:
-            module.extend((bytes([section]), uleb(len(replacement)), replacement))
-    if not memory or patched != tagged:
-        raise ValueError("incomplete driver profile")
-    return b"".join(module), names
-
-
 def build(args):
     """@brief Publish a verified core Wasm binary after actual upstream compilation."""
-    if platform.system() != "Linux" or platform.machine() not in ("x86_64", "amd64"):
-        raise ValueError("the bundled AssemblyScript build host requires Linux x86-64")
+    profile = Profile.for_target(args.target, threads=args.threads, mte=args.mte,
+                                 exceptions="eh" if args.eh else "noeh")
+    if args.memory64 is False and profile.address_bits == 64:
+        raise ValueError("AssemblyScript 64-bit references require the memory64 ISA")
+    memory64 = profile.memory64_enabled(args.memory64)
+    if args.producer_heap_mte and not profile.mte:
+        raise ValueError("--producer-heap-mte requires a tagged target")
+    if profile.threads:
+        raise ValueError("the AssemblyScript runtime has no thread-safe allocator or WASIp1 thread startup")
+    if args.ros_driver and (profile.address_bits != 32 or profile.adm_bits):
+        raise ValueError("the bounded --ros-driver bindings require --target wasm32")
+    backend = None
+    if profile.adm_bits:
+        backend = (args.producer_backend or ROOT / "libexec/as/wras-memory").resolve()
+        if not backend.is_file():
+            raise ValueError("the selected ADM profile requires the SDK's wras-memory Binaryen backend")
+        caps = json.loads(subprocess.check_output([backend, "--capabilities"], timeout=15))
+        if caps.get("protocol") != 1 or caps.get("per_memory_adm") is not True:
+            raise ValueError("the AssemblyScript backend does not support per-memory ADM")
+        if profile.mte and (caps.get("managed_heap") is not True or caps.get("static_globals") != 2):
+            raise ValueError("the AssemblyScript backend lacks the tagged heap and static globals ABI")
+        if args.debug:
+            raise ValueError("ADM source maps require location propagation through the memory backend")
     if args.source.suffix != ".ts" or args.output.suffix != ".wasm":
         raise ValueError("use a .ts source and a .wasm output")
     with args.source.open("rb") as stream:
@@ -202,8 +215,8 @@ def build(args):
     if not 0 < len(source) <= SOURCE_LIMIT:
         raise ValueError("AssemblyScript source size must be between 1 byte and 1 MiB")
     source.decode("utf-8", errors="strict")
-    profile = HERE / "compiler.json"
-    lock = json.loads(profile.read_bytes())
+    manifest = HERE / "compiler.json"
+    lock = json.loads(manifest.read_bytes())
     output = args.output.absolute()
     with tempfile.TemporaryDirectory(dir=output.parent) as name:
         stage = Path(name)
@@ -214,52 +227,64 @@ def build(args):
         name = selected_platform(args.platform)
         if name != "generic":
             shutil.copytree(INCLUDE / "platform" / name / "as", public / "platform" / name)
-            if name != "unitree":
-                (public / "shared").mkdir()
-                shutil.copyfile(INCLUDE / "platform/shared/reader.ts", public / "shared/reader.ts")
+            (public / "shared").mkdir(exist_ok=True)
+            shutil.copyfile(INCLUDE / "platform/shared/reader.ts", public / "shared/reader.ts")
         helpers = ["compile.mjs"]
-        flags = ["--debug"] if args.debug else []
+        flags = ["--address-bits", str(profile.address_bits)]
+        if memory64:
+            flags.append("--memory64")
+        if backend is not None:
+            flags.append("--defer-optimization")
+        if profile.mte:
+            flags.append("--managed-heap")
+        if profile.exceptions == "eh":
+            flags.append("--eh")
+        if args.debug:
+            flags.append("--debug")
         if args.ros_driver:
             helpers.extend(("driver_lowering.mjs", "wros.ts"))
             flags.append("--driver")
-            if not args.mte:
-                flags.append("--plain")
         for helper in helpers:
             path = HERE / "staging.ts" if helper == "wros.ts" else HERE / helper
             shutil.copyfile(path, stage / helper)
-        subprocess.run([node, "compile.mjs", *flags], cwd=stage,
+        subprocess.run([*node_command(node), "compile.mjs", *flags], cwd=stage,
                        env={"HOME": str(stage), "TMPDIR": str(stage), "LC_ALL": "C", "PATH": "/nonexistent"},
                        timeout=60, check=True)
         guest = stage / "result.wasm"
+        if backend is not None:
+            intermediate = guest.with_name("asc.wasm")
+            guest.rename(intermediate)
+            mode = "--tagged-memory" if profile.mte else "--memory"
+            eh = "--eh" if profile.exceptions == "eh" else "--no-eh"
+            isa = "--memory64" if memory64 else "--no-memory64"
+            subprocess.run([backend, intermediate, guest, eh, isa, mode, "0", str(profile.address_bits),
+                            str(profile.adm_bits)], cwd=stage, timeout=90, check=True,
+                           env={"LC_ALL": "C", "TMPDIR": str(stage), "BINARYEN_CORES": "1"})
         with guest.open("rb") as stream:
             data = stream.read(OUTPUT_LIMIT + 1)
         if not 0 < len(data) <= OUTPUT_LIMIT:
             raise ValueError("emitted Wasm exceeds the output budget")
-        if args.ros_driver:
-            data, names = driver_wasm(data, args.mte, args.ros_operation)
+        names = check_output(data, profile, args.ros_abi, args.ros_driver, args.ros_operation, name)
+        if args.debug and not args.ros_driver:
+            data = embed_source_map(data, stage / SOURCE_MAP_SIDECAR, args.source.resolve())
             if len(data) > OUTPUT_LIMIT:
-                raise ValueError("tagged driver Wasm exceeds the output budget")
+                raise ValueError("AssemblyScript debug Wasm exceeds the output budget")
             guest.write_bytes(data)
-            if args.debug:
-                print("wras: driver debug output includes function names. "
-                      "AssemblyScript source positions require the scalar profile.", file=sys.stderr)
-        else:
-            check_output(data, args.ros_abi)
-            names = {"abi"} if args.ros_abi else set()
-            if args.debug:
-                data = embed_source_map(data, stage / SOURCE_MAP_SIDECAR, args.source.resolve())
-                if len(data) > OUTPUT_LIMIT:
-                    raise ValueError("AssemblyScript debug Wasm exceeds the output budget")
-                guest.write_bytes(data)
+        elif args.debug:
+            print("wras: bounded driver debug output includes function names only.", file=sys.stderr)
         sidecar = Path(str(output) + ".wros-as.json")
         if args.build_receipt:
             proof = stage / "build.json"
             proof.write_text(json.dumps({
-                "language": "as", "profile": "bounded-driver-wasm32" if args.ros_driver else "register-only-wasm32",
-                "compiler_release_sha256": digest(profile), "mte_requested": args.mte,
-                "linear_memories": int(args.ros_driver), "wasm_sha256": hashlib.sha256(data).hexdigest(),
+                "language": "as", "profile": ("bounded-driver-wasm32" if args.ros_driver else
+                                              "tagged-linear-memory" if profile.mte else "native-linear-memory"),
+                "compiler_release_sha256": digest(manifest), "target": profile.target,
+                "guest_profile": profile.to_dict(), "mte_requested": profile.mte,
+                "memory64": memory64,
+                "memory_backend_sha256": digest(backend) if backend else None,
+                "linear_memories": 1, "wasm_sha256": hashlib.sha256(data).hexdigest(),
                 "source_sha256": hashlib.sha256(source).hexdigest(),
-                "wasm_imports": ["uwvm_ros_v2." + name for name in sorted(names)],
+                "wasm_imports": sorted(names),
             }, indent=2) + "\n")
             os.replace(proof, sidecar)
         else:
@@ -268,12 +293,23 @@ def build(args):
 
 
 def main():
-    """@brief Accept the wasm32 scalar options used by the SDK and Xmake."""
+    """@brief Select the AssemblyScript language ABI and requested guest features."""
     parser = argparse.ArgumentParser(prog="wras.py", description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("-o", "--output", type=Path, required=True)
-    parser.add_argument("--target", choices=("wasm32",), default="wasm32")
-    parser.add_argument("--mte", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--target", default=CFAMILY_DEFAULT,
+                        help="wasm32, wasm64 or wasmN_admM (default: wasm64_adm16)")
+    parser.add_argument("--memory64", action=argparse.BooleanOptionalAction,
+                        help="enable the Memory64 ISA independently of the pointer ABI (default: enabled)")
+    parser.add_argument("--mte", action=argparse.BooleanOptionalAction,
+                        help="default on ADM16; requires compiler and allocator instrumentation")
+    parser.add_argument("--eh", action=argparse.BooleanOptionalAction, default=True,
+                        help="enable the Core EH instruction set (asc does not implement try/catch)")
+    parser.add_argument("--threads", action=argparse.BooleanOptionalAction, default=False)
+    parser.add_argument("--producer-backend", type=Path,
+                        help="use a producer-built wras-memory executable for the ADM stage")
+    parser.add_argument("--producer-heap-mte", action="store_true",
+                        help="require the selected profile to use the tagged AssemblyScript runtime")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--ros-abi", action="store_true")
     mode.add_argument("--ros-driver", action="store_true")

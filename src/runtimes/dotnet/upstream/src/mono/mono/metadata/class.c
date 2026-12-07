@@ -915,8 +915,7 @@ inflate_generic_custom_modifiers (MonoImage *image, const MonoType *type, MonoGe
 	/* Try not to blow up the stack. See comment on MONO_MAX_EXPECTED_CMODS. */
 	g_assert (count < MONO_MAX_EXPECTED_CMODS);
 	size_t aggregate_size = mono_sizeof_aggregate_modifiers (count);
-	MonoAggregateModContainer *candidate_mods = g_alloca (aggregate_size);
-	memset (candidate_mods, 0, aggregate_size);
+	MonoAggregateModContainer *candidate_mods = g_malloc0 (aggregate_size);
 	candidate_mods->count = count;
 
 	for (guint8 i = 0; i < count; ++i) {
@@ -950,7 +949,8 @@ inflate_generic_custom_modifiers (MonoImage *image, const MonoType *type, MonoGe
 	}
 #endif
 	if (changed) {
-		MonoType *new_type = g_alloca (mono_sizeof_type_with_mods (count, TRUE));
+		MonoTypeWithModifiers storage;
+		MonoType *new_type = &storage.unmodified;
 		/* first init just the non-modifier portion of new_type before populating the
 		 * new modifiers */
 		memcpy (new_type, type, MONO_SIZEOF_TYPE);
@@ -965,6 +965,7 @@ leave:
 			mono_metadata_free_type (candidate_mods->modifiers [i].type);
 	}
 
+	g_free (candidate_mods);
 	return result;
 }
 

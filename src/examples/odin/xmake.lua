@@ -1,0 +1,10 @@
+set_project("odin-samples")
+includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
+
+target("samples")
+    set_kind("binary")
+    set_language("odin")
+    add_files("main.odin")
+    set_wros_test_queries("odin-runtime")
+    add_wros_tests("int", "aot")
+target_end()

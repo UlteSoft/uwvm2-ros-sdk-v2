@@ -14,6 +14,9 @@
  */
 module core.sys.posix.sys.shm;
 
+version (WASI) {}
+else:
+
 import core.sys.posix.config;
 public import core.sys.posix.sys.types; // for pid_t, time_t, key_t
 public import core.sys.posix.sys.ipc;
@@ -58,7 +61,7 @@ version (linux)
     enum SHM_RND        = 0x02000; // 020000
     enum SHM_REMAP      = 0x4000; // 040000
 
-    alias c_ulong   shmatt_t;
+    alias shmatt_t = c_ulong;
 
     /* For any changes, please check /usr/include/bits/shm.h */
     struct shmid_ds
@@ -66,11 +69,11 @@ version (linux)
         ipc_perm    shm_perm;
         size_t      shm_segsz;
         time_t      shm_atime;
-        version (X86_64) {} else c_ulong     __unused1;
+        static if (time_t.sizeof == 4) c_ulong     __unused1;
         time_t      shm_dtime;
-        version (X86_64) {} else c_ulong     __unused2;
+        static if (time_t.sizeof == 4) c_ulong     __unused2;
         time_t      shm_ctime;
-        version (X86_64) {} else c_ulong     __unused3;
+        static if (time_t.sizeof == 4) c_ulong     __unused3;
         pid_t       shm_cpid;
         pid_t       shm_lpid;
         shmatt_t    shm_nattch;
@@ -83,7 +86,7 @@ else version (FreeBSD)
     enum SHM_RDONLY     = 0x01000; // 010000
     enum SHM_RND        = 0x02000; // 020000
 
-    alias c_ulong   shmatt_t;
+    alias shmatt_t = c_ulong;
 
     struct shmid_ds_old // <= FreeBSD7
     {
@@ -115,7 +118,7 @@ else version (NetBSD)
     enum SHM_RDONLY     = 0x01000; // 010000
     enum SHM_RND        = 0x02000; // 020000
 
-    alias c_ulong   shmatt_t;
+    alias shmatt_t = c_ulong;
 
     struct shmid_ds
     {
@@ -135,7 +138,7 @@ else version (OpenBSD)
     enum SHM_RDONLY     = 0x01000; // 010000
     enum SHM_RND        = 0x02000; // 020000
 
-    alias short shmatt_t;
+    alias shmatt_t = short;
 
     struct shmid_ds
     {
@@ -158,7 +161,7 @@ else version (DragonFlyBSD)
     enum SHM_RDONLY     = 0x01000; // 010000
     enum SHM_RND        = 0x02000; // 020000
 
-    alias c_ulong   shmatt_t;
+    alias shmatt_t = c_ulong;
 
     struct shmid_ds
     {
@@ -198,7 +201,7 @@ int   shmget(key_t, size_t, int);
 version (CRuntime_Glibc)
 {
     int   __getpagesize();
-    alias __getpagesize SHMLBA;
+    alias SHMLBA = __getpagesize;
 
     void* shmat(int, const scope void*, int);
     int   shmctl(int, int, shmid_ds*);
@@ -219,7 +222,7 @@ else version (NetBSD)
     enum SHMLBA = 1 << 12; // PAGE_SIZE = (1<<PAGE_SHIFT)
 
     void* shmat(int, const scope void*, int);
-    int   shmctl(int, int, shmid_ds*);
+    pragma(mangle, "__shmctl50") int   shmctl(int, int, shmid_ds*);
     int   shmdt(const scope void*);
     int   shmget(key_t, size_t, int);
 }
@@ -273,7 +276,7 @@ else version (CRuntime_Bionic)
 else version (CRuntime_UClibc)
 {
     int   __getpagesize();
-    alias __getpagesize SHMLBA;
+    alias SHMLBA = __getpagesize;
 
     void* shmat(int, const scope void*, int);
     int   shmctl(int, int, shmid_ds*);

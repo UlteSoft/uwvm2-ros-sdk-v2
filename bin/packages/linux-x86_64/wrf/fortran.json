@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "host": "linux-x86_64",
+  "upstream_llvm": "392dfff97d29b59d77e5cac6d4b6ef2585fe7117",
+  "source_record_sha256": "29ebf2d0d8575acc12c71f1cfa8d29f053fc17434b9104156f5171a8daeea0a2",
+  "packages": {
+    "flang": {
+      "format": "tar.xz",
+      "member": "flang",
+      "compressed_bytes": 51877144,
+      "compressed_sha256": "032032acca9840bea13004e787a2d411675c860b9986b35c76024a75812e40aa",
+      "bytes": 294380064,
+      "sha256": "5eeeba2dd55d793b479c6208b0fc2123200c8b3ffca2188ed6316d11f837c711",
+      "host": "linux-x86_64",
+      "path": "bin/packages/linux-x86_64/wrf/flang-032032acca9840bea130.tar.xz"
+    },
+    "wros-flang-mte": {
+      "format": "tar.xz",
+      "member": "wros-flang-mte",
+      "compressed_bytes": 1671584,
+      "compressed_sha256": "e19fdc4cb73750a0c9f0e856004269823c5e55ea7b71b30487852092c97c0bff",
+      "bytes": 7390040,
+      "sha256": "b190f46479e82d2984db3a40991e2d91c10fbcf3994ceaea532080172d978f0d",
+      "host": "linux-x86_64",
+      "path": "bin/packages/linux-x86_64/wrf/wros-flang-mte-e19fdc4cb73750a0c9f0.tar.xz"
+    }
+  },
+  "source_checkout": "f2dc8ccf67cfb5ac8723051dbaef3a926468b3ed",
+  "source_patches": {
+    "llvm-project/flang-rt/include/flang-rt/runtime/descriptor.h": "55fbf9bcd71ae01ca743c4d535f3ad63c9d7414f724f4d04a0fa6e0694669d14",
+    "llvm-project/flang/include/flang/Optimizer/CodeGen/TypeConverter.h": "1a4a631d18944f830c5370a24e3fadf4b5308e5751d34601f2262de1646395b0",
+    "llvm-project/flang/include/flang/Runtime/descriptor-consts.h": "63d00e7060a2deb68e9b724d2d43ffc0e5a7ce1ceebb07b97308263c4dbc6847",
+    "llvm-project/flang/lib/Optimizer/CodeGen/CodeGen.cpp": "960e60d866fc68d26a2fbafbe7df0be9e6683209aa501685d93d710d23d07c6e",
+    "llvm-project/flang/lib/Optimizer/CodeGen/FIROpPatterns.cpp": "7f782316d8b18fe1377bbae174a83bfb85dd3d1ea5e59c92a9f87a0c96fd8440",
+    "llvm-project/flang/lib/Optimizer/CodeGen/TypeConverter.cpp": "a12c5c3eed4a9ad589557c3c57b5c35dd6e315ee312c2c9ac84f4f2fea9ce906",
+    "llvm-project/flang/lib/Semantics/compute-offsets.cpp": "25a54a3ffef8c00fbd075cdf045ade32ffa32ff427a30aad68c219d143062c4a"
+  }
+}

@@ -1430,6 +1430,7 @@ func scanobject(b uintptr, gcw *gcWork) {
 	}
 
 	var scanSize uintptr
+	accessTag := wasmHeapAccess(b) - b
 	for {
 		var addr uintptr
 		if tp, addr = tp.nextFast(); addr == 0 {
@@ -1445,11 +1446,11 @@ func scanobject(b uintptr, gcw *gcWork) {
 
 		// Work here is duplicated in scanblock and above.
 		// If you make changes here, make changes there too.
-		obj := *(*uintptr)(unsafe.Pointer(addr))
+		obj := *(*uintptr)(unsafe.Pointer(addr + accessTag))
 
 		// At this point we have extracted the next potential pointer.
 		// Quickly filter out nil and pointers back to the current object.
-		if obj != 0 && obj-b >= n {
+		if obj != 0 && wasmHeapAddress(obj)-b >= n {
 			// Test if obj points into the Go heap and, if so,
 			// mark the object.
 			//

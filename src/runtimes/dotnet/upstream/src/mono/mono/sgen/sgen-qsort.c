@@ -13,7 +13,7 @@
 
 #include "sgen/sgen-gc.h"
 
-#if defined (HOST_WASI) && defined (__wasm32__)
+#if defined (HOST_WASI) && defined (HOST_WASM)
 #include <stdlib.h>
 
 /* The WASI libc sorting implementation uses fixed-size scratch, including
