@@ -1,2 +1,2 @@
-name = "wros-sdk/limx-obs"
+name = "wros-sdk/limx-robot"
 version = "0.1.0"

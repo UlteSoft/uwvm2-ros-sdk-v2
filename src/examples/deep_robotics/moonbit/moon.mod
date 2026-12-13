@@ -1,2 +1,2 @@
-name = "wros-sdk/deep_robotics-obs"
+name = "wros-sdk/deep_robotics-robot"
 version = "0.1.0"

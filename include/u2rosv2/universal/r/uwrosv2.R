@@ -2,3 +2,265 @@
 uwrosv2_module <- "uwvm_ros_v2"
 uwrosv2_status <- c(SUCCESS = 0L, IO = 5L, BAD_HANDLE = 9L, AGAIN = 11L, NO_MEMORY = 12L, DENIED = 13L, CONFLICT = 17L, INVALID = 22L, TOO_LARGE = 90L, UNSUPPORTED = 95L, TIMEOUT = 110L, CANCELLED = 125L)
 uwrosv2_operations <- c("abi", "action.cancel", "action.cancel.set", "action.describe", "action.open", "action.respond", "action.submit", "action.take", "artifact.abort", "artifact.append", "artifact.begin", "artifact.commit", "artifact.describe", "artifact.open", "artifact.publish", "artifact.read", "artifact.receipt", "artifact.remove", "artifact.status", "bridge.create", "bridge.describe", "bridge.start", "bridge.stop", "buffer.create", "buffer.describe", "buffer.read", "buffer.seal", "buffer.write", "capability.close", "capability.open", "capability.revoke", "clock.create", "clock.read", "clock.update", "communication.open.cancel", "communication.open.take", "context.describe", "context.open", "context.shutdown", "control.open", "control.result", "control.sample", "control.stop", "control.submit", "device.describe", "device.open", "device.result", "device.stop", "device.submit", "diagnostic.read", "driver.connect", "driver.describe", "driver.disconnect", "driver.result", "driver.submit", "event.stream.close", "event.stream.open", "event.stream.poll", "graph.snapshot", "graph.watch", "guard.create", "guard.take", "guard.trigger", "lifecycle.open", "lifecycle.respond", "lifecycle.state", "lifecycle.submit", "lifecycle.take", "lifecycle.transitions", "log.emit", "media.close", "media.open", "media.submit", "media.take", "model.cancel", "model.describe", "model.open", "model.submit", "model.take", "module.call.acknowledge", "module.call.cancel", "module.call.respond", "module.call.result", "module.call.submit", "module.call.take", "module.describe", "module.exports", "module.group", "module.importers", "module.imports", "module.permission.report", "node.describe", "node.open", "parameter.declare", "parameter.describe", "parameter.exists", "parameter.get", "parameter.list", "parameter.open", "parameter.respond", "parameter.search", "parameter.set", "parameter.set.atomic", "parameter.take", "parameter.undeclare", "permission.report", "proposal.accept", "proposal.capture", "proposal.publish", "proposal.read", "qos.acknowledgements.wait", "qos.describe", "qos.liveliness.assert", "recording.append", "recording.checkpoint", "recording.open", "recording.stop", "replay.open", "replay.read", "replay.seek", "request.describe", "request.release", "resource.close", "sensor.describe", "sensor.open", "sensor.take", "service.abandon", "service.acknowledge", "service.available", "service.describe", "service.open", "service.release", "service.reserve", "service.respond", "service.submit", "service.take", "timer.cancel", "timer.create", "timer.reset", "timer.take", "topic.acknowledge", "topic.describe", "topic.open", "topic.publish", "topic.release", "topic.reserve", "topic.take", "transform.available", "transform.cancel", "transform.clear", "transform.lookup", "transform.open", "transform.publish", "transform.submit", "transform.take", "transform.velocity", "type.describe", "vm.describe", "wait.acknowledge", "wait.add", "wait.create", "wait.poll", "wait.remove")
+
+UWROSV2_DOMAIN_COUNT <- 38L
+UWROSV2_OPERATION_COUNT <- 163L
+UWROSV2_STATUS_COUNT <- 12L
+UWROSV2_SCHEMA_COUNT <- 87L
+uwrosv2_domains_csv <- ",action,artifact,bridge,buffer,capability,clock,communication,context,control,device,diagnostic,driver,event,graph,guard,lifecycle,log,media,model,module_call,modules,node,parameter,permission,proposal,qos,recording,replay,request,resource,sensor,service,timer,topic,transform,types,vm,wait,"
+uwrosv2_ops_csv <- ",abi,action.cancel,action.cancel.set,action.describe,action.open,action.respond,action.submit,action.take,artifact.abort,artifact.append,artifact.begin,artifact.commit,artifact.describe,artifact.open,artifact.publish,artifact.read,artifact.receipt,artifact.remove,artifact.status,bridge.create,bridge.describe,bridge.start,bridge.stop,buffer.create,buffer.describe,buffer.read,buffer.seal,buffer.write,capability.close,capability.open,capability.revoke,clock.create,clock.read,clock.update,communication.open.cancel,communication.open.take,context.describe,context.open,context.shutdown,control.open,control.result,control.sample,control.stop,control.submit,device.describe,device.open,device.result,device.stop,device.submit,diagnostic.read,driver.connect,driver.describe,driver.disconnect,driver.result,driver.submit,event.stream.close,event.stream.open,event.stream.poll,graph.snapshot,graph.watch,guard.create,guard.take,guard.trigger,lifecycle.open,lifecycle.respond,lifecycle.state,lifecycle.submit,lifecycle.take,lifecycle.transitions,log.emit,media.close,media.open,media.submit,media.take,model.cancel,model.describe,model.open,model.submit,model.take,module.call.acknowledge,module.call.cancel,module.call.respond,module.call.result,module.call.submit,module.call.take,module.describe,module.exports,module.group,module.importers,module.imports,module.permission.report,node.describe,node.open,parameter.declare,parameter.describe,parameter.exists,parameter.get,parameter.list,parameter.open,parameter.respond,parameter.search,parameter.set,parameter.set.atomic,parameter.take,parameter.undeclare,permission.report,proposal.accept,proposal.capture,proposal.publish,proposal.read,qos.acknowledgements.wait,qos.describe,qos.liveliness.assert,recording.append,recording.checkpoint,recording.open,recording.stop,replay.open,replay.read,replay.seek,request.describe,request.release,resource.close,sensor.describe,sensor.open,sensor.take,service.abandon,service.acknowledge,service.available,service.describe,service.open,service.release,service.reserve,service.respond,service.submit,service.take,timer.cancel,timer.create,timer.reset,timer.take,topic.acknowledge,topic.describe,topic.open,topic.publish,topic.release,topic.reserve,topic.take,transform.available,transform.cancel,transform.clear,transform.lookup,transform.open,transform.publish,transform.submit,transform.take,transform.velocity,type.describe,vm.describe,wait.acknowledge,wait.add,wait.create,wait.poll,wait.remove,"
+uwrosv2_schemas_csv <- ",action_cancel_item,action_cancel_response,action_cancel_selection,action_endpoint_state,action_event,action_goal_info,action_response,artifact_commit,artifact_member,bridge_binding,bridge_description,bridge_request,buffer_layout,buffer_ref,capacity,command,communication_creation_receipt,component_binding,component_description,component_request,control_opening,control_source,controller_ref,cycle_sample,delivery,delivery_reservation,device_description,diagnostic_counter,diagnostic_page,endpoint_info,endpoint_qos_profile,endpoint_request,event_record,execution_evidence,goal,inference,lifecycle_state,log_location,log_receipt,log_stamp,media_delivery,media_frame,media_plane,message,metadata,numeric_range,object_info,object_ref,observation,page,parameter_decision,parameter_descriptor,parameter_event,parameter_item,parameter_transaction,parameter_value,permission_page,permission_row,profile,proposal,proposal_capture_source,proposal_captured_buffer,provider_feature,qos_info,quaternion,ready_record,receipt,recording_buffer_item,recording_item,recording_message,recording_object,recording_receipt,replay_item,request_key,reservation_ref,resource_ref,sensor_state,source_ref,stamp,transform,transform_query,transition,vector,velocity,velocity_query,version_ref,watchdog_description,"
+uwrosv2_domain_ops_map <- list(`action` = c("action.cancel", "action.cancel.set", "action.describe", "action.open", "action.respond", "action.submit", "action.take"), `artifact` = c("artifact.abort", "artifact.append", "artifact.begin", "artifact.commit", "artifact.describe", "artifact.open", "artifact.publish", "artifact.read", "artifact.receipt", "artifact.remove", "artifact.status"), `bridge` = c("bridge.create", "bridge.describe", "bridge.start", "bridge.stop"), `buffer` = c("buffer.create", "buffer.describe", "buffer.read", "buffer.seal", "buffer.write"), `capability` = c("abi", "capability.close", "capability.open", "capability.revoke"), `clock` = c("clock.create", "clock.read", "clock.update"), `communication` = c("communication.open.cancel", "communication.open.take"), `context` = c("context.describe", "context.open", "context.shutdown"), `control` = c("control.open", "control.result", "control.sample", "control.stop", "control.submit"), `device` = c("device.describe", "device.open", "device.result", "device.stop", "device.submit"), `diagnostic` = c("diagnostic.read"), `driver` = c("driver.connect", "driver.describe", "driver.disconnect", "driver.result", "driver.submit"), `event` = c("event.stream.close", "event.stream.open", "event.stream.poll"), `graph` = c("graph.snapshot", "graph.watch"), `guard` = c("guard.create", "guard.take", "guard.trigger"), `lifecycle` = c("lifecycle.open", "lifecycle.respond", "lifecycle.state", "lifecycle.submit", "lifecycle.take", "lifecycle.transitions"), `log` = c("log.emit"), `media` = c("media.close", "media.open", "media.submit", "media.take"), `model` = c("model.cancel", "model.describe", "model.open", "model.submit", "model.take"), `module_call` = c("module.call.acknowledge", "module.call.cancel", "module.call.respond", "module.call.result", "module.call.submit", "module.call.take"), `modules` = c("module.describe", "module.exports", "module.group", "module.importers", "module.imports", "module.permission.report"), `node` = c("node.describe", "node.open"), `parameter` = c("parameter.declare", "parameter.describe", "parameter.exists", "parameter.get", "parameter.list", "parameter.open", "parameter.respond", "parameter.search", "parameter.set", "parameter.set.atomic", "parameter.take", "parameter.undeclare"), `permission` = c("permission.report"), `proposal` = c("proposal.accept", "proposal.capture", "proposal.publish", "proposal.read"), `qos` = c("qos.acknowledgements.wait", "qos.describe", "qos.liveliness.assert"), `recording` = c("recording.append", "recording.checkpoint", "recording.open", "recording.stop"), `replay` = c("replay.open", "replay.read", "replay.seek"), `request` = c("request.describe", "request.release"), `resource` = c("resource.close"), `sensor` = c("sensor.describe", "sensor.open", "sensor.take"), `service` = c("service.abandon", "service.acknowledge", "service.available", "service.describe", "service.open", "service.release", "service.reserve", "service.respond", "service.submit", "service.take"), `timer` = c("timer.cancel", "timer.create", "timer.reset", "timer.take"), `topic` = c("topic.acknowledge", "topic.describe", "topic.open", "topic.publish", "topic.release", "topic.reserve", "topic.take"), `transform` = c("transform.available", "transform.cancel", "transform.clear", "transform.lookup", "transform.open", "transform.publish", "transform.submit", "transform.take", "transform.velocity"), `types` = c("type.describe"), `vm` = c("vm.describe"), `wait` = c("wait.acknowledge", "wait.add", "wait.create", "wait.poll", "wait.remove"))
+uwrosv2_schema_field_counts <- list(`action_cancel_item` = 5L, `action_cancel_response` = 1L, `action_cancel_selection` = 1L, `action_endpoint_state` = 9L, `action_event` = 4L, `action_goal_info` = 9L, `action_response` = 5L, `artifact_commit` = 5L, `artifact_member` = 3L, `bridge_binding` = 3L, `bridge_description` = 8L, `bridge_request` = 2L, `buffer_layout` = 7L, `buffer_ref` = 2L, `capacity` = 3L, `command` = 9L, `communication_creation_receipt` = 6L, `component_binding` = 2L, `component_description` = 10L, `component_request` = 4L, `control_opening` = 4L, `control_source` = 3L, `controller_ref` = 2L, `cycle_sample` = 8L, `delivery` = 4L, `delivery_reservation` = 6L, `device_description` = 13L, `diagnostic_counter` = 4L, `diagnostic_page` = 3L, `endpoint_info` = 7L, `endpoint_qos_profile` = 2L, `endpoint_request` = 7L, `event_record` = 7L, `execution_evidence` = 5L, `goal` = 2L, `inference` = 7L, `lifecycle_state` = 3L, `log_location` = 3L, `log_receipt` = 6L, `log_stamp` = 3L, `media_delivery` = 5L, `media_frame` = 8L, `media_plane` = 4L, `message` = 3L, `metadata` = 7L, `numeric_range` = 2L, `object_info` = 7L, `object_ref` = 3L, `observation` = 5L, `page` = 3L, `parameter_decision` = 3L, `parameter_descriptor` = 7L, `parameter_event` = 6L, `parameter_item` = 2L, `parameter_transaction` = 4L, `parameter_value` = 13L, `permission_page` = 5L, `permission_row` = 4L, `profile` = 2L, `proposal` = 5L, `proposal_capture_source` = 4L, `proposal_captured_buffer` = 2L, `provider_feature` = 3L, `qos_info` = 3L, `quaternion` = 4L, `ready_record` = 4L, `receipt` = 5L, `recording_buffer_item` = 8L, `recording_item` = 4L, `recording_message` = 5L, `recording_object` = 4L, `recording_receipt` = 6L, `replay_item` = 4L, `request_key` = 2L, `reservation_ref` = 4L, `resource_ref` = 2L, `sensor_state` = 26L, `source_ref` = 2L, `stamp` = 3L, `transform` = 6L, `transform_query` = 5L, `transition` = 4L, `vector` = 3L, `velocity` = 4L, `velocity_query` = 7L, `version_ref` = 3L, `watchdog_description` = 7L)
+uwrosv2_carrier <- NULL
+uwrosv2_set_carrier <- function(fn) uwrosv2_carrier <<- fn
+uwrosv2_call_record <- function(op, cap = 0, req = raw(0)) if (!is.null(uwrosv2_carrier)) uwrosv2_carrier(op, cap, req) else list(status = 95L, data = raw(0))
+uwrosv2_domain_op_count <- function(d) { x <- uwrosv2_domain_ops_map[[d]]; if (is.null(x)) 0L else length(x) }
+uwrosv2_domain_operations <- function(d) uwrosv2_domain_ops_map[[d]]
+uwrosv2_schema_field_count <- function(s) { x <- uwrosv2_schema_field_counts[[s]]; if (is.null(x)) 0L else x }
+uwrosv2_domain_action <- list(`cancel` = function(cap = 0, req = raw(0)) uwrosv2_call_record("action.cancel", cap, req), `cancel_set` = function(cap = 0, req = raw(0)) uwrosv2_call_record("action.cancel.set", cap, req), `describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("action.describe", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("action.open", cap, req), `respond` = function(cap = 0, req = raw(0)) uwrosv2_call_record("action.respond", cap, req), `submit` = function(cap = 0, req = raw(0)) uwrosv2_call_record("action.submit", cap, req), `take` = function(cap = 0, req = raw(0)) uwrosv2_call_record("action.take", cap, req))
+uwrosv2_domain_artifact <- list(`abort` = function(cap = 0, req = raw(0)) uwrosv2_call_record("artifact.abort", cap, req), `append` = function(cap = 0, req = raw(0)) uwrosv2_call_record("artifact.append", cap, req), `begin` = function(cap = 0, req = raw(0)) uwrosv2_call_record("artifact.begin", cap, req), `commit` = function(cap = 0, req = raw(0)) uwrosv2_call_record("artifact.commit", cap, req), `describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("artifact.describe", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("artifact.open", cap, req), `publish` = function(cap = 0, req = raw(0)) uwrosv2_call_record("artifact.publish", cap, req), `read` = function(cap = 0, req = raw(0)) uwrosv2_call_record("artifact.read", cap, req), `receipt` = function(cap = 0, req = raw(0)) uwrosv2_call_record("artifact.receipt", cap, req), `remove` = function(cap = 0, req = raw(0)) uwrosv2_call_record("artifact.remove", cap, req), `status` = function(cap = 0, req = raw(0)) uwrosv2_call_record("artifact.status", cap, req))
+uwrosv2_domain_bridge <- list(`create` = function(cap = 0, req = raw(0)) uwrosv2_call_record("bridge.create", cap, req), `describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("bridge.describe", cap, req), `start` = function(cap = 0, req = raw(0)) uwrosv2_call_record("bridge.start", cap, req), `stop` = function(cap = 0, req = raw(0)) uwrosv2_call_record("bridge.stop", cap, req))
+uwrosv2_domain_buffer <- list(`create` = function(cap = 0, req = raw(0)) uwrosv2_call_record("buffer.create", cap, req), `describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("buffer.describe", cap, req), `read` = function(cap = 0, req = raw(0)) uwrosv2_call_record("buffer.read", cap, req), `seal` = function(cap = 0, req = raw(0)) uwrosv2_call_record("buffer.seal", cap, req), `write` = function(cap = 0, req = raw(0)) uwrosv2_call_record("buffer.write", cap, req))
+uwrosv2_domain_capability <- list(`abi` = function(cap = 0, req = raw(0)) uwrosv2_call_record("abi", cap, req), `close` = function(cap = 0, req = raw(0)) uwrosv2_call_record("capability.close", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("capability.open", cap, req), `revoke` = function(cap = 0, req = raw(0)) uwrosv2_call_record("capability.revoke", cap, req))
+uwrosv2_domain_clock <- list(`create` = function(cap = 0, req = raw(0)) uwrosv2_call_record("clock.create", cap, req), `read` = function(cap = 0, req = raw(0)) uwrosv2_call_record("clock.read", cap, req), `update` = function(cap = 0, req = raw(0)) uwrosv2_call_record("clock.update", cap, req))
+uwrosv2_domain_communication <- list(`open_cancel` = function(cap = 0, req = raw(0)) uwrosv2_call_record("communication.open.cancel", cap, req), `open_take` = function(cap = 0, req = raw(0)) uwrosv2_call_record("communication.open.take", cap, req))
+uwrosv2_domain_context <- list(`describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("context.describe", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("context.open", cap, req), `shutdown` = function(cap = 0, req = raw(0)) uwrosv2_call_record("context.shutdown", cap, req))
+uwrosv2_domain_control <- list(`open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("control.open", cap, req), `result` = function(cap = 0, req = raw(0)) uwrosv2_call_record("control.result", cap, req), `sample` = function(cap = 0, req = raw(0)) uwrosv2_call_record("control.sample", cap, req), `stop` = function(cap = 0, req = raw(0)) uwrosv2_call_record("control.stop", cap, req), `submit` = function(cap = 0, req = raw(0)) uwrosv2_call_record("control.submit", cap, req))
+uwrosv2_domain_device <- list(`describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("device.describe", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("device.open", cap, req), `result` = function(cap = 0, req = raw(0)) uwrosv2_call_record("device.result", cap, req), `stop` = function(cap = 0, req = raw(0)) uwrosv2_call_record("device.stop", cap, req), `submit` = function(cap = 0, req = raw(0)) uwrosv2_call_record("device.submit", cap, req))
+uwrosv2_domain_diagnostic <- list(`read` = function(cap = 0, req = raw(0)) uwrosv2_call_record("diagnostic.read", cap, req))
+uwrosv2_domain_driver <- list(`connect` = function(cap = 0, req = raw(0)) uwrosv2_call_record("driver.connect", cap, req), `describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("driver.describe", cap, req), `disconnect` = function(cap = 0, req = raw(0)) uwrosv2_call_record("driver.disconnect", cap, req), `result` = function(cap = 0, req = raw(0)) uwrosv2_call_record("driver.result", cap, req), `submit` = function(cap = 0, req = raw(0)) uwrosv2_call_record("driver.submit", cap, req))
+uwrosv2_domain_event <- list(`stream_close` = function(cap = 0, req = raw(0)) uwrosv2_call_record("event.stream.close", cap, req), `stream_open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("event.stream.open", cap, req), `stream_poll` = function(cap = 0, req = raw(0)) uwrosv2_call_record("event.stream.poll", cap, req))
+uwrosv2_domain_graph <- list(`snapshot` = function(cap = 0, req = raw(0)) uwrosv2_call_record("graph.snapshot", cap, req), `watch` = function(cap = 0, req = raw(0)) uwrosv2_call_record("graph.watch", cap, req))
+uwrosv2_domain_guard <- list(`create` = function(cap = 0, req = raw(0)) uwrosv2_call_record("guard.create", cap, req), `take` = function(cap = 0, req = raw(0)) uwrosv2_call_record("guard.take", cap, req), `trigger` = function(cap = 0, req = raw(0)) uwrosv2_call_record("guard.trigger", cap, req))
+uwrosv2_domain_lifecycle <- list(`open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("lifecycle.open", cap, req), `respond` = function(cap = 0, req = raw(0)) uwrosv2_call_record("lifecycle.respond", cap, req), `state` = function(cap = 0, req = raw(0)) uwrosv2_call_record("lifecycle.state", cap, req), `submit` = function(cap = 0, req = raw(0)) uwrosv2_call_record("lifecycle.submit", cap, req), `take` = function(cap = 0, req = raw(0)) uwrosv2_call_record("lifecycle.take", cap, req), `transitions` = function(cap = 0, req = raw(0)) uwrosv2_call_record("lifecycle.transitions", cap, req))
+uwrosv2_domain_log <- list(`emit` = function(cap = 0, req = raw(0)) uwrosv2_call_record("log.emit", cap, req))
+uwrosv2_domain_media <- list(`close` = function(cap = 0, req = raw(0)) uwrosv2_call_record("media.close", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("media.open", cap, req), `submit` = function(cap = 0, req = raw(0)) uwrosv2_call_record("media.submit", cap, req), `take` = function(cap = 0, req = raw(0)) uwrosv2_call_record("media.take", cap, req))
+uwrosv2_domain_model <- list(`cancel` = function(cap = 0, req = raw(0)) uwrosv2_call_record("model.cancel", cap, req), `describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("model.describe", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("model.open", cap, req), `submit` = function(cap = 0, req = raw(0)) uwrosv2_call_record("model.submit", cap, req), `take` = function(cap = 0, req = raw(0)) uwrosv2_call_record("model.take", cap, req))
+uwrosv2_domain_module_call <- list(`acknowledge` = function(cap = 0, req = raw(0)) uwrosv2_call_record("module.call.acknowledge", cap, req), `cancel` = function(cap = 0, req = raw(0)) uwrosv2_call_record("module.call.cancel", cap, req), `respond` = function(cap = 0, req = raw(0)) uwrosv2_call_record("module.call.respond", cap, req), `result` = function(cap = 0, req = raw(0)) uwrosv2_call_record("module.call.result", cap, req), `submit` = function(cap = 0, req = raw(0)) uwrosv2_call_record("module.call.submit", cap, req), `take` = function(cap = 0, req = raw(0)) uwrosv2_call_record("module.call.take", cap, req))
+uwrosv2_domain_modules <- list(`describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("module.describe", cap, req), `exports` = function(cap = 0, req = raw(0)) uwrosv2_call_record("module.exports", cap, req), `group` = function(cap = 0, req = raw(0)) uwrosv2_call_record("module.group", cap, req), `importers` = function(cap = 0, req = raw(0)) uwrosv2_call_record("module.importers", cap, req), `imports` = function(cap = 0, req = raw(0)) uwrosv2_call_record("module.imports", cap, req), `permission_report` = function(cap = 0, req = raw(0)) uwrosv2_call_record("module.permission.report", cap, req))
+uwrosv2_domain_node <- list(`describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("node.describe", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("node.open", cap, req))
+uwrosv2_domain_parameter <- list(`declare` = function(cap = 0, req = raw(0)) uwrosv2_call_record("parameter.declare", cap, req), `describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("parameter.describe", cap, req), `exists` = function(cap = 0, req = raw(0)) uwrosv2_call_record("parameter.exists", cap, req), `get` = function(cap = 0, req = raw(0)) uwrosv2_call_record("parameter.get", cap, req), `list` = function(cap = 0, req = raw(0)) uwrosv2_call_record("parameter.list", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("parameter.open", cap, req), `respond` = function(cap = 0, req = raw(0)) uwrosv2_call_record("parameter.respond", cap, req), `search` = function(cap = 0, req = raw(0)) uwrosv2_call_record("parameter.search", cap, req), `set` = function(cap = 0, req = raw(0)) uwrosv2_call_record("parameter.set", cap, req), `set_atomic` = function(cap = 0, req = raw(0)) uwrosv2_call_record("parameter.set.atomic", cap, req), `take` = function(cap = 0, req = raw(0)) uwrosv2_call_record("parameter.take", cap, req), `undeclare` = function(cap = 0, req = raw(0)) uwrosv2_call_record("parameter.undeclare", cap, req))
+uwrosv2_domain_permission <- list(`report` = function(cap = 0, req = raw(0)) uwrosv2_call_record("permission.report", cap, req))
+uwrosv2_domain_proposal <- list(`accept` = function(cap = 0, req = raw(0)) uwrosv2_call_record("proposal.accept", cap, req), `capture` = function(cap = 0, req = raw(0)) uwrosv2_call_record("proposal.capture", cap, req), `publish` = function(cap = 0, req = raw(0)) uwrosv2_call_record("proposal.publish", cap, req), `read` = function(cap = 0, req = raw(0)) uwrosv2_call_record("proposal.read", cap, req))
+uwrosv2_domain_qos <- list(`acknowledgements_wait` = function(cap = 0, req = raw(0)) uwrosv2_call_record("qos.acknowledgements.wait", cap, req), `describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("qos.describe", cap, req), `liveliness_assert` = function(cap = 0, req = raw(0)) uwrosv2_call_record("qos.liveliness.assert", cap, req))
+uwrosv2_domain_recording <- list(`append` = function(cap = 0, req = raw(0)) uwrosv2_call_record("recording.append", cap, req), `checkpoint` = function(cap = 0, req = raw(0)) uwrosv2_call_record("recording.checkpoint", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("recording.open", cap, req), `stop` = function(cap = 0, req = raw(0)) uwrosv2_call_record("recording.stop", cap, req))
+uwrosv2_domain_replay <- list(`open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("replay.open", cap, req), `read` = function(cap = 0, req = raw(0)) uwrosv2_call_record("replay.read", cap, req), `seek` = function(cap = 0, req = raw(0)) uwrosv2_call_record("replay.seek", cap, req))
+uwrosv2_domain_request <- list(`describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("request.describe", cap, req), `release` = function(cap = 0, req = raw(0)) uwrosv2_call_record("request.release", cap, req))
+uwrosv2_domain_resource <- list(`close` = function(cap = 0, req = raw(0)) uwrosv2_call_record("resource.close", cap, req))
+uwrosv2_domain_sensor <- list(`describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("sensor.describe", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("sensor.open", cap, req), `take` = function(cap = 0, req = raw(0)) uwrosv2_call_record("sensor.take", cap, req))
+uwrosv2_domain_service <- list(`abandon` = function(cap = 0, req = raw(0)) uwrosv2_call_record("service.abandon", cap, req), `acknowledge` = function(cap = 0, req = raw(0)) uwrosv2_call_record("service.acknowledge", cap, req), `available` = function(cap = 0, req = raw(0)) uwrosv2_call_record("service.available", cap, req), `describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("service.describe", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("service.open", cap, req), `release` = function(cap = 0, req = raw(0)) uwrosv2_call_record("service.release", cap, req), `reserve` = function(cap = 0, req = raw(0)) uwrosv2_call_record("service.reserve", cap, req), `respond` = function(cap = 0, req = raw(0)) uwrosv2_call_record("service.respond", cap, req), `submit` = function(cap = 0, req = raw(0)) uwrosv2_call_record("service.submit", cap, req), `take` = function(cap = 0, req = raw(0)) uwrosv2_call_record("service.take", cap, req))
+uwrosv2_domain_timer <- list(`cancel` = function(cap = 0, req = raw(0)) uwrosv2_call_record("timer.cancel", cap, req), `create` = function(cap = 0, req = raw(0)) uwrosv2_call_record("timer.create", cap, req), `reset` = function(cap = 0, req = raw(0)) uwrosv2_call_record("timer.reset", cap, req), `take` = function(cap = 0, req = raw(0)) uwrosv2_call_record("timer.take", cap, req))
+uwrosv2_domain_topic <- list(`acknowledge` = function(cap = 0, req = raw(0)) uwrosv2_call_record("topic.acknowledge", cap, req), `describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("topic.describe", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("topic.open", cap, req), `publish` = function(cap = 0, req = raw(0)) uwrosv2_call_record("topic.publish", cap, req), `release` = function(cap = 0, req = raw(0)) uwrosv2_call_record("topic.release", cap, req), `reserve` = function(cap = 0, req = raw(0)) uwrosv2_call_record("topic.reserve", cap, req), `take` = function(cap = 0, req = raw(0)) uwrosv2_call_record("topic.take", cap, req))
+uwrosv2_domain_transform <- list(`available` = function(cap = 0, req = raw(0)) uwrosv2_call_record("transform.available", cap, req), `cancel` = function(cap = 0, req = raw(0)) uwrosv2_call_record("transform.cancel", cap, req), `clear` = function(cap = 0, req = raw(0)) uwrosv2_call_record("transform.clear", cap, req), `lookup` = function(cap = 0, req = raw(0)) uwrosv2_call_record("transform.lookup", cap, req), `open` = function(cap = 0, req = raw(0)) uwrosv2_call_record("transform.open", cap, req), `publish` = function(cap = 0, req = raw(0)) uwrosv2_call_record("transform.publish", cap, req), `submit` = function(cap = 0, req = raw(0)) uwrosv2_call_record("transform.submit", cap, req), `take` = function(cap = 0, req = raw(0)) uwrosv2_call_record("transform.take", cap, req), `velocity` = function(cap = 0, req = raw(0)) uwrosv2_call_record("transform.velocity", cap, req))
+uwrosv2_domain_types <- list(`describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("type.describe", cap, req))
+uwrosv2_domain_vm <- list(`describe` = function(cap = 0, req = raw(0)) uwrosv2_call_record("vm.describe", cap, req))
+uwrosv2_domain_wait <- list(`acknowledge` = function(cap = 0, req = raw(0)) uwrosv2_call_record("wait.acknowledge", cap, req), `add` = function(cap = 0, req = raw(0)) uwrosv2_call_record("wait.add", cap, req), `create` = function(cap = 0, req = raw(0)) uwrosv2_call_record("wait.create", cap, req), `poll` = function(cap = 0, req = raw(0)) uwrosv2_call_record("wait.poll", cap, req), `remove` = function(cap = 0, req = raw(0)) uwrosv2_call_record("wait.remove", cap, req))
+uwrosv2_new_context <- function(cap = 0, handle = 0) list(domain = "context", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("context.open", cap, req), `describe` = function(req = raw(0)) uwrosv2_call_record("context.describe", cap, req), `shutdown` = function(req = raw(0)) uwrosv2_call_record("context.shutdown", cap, req))
+uwrosv2_new_node <- function(cap = 0, handle = 0) list(domain = "node", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("node.open", cap, req), `describe` = function(req = raw(0)) uwrosv2_call_record("node.describe", cap, req), `graph_snapshot` = function(req = raw(0)) uwrosv2_call_record("graph.snapshot", cap, req), `permission_report` = function(req = raw(0)) uwrosv2_call_record("permission.report", cap, req))
+uwrosv2_new_publisher <- function(cap = 0, handle = 0) list(domain = "topic", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("topic.open", cap, req), `publish` = function(req = raw(0)) uwrosv2_call_record("topic.publish", cap, req), `describe` = function(req = raw(0)) uwrosv2_call_record("topic.describe", cap, req), `liveliness_assert` = function(req = raw(0)) uwrosv2_call_record("qos.liveliness.assert", cap, req))
+uwrosv2_new_subscriber <- function(cap = 0, handle = 0) list(domain = "topic", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("topic.open", cap, req), `take` = function(req = raw(0)) uwrosv2_call_record("topic.take", cap, req), `reserve` = function(req = raw(0)) uwrosv2_call_record("topic.reserve", cap, req), `acknowledge` = function(req = raw(0)) uwrosv2_call_record("topic.acknowledge", cap, req), `release` = function(req = raw(0)) uwrosv2_call_record("topic.release", cap, req), `describe` = function(req = raw(0)) uwrosv2_call_record("topic.describe", cap, req))
+uwrosv2_new_service <- function(cap = 0, handle = 0) list(domain = "service", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("service.open", cap, req), `submit` = function(req = raw(0)) uwrosv2_call_record("service.submit", cap, req), `take` = function(req = raw(0)) uwrosv2_call_record("service.take", cap, req), `respond` = function(req = raw(0)) uwrosv2_call_record("service.respond", cap, req), `reserve` = function(req = raw(0)) uwrosv2_call_record("service.reserve", cap, req), `acknowledge` = function(req = raw(0)) uwrosv2_call_record("service.acknowledge", cap, req), `release` = function(req = raw(0)) uwrosv2_call_record("service.release", cap, req), `abandon` = function(req = raw(0)) uwrosv2_call_record("service.abandon", cap, req), `available` = function(req = raw(0)) uwrosv2_call_record("service.available", cap, req), `describe` = function(req = raw(0)) uwrosv2_call_record("service.describe", cap, req))
+uwrosv2_new_action <- function(cap = 0, handle = 0) list(domain = "action", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("action.open", cap, req), `submit` = function(req = raw(0)) uwrosv2_call_record("action.submit", cap, req), `take` = function(req = raw(0)) uwrosv2_call_record("action.take", cap, req), `respond` = function(req = raw(0)) uwrosv2_call_record("action.respond", cap, req), `cancel` = function(req = raw(0)) uwrosv2_call_record("action.cancel", cap, req), `cancel_set` = function(req = raw(0)) uwrosv2_call_record("action.cancel.set", cap, req), `describe` = function(req = raw(0)) uwrosv2_call_record("action.describe", cap, req))
+uwrosv2_new_parameter <- function(cap = 0, handle = 0) list(domain = "parameter", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("parameter.open", cap, req), `declare` = function(req = raw(0)) uwrosv2_call_record("parameter.declare", cap, req), `undeclare` = function(req = raw(0)) uwrosv2_call_record("parameter.undeclare", cap, req), `exists` = function(req = raw(0)) uwrosv2_call_record("parameter.exists", cap, req), `get` = function(req = raw(0)) uwrosv2_call_record("parameter.get", cap, req), `set` = function(req = raw(0)) uwrosv2_call_record("parameter.set", cap, req), `set_atomic` = function(req = raw(0)) uwrosv2_call_record("parameter.set.atomic", cap, req), `list` = function(req = raw(0)) uwrosv2_call_record("parameter.list", cap, req), `search` = function(req = raw(0)) uwrosv2_call_record("parameter.search", cap, req), `take` = function(req = raw(0)) uwrosv2_call_record("parameter.take", cap, req), `respond` = function(req = raw(0)) uwrosv2_call_record("parameter.respond", cap, req), `describe` = function(req = raw(0)) uwrosv2_call_record("parameter.describe", cap, req))
+uwrosv2_new_transformbuffer <- function(cap = 0, handle = 0) list(domain = "transform", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("transform.open", cap, req), `publish` = function(req = raw(0)) uwrosv2_call_record("transform.publish", cap, req), `lookup` = function(req = raw(0)) uwrosv2_call_record("transform.lookup", cap, req), `velocity` = function(req = raw(0)) uwrosv2_call_record("transform.velocity", cap, req), `available` = function(req = raw(0)) uwrosv2_call_record("transform.available", cap, req), `submit` = function(req = raw(0)) uwrosv2_call_record("transform.submit", cap, req), `take` = function(req = raw(0)) uwrosv2_call_record("transform.take", cap, req), `cancel` = function(req = raw(0)) uwrosv2_call_record("transform.cancel", cap, req), `clear` = function(req = raw(0)) uwrosv2_call_record("transform.clear", cap, req))
+uwrosv2_new_lifecycle <- function(cap = 0, handle = 0) list(domain = "lifecycle", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("lifecycle.open", cap, req), `state` = function(req = raw(0)) uwrosv2_call_record("lifecycle.state", cap, req), `transitions` = function(req = raw(0)) uwrosv2_call_record("lifecycle.transitions", cap, req), `submit` = function(req = raw(0)) uwrosv2_call_record("lifecycle.submit", cap, req), `take` = function(req = raw(0)) uwrosv2_call_record("lifecycle.take", cap, req), `respond` = function(req = raw(0)) uwrosv2_call_record("lifecycle.respond", cap, req))
+uwrosv2_new_clock <- function(cap = 0, handle = 0) list(domain = "clock", cap = cap, handle = handle, `create` = function(req = raw(0)) uwrosv2_call_record("clock.create", cap, req), `read` = function(req = raw(0)) uwrosv2_call_record("clock.read", cap, req), `update` = function(req = raw(0)) uwrosv2_call_record("clock.update", cap, req))
+uwrosv2_new_timer <- function(cap = 0, handle = 0) list(domain = "timer", cap = cap, handle = handle, `create` = function(req = raw(0)) uwrosv2_call_record("timer.create", cap, req), `take` = function(req = raw(0)) uwrosv2_call_record("timer.take", cap, req), `reset` = function(req = raw(0)) uwrosv2_call_record("timer.reset", cap, req), `cancel` = function(req = raw(0)) uwrosv2_call_record("timer.cancel", cap, req))
+uwrosv2_new_rate <- function(cap = 0, handle = 0) list(domain = "wait", cap = cap, handle = handle, `create` = function(req = raw(0)) uwrosv2_call_record("wait.create", cap, req), `add` = function(req = raw(0)) uwrosv2_call_record("wait.add", cap, req), `poll` = function(req = raw(0)) uwrosv2_call_record("wait.poll", cap, req), `acknowledge` = function(req = raw(0)) uwrosv2_call_record("wait.acknowledge", cap, req))
+uwrosv2_new_waitset <- function(cap = 0, handle = 0) list(domain = "wait", cap = cap, handle = handle, `create` = function(req = raw(0)) uwrosv2_call_record("wait.create", cap, req), `add` = function(req = raw(0)) uwrosv2_call_record("wait.add", cap, req), `remove` = function(req = raw(0)) uwrosv2_call_record("wait.remove", cap, req), `poll` = function(req = raw(0)) uwrosv2_call_record("wait.poll", cap, req), `acknowledge` = function(req = raw(0)) uwrosv2_call_record("wait.acknowledge", cap, req))
+uwrosv2_new_qos <- function(cap = 0, handle = 0) list(domain = "qos", cap = cap, handle = handle, `describe` = function(req = raw(0)) uwrosv2_call_record("qos.describe", cap, req), `liveliness_assert` = function(req = raw(0)) uwrosv2_call_record("qos.liveliness.assert", cap, req), `acknowledgements_wait` = function(req = raw(0)) uwrosv2_call_record("qos.acknowledgements.wait", cap, req))
+uwrosv2_new_logger <- function(cap = 0, handle = 0) list(domain = "log", cap = cap, handle = handle, `emit` = function(req = raw(0)) uwrosv2_call_record("log.emit", cap, req), `diagnostic_read` = function(req = raw(0)) uwrosv2_call_record("diagnostic.read", cap, req))
+uwrosv2_new_control <- function(cap = 0, handle = 0) list(domain = "control", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("control.open", cap, req), `submit` = function(req = raw(0)) uwrosv2_call_record("control.submit", cap, req), `sample` = function(req = raw(0)) uwrosv2_call_record("control.sample", cap, req), `result` = function(req = raw(0)) uwrosv2_call_record("control.result", cap, req), `stop` = function(req = raw(0)) uwrosv2_call_record("control.stop", cap, req))
+uwrosv2_new_sensor <- function(cap = 0, handle = 0) list(domain = "sensor", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("sensor.open", cap, req), `describe` = function(req = raw(0)) uwrosv2_call_record("sensor.describe", cap, req), `take` = function(req = raw(0)) uwrosv2_call_record("sensor.take", cap, req))
+uwrosv2_new_device <- function(cap = 0, handle = 0) list(domain = "device", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("device.open", cap, req), `describe` = function(req = raw(0)) uwrosv2_call_record("device.describe", cap, req), `submit` = function(req = raw(0)) uwrosv2_call_record("device.submit", cap, req), `result` = function(req = raw(0)) uwrosv2_call_record("device.result", cap, req), `stop` = function(req = raw(0)) uwrosv2_call_record("device.stop", cap, req))
+uwrosv2_new_driver <- function(cap = 0, handle = 0) list(domain = "driver", cap = cap, handle = handle, `connect` = function(req = raw(0)) uwrosv2_call_record("driver.connect", cap, req), `describe` = function(req = raw(0)) uwrosv2_call_record("driver.describe", cap, req), `submit` = function(req = raw(0)) uwrosv2_call_record("driver.submit", cap, req), `result` = function(req = raw(0)) uwrosv2_call_record("driver.result", cap, req), `disconnect` = function(req = raw(0)) uwrosv2_call_record("driver.disconnect", cap, req))
+uwrosv2_new_artifact <- function(cap = 0, handle = 0) list(domain = "artifact", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("artifact.open", cap, req), `begin` = function(req = raw(0)) uwrosv2_call_record("artifact.begin", cap, req), `append` = function(req = raw(0)) uwrosv2_call_record("artifact.append", cap, req), `commit` = function(req = raw(0)) uwrosv2_call_record("artifact.commit", cap, req), `publish` = function(req = raw(0)) uwrosv2_call_record("artifact.publish", cap, req), `read` = function(req = raw(0)) uwrosv2_call_record("artifact.read", cap, req), `receipt` = function(req = raw(0)) uwrosv2_call_record("artifact.receipt", cap, req), `status` = function(req = raw(0)) uwrosv2_call_record("artifact.status", cap, req), `describe` = function(req = raw(0)) uwrosv2_call_record("artifact.describe", cap, req), `abort` = function(req = raw(0)) uwrosv2_call_record("artifact.abort", cap, req), `remove` = function(req = raw(0)) uwrosv2_call_record("artifact.remove", cap, req))
+uwrosv2_new_recording <- function(cap = 0, handle = 0) list(domain = "recording", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("recording.open", cap, req), `append` = function(req = raw(0)) uwrosv2_call_record("recording.append", cap, req), `checkpoint` = function(req = raw(0)) uwrosv2_call_record("recording.checkpoint", cap, req), `stop` = function(req = raw(0)) uwrosv2_call_record("recording.stop", cap, req))
+uwrosv2_new_replay <- function(cap = 0, handle = 0) list(domain = "replay", cap = cap, handle = handle, `open` = function(req = raw(0)) uwrosv2_call_record("replay.open", cap, req), `read` = function(req = raw(0)) uwrosv2_call_record("replay.read", cap, req), `seek` = function(req = raw(0)) uwrosv2_call_record("replay.seek", cap, req))
+uwrosv2_new_modulecall <- function(cap = 0, handle = 0) list(domain = "module_call", cap = cap, handle = handle, `submit` = function(req = raw(0)) uwrosv2_call_record("module.call.submit", cap, req), `take` = function(req = raw(0)) uwrosv2_call_record("module.call.take", cap, req), `respond` = function(req = raw(0)) uwrosv2_call_record("module.call.respond", cap, req), `result` = function(req = raw(0)) uwrosv2_call_record("module.call.result", cap, req), `acknowledge` = function(req = raw(0)) uwrosv2_call_record("module.call.acknowledge", cap, req), `cancel` = function(req = raw(0)) uwrosv2_call_record("module.call.cancel", cap, req))
+uwrosv2_has_domain <- function(n) is.character(n) && length(n) == 1L && !is.na(n) && nzchar(n) && !grepl(",", n, fixed=TRUE) && grepl(paste0(",", n, ","), uwrosv2_domains_csv, fixed=TRUE)
+uwrosv2_has_operation <- function(n) is.character(n) && length(n) == 1L && !is.na(n) && nzchar(n) && !grepl(",", n, fixed=TRUE) && grepl(paste0(",", n, ","), uwrosv2_ops_csv, fixed=TRUE)
+uwrosv2_has_schema <- function(n) is.character(n) && length(n) == 1L && !is.na(n) && nzchar(n) && !grepl(",", n, fixed=TRUE) && grepl(paste0(",", n, ","), uwrosv2_schemas_csv, fixed=TRUE)
+uwrosv2_tf2_compose <- function(ap, aq, bp, bq) {
+  px <- bp[1]; py <- bp[2]; pz <- bp[3]
+  ax <- aq[1]; ay <- aq[2]; az <- aq[3]; aw <- aq[4]
+  bx <- bq[1]; by <- bq[2]; bz <- bq[3]; bw <- bq[4]
+  cx <- ay*pz - az*py + aw*px; cy <- az*px - ax*pz + aw*py; cz <- ax*py - ay*px + aw*pz
+  list(
+    pos = c(ap[1]+px+2.0*(ay*cz-az*cy), ap[2]+py+2.0*(az*cx-ax*cz), ap[3]+pz+2.0*(ax*cy-ay*cx)),
+    quat = c(aw*bx+ax*bw+ay*bz-az*by, aw*by-ax*bz+ay*bw+az*bx, aw*bz+ax*by-ay*bx+az*bw, aw*bw-ax*bx-ay*by-az*bz)
+  )
+}
+uwrosv2_valid_utf8_raw <- function(b, forbid_nul = FALSE) {
+  if (!is.raw(b)) return(FALSE)
+  n <- length(b)
+  if (n == 0L) return(TRUE)
+  bi <- as.integer(b)
+  i <- 1L
+  while (i <= n) {
+    b0 <- bi[i]
+    if (b0 < 128L) {
+      if (forbid_nul && b0 == 0L) return(FALSE)
+      i <- i + 1L
+    } else if (b0 >= 194L && b0 <= 223L) {
+      if (i + 1L > n || bitwAnd(bi[i + 1L], 192L) != 128L) return(FALSE)
+      i <- i + 2L
+    } else if (b0 >= 224L && b0 <= 239L) {
+      if (i + 2L > n) return(FALSE)
+      b1 <- bi[i + 1L]; b2 <- bi[i + 2L]
+      if (bitwAnd(b1, 192L) != 128L || bitwAnd(b2, 192L) != 128L) return(FALSE)
+      if ((b0 == 224L && b1 < 160L) || (b0 == 237L && b1 > 159L)) return(FALSE)
+      i <- i + 3L
+    } else if (b0 >= 240L && b0 <= 244L) {
+      if (i + 3L > n) return(FALSE)
+      b1 <- bi[i + 1L]; b2 <- bi[i + 2L]; b3 <- bi[i + 3L]
+      if (bitwAnd(b1, 192L) != 128L || bitwAnd(b2, 192L) != 128L || bitwAnd(b3, 192L) != 128L) return(FALSE)
+      if ((b0 == 240L && b1 < 144L) || (b0 == 244L && b1 > 143L)) return(FALSE)
+      i <- i + 4L
+    } else {
+      return(FALSE)
+    }
+  }
+  TRUE
+}
+uwrosv2_to_utf8_raw <- function(s, forbid_nul = FALSE) {
+  if (is.raw(s)) {
+    if (!uwrosv2_valid_utf8_raw(s, forbid_nul)) stop("invalid UTF-8")
+    return(s)
+  }
+  if (!is.character(s) || length(s) != 1L || is.na(s)) stop("invalid UTF-8")
+  b <- tryCatch(charToRaw(enc2utf8(s)), error = function(e) NULL)
+  if (is.null(b) || !uwrosv2_valid_utf8_raw(b, forbid_nul)) stop("invalid UTF-8")
+  b
+}
+uwrosv2_read_u32 <- function(bi, off, be = FALSE) {
+  if (be) as.numeric(bi[off]) * 16777216.0 + as.numeric(bi[off + 1L]) * 65536.0 + as.numeric(bi[off + 2L]) * 256.0 + as.numeric(bi[off + 3L])
+  else as.numeric(bi[off]) + as.numeric(bi[off + 1L]) * 256.0 + as.numeric(bi[off + 2L]) * 65536.0 + as.numeric(bi[off + 3L]) * 16777216.0
+}
+uwrosv2_cdr_check_tail <- function(tail, ending, total) {
+  left <- total - ending
+  exp_tail <- bitwAnd(4L - bitwAnd(as.integer(ending) - 4L, 3L), 3L)
+  left >= 0 && left <= 3 && tail == left && (tail == 0L || tail == exp_tail)
+}
+uwrosv2_ros1_encode_string <- function(s) {
+  b <- uwrosv2_to_utf8_raw(s, FALSE)
+  c(writeBin(as.integer(length(b)), raw(), size=4L, endian="little"), b)
+}
+uwrosv2_ros1_decode_string_raw <- function(b) {
+  if (!is.raw(b) || length(b) < 4L) return(NULL)
+  bi <- as.integer(b[1:4])
+  n <- uwrosv2_read_u32(bi, 1L, FALSE)
+  if (n != length(b) - 4L) return(NULL)
+  p <- if (n > 0) b[5:(4L + as.integer(n))] else raw(0)
+  if (!uwrosv2_valid_utf8_raw(p, FALSE)) return(NULL)
+  p
+}
+uwrosv2_ros1_decode_string <- function(b) {
+  p <- uwrosv2_ros1_decode_string_raw(b)
+  if (is.null(p)) return(NULL)
+  if (any(p == as.raw(0L))) return(p)
+  s <- rawToChar(p); Encoding(s) <- "UTF-8"; s
+}
+uwrosv2_ros1_decode_set_bool_req <- function(b) {
+  if (!is.raw(b) || length(b) != 1L) return(NULL)
+  v <- as.integer(b[1])
+  if (v > 1L) return(NULL)
+  v != 0L
+}
+uwrosv2_ros1_decode_set_bool_resp <- function(b) {
+  if (!is.raw(b) || length(b) < 5L) return(NULL)
+  bi <- as.integer(b[1:5])
+  if (bi[1] > 1L) return(NULL)
+  n <- uwrosv2_read_u32(bi, 2L, FALSE)
+  if (n != length(b) - 5L) return(NULL)
+  p <- if (n > 0) b[6:(5L + as.integer(n))] else raw(0)
+  if (!uwrosv2_valid_utf8_raw(p, FALSE)) return(NULL)
+  msg <- if (any(p == as.raw(0L))) p else { s <- rawToChar(p); Encoding(s) <- "UTF-8"; s }
+  list(success = (bi[1] != 0L), message = msg, message_raw = p)
+}
+uwrosv2_ros1_encode_twist <- function(lin, ang) {
+  writeBin(as.double(c(lin, ang)), raw(), size=8L, endian="little")
+}
+uwrosv2_cdr1_encode_string <- function(be, s) {
+  hdr <- as.raw(c(0L, if (be) 0L else 1L, 0L, 0L))
+  e <- if (be) "big" else "little"
+  b <- uwrosv2_to_utf8_raw(s, TRUE)
+  c(hdr, writeBin(as.integer(length(b) + 1L), raw(), size=4L, endian=e), b, as.raw(0L))
+}
+uwrosv2_cdr1_decode_string <- function(b) {
+  if (!is.raw(b) || length(b) < 9L) return(NULL)
+  bi <- as.integer(b[1:8])
+  if (bi[1] != 0L || bi[2] > 1L || bi[3] != 0L || bi[4] > 3L) return(NULL)
+  be <- (bi[2] == 0L)
+  n <- uwrosv2_read_u32(bi, 5L, be)
+  ending <- 8.0 + n
+  if (n <= 0 || ending > length(b) || b[as.integer(ending)] != as.raw(0L) || !uwrosv2_cdr_check_tail(bi[4], ending, length(b))) return(NULL)
+  sl <- as.integer(n - 1)
+  p <- if (sl > 0L) b[9:(8L + sl)] else raw(0)
+  if (!uwrosv2_valid_utf8_raw(p, TRUE)) return(NULL)
+  s <- rawToChar(p); Encoding(s) <- "UTF-8"; s
+}
+uwrosv2_cdr1_encode_twist <- function(be, lin, ang) {
+  hdr <- as.raw(c(0L, if (be) 0L else 1L, 0L, 0L))
+  c(hdr, writeBin(as.double(c(lin, ang)), raw(), size=8L, endian=if (be) "big" else "little"))
+}
+uwrosv2_cdr1_decode_twist <- function(b) {
+  if (!is.raw(b) || length(b) != 52L) return(NULL)
+  bi <- as.integer(b[1:4])
+  if (bi[1] != 0L || bi[2] > 1L || bi[3] != 0L || bi[4] != 0L) return(NULL)
+  v <- readBin(b[5:52], "double", n=6L, size=8L, endian=if (bi[2] == 0L) "big" else "little")
+  list(linear = v[1:3], angular = v[4:6])
+}
+uwrosv2_cdr1_encode_add_two_ints_req <- function(be, a, b) {
+  hdr <- as.raw(c(0L, if (be) 0L else 1L, 0L, 0L))
+  e <- if (be) "big" else "little"
+  i64bytes <- function(v) {
+    v <- as.numeric(v)
+    hi <- floor(v / 4294967296.0) %% 4294967296.0
+    lo <- v %% 4294967296.0
+    lo_u <- as.raw(c(lo %% 256, floor(lo / 256) %% 256, floor(lo / 65536) %% 256, floor(lo / 16777216) %% 256))
+    hi_u <- as.raw(c(hi %% 256, floor(hi / 256) %% 256, floor(hi / 65536) %% 256, floor(hi / 16777216) %% 256))
+    raw8 <- c(lo_u, hi_u)
+    if (be) rev(raw8) else raw8
+  }
+  c(hdr, i64bytes(a), i64bytes(b))
+}
+uwrosv2_cdr1_decode_add_two_ints_req <- function(b) {
+  if (!is.raw(b) || length(b) != 20L) return(NULL)
+  bi <- as.integer(b)
+  if (bi[1] != 0L || bi[2] > 1L || bi[3] != 0L || bi[4] != 0L) return(NULL)
+  be <- (bi[2] == 0L)
+  dec_i64 <- function(off) {
+    lo <- uwrosv2_read_u32(bi, if (be) off + 4L else off, be)
+    hi <- uwrosv2_read_u32(bi, if (be) off else off + 4L, be)
+    if (hi >= 2147483648.0) hi <- hi - 4294967296.0
+    hi * 4294967296.0 + lo
+  }
+  c(dec_i64(5L), dec_i64(13L))
+}
+uwrosv2_cdr1_decode_set_bool_req <- function(b) {
+  if (!is.raw(b)) return(NULL)
+  len <- length(b)
+  if (len != 5L && len != 8L) return(NULL)
+  bi <- as.integer(b)
+  if (bi[1] != 0L || bi[2] > 1L || bi[3] != 0L) return(NULL)
+  tail <- bi[4]
+  ok_len <- (len == 5L && tail == 0L) || (len == 8L && (tail == 0L || tail == 3L) && bi[6] == 0L && bi[7] == 0L && bi[8] == 0L)
+  if (!ok_len || bi[5] > 1L) return(NULL)
+  bi[5] != 0L
+}
+uwrosv2_cdr1_decode_set_bool_resp <- function(b) {
+  if (!is.raw(b) || length(b) < 13L) return(NULL)
+  bi <- as.integer(b[1:12])
+  if (bi[1] != 0L || bi[2] > 1L || bi[3] != 0L || bi[4] > 3L || bi[5] > 1L || bi[6] != 0L || bi[7] != 0L || bi[8] != 0L) return(NULL)
+  be <- (bi[2] == 0L)
+  n <- uwrosv2_read_u32(bi, 9L, be)
+  ending <- 12.0 + n
+  if (n <= 0 || ending > length(b) || b[as.integer(ending)] != as.raw(0L) || !uwrosv2_cdr_check_tail(bi[4], ending, length(b))) return(NULL)
+  sl <- as.integer(n - 1)
+  p <- if (sl > 0L) b[13:(12L + sl)] else raw(0)
+  if (!uwrosv2_valid_utf8_raw(p, TRUE)) return(NULL)
+  s <- rawToChar(p); Encoding(s) <- "UTF-8"
+  list(success = (bi[5] != 0L), message = s)
+}

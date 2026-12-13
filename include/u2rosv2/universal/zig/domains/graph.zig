@@ -1,4 +1,6 @@
-//! ROSv2 graph imports generated from src/abi/contract.json.
+//! ROSv2 graph imports and safe slice wrappers generated from src/abi/contract.json.
+
+pub const RecordResult = struct { status: u32, written: usize, capability: u64 = 0 };
 
 const raw = struct {
     extern "uwvm_ros_v2" fn @"graph.snapshot"(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64) u32;
@@ -29,6 +31,14 @@ const raw = struct {
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const snapshot = raw.@"graph.snapshot";
+pub fn snapshotRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"graph.snapshot"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// graph.watch. Exact filtered discovery through an explicitly owned observer node and context;
 /// observer node profile and actual parent context must match, with counted attachment capacity and
@@ -55,3 +65,11 @@ pub const snapshot = raw.@"graph.snapshot";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const watch = raw.@"graph.watch";
+pub fn watchRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"graph.watch"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}

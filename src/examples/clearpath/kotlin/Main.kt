@@ -1,9 +1,134 @@
+// Complete clearpath Kotlin (TeaVM) guest example exercising ObservationRecord, DriverEnvelope, and RobotClient.
 package example
-import u2rosv2.platform.clearpath.Observation
-private fun check(data: ByteArray) {
-    if (Observation.readBits_state(data, data.size) != 3L) error("state")
-    if (Observation.readBits_state(data, data.size - 1) != null) error("trunc")
+
+import u2rosv2.platform.clearpath.*
+
+private val wsGuest = byteArrayOf(0x01.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte())
+private val wsWire = byteArrayOf(0x00.toByte(), 0x01.toByte(), 0x00.toByte(), 0x00.toByte(), 0x01.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte())
+private val wsBad = byteArrayOf(0x00.toByte(), 0x01.toByte(), 0x00.toByte(), 0x00.toByte(), 0x01.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte())
+
+private fun checkObs(frame: ByteArray) {
+    val expected = Robot.ObservationRecord.sample()
+    val actual = Robot.ObservationRecord.decode(frame) ?: error("decode")
+    if (Robot.ObservationRecord.decode(frame.copyOf(frame.size - 1)) != null) error("trunc")
+    if (actual.state != expected.state) error("state")
 }
+
 fun main() {
-    check(Observation.sampleFrame())
+    val sf = Robot.sampleFrame()
+    checkObs(sf)
+    val reenc = ByteArray(1)
+    val rn = Robot.ObservationRecord.sample().encode(reenc)
+    if (rn != sf.size || !reenc.contentEquals(sf)) error("encode")
+
+    val payload = byteArrayOf(0x11.toByte(), 0x22.toByte(), 0x33.toByte(), 0x44.toByte())
+    val env = ByteArray(12)
+    if (Robot.DriverEnvelope.encodeCommand(42L, payload, env) != 12) error("env enc")
+    val seq = Robot.DriverEnvelope.decodeFeedbackSeq(env)
+    val back = Robot.DriverEnvelope.decodeFeedbackPayload(env) ?: error("env dec")
+    if (seq != 42L || !back.contentEquals(payload)) error("env cmp")
+    if (Robot.DriverEnvelope.decodeFeedbackPayload(ByteArray(7)) != null) error("short")
+
+    val client = KotlinRobotClient(0, 0L)
+    if (client.version() != Robot.DEFAULT_VERSION) error("version")
+    if (client.profile() != Robot.DEFAULT_PROFILE_ID) error("profile")
+    val gbuf = ByteArray(72)
+    val wbuf = ByteArray(76)
+    val gw = client.decodeWire(33557060, false, wsWire, gbuf)
+    if (gw != wsGuest.size || !gbuf.copyOf(gw).contentEquals(wsGuest)) error("decodeWire")
+    val ww = client.encodeWire(33557060, false, gbuf.copyOf(gw), wbuf)
+    if (ww != wsWire.size || !wbuf.copyOf(ww).contentEquals(wsWire)) error("encodeWire")
+    if (client.decodeWire(33557060, false, wsBad, gbuf) >= 0) error("badWire")
+    if (KotlinDomainSpec.dof != 4 || KotlinDomainSpec.controlHz != 100 || Robot.CLEARPATH_DOCK_IDLE != 0) error("dom_meta")
+    if (client.wireTypeCount != 96 || client.officialRecordCount != 96 || client.routeCount != 1240) error("parity")
+    if (client.hasOfficialRecord("__wros_nonexistent__") || client.hasRoute("/__wros_nonexistent__")) error("neg")
+    if (!client.hasOfficialRecord("action_msgs/msg/GoalInfo")) error("rec")
+    if (!client.hasRoute("/autonomy_api/v1_3/appliance/pallet_pose")) error("route")
+    if (!client.hasNativeMethod("PlatformController::SetStopStatus") || client.hasNativeMethod("__wros_nonexistent__")) error("nm")
+    if (!client.hasNativeGroup("clearpath_platform_msgs")) error("ng")
+    run {
+        val sub = KotlinClearpathPlatformModeClient(client)
+        val cmd = Robot.ClearpathPlatformModeCmd.sample()
+        val bad = Robot.ClearpathPlatformModeCmd.sample(); bad.platformModeCode = 44
+        val w24 = ByteArray(24); val rb = ByteArray(32)
+        if (bad.validate() || bad.encode(w24) >= 0) error("bad_val")
+        if (sub.configureSafetyAndDriveMode(bad, rb) != -22 || sub.nextSeq != 1L) error("sub_bad")
+        if (!cmd.validate() || cmd.encode(w24) != 24) error("cmd_enc")
+        val dec = Robot.ClearpathPlatformModeCmd.decode(w24) ?: error("cmd_dec")
+        if (dec.platformModeCode != cmd.platformModeCode) error("cmp")
+        if (Robot.ClearpathPlatformModeCmd.decode(w24.copyOf(23)) != null) error("trunc24")
+        w24[0] = (w24[0].toInt() xor 0xff).toByte()
+        if (Robot.ClearpathPlatformModeCmd.decode(w24) != null) error("magic24")
+        if (sub.configureSafetyAndDriveMode(cmd, rb) >= 0 || sub.nextSeq != 2L) error("sub_ok")
+    }
+    run {
+        val sub = KotlinClearpathDriveMotionClient(client)
+        val cmd = Robot.ClearpathCmdVelDriveCmd.sample()
+        val bad = Robot.ClearpathCmdVelDriveCmd.sample(); bad.kinematicsMode = 20
+        val w24 = ByteArray(24); val rb = ByteArray(32)
+        if (bad.validate() || bad.encode(w24) >= 0) error("bad_val")
+        if (sub.publishVelocityTwist(bad, rb) != -22 || sub.nextSeq != 1L) error("sub_bad")
+        if (!cmd.validate() || cmd.encode(w24) != 24) error("cmd_enc")
+        val dec = Robot.ClearpathCmdVelDriveCmd.decode(w24) ?: error("cmd_dec")
+        if (dec.kinematicsMode != cmd.kinematicsMode) error("cmp")
+        if (Robot.ClearpathCmdVelDriveCmd.decode(w24.copyOf(23)) != null) error("trunc24")
+        w24[0] = (w24[0].toInt() xor 0xff).toByte()
+        if (Robot.ClearpathCmdVelDriveCmd.decode(w24) != null) error("magic24")
+        if (sub.publishVelocityTwist(cmd, rb) >= 0 || sub.nextSeq != 2L) error("sub_ok")
+    }
+    run {
+        val sub = KotlinClearpathDockLightingClient(client)
+        val cmd = Robot.ClearpathDockLightCmd.sample()
+        val bad = Robot.ClearpathDockLightCmd.sample(); bad.dockActionCode = 30
+        val w24 = ByteArray(24); val rb = ByteArray(32)
+        if (bad.validate() || bad.encode(w24) >= 0) error("bad_val")
+        if (sub.triggerDockAndLights(bad, rb) != -22 || sub.nextSeq != 1L) error("sub_bad")
+        if (!cmd.validate() || cmd.encode(w24) != 24) error("cmd_enc")
+        val dec = Robot.ClearpathDockLightCmd.decode(w24) ?: error("cmd_dec")
+        if (dec.dockActionCode != cmd.dockActionCode) error("cmp")
+        if (Robot.ClearpathDockLightCmd.decode(w24.copyOf(23)) != null) error("trunc24")
+        w24[0] = (w24[0].toInt() xor 0xff).toByte()
+        if (Robot.ClearpathDockLightCmd.decode(w24) != null) error("magic24")
+        if (sub.triggerDockAndLights(cmd, rb) >= 0 || sub.nextSeq != 2L) error("sub_ok")
+    }
+    run {
+        val sub = KotlinClearpathBmsTelemetryClient(client)
+        val cmd = Robot.ClearpathBmsTelemetry.sample()
+        val bad = Robot.ClearpathBmsTelemetry.sample(); bad.dockStateCode = 77
+        val w24 = ByteArray(24); val rb = ByteArray(32)
+        if (bad.validate() || bad.encode(w24) >= 0) error("bad_val")
+        if (sub.decodeDockAndBattery(bad, rb) != -22 || sub.nextSeq != 1L) error("sub_bad")
+        if (!cmd.validate() || cmd.encode(w24) != 24) error("cmd_enc")
+        val dec = Robot.ClearpathBmsTelemetry.decode(w24) ?: error("cmd_dec")
+        if (dec.dockStateCode != cmd.dockStateCode) error("cmp")
+        if (Robot.ClearpathBmsTelemetry.decode(w24.copyOf(23)) != null) error("trunc24")
+        w24[0] = (w24[0].toInt() xor 0xff).toByte()
+        if (Robot.ClearpathBmsTelemetry.decode(w24) != null) error("magic24")
+        if (sub.decodeDockAndBattery(cmd, rb) >= 0 || sub.nextSeq != 2L) error("sub_ok")
+    }
+    val bw1 = ByteArray(24); val bw3 = ByteArray(24)
+    val b1 = Robot.ClearpathCmdVelDriveCmd.sample(); val b3 = Robot.ClearpathBmsTelemetry.sample()
+    if (b1.encode(bw1) != 24 || b3.encode(bw3) != 24) error("batch48")
+    if (client.agpPageCount(48L, 24) != 2L) error("agp_cnt")
+    val ap0 = ByteArray(48); val ap1 = ByteArray(48)
+    if (client.encodeAgpPage(1, 48L, 0, bw1, ap0) != 48 || client.encodeAgpPage(1, 48L, 24, bw3, ap1) != 48) error("ap_enc")
+    if (client.encodeAgpPage(1, 48L, 25, bw1, ap0) >= 0) error("ap_ovf")
+    val dp0 = client.decodeAgpPage(ap0) ?: error("ap_dec0")
+    val dp1 = client.decodeAgpPage(ap1) ?: error("ap_dec1")
+    if (dp0.flags != 1 || dp0.totalLen != 48L || dp0.payload.size != 24 || dp1.pageOffset != 24) error("ap_hdr")
+    val d1 = Robot.ClearpathCmdVelDriveCmd.decode(dp0.payload) ?: error("d1")
+    val d3 = Robot.ClearpathBmsTelemetry.decode(dp1.payload) ?: error("d3")
+    if (d1.kinematicsMode != b1.kinematicsMode || d3.dockStateCode != b3.dockStateCode) error("reasm")
+    if (client.decodeAgpPage(ap0.copyOf(23)) != null) error("agp short")
+    ap0[0] = 0x42.toByte()
+    if (client.decodeAgpPage(ap0) != null) error("agp magic")
+    if (client.mujocoSubmitBytes != 288 || !client.mujocoAdmitTargetMrad(500) || client.mujocoAdmitTargetMrad(2000)) error("mj_meta")
+    if (client.mujocoComputePdMilli(500, 100, 200) != 780 || client.mujocoComputePdMilli(-500, 100, 200) != -1000) error("mj_pd")
+    val mjBuf = ByteArray(288)
+    if (client.mujocoEncodeDriverSubmit(7L, 1000000L, 2000, mjBuf) >= 0) error("mj_rej")
+    if (client.mujocoEncodeDriverSubmit(7L, 1000000L, 500, mjBuf) != 288 || (mjBuf[262].toInt() and 0xff) != 0xe0 || (mjBuf[263].toInt() and 0xff) != 0x3f) error("mj_enc")
+    val mjR40 = ByteArray(40); mjR40[8] = 16.toByte(); mjR40[16] = 7.toByte()
+    val mjDec = client.mujocoDecodeDriverResult(mjR40) ?: error("mj_dec")
+    if (mjDec.remoteStatus != 0L || mjDec.bodyLen != 16L || mjDec.echoedSeq != 7L) error("mj_dec_v")
+    if (client.mujocoDecodeDriverResult(mjR40.copyOf(23)) != null) error("mj_short")
 }

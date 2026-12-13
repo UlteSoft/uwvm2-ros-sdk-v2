@@ -1,6 +1,6 @@
 {
   "id": "clearpath",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.clearpath.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -22,5 +22,134 @@
         "sha256": "de991e17e3311d74dfd558af9edd045c62b490488a8d770d20d784119f80c6da"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.clearpath.v1",
+    "default_version": 132864,
+    "default_profile_id": 2557357624,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 6,
+    "wire_type_count": 96,
+    "official_record_count": 96,
+    "official_constant_count": 326,
+    "route_count": 1240,
+    "route_sample_count": 16,
+    "feedback_route_count": 514,
+    "command_route_count": 726,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "PlatformController::SetStopStatus",
+      "PlatformController::SendCmdVel",
+      "PlatformController::SetLights",
+      "PlatformController::SetFanControl",
+      "DockClient::UndockGoal",
+      "DockClient::DockGoal",
+      "DockClient::GetDockState",
+      "BmsMonitor::GetBatteryState",
+      "PowerMonitor::GetPowerState",
+      "MotorDriver::GetMotorFeedback",
+      "DriveCalibrator::SetWheelRadius",
+      "Diagnostics::GetSystemStatus",
+      "DockClient::CancelDock",
+      "PowerMonitor::GetChargerStatus",
+      "MotorDriver::GetMotorTemp",
+      "EstopClient::ClearEstop"
+    ],
+    "native_groups": [
+      "clearpath_platform_msgs",
+      "clearpath_dock_msgs",
+      "clearpath_motor_msgs"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 96,
+      "catalog_record_count": 96,
+      "cdr_record_count": 0,
+      "total_constants": 326,
+      "total_routes": 1240,
+      "services_count": 10,
+      "actions_count": 2,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "clearpath_platform_msgs",
+        "clearpath_dock_msgs",
+        "clearpath_motor_msgs"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "husky_description/urdf/base.urdf.xacro",
+      "joint": "joint_front_left_wheel",
+      "actuator": "",
+      "actuation": "urdf-joint-effort",
+      "nq": 11,
+      "nv": 10,
+      "nu": 0,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 1246,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Clearpath Robotics Platform + Dock ROS 2 SDK",
+      "protocol": "ROS1 / ROS2 DDS XCDR1",
+      "dof": 4,
+      "control_hz": 100,
+      "enums": [
+        "CLEARPATH_DOCK_IDLE",
+        "CLEARPATH_DOCK_CHARGING",
+        "CLEARPATH_DRIVE_CMD_VEL",
+        "CLEARPATH_ESTOP_ACTIVE",
+        "CLEARPATH_LIGHT_NORMAL",
+        "CLEARPATH_LIGHT_NAVIGATE",
+        "CLEARPATH_LIGHT_ERROR",
+        "CLEARPATH_STOP_CLEAR"
+      ],
+      "records": [
+        "ClearpathPlatformModeCmd",
+        "ClearpathCmdVelDriveCmd",
+        "ClearpathDockLightCmd",
+        "ClearpathBmsTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "ClearpathPlatformModeClient",
+          "method": "configure_safety_and_drive_mode",
+          "record": "ClearpathPlatformModeCmd",
+          "route_kind": "command",
+          "upstream_api": "clearpath_platform_msgs::msg::StopStatus"
+        },
+        {
+          "class": "ClearpathDriveMotionClient",
+          "method": "publish_velocity_twist",
+          "record": "ClearpathCmdVelDriveCmd",
+          "route_kind": "command",
+          "upstream_api": "geometry_msgs::msg::TwistStamped"
+        },
+        {
+          "class": "ClearpathDockLightingClient",
+          "method": "trigger_dock_and_lights",
+          "record": "ClearpathDockLightCmd",
+          "route_kind": "command",
+          "upstream_api": "clearpath_platform_msgs::msg::Lights"
+        },
+        {
+          "class": "ClearpathBmsTelemetryClient",
+          "method": "decode_dock_and_battery",
+          "record": "ClearpathBmsTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "clearpath_dock_msgs::msg::DockState"
+        }
+      ]
+    }
   }
 }

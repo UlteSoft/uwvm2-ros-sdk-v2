@@ -1,26 +1,26 @@
-#include <uwrosv2/realman/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x01,
-    0x02
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x01, 0x02,
-    0x02
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { uint16_t v = 0;
-      if (!uwrosv2_realman_read_joint_error(buf, sz, 1, &v) || v != 258) __builtin_trap();
-      if (uwrosv2_realman_read_joint_error(buf, sz - 1, 1, &v)) __builtin_trap(); }
-    { uint8_t v = 0;
-      if (!uwrosv2_realman_read_dof(buf, sz, &v) || v != 2) __builtin_trap();
-      if (uwrosv2_realman_read_dof(buf, sz - 1, &v)) __builtin_trap(); }
-}
+// Complete realman Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/realman/Robot.h>
+
 void _start(void) {
-    UWRObsRealman *obj = [UWRObsRealman create];
-    if (!obj || [UWRObsRealman sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsRealman *obsObj = [UWRObsRealman create];
+    if (!obsObj || [UWRObsRealman sampleSize] != 13u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotRealman hostVersion] != [UWRRobotRealman defaultVersion]) __builtin_trap();
+    if ([UWRRobotRealman hostProfile] != [UWRRobotRealman defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotRealman verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotRealman verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotRealman verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotRealman wireTypeCount] != 1u || [UWRRobotRealman officialRecordCount] != 18u || [UWRRobotRealman routeCount] != 3u) __builtin_trap();
+    if ([UWRRobotRealman hasOfficialRecord:"rm_ros_interfaces/Jointerrorcode"] != 1) __builtin_trap();
+    if ([UWRRobotRealman hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoRealman hasNativeMethod:"RM_Arm::rm_create_robot_arm"] != 1 || [UWRMujocoRealman hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotRealman verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoRealman verifyProtocol] != 1 || [UWRMujocoRealman submitBytes] != 288u) __builtin_trap();
+    if ([UWRRealmanArmStateClient validateSample] != 1 || [UWRRealmanArmStateClient setArmPowerAndCollisionDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRRealmanCanfdMoveClient validateSample] != 1 || [UWRRealmanCanfdMoveClient sendMovejCanfdDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRRealmanForceGripperClient validateSample] != 1 || [UWRRealmanForceGripperClient pickGripperAndZeroForceDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRRealmanRealtimeTelemetryClient validateSample] != 1 || [UWRRealmanRealtimeTelemetryClient decodeJointErrorAndStateDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

@@ -1,4 +1,6 @@
-//! ROSv2 driver imports generated from src/abi/contract.json.
+//! ROSv2 driver imports and safe slice wrappers generated from src/abi/contract.json.
+
+pub const RecordResult = struct { status: u32, written: usize, capability: u64 = 0 };
 
 const raw = struct {
     extern "uwvm_ros_v2" fn @"driver.connect"(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64) u32;
@@ -29,6 +31,14 @@ const raw = struct {
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const connect = raw.@"driver.connect";
+pub fn connectRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"driver.connect"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// driver.describe. Read detached session metadata only; never pump packets, infer physical safety,
 /// restart a driver or replenish authority.
@@ -52,6 +62,14 @@ pub const connect = raw.@"driver.connect";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const describe = raw.@"driver.describe";
+pub fn describeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"driver.describe"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// driver.disconnect. Release this connection and erase retained buffers. Best-effort release and local
 /// descriptor closure never terminate a shared driver. Independent receiver expiry remains mandatory.
@@ -74,6 +92,14 @@ pub const describe = raw.@"driver.describe";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const disconnect = raw.@"driver.disconnect";
+pub fn disconnectRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"driver.disconnect"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// driver.result. Receive an exact sequence and incarnation-bound result. Failed guest delivery retains
 /// bytes. Timeout after send fences the session with effect_unknown; never retry a non-idempotent
@@ -98,6 +124,14 @@ pub const disconnect = raw.@"driver.disconnect";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. The response record contains the driver's status and payload.
 pub const result = raw.@"driver.result";
+pub fn resultRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"driver.result"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// driver.submit. Submit one bounded fixed-contract request. Exact in-flight retry returns its receipt
 /// without resending. Changed bytes or deadline conflict; submission is local transport acceptance,
@@ -122,3 +156,11 @@ pub const result = raw.@"driver.result";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const submit = raw.@"driver.submit";
+pub fn submitRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"driver.submit"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}

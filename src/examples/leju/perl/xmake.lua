@@ -1,10 +1,15 @@
-set_project("leju-observation")
+-- leju perl robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("leju-perl-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("leju-observation")
+target("leju-perl-robot")
     set_kind("binary")
-    set_language("perl")
-    set_ros_platform("leju")
+    set_wros_language("perl")
+    set_wros_platform("leju")
     set_wros_entry("main.pl")
     add_files("main.pl")
     set_wros_test_queries("perl-runtime")

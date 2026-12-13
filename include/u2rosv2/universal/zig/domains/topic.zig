@@ -1,4 +1,6 @@
-//! ROSv2 topic imports generated from src/abi/contract.json.
+//! ROSv2 topic imports and safe slice wrappers generated from src/abi/contract.json.
+
+pub const RecordResult = struct { status: u32, written: usize, capability: u64 = 0 };
 
 const raw = struct {
     extern "uwvm_ros_v2" fn @"topic.acknowledge"(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64) u32;
@@ -33,6 +35,14 @@ const raw = struct {
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const acknowledge = raw.@"topic.acknowledge";
+pub fn acknowledgeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"topic.acknowledge"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// topic.describe. Owned node, resolved endpoint/type/direction and profile, with optional cached
 /// actual provider incarnation and native identity. Metadata is copied from the same retained endpoint;
@@ -56,6 +66,14 @@ pub const acknowledge = raw.@"topic.acknowledge";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const describe = raw.@"topic.describe";
+pub fn describeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"topic.describe"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// topic.open. Create exactly one publisher or subscription role. Creation is asynchronous: explicit
 /// monotonically increasing key and finite absolute steady deadline; response is a request receipt, not
@@ -82,6 +100,14 @@ pub const describe = raw.@"topic.describe";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const open = raw.@"topic.open";
+pub fn openRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"topic.open"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// topic.publish. Reserve and validate complete message before acceptance; acceptance is not remote
 /// delivery.
@@ -104,6 +130,14 @@ pub const open = raw.@"topic.open";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const publish = raw.@"topic.publish";
+pub fn publishRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"topic.publish"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// topic.release. Cancel exactly the owned borrow while retaining the original record. This is not
 /// service-request cancellation or endpoint close. Cleanup uses pre-reserved capacity and is not
@@ -128,6 +162,14 @@ pub const publish = raw.@"topic.publish";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const release = raw.@"topic.release";
+pub fn releaseRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"topic.release"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// topic.reserve. Explicit two-phase receive: independently authorize the exact consumer endpoint,
 /// retain the original native record and deliver a bounded detached copy without acknowledgement.
@@ -153,6 +195,14 @@ pub const release = raw.@"topic.release";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. The reservation remains owned until acknowledgement or release.
 pub const reserve = raw.@"topic.reserve";
+pub fn reserveRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"topic.reserve"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// topic.take. Receive one source record without consuming on invalid/short output.
 /// The caller must belong to the capability's environment. The deployment must expose topic.take and
@@ -173,3 +223,11 @@ pub const reserve = raw.@"topic.reserve";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const take = raw.@"topic.take";
+pub fn takeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"topic.take"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}

@@ -1,6 +1,6 @@
 {
   "id": "hello_robot",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.hello_robot.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -52,5 +52,178 @@
         "sha256": "bd6811a48ac4b89939befbd481f05141367021e67c137ebbb229f75a842edcab"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.hello_robot.v1",
+    "default_version": 512,
+    "default_profile_id": 2260725097,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 175,
+    "wire_type_count": 120,
+    "official_record_count": 120,
+    "official_constant_count": 103,
+    "route_count": 9280,
+    "route_sample_count": 16,
+    "feedback_route_count": 416,
+    "command_route_count": 8864,
+    "rt_op_count": 0,
+    "native_method_count": 168,
+    "native_methods": [
+      "AbstractRobotClient.at_goal",
+      "AbstractRobotClient.execute_trajectory",
+      "AbstractRobotClient.get_base_pose",
+      "AbstractRobotClient.get_pose_graph",
+      "AbstractRobotClient.get_robot_model",
+      "AbstractRobotClient.in_manipulation_mode",
+      "AbstractRobotClient.in_navigation_mode",
+      "AbstractRobotClient.last_motion_failed",
+      "AbstractRobotClient.move_base_to",
+      "AbstractRobotClient.move_to_manip_posture",
+      "AbstractRobotClient.move_to_nav_posture",
+      "AbstractRobotClient.reset",
+      "AbstractRobotClient.start",
+      "AbstractRobotClient.switch_to_navigation_mode",
+      "Arm.follow_trajectory",
+      "Arm.get_soft_motion_limits",
+      "Arm.get_trajectory_time_remaining",
+      "Arm.get_trajectory_ts",
+      "Arm.home",
+      "Arm.is_trajectory_active",
+      "Arm.motor_current_to_translate_force",
+      "Arm.motor_rad_to_translate",
+      "Arm.motor_rad_to_translate_m",
+      "Arm.move_by",
+      "Arm.move_to",
+      "Arm.pretty_print",
+      "Arm.pull_status",
+      "Arm.push_command",
+      "Arm.set_soft_motion_limit_max",
+      "Arm.set_soft_motion_limit_min",
+      "Arm.set_soft_motion_limits",
+      "Arm.set_velocity",
+      "Arm.startup",
+      "Arm.step_sentry",
+      "Arm.stop",
+      "Arm.stop_trajectory",
+      "Arm.translate_force_to_motor_current",
+      "Arm.translate_m_to_motor_rad",
+      "Arm.translate_to_motor_rad",
+      "Arm.update_trajectory",
+      "Base.check_deprecated_contact_model",
+      "Base.contact_thresh_to_motor_current",
+      "Base.enable_freewheel_mode",
+      "Base.enable_pos_incr_mode",
+      "Base.follow_trajectory",
+      "Base.get_trajectory_time_remaining",
+      "Base.get_trajectory_ts",
+      "Base.is_trajectory_active",
+      "Base.motor_current_to_rotation_effort_pct",
+      "Base.motor_current_to_rotation_pseudo_N",
+      "Base.motor_current_to_rotation_torque",
+      "Base.motor_current_to_translate_effort_pct",
+      "Base.motor_current_to_translation_force",
+      "Base.motor_current_to_translation_pseudo_N",
+      "Base.motor_rad_to_rotate",
+      "Base.motor_rad_to_translate",
+      "Base.pretty_print",
+      "Base.pull_status",
+      "Base.pull_status_async",
+      "Base.push_command",
+      "Base.reset_odometry",
+      "Base.rotate_by",
+      "Base.rotate_to_motor_rad",
+      "Base.rotation_effort_pct_to_motor_current"
+    ],
+    "native_groups": [
+      "vendor_native"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 120,
+      "catalog_record_count": 120,
+      "cdr_record_count": 0,
+      "total_constants": 103,
+      "total_routes": 9280,
+      "services_count": 16,
+      "actions_count": 5,
+      "native_method_count": 168,
+      "rt_op_count": 0,
+      "native_groups": [
+        "vendor_native"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "joint_head_pan",
+      "actuator": "head_pan",
+      "actuation": "actuator",
+      "nq": 31,
+      "nv": 29,
+      "nu": 8,
+      "direct_steps": 128,
+      "direct_final_pos_urad": -7162,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Hello Robot Stretch Body / Stretch ROS 2 SDK",
+      "protocol": "Wacc P0 USB Binary + ROS2",
+      "dof": 5,
+      "control_hz": 100,
+      "enums": [
+        "STRETCH_RUNSTOP_OFF",
+        "STRETCH_RUNSTOP_ON",
+        "STRETCH_MODE_POSITION",
+        "STRETCH_MODE_NAVIGATION",
+        "STRETCH_MODE_TRAJECTORY",
+        "STRETCH_HOMED_TRUE",
+        "STRETCH_GRIPPER_CLOSE",
+        "STRETCH_GRIPPER_OPEN"
+      ],
+      "records": [
+        "StretchRunstopModeCmd",
+        "StretchMobileArmCmd",
+        "StretchDexWristGripperCmd",
+        "StretchRobotTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "StretchHomingModeClient",
+          "method": "home_and_set_runstop",
+          "record": "StretchRunstopModeCmd",
+          "route_kind": "command",
+          "upstream_api": "stretch_body.robot.Robot.home / switch_to_position_mode"
+        },
+        {
+          "class": "StretchBaseLiftArmClient",
+          "method": "move_base_lift_and_arm",
+          "record": "StretchMobileArmCmd",
+          "route_kind": "command",
+          "upstream_api": "stretch_body.robot.Robot.base / lift / arm"
+        },
+        {
+          "class": "StretchWristGripperHeadClient",
+          "method": "set_dex_wrist_and_gripper",
+          "record": "StretchDexWristGripperCmd",
+          "route_kind": "command",
+          "upstream_api": "stretch_body.end_of_arm.EndOfArm / Head"
+        },
+        {
+          "class": "StretchTelemetryClient",
+          "method": "unpack_wacc_status",
+          "record": "StretchRobotTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "Wacc_Protocol_P0.unpack_status / stretch_body.robot.Robot.get_status"
+        }
+      ]
+    }
   }
 }

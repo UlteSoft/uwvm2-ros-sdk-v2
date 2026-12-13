@@ -1,5 +1,5 @@
 /** Read-only projections of franka_msgs/Elbow. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["f64", 2, 0], // position
@@ -8,6 +8,8 @@ const fields = [
     ["f64", 2, 0], // commanded_velocity
     ["f64", 2, 0], // commanded_acceleration
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
 
 /** Read position from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_position(data, index) {

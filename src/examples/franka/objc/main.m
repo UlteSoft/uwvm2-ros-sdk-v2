@@ -1,45 +1,26 @@
-#include <uwrosv2/franka/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf2, 0x3f,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0xbf, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0xe8, 0xbf, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0x3f,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xd0, 0x3f, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0xf0, 0xbf, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xa0, 0x3f,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xb0, 0xbf, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0xc0, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xd0, 0xbf
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0x3f, 0xf2, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0xbf, 0xf0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xbf, 0xe8, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x3f, 0xf0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x3f, 0xd0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xbf, 0xf0, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x3f, 0xa0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0xbf, 0xb0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3f, 0xc0, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0xbf, 0xd0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { double v = 0;
-      if (!uwrosv2_franka_read_position(buf, sz, 1, &v) || v != -1.0) __builtin_trap();
-      if (uwrosv2_franka_read_position(buf, sz - 1, 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_franka_read_desired_position(buf, sz, 1, &v) || v != 1.0) __builtin_trap();
-      if (uwrosv2_franka_read_desired_position(buf, sz - 1, 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_franka_read_commanded_position(buf, sz, 1, &v) || v != -1.0) __builtin_trap();
-      if (uwrosv2_franka_read_commanded_position(buf, sz - 1, 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_franka_read_commanded_velocity(buf, sz, 1, &v) || v != -0.0625) __builtin_trap();
-      if (uwrosv2_franka_read_commanded_velocity(buf, sz - 1, 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_franka_read_commanded_acceleration(buf, sz, 1, &v) || v != -0.25) __builtin_trap();
-      if (uwrosv2_franka_read_commanded_acceleration(buf, sz - 1, 1, &v)) __builtin_trap(); }
-}
+// Complete franka Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/franka/Robot.h>
+
 void _start(void) {
-    UWRObsFranka *obj = [UWRObsFranka create];
-    if (!obj || [UWRObsFranka sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsFranka *obsObj = [UWRObsFranka create];
+    if (!obsObj || [UWRObsFranka sampleSize] != 84u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotFranka hostVersion] != [UWRRobotFranka defaultVersion]) __builtin_trap();
+    if ([UWRRobotFranka hostProfile] != [UWRRobotFranka defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotFranka verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotFranka verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotFranka verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotFranka wireTypeCount] != 172u || [UWRRobotFranka officialRecordCount] != 200u || [UWRRobotFranka routeCount] != 13431u) __builtin_trap();
+    if ([UWRRobotFranka hasOfficialRecord:"unique_identifier_msgs/msg/UUID"] != 1) __builtin_trap();
+    if ([UWRRobotFranka hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoFranka hasNativeMethod:"franka::Torques::Torques"] != 1 || [UWRMujocoFranka hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotFranka verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoFranka verifyProtocol] != 1 || [UWRMujocoFranka submitBytes] != 288u) __builtin_trap();
+    if ([UWRFrankaModeRecoveryClient validateSample] != 1 || [UWRFrankaModeRecoveryClient recoverAndSetCollisionDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRFrankaArmMotionClient validateSample] != 1 || [UWRFrankaArmMotionClient sendRtJointCommandDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRFrankaGripperClient validateSample] != 1 || [UWRFrankaGripperClient executeGraspActionDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRFrankaModelTelemetryClient validateSample] != 1 || [UWRFrankaModelTelemetryClient decodeRobotStateAndElbowDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

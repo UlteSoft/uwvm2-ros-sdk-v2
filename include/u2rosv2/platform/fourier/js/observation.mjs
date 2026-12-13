@@ -1,5 +1,5 @@
 /** Read-only projections of simulator_pub_msg. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["i64", 1, 0], // timestamp
@@ -14,6 +14,8 @@ const fields = [
     ["f64", 3, 0], // pos
     ["f64", 3, 0], // vel
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 2, fields, reqs); }
 
 /** Read timestamp from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_timestamp(data) {

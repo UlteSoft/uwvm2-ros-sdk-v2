@@ -1,5 +1,5 @@
 /** Read-only projections of scout_msgs/ScoutBmsStatus. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["f64", 1, 0], // soc
@@ -12,6 +12,8 @@ const fields = [
     ["u8", 1, 0], // warning_status_1
     ["u8", 1, 0], // warning_status_2
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
 
 /** Read soc from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_soc(data) {

@@ -1,6 +1,6 @@
 {
   "id": "nvidia-isaac-sim",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.nvidia-isaac-sim.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -40,5 +40,134 @@
         "sha256": "dc5a01ddde3aecffee21eb24974fe77cc969f873218a2b1811aa0ac8a456b8bd"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.nvidia-isaac-sim.v1",
+    "default_version": 262656,
+    "default_profile_id": 3884460128,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 1,
+    "wire_type_count": 1,
+    "official_record_count": 19,
+    "official_constant_count": 13,
+    "route_count": 3,
+    "route_sample_count": 3,
+    "feedback_route_count": 1,
+    "command_route_count": 2,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "SimulationContext::play",
+      "SimulationContext::pause",
+      "SimulationContext::step",
+      "SimulationContext::reset",
+      "Articulation::apply_action",
+      "Articulation::get_joint_positions",
+      "Articulation::get_joint_velocities",
+      "Articulation::set_joint_gains",
+      "RtxLidar::initialize",
+      "RtxLidar::attach_ros2_publisher",
+      "Camera::initialize",
+      "OmniGraphRos2Clock::publish_sim_time",
+      "SimulationContext::stop",
+      "Articulation::get_applied_actions",
+      "Articulation::set_joint_positions",
+      "OmniGraphRos2Clock::reset"
+    ],
+    "native_groups": [
+      "simulation_interfaces",
+      "rosgraph_msgs",
+      "omni.isaac.ros2_bridge"
+    ],
+    "official_api": {
+      "source_kind": "official_vendor_and_ros_specs",
+      "total_records": 19,
+      "catalog_record_count": 19,
+      "cdr_record_count": 0,
+      "total_constants": 13,
+      "total_routes": 3,
+      "services_count": 3,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "simulation_interfaces",
+        "rosgraph_msgs",
+        "omni.isaac.ros2_bridge"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "nv_humanoid.xml",
+      "joint": "left_elbow",
+      "actuator": "left_elbow",
+      "actuation": "actuator",
+      "nq": 28,
+      "nv": 27,
+      "nu": 21,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 42488,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "NVIDIA Isaac Sim OmniGraph ROS2 Bridge SDK",
+      "protocol": "ROS2 DDS XCDR1 + SimulationControl",
+      "dof": 8,
+      "control_hz": 240,
+      "enums": [
+        "ISAAC_SIM_TIMELINE_STOP",
+        "ISAAC_SIM_TIMELINE_PLAY",
+        "ISAAC_SIM_TIMELINE_PAUSE",
+        "ISAAC_SIM_CTRL_POSITION",
+        "ISAAC_SIM_CTRL_VELOCITY",
+        "ISAAC_SIM_SENSOR_RGBD",
+        "ISAAC_SIM_PHYSX_GPU",
+        "ISAAC_SIM_STEP_OK"
+      ],
+      "records": [
+        "IsaacSimStepModeCmd",
+        "IsaacSimArticulationCmd",
+        "IsaacSimSensorRigCmd",
+        "IsaacSimPhysicsTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "IsaacSimTimelineClient",
+          "method": "set_simulation_timeline",
+          "record": "IsaacSimStepModeCmd",
+          "route_kind": "command",
+          "upstream_api": "simulation_interfaces::srv::SetSimulationState / StepSimulation"
+        },
+        {
+          "class": "IsaacSimArticulationClient",
+          "method": "command_articulation_joints",
+          "record": "IsaacSimArticulationCmd",
+          "route_kind": "command",
+          "upstream_api": "omni.isaac.ros2_bridge / JointStateCmd"
+        },
+        {
+          "class": "IsaacSimSensorCaptureClient",
+          "method": "configure_rtx_sensor_rig",
+          "record": "IsaacSimSensorRigCmd",
+          "route_kind": "command",
+          "upstream_api": "omni.isaac.sensor.RtxLidar / Camera"
+        },
+        {
+          "class": "IsaacSimPhysicsTelemetryClient",
+          "method": "decode_sim_clock_telemetry",
+          "record": "IsaacSimPhysicsTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "rosgraph_msgs::msg::Clock"
+        }
+      ]
+    }
   }
 }

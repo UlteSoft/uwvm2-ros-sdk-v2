@@ -1,6 +1,7 @@
 """Execute the exported guest entry under the selected uwvm2-ros engine."""
 import argparse
 from io import BytesIO
+import json
 import os
 from pathlib import Path
 import subprocess

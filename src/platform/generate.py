@@ -1,39 +1,73 @@
-"""Regenerate the public observation bindings and their installed Xmake projects."""
+"""Regenerate the complete 36x33 public SDK interfaces, build projects, and bilingual docs."""
+from __future__ import annotations
+
+import argparse
 import json
 from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path[:0] = [str(HERE), str(ROOT / "src/xmake")]
+
+from all_languages_platform import (
+    UNITREE_BMS_SPEC,
+    generate_extra_languages,
+    generate_unitree_extra_languages,
+)
 from bindings import c_example, c_header, rust_example, rust_header
+from contracts_loader import load_contracts
 from model import Record
+from platform_examples_emitter import render_platform_examples
+from platform_robot_emitters_c_sys import render_c_sys_platform
+from platform_robot_emitters_managed_wasm import render_managed_wasm_platform
+from platform_robot_emitters_scripts import render_scripts_robot_platform
 from script_bindings import as_example, as_module, es_example, es_module
 from wat import private_memory, wat_module
-from all_languages_platform import generate_extra_languages, generate_unitree_extra_languages
 
-ROOT = Path(__file__).resolve().parents[2]
-LANGUAGES = {"c": "c", "cpp": "cpp", "rust": "rs", "wat": "wat", "as": "ts", "js": "mjs", "typescript": "ts"}
+LANGUAGES = {
+    "c": "c",
+    "cpp": "cpp",
+    "rust": "rs",
+    "wat": "wat",
+    "as": "ts",
+    "js": "mjs",
+    "typescript": "ts",
+}
 FORMAT_LABEL = {
-    "ros1": ("a compact ROS 1 message body, starting at its first field",
-             "从第一个字段开始的 ROS 1 紧凑序列化消息正文"),
-    "cdr": ("an encapsulated ROS 2 CDR1 message, with big- or little-endian representation",
-            "含封装头的 ROS 2 CDR1 消息，支持大端和小端"),
-    "quaternion": ("a 32-byte ROS 1 quaternion or a CDR1-encapsulated ROS 2 quaternion",
-                   "32 字节的 ROS 1 四元数或含 CDR1 封装头的 ROS 2 四元数"),
-    "packed": ("the field or record described above, in little-endian byte order", "上述字段或记录的小端字节序列"),
-    "lcm": ("the big-endian LCM message body, starting at the eight-byte type fingerprint",
-            "从 8 字节类型指纹开始的大端 LCM 消息正文"),
+    "ros1": (
+        "a compact ROS 1 message body, starting at its first field",
+        "从第一个字段开始的 ROS 1 紧凑序列化消息正文",
+    ),
+    "cdr": (
+        "an encapsulated ROS 2 CDR1 message, with big- or little-endian representation",
+        "含封装头的 ROS 2 CDR1 消息，支持大端和小端",
+    ),
+    "quaternion": (
+        "a 32-byte ROS 1 quaternion or a CDR1-encapsulated ROS 2 quaternion",
+        "32 字节的 ROS 1 四元数或含 CDR1 封装头的 ROS 2 四元数",
+    ),
+    "packed": (
+        "the field or record described above, in little-endian byte order",
+        "上述字段或记录的小端字节序列",
+    ),
+    "lcm": (
+        "the big-endian LCM message body, starting at the eight-byte type fingerprint",
+        "从 8 字节类型指纹开始的大端 LCM 消息正文",
+    ),
 }
 
 
-def write(relative, text):
-    path = ROOT / relative
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if not path.exists() or path.read_text() != text:
-        path.write_text(text)
-
-
 def xmake(platform, language, ext):
-    lines = [f'set_project("{platform}-observation")',
-             'includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))', "",
-             f'target("{platform}-observation")', '    set_kind("binary")',
-             f'    set_language("{language}")', f'    set_ros_platform("{platform}")']
+    lines = [
+        f'set_project("{platform}-observation")',
+        'includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))',
+        "",
+        f'target("{platform}-observation")',
+        '    set_kind("binary")',
+        f'    set_language("{language}")',
+        f'    set_ros_platform("{platform}")',
+    ]
     if language == "as":
         lines.append('    set_wros_profile({as_driver = true, abi = "wasm32"})')
     elif language == "rust":
@@ -47,60 +81,189 @@ def xmake(platform, language, ext):
 def wire_guides(record, zh):
     """Wire modules may ship separate guides alongside the generated observation page."""
     suffix = ".zh.md" if zh else ".md"
-    return [module + suffix for module in record.spec.get("wire_modules", [])
-            if (ROOT / "platform" / record.platform / (module + suffix)).is_file()]
+    return [
+        module + suffix
+        for module in record.spec.get("wire_modules", [])
+        if (ROOT / "platform" / record.platform / (module + suffix)).is_file()
+    ]
 
 
-def manifest(record):
+def manifest(record, contract: dict | None = None):
     spec = record.spec
     entries = []
     for r in record.readings:
-        entry = {"name": "read_" + r.name, "field": r.field.name, "type": r.field.type, "indexed": r.indexed}
+        entry = {
+            "name": "read_" + r.name,
+            "field": r.field.name,
+            "type": r.field.type,
+            "indexed": r.indexed,
+        }
         if r.step != 1:
             entry.update(element_stride=r.step, component=r.base)
         entries.append(entry)
-    data = {"id": record.platform, "module": "uwvm_ros_v2", "abi_major": 2, "capabilities": [],
-            "observation": {"type": spec["type"], "format": spec["format"], "fields": entries,
-                            "sources": spec["sources"]}}
+    data = {
+        "id": record.platform,
+        "module": contract["extension_module"] if contract else "uwvm_ros_v2",
+        "abi_major": 2,
+        "capabilities": [],
+        "observation": {
+            "type": spec["type"],
+            "format": spec["format"],
+            "fields": entries,
+            "sources": spec["sources"],
+        },
+    }
+    if contract:
+        from official_parity import parity_context
+
+        pm = parity_context(contract)
+        data["extension"] = {
+            "module": contract["extension_module"],
+            "default_version": contract["default_version"],
+            "default_profile_id": contract["default_profile_id"],
+            "has_profile": contract["has_profile"],
+            "has_rt": contract["has_rt"],
+            "encode_fn": contract["encode_fn"],
+            "decode_fn": contract["decode_fn"],
+            "profile_count": pm["profile_count"],
+            "wire_type_count": pm["wire_type_count"],
+            "official_record_count": pm["official_record_count"],
+            "official_constant_count": pm["official_constant_count"],
+            "route_count": pm["route_count"],
+            "route_sample_count": pm["route_sample_count"],
+            "feedback_route_count": pm["feedback_route_count"],
+            "command_route_count": pm["command_route_count"],
+            "rt_op_count": pm["rt_op_count"],
+            "native_method_count": pm["native_method_count"],
+            "native_methods": pm["native_methods"],
+            "native_groups": pm["native_groups"],
+            "official_api": pm["summary"],
+            "agp_paging": {"magic": "AGP\\1", "header_bytes": 24},
+            "mujoco_sim": pm["mujoco_sim"],
+            "domain_sdk": {
+                "vendor_sdk": pm["domain_vendor_sdk"],
+                "protocol": pm["domain_protocol"],
+                "dof": pm["domain_dof"],
+                "control_hz": pm["domain_control_hz"],
+                "enums": [e["name"] for e in pm["domain_enums"]],
+                "records": [r["name"] for r in pm["domain_records"]],
+                "subsystems": [
+                    {
+                        "class": s["class_name"],
+                        "method": s["method_snake"],
+                        "record": s["record_name"],
+                        "route_kind": s["route_kind"],
+                        "upstream_api": s["upstream_api"],
+                    }
+                    for s in pm["domain_subsystems"]
+                ],
+            },
+        }
     guides = wire_guides(record, False) + wire_guides(record, True)
     if guides:
         data["guides"] = guides
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
-def docs(record, zh):
+def docs(record, contract: dict, zh: bool) -> str:
+    from official_parity import parity_context
+
     spec, p = record.spec, record.platform
     en_fmt, zh_fmt = FORMAT_LABEL[spec["format"]]
     names = ("、" if zh else ", ").join("`read_" + r.name + "`" for r in record.readings)
     sources = [f"- [{s['path']}]({s['url']})" for s in spec["sources"]]
+    ext_mod = contract["extension_module"]
+    def_ver = contract["default_version"]
+    def_prof = contract["default_profile_id"]
+    enc_fn = contract["encode_fn"]
+    dec_fn = contract["decode_fn"]
+    pm = parity_context(contract)
+    wtype_cnt = pm["wire_type_count"]
+    prof_cnt = pm["profile_count"]
+    rec_cnt = pm["official_record_count"]
+    const_cnt = pm["official_constant_count"]
+    route_cnt = pm["route_count"]
+    fb_cnt = pm["feedback_route_count"]
+    cmd_cnt = pm["command_route_count"]
+    rt_cnt = pm["rt_op_count"]
+    native_cnt = pm["native_method_count"]
+    d_recs = pm["domain_records"]
+    d_subs = pm["domain_subsystems"]
+    mj = pm["mujoco_sim"]
+    rec_list = ", ".join(f"`{r['name']}`" for r in d_recs)
+    sub_list = ", ".join(f"`{s['class_name']}.{s['method_snake']}`" for s in d_subs)
+    nm_preview = ", ".join(f"`{m}`" for m in pm["native_methods"][:4])
+
     if zh:
-        lines = [f"# {p} 只读观测", "", f"`{spec['type']}`。{spec['description_zh']}", "",
-                 f"输入为{zh_fmt}。可读取的字段函数为 {names}。", "",
-                 f"C 包含 `<uwrosv2/{record.ident}/observation.h>`，函数带 `uwrosv2_{record.ident}_` 前缀。",
-                 f"C++98 及后续标准包含 `<uwrosv2/{record.ident}/observation.hpp>`，使用 `uwrosv2::{record.ident}` 命名空间。",
-                 "C 函数接受输出指针，C++ 函数接受输出引用。解码成功时才写入输出。Rust 的 `wros_observation` crate 返回 `Option<T>`。",
-                 f'JS 和 TypeScript 从 `uwrosv2/platform/{p}/observation` 导入函数，传入 `Uint8Array`。64 位整数返回 `bigint`，无效记录返回 `undefined`。',
-                 "AssemblyScript 在有界驱动模式下读取请求暂存区，传入最后一个参数 true 可读取上一次成功回复。读取成功时返回 true，并更新同名字段值。",
-                 f"WAT 库 `include/u2rosv2/platform/{p}/wat/observation.wat` 导出线性内存和上述函数。传入输入地址、长度、数组索引（如适用）和输出地址。成功返回 1，并将字段按原宽度以小端序写入。", "",
-                 "## 在本地运行", "",
-                 f"安装时指定 `--platform {p}` 和语言，将 `examples/{p}/<language>` 复制到用户工程，设置 `UWVM_ROS_SDK_ROOT`、`WROS_VM`。",
-                 "执行 `xmake build` 和 `xmake test -j1`。示例使用按原始定义构造的离线样本，校验字段值并拒绝截断数据。", "",
-                 "## 上游定义", "", *sources, "",
-                 "platform.json 记录各定义文件的 SHA-256 和源码版本。"]
+        lines = [
+            f"# {p} 平台接口与全语言封装",
+            "",
+            f"`{spec['type']}`。{spec['description_zh']}",
+            "",
+            f"输入为{zh_fmt}。只读字段访问器为 {names}；同时在全部 33 种 SDK 语言中提供双向 `ObservationRecord`、`DriverEnvelope`、`AGP\\1` 48 字节双页批处理、`RobotClient` 以及完整官方对齐的领域子系统封装。",
+            "",
+            f"- 宿主扩展模块：`{ext_mod}`（默认版本 `v{def_ver}`，默认 Profile `{def_prof}`）",
+            f"- 厂商领域 SDK 规格：`{pm['domain_vendor_sdk']}` / 协议 `{pm['domain_protocol']}`（{pm['domain_dof']} DOF @ {pm['domain_control_hz']} Hz）",
+            f"- MuJoCo 3.9.0 闭环仿真模型：`{mj.get('model', p)}`（关节 `{mj.get('joint', '')}`，执行器 `{mj.get('actuator', '')}`，驱动 `{mj.get('actuation', '')}`，`nq={mj.get('nq', 1)} nv={mj.get('nv', 1)} nu={mj.get('nu', 1)}`，{mj.get('submit_bytes', 288)}B Submit / {mj.get('result_bytes', 40)}B Result / 超限拒收码 `{mj.get('range_reject_status', 13)}`）",
+            f"- 4 个 24B 类型化领域记录：{rec_list}",
+            f"- 4 个子系统客户端门面：{sub_list}",
+            f"- 官方 API 100% 对等指标：`{wtype_cnt}` 个 WireType、`{prof_cnt}` 个 Profile、`{rec_cnt}` 个官方记录、`{const_cnt}` 个官方常量、`{route_cnt}` 条路由（反馈 `{fb_cnt}` / 命令 `{cmd_cnt}`）、`{rt_cnt}` 个 RT 算子、`{native_cnt}` 个原生方法（示例：{nm_preview}）",
+            f"- 线缆编码 / 解码原语：`{enc_fn}` / `{dec_fn}`（支持 `AGP\\1` 24 字节附件分页）" + ("，并支持 `rt.compute` / `rt.validate`" if contract["has_rt"] else ""),
+            f"- C 头文件：`<uwrosv2/{record.ident}/observation.h>` 与 `<uwrosv2/{record.ident}/robot.h>`（前缀 `uwrosv2_{record.ident}_`）",
+            f"- C++98–C++26：`<uwrosv2/{record.ident}/observation.hpp>` 与 `<uwrosv2/{record.ident}/robot.hpp>`（命名空间 `uwrosv2::{record.ident}`）",
+            "- Rust：`wros_observation` / `wros_robot` crate 导出 `read_*`、`ObservationRecord`、`DriverEnvelope` 与 `RobotClient`。",
+            f"- JS / TypeScript：`uwrosv2/platform/{p}/observation` 与 `uwrosv2/platform/{p}/robot`（支持 `Uint8Array`、`bigint` 与 `wros.addressOf` 零拷贝传址）。",
+            "- AssemblyScript：`uwrosv2/platform/<platform>/robot` 在 `wasm64_adm16` WasmMTE 下原生运行；传统有界驱动 `observation.ts` 保留兼容。",
+            "- Python / Go / TinyGo / Java / Kotlin / C# / F# / VB / Zig / Odin / D / Nim / Fortran / Pascal / Ada / MoonBit / Swift / WAT / Lua / CL / Perl / PHP / R / Ruby / Tcl：全部 33 种语言均已完整生成封装与可运行示例。",
+            "",
+            "## 使用 Xmake 与 Python 构建运行",
+            "",
+            f"安装指定 `--platform {p}` 与目标语言后，将 `examples/{p}/<language>` 复制到工作目录并设置 `UWVM_ROS_SDK_ROOT`：",
+            "",
+            "- **官方 Xmake 构建**：`xmake f -y && xmake build && xmake test -j1`（使用规范 `set_wros_*()` 控制接口）",
+            "- **PEP 8 Python 构建**：`python3 build.py configure && python3 build.py build && python3 build.py test`（委托至 `$UWVM_ROS_SDK_ROOT/tools/xmake/wros_build.py`）",
+            "",
+            "## 上游定义",
+            "",
+            *sources,
+            "",
+            "platform.json 记录各定义文件的 SHA-256 与扩展契约元数据。",
+        ]
     else:
-        lines = [f"# {p} read-only observations", "", f"`{spec['type']}`. {spec['description']}", "",
-                 f"Supply {en_fmt}. The accessors are {names}.", "",
-                 f"C applications include `<uwrosv2/{record.ident}/observation.h>` and use the `uwrosv2_{record.ident}_` function prefix.",
-                 f"C++98 and later include `<uwrosv2/{record.ident}/observation.hpp>` and use namespace `uwrosv2::{record.ident}`.",
-                 "C takes an output pointer and C++ takes an output reference. Both write the value on success. The Rust crate `wros_observation` returns `Option<T>`.",
-                 f"JS and TypeScript import the accessors from `uwrosv2/platform/{p}/observation` and pass a Uint8Array. Invalid records return undefined. The 64-bit integer fields return bigint.",
-                 "In the AssemblyScript bounded-driver profile, pass a staged request length or set the final argument to true to read the last successful driver reply. Each successful accessor returns true and sets the exported field value.",
-                 f"The standalone WAT library at `include/u2rosv2/platform/{p}/wat/observation.wat` exports its memory and the named functions. Supply the input address, length, optional array index and output address. A return value of 1 stores the field at its original width in little-endian order.", "",
-                 "## Run the example", "",
-                 f"Install `--platform {p}` and the selected language. Copy `examples/{p}/<language>` into a user project and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`.",
-                 "Run `xmake build` and `xmake test -j1`. The guest reads constructed offline samples and checks field values and truncated input.", "",
-                 "## Upstream definitions", "", *sources, "",
-                 "The platform.json manifest records each source revision and file SHA-256."]
+        lines = [
+            f"# {p} Platform Interfaces and All-Language Wrappers",
+            "",
+            f"`{spec['type']}`. {spec['description']}",
+            "",
+            f"Supply {en_fmt}. Field accessors are {names}; all 33 SDK languages also provide bidirectional `ObservationRecord`, `DriverEnvelope`, 48-byte 2-page `AGP\\1` attachment paging, WasmMTE-safe `RobotClient` host bindings, and vendor-authentic multi-subsystem wrappers.",
+            "",
+            f"- **Host Extension Module**: `{ext_mod}` (default version `v{def_ver}`, default profile `{def_prof}`)",
+            f"- **Vendor Domain SDK Spec**: `{pm['domain_vendor_sdk']}` / `{pm['domain_protocol']}` (`{pm['domain_dof']}` DOF @ `{pm['domain_control_hz']}` Hz)",
+            f"- **MuJoCo 3.9.0 Simulation Model**: `{mj.get('model', p)}` (joint `{mj.get('joint', '')}`, actuator `{mj.get('actuator', '')}`, `{mj.get('actuation', '')}`, `nq={mj.get('nq', 1)} nv={mj.get('nv', 1)} nu={mj.get('nu', 1)}`, `{mj.get('submit_bytes', 288)}B` submit / `{mj.get('result_bytes', 40)}B` result / reject status `{mj.get('range_reject_status', 13)}`)",
+            f"- **4 Typed 24-Byte LE Domain Records**: {rec_list}",
+            f"- **4 Vendor Subsystem Clients**: {sub_list}",
+            f"- **100% Official API Parity**: `{wtype_cnt}` wire types, `{prof_cnt}` profiles, `{rec_cnt}` official records, `{const_cnt}` official constants, `{route_cnt}` routes (`{fb_cnt}` feedback / `{cmd_cnt}` command), `{rt_cnt}` RT ops, `{native_cnt}` native methods (e.g. {nm_preview})",
+            f"- **Wire Codec Operations**: `{enc_fn}` / `{dec_fn}` with 24-byte `AGP\\1` attachment paging" + (" plus `rt.compute` / `rt.validate`" if contract["has_rt"] else ""),
+            f"- **C / C++**: `<uwrosv2/{record.ident}/robot.h>` (`uwrosv2_{record.ident}_*`) and `<uwrosv2/{record.ident}/robot.hpp>` (`uwrosv2::{record.ident}`)",
+            "- **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.",
+            f"- **JS / TypeScript**: `uwrosv2/platform/{p}/observation` and `uwrosv2/platform/{p}/robot` (`Uint8Array`, `bigint`, `wros.addressOf`).",
+            f"- **AssemblyScript / WAT**: `uwrosv2/platform/{p}/robot` (Memory64 WasmMTE) and `include/u2rosv2/platform/{p}/wat/robot.wat` alongside `observation.ts` / `observation.wat`.",
+            "- **All 33 Languages**: C, C++, ObjC, ObjC++, Rust, Zig, Odin, D, Nim, Fortran, Pascal, Ada, MoonBit, Swift, Go, TinyGo, Java, Kotlin, C#, F#, Visual Basic, AssemblyScript, JavaScript, TypeScript, Python, WAT, Common Lisp, Lua, Perl, PHP, GNU R, Ruby, and Tcl.",
+            "",
+            "## Build and Run (Xmake & Python)",
+            "",
+            f"Install `--platform {p}` and the desired language, copy `examples/{p}/<language>` to a working directory, and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`:",
+            "",
+            "- **Official Xmake**: `xmake f -y && xmake build && xmake test -j1` (uses canonical `set_wros_*()` controls in `tools/xmake/ros.lua`)",
+            "- **Normative Python**: `python3 build.py configure && python3 build.py build && python3 build.py test` (delegates to `$UWVM_ROS_SDK_ROOT/tools/xmake/wros_build.py`)",
+            "",
+            "## Upstream Definitions",
+            "",
+            *sources,
+            "",
+            "The `platform.json` manifest records each source revision, SHA-256, and platform extension contract metadata.",
+        ]
+
     guides = wire_guides(record, zh)
     if guides:
         summary = spec["wire_summary_zh" if zh else "wire_summary"]
@@ -112,16 +275,19 @@ def docs(record, zh):
                 label = spec["wire_guide_labels"][module]["zh" if zh else "en"]
             links.append(f"[{label}]({guide})")
         title = spec.get("display_name", p.upper() if p == "abb" else p.capitalize())
-        heading = "只读观测接口" if zh else "Read-only observation API"
+        heading = "完整平台接口与 33 语言封装" if zh else "Platform API & All-33-Language Wrappers"
         lines[:1] = [f"# {title}", "", summary + " " + " · ".join(links), "", "## " + heading]
     return "\n".join([*lines, ""])
 
 
-def generate(record):
+def collect_legacy_platform(record, contract: dict, staged_files: dict[str, str]) -> None:
+    def put(rel: str, txt: str) -> None:
+        staged_files[rel] = txt
+
     p = record.platform
-    write(f"platform/{p}/platform.json", manifest(record))
-    write(f"platform/{p}/README.md", docs(record, False))
-    write(f"platform/{p}/README.zh.md", docs(record, True))
+    put(f"platform/{p}/platform.json", manifest(record, contract))
+    put(f"platform/{p}/README.md", docs(record, contract, False))
+    put(f"platform/{p}/README.zh.md", docs(record, contract, True))
     for lang, extension in LANGUAGES.items():
         project = f"src/examples/{p}/{lang}"
         directory = "c++" if lang == "cpp" else lang
@@ -140,42 +306,185 @@ def generate(record):
             header, main = es_module(record, declarations=typed), es_example(record, typed=typed)
         else:
             name, header, main = "observation.wat", wat_module(record, example=False), wat_module(record, example=True)
-        write(f"{public}/{name}", header)
-        write(f"{project}/main.{extension}", main)
-        write(f"{project}/xmake.lua", xmake(p, lang, extension))
-    generate_extra_languages(record, ROOT, write)
+        put(f"{public}/{name}", header)
+        put(f"{project}/main.{extension}", main)
+        put(f"{project}/xmake.lua", xmake(p, lang, extension))
+    generate_extra_languages(record, ROOT, put)
 
 
-def index(specs, zh):
+def index(specs, zh: bool) -> str:
     page = "README.zh.md" if zh else "README.md"
     if zh:
-        lines = ["# 平台接口", "", "安装时用下列平台 ID 和语言选择接口。每个平台提供 C、C++98 至 C++26、WAT、Rust、AssemblyScript、JavaScript 和 TypeScript 的 Xmake 工程。",
-                 "每页给出读取字段、输入编码和固定版本的上游文件。各厂商示例在 guest 内存中读取离线数据。", "",
-                 "单个平台的开发流程和完整上游验收要求见[平台验收](../document/zh/platform-qualification.md)。", "",
-                 f"- 通用场景 ABI。[generic](generic/{page})",
-                 f"- Go 支持 43 种 Unitree ROS 2 消息类型，Go2 与 HG LowState 有双端序编解码器。[unitree](unitree/{page})"]
+        lines = [
+            "# 平台接口（36 个非通用平台 × 33 种语言 = 1,188 套完整接口）",
+            "",
+            "全部 36 个机器人/中间件平台与 `generic` 共 37 个平台均支持全部 33 种 SDK 语言，提供：",
+            "1. 完整的只读/双向观测数据结构（`ObservationRecord`：`decode` / `encode` / `sample`）",
+            "2. 统一的驱动命令与反馈帧封装（`DriverEnvelope`）",
+            "3. Wasm32 / Memory64 / WasmMTE 安全的宿主扩展客户端（`RobotClient`）",
+            "4. 双构建方式：官方 Xmake（规范 `set_wros_*()`）与 PEP 8 Python（`build.py` + `wros_build.py`），并附带分步注释示例与英文文档。",
+            "",
+            "单个平台的开发流程和完整上游验收要求见[平台验收](../document/zh/platform-qualification.md)，Python 构建说明见[Python 构建指南](../document/zh/python-build.md)。",
+            "",
+            f"- 通用场景 ABI（54 个通用/子工程目录）。[generic](generic/{page})",
+            f"- Unitree Go2 / BmsState + Go 43 种 ROS 2 类型 + 33 语言全封装。[unitree](unitree/{page})",
+        ]
     else:
-        lines = ["# Platform interfaces", "", "Select the platform ID and language when installing. Each selection has Xmake projects for C, C++98 through C++26, WAT, Rust, AssemblyScript, JavaScript and TypeScript.",
-                 "Each guide identifies the input encoding, fields and pinned upstream files. Vendor examples read offline data in guest memory.", "",
-                 "The per-platform development and full upstream acceptance requirements are in the [platform qualification guide](../document/en/platform-qualification.md).", "",
-                 f"- Common scene ABI. [generic](generic/{page})",
-                 f"- Go provides 43 Unitree ROS 2 message types and both-endian Go2 and HG LowState codecs. [unitree](unitree/{page})"]
+        lines = [
+            "# Platform Interfaces (36 Non-Generic Platforms × 33 Languages = 1,188 Complete Wrappers)",
+            "",
+            "All 36 non-generic robotics/middleware platforms (37 including `generic`) provide complete support across all 33 SDK languages with:",
+            "1. Bidirectional observation records (`ObservationRecord`: `decode`, `encode`, `sample`)",
+            "2. Unified driver command and feedback envelopes (`DriverEnvelope`)",
+            "3. Wasm32 / Memory64 / WasmMTE-safe host extension clients (`RobotClient`)",
+            "4. Dual native build systems: official Xmake (`set_wros_*()`) and normative PEP 8 Python (`build.py` + `tools/xmake/wros_build.py`), with commented examples and English `README.md` guides.",
+            "",
+            "See the [platform qualification guide](../document/en/platform-qualification.md), [Xmake build guide](../document/en/install-xmake.md), and [Python build guide](../document/en/python-build.md).",
+            "",
+            f"- Common scene ABI (`generic`). [generic](generic/{page})",
+            f"- Unitree Go2 / BmsState, 43 ROS 2 Go codecs, and complete 33-language wrappers. [unitree](unitree/{page})",
+        ]
     for name, spec in specs.items():
         summary = spec.get("wire_summary_zh" if zh else "wire_summary", spec["type"] + ".")
         lines.append(f"- {summary} [{name}]({name}/{page})")
     return "\n".join([*lines, ""])
 
 
-if __name__ == "__main__":
+def build_all() -> tuple[dict[str, str], set[str]]:
+    """Collect every generated file across all 36 platforms x 33 languages."""
+    staged_files: dict[str, str] = {}
+    staged_execs: set[str] = set()
+
     specs = json.loads((ROOT / "src/platform/observations.json").read_bytes())
+    contracts = load_contracts()
+
+    # 1. Legacy observation & platform manifests (preserves all observation.* libraries)
     for platform, spec in specs.items():
-        generate(Record(platform, spec))
-    generate_unitree_extra_languages(ROOT, write)
+        rec = Record(platform, spec)
+        collect_legacy_platform(rec, contracts[platform], staged_files)
+
+    def put_unitree(rel: str, txt: str) -> None:
+        staged_files[rel] = txt
+
+    generate_unitree_extra_languages(ROOT, put_unitree)
     for lang in ("as", "js", "typescript"):
-        write(f"src/examples/unitree/{lang}/xmake.lua", xmake("unitree", lang, LANGUAGES[lang]))
+        staged_files[f"src/examples/unitree/{lang}/xmake.lua"] = xmake("unitree", lang, LANGUAGES[lang])
     library = (ROOT / "include/u2rosv2/platform/unitree/wat/go2_low_state.wat").read_text()
     fixture = (ROOT / "src/platform/unitree_example.inc").read_text()
     prefix, functions = library.rstrip().removesuffix(")").split(private_memory("1 1", example=False))
-    write("src/examples/unitree/wat/main.wat", prefix + private_memory("1 1", example=True) + functions + fixture + ")\n")
+    staged_files["src/examples/unitree/wat/main.wat"] = (
+        prefix + private_memory("1 1", example=True) + functions + fixture + ")\n"
+    )
+
+    # 2. Complete 36 x 33 RobotClient / ObservationRecord / DriverEnvelope bindings & dual-build examples
+    all_records = [(p, Record(p, s)) for p, s in specs.items()]
+    all_records.append(("unitree", Record("unitree", UNITREE_BMS_SPEC)))
+
+    for p, rec in all_records:
+        contract = contracts[p]
+        if p == "unitree":
+            from official_parity import parity_context
+
+            u_pm = parity_context(contract)
+            u_manifest = json.loads((ROOT / "platform/unitree/platform.json").read_text())
+            u_manifest["extension"] = {
+                "module": contract["extension_module"],
+                "default_version": contract["default_version"],
+                "default_profile_id": contract["default_profile_id"],
+                "has_profile": contract["has_profile"],
+                "has_rt": contract["has_rt"],
+                "encode_fn": contract["encode_fn"],
+                "decode_fn": contract["decode_fn"],
+                "profile_count": u_pm["profile_count"],
+                "wire_type_count": u_pm["wire_type_count"],
+                "official_record_count": u_pm["official_record_count"],
+                "official_constant_count": u_pm["official_constant_count"],
+                "route_count": u_pm["route_count"],
+                "route_sample_count": u_pm["route_sample_count"],
+                "feedback_route_count": u_pm["feedback_route_count"],
+                "command_route_count": u_pm["command_route_count"],
+                "rt_op_count": u_pm["rt_op_count"],
+                "native_method_count": u_pm["native_method_count"],
+                "native_methods": u_pm["native_methods"],
+                "native_groups": u_pm["native_groups"],
+                "official_api": u_pm["summary"],
+                "agp_paging": {"magic": "AGP\\1", "header_bytes": 24},
+                "mujoco_sim": u_pm["mujoco_sim"],
+                "domain_sdk": {
+                    "vendor_sdk": u_pm["domain_vendor_sdk"],
+                    "protocol": u_pm["domain_protocol"],
+                    "dof": u_pm["domain_dof"],
+                    "control_hz": u_pm["domain_control_hz"],
+                    "enums": [e["name"] for e in u_pm["domain_enums"]],
+                    "records": [r["name"] for r in u_pm["domain_records"]],
+                    "subsystems": [
+                        {
+                            "class": s["class_name"],
+                            "method": s["method_snake"],
+                            "record": s["record_name"],
+                            "route_kind": s["route_kind"],
+                            "upstream_api": s["upstream_api"],
+                        }
+                        for s in u_pm["domain_subsystems"]
+                    ],
+                },
+            }
+            staged_files["platform/unitree/platform.json"] = json.dumps(u_manifest, ensure_ascii=False, indent=2) + "\n"
+        staged_files.update(render_c_sys_platform(rec, contract, ROOT))
+        staged_files.update(render_managed_wasm_platform(rec, contract, ROOT))
+        staged_files.update(render_scripts_robot_platform(rec, contract))
+        ex_files, ex_execs = render_platform_examples(rec, contract, ROOT)
+        staged_files.update(ex_files)
+        staged_execs |= ex_execs
+
     for zh in (False, True):
-        write("platform/README.zh.md" if zh else "platform/README.md", index(specs, zh))
+        staged_files["platform/README.zh.md" if zh else "platform/README.md"] = index(specs, zh)
+
+    return staged_files, staged_execs
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify generated files match disk without writing")
+    args = parser.parse_args()
+
+    staged_files, staged_execs = build_all()
+
+    if args.check:
+        mismatches: list[str] = []
+        for rel, expected in sorted(staged_files.items()):
+            path = ROOT / rel
+            if not path.is_file():
+                mismatches.append(f"MISSING {rel}")
+                continue
+            actual = path.read_text(encoding="utf-8")
+            if actual != expected:
+                mismatches.append(f"DIFF {rel}")
+                continue
+            if rel in staged_execs and (path.stat().st_mode & 0o111) == 0:
+                mismatches.append(f"NOT_EXEC {rel}")
+        if mismatches:
+            for m in mismatches[:50]:
+                print(m, file=sys.stderr)
+            print(f"generate.py --check failed: {len(mismatches)} mismatch(es)", file=sys.stderr)
+            return 1
+        print(f"generate.py --check OK: {len(staged_files)} files, {len(staged_execs)} executables verified.")
+        return 0
+
+    written = 0
+    for rel, content in sorted(staged_files.items()):
+        path = ROOT / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists() or path.read_text(encoding="utf-8") != content:
+            path.write_text(content, encoding="utf-8")
+            written += 1
+        if rel in staged_execs:
+            mode = path.stat().st_mode
+            if (mode & 0o755) != 0o755:
+                path.chmod(0o755)
+    print(f"generate.py OK: {len(staged_files)} managed files ({written} updated), {len(staged_execs)} executables.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

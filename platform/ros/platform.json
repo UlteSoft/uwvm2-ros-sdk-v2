@@ -1,6 +1,6 @@
 {
   "id": "ros",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.ros.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -46,5 +46,136 @@
         "sha256": "298495eb67a139642ffd37cc9029eae085e6c39a8789828b7517868a487939ed"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.ros.v1",
+    "default_version": 131072,
+    "default_profile_id": 2483816442,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 2,
+    "wire_type_count": 1,
+    "official_record_count": 16,
+    "official_constant_count": 13,
+    "route_count": 6,
+    "route_sample_count": 6,
+    "feedback_route_count": 2,
+    "command_route_count": 4,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "BridgeFactory::create_bridge",
+      "BridgeFactory::convert_ros1_to_ros2",
+      "BridgeFactory::convert_ros2_to_ros1",
+      "TransformBroadcaster::sendTransform",
+      "StaticTransformBroadcaster::sendTransform",
+      "BufferCore::lookupTransform",
+      "Quaternion::normalize",
+      "Quaternion::toMatrix",
+      "Header::stampNow",
+      "Header::setFrameId",
+      "Odometry::getPose",
+      "BridgeStats::getDroppedCount",
+      "BufferCore::canTransform",
+      "TransformBroadcaster::sendTransforms",
+      "Quaternion::fromRPY",
+      "BridgeFactory::destroy_bridge"
+    ],
+    "native_groups": [
+      "geometry_msgs",
+      "tf2_msgs",
+      "sensor_msgs",
+      "ros1_bridge"
+    ],
+    "official_api": {
+      "source_kind": "official_vendor_and_ros_specs",
+      "total_records": 16,
+      "catalog_record_count": 16,
+      "cdr_record_count": 0,
+      "total_constants": 13,
+      "total_routes": 6,
+      "services_count": 2,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "geometry_msgs",
+        "tf2_msgs",
+        "sensor_msgs",
+        "ros1_bridge"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "right_j0",
+      "actuator": "a0",
+      "actuation": "actuator",
+      "nq": 7,
+      "nv": 7,
+      "nu": 7,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 4445,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "ROS 1 <-> ROS 2 Cross-Generation Common Bridge SDK",
+      "protocol": "ROS1 TCPROS + ROS2 XCDR1 + TF2",
+      "dof": 8,
+      "control_hz": 200,
+      "enums": [
+        "ROS_BRIDGE_INACTIVE",
+        "ROS_BRIDGE_ROS1_TO_ROS2",
+        "ROS_BRIDGE_ROS2_TO_ROS1",
+        "ROS_BRIDGE_BIDIRECTIONAL",
+        "ROS_QOS_RELIABLE",
+        "ROS_QOS_BEST_EFFORT",
+        "ROS_TF_STATIC",
+        "ROS_TF_DYNAMIC"
+      ],
+      "records": [
+        "RosBridgeRouteModeCmd",
+        "RosTf2TransformFrameCmd",
+        "RosRelayTopicCmd",
+        "RosBridgeTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "RosBridgeLifecycleClient",
+          "method": "configure_bridge_direction",
+          "record": "RosBridgeRouteModeCmd",
+          "route_kind": "command",
+          "upstream_api": "ros1_bridge::DynamicBridgeFactory"
+        },
+        {
+          "class": "RosTf2TransformClient",
+          "method": "broadcast_transform_quaternion",
+          "record": "RosTf2TransformFrameCmd",
+          "route_kind": "command",
+          "upstream_api": "tf2_ros::TransformBroadcaster / geometry_msgs::Quaternion"
+        },
+        {
+          "class": "RosRelayChannelClient",
+          "method": "transcode_and_relay_topic",
+          "record": "RosRelayTopicCmd",
+          "route_kind": "command",
+          "upstream_api": "topic_tools::Relay / ros1_bridge::Convert"
+        },
+        {
+          "class": "RosBridgeTelemetryClient",
+          "method": "decode_bridge_health",
+          "record": "RosBridgeTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "tf2_msgs::TFMessage / BridgeMetrics"
+        }
+      ]
+    }
   }
 }

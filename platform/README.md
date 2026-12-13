@@ -1,12 +1,15 @@
-# Platform interfaces
+# Platform Interfaces (36 Non-Generic Platforms × 33 Languages = 1,188 Complete Wrappers)
 
-Select the platform ID and language when installing. Each selection has Xmake projects for C, C++98 through C++26, WAT, Rust, AssemblyScript, JavaScript and TypeScript.
-Each guide identifies the input encoding, fields and pinned upstream files. Vendor examples read offline data in guest memory.
+All 36 non-generic robotics/middleware platforms (37 including `generic`) provide complete support across all 33 SDK languages with:
+1. Bidirectional observation records (`ObservationRecord`: `decode`, `encode`, `sample`)
+2. Unified driver command and feedback envelopes (`DriverEnvelope`)
+3. Wasm32 / Memory64 / WasmMTE-safe host extension clients (`RobotClient`)
+4. Dual native build systems: official Xmake (`set_wros_*()`) and normative PEP 8 Python (`build.py` + `tools/xmake/wros_build.py`), with commented examples and English `README.md` guides.
 
-The per-platform development and full upstream acceptance requirements are in the [platform qualification guide](../document/en/platform-qualification.md).
+See the [platform qualification guide](../document/en/platform-qualification.md), [Xmake build guide](../document/en/install-xmake.md), and [Python build guide](../document/en/python-build.md).
 
-- Common scene ABI. [generic](generic/README.md)
-- Go provides 43 Unitree ROS 2 message types and both-endian Go2 and HG LowState codecs. [unitree](unitree/README.md)
+- Common scene ABI (`generic`). [generic](generic/README.md)
+- Unitree Go2 / BmsState, 43 ROS 2 Go codecs, and complete 33-language wrappers. [unitree](unitree/README.md)
 - C, C++ and Rust encode and decode 25 ABB ROS 1 messages, 22 service request/response pairs and the shared Header. [abb](abb/README.md)
 - aimdk_msgs/JointState. [agibot](agibot/README.md)
 - scout_msgs/ScoutBmsStatus. [agilex](agilex/README.md)

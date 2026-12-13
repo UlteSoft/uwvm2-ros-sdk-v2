@@ -1,4 +1,6 @@
 /** Read-only projections of scout_msgs/ScoutBmsStatus. */
+export declare function projectBatchObs(data: Uint8Array, reqs: Array<[number, number]>): Array<number | bigint | boolean> | null;
+
 /** Read soc from the complete record. Invalid data or an invalid index returns undefined. */
 export declare function read_soc(data: Uint8Array): number | undefined;
 

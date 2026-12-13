@@ -1,4 +1,6 @@
-//! ROSv2 artifact imports generated from src/abi/contract.json.
+//! ROSv2 artifact imports and safe slice wrappers generated from src/abi/contract.json.
+
+pub const RecordResult = struct { status: u32, written: usize, capability: u64 = 0 };
 
 const raw = struct {
     extern "uwvm_ros_v2" fn @"artifact.abort"(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64) u32;
@@ -38,6 +40,14 @@ const raw = struct {
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const abort = raw.@"artifact.abort";
+pub fn abortRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"artifact.abort"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// artifact.append. Explicit cache/volatile-output only. Per-alias next-key ACK and exact last-request
 /// replay; full begin allocation remains charged until abort/remove. Publication is immutable session
@@ -65,6 +75,14 @@ pub const abort = raw.@"artifact.abort";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const append = raw.@"artifact.append";
+pub fn appendRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"artifact.append"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// artifact.begin. Explicit cache/volatile-output only. Per-alias next-key ACK and exact last-request
 /// replay; full begin allocation remains charged until abort/remove. Publication is immutable session
@@ -91,6 +109,14 @@ pub const append = raw.@"artifact.append";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const begin = raw.@"artifact.begin";
+pub fn beginRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"artifact.begin"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// artifact.commit. Explicit cache/volatile-output only. Per-alias next-key ACK and exact last-request
 /// replay; full begin allocation remains charged until abort/remove. Publication is immutable session
@@ -117,6 +143,14 @@ pub const begin = raw.@"artifact.begin";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const commit = raw.@"artifact.commit";
+pub fn commitRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"artifact.commit"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// artifact.describe. 64-byte approved metadata: four LE words then raw32 SHA256. Purpose codes1
 /// package,2 configuration,3 calibration,4 map,5 model-weights. No source path or FD.
@@ -142,6 +176,14 @@ pub const commit = raw.@"artifact.commit";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const describe = raw.@"artifact.describe";
+pub fn describeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"artifact.describe"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// artifact.open. Exact positive deployment generation and 32 raw SHA256 bytes; sealed-input binding
 /// only. Roll back unpublished handles on failed delivery. No output-store read binding.
@@ -166,6 +208,14 @@ pub const describe = raw.@"artifact.describe";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const open = raw.@"artifact.open";
+pub fn openRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"artifact.open"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// artifact.publish. Publish one complete bounded volatile object using the existing exact replay
 /// stream; all publish/begin/append/commit rights and exposures required; scratch capacity reserved
@@ -194,6 +244,14 @@ pub const open = raw.@"artifact.open";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const publish = raw.@"artifact.publish";
+pub fn publishRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"artifact.publish"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// artifact.read. Bounded requested bytes from immutable handle and offset; raw output, EOF short read,
 /// no cursor. Exact read action; requested bytes cannot exceed configured transfer or output capacity.
@@ -220,6 +278,14 @@ pub const publish = raw.@"artifact.publish";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const read = raw.@"artifact.read";
+pub fn readRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"artifact.read"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// artifact.receipt. Explicit cache/volatile-output only. Per-alias next-key ACK and exact last-request
 /// replay; full begin allocation remains charged until abort/remove. Publication is immutable session
@@ -245,6 +311,14 @@ pub const read = raw.@"artifact.read";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const receipt = raw.@"artifact.receipt";
+pub fn receiptRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"artifact.receipt"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// artifact.remove. Explicit cache/volatile-output only. Per-alias next-key ACK and exact last-request
 /// replay; full begin allocation remains charged until abort/remove. Publication is immutable session
@@ -270,6 +344,14 @@ pub const receipt = raw.@"artifact.receipt";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const remove = raw.@"artifact.remove";
+pub fn removeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"artifact.remove"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// artifact.status. Explicit cache/volatile-output only. Per-alias next-key ACK and exact last-request
 /// replay; full begin allocation remains charged until abort/remove. Publication is immutable session
@@ -295,3 +377,11 @@ pub const remove = raw.@"artifact.remove";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const status = raw.@"artifact.status";
+pub fn statusRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"artifact.status"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}

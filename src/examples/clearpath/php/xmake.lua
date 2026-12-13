@@ -1,10 +1,15 @@
-set_project("clearpath-observation")
+-- clearpath php robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("clearpath-php-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("clearpath-observation")
+target("clearpath-php-robot")
     set_kind("binary")
-    set_language("php")
-    set_ros_platform("clearpath")
+    set_wros_language("php")
+    set_wros_platform("clearpath")
     set_wros_entry("main.php")
     add_files("main.php")
     set_wros_test_queries("php-runtime")

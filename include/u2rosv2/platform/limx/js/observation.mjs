@@ -1,5 +1,5 @@
 /** Read-only projections of limxsdk::msg::perception_msgs::HeightEstimateResult. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["u32", 1, 0], // header_seq
@@ -9,6 +9,8 @@ const fields = [
     ["f64", 1, 0], // estimate_height
     ["str", 1, 0], // desc
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
 
 /** Read estimate_height from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_estimate_height(data) {

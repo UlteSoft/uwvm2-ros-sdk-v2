@@ -1,10 +1,15 @@
-set_project("clearpath-observation")
+-- clearpath lua robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("clearpath-lua-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("clearpath-observation")
+target("clearpath-lua-robot")
     set_kind("binary")
-    set_language("lua")
-    set_ros_platform("clearpath")
+    set_wros_language("lua")
+    set_wros_platform("clearpath")
     set_wros_entry("main.lua")
     add_files("main.lua")
     set_wros_test_queries("lua-runtime")

@@ -1,4 +1,6 @@
-//! ROSv2 parameter imports generated from src/abi/contract.json.
+//! ROSv2 parameter imports and safe slice wrappers generated from src/abi/contract.json.
+
+pub const RecordResult = struct { status: u32, written: usize, capability: u64 = 0 };
 
 const raw = struct {
     extern "uwvm_ros_v2" fn @"parameter.declare"(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64) u32;
@@ -36,6 +38,14 @@ const raw = struct {
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const declare = raw.@"parameter.declare";
+pub fn declareRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"parameter.declare"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// parameter.describe. Only granted descriptor metadata.
 /// The caller must belong to the capability's environment. The deployment must expose
@@ -59,6 +69,14 @@ pub const declare = raw.@"parameter.declare";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const describe = raw.@"parameter.describe";
+pub fn describeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"parameter.describe"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// parameter.exists. Authorize the exact resolved key before existence lookup. Read-only existence
 /// authority reveals neither value nor descriptor and is independent of get/list. Missing,
@@ -83,6 +101,14 @@ pub const describe = raw.@"parameter.describe";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const exists = raw.@"parameter.exists";
+pub fn existsRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"parameter.exists"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// parameter.get. Bounded batch; missing/uninitialized/denied are not silently conflated.
 /// The caller must belong to the capability's environment. The deployment must expose parameter.get and
@@ -105,6 +131,14 @@ pub const exists = raw.@"parameter.exists";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const get = raw.@"parameter.get";
+pub fn getRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"parameter.get"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// parameter.list. Bounded filtered key listing; counts and cursors obey same visibility. Name entries
 /// use fixed message type_identity ros.parameter.name and encoding canonical.text; each body is exactly
@@ -128,6 +162,14 @@ pub const get = raw.@"parameter.get";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const list = raw.@"parameter.list";
+pub fn listRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"parameter.list"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// parameter.open. Bind exact parameter keys, value algebra, descriptors and role.
 /// The caller must belong to the capability's environment. The deployment must expose parameter.open
@@ -151,6 +193,14 @@ pub const list = raw.@"parameter.list";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const open = raw.@"parameter.open";
+pub fn openRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"parameter.open"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// parameter.respond. Current validator generation/deadline; transformed keys and values revalidated;
 /// no recursive mutation.
@@ -173,6 +223,14 @@ pub const open = raw.@"parameter.open";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const respond = raw.@"parameter.respond";
+pub fn respondRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"parameter.respond"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// parameter.search. ROS1 ancestor search within a deployment-fixed canonical namespace root and finite
 /// candidate-count bound, including the starting namespace. Authorize each exact candidate key before
@@ -200,6 +258,14 @@ pub const respond = raw.@"parameter.respond";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const search = raw.@"parameter.search";
+pub fn searchRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"parameter.search"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// parameter.set. Per-item writes; report every committed/rejected/unknown decision.
 /// The caller must belong to the capability's environment. The deployment must expose parameter.set and
@@ -222,6 +288,14 @@ pub const search = raw.@"parameter.search";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const set = raw.@"parameter.set";
+pub fn setRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"parameter.set"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// parameter.set.atomic. All or none only within qualified provider atomic domain; do not fake
 /// cross-node CAS. A ROS1 provider must separately declare atomic upsert of permitted undeclared keys
@@ -248,6 +322,14 @@ pub const set = raw.@"parameter.set";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const set_atomic = raw.@"parameter.set.atomic";
+pub fn setAtomicRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"parameter.set.atomic"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// parameter.take. Deliver validation or committed event; no native callback into guest.
 /// The caller must belong to the capability's environment. The deployment must expose parameter.take
@@ -268,6 +350,14 @@ pub const set_atomic = raw.@"parameter.set.atomic";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const take = raw.@"parameter.take";
+pub fn takeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"parameter.take"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// parameter.undeclare. Explicit deletion distinct from not-set/uninitialized value.
 /// The caller must belong to the capability's environment. The deployment must expose
@@ -290,3 +380,11 @@ pub const take = raw.@"parameter.take";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const undeclare = raw.@"parameter.undeclare";
+pub fn undeclareRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"parameter.undeclare"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}

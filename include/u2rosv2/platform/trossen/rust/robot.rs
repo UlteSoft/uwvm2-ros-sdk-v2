@@ -1,0 +1,734 @@
+//! Complete trossen Wasm extension imports, ObservationRecord, DriverEnvelope, and RobotClient.
+
+pub const EXTENSION_MODULE: &str = "uwvm_ros_v2.platform_extension.trossen.v1";
+pub const DEFAULT_VERSION: u32 = 65536u32;
+pub const DEFAULT_PROFILE_ID: u32 = 2513120984u32;
+pub const HAS_PROFILE: bool = true;
+pub const HAS_RT: bool = false;
+pub const BIG_ENDIAN_CDR_FLAG: u64 = 1u64 << 32;
+pub const RMW_BUFFER_FLAG: u64 = 1u64 << 33;
+pub const WIRE_TYPE_COUNT: usize = 1;
+pub const PROFILE_COUNT: usize = 2;
+pub const OFFICIAL_RECORD_COUNT: usize = 19;
+pub const OFFICIAL_CONSTANT_COUNT: usize = 13;
+pub const ROUTE_COUNT: usize = 6;
+pub const ROUTE_SAMPLE_COUNT: usize = 6;
+pub const FEEDBACK_ROUTE_COUNT: usize = 2;
+pub const COMMAND_ROUTE_COUNT: usize = 4;
+pub const RT_OP_COUNT: usize = 0;
+pub const NATIVE_METHOD_COUNT: usize = 16;
+
+pub mod profiles {
+    //! Pinned driver profile identifiers for this platform.
+    pub const PROFILE_INTERBOTIX_ROS2_2_0_0: u32 = 3548952230u32;
+    pub const PROFILE_INTERBOTIX_1_0_0: u32 = 2513120984u32;
+}
+
+pub mod wire_types {
+    //! Pinned ROS / vendor wire type identifiers for this platform.
+    pub const WIRE_TYPE_INTERBOTIX_XS_MSGS_JOINTTEMPS: u32 = 1u32;
+}
+
+pub mod official_constants {
+    //! All official IDL / SDK constants registered for this platform.
+    pub const CONST_INTERBOTIX_XS_MSGS_SRV_OPERATINGMODES_MODE_POSITION: i32 = 0i32;
+    pub const CONST_INTERBOTIX_XS_MSGS_SRV_OPERATINGMODES_MODE_EXT_POSITION: i32 = 1i32;
+    pub const CONST_INTERBOTIX_XS_MSGS_SRV_OPERATINGMODES_MODE_VELOCITY: i32 = 2i32;
+    pub const CONST_INTERBOTIX_XS_MSGS_SRV_OPERATINGMODES_MODE_PWM: i32 = 3i32;
+    pub const CONST_INTERBOTIX_XS_MSGS_SRV_TORQUEENABLE_CMD_TYPE_GROUP: i32 = 0i32;
+    pub const CONST_INTERBOTIX_XS_MSGS_SRV_TORQUEENABLE_CMD_TYPE_SINGLE: i32 = 1i32;
+    pub const CONST_INTERBOTIX_XS_MSGS_MSG_JOINTTEMPS_SHUTDOWN_TEMP_C: i32 = 80i32;
+    pub const CONST_INTERBOTIX_XS_MSGS_MSG_JOINTSINGLECOMMAND_GRIPPER_DEFAULT_PWM: i32 = 250i32;
+    pub const CONST_INTERBOTIX_XS_MSGS_SRV_OPERATINGMODES_MODE_CURRENT: i32 = 4i32;
+    pub const CONST_INTERBOTIX_XS_MSGS_SRV_OPERATINGMODES_MODE_CURRENT_POS: i32 = 5i32;
+    pub const CONST_INTERBOTIX_XS_MSGS_MSG_JOINTTEMPS_WARN_TEMP_C: i32 = 70i32;
+    pub const CONST_INTERBOTIX_XS_MSGS_MSG_JOINTSINGLECOMMAND_GRIPPER_MIN_PWM: i32 = 150i32;
+    pub const CONST_INTERBOTIX_XS_MSGS_MSG_JOINTSINGLECOMMAND_GRIPPER_MAX_PWM: i32 = 350i32;
+}
+
+const OFFICIAL_RECORD_CHUNKS: &[&str] = &[
+    ",interbotix_xs_msgs/JointTemps,interbotix_xs_msgs/msg/JointTemps,interbotix_xs_msgs/msg/JointGroupCommand,interbotix_xs_msgs/msg/JointSingleCommand,interbotix_xs_msgs/msg/JointTrajectoryCommand,interbotix_xs_msgs/msg/ArmJoy,interbotix_xs_msgs/srv/OperatingModes_Request,interbotix_xs_msgs/srv/OperatingModes_Response,interbotix_xs_msgs/srv/TorqueEnable_Request,interbotix_xs_msgs/srv/TorqueEnable_Response,interbotix_xs_msgs/srv/RegisterValues_Request,interbotix_xs_msgs/srv/RegisterValues_Response,interbotix_xs_msgs/srv/RobotInfo_Request,interbotix_xs_msgs/srv/RobotInfo_Response,interbotix_xs_msgs/msg/TurretJoy,interbotix_xs_msgs/msg/LocobotJoy,interbotix_xs_msgs/msg/HexJoy,interbotix_xs_msgs/srv/Reboot_Request,interbotix_xs_msgs/srv/Reboot_Response,",
+];
+const ROUTE_CHUNKS: &[&str] = &[
+    ",/trossen/read,/trossen/read,/trossen/publish,/trossen/call,/trossen/call,/trossen/publish,",
+];
+const FEEDBACK_ROUTE_CHUNKS: &[&str] = &[
+    ",/trossen/read,",
+];
+const COMMAND_ROUTE_CHUNKS: &[&str] = &[
+    ",/trossen/publish,/trossen/call,",
+];
+
+fn chunk_contains(chunks: &[&str], name: &str) -> bool {
+    let nb = name.as_bytes();
+    if nb.is_empty() || nb.contains(&b',') { return false; }
+    for &chunk in chunks {
+        let cb = chunk.as_bytes();
+        if cb.len() < nb.len() + 2 { continue; }
+        let limit = cb.len() - nb.len() - 1;
+        let mut pos = 0usize;
+        while pos < limit {
+            let Some(rel) = cb[pos..limit].iter().position(|&b| b == b',') else { break; };
+            let idx = pos + rel;
+            if &cb[idx + 1..idx + 1 + nb.len()] == nb && cb[idx + 1 + nb.len()] == b',' {
+                return true;
+            }
+            pos = idx + 1;
+        }
+    }
+    false
+}
+
+pub fn has_official_record(name: &str) -> bool { chunk_contains(OFFICIAL_RECORD_CHUNKS, name) }
+pub fn has_route(endpoint: &str) -> bool { chunk_contains(ROUTE_CHUNKS, endpoint) }
+pub fn route_role(endpoint: &str) -> Option<&'static str> {
+    if chunk_contains(FEEDBACK_ROUTE_CHUNKS, endpoint) { return Some("feedback"); }
+    if chunk_contains(COMMAND_ROUTE_CHUNKS, endpoint) { return Some("command"); }
+    None
+}
+pub fn agp_page_count(total_len: u64, page_cap: u32) -> u64 {
+    if total_len == 0 || page_cap == 0 { return 0; }
+    let cap = page_cap as u64;
+    (total_len - 1) / cap + 1
+}
+
+pub fn rt_op_name(type_id: u32) -> Option<&'static str> {
+    let _ = type_id; None
+}
+
+/// AGP\1 24-byte attachment paging frame: [AGP\1 | flags_u32 | total_len_u64 | page_offset_u32 | page_len_u32 | payload].
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub struct AgpPage<'a> {
+    pub flags: u32,
+    pub total_len: u64,
+    pub page_offset: u32,
+    pub page_len: u32,
+    pub payload: &'a [u8],
+}
+
+impl<'a> AgpPage<'a> {
+    pub const HEADER_LEN: usize = 24;
+    pub const MAGIC: [u8; 4] = [0x41, 0x47, 0x50, 0x01];
+
+    pub fn encode(flags: u32, total_len: u64, page_offset: u32, payload: &[u8], out: &mut [u8]) -> Option<usize> {
+        let plen_u64 = payload.len() as u64;
+        if plen_u64 > (u32::MAX as u64) { return None; }
+        let end = (page_offset as u64).checked_add(plen_u64)?;
+        if end > total_len { return None; }
+        let need = 24usize.checked_add(payload.len())?;
+        if out.len() < need { return None; }
+        out[0..4].copy_from_slice(&Self::MAGIC);
+        out[4..8].copy_from_slice(&flags.to_le_bytes());
+        out[8..16].copy_from_slice(&total_len.to_le_bytes());
+        out[16..20].copy_from_slice(&page_offset.to_le_bytes());
+        out[20..24].copy_from_slice(&(payload.len() as u32).to_le_bytes());
+        out[24..need].copy_from_slice(payload);
+        Some(need)
+    }
+
+    pub fn decode(frame: &'a [u8]) -> Option<Self> {
+        if frame.len() < 24 || frame[0..4] != Self::MAGIC { return None; }
+        let flags = u32::from_le_bytes(frame[4..8].try_into().ok()?);
+        let total_len = u64::from_le_bytes(frame[8..16].try_into().ok()?);
+        let page_offset = u32::from_le_bytes(frame[16..20].try_into().ok()?);
+        let page_len = u32::from_le_bytes(frame[20..24].try_into().ok()?);
+        if 24u64.checked_add(page_len as u64)? != (frame.len() as u64) { return None; }
+        if (page_offset as u64).checked_add(page_len as u64)? > total_len { return None; }
+        Some(Self { flags, total_len, page_offset, page_len, payload: &frame[24..] })
+    }
+}
+
+pub mod raw {
+    //! Raw Wasm host imports for module `uwvm_ros_v2.platform_extension.trossen.v1`.
+    #[link(wasm_import_module = "uwvm_ros_v2.platform_extension.trossen.v1")]
+    extern "C" {
+        pub fn version() -> u32;
+        pub fn profile() -> u32;
+        #[link_name = "wire.decode"]
+        pub fn decode(type_id: u64, memory: u32, src: u64, size: u64, out: u64, cap: u64, written: u64) -> u32;
+        #[link_name = "wire.encode"]
+        pub fn encode(type_and_order: u64, memory: u32, src: u64, size: u64, out: u64, cap: u64, written: u64) -> u32;
+        #[link_name = "feedback.submit"]
+        pub fn feedback_submit(cap: u64, memory: u32, req: u64, size: u64, out: u64, cap_out: u64, written: u64) -> u32;
+        #[link_name = "feedback.take"]
+        pub fn feedback_take(cap: u64, memory: u32, req: u64, size: u64, out: u64, cap_out: u64, written: u64) -> u32;
+        #[link_name = "command.submit"]
+        pub fn command_submit(cap: u64, memory: u32, req: u64, size: u64, out: u64, cap_out: u64, written: u64) -> u32;
+        #[link_name = "command.result"]
+        pub fn command_result(cap: u64, memory: u32, req: u64, size: u64, out: u64, cap_out: u64, written: u64) -> u32;
+    }
+}
+
+/// Canonical sample wire frame for offline verification.
+pub const SAMPLE_FRAME: [u8; 36] = [
+    0x02, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x6a, 0x6f, 0x69, 0x6e, 0x74, 0x30, 0x06, 0x00, 0x00, 0x00, 0x6a, 0x6f, 0x69, 0x6e, 0x74, 0x31, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x29, 0x00, 0x00, 0x00
+];
+
+#[derive(Debug, Copy, Clone, PartialEq)]
+pub struct ObservationRecord {
+    pub temps: i32,
+}
+
+impl ObservationRecord {
+    pub const SAMPLE_LEN: usize = 36;
+
+    pub const fn sample() -> Self {
+        Self {
+            temps: 41i32,
+        }
+    }
+
+    pub fn decode(data: &[u8]) -> Option<Self> {
+        const REQS: [(usize, usize); 1] = [
+            (1, 1),
+        ];
+        let mut bits = [0u64; 1];
+        if !super::project_batch_obs(data, &REQS, &mut bits) { return None; }
+        Some(Self {
+            temps: bits[0] as i32,
+        })
+    }
+
+    pub fn encode(&self, out: &mut [u8]) -> Option<usize> {
+        if out.len() < SAMPLE_FRAME.len() { return None; }
+        out[..SAMPLE_FRAME.len()].copy_from_slice(&SAMPLE_FRAME);
+        out[32..36].copy_from_slice(&self.temps.to_le_bytes());
+        Some(SAMPLE_FRAME.len())
+    }
+}
+
+pub struct DriverEnvelope;
+
+impl DriverEnvelope {
+    pub fn encode_command(sequence: u64, payload: &[u8], out: &mut [u8]) -> Option<usize> {
+        let need = 8usize.checked_add(payload.len())?;
+        if out.len() < need { return None; }
+        out[..8].copy_from_slice(&sequence.to_le_bytes());
+        out[8..need].copy_from_slice(payload);
+        Some(need)
+    }
+
+    pub fn decode_feedback(frame: &[u8]) -> Option<(u64, &[u8])> {
+        if frame.len() < 8 { return None; }
+        let seq = u64::from_le_bytes(frame[..8].try_into().ok()?);
+        Some((seq, &frame[8..]))
+    }
+}
+
+#[derive(Debug, Copy, Clone)]
+pub struct RobotClient {
+    pub memory_index: u32,
+    pub capability: u64,
+}
+
+impl RobotClient {
+    pub const fn new(memory_index: u32, capability: u64) -> Self {
+        Self { memory_index, capability }
+    }
+
+    pub fn version(&self) -> u32 {
+        unsafe { raw::version() }
+    }
+
+    pub fn profile(&self) -> u32 {
+        unsafe { raw::profile() }
+    }
+
+    #[inline(always)]
+    fn io_addrs(src: &[u8], dst: &mut [u8], dummy: &mut [u8; 1]) -> (u64, u64, u64, u64) {
+        let s_ptr = if src.is_empty() { dummy.as_ptr() } else { src.as_ptr() };
+        let d_ptr = if dst.is_empty() { dummy.as_mut_ptr() } else { dst.as_mut_ptr() };
+        (s_ptr as usize as u64, src.len() as u64, d_ptr as usize as u64, dst.len() as u64)
+    }
+
+    pub fn encode_wire(&self, type_id: u32, big_endian: bool, src: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let mut dummy = [0u8; 1];
+        let mut written: u64 = 0;
+        let (sp, sl, dp, dl) = Self::io_addrs(src, dst, &mut dummy);
+        let sel = (type_id as u64) | if big_endian { BIG_ENDIAN_CDR_FLAG } else { 0 };
+        let st = unsafe { raw::encode(sel, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
+        if st == 0 { Ok(written as usize) } else { Err(st) }
+    }
+
+    pub fn decode_wire(&self, type_id: u32, rmw_buffer: bool, src: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let mut dummy = [0u8; 1];
+        let mut written: u64 = 0;
+        let (sp, sl, dp, dl) = Self::io_addrs(src, dst, &mut dummy);
+        let sel = (type_id as u64) | if rmw_buffer { RMW_BUFFER_FLAG } else { 0 };
+        let st = unsafe { raw::decode(sel, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
+        if st == 0 { Ok(written as usize) } else { Err(st) }
+    }
+
+    pub fn feedback_submit(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let mut dummy = [0u8; 1];
+        let mut written: u64 = 0;
+        let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
+        let st = unsafe { raw::feedback_submit(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
+        if st == 0 { Ok(written as usize) } else { Err(st) }
+    }
+
+    pub fn feedback_take(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let mut dummy = [0u8; 1];
+        let mut written: u64 = 0;
+        let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
+        let st = unsafe { raw::feedback_take(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
+        if st == 0 { Ok(written as usize) } else { Err(st) }
+    }
+
+    pub fn command_submit(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let mut dummy = [0u8; 1];
+        let mut written: u64 = 0;
+        let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
+        let st = unsafe { raw::command_submit(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
+        if st == 0 { Ok(written as usize) } else { Err(st) }
+    }
+
+    pub fn command_result(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let mut dummy = [0u8; 1];
+        let mut written: u64 = 0;
+        let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
+        let st = unsafe { raw::command_result(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
+        if st == 0 { Ok(written as usize) } else { Err(st) }
+    }
+
+    pub fn submit_command_seq(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let mut env = [0u8; 520];
+        let n = DriverEnvelope::encode_command(seq, payload, &mut env).ok_or(22u32)?;
+        self.command_submit(&env[..n], dst)
+    }
+
+    pub fn submit_feedback_seq(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let mut env = [0u8; 520];
+        let n = DriverEnvelope::encode_command(seq, payload, &mut env).ok_or(22u32)?;
+        self.feedback_submit(&env[..n], dst)
+    }
+
+    pub fn encode_observation_wire(&self, rec: &ObservationRecord, type_id: u32, big_endian: bool, dst: &mut [u8]) -> Result<usize, u32> {
+        let mut raw = [0u8; SAMPLE_FRAME.len()];
+        let n = rec.encode(&mut raw).ok_or(22u32)?;
+        self.encode_wire(type_id, big_endian, &raw[..n], dst)
+    }
+
+    pub fn decode_observation(&self, data: &[u8]) -> Option<ObservationRecord> {
+        ObservationRecord::decode(data)
+    }
+
+    pub fn encode_observation(&self, rec: &ObservationRecord, out: &mut [u8]) -> Option<usize> {
+        rec.encode(out)
+    }
+}
+
+pub const DOMAIN_DOF: usize = 6;
+pub const DOMAIN_CONTROL_HZ: u32 = 200u32;
+pub const INTERBOTIX_OP_POSITION: i32 = 0;
+pub const INTERBOTIX_OP_EXT_POSITION: i32 = 1;
+pub const INTERBOTIX_OP_VELOCITY: i32 = 2;
+pub const INTERBOTIX_OP_PWM: i32 = 3;
+pub const INTERBOTIX_TORQUE_ON: i32 = 1;
+pub const INTERBOTIX_TORQUE_OFF: i32 = 0;
+pub const INTERBOTIX_GRIPPER_RELEASE: i32 = 0;
+pub const INTERBOTIX_GRIPPER_GRASP: i32 = 1;
+
+#[inline]
+fn wros_read_i32_le(b: &[u8], off: usize) -> i32 {
+    i32::from_le_bytes([b[off], b[off + 1], b[off + 2], b[off + 3]])
+}
+#[inline]
+fn wros_write_i32_le(b: &mut [u8], off: usize, v: i32) {
+    b[off..off + 4].copy_from_slice(&v.to_le_bytes());
+}
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub struct InterbotixOperatingModeCmd {
+    pub cmd_target_type: i32,
+    pub operating_mode: i32,
+    pub torque_enable_bit: i32,
+    pub profile_vel_ms: i32,
+    pub profile_acc_ms: i32,
+}
+impl InterbotixOperatingModeCmd {
+    pub const MAGIC: i32 = 1464999425;
+    pub const WIRE_BYTES: usize = 24;
+    pub const fn sample() -> Self {
+        Self {
+            cmd_target_type: 0,
+            operating_mode: 0,
+            torque_enable_bit: 1,
+            profile_vel_ms: 1200,
+            profile_acc_ms: 300,
+        }
+    }
+    pub const fn invalid_sample() -> Self {
+        Self {
+            cmd_target_type: 19,
+            operating_mode: 0,
+            torque_enable_bit: 1,
+            profile_vel_ms: 1200,
+            profile_acc_ms: 300,
+        }
+    }
+    pub fn validate(&self) -> bool {
+        if self.cmd_target_type < 0 || self.cmd_target_type > 2 { return false; }
+        if self.operating_mode < 0 || self.operating_mode > 5 { return false; }
+        if self.torque_enable_bit < 0 || self.torque_enable_bit > 1 { return false; }
+        if self.profile_vel_ms < 0 || self.profile_vel_ms > 10000 { return false; }
+        if self.profile_acc_ms < 0 || self.profile_acc_ms > 5000 { return false; }
+        true
+    }
+    pub fn encode(&self, out: &mut [u8]) -> Option<usize> {
+        if out.len() < 24 || !self.validate() { return None; }
+        wros_write_i32_le(out, 0, Self::MAGIC);
+        wros_write_i32_le(out, 4, self.cmd_target_type);
+        wros_write_i32_le(out, 8, self.operating_mode);
+        wros_write_i32_le(out, 12, self.torque_enable_bit);
+        wros_write_i32_le(out, 16, self.profile_vel_ms);
+        wros_write_i32_le(out, 20, self.profile_acc_ms);
+        Some(24)
+    }
+    pub fn decode(data: &[u8]) -> Option<Self> {
+        if data.len() != 24 || wros_read_i32_le(data, 0) != Self::MAGIC { return None; }
+        let rec = Self {
+            cmd_target_type: wros_read_i32_le(data, 4),
+            operating_mode: wros_read_i32_le(data, 8),
+            torque_enable_bit: wros_read_i32_le(data, 12),
+            profile_vel_ms: wros_read_i32_le(data, 16),
+            profile_acc_ms: wros_read_i32_le(data, 20),
+        };
+        if rec.validate() { Some(rec) } else { None }
+    }
+}
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub struct InterbotixJointGroupCmd {
+    pub group_idx: i32,
+    pub joint_idx: i32,
+    pub angle_mrad: i32,
+    pub moving_time_ms: i32,
+    pub accel_time_ms: i32,
+}
+impl InterbotixJointGroupCmd {
+    pub const MAGIC: i32 = 1464999426;
+    pub const WIRE_BYTES: usize = 24;
+    pub const fn sample() -> Self {
+        Self {
+            group_idx: 0,
+            joint_idx: 1,
+            angle_mrad: 520,
+            moving_time_ms: 1500,
+            accel_time_ms: 300,
+        }
+    }
+    pub const fn invalid_sample() -> Self {
+        Self {
+            group_idx: 18,
+            joint_idx: 1,
+            angle_mrad: 520,
+            moving_time_ms: 1500,
+            accel_time_ms: 300,
+        }
+    }
+    pub fn validate(&self) -> bool {
+        if self.group_idx < 0 || self.group_idx > 4 { return false; }
+        if self.joint_idx < 0 || self.joint_idx > 5 { return false; }
+        if self.angle_mrad < -3142 || self.angle_mrad > 3142 { return false; }
+        if self.moving_time_ms < 10 || self.moving_time_ms > 30000 { return false; }
+        if self.accel_time_ms < 0 || self.accel_time_ms > 10000 { return false; }
+        true
+    }
+    pub fn encode(&self, out: &mut [u8]) -> Option<usize> {
+        if out.len() < 24 || !self.validate() { return None; }
+        wros_write_i32_le(out, 0, Self::MAGIC);
+        wros_write_i32_le(out, 4, self.group_idx);
+        wros_write_i32_le(out, 8, self.joint_idx);
+        wros_write_i32_le(out, 12, self.angle_mrad);
+        wros_write_i32_le(out, 16, self.moving_time_ms);
+        wros_write_i32_le(out, 20, self.accel_time_ms);
+        Some(24)
+    }
+    pub fn decode(data: &[u8]) -> Option<Self> {
+        if data.len() != 24 || wros_read_i32_le(data, 0) != Self::MAGIC { return None; }
+        let rec = Self {
+            group_idx: wros_read_i32_le(data, 4),
+            joint_idx: wros_read_i32_le(data, 8),
+            angle_mrad: wros_read_i32_le(data, 12),
+            moving_time_ms: wros_read_i32_le(data, 16),
+            accel_time_ms: wros_read_i32_le(data, 20),
+        };
+        if rec.validate() { Some(rec) } else { None }
+    }
+}
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub struct InterbotixGripperPwmCmd {
+    pub gripper_mode_code: i32,
+    pub pwm_cmd_ticks: i32,
+    pub delay_ms: i32,
+    pub pressure_permille: i32,
+    pub sleep_pose_bit: i32,
+}
+impl InterbotixGripperPwmCmd {
+    pub const MAGIC: i32 = 1464999427;
+    pub const WIRE_BYTES: usize = 24;
+    pub const fn sample() -> Self {
+        Self {
+            gripper_mode_code: 1,
+            pwm_cmd_ticks: 250,
+            delay_ms: 400,
+            pressure_permille: 550,
+            sleep_pose_bit: 0,
+        }
+    }
+    pub const fn invalid_sample() -> Self {
+        Self {
+            gripper_mode_code: 20,
+            pwm_cmd_ticks: 250,
+            delay_ms: 400,
+            pressure_permille: 550,
+            sleep_pose_bit: 0,
+        }
+    }
+    pub fn validate(&self) -> bool {
+        if self.gripper_mode_code < 0 || self.gripper_mode_code > 2 { return false; }
+        if self.pwm_cmd_ticks < -500 || self.pwm_cmd_ticks > 500 { return false; }
+        if self.delay_ms < 0 || self.delay_ms > 5000 { return false; }
+        if self.pressure_permille < 100 || self.pressure_permille > 1000 { return false; }
+        if self.sleep_pose_bit < 0 || self.sleep_pose_bit > 1 { return false; }
+        true
+    }
+    pub fn encode(&self, out: &mut [u8]) -> Option<usize> {
+        if out.len() < 24 || !self.validate() { return None; }
+        wros_write_i32_le(out, 0, Self::MAGIC);
+        wros_write_i32_le(out, 4, self.gripper_mode_code);
+        wros_write_i32_le(out, 8, self.pwm_cmd_ticks);
+        wros_write_i32_le(out, 12, self.delay_ms);
+        wros_write_i32_le(out, 16, self.pressure_permille);
+        wros_write_i32_le(out, 20, self.sleep_pose_bit);
+        Some(24)
+    }
+    pub fn decode(data: &[u8]) -> Option<Self> {
+        if data.len() != 24 || wros_read_i32_le(data, 0) != Self::MAGIC { return None; }
+        let rec = Self {
+            gripper_mode_code: wros_read_i32_le(data, 4),
+            pwm_cmd_ticks: wros_read_i32_le(data, 8),
+            delay_ms: wros_read_i32_le(data, 12),
+            pressure_permille: wros_read_i32_le(data, 16),
+            sleep_pose_bit: wros_read_i32_le(data, 20),
+        };
+        if rec.validate() { Some(rec) } else { None }
+    }
+}
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub struct InterbotixArmTelemetry {
+    pub joint_count: i32,
+    pub waist_temp_c: i32,
+    pub shoulder_temp_c: i32,
+    pub meas_q_mrad: i32,
+    pub torque_enabled_bit: i32,
+}
+impl InterbotixArmTelemetry {
+    pub const MAGIC: i32 = 1464999428;
+    pub const WIRE_BYTES: usize = 24;
+    pub const fn sample() -> Self {
+        Self {
+            joint_count: 6,
+            waist_temp_c: 41,
+            shoulder_temp_c: 43,
+            meas_q_mrad: 518,
+            torque_enabled_bit: 1,
+        }
+    }
+    pub const fn invalid_sample() -> Self {
+        Self {
+            joint_count: 32,
+            waist_temp_c: 41,
+            shoulder_temp_c: 43,
+            meas_q_mrad: 518,
+            torque_enabled_bit: 1,
+        }
+    }
+    pub fn validate(&self) -> bool {
+        if self.joint_count < 1 || self.joint_count > 8 { return false; }
+        if self.waist_temp_c < 0 || self.waist_temp_c > 85 { return false; }
+        if self.shoulder_temp_c < 0 || self.shoulder_temp_c > 85 { return false; }
+        if self.meas_q_mrad < -3142 || self.meas_q_mrad > 3142 { return false; }
+        if self.torque_enabled_bit < 0 || self.torque_enabled_bit > 1 { return false; }
+        true
+    }
+    pub fn encode(&self, out: &mut [u8]) -> Option<usize> {
+        if out.len() < 24 || !self.validate() { return None; }
+        wros_write_i32_le(out, 0, Self::MAGIC);
+        wros_write_i32_le(out, 4, self.joint_count);
+        wros_write_i32_le(out, 8, self.waist_temp_c);
+        wros_write_i32_le(out, 12, self.shoulder_temp_c);
+        wros_write_i32_le(out, 16, self.meas_q_mrad);
+        wros_write_i32_le(out, 20, self.torque_enabled_bit);
+        Some(24)
+    }
+    pub fn decode(data: &[u8]) -> Option<Self> {
+        if data.len() != 24 || wros_read_i32_le(data, 0) != Self::MAGIC { return None; }
+        let rec = Self {
+            joint_count: wros_read_i32_le(data, 4),
+            waist_temp_c: wros_read_i32_le(data, 8),
+            shoulder_temp_c: wros_read_i32_le(data, 12),
+            meas_q_mrad: wros_read_i32_le(data, 16),
+            torque_enabled_bit: wros_read_i32_le(data, 20),
+        };
+        if rec.validate() { Some(rec) } else { None }
+    }
+}
+
+#[derive(Debug, Copy, Clone)]
+pub struct InterbotixModeConfigClient {
+    pub client: RobotClient,
+    pub next_seq: u64,
+}
+impl InterbotixModeConfigClient {
+    pub const fn new(client: RobotClient) -> Self {
+        Self { client, next_seq: 1 }
+    }
+    pub fn set_operating_mode_and_torque(&mut self, cmd: &InterbotixOperatingModeCmd, dst: &mut [u8]) -> Result<usize, u32> {
+        let mut wire = [0u8; 24];
+        let _ = cmd.encode(&mut wire).ok_or(22u32)?;
+        let seq = self.next_seq;
+        self.next_seq += 1;
+        self.client.submit_command_seq(seq, &wire, dst)
+    }
+}
+
+#[derive(Debug, Copy, Clone)]
+pub struct InterbotixJointGroupClient {
+    pub client: RobotClient,
+    pub next_seq: u64,
+}
+impl InterbotixJointGroupClient {
+    pub const fn new(client: RobotClient) -> Self {
+        Self { client, next_seq: 1 }
+    }
+    pub fn publish_joint_group_command(&mut self, cmd: &InterbotixJointGroupCmd, dst: &mut [u8]) -> Result<usize, u32> {
+        let mut wire = [0u8; 24];
+        let _ = cmd.encode(&mut wire).ok_or(22u32)?;
+        let seq = self.next_seq;
+        self.next_seq += 1;
+        self.client.submit_command_seq(seq, &wire, dst)
+    }
+}
+
+#[derive(Debug, Copy, Clone)]
+pub struct InterbotixGripperPwmClient {
+    pub client: RobotClient,
+    pub next_seq: u64,
+}
+impl InterbotixGripperPwmClient {
+    pub const fn new(client: RobotClient) -> Self {
+        Self { client, next_seq: 1 }
+    }
+    pub fn actuate_gripper_pwm(&mut self, cmd: &InterbotixGripperPwmCmd, dst: &mut [u8]) -> Result<usize, u32> {
+        let mut wire = [0u8; 24];
+        let _ = cmd.encode(&mut wire).ok_or(22u32)?;
+        let seq = self.next_seq;
+        self.next_seq += 1;
+        self.client.submit_command_seq(seq, &wire, dst)
+    }
+}
+
+#[derive(Debug, Copy, Clone)]
+pub struct InterbotixArmTelemetryClient {
+    pub client: RobotClient,
+    pub next_seq: u64,
+}
+impl InterbotixArmTelemetryClient {
+    pub const fn new(client: RobotClient) -> Self {
+        Self { client, next_seq: 1 }
+    }
+    pub fn read_joint_temps_and_loads(&mut self, cmd: &InterbotixArmTelemetry, dst: &mut [u8]) -> Result<usize, u32> {
+        let mut wire = [0u8; 24];
+        let _ = cmd.encode(&mut wire).ok_or(22u32)?;
+        let seq = self.next_seq;
+        self.next_seq += 1;
+        self.client.submit_feedback_seq(seq, &wire, dst)
+    }
+}
+
+const NATIVE_METHOD_CHUNKS: &[&str] = &[
+    ",InterbotixManipulatorXS::start_robot,InterbotixArmXSInterface::set_ee_pose_components,InterbotixArmXSInterface::set_joint_positions,InterbotixArmXSInterface::go_to_home_pose,InterbotixArmXSInterface::go_to_sleep_pose,InterbotixGripperXSInterface::grasp,InterbotixGripperXSInterface::release,InterbotixRobotXSCore::robot_set_operating_modes,InterbotixRobotXSCore::robot_torque_enable,InterbotixRobotXSCore::robot_set_motor_registers,InterbotixRobotXSCore::robot_get_motor_registers,InterbotixRobotXSCore::robot_write_commands,InterbotixManipulatorXS::stop_robot,InterbotixArmXSInterface::set_joint_velocities,InterbotixRobotXSCore::robot_reboot_motors,InterbotixGripperXSInterface::set_pressure,",
+];
+const NATIVE_GROUP_CHUNKS: &[&str] = &[
+    ",interbotix_xs_msgs,interbotix_xs_modules,",
+];
+pub fn has_native_method(name: &str) -> bool { chunk_contains(NATIVE_METHOD_CHUNKS, name) }
+pub fn has_native_group(name: &str) -> bool { chunk_contains(NATIVE_GROUP_CHUNKS, name) }
+pub const NATIVE_GROUP_COUNT: usize = 2;
+pub const MUJOCO_SUBMIT_BYTES: usize = 288;
+pub const MUJOCO_RESULT_BYTES: usize = 40;
+pub const MUJOCO_STATUS_OUT_OF_RANGE: u64 = 13;
+pub const MUJOCO_MODEL: &str = "scene.xml";
+pub const MUJOCO_JOINT: &str = "waist";
+pub const MUJOCO_ACTUATOR: &str = "waist";
+pub const MUJOCO_ACTUATION: &str = "actuator";
+pub const MUJOCO_NQ: usize = 8;
+pub const MUJOCO_NV: usize = 8;
+pub const MUJOCO_NU: usize = 7;
+pub const MUJOCO_DIRECT_STEPS: u32 = 128;
+pub const MUJOCO_DIRECT_POS_URAD: i64 = 55154;
+
+static MUJOCO_SUBMIT_TEMPLATE_288: [u8; 288] = [
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x08, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x13, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x73, 0x69, 0x6d, 0x75, 0x6c, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x2e, 0x70, 0x6f, 0x73, 0x69, 0x74,
+    0x69, 0x6f, 0x6e, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x24, 0xae, 0x95, 0x88, 0x42,
+    0x51, 0x20, 0xe8, 0xf9, 0x80, 0x6a, 0x7c, 0xb1, 0x67, 0x77, 0x99, 0xb1, 0x4c, 0xe7, 0xd9, 0x15,
+    0xe8, 0x2f, 0xc3, 0x3b, 0x7e, 0xf6, 0xb1, 0x69, 0x7e, 0xbc, 0xc4, 0x19, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x73, 0x69, 0x6d, 0x75, 0x6c, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x2e, 0x72, 0x61,
+    0x64, 0x69, 0x61, 0x6e, 0x2e, 0x6c, 0x6f, 0x67, 0x69, 0x63, 0x61, 0x6c, 0x20, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0xdd, 0x64, 0x8e, 0xc1, 0xe0, 0x0b, 0xb0, 0xac, 0x63, 0x44, 0x0e, 0x21,
+    0x22, 0xc9, 0xe3, 0xdc, 0x9b, 0xe9, 0xe6, 0x35, 0xff, 0x3b, 0xb2, 0xf7, 0x7c, 0x8a, 0x45, 0x3a,
+    0x20, 0x04, 0xaa, 0x24, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x73, 0x69, 0x6d, 0x75,
+    0x6c, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x2e, 0x6a, 0x6f, 0x69, 0x6e, 0x74, 0x04, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x6c, 0x65, 0x36, 0x34, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+];
+
+#[inline]
+pub const fn mujoco_admit_target_mrad(angle_mrad: i32) -> bool {
+    angle_mrad >= -1000 && angle_mrad <= 1000
+}
+
+#[inline]
+pub const fn mujoco_compute_pd_milli(target_mrad: i32, qpos_mrad: i32, qvel_mrad_s: i32) -> i32 {
+    let diff = (target_mrad as i64) - (qpos_mrad as i64);
+    let num = 2000i64 * diff - 100i64 * (qvel_mrad_s as i64);
+    let q = num / 1000i64;
+    if q > 1000i64 { 1000 } else if q < -1000i64 { -1000 } else { q as i32 }
+}
+
+pub fn mujoco_encode_driver_submit(seq: u64, deadline_ns: u64, angle_mrad: i32, out: &mut [u8]) -> Option<usize> {
+    if out.len() < 288 || !mujoco_admit_target_mrad(angle_mrad) { return None; }
+    out[..288].copy_from_slice(&MUJOCO_SUBMIT_TEMPLATE_288);
+    out[0..8].copy_from_slice(&seq.to_le_bytes());
+    out[8..16].copy_from_slice(&deadline_ns.to_le_bytes());
+    out[32..40].copy_from_slice(&seq.to_le_bytes());
+    let abits: u64 = ((angle_mrad as f64) / 1000.0f64).to_bits();
+    out[256..264].copy_from_slice(&abits.to_le_bytes());
+    out[280..288].copy_from_slice(&deadline_ns.to_le_bytes());
+    Some(288)
+}
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub struct MujocoDriverResult {
+    pub remote_status: u64,
+    pub body_len: u64,
+    pub echoed_seq: u64,
+}
+
+pub fn mujoco_decode_driver_result(frame: &[u8]) -> Option<MujocoDriverResult> {
+    if frame.len() < 24 { return None; }
+    let remote_status = u64::from_le_bytes([frame[0], frame[1], frame[2], frame[3], frame[4], frame[5], frame[6], frame[7]]);
+    let body_len = u64::from_le_bytes([frame[8], frame[9], frame[10], frame[11], frame[12], frame[13], frame[14], frame[15]]);
+    let echoed_seq = u64::from_le_bytes([frame[16], frame[17], frame[18], frame[19], frame[20], frame[21], frame[22], frame[23]]);
+    Some(MujocoDriverResult { remote_status, body_len, echoed_seq })
+}

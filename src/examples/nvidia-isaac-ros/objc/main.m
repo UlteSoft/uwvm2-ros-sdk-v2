@@ -1,26 +1,26 @@
-#include <uwrosv2/nvidia_isaac_ros/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x80, 0x02, 0x00, 0x00
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x80
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { uint8_t v = 0;
-      if (!uwrosv2_nvidia_isaac_ros_read_rank(buf, sz, &v) || v != 2) __builtin_trap();
-      if (uwrosv2_nvidia_isaac_ros_read_rank(buf, sz - 1, &v)) __builtin_trap(); }
-    { uint32_t v = 0;
-      if (!uwrosv2_nvidia_isaac_ros_read_dims(buf, sz, 1, &v) || v != 640) __builtin_trap();
-      if (uwrosv2_nvidia_isaac_ros_read_dims(buf, sz - 1, 1, &v)) __builtin_trap(); }
-}
+// Complete nvidia-isaac-ros Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/nvidia_isaac_ros/Robot.h>
+
 void _start(void) {
-    UWRObsNvidiaIsaacRos *obj = [UWRObsNvidiaIsaacRos create];
-    if (!obj || [UWRObsNvidiaIsaacRos sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsNvidiaIsaacRos *obsObj = [UWRObsNvidiaIsaacRos create];
+    if (!obsObj || [UWRObsNvidiaIsaacRos sampleSize] != 20u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotNvidiaIsaacRos hostVersion] != [UWRRobotNvidiaIsaacRos defaultVersion]) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacRos hostProfile] != [UWRRobotNvidiaIsaacRos defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotNvidiaIsaacRos verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacRos verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacRos verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacRos wireTypeCount] != 1u || [UWRRobotNvidiaIsaacRos officialRecordCount] != 18u || [UWRRobotNvidiaIsaacRos routeCount] != 3u) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacRos hasOfficialRecord:"isaac_ros_tensor_list_interfaces/TensorShape"] != 1) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacRos hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoNvidiaIsaacRos hasNativeMethod:"NitrosNode::onConfigure"] != 1 || [UWRMujocoNvidiaIsaacRos hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacRos verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoNvidiaIsaacRos verifyProtocol] != 1 || [UWRMujocoNvidiaIsaacRos submitBytes] != 288u) __builtin_trap();
+    if ([UWRNitrosGraphLifecycleClient validateSample] != 1 || [UWRNitrosGraphLifecycleClient activateNitrosPipelineDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRVisualSlamTrackingClient validateSample] != 1 || [UWRVisualSlamTrackingClient runVisualSlamResetDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRNvbloxReconstructionClient validateSample] != 1 || [UWRNvbloxReconstructionClient updateNvbloxEsdfSliceDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRNitrosPerfTelemetryClient validateSample] != 1 || [UWRNitrosPerfTelemetryClient decodeTensorAndSlamMetricsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

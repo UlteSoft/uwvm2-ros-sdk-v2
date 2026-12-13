@@ -368,3 +368,55 @@ def build_record_default_items(obs: dict, platform: str = "") -> list[dict]:
             "cdr": mode in (1, 3),
         })
     return items
+
+
+def official_records(contract: dict) -> list[dict]:
+    """Return 100% of extracted official records for a platform."""
+    return list(contract.get("official_api", {}).get("records", []))
+
+
+def official_constants(contract: dict) -> list[dict]:
+    """Return all extracted official constants/enums for a platform."""
+    return list(contract.get("official_api", {}).get("constants", []))
+
+
+def rt_operations(contract: dict) -> list[dict]:
+    """Return all real-time operations registered for a platform (e.g. Franka RT)."""
+    return list(contract.get("official_api", {}).get("rt_operations", []))
+
+
+def native_methods_summary(contract: dict) -> dict:
+    """Return native vendor API summary metadata (counts, groups, source_kind)."""
+    oa = contract.get("official_api", {})
+    return {
+        "source_kind": oa.get("source_kind", "vm_wire_and_observation"),
+        "total_records": int(oa.get("total_records", len(contract.get("wire_types", [])))),
+        "catalog_record_count": int(oa.get("catalog_record_count", len(contract.get("wire_types", [])))),
+        "cdr_record_count": int(oa.get("cdr_record_count", 0)),
+        "total_constants": int(oa.get("total_constants", 0)),
+        "total_routes": int(oa.get("total_routes", contract.get("routes_summary", {}).get("total", 0))),
+        "services_count": int(oa.get("services_count", 0)),
+        "actions_count": int(oa.get("actions_count", 0)),
+        "native_method_count": int(oa.get("native_method_count", 0)),
+        "rt_op_count": int(oa.get("rt_op_count", 0)),
+        "native_groups": list(oa.get("native_groups", [])),
+    }
+
+
+def chunked_registry_strings(items: list[str], max_bytes: int = 12000) -> list[str]:
+    """Split semicolon-joined strings into <= `max_bytes` UTF-8 chunks for JVM/Kotlin/<clinit>-safe storage."""
+    chunks: list[str] = []
+    cur: list[str] = []
+    cur_len = 0
+    for item in items:
+        item_len = len(item.encode("utf-8")) + 1
+        if cur and cur_len + item_len > max_bytes:
+            chunks.append(";".join(cur))
+            cur = [item]
+            cur_len = item_len
+        else:
+            cur.append(item)
+            cur_len += item_len
+    if cur:
+        chunks.append(";".join(cur))
+    return chunks or [""]

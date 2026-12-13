@@ -1,10 +1,12 @@
 /** Read-only projections of rm_ros_interfaces/Jointerrorcode. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["u16", 0, 0], // joint_error
     ["u8", 1, 0], // dof
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
 
 /** Read joint_error from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_joint_error(data, index) {

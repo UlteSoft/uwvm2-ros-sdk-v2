@@ -1,11 +1,17 @@
-set_project("flexiv-observation")
+-- flexiv py robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("flexiv-py-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("flexiv-observation")
+target("flexiv-py-robot")
     set_kind("binary")
-    set_language("py")
-    set_ros_platform("flexiv")
+    set_wros_language("py")
+    set_wros_platform("flexiv")
+    add_wros_operations("flexiv.version", "flexiv.profile", "flexiv.wire.decode", "flexiv.wire.encode", "flexiv.feedback.submit", "flexiv.feedback.take", "flexiv.command.submit", "flexiv.command.result")
     add_files("main.py")
-    set_wros_test_queries("python-runtime")
+    set_wros_test_queries("platform-extension", "python-runtime")
     add_wros_tests("int", "aot")
 target_end()

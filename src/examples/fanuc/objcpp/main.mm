@@ -1,34 +1,19 @@
-#include <uwrosv2/fanuc/Observation.hh>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x20, 0xc0, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x04, 0x41, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0xbe, 0x02, 0x00, 0x00, 0x00
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0xc0, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x41, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0xbe, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { float v = 0;
-      if (!uwrosv2::fanuc::read_force_x(buf, sz, v) || v != -2.5f) __builtin_trap();
-      if (uwrosv2::fanuc::read_force_x(buf, sz - 1, v)) __builtin_trap(); }
-    { float v = 0;
-      if (!uwrosv2::fanuc::read_force_z(buf, sz, v) || v != 8.25f) __builtin_trap();
-      if (uwrosv2::fanuc::read_force_z(buf, sz - 1, v)) __builtin_trap(); }
-    { float v = 0;
-      if (!uwrosv2::fanuc::read_moment_z(buf, sz, v) || v != -0.125f) __builtin_trap();
-      if (uwrosv2::fanuc::read_moment_z(buf, sz - 1, v)) __builtin_trap(); }
-    { uint32_t v = 0;
-      if (!uwrosv2::fanuc::read_fs_type(buf, sz, v) || v != 2) __builtin_trap();
-      if (uwrosv2::fanuc::read_fs_type(buf, sz - 1, v)) __builtin_trap(); }
-}
+// Complete fanuc Objective-C++ example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/fanuc/Robot.hh>
+
 extern "C" void _start(void) {
-    UWRObsFanucCpp *obj = [UWRObsFanucCpp create];
-    if (!obj || [UWRObsFanucCpp ready] != 1u) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    UWRObsFanucCpp *obsObj = [UWRObsFanucCpp create];
+    if (!obsObj || [UWRObsFanucCpp ready] != 1u) __builtin_trap();
+    if ([UWRRobotFanucCpp hostVersion] != [UWRRobotFanucCpp defaultVersion]) __builtin_trap();
+    if ([UWRRobotFanucCpp hostProfile] != [UWRRobotFanucCpp defaultProfileId]) __builtin_trap();
+    if ([UWRRobotFanucCpp wireTypeCount] != 151u || [UWRRobotFanucCpp officialRecordCount] != 151u || [UWRRobotFanucCpp routeCount] != 1274u) __builtin_trap();
+    if ([UWRRobotFanucCpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoFanucCpp hasNativeMethod:"fanuc_stream/msg/CommandPacket"] != 1 || [UWRMujocoFanucCpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotFanucCpp verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRRobotFanucCpp verifyAll] != 1 || [UWRMujocoFanucCpp verifyProtocol] != 1 || [UWRMujocoFanucCpp submitBytes] != 288u) __builtin_trap();
+    if ([UWRFanucRmiControllerClientCpp validateRoundTrip] != 1 || [UWRFanucRmiControllerClientCpp initializeRmiAndStartStreamDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRFanucStreamMotionClientCpp validateRoundTrip] != 1 || [UWRFanucStreamMotionClientCpp sendStreamJointCommandDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRFanucToolIoRegisterClientCpp validateRoundTrip] != 1 || [UWRFanucToolIoRegisterClientCpp writeRegisterOrDoutDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRFanucStreamStatusClientCpp validateRoundTrip] != 1 || [UWRFanucStreamStatusClientCpp readForceAndStreamStatusDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

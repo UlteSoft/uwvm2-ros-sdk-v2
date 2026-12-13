@@ -1,11 +1,16 @@
-set_project("realman-observation")
+-- realman odin robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("realman-odin-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("realman-observation")
+target("realman-odin-robot")
     set_kind("binary")
-    set_language("odin")
-    set_ros_platform("realman")
+    set_wros_language("odin")
+    set_wros_platform("realman")
     add_files("main.odin")
-    set_wros_test_queries("odin-runtime")
+    set_wros_test_queries("platform-extension", "odin-runtime")
     add_wros_tests("int", "aot")
 target_end()

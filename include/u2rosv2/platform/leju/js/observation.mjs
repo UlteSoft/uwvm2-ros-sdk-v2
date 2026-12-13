@@ -1,5 +1,5 @@
 /** Read-only projections of kuavo_msgs/BatteryInfo. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["u8", 1, 0], // battery_id
@@ -14,6 +14,8 @@ const fields = [
     ["u32", 1, 0], // timestamp_sec
     ["u32", 1, 0], // timestamp_nsec
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
 
 /** Read voltage from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_voltage(data) {

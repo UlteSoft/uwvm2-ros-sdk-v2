@@ -1,15 +1,134 @@
+# Complete boston_dynamics Nim guest example exercising ObservationRecord, DriverEnvelope, and RobotClient.
 import wros_platform_obs
-proc check(data: openArray[byte]) =
-  block:
-    var v: float32
-    if not read_x(data, 1, v) or v != -0.5'f32: quit(1)
-    if read_x(data.toOpenArray(0, data.len - 2), 1, v): quit(1)
-  block:
-    var v: float32
-    if not read_y(data, 1, v) or v != 1.25'f32: quit(1)
-    if read_y(data.toOpenArray(0, data.len - 2), 1, v): quit(1)
-  block:
-    var v: float32
-    if not read_z(data, 1, v) or v != 0.75'f32: quit(1)
-    if read_z(data.toOpenArray(0, data.len - 2), 1, v): quit(1)
-check(sampleFrame)
+import wros_platform_robot
+
+proc bytesEq(a, b: openArray[byte]): bool =
+  if a.len != b.len: return false
+  for i in 0 ..< a.len:
+    if a[i] != b[i]: return false
+  true
+
+proc checkObs(frame: openArray[byte]) =
+  let expected = sampleObservation()
+  var actual: ObservationRecord
+  if not decodeObservation(frame, actual): quit(1)
+  if decodeObservation(frame.toOpenArray(0, frame.len - 2), actual): quit(2)
+  if actual.x != expected.x: quit(3)
+  if actual.y != expected.y: quit(3)
+  if actual.z != expected.z: quit(3)
+
+checkObs(sampleFrame)
+let smp = sampleObservation()
+var reenc: array[24, byte]
+if encodeObservation(smp, reenc) != sampleFrame.len or not bytesEq(reenc, sampleFrame): quit(4)
+
+const payload = [0x11'u8, 0x22'u8, 0x33'u8, 0x44'u8]
+var env: array[12, byte]
+if driverEncodeCommand(42'u64, payload, env) != 12: quit(5)
+var seqOut = 0'u64
+var backOut: seq[byte] = @[]
+if not driverDecodeFeedback(env, seqOut, backOut) or seqOut != 42'u64 or not bytesEq(backOut, payload): quit(6)
+if driverDecodeFeedback(env.toOpenArray(0, 6), seqOut, backOut): quit(7)
+
+let client = initRobotClient(0'u32, 0'u64)
+if version(client) != DefaultVersion: quit(8)
+if profile(client) != DefaultProfileId: quit(9)
+const wsGuest = [0x0a'u8, 0x00'u8]
+const wsWire = [0x0a'u8, 0x00'u8]
+const wsBad = [0x80'u8]
+var gbuf: array[66, byte]
+var wbuf: array[66, byte]
+var gw = 0'u64
+var ww = 0'u64
+if decodeWire(client, 4709267'u32, false, wsWire, gbuf, gw) != 0'u32 or gw != uint64(wsGuest.len) or not bytesEq(gbuf.toOpenArray(0, int(gw) - 1), wsGuest): quit(10)
+if encodeWire(client, 4709267'u32, false, gbuf.toOpenArray(0, int(gw) - 1), wbuf, ww) != 0'u32 or ww != uint64(wsWire.len) or not bytesEq(wbuf.toOpenArray(0, int(ww) - 1), wsWire): quit(11)
+if decodeWire(client, 4709267'u32, false, wsBad, gbuf, gw) == 0'u32: quit(12)
+if DomainDof != 12 or DomainControlHz != 100 or SPOT_LEASE_BODY != int32(1): quit(13)
+if WireTypeCount != 1319 or OfficialRecordCount != 1319 or RouteCount != 599: quit(14)
+if hasOfficialRecord("__wros_nonexistent__") or hasRoute("/__wros_nonexistent__"): quit(15)
+if not hasOfficialRecord("bosdyn.api.AcquireDataRequest"): quit(16)
+if not hasRoute("/body_pose/feedback"): quit(17)
+if not hasNativeMethod("LeaseClient::AcquireLease") or hasNativeMethod("__wros_nonexistent__"): quit(18)
+if not hasNativeGroup("bosdyn.api"): quit(19)
+block:
+  var sub = initSpotLeasePowerClient(client)
+  let cmd = sampleSpotLeasePowerCmd()
+  var bad = cmd; bad.leaseResourceCode = int32(99)
+  var drec: SpotLeasePowerCmd
+  var w24: array[24, byte]; var rb: array[32, byte]; var rw = 0'u64
+  if validate(bad) or encode(bad, w24) != 0: quit(20)
+  if acquireLeaseAndPowerOn(sub, bad, rb, rw) != 22'u32 or sub.nextSeq != 1'u64: quit(21)
+  if not validate(cmd) or encode(cmd, w24) != 24: quit(22)
+  if not decodeSpotLeasePowerCmd(w24, drec) or drec.leaseResourceCode != cmd.leaseResourceCode: quit(23)
+  if decodeSpotLeasePowerCmd(w24.toOpenArray(0, 22), drec): quit(24)
+  w24[0] = w24[0] xor 0xff'u8
+  if decodeSpotLeasePowerCmd(w24, drec): quit(25)
+  if acquireLeaseAndPowerOn(sub, cmd, rb, rw) == 0'u32 or sub.nextSeq != 2'u64: quit(26)
+block:
+  var sub = initSpotMobilityCommandClient(client)
+  let cmd = sampleSpotSe2VelocityCmd()
+  var bad = cmd; bad.gaitModeCode = int32(55)
+  var drec: SpotSe2VelocityCmd
+  var w24: array[24, byte]; var rb: array[32, byte]; var rw = 0'u64
+  if validate(bad) or encode(bad, w24) != 0: quit(27)
+  if sendSe2VelocityCommand(sub, bad, rb, rw) != 22'u32 or sub.nextSeq != 1'u64: quit(28)
+  if not validate(cmd) or encode(cmd, w24) != 24: quit(29)
+  if not decodeSpotSe2VelocityCmd(w24, drec) or drec.gaitModeCode != cmd.gaitModeCode: quit(30)
+  if decodeSpotSe2VelocityCmd(w24.toOpenArray(0, 22), drec): quit(31)
+  w24[0] = w24[0] xor 0xff'u8
+  if decodeSpotSe2VelocityCmd(w24, drec): quit(32)
+  if sendSe2VelocityCommand(sub, cmd, rb, rw) == 0'u32 or sub.nextSeq != 2'u64: quit(33)
+block:
+  var sub = initSpotArmGripperClient(client)
+  let cmd = sampleSpotArmClawCmd()
+  var bad = cmd; bad.armStowMode = int32(20)
+  var drec: SpotArmClawCmd
+  var w24: array[24, byte]; var rb: array[32, byte]; var rw = 0'u64
+  if validate(bad) or encode(bad, w24) != 0: quit(34)
+  if commandArmClawGripper(sub, bad, rb, rw) != 22'u32 or sub.nextSeq != 1'u64: quit(35)
+  if not validate(cmd) or encode(cmd, w24) != 24: quit(36)
+  if not decodeSpotArmClawCmd(w24, drec) or drec.armStowMode != cmd.armStowMode: quit(37)
+  if decodeSpotArmClawCmd(w24.toOpenArray(0, 22), drec): quit(38)
+  w24[0] = w24[0] xor 0xff'u8
+  if decodeSpotArmClawCmd(w24, drec): quit(39)
+  if commandArmClawGripper(sub, cmd, rb, rw) == 0'u32 or sub.nextSeq != 2'u64: quit(40)
+block:
+  var sub = initSpotStateMetricsClient(client)
+  let cmd = sampleSpotMetricsTelemetry()
+  var bad = cmd; bad.powerStateCode = int32(44)
+  var drec: SpotMetricsTelemetry
+  var w24: array[24, byte]; var rb: array[32, byte]; var rw = 0'u64
+  if validate(bad) or encode(bad, w24) != 0: quit(41)
+  if pollRobotStateAndCloud(sub, bad, rb, rw) != 22'u32 or sub.nextSeq != 1'u64: quit(42)
+  if not validate(cmd) or encode(cmd, w24) != 24: quit(43)
+  if not decodeSpotMetricsTelemetry(w24, drec) or drec.powerStateCode != cmd.powerStateCode: quit(44)
+  if decodeSpotMetricsTelemetry(w24.toOpenArray(0, 22), drec): quit(45)
+  w24[0] = w24[0] xor 0xff'u8
+  if decodeSpotMetricsTelemetry(w24, drec): quit(46)
+  if pollRobotStateAndCloud(sub, cmd, rb, rw) == 0'u32 or sub.nextSeq != 2'u64: quit(47)
+var batch48: array[48, byte]; var ap0: array[48, byte]; var ap1: array[48, byte]; var reasm: array[48, byte]
+let b1 = sampleSpotSe2VelocityCmd(); let b3 = sampleSpotMetricsTelemetry()
+if encode(b1, batch48.toOpenArray(0, 23)) != 24 or encode(b3, batch48.toOpenArray(24, 47)) != 24: quit(48)
+if agpPageCount(48'u64, 24'u32) != 2'u64: quit(49)
+if agpEncodePage(1'u32, 48'u64, 0'u32, batch48.toOpenArray(0, 23), ap0) != 48: quit(50)
+if agpEncodePage(1'u32, 48'u64, 24'u32, batch48.toOpenArray(24, 47), ap1) != 48: quit(51)
+if agpEncodePage(1'u32, 48'u64, 25'u32, batch48.toOpenArray(0, 23), ap0) != 0: quit(52)
+var dp0, dp1: AgpPage
+if not agpDecodePage(ap0, dp0) or not agpDecodePage(ap1, dp1) or dp0.flags != 1'u32 or dp0.totalLen != 48'u64 or dp0.payload.len != 24 or dp1.pageOffset != 24'u32: quit(53)
+for k in 0 ..< 24: reasm[k] = dp0.payload[k]; reasm[24 + k] = dp1.payload[k]
+var d1: SpotSe2VelocityCmd; var d3: SpotMetricsTelemetry
+if not decodeSpotSe2VelocityCmd(reasm.toOpenArray(0, 23), d1) or not decodeSpotMetricsTelemetry(reasm.toOpenArray(24, 47), d3): quit(54)
+if d1.gaitModeCode != b1.gaitModeCode or d3.powerStateCode != b3.powerStateCode: quit(55)
+if agpDecodePage(ap0.toOpenArray(0, 22), dp0): quit(56)
+ap0[0] = 0x42'u8
+if agpDecodePage(ap0, dp0): quit(57)
+if MujocoSubmitBytes != 288 or MujocoResultBytes != 40 or not mujocoAdmitTargetMrad(500'i32) or mujocoAdmitTargetMrad(2000'i32): quit(58)
+if mujocoComputePdMilli(500'i32, 100'i32, 200'i32) != 780'i32 or mujocoComputePdMilli(-500'i32, 100'i32, 200'i32) != -1000'i32: quit(59)
+var mjBuf: array[288, byte]
+if mujocoEncodeDriverSubmit(7'u64, 1000000'u64, 2000'i32, mjBuf) != 0: quit(60)
+if mujocoEncodeDriverSubmit(7'u64, 1000000'u64, 500'i32, mjBuf) != 288 or mjBuf[262] != 0xe0'u8 or mjBuf[263] != 0x3f'u8: quit(61)
+var mjR40: array[40, byte]
+mjR40[8] = 16'u8; mjR40[16] = 7'u8
+var mjRes: MujocoDriverResult
+if not mujocoDecodeDriverResult(mjR40, mjRes) or mjRes.remoteStatus != 0'u64 or mjRes.bodyLen != 16'u64 or mjRes.echoedSeq != 7'u64: quit(62)
+if mujocoDecodeDriverResult(mjR40.toOpenArray(0, 22), mjRes): quit(63)

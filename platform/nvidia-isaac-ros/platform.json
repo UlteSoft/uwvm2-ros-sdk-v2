@@ -1,6 +1,6 @@
 {
   "id": "nvidia-isaac-ros",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.nvidia-isaac-ros.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -28,5 +28,136 @@
         "sha256": "1f99decc52025409c6cb8c9f9f2b6003569cb9d1466cd0a6adac64924aed7f66"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.nvidia-isaac-ros.v1",
+    "default_version": 196864,
+    "default_profile_id": 3259767355,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 1,
+    "wire_type_count": 1,
+    "official_record_count": 18,
+    "official_constant_count": 13,
+    "route_count": 3,
+    "route_sample_count": 3,
+    "feedback_route_count": 1,
+    "command_route_count": 2,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "NitrosNode::onConfigure",
+      "NitrosNode::onActivate",
+      "NitrosNode::registerSupportedType",
+      "VisualSlamNode::RegisterImu",
+      "VisualSlamNode::SetOdometryPose",
+      "VisualSlamNode::CallbackStereoPair",
+      "VisualSlamNode::ResetTracker",
+      "NvbloxNode::ProcessDepthImage",
+      "NvbloxNode::PublishEsdfSlice",
+      "NvbloxNode::SavePlyMap",
+      "AprilTagNode::DetectTags",
+      "TensorRtNode::Infer",
+      "NitrosNode::onDeactivate",
+      "VisualSlamNode::GetAllPoses",
+      "NvbloxNode::ClearMap",
+      "AprilTagNode::GetDetections"
+    ],
+    "native_groups": [
+      "isaac_ros_nitros",
+      "isaac_ros_visual_slam",
+      "nvblox_ros",
+      "isaac_ros_tensor_list_interfaces"
+    ],
+    "official_api": {
+      "source_kind": "official_vendor_and_ros_specs",
+      "total_records": 18,
+      "catalog_record_count": 18,
+      "cdr_record_count": 0,
+      "total_constants": 13,
+      "total_routes": 3,
+      "services_count": 3,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "isaac_ros_nitros",
+        "isaac_ros_visual_slam",
+        "nvblox_ros",
+        "isaac_ros_tensor_list_interfaces"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "fr3_joint1",
+      "actuator": "fr3_joint1",
+      "actuation": "actuator",
+      "nq": 7,
+      "nv": 7,
+      "nu": 7,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 64023,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "NVIDIA Isaac ROS NITROS + VisualSLAM + Nvblox SDK",
+      "protocol": "ROS2 NITROS GXF + DDS XCDR1",
+      "dof": 8,
+      "control_hz": 120,
+      "enums": [
+        "NITROS_GRAPH_UNCONFIGURED",
+        "NITROS_GRAPH_ACTIVE",
+        "NITROS_GPU_ZERO_COPY",
+        "VSLAM_TRACKING_OK",
+        "VSLAM_TRACKING_LOST",
+        "NVBLOX_ESDF_READY",
+        "APRILTAG_DETECTOR_ON",
+        "ISAAC_ROS_SUCCESS"
+      ],
+      "records": [
+        "NitrosGraphConfigCmd",
+        "VisualSlamPoseQueryCmd",
+        "NvbloxMeshSliceCmd",
+        "NitrosPerfTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "NitrosGraphLifecycleClient",
+          "method": "activate_nitros_pipeline",
+          "record": "NitrosGraphConfigCmd",
+          "route_kind": "command",
+          "upstream_api": "nvidia::isaac_ros::nitros::NitrosNode"
+        },
+        {
+          "class": "VisualSlamTrackingClient",
+          "method": "run_visual_slam_reset",
+          "record": "VisualSlamPoseQueryCmd",
+          "route_kind": "command",
+          "upstream_api": "isaac_ros_visual_slam::VisualSlamNode"
+        },
+        {
+          "class": "NvbloxReconstructionClient",
+          "method": "update_nvblox_esdf_slice",
+          "record": "NvbloxMeshSliceCmd",
+          "route_kind": "command",
+          "upstream_api": "nvblox::NvbloxNode"
+        },
+        {
+          "class": "NitrosPerfTelemetryClient",
+          "method": "decode_tensor_and_slam_metrics",
+          "record": "NitrosPerfTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "isaac_ros_tensor_list_interfaces::msg::TensorShape"
+        }
+      ]
+    }
   }
 }

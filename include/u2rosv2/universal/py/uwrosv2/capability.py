@@ -1,9 +1,12 @@
-"""Raw capability imports from uwvm_ros_v2."""
+"""Raw and Buffer-safe capability bindings for uwvm_ros_v2."""
 from _uwros_runtime import raw
+from .memory import Buffer
 
 
 def wr_abi():
-    """Returns major 2 only when explicitly exposed; errors encoded in same i32 result.
+    """ABI discovery returns the constant major version 2 to a bound caller by default. The host
+    may deny the call (13) or hide the import. Reading the version does not enroll a caller,
+    prepare a provider or consume a resource grant.
 
     The deployment must expose abi to the immediate caller.
 
@@ -11,6 +14,10 @@ def wr_abi():
 
     Returns an i32 as a Python int. The major ABI number (2) on success. The same i32 carries a
     scene status on failure."""
+    return raw('abi')
+
+
+def abi_version():
     return raw('abi')
 
 
@@ -28,6 +35,10 @@ def wr_capability_close(id):
     Returns an i32 as a Python int. Zero retires the handle. BAD_HANDLE (9) identifies an
     unknown or already closed handle in the authorized environment."""
     return raw('capability.close', id)
+
+
+def close_record(handle):
+    return raw('capability.close', int(handle))
 
 
 def wr_capability_open(memory, offset, size, output):
@@ -56,6 +67,14 @@ def wr_capability_open(memory, offset, size, output):
     memory or failed handle delivery return INVALID (22). Failed delivery rolls back the
     unpublished handle. An absent or revoked alias returns DENIED (13)."""
     return raw('capability.open', memory, offset, size, output)
+
+
+def open_record(alias, *, memory=0):
+    raw_alias = alias.encode('utf-8') if isinstance(alias, str) else bytes(alias)
+    a_buf = Buffer(raw_alias if raw_alias else 1)
+    h_buf = Buffer(8)
+    st = raw('capability.open', int(memory), a_buf.address, len(raw_alias), h_buf.address)
+    return st, (h_buf.word(0) if st == 0 else 0)
 
 
 def wr_capability_revoke(cap, memory, request, size, output, capacity, length_output):
@@ -104,3 +123,14 @@ def wr_capability_revoke(cap, memory, request, size, output, capacity, length_ou
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('capability.revoke', cap, memory, request, size, output, capacity, length_output)
+
+
+def revoke_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('capability.revoke', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got

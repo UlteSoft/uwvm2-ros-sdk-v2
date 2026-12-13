@@ -43,3 +43,4 @@ export * from "uwrosv2/vm";
 export * from "uwrosv2/wait";
 export * from "uwrosv2/memory";
 export * from "uwrosv2/status";
+export * from "uwrosv2/universal";

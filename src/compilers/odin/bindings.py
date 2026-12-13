@@ -53,6 +53,13 @@ def guest_bindings(sdk, collection, width, platform="generic", odin_sdk=None):
             raise ValueError("unexpected ROS ABI signature: " + row["name"])
         ros.append((re.sub(r"[.-]", "_", row["name"]), row["name"], params, results))
     package("ros", contract["module"], ros)
+    import shutil
+    src_root = odin_sdk if odin_sdk is not None else sdk
+    univ_dir = src_root / "include/u2rosv2/universal/odin"
+    if univ_dir.is_dir():
+        for f in sorted(univ_dir.glob("*.odin")):
+            if f.name != "imports.odin":
+                shutil.copy2(f, collection / "ros" / f.name)
 
     types = {"p": "uintptr", "i": "i32", "l": "i64"}
     suffix = "_wasm64" if width == 64 else ""
@@ -60,7 +67,6 @@ def guest_bindings(sdk, collection, width, platform="generic", odin_sdk=None):
             ((name, name + suffix, [types[code] for code in params], [] if name == "proc_exit" else ["i32"])
              for name, params in WASI_SIGNATURES.items()))
     if platform and platform != "generic":
-        import shutil
         ext_mod = f"uwvm_ros_v2.platform_extension.{platform}.v1"
         for fn in ("version", "profile"):
             allowed[ext_mod, fn] = ([], ["i32"])
@@ -68,7 +74,6 @@ def guest_bindings(sdk, collection, width, platform="generic", odin_sdk=None):
                    "feedback.submit", "feedback.take", "command.submit", "command.result",
                    "rt.compute", "rt.validate"):
             allowed[ext_mod, fn] = (["i64", "i32", "i64", "i64", "i64", "i64", "i64"], ["i32"])
-        src_root = odin_sdk if odin_sdk is not None else sdk
         plat_dir = src_root / "include/u2rosv2/platform" / platform / "odin"
         if plat_dir.is_dir():
             dst_dir = collection / "platform"

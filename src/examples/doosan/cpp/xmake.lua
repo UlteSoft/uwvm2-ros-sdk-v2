@@ -1,10 +1,16 @@
-set_project("doosan-observation")
+-- doosan cpp robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("doosan-cpp-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("doosan-observation")
+target("doosan-cpp-robot")
     set_kind("binary")
-    set_language("cpp")
-    set_ros_platform("doosan")
+    set_wros_language("cpp")
+    set_wros_platform("doosan")
     add_files("main.cpp")
+    set_wros_test_queries("platform-extension")
     add_wros_tests("int", "aot")
 target_end()

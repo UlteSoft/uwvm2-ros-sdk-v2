@@ -1,6 +1,6 @@
 {
   "id": "ubtech",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.ubtech.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -64,5 +64,134 @@
         "sha256": "298495eb67a139642ffd37cc9029eae085e6c39a8789828b7517868a487939ed"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.ubtech.v1",
+    "default_version": 65536,
+    "default_profile_id": 4288009472,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 1,
+    "wire_type_count": 1,
+    "official_record_count": 18,
+    "official_constant_count": 13,
+    "route_count": 3,
+    "route_sample_count": 3,
+    "feedback_route_count": 1,
+    "command_route_count": 2,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "WalkerSdk::Connect",
+      "WalkerSdk::EnableServos",
+      "WalkerSdk::SwitchGaitMode",
+      "WalkerSdk::SendWalkVelocity",
+      "WalkerSdk::SendUpperLimbCmd",
+      "WalkerSdk::SendLowerLimbCmd",
+      "WalkerSdk::ExecuteGraspCandidate",
+      "WalkerSdk::OpenHand",
+      "WalkerSdk::CloseHand",
+      "WalkerSdk::GetJointState",
+      "WalkerSdk::GetImuFeedback",
+      "WalkerSdk::GetPowerState",
+      "WalkerSdk::Disconnect",
+      "WalkerSdk::GetGaitState",
+      "WalkerSdk::StopWalk",
+      "WalkerSdk::ResetEmergency"
+    ],
+    "native_groups": [
+      "grab_demo_msgs",
+      "walker_msgs",
+      "tk_sdk"
+    ],
+    "official_api": {
+      "source_kind": "official_vendor_and_ros_specs",
+      "total_records": 18,
+      "catalog_record_count": 18,
+      "cdr_record_count": 0,
+      "total_constants": 13,
+      "total_routes": 3,
+      "services_count": 2,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "grab_demo_msgs",
+        "walker_msgs",
+        "tk_sdk"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "mjcf/tienkung.xml",
+      "joint": "hip_roll_l_joint",
+      "actuator": "hip_roll_l_joint1",
+      "actuation": "actuator",
+      "nq": 27,
+      "nv": 26,
+      "nu": 20,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 21905,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "UBTECH Walker Humanoid + TK_SDK",
+      "protocol": "ROS2 DDS XCDR1",
+      "dof": 32,
+      "control_hz": 500,
+      "enums": [
+        "WALKER_GAIT_STAND",
+        "WALKER_GAIT_WALK",
+        "WALKER_GAIT_CROUCH",
+        "WALKER_LIMB_UPPER",
+        "WALKER_LIMB_LOWER",
+        "WALKER_HAND_LEFT",
+        "WALKER_HAND_RIGHT",
+        "WALKER_SERVO_ENABLED"
+      ],
+      "records": [
+        "WalkerGaitModeCmd",
+        "WalkerLimbJointCmd",
+        "WalkerHandGraspCmd",
+        "WalkerHumanoidTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "WalkerGaitLifecycleClient",
+          "method": "switch_walker_gait_mode",
+          "record": "WalkerGaitModeCmd",
+          "route_kind": "command",
+          "upstream_api": "walker_msgs::srv::TaskCall / GaitMode"
+        },
+        {
+          "class": "WalkerLimbMotionClient",
+          "method": "publish_limb_joint_target",
+          "record": "WalkerLimbJointCmd",
+          "route_kind": "command",
+          "upstream_api": "walker_msgs::msg::JointCommand / MoveL"
+        },
+        {
+          "class": "WalkerHandGraspClient",
+          "method": "execute_grasp_candidate",
+          "record": "WalkerHandGraspCmd",
+          "route_kind": "command",
+          "upstream_api": "grab_demo_msgs::msg::GraspCandidate"
+        },
+        {
+          "class": "WalkerHumanoidTelemetryClient",
+          "method": "decode_walker_telemetry",
+          "record": "WalkerHumanoidTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "grab_demo_msgs::msg::GraspCandidate / JointState"
+        }
+      ]
+    }
   }
 }

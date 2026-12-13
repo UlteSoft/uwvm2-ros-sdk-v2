@@ -106,10 +106,6 @@ def compile_command(args, sdk):
         # p2c interprets P2CRC as a replacement for the system configuration.
         translator_env = dict(os.environ, TMPDIR=scratch)
         translator_env.pop("P2CRC", None)
-        env = dict(compiler_environment(tools), TMPDIR=scratch)
-        subprocess.run([args.p2c.resolve(strict=True), "-H", args.p2c_home.resolve(strict=True),
-                        "-a", "-c", config.name, "-o", generated.name, source],
-                       cwd=work, env=translator_env, check=True)
         import shutil
         extra_c = []
         for root_cand in (PREFIX, sdk):
@@ -135,6 +131,10 @@ def compile_command(args, sdk):
                 if p_c.is_file():
                     extra_c.extend(["-I" + str(u_inc), "-I" + str(p_inc), p_c])
                     break
+        env = dict(compiler_environment(tools), TMPDIR=scratch)
+        subprocess.run([args.p2c.resolve(strict=True), "-H", args.p2c_home.resolve(strict=True),
+                        "-a", "-c", config.name, "-o", generated.name, source],
+                       cwd=work, env=translator_env, check=True)
         subprocess.run([*command, "-ffunction-sections", "-Wl,--gc-sections", generated, *extra_c, archive, "-o", guest], cwd=work, env=env, check=True)
         memory = []
         inspect(guest.read_bytes(), memory_layouts=memory)

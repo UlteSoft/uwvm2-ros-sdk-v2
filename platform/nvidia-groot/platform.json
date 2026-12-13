@@ -1,6 +1,6 @@
 {
   "id": "nvidia-groot",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.nvidia-groot.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -40,5 +40,134 @@
         "sha256": "9cfaf37856f202f9cbd8f883639597974b04bc0c6d6a87ded33efb283cd2e569"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.nvidia-groot.v1",
+    "default_version": 65536,
+    "default_profile_id": 3366076661,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 1,
+    "wire_type_count": 1,
+    "official_record_count": 18,
+    "official_constant_count": 13,
+    "route_count": 3,
+    "route_sample_count": 3,
+    "feedback_route_count": 1,
+    "command_route_count": 2,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "Gr00tPolicy::load_from_pretrained",
+      "Gr00tPolicy::get_action",
+      "Gr00tPolicy::reset",
+      "Gr00tPolicy::get_modality_config",
+      "RobotInferenceServer::start",
+      "RobotInferenceClient::get_action",
+      "ObservationEncoder::encode_video",
+      "ObservationEncoder::encode_state",
+      "ObservationEncoder::encode_language",
+      "ActionHead::denoise_step",
+      "ActionHead::unnormalize_action",
+      "SafetyFilter::clamp_joint_deltas",
+      "Gr00tPolicy::eval_action",
+      "RobotInferenceClient::ping",
+      "RobotInferenceServer::stop",
+      "ActionHead::sample_action"
+    ],
+    "native_groups": [
+      "gr00t.model.policy",
+      "gr00t.eval.service",
+      "DROID"
+    ],
+    "official_api": {
+      "source_kind": "official_vendor_and_ros_specs",
+      "total_records": 18,
+      "catalog_record_count": 18,
+      "cdr_record_count": 0,
+      "total_constants": 13,
+      "total_routes": 3,
+      "services_count": 2,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "gr00t.model.policy",
+        "gr00t.eval.service",
+        "DROID"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "left_hip_pitch_joint",
+      "actuator": "left_hip_pitch_joint",
+      "actuation": "actuator",
+      "nq": 36,
+      "nv": 35,
+      "nu": 29,
+      "direct_steps": 128,
+      "direct_final_pos_urad": -7201,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "NVIDIA Isaac GR00T N1 Foundation VLA Policy SDK",
+      "protocol": "Packed DROID Tensor + ZMQ/ROS2",
+      "dof": 16,
+      "control_hz": 100,
+      "enums": [
+        "GROOT_POLICY_IDLE",
+        "GROOT_POLICY_WARMUP",
+        "GROOT_POLICY_INFER",
+        "GROOT_EMBODIMENT_GR1",
+        "GROOT_EMBODIMENT_FRANKA",
+        "GROOT_DIFFUSION_STEPS_4",
+        "GROOT_CHUNK_READY",
+        "GROOT_SAFETY_CLAMP_ON"
+      ],
+      "records": [
+        "GrootPolicyConfigCmd",
+        "GrootActionChunkCmd",
+        "GrootObservationTokenCmd",
+        "GrootInferenceTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "GrootPolicyLifecycleClient",
+          "method": "load_and_warmup_policy",
+          "record": "GrootPolicyConfigCmd",
+          "route_kind": "command",
+          "upstream_api": "gr00t.model.policy.Gr00tPolicy"
+        },
+        {
+          "class": "GrootActionChunkClient",
+          "method": "validate_and_dispatch_action_chunk",
+          "record": "GrootActionChunkCmd",
+          "route_kind": "command",
+          "upstream_api": "gr00t.model.policy.Gr00tPolicy.get_action"
+        },
+        {
+          "class": "GrootObservationTokenClient",
+          "method": "encode_multi_modal_observation",
+          "record": "GrootObservationTokenCmd",
+          "route_kind": "command",
+          "upstream_api": "gr00t.data.embodiment_tags / observation.state"
+        },
+        {
+          "class": "GrootInferenceTelemetryClient",
+          "method": "monitor_policy_latency",
+          "record": "GrootInferenceTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "gr00t.eval.service.RobotInferenceClient"
+        }
+      ]
+    }
   }
 }

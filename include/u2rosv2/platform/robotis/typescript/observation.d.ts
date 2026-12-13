@@ -10,6 +10,8 @@ export declare const ERROR_LEFT_MOTOR: 1;
 export declare const ERROR_RIGHT_MOTOR: 2;
 export declare const TORQUE_ON: 1;
 export declare const TORQUE_OFF: 2;
+export declare function projectBatchObs(data: Uint8Array, reqs: Array<[number, number]>): Array<number | bigint | boolean> | null;
+
 /** Read bumper from the complete record. Invalid data or an invalid index returns undefined. */
 export declare function read_bumper(data: Uint8Array): number | undefined;
 

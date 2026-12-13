@@ -1,19 +1,26 @@
-#include <uwrosv2/trossen/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x02, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x6a, 0x6f, 0x69, 0x6e,
-    0x74, 0x30, 0x06, 0x00, 0x00, 0x00, 0x6a, 0x6f, 0x69, 0x6e, 0x74, 0x31,
-    0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x29, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { int32_t v = 0;
-      if (!uwrosv2_trossen_read_temps(buf, sz, 1, &v) || v != 41) __builtin_trap();
-      if (uwrosv2_trossen_read_temps(buf, sz - 1, 1, &v)) __builtin_trap(); }
-}
+// Complete trossen Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/trossen/Robot.h>
+
 void _start(void) {
-    UWRObsTrossen *obj = [UWRObsTrossen create];
-    if (!obj || [UWRObsTrossen sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsTrossen *obsObj = [UWRObsTrossen create];
+    if (!obsObj || [UWRObsTrossen sampleSize] != 36u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotTrossen hostVersion] != [UWRRobotTrossen defaultVersion]) __builtin_trap();
+    if ([UWRRobotTrossen hostProfile] != [UWRRobotTrossen defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotTrossen verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotTrossen verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotTrossen verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotTrossen wireTypeCount] != 1u || [UWRRobotTrossen officialRecordCount] != 19u || [UWRRobotTrossen routeCount] != 6u) __builtin_trap();
+    if ([UWRRobotTrossen hasOfficialRecord:"interbotix_xs_msgs/JointTemps"] != 1) __builtin_trap();
+    if ([UWRRobotTrossen hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoTrossen hasNativeMethod:"InterbotixManipulatorXS::start_robot"] != 1 || [UWRMujocoTrossen hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotTrossen verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoTrossen verifyProtocol] != 1 || [UWRMujocoTrossen submitBytes] != 288u) __builtin_trap();
+    if ([UWRInterbotixModeConfigClient validateSample] != 1 || [UWRInterbotixModeConfigClient setOperatingModeAndTorqueDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRInterbotixJointGroupClient validateSample] != 1 || [UWRInterbotixJointGroupClient publishJointGroupCommandDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRInterbotixGripperPwmClient validateSample] != 1 || [UWRInterbotixGripperPwmClient actuateGripperPwmDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRInterbotixArmTelemetryClient validateSample] != 1 || [UWRInterbotixArmTelemetryClient readJointTempsAndLoadsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

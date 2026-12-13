@@ -1,27 +1,26 @@
-#include <uwrosv2/wasi/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x04, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x42, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { uint8_t v = 0;
-      if (!uwrosv2_wasi_read_fs_filetype(buf, sz, &v) || v != 4) __builtin_trap();
-      if (uwrosv2_wasi_read_fs_filetype(buf, sz - 1, &v)) __builtin_trap(); }
-    { uint16_t v = 0;
-      if (!uwrosv2_wasi_read_fs_flags(buf, sz, &v) || v != 1) __builtin_trap();
-      if (uwrosv2_wasi_read_fs_flags(buf, sz - 1, &v)) __builtin_trap(); }
-    { uint64_t v = 0;
-      if (!uwrosv2_wasi_read_fs_rights_base(buf, sz, &v) || v != UINT64_C(66)) __builtin_trap();
-      if (uwrosv2_wasi_read_fs_rights_base(buf, sz - 1, &v)) __builtin_trap(); }
-    { uint64_t v = 0;
-      if (!uwrosv2_wasi_read_fs_rights_inheriting(buf, sz, &v) || v != UINT64_C(4294967297)) __builtin_trap();
-      if (uwrosv2_wasi_read_fs_rights_inheriting(buf, sz - 1, &v)) __builtin_trap(); }
-}
+// Complete wasi Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/wasi/Robot.h>
+
 void _start(void) {
-    UWRObsWasi *obj = [UWRObsWasi create];
-    if (!obj || [UWRObsWasi sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsWasi *obsObj = [UWRObsWasi create];
+    if (!obsObj || [UWRObsWasi sampleSize] != 24u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotWasi hostVersion] != [UWRRobotWasi defaultVersion]) __builtin_trap();
+    if ([UWRRobotWasi hostProfile] != [UWRRobotWasi defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotWasi verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotWasi verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotWasi verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotWasi wireTypeCount] != 1u || [UWRRobotWasi officialRecordCount] != 18u || [UWRRobotWasi routeCount] != 3u) __builtin_trap();
+    if ([UWRRobotWasi hasOfficialRecord:"__wasi_fdstat_t"] != 1) __builtin_trap();
+    if ([UWRRobotWasi hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoWasi hasNativeMethod:"wasi::args_get"] != 1 || [UWRMujocoWasi hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotWasi verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoWasi verifyProtocol] != 1 || [UWRMujocoWasi submitBytes] != 288u) __builtin_trap();
+    if ([UWRWasiCapabilityGrantClient validateSample] != 1 || [UWRWasiCapabilityGrantClient verifyPreopenFdStatDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRWasiDescriptorIoClient validateSample] != 1 || [UWRWasiDescriptorIoClient executeBoundedFdIoDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRWasiClockPollClient validateSample] != 1 || [UWRWasiClockPollClient sampleClockAndPollDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRWasiFdStatTelemetryClient validateSample] != 1 || [UWRWasiFdStatTelemetryClient decodeFdStatStructDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

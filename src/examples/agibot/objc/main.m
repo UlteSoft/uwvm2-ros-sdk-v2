@@ -1,36 +1,26 @@
-#include <uwrosv2/agibot/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x66, 0x72, 0x61, 0x6d,
-    0x65, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0xe0, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xd0, 0xbf,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xfc, 0x3f, 0x01, 0x01
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x66, 0x72, 0x61, 0x6d,
-    0x65, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3f, 0xe0, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0xbf, 0xd0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x3f, 0xfc, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { double v = 0;
-      if (!uwrosv2_agibot_read_position(buf, sz, &v) || v != 0.5) __builtin_trap();
-      if (uwrosv2_agibot_read_position(buf, sz - 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_agibot_read_velocity(buf, sz, &v) || v != -0.25) __builtin_trap();
-      if (uwrosv2_agibot_read_velocity(buf, sz - 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_agibot_read_effort(buf, sz, &v) || v != 1.75) __builtin_trap();
-      if (uwrosv2_agibot_read_effort(buf, sz - 1, &v)) __builtin_trap(); }
-    { uint16_t v = 0;
-      if (!uwrosv2_agibot_read_error_code(buf, sz, &v) || v != 257) __builtin_trap();
-      if (uwrosv2_agibot_read_error_code(buf, sz - 1, &v)) __builtin_trap(); }
-}
+// Complete agibot Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/agibot/Robot.h>
+
 void _start(void) {
-    UWRObsAgibot *obj = [UWRObsAgibot create];
-    if (!obj || [UWRObsAgibot sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsAgibot *obsObj = [UWRObsAgibot create];
+    if (!obsObj || [UWRObsAgibot sampleSize] != 46u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotAgibot hostVersion] != [UWRRobotAgibot defaultVersion]) __builtin_trap();
+    if ([UWRRobotAgibot hostProfile] != 0u) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotAgibot verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotAgibot verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotAgibot verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotAgibot wireTypeCount] != 133u || [UWRRobotAgibot officialRecordCount] != 133u || [UWRRobotAgibot routeCount] != 358u) __builtin_trap();
+    if ([UWRRobotAgibot hasOfficialRecord:"aimdk_msgs/msg/AgentProperties"] != 1) __builtin_trap();
+    if ([UWRRobotAgibot hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoAgibot hasNativeMethod:"AimdkClient::GetMcAction"] != 1 || [UWRMujocoAgibot hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotAgibot verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoAgibot verifyProtocol] != 1 || [UWRMujocoAgibot submitBytes] != 288u) __builtin_trap();
+    if ([UWRAimdkLifecycleClient validateSample] != 1 || [UWRAimdkLifecycleClient transitionMcActionDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRAimdkWholeBodyMotionClient validateSample] != 1 || [UWRAimdkWholeBodyMotionClient publishWholeBodyJointsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRAimdkDexHandEffectorClient validateSample] != 1 || [UWRAimdkDexHandEffectorClient setDexHandGraspDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRAimdkSystemTelemetryClient validateSample] != 1 || [UWRAimdkSystemTelemetryClient decodeSystemTelemetryDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

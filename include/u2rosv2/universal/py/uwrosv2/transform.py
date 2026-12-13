@@ -1,5 +1,6 @@
-"""Raw transform imports from uwvm_ros_v2."""
+"""Raw and Buffer-safe transform bindings for uwvm_ros_v2."""
 from _uwros_runtime import raw
+from .memory import Buffer
 
 
 def wr_transform_available(cap, memory, request, size, output, capacity, length_output):
@@ -41,6 +42,17 @@ def wr_transform_available(cap, memory, request, size, output, capacity, length_
     return raw('transform.available', cap, memory, request, size, output, capacity, length_output)
 
 
+def available_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('transform.available', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_transform_cancel(cap, memory, request, size, output, capacity, length_output):
     """Cancel owned query and wake waiters.
 
@@ -78,6 +90,17 @@ def wr_transform_cancel(cap, memory, request, size, output, capacity, length_out
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('transform.cancel', cap, memory, request, size, output, capacity, length_output)
+
+
+def cancel_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('transform.cancel', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_transform_clear(cap, memory, request, size, output, capacity, length_output):
@@ -120,6 +143,17 @@ def wr_transform_clear(cap, memory, request, size, output, capacity, length_outp
     return raw('transform.clear', cap, memory, request, size, output, capacity, length_output)
 
 
+def clear_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('transform.clear', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_transform_lookup(cap, memory, request, size, output, capacity, length_output):
     """Enforce all query-path frames, epochs and cache bounds.
 
@@ -159,6 +193,17 @@ def wr_transform_lookup(cap, memory, request, size, output, capacity, length_out
     return raw('transform.lookup', cap, memory, request, size, output, capacity, length_output)
 
 
+def lookup_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('transform.lookup', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_transform_open(cap, memory, request, size, output, capacity, length_output):
     """Bound frame set/cache/source/clock-epoch policy.
 
@@ -196,6 +241,17 @@ def wr_transform_open(cap, memory, request, size, output, capacity, length_outpu
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('transform.open', cap, memory, request, size, output, capacity, length_output)
+
+
+def open_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('transform.open', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_transform_publish(cap, memory, request, size, output, capacity, length_output):
@@ -241,6 +297,17 @@ def wr_transform_publish(cap, memory, request, size, output, capacity, length_ou
     return raw('transform.publish', cap, memory, request, size, output, capacity, length_output)
 
 
+def publish_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('transform.publish', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_transform_submit(cap, memory, request, size, output, capacity, length_output):
     """Owned asynchronous wait binds exact clock epoch and query.
 
@@ -279,6 +346,17 @@ def wr_transform_submit(cap, memory, request, size, output, capacity, length_out
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('transform.submit', cap, memory, request, size, output, capacity, length_output)
+
+
+def submit_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('transform.submit', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_transform_take(cap, memory, request, size, output, capacity, length_output):
@@ -320,6 +398,17 @@ def wr_transform_take(cap, memory, request, size, output, capacity, length_outpu
     return raw('transform.take', cap, memory, request, size, output, capacity, length_output)
 
 
+def take_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('transform.take', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_transform_velocity(cap, memory, request, size, output, capacity, length_output):
     """Advanced time/reference-point operation with all frame/window checks.
 
@@ -357,3 +446,14 @@ def wr_transform_velocity(cap, memory, request, size, output, capacity, length_o
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('transform.velocity', cap, memory, request, size, output, capacity, length_output)
+
+
+def velocity_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('transform.velocity', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got

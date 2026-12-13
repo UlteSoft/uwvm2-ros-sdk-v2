@@ -1,6 +1,6 @@
 {
   "id": "flexiv",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.flexiv.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -28,5 +28,169 @@
         "sha256": "d0497cd504a632e323f13952188672a59396e70ed0e4fb5ddb35db51a70d1b5b"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.flexiv.v1",
+    "default_version": 131328,
+    "default_profile_id": 4005340290,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 38,
+    "wire_type_count": 80,
+    "official_record_count": 80,
+    "official_constant_count": 34,
+    "route_count": 4915,
+    "route_sample_count": 16,
+    "feedback_route_count": 977,
+    "command_route_count": 3938,
+    "rt_op_count": 0,
+    "native_method_count": 55,
+    "native_methods": [
+      "Gripper.getGripperStates",
+      "Gripper.grasp",
+      "Gripper.move",
+      "Gripper.stop",
+      "Model.getCoriolisForce",
+      "Model.getCoriolisMatrix",
+      "Model.getGravityForce",
+      "Model.getJacobian",
+      "Model.getJacobianDot",
+      "Model.getMassMatrix",
+      "Model.reload",
+      "Model.update",
+      "Robot.clearFault",
+      "Robot.connect",
+      "Robot.disconnect",
+      "Robot.enable",
+      "Robot.executePlan",
+      "Robot.executePrimitive",
+      "Robot.getGlobalVariables",
+      "Robot.getMode",
+      "Robot.getPlanInfo",
+      "Robot.getPlanNameList",
+      "Robot.getPrimitiveStates",
+      "Robot.info",
+      "Robot.isBusy",
+      "Robot.isConnected",
+      "Robot.isEnablingButtonPressed",
+      "Robot.isEstopReleased",
+      "Robot.isFault",
+      "Robot.isOperational",
+      "Robot.isRecoveryState",
+      "Robot.isStopped",
+      "Robot.pausePlan",
+      "Robot.readDigitalInput",
+      "Robot.resetCartesianStiffness",
+      "Robot.resetMaxContactWrench",
+      "Robot.resetNullSpacePosture",
+      "Robot.runAutoRecovery",
+      "Robot.sendCartesianMotionForce",
+      "Robot.sendJointPosition",
+      "Robot.setCartesianStiffness",
+      "Robot.setForceControlAxis",
+      "Robot.setForceControlFrame",
+      "Robot.setGlobalVariables",
+      "Robot.setMaxContactWrench",
+      "Robot.setMode",
+      "Robot.setNullSpacePosture",
+      "Robot.setPassiveForceControl",
+      "Robot.stop",
+      "Robot.switchTcp",
+      "Robot.writeDigitalOutput",
+      "getRobotStates",
+      "streamCartesianMotionForce",
+      "streamJointPosition",
+      "streamJointTorque"
+    ],
+    "native_groups": [
+      "flexiv_rdk"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 80,
+      "catalog_record_count": 80,
+      "cdr_record_count": 0,
+      "total_constants": 34,
+      "total_routes": 4915,
+      "services_count": 12,
+      "actions_count": 4,
+      "native_method_count": 55,
+      "rt_op_count": 0,
+      "native_groups": [
+        "flexiv_rdk"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "joint1",
+      "actuator": "joint1",
+      "actuation": "actuator",
+      "nq": 7,
+      "nv": 7,
+      "nu": 7,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 144024,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Flexiv Rizon RDK C++ / ROS 2 SDK",
+      "protocol": "Flexiv RDK TCP/UDP + ROS2 XCDR1",
+      "dof": 7,
+      "control_hz": 1000,
+      "enums": [
+        "FLEXIV_MODE_IDLE",
+        "FLEXIV_MODE_RT_JOINT_POSITION",
+        "FLEXIV_MODE_RT_JOINT_TORQUE",
+        "FLEXIV_MODE_NRT_CARTESIAN",
+        "FLEXIV_MODE_NRT_PLAN_EXEC",
+        "FLEXIV_GRIPPER_MOVE",
+        "FLEXIV_GRIPPER_GRASP",
+        "FLEXIV_FAULT_NONE"
+      ],
+      "records": [
+        "FlexivOperationalModeCmd",
+        "FlexivRtJointTorqueCmd",
+        "FlexivCartesianImpedanceCmd",
+        "FlexivRobotStatesTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "FlexivModeLifecycleClient",
+          "method": "enable_and_set_rdk_mode",
+          "record": "FlexivOperationalModeCmd",
+          "route_kind": "command",
+          "upstream_api": "flexiv::rdk::Robot::Enable / SetMode / ClearFault"
+        },
+        {
+          "class": "FlexivRtTorqueMotionClient",
+          "method": "stream_joint_torque_command",
+          "record": "FlexivRtJointTorqueCmd",
+          "route_kind": "command",
+          "upstream_api": "flexiv::rdk::Robot::StreamJointTorque"
+        },
+        {
+          "class": "FlexivCartesianGripperClient",
+          "method": "set_cartesian_stiffness_and_gripper",
+          "record": "FlexivCartesianImpedanceCmd",
+          "route_kind": "command",
+          "upstream_api": "flexiv::rdk::Gripper::Grasp / Robot::SetCartesianImpedance"
+        },
+        {
+          "class": "FlexivRobotStatesClient",
+          "method": "decode_robot_states_and_digital_io",
+          "record": "FlexivRobotStatesTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "flexiv_msgs::msg::Digital / flexiv::rdk::RobotStates"
+        }
+      ]
+    }
   }
 }

@@ -1,9 +1,11 @@
 /** Read-only projections of bosdyn.api.PointCloud.data. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["f32", -4, 0], // xyz
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
 
 /** Read xyz from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_x(data, index) {

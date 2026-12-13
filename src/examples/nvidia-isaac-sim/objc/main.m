@@ -1,24 +1,26 @@
-#include <uwrosv2/nvidia_isaac_sim/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0xa0, 0xac, 0xb9, 0x03
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x03, 0xb9, 0xac, 0xa0
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { int32_t v = 0;
-      if (!uwrosv2_nvidia_isaac_sim_read_clock_sec(buf, sz, &v) || v != 5) __builtin_trap();
-      if (uwrosv2_nvidia_isaac_sim_read_clock_sec(buf, sz - 1, &v)) __builtin_trap(); }
-    { uint32_t v = 0;
-      if (!uwrosv2_nvidia_isaac_sim_read_clock_nanosec(buf, sz, &v) || v != 62500000) __builtin_trap();
-      if (uwrosv2_nvidia_isaac_sim_read_clock_nanosec(buf, sz - 1, &v)) __builtin_trap(); }
-}
+// Complete nvidia-isaac-sim Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/nvidia_isaac_sim/Robot.h>
+
 void _start(void) {
-    UWRObsNvidiaIsaacSim *obj = [UWRObsNvidiaIsaacSim create];
-    if (!obj || [UWRObsNvidiaIsaacSim sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsNvidiaIsaacSim *obsObj = [UWRObsNvidiaIsaacSim create];
+    if (!obsObj || [UWRObsNvidiaIsaacSim sampleSize] != 12u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotNvidiaIsaacSim hostVersion] != [UWRRobotNvidiaIsaacSim defaultVersion]) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacSim hostProfile] != [UWRRobotNvidiaIsaacSim defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotNvidiaIsaacSim verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacSim verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacSim verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacSim wireTypeCount] != 1u || [UWRRobotNvidiaIsaacSim officialRecordCount] != 19u || [UWRRobotNvidiaIsaacSim routeCount] != 3u) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacSim hasOfficialRecord:"rosgraph_msgs/Clock"] != 1) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacSim hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoNvidiaIsaacSim hasNativeMethod:"SimulationContext::play"] != 1 || [UWRMujocoNvidiaIsaacSim hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotNvidiaIsaacSim verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoNvidiaIsaacSim verifyProtocol] != 1 || [UWRMujocoNvidiaIsaacSim submitBytes] != 288u) __builtin_trap();
+    if ([UWRIsaacSimTimelineClient validateSample] != 1 || [UWRIsaacSimTimelineClient setSimulationTimelineDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRIsaacSimArticulationClient validateSample] != 1 || [UWRIsaacSimArticulationClient commandArticulationJointsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRIsaacSimSensorCaptureClient validateSample] != 1 || [UWRIsaacSimSensorCaptureClient configureRtxSensorRigDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRIsaacSimPhysicsTelemetryClient validateSample] != 1 || [UWRIsaacSimPhysicsTelemetryClient decodeSimClockTelemetryDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

@@ -1,5 +1,5 @@
 /** Read-only projections of turtlebot3_msgs/SensorState. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["u32", 1, 0], // header_seq
@@ -29,6 +29,8 @@ export const ERROR_LEFT_MOTOR = 1;
 export const ERROR_RIGHT_MOTOR = 2;
 export const TORQUE_ON = 1;
 export const TORQUE_OFF = 2;
+export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
+
 /** Read bumper from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_bumper(data) {
     return project(data, 0, fields, 4, 0);

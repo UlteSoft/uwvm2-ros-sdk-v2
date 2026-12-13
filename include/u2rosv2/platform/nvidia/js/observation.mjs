@@ -1,5 +1,5 @@
 /** Read-only projections of isaac_ros_nova_interfaces/EncoderTicks. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["i32", 1, 0], // header_stamp_sec
@@ -9,6 +9,8 @@ const fields = [
     ["u32", 1, 0], // right_ticks
     ["u64", 1, 0], // encoder_timestamp
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
 
 /** Read left_ticks from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_left_ticks(data) {

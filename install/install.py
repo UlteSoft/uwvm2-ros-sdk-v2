@@ -865,25 +865,25 @@ def selection(args):
             raise ValueError("Pascal uses the prebuilt selection; see src/compilers/pascal/iso for source builds")
         return "pascal", "binary"
     if language in ("moonbit", "wrmoonbit", "wrmoonbit.py"):
-        if (args.platform not in PLATFORMS or args.action == "rebuild" or args.mode not in (None, "binary")
+        if (args.platform not in PLATFORMS or args.action == "rebuild" or args.mode not in (None, "binary", "bindings")
                 or args.no_mte or args.bootstrap or args.rust_bin):
             raise ValueError("MoonBit uses the binary selection; see src/compilers/moonbit for source builds")
-        return "moonbit", "binary"
+        return "moonbit", args.mode or "binary"
     if language in ("d", "wrd", "wrd.py"):
         if (args.platform not in PLATFORMS or args.action == "rebuild" or args.mode not in (None, "binary")
                 or args.no_mte or args.bootstrap or args.rust_bin):
             raise ValueError("D uses the binary selection; see src/compilers/d for source builds")
         return "d", "binary"
     if language in ("ada", "wrada", "wrada.py"):
-        if (args.platform not in PLATFORMS or args.action == "rebuild" or args.mode not in (None, "binary")
+        if (args.platform not in PLATFORMS or args.action == "rebuild" or args.mode not in (None, "binary", "bindings")
                 or args.no_mte or args.bootstrap or args.rust_bin):
             raise ValueError("Ada package units use the prebuilt GNAT LLVM frontend")
-        return "ada", "binary"
+        return "ada", args.mode or "binary"
     if language in ("swift", "wrswift", "wrswift.py"):
-        if (args.platform not in PLATFORMS or args.action == "rebuild" or args.mode not in (None, "binary")
+        if (args.platform not in PLATFORMS or args.action == "rebuild" or args.mode not in (None, "binary", "bindings")
                 or args.no_mte or args.bootstrap or args.rust_bin):
             raise ValueError("Embedded Swift uses the binary selection")
-        return "swift", "binary"
+        return "swift", args.mode or "binary"
     if language in ("odin", "wrodin", "wrodin.py"):
         if (args.platform not in PLATFORMS or args.action == "rebuild" or args.mode not in (None, "binary")
                 or args.no_mte or args.bootstrap or args.rust_bin):
@@ -910,7 +910,10 @@ def selection(args):
             mode = "bindings"
         elif mode == "bindings":
             raise ValueError("select --mode bindings --no-mte for the upstream Rust bindings")
-    elif args.platform != "generic" and language in ("as", "typescript") and mode == "bindings" and not args.no_mte and args.action != "rebuild":
+    elif (
+        ((args.platform != "generic" and language in ("as", "typescript")) or language in ("ada", "moonbit", "swift"))
+        and mode == "bindings" and not args.no_mte and args.action != "rebuild"
+    ):
         return language, mode
     elif mode == "bindings" or args.no_mte:
         raise ValueError("the --mode bindings and --no-mte install options are specific to upstream Rust")
@@ -1562,7 +1565,7 @@ def fortran_package_plan(tree, platform_name="generic"):
             raise ValueError("unexpected Fortran runtime ABI in " + receipt)
         roots.extend((receipt, *(f"{path}/{name}" for name in libraries)))
     tool_inputs, dependencies = binary_host_inputs(tree, host)
-    roots.extend((f"{INCLUDE}/universal/fortran", f"platform/{platform_name}/platform.json"))
+    roots.extend((f"{INCLUDE}/universal/fortran", f"{INCLUDE}/universal/c", f"platform/{platform_name}/platform.json"))
     if platform_name != "generic":
         mappings[f"src/examples/{platform_name}/fortran"] = f"examples/{platform_name}/fortran"
         roots.extend((f"src/examples/{platform_name}/fortran",
@@ -1614,7 +1617,7 @@ def pascal_package_plan(tree, platform_name="generic"):
             raise ValueError("unexpected Pascal runtime ABI in " + receipt)
         libraries.extend((receipt, f"{library}/libpascaliso.a"))
     inputs, dependencies = binary_host_inputs(tree, host)
-    extra_roots = [f"{INCLUDE}/universal/pascal", f"platform/{platform_name}/platform.json"]
+    extra_roots = [f"{INCLUDE}/universal/pascal", f"{INCLUDE}/universal/c", f"platform/{platform_name}/platform.json"]
     if platform_name != "generic":
         mappings[f"src/examples/{platform_name}/pascal"] = f"examples/{platform_name}/pascal"
         extra_roots.extend((f"{INCLUDE}/platform/{platform_name}/pascal",
@@ -1658,10 +1661,12 @@ def moonbit_package_plan(tree, platform_name="generic"):
         mappings[receipt] = f"{path}/moonbit-runtime.json"
         mappings[payload] = f"{path}/libmoonbit.a"
     inputs, dependencies = binary_host_inputs(tree, host)
-    extra_roots = [f"{INCLUDE}/universal/moonbit", f"platform/{platform_name}/platform.json"]
+    extra_roots = [f"{INCLUDE}/universal/moonbit", f"{INCLUDE}/universal/c", f"platform/{platform_name}/platform.json"]
     if platform_name != "generic":
         mappings[f"src/examples/{platform_name}/moonbit"] = f"examples/{platform_name}/moonbit"
-        extra_roots.append(f"{INCLUDE}/platform/{platform_name}/moonbit")
+        extra_roots.extend((f"{INCLUDE}/platform/{platform_name}/moonbit",
+                            f"{INCLUDE}/platform/{platform_name}/c",
+                            f"{INCLUDE}/platform/shared/reader.h"))
     return (tree.files(["LICENSE", *mappings, source + "/install_assets.py", *inputs, *extra_roots]),
             {}, mappings, [], dependencies)
 
@@ -1720,10 +1725,12 @@ def d_package_plan(tree, platform_name="generic"):
                    if "source_path" in overlay)
     if upstream_native is None or upstream_native.get("format") == "deb":
         support.extend((f"{source}/debian-host.json", DEBIAN_INSTALLER))
-    support.extend((f"{INCLUDE}/universal/d", f"platform/{platform_name}/platform.json"))
+    support.extend((f"{INCLUDE}/universal/d", f"{INCLUDE}/universal/c", f"platform/{platform_name}/platform.json"))
     if platform_name != "generic":
         mappings[f"src/examples/{platform_name}/d"] = f"examples/{platform_name}/d"
-        support.append(f"{INCLUDE}/platform/{platform_name}/d")
+        support.extend((f"{INCLUDE}/platform/{platform_name}/d",
+                        f"{INCLUDE}/platform/{platform_name}/c",
+                        f"{INCLUDE}/platform/shared/reader.h"))
     return (tree.files(["LICENSE", release, *mappings, *packages, *inputs, *support]),
             packages, mappings, [], dependencies)
 
@@ -1832,7 +1839,7 @@ def llvm_frontend_package_plan(tree, host, language, platform_name="generic"):
                     or record["archive"] != "adalib/libgnat.a" or not HEX.fullmatch(record["sha256"])):
                 raise ValueError("inconsistent GNAT ABI in " + directory)
             roots.extend(directory + "/" + file for file in ("runtime.json", "wasip1.atp", "adalib/libgnat.a"))
-    roots.extend((f"{INCLUDE}/universal/{language}", f"platform/{platform_name}/platform.json"))
+    roots.extend((f"{INCLUDE}/universal/{language}", f"{INCLUDE}/universal/c", f"platform/{platform_name}/platform.json"))
     if platform_name != "generic":
         mappings[f"src/examples/{platform_name}/{language}"] = f"examples/{platform_name}/{language}"
         roots.extend((f"{INCLUDE}/platform/{platform_name}/{language}",
@@ -2253,7 +2260,7 @@ def install(tree, args):
         release_root = release_root / host
     destination = release_root / args.platform / language / mode
     result = dict(**identity, host_cpu=host_info(), directory=str(destination))
-    if language in ("nim", "fortran", "pascal", "moonbit", "d", "java", "ada", "swift", "odin", "zig", "py", "js") or language in DOTNET_COMMANDS:
+    if mode != "bindings" and (language in ("nim", "fortran", "pascal", "moonbit", "d", "java", "ada", "swift", "odin", "zig", "py", "js") or language in DOTNET_COMMANDS):
         dependency = "cpp" if language == "fortran" else "c"
         dependency_options = {"language": dependency, "mode": "binary"}
         if language == "java" and args.action == "rebuild":
@@ -2316,16 +2323,16 @@ def install(tree, args):
             subprocess.run([sys.executable, "-I", "-B", stage / "src/compilers/go/install_assets.py",
                             "--sdk", stage, "--host", host, "--work", work, "--cache", cache],
                            check=True, stdout=sys.stderr)
-        if language == "moonbit":
+        if language == "moonbit" and mode != "bindings":
             install_moon = runpy.run_path(str(stage / "src/compilers/moonbit/install_assets.py"))["install"]
             install_moon(stage, cache, host, manifest_file, require_host)
         if language == "d":
             install_d = runpy.run_path(str(stage / "src/compilers/d/install_assets.py"))["install"]
             install_d(stage, cache, host, require_host)
-        if language == "ada":
+        if language == "ada" and mode != "bindings":
             install_ada = runpy.run_path(str(stage / "src/compilers/ada/install_assets.py"))["install"]
             install_ada(stage, cache, host, require_host)
-        if language == "swift":
+        if language == "swift" and mode != "bindings":
             install_swift = runpy.run_path(str(stage / "src/compilers/swift/install_assets.py"))["install"]
             install_swift(stage, work, cache, host, require_host)
         if language == "odin":

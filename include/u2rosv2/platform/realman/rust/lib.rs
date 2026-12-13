@@ -20,3 +20,11 @@ pub fn read_dof(data: &[u8]) -> Option<u8> {
     let bits = reader::project(data, 1, LAYOUT, 1, 0)?;
     Some(bits as u8)
 }
+
+#[allow(dead_code)]
+pub(crate) fn project_batch_obs(data: &[u8], reqs: &[(usize, usize)], results: &mut [u64]) -> bool {
+    reader::project_batch(data, 1, LAYOUT, reqs, results)
+}
+
+pub mod robot;
+pub use robot::*;

@@ -298,6 +298,11 @@ def build(opts):
                 bridge = work / "wros_imports.o"
                 run([*cc, "-ffunction-sections", work / "wros_imports.c", "-o", bridge])
                 extra_bridges = [bridge]
+                univ_c = SDK / "include/u2rosv2/universal/fortran/uwrosv2_imports.c"
+                if univ_c.is_file():
+                    univ_o = work / "uwrosv2_univ.o"
+                    run([*cc, "-ffunction-sections", univ_c, "-o", univ_o])
+                    extra_bridges.append(univ_o)
                 if opts.platform and opts.platform != "generic":
                     plat_c = SDK / "include/u2rosv2/platform" / opts.platform / "fortran/wros_platform_c.c"
                     plat_inc = SDK / "include/u2rosv2/platform" / opts.platform / "c"

@@ -1,36 +1,19 @@
-#include <uwrosv2/unitree/Observation.hh>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x55, 0x1e, 0xfb, 0xff, 0xff,
-    0x2a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x8c, 0x0f, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x55, 0xff, 0xff, 0xfb, 0x1e,
-    0x00, 0x2a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0f, 0x8c, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { uint8_t v = 0;
-      if (!uwrosv2::unitree::read_soc(buf, sz, v) || v != 85) __builtin_trap();
-      if (uwrosv2::unitree::read_soc(buf, sz - 1, v)) __builtin_trap(); }
-    { int32_t v = 0;
-      if (!uwrosv2::unitree::read_current(buf, sz, v) || v != -1250) __builtin_trap();
-      if (uwrosv2::unitree::read_current(buf, sz - 1, v)) __builtin_trap(); }
-    { uint16_t v = 0;
-      if (!uwrosv2::unitree::read_cycle(buf, sz, v) || v != 42) __builtin_trap();
-      if (uwrosv2::unitree::read_cycle(buf, sz - 1, v)) __builtin_trap(); }
-    { uint16_t v = 0;
-      if (!uwrosv2::unitree::read_cell_vol(buf, sz, 1, v) || v != 3980) __builtin_trap();
-      if (uwrosv2::unitree::read_cell_vol(buf, sz - 1, 1, v)) __builtin_trap(); }
-}
+// Complete unitree Objective-C++ example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/unitree/Robot.hh>
+
 extern "C" void _start(void) {
-    UWRObsUnitreeCpp *obj = [UWRObsUnitreeCpp create];
-    if (!obj || [UWRObsUnitreeCpp ready] != 1u) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    UWRObsUnitreeCpp *obsObj = [UWRObsUnitreeCpp create];
+    if (!obsObj || [UWRObsUnitreeCpp ready] != 1u) __builtin_trap();
+    if ([UWRRobotUnitreeCpp hostVersion] != [UWRRobotUnitreeCpp defaultVersion]) __builtin_trap();
+    if ([UWRRobotUnitreeCpp hostProfile] != [UWRRobotUnitreeCpp defaultProfileId]) __builtin_trap();
+    if ([UWRRobotUnitreeCpp wireTypeCount] != 3u || [UWRRobotUnitreeCpp officialRecordCount] != 43u || [UWRRobotUnitreeCpp routeCount] != 3u) __builtin_trap();
+    if ([UWRRobotUnitreeCpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoUnitreeCpp hasNativeMethod:"SportClient::Init"] != 1 || [UWRMujocoUnitreeCpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotUnitreeCpp verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRRobotUnitreeCpp verifyAll] != 1 || [UWRMujocoUnitreeCpp verifyProtocol] != 1 || [UWRMujocoUnitreeCpp submitBytes] != 288u) __builtin_trap();
+    if ([UWRUnitreeSportClientCpp validateRoundTrip] != 1 || [UWRUnitreeSportClientCpp callSportApiCommandDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRUnitreeLowLevelMotorClientCpp validateRoundTrip] != 1 || [UWRUnitreeLowLevelMotorClientCpp publishLowCmdMotorDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRUnitreeVuiObstacleClientCpp validateRoundTrip] != 1 || [UWRUnitreeVuiObstacleClientCpp configureVuiAndAvoidanceDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRUnitreeBmsTelemetryClientCpp validateRoundTrip] != 1 || [UWRUnitreeBmsTelemetryClientCpp decodeBmsAndSportStateDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

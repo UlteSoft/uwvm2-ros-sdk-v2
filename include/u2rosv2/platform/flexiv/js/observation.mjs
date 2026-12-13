@@ -1,10 +1,12 @@
 /** Read-only projections of flexiv_msgs/Digital. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["u8", 1, 0], // pin
     ["bool", 1, 1], // state
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
 
 /** Read pin from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_pin(data) {

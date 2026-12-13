@@ -21,5 +21,7 @@ export declare const PROFISAFE_SAFEGUARD_STOP: 19;
 export declare const PROFISAFE_EMERGENCY_STOP: 20;
 export declare const SAFETY_API_SAFEGUARD_STOP: 22;
 export declare const IO_PLANE_STOP: 23;
+export declare function projectBatchObs(data: Uint8Array, reqs: Array<[number, number]>): Array<number | bigint | boolean> | null;
+
 /** Read status from the complete record. Invalid data or an invalid index returns undefined. */
 export declare function read_status(data: Uint8Array): number | undefined;

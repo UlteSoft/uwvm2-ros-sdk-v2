@@ -1,11 +1,13 @@
 /** Read-only projections of myarm_communication/MyArmPumpStatus. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["bool", 1, 1], // status
     ["i8", 1, 0], // pin1
     ["i8", 1, 0], // pin2
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
 
 /** Read status from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_status(data) {

@@ -1,2 +1,2 @@
-name = "wros-sdk/fourier-obs"
+name = "wros-sdk/fourier-robot"
 version = "0.1.0"

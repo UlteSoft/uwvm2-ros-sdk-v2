@@ -1,4 +1,6 @@
-//! ROSv2 service imports generated from src/abi/contract.json.
+//! ROSv2 service imports and safe slice wrappers generated from src/abi/contract.json.
+
+pub const RecordResult = struct { status: u32, written: usize, capability: u64 = 0 };
 
 const raw = struct {
     extern "uwvm_ros_v2" fn @"service.abandon"(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64) u32;
@@ -32,6 +34,14 @@ const raw = struct {
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const abandon = raw.@"service.abandon";
+pub fn abandonRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"service.abandon"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// service.acknowledge. Consume exactly the previously reserved record after guest processing. Exact
 /// replay is idempotent; stale generation, wrong consumer, altered nonce or expired reservation is
@@ -57,6 +67,14 @@ pub const abandon = raw.@"service.abandon";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const acknowledge = raw.@"service.acknowledge";
+pub fn acknowledgeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"service.acknowledge"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// service.available. Observe native readiness on the exact live client. Direct client grants supply
 /// source_capability zero. A service-observer grant requires its separately authorized registered
@@ -83,6 +101,14 @@ pub const acknowledge = raw.@"service.acknowledge";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const available = raw.@"service.available";
+pub fn availableRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"service.available"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// service.describe. Inspect the exact retained native client/server endpoint and each request/response
 /// QoS leg. Support/absence is explicit; profile configuration never stands in for actual getter
@@ -106,6 +132,14 @@ pub const available = raw.@"service.available";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const describe = raw.@"service.describe";
+pub fn describeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"service.describe"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// service.open. Fix client/server role and finite request/response capacities. Creation is
 /// asynchronous: explicit monotonically increasing key and finite absolute steady deadline; response is
@@ -133,6 +167,14 @@ pub const describe = raw.@"service.describe";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const open = raw.@"service.open";
+pub fn openRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"service.open"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// service.release. Cancel exactly the owned borrow while retaining the original record. This is not
 /// service-request cancellation or endpoint close. Cleanup uses pre-reserved capacity and is not
@@ -157,6 +199,14 @@ pub const open = raw.@"service.open";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const release = raw.@"service.release";
+pub fn releaseRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"service.release"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// service.reserve. Explicit two-phase receive: independently authorize the exact consumer endpoint,
 /// retain the original native record and deliver a bounded detached copy without acknowledgement.
@@ -182,6 +232,14 @@ pub const release = raw.@"service.release";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. The reservation remains owned until acknowledgement or release.
 pub const reserve = raw.@"service.reserve";
+pub fn reserveRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"service.reserve"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// service.respond. Respond once to an exact live owned received request.
 /// The caller must belong to the capability's environment. The deployment must expose service.respond
@@ -203,6 +261,14 @@ pub const reserve = raw.@"service.reserve";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const respond = raw.@"service.respond";
+pub fn respondRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"service.respond"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// service.submit. Owned native-correlated request; remote outcome can remain unknown after timeout.
 /// The caller must belong to the capability's environment. The deployment must expose service.submit
@@ -224,6 +290,14 @@ pub const respond = raw.@"service.respond";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const submit = raw.@"service.submit";
+pub fn submitRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"service.submit"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// service.take. Role-specific request/response atomically delivered with correlation.
 /// The caller must belong to the capability's environment. The deployment must expose service.take and
@@ -244,3 +318,11 @@ pub const submit = raw.@"service.submit";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const take = raw.@"service.take";
+pub fn takeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"service.take"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}

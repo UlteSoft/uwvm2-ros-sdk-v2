@@ -10,6 +10,10 @@ from language_contract import comment, domains
 from ecmascript_bindings import render as ecmascript
 from wat_bindings import render as wat
 from all_languages_universal import render_all as all_universal
+from universal_highlevel_sdk import render_all as highlevel_universal
+from generate_python import render_python_files
+from universal_hl_common import domain_member_name
+import universal_hl_common as _hl_common
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = Path("include/u2rosv2/universal/as/uwrosv2")
@@ -21,14 +25,26 @@ def label(row):
     return "wr_" + row["name"].replace(".", "_")
 
 
+def _as_camel(snake: str) -> str:
+    parts = [p for p in snake.split("_") if p]
+    if not parts:
+        return snake
+    return parts[0] + "".join(p.capitalize() for p in parts[1:])
+
+
 def assemblyscript(contract):
     grouped = domains(contract)
     files = {}
-    barrel = []
+    barrel = ['export { RecordCallResult } from "./status";']
     fixture = ['/** Link-only fixture. Every export forwards its raw operands to the registered host import. */']
     wrappers = []
     for domain, rows in grouped.items():
-        body = [f"/** Raw {domain.replace('_', ' ')} imports from {contract['module']}. */"]
+        body = [
+            f"/** Raw and byte-slice {domain.replace('_', ' ')} imports from {contract['module']}. */",
+            'import { RecordCallResult } from "./status";',
+        ]
+        if any(row["name"] == "capability.open" or len(row["parameters"]) == 7 for row in rows):
+            body.extend(["const _dummyBuf = new Uint8Array(1);", "const _outBuf8 = new Uint8Array(8);"])
         barrel.append(f'export * from "./{domain}";')
         fixture.append(f'import * as {domain}_abi from "./uwrosv2/{domain}";')
         for row in rows:
@@ -38,9 +54,45 @@ def assemblyscript(contract):
                      + f"export declare function {name}({args}): u32;"]
             actual = ", ".join(p["name"] for p in row["parameters"])
             wrappers.append(f"export function link_{name}({args}): u32 {{\n  return {domain}_abi.{name}({actual});\n}}")
+            member = _as_camel(domain_member_name(domain, row["name"]))
+            if row["name"] == "abi":
+                body.append(
+                    f"export function abiVersion(): u32 {{ return {name}(); }}"
+                )
+            elif row["name"] == "capability.close":
+                body.append(
+                    f"export function closeRecord(id: u64): u32 {{ return {name}(id); }}"
+                )
+            elif row["name"] == "capability.open":
+                body.append(
+                    "export function openRecord(aliasBytes: Uint8Array, memory: u32 = 0): RecordCallResult {\n"
+                    "  const a = aliasBytes.length > 0 ? aliasBytes : _dummyBuf;\n"
+                    f"  const st = {name}(memory, <u64>changetype<usize>(a.dataStart), <u64>aliasBytes.length, <u64>changetype<usize>(_outBuf8.dataStart));\n"
+                    "  let handle: u64 = 0;\n"
+                    "  for (let i: i32 = 0; i < 8; ++i) handle |= (<u64>_outBuf8[i]) << (<u64>(i * 8));\n"
+                    "  return new RecordCallResult(st, handle, st == 0 ? handle : 0);\n"
+                    "}"
+                )
+            elif len(row["parameters"]) == 7:
+                body.append(
+                    f"export function {member}Record(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {{\n"
+                    "  const s = req.length > 0 ? req : _dummyBuf;\n"
+                    "  const d = dst.length > 0 ? dst : _dummyBuf;\n"
+                    f"  const st = {name}(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));\n"
+                    "  let written: u64 = 0;\n"
+                    "  for (let i: i32 = 0; i < 8; ++i) written |= (<u64>_outBuf8[i]) << (<u64>(i * 8));\n"
+                    "  return new RecordCallResult(st, written, 0);\n"
+                    "}"
+                )
         files[PUBLIC / (domain + ".ts")] = "\n\n".join(body)
     files[PUBLIC / "scene.ts"] = "/** All raw scene imports, grouped by domain. */\n" + "\n".join(barrel)
-    statuses = ["/** Scene carrier status values. The abi import returns the major ABI on success. */"]
+    statuses = [
+        "/** Scene carrier status values and byte-slice call result. */",
+        "export class RecordCallResult {",
+        "  constructor(public status: u32 = 0, public written: u64 = 0, public capability: u64 = 0) {}",
+        "  get ok(): bool { return this.status == 0; }",
+        "}",
+    ]
     for name, number in contract["statuses"].items():
         statuses.append(f"export const {name.upper()}: u32 = {number};")
     files[PUBLIC / "status.ts"] = "\n".join(statuses)
@@ -53,7 +105,8 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     contract = json.loads((ROOT / "src/abi/contract.json").read_bytes())
-    files = {**assemblyscript(contract), **ecmascript(contract), **wat(contract), **all_universal(contract)}
+    base_files = {**assemblyscript(contract), **ecmascript(contract), **wat(contract), **all_universal(contract), **render_python_files(contract)}
+    files = {**base_files, **highlevel_universal(contract, base_files)}
     changed = []
     for path, contents in files.items():
         target = ROOT / path

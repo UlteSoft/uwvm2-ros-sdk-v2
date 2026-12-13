@@ -1,11 +1,16 @@
-set_project("nvidia-groot-observation")
+-- nvidia-groot go robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("nvidia-groot-go-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("nvidia-groot-observation")
+target("nvidia-groot-go-robot")
     set_kind("binary")
-    set_language("go")
-    set_ros_platform("nvidia-groot")
+    set_wros_language("go")
+    set_wros_platform("nvidia-groot")
     add_files("go.mod")
-    set_wros_test_queries("go-runtime")
+    set_wros_test_queries("platform-extension", "go-runtime")
     add_wros_tests("int", "aot")
 target_end()

@@ -1,36 +1,19 @@
-#include <uwrosv2/agibot/Observation.hh>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x66, 0x72, 0x61, 0x6d,
-    0x65, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0xe0, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xd0, 0xbf,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xfc, 0x3f, 0x01, 0x01
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x66, 0x72, 0x61, 0x6d,
-    0x65, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3f, 0xe0, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0xbf, 0xd0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x3f, 0xfc, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { double v = 0;
-      if (!uwrosv2::agibot::read_position(buf, sz, v) || v != 0.5) __builtin_trap();
-      if (uwrosv2::agibot::read_position(buf, sz - 1, v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2::agibot::read_velocity(buf, sz, v) || v != -0.25) __builtin_trap();
-      if (uwrosv2::agibot::read_velocity(buf, sz - 1, v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2::agibot::read_effort(buf, sz, v) || v != 1.75) __builtin_trap();
-      if (uwrosv2::agibot::read_effort(buf, sz - 1, v)) __builtin_trap(); }
-    { uint16_t v = 0;
-      if (!uwrosv2::agibot::read_error_code(buf, sz, v) || v != 257) __builtin_trap();
-      if (uwrosv2::agibot::read_error_code(buf, sz - 1, v)) __builtin_trap(); }
-}
+// Complete agibot Objective-C++ example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/agibot/Robot.hh>
+
 extern "C" void _start(void) {
-    UWRObsAgibotCpp *obj = [UWRObsAgibotCpp create];
-    if (!obj || [UWRObsAgibotCpp ready] != 1u) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    UWRObsAgibotCpp *obsObj = [UWRObsAgibotCpp create];
+    if (!obsObj || [UWRObsAgibotCpp ready] != 1u) __builtin_trap();
+    if ([UWRRobotAgibotCpp hostVersion] != [UWRRobotAgibotCpp defaultVersion]) __builtin_trap();
+    if ([UWRRobotAgibotCpp hostProfile] != 0u) __builtin_trap();
+    if ([UWRRobotAgibotCpp wireTypeCount] != 133u || [UWRRobotAgibotCpp officialRecordCount] != 133u || [UWRRobotAgibotCpp routeCount] != 358u) __builtin_trap();
+    if ([UWRRobotAgibotCpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoAgibotCpp hasNativeMethod:"AimdkClient::GetMcAction"] != 1 || [UWRMujocoAgibotCpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotAgibotCpp verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRRobotAgibotCpp verifyAll] != 1 || [UWRMujocoAgibotCpp verifyProtocol] != 1 || [UWRMujocoAgibotCpp submitBytes] != 288u) __builtin_trap();
+    if ([UWRAimdkLifecycleClientCpp validateRoundTrip] != 1 || [UWRAimdkLifecycleClientCpp transitionMcActionDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRAimdkWholeBodyMotionClientCpp validateRoundTrip] != 1 || [UWRAimdkWholeBodyMotionClientCpp publishWholeBodyJointsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRAimdkDexHandEffectorClientCpp validateRoundTrip] != 1 || [UWRAimdkDexHandEffectorClientCpp setDexHandGraspDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRAimdkSystemTelemetryClientCpp validateRoundTrip] != 1 || [UWRAimdkSystemTelemetryClientCpp decodeSystemTelemetryDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

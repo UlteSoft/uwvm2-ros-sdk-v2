@@ -1,10 +1,12 @@
 /** Read-only projections of builtin_interfaces/Duration. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["i32", 1, 0], // sec
     ["u32", 1, 0], // nanosec
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
 
 /** Read sec from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_sec(data) {

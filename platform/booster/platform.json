@@ -1,6 +1,6 @@
 {
   "id": "booster",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.booster.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -34,5 +34,132 @@
         "sha256": "aab374da59a0ad77db57eb3d55bed5a5ba2080a100a592e88dcf2d9866dfa00a"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.booster.v1",
+    "default_version": 0,
+    "default_profile_id": 1381128135,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 3,
+    "wire_type_count": 44,
+    "official_record_count": 44,
+    "official_constant_count": 22,
+    "route_count": 256,
+    "route_sample_count": 16,
+    "feedback_route_count": 77,
+    "command_route_count": 179,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "B1LocoClient::Init",
+      "B1LocoClient::ChangeMode",
+      "B1LocoClient::Move",
+      "B1LocoClient::RotateHead",
+      "B1LocoClient::GetMode",
+      "B1LocoClient::ControlDexterousHand",
+      "B1LocoClient::WaveHand",
+      "B1LocoClient::Handshake",
+      "B1LocoClient::SwitchHandEndEffectorControlMode",
+      "B1LocoClient::SendApiRequest",
+      "B1LowClient::Init",
+      "B1LowClient::PublishLowCmd",
+      "B1LowClient::SubscribeLowState",
+      "B1LowClient::SubscribeImu",
+      "B1LowClient::SubscribeOdometer",
+      "B1AudioClient::SubscribeSubtitle"
+    ],
+    "native_groups": [
+      "booster_interface",
+      "booster_robotics_sdk"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 44,
+      "catalog_record_count": 44,
+      "cdr_record_count": 0,
+      "total_constants": 22,
+      "total_routes": 256,
+      "services_count": 2,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "booster_interface",
+        "booster_robotics_sdk"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "AAHead_yaw",
+      "actuator": "AAHead_yaw",
+      "actuation": "actuator",
+      "nq": 30,
+      "nv": 29,
+      "nu": 23,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 255504,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Booster Robotics B1/T1 Humanoid SDK",
+      "protocol": "FastDDS + ROS2 XCDR1",
+      "dof": 23,
+      "control_hz": 500,
+      "enums": [
+        "BOOSTER_MODE_DAMPING",
+        "BOOSTER_MODE_PREPARE",
+        "BOOSTER_MODE_WALKING",
+        "BOOSTER_MODE_CUSTOM",
+        "BOOSTER_HAND_LEFT",
+        "BOOSTER_HAND_RIGHT",
+        "BOOSTER_LED_READY",
+        "BOOSTER_SUBTITLE_EN"
+      ],
+      "records": [
+        "BoosterLocoModeCmd",
+        "BoosterLowMotorCmd",
+        "BoosterHeadHandAuxCmd",
+        "BoosterDiagTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "BoosterLocoModeClient",
+          "method": "change_locomotion_mode",
+          "record": "BoosterLocoModeCmd",
+          "route_kind": "command",
+          "upstream_api": "booster::robot::b1::B1LocoClient::ChangeMode"
+        },
+        {
+          "class": "BoosterLowMotorClient",
+          "method": "publish_low_level_motor_cmd",
+          "record": "BoosterLowMotorCmd",
+          "route_kind": "command",
+          "upstream_api": "booster_interface::msg::LowCmd"
+        },
+        {
+          "class": "BoosterHeadHandAuxClient",
+          "method": "rotate_head_and_control_hand",
+          "record": "BoosterHeadHandAuxCmd",
+          "route_kind": "command",
+          "upstream_api": "booster::robot::b1::B1LocoClient::RotateHead / ControlDexterousHand"
+        },
+        {
+          "class": "BoosterDiagTelemetryClient",
+          "method": "decode_imu_and_motor_diag",
+          "record": "BoosterDiagTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "booster_interface::msg::ImuState / LowState"
+        }
+      ]
+    }
   }
 }

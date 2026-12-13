@@ -1,6 +1,6 @@
 {
   "id": "agibot",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.agibot.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -40,5 +40,138 @@
         "sha256": "bdc131e7aa452b5ccc22e5f22cd5d28dcee5929c7794ff2fed0625ae910c9e72"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.agibot.v1",
+    "default_version": 65536,
+    "default_profile_id": 0,
+    "has_profile": false,
+    "has_rt": false,
+    "encode_fn": "cdr.encode",
+    "decode_fn": "cdr.decode",
+    "profile_count": 5,
+    "wire_type_count": 133,
+    "official_record_count": 133,
+    "official_constant_count": 176,
+    "route_count": 358,
+    "route_sample_count": 16,
+    "feedback_route_count": 200,
+    "command_route_count": 158,
+    "rt_op_count": 0,
+    "native_method_count": 18,
+    "native_methods": [
+      "AimdkClient::GetMcAction",
+      "AimdkClient::SetMcAction",
+      "AimdkClient::SetMcPreset",
+      "AimdkClient::SetMcInputSource",
+      "AimdkClient::GetJointState",
+      "AimdkClient::SendJointCommand",
+      "AimdkClient::SetHandCommand",
+      "AimdkClient::GetHandState",
+      "AimdkClient::SetWaistMove",
+      "AimdkClient::SetLocomotionVel",
+      "AimdkClient::GetImuChest",
+      "AimdkClient::GetImuTorso",
+      "AimdkClient::GetBatteryState",
+      "AimdkClient::TriggerEmergencyStop",
+      "AimdkClient::SetHeadGaze",
+      "AimdkClient::PlayAudioSegment",
+      "AimdkClient::GetTouchSensor",
+      "AimdkClient::ClearFault"
+    ],
+    "native_groups": [
+      "aimdk_msgs",
+      "aimdk_mc",
+      "aimdk_hand",
+      "aimdk_hal"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 133,
+      "catalog_record_count": 133,
+      "cdr_record_count": 0,
+      "total_constants": 176,
+      "total_routes": 358,
+      "services_count": 27,
+      "actions_count": 0,
+      "native_method_count": 18,
+      "rt_op_count": 0,
+      "native_groups": [
+        "aimdk_msgs",
+        "aimdk_mc",
+        "aimdk_hand",
+        "aimdk_hal"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "left_hip_pitch_joint",
+      "actuator": "motor_left_hip_pitch_joint",
+      "actuation": "actuator",
+      "nq": 38,
+      "nv": 37,
+      "nu": 31,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 18351,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "AgiBot AimDK Humanoid & Dual-Arm SDK",
+      "protocol": "ROS2 DDS XCDR1 + AimRT Proto/JSON",
+      "dof": 32,
+      "control_hz": 500,
+      "enums": [
+        "AIMDK_ACTION_IDLE",
+        "AIMDK_ACTION_JOINT_CONTROL",
+        "AIMDK_ACTION_WHOLE_BODY",
+        "AIMDK_HAND_OMNI",
+        "AIMDK_AUDIO_DUPLEX",
+        "AIMDK_POWER_ACTIVE",
+        "AIMDK_SAFETY_OK",
+        "AIMDK_SAFETY_ESTOP"
+      ],
+      "records": [
+        "AimdkLifecycleCmd",
+        "AimdkWholeBodyJointCmd",
+        "AimdkDexHandCmd",
+        "AimdkSystemTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "AimdkLifecycleClient",
+          "method": "transition_mc_action",
+          "record": "AimdkLifecycleCmd",
+          "route_kind": "command",
+          "upstream_api": "aimdk_msgs::srv::SetMcAction"
+        },
+        {
+          "class": "AimdkWholeBodyMotionClient",
+          "method": "publish_whole_body_joints",
+          "record": "AimdkWholeBodyJointCmd",
+          "route_kind": "command",
+          "upstream_api": "aimdk_msgs::msg::JointCommand"
+        },
+        {
+          "class": "AimdkDexHandEffectorClient",
+          "method": "set_dex_hand_grasp",
+          "record": "AimdkDexHandCmd",
+          "route_kind": "command",
+          "upstream_api": "aimdk_msgs::msg::HandCommand"
+        },
+        {
+          "class": "AimdkSystemTelemetryClient",
+          "method": "decode_system_telemetry",
+          "record": "AimdkSystemTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "aimdk_msgs::msg::JointState"
+        }
+      ]
+    }
   }
 }

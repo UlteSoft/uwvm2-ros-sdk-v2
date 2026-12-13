@@ -1,10 +1,16 @@
-set_project("ubtech-observation")
+-- ubtech objc robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("ubtech-objc-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("ubtech-observation")
+target("ubtech-objc-robot")
     set_kind("binary")
-    set_language("objc")
-    set_ros_platform("ubtech")
+    set_wros_language("objc")
+    set_wros_platform("ubtech")
     add_files("main.m")
+    set_wros_test_queries("platform-extension")
     add_wros_tests("int", "aot")
 target_end()

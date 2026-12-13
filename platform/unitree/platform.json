@@ -2,11 +2,142 @@
   "id": "unitree",
   "module": "uwvm_ros_v2",
   "abi_major": 2,
-  "capabilities": [{
-    "alias": "go2-state",
-    "profile": "unitree/go2/low-state/v1",
-    "provider": "buffer.read",
-    "contract": "go2-low-state.contract",
-    "source": "https://github.com/UlteSoft/wasmros-deployer/blob/69e5e1be8fe3d669af962e5f63c147959ec45ad7/tests/support/unitree_low_state_contract.txt"
-  }]
+  "capabilities": [
+    {
+      "alias": "go2-state",
+      "profile": "unitree/go2/low-state/v1",
+      "provider": "buffer.read",
+      "contract": "go2-low-state.contract",
+      "source": "https://github.com/UlteSoft/wasmros-deployer/blob/69e5e1be8fe3d669af962e5f63c147959ec45ad7/tests/support/unitree_low_state_contract.txt"
+    }
+  ],
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.unitree.v1",
+    "default_version": 131072,
+    "default_profile_id": 3146355910,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 1,
+    "wire_type_count": 3,
+    "official_record_count": 43,
+    "official_constant_count": 12,
+    "route_count": 3,
+    "route_sample_count": 3,
+    "feedback_route_count": 1,
+    "command_route_count": 2,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "SportClient::Init",
+      "SportClient::Damp",
+      "SportClient::BalanceStand",
+      "SportClient::StandUp",
+      "SportClient::StandDown",
+      "SportClient::Move",
+      "SportClient::Sit",
+      "SportClient::RecoveryStand",
+      "SportClient::SpeedLevel",
+      "VuiClient::SetBrightness",
+      "VuiClient::SetVolume",
+      "ObstaclesAvoidClient::SwitchSet",
+      "LowClient::PublishLowCmd",
+      "LowStateSubscriber::Read",
+      "BmsStateSubscriber::Read",
+      "ImuStateSubscriber::Read"
+    ],
+    "native_groups": [
+      "unitree_api",
+      "unitree_go",
+      "unitree_hg"
+    ],
+    "official_api": {
+      "source_kind": "ros2_xcdr1_43",
+      "total_records": 43,
+      "catalog_record_count": 43,
+      "cdr_record_count": 0,
+      "total_constants": 12,
+      "total_routes": 3,
+      "services_count": 0,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "unitree_api",
+        "unitree_go",
+        "unitree_hg"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "FR_hip_joint",
+      "actuator": "FR_hip",
+      "actuation": "actuator",
+      "nq": 19,
+      "nv": 18,
+      "nu": 12,
+      "direct_steps": 128,
+      "direct_final_pos_urad": -62561,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Unitree Robotics unitree_sdk2 + unitree_ros2 (Go2 / B2 / H1 / G1)",
+      "protocol": "CycloneDDS XCDR1 + SportClient RPC",
+      "dof": 20,
+      "control_hz": 1000,
+      "enums": [
+        "UNITREE_SPORT_DAMP",
+        "UNITREE_SPORT_BALANCE_STAND",
+        "UNITREE_SPORT_STAND_UP",
+        "UNITREE_SPORT_SIT",
+        "UNITREE_SPORT_SPEED_LEVEL",
+        "UNITREE_MOTOR_POS_STOP",
+        "UNITREE_VUI_GREEN",
+        "UNITREE_BMS_ACTIVE"
+      ],
+      "records": [
+        "UnitreeSportModeCmd",
+        "UnitreeLowMotorCmd",
+        "UnitreeVuiAvoidCmd",
+        "UnitreeBmsSportTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "UnitreeSportClient",
+          "method": "call_sport_api_command",
+          "record": "UnitreeSportModeCmd",
+          "route_kind": "command",
+          "upstream_api": "unitree::robot::go2::SportClient / SportModeCmd"
+        },
+        {
+          "class": "UnitreeLowLevelMotorClient",
+          "method": "publish_low_cmd_motor",
+          "record": "UnitreeLowMotorCmd",
+          "route_kind": "command",
+          "upstream_api": "unitree_go::msg::dds_::LowCmd_ / MotorCmd_"
+        },
+        {
+          "class": "UnitreeVuiObstacleClient",
+          "method": "configure_vui_and_avoidance",
+          "record": "UnitreeVuiAvoidCmd",
+          "route_kind": "command",
+          "upstream_api": "unitree::robot::go2::VuiClient / ObstaclesAvoidClient"
+        },
+        {
+          "class": "UnitreeBmsTelemetryClient",
+          "method": "decode_bms_and_sport_state",
+          "record": "UnitreeBmsSportTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "unitree_go::msg::BmsState / SportModeState"
+        }
+      ]
+    }
+  }
 }

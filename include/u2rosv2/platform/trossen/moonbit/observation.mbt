@@ -1,12 +1,50 @@
 // Bounds-checked MoonBit observation codec for trossen
 let layout : Array[(Int, Int, Int)] = [(0, 0, 0), (4, 0, 0)]
 fn word(b : Array[Int], off : Int, w : Int, big : Bool) -> UInt64 {
-  let mut res : UInt64 = 0
-  for i = 0; i < w; i = i + 1 {
-    let idx = if big { off + w - 1 - i } else { off + i }
-    res = res | (b[idx].to_uint64() << (8 * i))
+  match w {
+    1 => b[off].to_uint64()
+    2 => if big { (b[off].to_uint64() << 8) | b[off + 1].to_uint64() } else { b[off].to_uint64() | (b[off + 1].to_uint64() << 8) }
+    4 => if big {
+      (b[off].to_uint64() << 24) | (b[off + 1].to_uint64() << 16) | (b[off + 2].to_uint64() << 8) | b[off + 3].to_uint64()
+    } else {
+      b[off].to_uint64() | (b[off + 1].to_uint64() << 8) | (b[off + 2].to_uint64() << 16) | (b[off + 3].to_uint64() << 24)
+    }
+    8 => if big {
+      (b[off].to_uint64() << 56) | (b[off + 1].to_uint64() << 48) | (b[off + 2].to_uint64() << 40) | (b[off + 3].to_uint64() << 32) |
+      (b[off + 4].to_uint64() << 24) | (b[off + 5].to_uint64() << 16) | (b[off + 6].to_uint64() << 8) | b[off + 7].to_uint64()
+    } else {
+      b[off].to_uint64() | (b[off + 1].to_uint64() << 8) | (b[off + 2].to_uint64() << 16) | (b[off + 3].to_uint64() << 24) |
+      (b[off + 4].to_uint64() << 32) | (b[off + 5].to_uint64() << 40) | (b[off + 6].to_uint64() << 48) | (b[off + 7].to_uint64() << 56)
+    }
+    _ => 0UL
   }
-  res
+}
+fn valid_utf8(b : Array[Int], start : Int, slen : Int, forbid_nul : Bool) -> Bool {
+  let mut i = 0
+  while i < slen {
+    let c = b[start + i]
+    if c < 0 || c > 255 { return false }
+    if c < 0x80 {
+      if forbid_nul && c == 0 { return false }
+      i = i + 1
+    } else if c >= 0xc2 && c <= 0xdf {
+      if i + 2 > slen || (b[start + i + 1] & 0xc0) != 0x80 { return false }
+      i = i + 2
+    } else if c >= 0xe0 && c <= 0xef {
+      if i + 3 > slen { return false }
+      let b1 = b[start + i + 1]
+      if (b1 & 0xc0) != 0x80 || (b[start + i + 2] & 0xc0) != 0x80 { return false }
+      if (c == 0xe0 && b1 < 0xa0) || (c == 0xed && b1 >= 0xa0) { return false }
+      i = i + 3
+    } else if c >= 0xf0 && c <= 0xf4 {
+      if i + 4 > slen { return false }
+      let b1 = b[start + i + 1]
+      if (b1 & 0xc0) != 0x80 || (b[start + i + 2] & 0xc0) != 0x80 || (b[start + i + 3] & 0xc0) != 0x80 { return false }
+      if (c == 0xf0 && b1 < 0x90) || (c == 0xf4 && b1 > 0x8f) { return false }
+      i = i + 4
+    } else { return false }
+  }
+  true
 }
 pub fn project(data : Array[Int], len : Int, fmt : Int, wanted : Int, index : Int) -> UInt64? {
   if index < 0 { return None }
@@ -28,16 +66,20 @@ pub fn project(data : Array[Int], len : Int, fmt : Int, wanted : Int, index : In
   let mut found = false
   for j = 0; j < layout.length(); j = j + 1 {
     let (fw, fr, fk) = layout[j]
+    if fw != 0 && fw != 1 && fw != 2 && fw != 4 && fw != 8 { return None }
     let mut count = 0
     if fr > 0 { count = fr } else if fr == 0 {
       let pad = if cdr { (4 - (off & 3)) & 3 } else { 0 }
       if pad > body_len - off { return None }
       off = off + pad
       if 4 > body_len - off { return None }
-      count = word(data, prefix + off, 4, big).to_int(); off = off + 4
+      let cw = word(data, prefix + off, 4, big); off = off + 4
+      if cw > 0x7fffffffUL { return None }
+      count = cw.to_int()
     } else if fr == -1 { count = saved } else {
+      if fw == 0 || fr == -32768 { return None }
       let stride = (-1 - fr) * fw
-      if (body_len - off) % stride != 0 { return None }
+      if stride <= 0 || (body_len - off) % stride != 0 { return None }
       count = (body_len - off) / fw
     }
     if fw == 0 {
@@ -46,9 +88,13 @@ pub fn project(data : Array[Int], len : Int, fmt : Int, wanted : Int, index : In
         if pad > body_len - off { return None }
         off = off + pad
         if 4 > body_len - off { return None }
-        let slen = word(data, prefix + off, 4, big).to_int(); off = off + 4
-        if slen < 0 || slen > body_len - off { return None }
-        if cdr && (slen == 0 || data[prefix + off + slen - 1] != 0) { return None }
+        let sw = word(data, prefix + off, 4, big); off = off + 4
+        if sw > (body_len - off).to_uint64() { return None }
+        let slen = sw.to_int()
+        if cdr {
+          if slen == 0 || data[prefix + off + slen - 1] != 0 { return None }
+          if !valid_utf8(data, prefix + off, slen - 1, true) { return None }
+        } else if !valid_utf8(data, prefix + off, slen, false) { return None }
         off = off + slen
       }
       continue
@@ -61,8 +107,10 @@ pub fn project(data : Array[Int], len : Int, fmt : Int, wanted : Int, index : In
     let base_off = prefix + off
     off = off + count * fw
     if fk == 2 {
-      saved = word(data, base_off, 4, big).to_int()
-      if saved < 0 { return None }
+      if fw != 4 { return None }
+      let sw = word(data, base_off, 4, big)
+      if sw > 0x7fffffffUL { return None }
+      saved = sw.to_int()
     } else if fk == 1 {
       for k = 0; k < count * fw; k = k + 1 { if data[base_off + k] > 1 { return None } }
     }
@@ -72,7 +120,7 @@ pub fn project(data : Array[Int], len : Int, fmt : Int, wanted : Int, index : In
   }
   let left = body_len - off
   let exp_tail = (4 - (off & 3)) & 3
-  if !found || (left != 0 && left != tail) || (tail != 0 && tail != exp_tail) { return None }
+  if !found || left != tail || (tail != 0 && tail != exp_tail) { return None }
   Some(val)
 }
 pub let sample_frame : Array[Int] = [2, 0, 0, 0, 6, 0, 0, 0, 106, 111, 105, 110, 116, 48, 6, 0, 0, 0, 106, 111, 105, 110, 116, 49, 2, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0]

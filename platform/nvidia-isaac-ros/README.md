@@ -1,23 +1,31 @@
-# nvidia-isaac-ros read-only observations
+# nvidia-isaac-ros Platform Interfaces and All-Language Wrappers
 
 `isaac_ros_tensor_list_interfaces/TensorShape`. Read declared tensor rank and an indexed dimension from its length-prefixed uint32 dimension sequence.
 
-Supply an encapsulated ROS 2 CDR1 message, with big- or little-endian representation. The accessors are `read_rank`, `read_dims`.
+Supply an encapsulated ROS 2 CDR1 message, with big- or little-endian representation. Field accessors are `read_rank`, `read_dims`; all 33 SDK languages also provide bidirectional `ObservationRecord`, `DriverEnvelope`, 48-byte 2-page `AGP\1` attachment paging, WasmMTE-safe `RobotClient` host bindings, and vendor-authentic multi-subsystem wrappers.
 
-C applications include `<uwrosv2/nvidia_isaac_ros/observation.h>` and use the `uwrosv2_nvidia_isaac_ros_` function prefix.
-C++98 and later include `<uwrosv2/nvidia_isaac_ros/observation.hpp>` and use namespace `uwrosv2::nvidia_isaac_ros`.
-C takes an output pointer and C++ takes an output reference. Both write the value on success. The Rust crate `wros_observation` returns `Option<T>`.
-JS and TypeScript import the accessors from `uwrosv2/platform/nvidia-isaac-ros/observation` and pass a Uint8Array. Invalid records return undefined. The 64-bit integer fields return bigint.
-In the AssemblyScript bounded-driver profile, pass a staged request length or set the final argument to true to read the last successful driver reply. Each successful accessor returns true and sets the exported field value.
-The standalone WAT library at `include/u2rosv2/platform/nvidia-isaac-ros/wat/observation.wat` exports its memory and the named functions. Supply the input address, length, optional array index and output address. A return value of 1 stores the field at its original width in little-endian order.
+- **Host Extension Module**: `uwvm_ros_v2.platform_extension.nvidia-isaac-ros.v1` (default version `v196864`, default profile `3259767355`)
+- **Vendor Domain SDK Spec**: `NVIDIA Isaac ROS NITROS + VisualSLAM + Nvblox SDK` / `ROS2 NITROS GXF + DDS XCDR1` (`8` DOF @ `120` Hz)
+- **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (joint `fr3_joint1`, actuator `fr3_joint1`, `actuator`, `nq=7 nv=7 nu=7`, `288B` submit / `40B` result / reject status `13`)
+- **4 Typed 24-Byte LE Domain Records**: `NitrosGraphConfigCmd`, `VisualSlamPoseQueryCmd`, `NvbloxMeshSliceCmd`, `NitrosPerfTelemetry`
+- **4 Vendor Subsystem Clients**: `NitrosGraphLifecycleClient.activate_nitros_pipeline`, `VisualSlamTrackingClient.run_visual_slam_reset`, `NvbloxReconstructionClient.update_nvblox_esdf_slice`, `NitrosPerfTelemetryClient.decode_tensor_and_slam_metrics`
+- **100% Official API Parity**: `1` wire types, `1` profiles, `18` official records, `13` official constants, `3` routes (`1` feedback / `2` command), `0` RT ops, `16` native methods (e.g. `NitrosNode::onConfigure`, `NitrosNode::onActivate`, `NitrosNode::registerSupportedType`, `VisualSlamNode::RegisterImu`)
+- **Wire Codec Operations**: `wire.encode` / `wire.decode` with 24-byte `AGP\1` attachment paging
+- **C / C++**: `<uwrosv2/nvidia_isaac_ros/robot.h>` (`uwrosv2_nvidia_isaac_ros_*`) and `<uwrosv2/nvidia_isaac_ros/robot.hpp>` (`uwrosv2::nvidia_isaac_ros`)
+- **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.
+- **JS / TypeScript**: `uwrosv2/platform/nvidia-isaac-ros/observation` and `uwrosv2/platform/nvidia-isaac-ros/robot` (`Uint8Array`, `bigint`, `wros.addressOf`).
+- **AssemblyScript / WAT**: `uwrosv2/platform/nvidia-isaac-ros/robot` (Memory64 WasmMTE) and `include/u2rosv2/platform/nvidia-isaac-ros/wat/robot.wat` alongside `observation.ts` / `observation.wat`.
+- **All 33 Languages**: C, C++, ObjC, ObjC++, Rust, Zig, Odin, D, Nim, Fortran, Pascal, Ada, MoonBit, Swift, Go, TinyGo, Java, Kotlin, C#, F#, Visual Basic, AssemblyScript, JavaScript, TypeScript, Python, WAT, Common Lisp, Lua, Perl, PHP, GNU R, Ruby, and Tcl.
 
-## Run the example
+## Build and Run (Xmake & Python)
 
-Install `--platform nvidia-isaac-ros` and the selected language. Copy `examples/nvidia-isaac-ros/<language>` into a user project and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`.
-Run `xmake build` and `xmake test -j1`. The guest reads constructed offline samples and checks field values and truncated input.
+Install `--platform nvidia-isaac-ros` and the desired language, copy `examples/nvidia-isaac-ros/<language>` to a working directory, and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`:
 
-## Upstream definitions
+- **Official Xmake**: `xmake f -y && xmake build && xmake test -j1` (uses canonical `set_wros_*()` controls in `tools/xmake/ros.lua`)
+- **Normative Python**: `python3 build.py configure && python3 build.py build && python3 build.py test` (delegates to `$UWVM_ROS_SDK_ROOT/tools/xmake/wros_build.py`)
+
+## Upstream Definitions
 
 - [isaac_ros_tensor_list_interfaces/msg/TensorShape.msg](https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_common/blob/7bec6ae5dbb2faa11617f40226e8932a4a94e6e4/isaac_ros_tensor_list_interfaces/msg/TensorShape.msg)
 
-The platform.json manifest records each source revision and file SHA-256.
+The `platform.json` manifest records each source revision, SHA-256, and platform extension contract metadata.

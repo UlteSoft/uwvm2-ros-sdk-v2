@@ -1,5 +1,5 @@
 /** Read-only projections of geometry_msgs/Quaternion. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["f64", 1, 0], // x
@@ -7,6 +7,8 @@ const fields = [
     ["f64", 1, 0], // z
     ["f64", 1, 0], // w
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 3, fields, reqs); }
 
 /** Read x from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_x(data) {

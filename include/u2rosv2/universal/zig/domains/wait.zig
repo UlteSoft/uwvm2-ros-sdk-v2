@@ -1,4 +1,6 @@
-//! ROSv2 wait imports generated from src/abi/contract.json.
+//! ROSv2 wait imports and safe slice wrappers generated from src/abi/contract.json.
+
+pub const RecordResult = struct { status: u32, written: usize, capability: u64 = 0 };
 
 const raw = struct {
     extern "uwvm_ros_v2" fn @"wait.acknowledge"(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64) u32;
@@ -28,6 +30,14 @@ const raw = struct {
 /// Result. Zero on success, otherwise a scene status. The VM writes a zero length before the mutation.
 /// A later refusal can therefore also leave zero in the slot.
 pub const acknowledge = raw.@"wait.acknowledge";
+pub fn acknowledgeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"wait.acknowledge"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// wait.add. Source requires independent resource.observe; bounded membership.
 /// The caller must belong to the capability's environment. The deployment must expose wait.add and the
@@ -50,6 +60,14 @@ pub const acknowledge = raw.@"wait.acknowledge";
 /// Result. Zero on success, otherwise a scene status. The VM writes a zero length before the mutation.
 /// A later refusal can therefore also leave zero in the slot.
 pub const add = raw.@"wait.add";
+pub fn addRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"wait.add"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// wait.create. Create empty owned waitset.
 /// The caller must belong to the capability's environment. The deployment must expose wait.create and
@@ -71,6 +89,14 @@ pub const add = raw.@"wait.add";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const create = raw.@"wait.create";
+pub fn createRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"wait.create"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// wait.poll. Nonconsuming bounded readiness; infinite wait explicit; authority revalidated after wake.
 /// The caller must belong to the capability's environment. The deployment must expose wait.poll and the
@@ -93,6 +119,14 @@ pub const create = raw.@"wait.create";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const poll = raw.@"wait.poll";
+pub fn pollRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"wait.poll"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// wait.remove. Detach exact source from owned waitset.
 /// The caller must belong to the capability's environment. The deployment must expose wait.remove and
@@ -113,3 +147,11 @@ pub const poll = raw.@"wait.poll";
 /// Result. Zero on success, otherwise a scene status. The VM writes a zero length before the mutation.
 /// A later refusal can therefore also leave zero in the slot.
 pub const remove = raw.@"wait.remove";
+pub fn removeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"wait.remove"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}

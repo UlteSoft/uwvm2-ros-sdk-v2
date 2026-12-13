@@ -1,21 +1,144 @@
+// Complete wasi Java (TeaVM) guest example exercising ObservationRecord, DriverEnvelope, and RobotClient.
 package example;
-import u2rosv2.platform.wasi.Observation;
+
+import java.util.Arrays;
+import u2rosv2.platform.wasi.Robot;
+
 public final class Main {
-    private static void check(byte[] data) {
-        Long v_fs_filetype = Observation.readBits_fs_filetype(data, data.length);
-        if (v_fs_filetype == null || v_fs_filetype.longValue() != 4L) throw new RuntimeException("fs_filetype");
-        if (Observation.readBits_fs_filetype(data, data.length - 1) != null) throw new RuntimeException("trunc");
-        Long v_fs_flags = Observation.readBits_fs_flags(data, data.length);
-        if (v_fs_flags == null || v_fs_flags.longValue() != 1L) throw new RuntimeException("fs_flags");
-        if (Observation.readBits_fs_flags(data, data.length - 1) != null) throw new RuntimeException("trunc");
-        Long v_fs_rights_base = Observation.readBits_fs_rights_base(data, data.length);
-        if (v_fs_rights_base == null || v_fs_rights_base.longValue() != 66L) throw new RuntimeException("fs_rights_base");
-        if (Observation.readBits_fs_rights_base(data, data.length - 1) != null) throw new RuntimeException("trunc");
-        Long v_fs_rights_inheriting = Observation.readBits_fs_rights_inheriting(data, data.length);
-        if (v_fs_rights_inheriting == null || v_fs_rights_inheriting.longValue() != 4294967297L) throw new RuntimeException("fs_rights_inheriting");
-        if (Observation.readBits_fs_rights_inheriting(data, data.length - 1) != null) throw new RuntimeException("trunc");
+    private static final byte[] WS_GUEST = new byte[]{(byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00};
+    private static final byte[] WS_WIRE = new byte[]{(byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00};
+    private static final byte[] WS_BAD = new byte[]{(byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00};
+
+    private static void checkObs(byte[] frame) {
+        Robot.ObservationRecord expected = Robot.ObservationRecord.sample();
+        Robot.ObservationRecord actual = Robot.ObservationRecord.decode(frame);
+        if (actual == null) throw new RuntimeException("decode");
+        byte[] trunc = new byte[frame.length - 1];
+        System.arraycopy(frame, 0, trunc, 0, trunc.length);
+        if (Robot.ObservationRecord.decode(trunc) != null) throw new RuntimeException("trunc");
+        if (actual.fs_filetype != expected.fs_filetype) throw new RuntimeException("fs_filetype");
+        if (actual.fs_flags != expected.fs_flags) throw new RuntimeException("fs_flags");
+        if (actual.fs_rights_base != expected.fs_rights_base) throw new RuntimeException("fs_rights_base");
+        if (actual.fs_rights_inheriting != expected.fs_rights_inheriting) throw new RuntimeException("fs_rights_inheriting");
     }
+
     public static void main(String[] args) {
-        check(Observation.sampleFrame());
+        byte[] sf = Robot.sampleFrame();
+        checkObs(sf);
+        byte[] reenc = new byte[24];
+        int rn = Robot.ObservationRecord.sample().encode(reenc);
+        if (rn != sf.length || !Arrays.equals(reenc, sf)) throw new RuntimeException("encode");
+
+        byte[] payload = new byte[]{(byte)0x11, (byte)0x22, (byte)0x33, (byte)0x44};
+        byte[] env = new byte[12];
+        if (Robot.DriverEnvelope.encodeCommand(42L, payload, env) != 12) throw new RuntimeException("env enc");
+        long seq = Robot.DriverEnvelope.decodeFeedbackSeq(env);
+        byte[] back = Robot.DriverEnvelope.decodeFeedbackPayload(env);
+        if (seq != 42L || !Arrays.equals(back, payload)) throw new RuntimeException("env dec");
+        byte[] shortEnv = new byte[7];
+        if (Robot.DriverEnvelope.decodeFeedbackPayload(shortEnv) != null) throw new RuntimeException("short");
+
+        Robot.RobotClient client = new Robot.RobotClient(0, 0L);
+        if (client.version() != Robot.DEFAULT_VERSION) throw new RuntimeException("version");
+        if (client.profile() != Robot.DEFAULT_PROFILE_ID) throw new RuntimeException("profile");
+        byte[] gbuf = new byte[88];
+        byte[] wbuf = new byte[88];
+        int gw = client.decodeWire(1, false, WS_WIRE, gbuf);
+        if (gw != WS_GUEST.length) throw new RuntimeException("decodeWire len");
+        for (int i = 0; i < gw; ++i) if (gbuf[i] != WS_GUEST[i]) throw new RuntimeException("decodeWire data");
+        int ww = client.encodeWire(1, false, Arrays.copyOf(gbuf, gw), wbuf);
+        if (ww != WS_WIRE.length) throw new RuntimeException("encodeWire len");
+        for (int i = 0; i < ww; ++i) if (wbuf[i] != WS_WIRE[i]) throw new RuntimeException("encodeWire data");
+        if (client.decodeWire(1, false, WS_BAD, gbuf) >= 0) throw new RuntimeException("badWire");
+        if (Robot.DOMAIN_DOF != 8 || Robot.DOMAIN_CONTROL_HZ != 1000 || Robot.WASI_RIGHT_FD_READ != 2) throw new RuntimeException("dom_meta");
+        if (Robot.WIRE_TYPE_COUNT != 1 || Robot.OFFICIAL_RECORD_COUNT != 18 || Robot.ROUTE_COUNT != 3) throw new RuntimeException("parity");
+        if (Robot.hasOfficialRecord("__wros_nonexistent__") || Robot.hasRoute("/__wros_nonexistent__")) throw new RuntimeException("neg");
+        if (!Robot.hasOfficialRecord("__wasi_fdstat_t")) throw new RuntimeException("rec");
+        if (!Robot.hasRoute("/wasi/read")) throw new RuntimeException("route");
+        if (!Robot.hasNativeMethod("wasi::args_get") || Robot.hasNativeMethod("__wros_nonexistent__")) throw new RuntimeException("nm");
+        if (!Robot.hasNativeGroup("wasi_snapshot_preview1")) throw new RuntimeException("ng");
+        {
+            Robot.WasiCapabilityGrantClient sub = new Robot.WasiCapabilityGrantClient(client);
+            Robot.WasiRightsModeCmd cmd = Robot.WasiRightsModeCmd.sample();
+            Robot.WasiRightsModeCmd bad = Robot.WasiRightsModeCmd.sample(); bad.fdNum = 99999;
+            byte[] w24 = new byte[24]; byte[] rb = new byte[32];
+            if (bad.validate() || bad.encode(w24) >= 0) throw new RuntimeException("bad_val");
+            if (sub.verifyPreopenFdStat(bad, rb) != -22 || sub.nextSeq != 1L) throw new RuntimeException("sub_bad");
+            if (!cmd.validate() || cmd.encode(w24) != 24) throw new RuntimeException("cmd_enc");
+            Robot.WasiRightsModeCmd dec = Robot.WasiRightsModeCmd.decode(w24); if (dec == null || dec.fdNum != cmd.fdNum) throw new RuntimeException("cmd_dec");
+            if (Robot.WasiRightsModeCmd.decode(Arrays.copyOf(w24, 23)) != null) throw new RuntimeException("trunc24");
+            w24[0] = (byte)(w24[0] ^ 0xff);
+            if (Robot.WasiRightsModeCmd.decode(w24) != null) throw new RuntimeException("magic24");
+            if (sub.verifyPreopenFdStat(cmd, rb) >= 0 || sub.nextSeq != 2L) throw new RuntimeException("sub_ok");
+        }
+        {
+            Robot.WasiDescriptorIoClient sub = new Robot.WasiDescriptorIoClient(client);
+            Robot.WasiFdReadWriteCmd cmd = Robot.WasiFdReadWriteCmd.sample();
+            Robot.WasiFdReadWriteCmd bad = Robot.WasiFdReadWriteCmd.sample(); bad.fdNum = 99999;
+            byte[] w24 = new byte[24]; byte[] rb = new byte[32];
+            if (bad.validate() || bad.encode(w24) >= 0) throw new RuntimeException("bad_val");
+            if (sub.executeBoundedFdIo(bad, rb) != -22 || sub.nextSeq != 1L) throw new RuntimeException("sub_bad");
+            if (!cmd.validate() || cmd.encode(w24) != 24) throw new RuntimeException("cmd_enc");
+            Robot.WasiFdReadWriteCmd dec = Robot.WasiFdReadWriteCmd.decode(w24); if (dec == null || dec.fdNum != cmd.fdNum) throw new RuntimeException("cmd_dec");
+            if (Robot.WasiFdReadWriteCmd.decode(Arrays.copyOf(w24, 23)) != null) throw new RuntimeException("trunc24");
+            w24[0] = (byte)(w24[0] ^ 0xff);
+            if (Robot.WasiFdReadWriteCmd.decode(w24) != null) throw new RuntimeException("magic24");
+            if (sub.executeBoundedFdIo(cmd, rb) >= 0 || sub.nextSeq != 2L) throw new RuntimeException("sub_ok");
+        }
+        {
+            Robot.WasiClockPollClient sub = new Robot.WasiClockPollClient(client);
+            Robot.WasiClockPollSubCmd cmd = Robot.WasiClockPollSubCmd.sample();
+            Robot.WasiClockPollSubCmd bad = Robot.WasiClockPollSubCmd.sample(); bad.clockId = 20;
+            byte[] w24 = new byte[24]; byte[] rb = new byte[32];
+            if (bad.validate() || bad.encode(w24) >= 0) throw new RuntimeException("bad_val");
+            if (sub.sampleClockAndPoll(bad, rb) != -22 || sub.nextSeq != 1L) throw new RuntimeException("sub_bad");
+            if (!cmd.validate() || cmd.encode(w24) != 24) throw new RuntimeException("cmd_enc");
+            Robot.WasiClockPollSubCmd dec = Robot.WasiClockPollSubCmd.decode(w24); if (dec == null || dec.clockId != cmd.clockId) throw new RuntimeException("cmd_dec");
+            if (Robot.WasiClockPollSubCmd.decode(Arrays.copyOf(w24, 23)) != null) throw new RuntimeException("trunc24");
+            w24[0] = (byte)(w24[0] ^ 0xff);
+            if (Robot.WasiClockPollSubCmd.decode(w24) != null) throw new RuntimeException("magic24");
+            if (sub.sampleClockAndPoll(cmd, rb) >= 0 || sub.nextSeq != 2L) throw new RuntimeException("sub_ok");
+        }
+        {
+            Robot.WasiFdStatTelemetryClient sub = new Robot.WasiFdStatTelemetryClient(client);
+            Robot.WasiFdStatTelemetry cmd = Robot.WasiFdStatTelemetry.sample();
+            Robot.WasiFdStatTelemetry bad = Robot.WasiFdStatTelemetry.sample(); bad.fsFiletypeCode = 44;
+            byte[] w24 = new byte[24]; byte[] rb = new byte[32];
+            if (bad.validate() || bad.encode(w24) >= 0) throw new RuntimeException("bad_val");
+            if (sub.decodeFdStatStruct(bad, rb) != -22 || sub.nextSeq != 1L) throw new RuntimeException("sub_bad");
+            if (!cmd.validate() || cmd.encode(w24) != 24) throw new RuntimeException("cmd_enc");
+            Robot.WasiFdStatTelemetry dec = Robot.WasiFdStatTelemetry.decode(w24); if (dec == null || dec.fsFiletypeCode != cmd.fsFiletypeCode) throw new RuntimeException("cmd_dec");
+            if (Robot.WasiFdStatTelemetry.decode(Arrays.copyOf(w24, 23)) != null) throw new RuntimeException("trunc24");
+            w24[0] = (byte)(w24[0] ^ 0xff);
+            if (Robot.WasiFdStatTelemetry.decode(w24) != null) throw new RuntimeException("magic24");
+            if (sub.decodeFdStatStruct(cmd, rb) >= 0 || sub.nextSeq != 2L) throw new RuntimeException("sub_ok");
+        }
+        byte[] batch48 = new byte[48];
+        Robot.WasiFdReadWriteCmd b1 = Robot.WasiFdReadWriteCmd.sample(); Robot.WasiFdStatTelemetry b3 = Robot.WasiFdStatTelemetry.sample();
+        byte[] bw1 = new byte[24]; byte[] bw3 = new byte[24];
+        if (b1.encode(bw1) != 24 || b3.encode(bw3) != 24) throw new RuntimeException("batch48");
+        System.arraycopy(bw1, 0, batch48, 0, 24); System.arraycopy(bw3, 0, batch48, 24, 24);
+        if (Robot.agpPageCount(48L, 24) != 2L) throw new RuntimeException("agp_cnt");
+        byte[] ap0 = new byte[48]; byte[] ap1 = new byte[48]; byte[] reasm = new byte[48];
+        if (Robot.AgpPage.encode(1, 48L, 0, bw1, ap0) != 48 || Robot.AgpPage.encode(1, 48L, 24, bw3, ap1) != 48) throw new RuntimeException("ap_enc");
+        if (Robot.AgpPage.encode(1, 48L, 25, bw1, ap0) >= 0) throw new RuntimeException("ap_ovf");
+        Robot.AgpPage dp0 = Robot.AgpPage.decode(ap0); Robot.AgpPage dp1 = Robot.AgpPage.decode(ap1);
+        if (dp0 == null || dp1 == null || dp0.flags != 1 || dp0.totalLen != 48L || dp0.payload.length != 24 || dp1.pageOffset != 24) throw new RuntimeException("ap_dec");
+        System.arraycopy(dp0.payload, 0, reasm, 0, 24); System.arraycopy(dp1.payload, 0, reasm, 24, 24);
+        Robot.WasiFdReadWriteCmd d1 = Robot.WasiFdReadWriteCmd.decode(Arrays.copyOfRange(reasm, 0, 24));
+        Robot.WasiFdStatTelemetry d3 = Robot.WasiFdStatTelemetry.decode(Arrays.copyOfRange(reasm, 24, 48));
+        if (d1 == null || d3 == null || d1.fdNum != b1.fdNum || d3.fsFiletypeCode != b3.fsFiletypeCode) throw new RuntimeException("reasm");
+        if (Robot.AgpPage.decode(Arrays.copyOf(ap0, 23)) != null) throw new RuntimeException("agp short");
+        ap0[0] = (byte)0x42;
+        if (Robot.AgpPage.decode(ap0) != null) throw new RuntimeException("agp magic");
+        if (Robot.MUJOCO_SUBMIT_BYTES != 288 || Robot.MUJOCO_RESULT_BYTES != 40 || !Robot.mujocoAdmitTargetMrad(500) || Robot.mujocoAdmitTargetMrad(2000)) throw new RuntimeException("mj_meta");
+        if (Robot.mujocoComputePdMilli(500, 100, 200) != 780 || Robot.mujocoComputePdMilli(-500, 100, 200) != -1000) throw new RuntimeException("mj_pd");
+        byte[] mjBuf = new byte[288];
+        if (Robot.mujocoEncodeDriverSubmit(7L, 1000000L, 2000, mjBuf) >= 0) throw new RuntimeException("mj_rej");
+        if (Robot.mujocoEncodeDriverSubmit(7L, 1000000L, 500, mjBuf) != 288 || (mjBuf[262] & 0xff) != 0xe0 || (mjBuf[263] & 0xff) != 0x3f) throw new RuntimeException("mj_enc");
+        byte[] mjR40 = new byte[40]; mjR40[8] = 16; mjR40[16] = 7;
+        Robot.MujocoDriverResult mjDec = Robot.mujocoDecodeDriverResult(mjR40);
+        if (mjDec == null || mjDec.remoteStatus != 0L || mjDec.bodyLen != 16L || mjDec.echoedSeq != 7L) throw new RuntimeException("mj_dec");
+        if (Robot.mujocoDecodeDriverResult(Arrays.copyOf(mjR40, 23)) != null) throw new RuntimeException("mj_short");
     }
 }

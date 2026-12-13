@@ -1,45 +1,26 @@
-#include <uwrosv2/fourier/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x4a, 0xbe, 0xc5, 0x2f, 0x17, 0xed, 0xd1, 0x1f, 0x00, 0x00, 0x00, 0x01,
-    0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0xbf, 0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3f, 0xe0, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x3f, 0xd0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3f, 0xe8, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { int64_t v = 0;
-      if (!uwrosv2_fourier_read_timestamp(buf, sz, &v) || v != INT64_C(4294967302)) __builtin_trap();
-      if (uwrosv2_fourier_read_timestamp(buf, sz - 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_fourier_read_q(buf, sz, 1, &v) || v != -0.125) __builtin_trap();
-      if (uwrosv2_fourier_read_q(buf, sz - 1, 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_fourier_read_q_dot(buf, sz, 1, &v) || v != 0.5) __builtin_trap();
-      if (uwrosv2_fourier_read_q_dot(buf, sz - 1, 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_fourier_read_lf_touch(buf, sz, &v) || v != 0.25) __builtin_trap();
-      if (uwrosv2_fourier_read_lf_touch(buf, sz - 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_fourier_read_rf_touch(buf, sz, &v) || v != 0.75) __builtin_trap();
-      if (uwrosv2_fourier_read_rf_touch(buf, sz - 1, &v)) __builtin_trap(); }
-}
+// Complete fourier Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/fourier/Robot.h>
+
 void _start(void) {
-    UWRObsFourier *obj = [UWRObsFourier create];
-    if (!obj || [UWRObsFourier sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsFourier *obsObj = [UWRObsFourier create];
+    if (!obsObj || [UWRObsFourier sampleSize] != 196u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotFourier hostVersion] != [UWRRobotFourier defaultVersion]) __builtin_trap();
+    if ([UWRRobotFourier hostProfile] != [UWRRobotFourier defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotFourier verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotFourier verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotFourier verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotFourier wireTypeCount] != 45u || [UWRRobotFourier officialRecordCount] != 45u || [UWRRobotFourier routeCount] != 7172u) __builtin_trap();
+    if ([UWRRobotFourier hasOfficialRecord:"fourier_aurora/msg/AuroraState"] != 1) __builtin_trap();
+    if ([UWRRobotFourier hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoFourier hasNativeMethod:"AuroraClient::Init"] != 1 || [UWRMujocoFourier hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotFourier verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoFourier verifyProtocol] != 1 || [UWRMujocoFourier submitBytes] != 288u) __builtin_trap();
+    if ([UWRFourierFsmLifecycleClient validateSample] != 1 || [UWRFourierFsmLifecycleClient setAuroraFsmStateDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRFourierWholeBodyPdClient validateSample] != 1 || [UWRFourierWholeBodyPdClient setJointPdCommandDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRFourierDexHandClient validateSample] != 1 || [UWRFourierDexHandClient setDexHandFingersDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRFourierAuroraTelemetryClient validateSample] != 1 || [UWRFourierAuroraTelemetryClient decodeAuroraStateDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

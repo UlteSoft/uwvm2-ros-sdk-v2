@@ -1,2 +1,2 @@
-name = "wros-sdk/unitree-obs"
+name = "wros-sdk/unitree-robot"
 version = "0.1.0"

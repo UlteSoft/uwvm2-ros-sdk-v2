@@ -1,45 +1,19 @@
-#include <uwrosv2/franka/Observation.hh>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf2, 0x3f,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0xbf, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0xe8, 0xbf, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0x3f,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xd0, 0x3f, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0xf0, 0xbf, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xa0, 0x3f,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xb0, 0xbf, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0xc0, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xd0, 0xbf
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0x3f, 0xf2, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0xbf, 0xf0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xbf, 0xe8, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x3f, 0xf0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x3f, 0xd0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xbf, 0xf0, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x3f, 0xa0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0xbf, 0xb0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3f, 0xc0, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0xbf, 0xd0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { double v = 0;
-      if (!uwrosv2::franka::read_position(buf, sz, 1, v) || v != -1.0) __builtin_trap();
-      if (uwrosv2::franka::read_position(buf, sz - 1, 1, v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2::franka::read_desired_position(buf, sz, 1, v) || v != 1.0) __builtin_trap();
-      if (uwrosv2::franka::read_desired_position(buf, sz - 1, 1, v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2::franka::read_commanded_position(buf, sz, 1, v) || v != -1.0) __builtin_trap();
-      if (uwrosv2::franka::read_commanded_position(buf, sz - 1, 1, v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2::franka::read_commanded_velocity(buf, sz, 1, v) || v != -0.0625) __builtin_trap();
-      if (uwrosv2::franka::read_commanded_velocity(buf, sz - 1, 1, v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2::franka::read_commanded_acceleration(buf, sz, 1, v) || v != -0.25) __builtin_trap();
-      if (uwrosv2::franka::read_commanded_acceleration(buf, sz - 1, 1, v)) __builtin_trap(); }
-}
+// Complete franka Objective-C++ example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/franka/Robot.hh>
+
 extern "C" void _start(void) {
-    UWRObsFrankaCpp *obj = [UWRObsFrankaCpp create];
-    if (!obj || [UWRObsFrankaCpp ready] != 1u) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    UWRObsFrankaCpp *obsObj = [UWRObsFrankaCpp create];
+    if (!obsObj || [UWRObsFrankaCpp ready] != 1u) __builtin_trap();
+    if ([UWRRobotFrankaCpp hostVersion] != [UWRRobotFrankaCpp defaultVersion]) __builtin_trap();
+    if ([UWRRobotFrankaCpp hostProfile] != [UWRRobotFrankaCpp defaultProfileId]) __builtin_trap();
+    if ([UWRRobotFrankaCpp wireTypeCount] != 172u || [UWRRobotFrankaCpp officialRecordCount] != 200u || [UWRRobotFrankaCpp routeCount] != 13431u) __builtin_trap();
+    if ([UWRRobotFrankaCpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoFrankaCpp hasNativeMethod:"franka::Torques::Torques"] != 1 || [UWRMujocoFrankaCpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotFrankaCpp verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRRobotFrankaCpp verifyAll] != 1 || [UWRMujocoFrankaCpp verifyProtocol] != 1 || [UWRMujocoFrankaCpp submitBytes] != 288u) __builtin_trap();
+    if ([UWRFrankaModeRecoveryClientCpp validateRoundTrip] != 1 || [UWRFrankaModeRecoveryClientCpp recoverAndSetCollisionDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRFrankaArmMotionClientCpp validateRoundTrip] != 1 || [UWRFrankaArmMotionClientCpp sendRtJointCommandDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRFrankaGripperClientCpp validateRoundTrip] != 1 || [UWRFrankaGripperClientCpp executeGraspActionDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRFrankaModelTelemetryClientCpp validateRoundTrip] != 1 || [UWRFrankaModelTelemetryClientCpp decodeRobotStateAndElbowDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

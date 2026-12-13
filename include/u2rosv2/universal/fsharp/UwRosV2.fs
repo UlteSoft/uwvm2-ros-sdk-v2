@@ -29,329 +29,756 @@ module Scene =
     [<Literal>]
     let StatusCancelled = 125u
 
-    [<DllImport("uwvm_ros_v2", EntryPoint = "abi")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_abi")>]
     extern uint32 abi()
-    [<DllImport("uwvm_ros_v2", EntryPoint = "action.cancel")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_cancel")>]
     extern uint32 actionCancel(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "action.cancel.set")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_cancel_set")>]
     extern uint32 actionCancelSet(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "action.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_describe")>]
     extern uint32 actionDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "action.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_open")>]
     extern uint32 actionOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "action.respond")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_respond")>]
     extern uint32 actionRespond(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "action.submit")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_submit")>]
     extern uint32 actionSubmit(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "action.take")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_take")>]
     extern uint32 actionTake(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "artifact.abort")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_abort")>]
     extern uint32 artifactAbort(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "artifact.append")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_append")>]
     extern uint32 artifactAppend(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "artifact.begin")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_begin")>]
     extern uint32 artifactBegin(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "artifact.commit")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_commit")>]
     extern uint32 artifactCommit(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "artifact.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_describe")>]
     extern uint32 artifactDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "artifact.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_open")>]
     extern uint32 artifactOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "artifact.publish")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_publish")>]
     extern uint32 artifactPublish(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "artifact.read")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_read")>]
     extern uint32 artifactRead(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "artifact.receipt")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_receipt")>]
     extern uint32 artifactReceipt(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "artifact.remove")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_remove")>]
     extern uint32 artifactRemove(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "artifact.status")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_status")>]
     extern uint32 artifactStatus(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "bridge.create")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_bridge_create")>]
     extern uint32 bridgeCreate(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "bridge.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_bridge_describe")>]
     extern uint32 bridgeDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "bridge.start")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_bridge_start")>]
     extern uint32 bridgeStart(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "bridge.stop")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_bridge_stop")>]
     extern uint32 bridgeStop(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "buffer.create")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_buffer_create")>]
     extern uint32 bufferCreate(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "buffer.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_buffer_describe")>]
     extern uint32 bufferDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "buffer.read")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_buffer_read")>]
     extern uint32 bufferRead(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "buffer.seal")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_buffer_seal")>]
     extern uint32 bufferSeal(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "buffer.write")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_buffer_write")>]
     extern uint32 bufferWrite(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "capability.close")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_capability_close")>]
     extern uint32 capabilityClose(uint64 a0)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "capability.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_capability_open")>]
     extern uint32 capabilityOpen(uint32 a0, uint64 a1, uint64 a2, uint64 a3)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "capability.revoke")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_capability_revoke")>]
     extern uint32 capabilityRevoke(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "clock.create")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_clock_create")>]
     extern uint32 clockCreate(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "clock.read")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_clock_read")>]
     extern uint32 clockRead(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "clock.update")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_clock_update")>]
     extern uint32 clockUpdate(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "communication.open.cancel")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_communication_open_cancel")>]
     extern uint32 communicationOpenCancel(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "communication.open.take")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_communication_open_take")>]
     extern uint32 communicationOpenTake(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "context.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_context_describe")>]
     extern uint32 contextDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "context.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_context_open")>]
     extern uint32 contextOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "context.shutdown")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_context_shutdown")>]
     extern uint32 contextShutdown(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "control.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_control_open")>]
     extern uint32 controlOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "control.result")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_control_result")>]
     extern uint32 controlResult(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "control.sample")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_control_sample")>]
     extern uint32 controlSample(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "control.stop")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_control_stop")>]
     extern uint32 controlStop(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "control.submit")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_control_submit")>]
     extern uint32 controlSubmit(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "device.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_device_describe")>]
     extern uint32 deviceDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "device.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_device_open")>]
     extern uint32 deviceOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "device.result")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_device_result")>]
     extern uint32 deviceResult(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "device.stop")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_device_stop")>]
     extern uint32 deviceStop(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "device.submit")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_device_submit")>]
     extern uint32 deviceSubmit(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "diagnostic.read")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_diagnostic_read")>]
     extern uint32 diagnosticRead(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "driver.connect")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_driver_connect")>]
     extern uint32 driverConnect(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "driver.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_driver_describe")>]
     extern uint32 driverDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "driver.disconnect")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_driver_disconnect")>]
     extern uint32 driverDisconnect(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "driver.result")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_driver_result")>]
     extern uint32 driverResult(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "driver.submit")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_driver_submit")>]
     extern uint32 driverSubmit(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "event.stream.close")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_event_stream_close")>]
     extern uint32 eventStreamClose(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "event.stream.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_event_stream_open")>]
     extern uint32 eventStreamOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "event.stream.poll")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_event_stream_poll")>]
     extern uint32 eventStreamPoll(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "graph.snapshot")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_graph_snapshot")>]
     extern uint32 graphSnapshot(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "graph.watch")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_graph_watch")>]
     extern uint32 graphWatch(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "guard.create")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_guard_create")>]
     extern uint32 guardCreate(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "guard.take")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_guard_take")>]
     extern uint32 guardTake(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "guard.trigger")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_guard_trigger")>]
     extern uint32 guardTrigger(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "lifecycle.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_lifecycle_open")>]
     extern uint32 lifecycleOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "lifecycle.respond")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_lifecycle_respond")>]
     extern uint32 lifecycleRespond(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "lifecycle.state")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_lifecycle_state")>]
     extern uint32 lifecycleState(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "lifecycle.submit")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_lifecycle_submit")>]
     extern uint32 lifecycleSubmit(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "lifecycle.take")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_lifecycle_take")>]
     extern uint32 lifecycleTake(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "lifecycle.transitions")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_lifecycle_transitions")>]
     extern uint32 lifecycleTransitions(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "log.emit")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_log_emit")>]
     extern uint32 logEmit(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "media.close")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_media_close")>]
     extern uint32 mediaClose(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "media.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_media_open")>]
     extern uint32 mediaOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "media.submit")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_media_submit")>]
     extern uint32 mediaSubmit(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "media.take")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_media_take")>]
     extern uint32 mediaTake(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "model.cancel")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_model_cancel")>]
     extern uint32 modelCancel(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "model.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_model_describe")>]
     extern uint32 modelDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "model.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_model_open")>]
     extern uint32 modelOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "model.submit")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_model_submit")>]
     extern uint32 modelSubmit(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "model.take")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_model_take")>]
     extern uint32 modelTake(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "module.call.acknowledge")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_call_acknowledge")>]
     extern uint32 moduleCallAcknowledge(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "module.call.cancel")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_call_cancel")>]
     extern uint32 moduleCallCancel(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "module.call.respond")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_call_respond")>]
     extern uint32 moduleCallRespond(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "module.call.result")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_call_result")>]
     extern uint32 moduleCallResult(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "module.call.submit")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_call_submit")>]
     extern uint32 moduleCallSubmit(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "module.call.take")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_call_take")>]
     extern uint32 moduleCallTake(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "module.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_describe")>]
     extern uint32 moduleDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "module.exports")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_exports")>]
     extern uint32 moduleExports(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "module.group")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_group")>]
     extern uint32 moduleGroup(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "module.importers")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_importers")>]
     extern uint32 moduleImporters(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "module.imports")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_imports")>]
     extern uint32 moduleImports(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "module.permission.report")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_permission_report")>]
     extern uint32 modulePermissionReport(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "node.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_node_describe")>]
     extern uint32 nodeDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "node.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_node_open")>]
     extern uint32 nodeOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "parameter.declare")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_declare")>]
     extern uint32 parameterDeclare(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "parameter.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_describe")>]
     extern uint32 parameterDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "parameter.exists")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_exists")>]
     extern uint32 parameterExists(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "parameter.get")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_get")>]
     extern uint32 parameterGet(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "parameter.list")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_list")>]
     extern uint32 parameterList(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "parameter.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_open")>]
     extern uint32 parameterOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "parameter.respond")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_respond")>]
     extern uint32 parameterRespond(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "parameter.search")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_search")>]
     extern uint32 parameterSearch(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "parameter.set")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_set")>]
     extern uint32 parameterSet(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "parameter.set.atomic")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_set_atomic")>]
     extern uint32 parameterSetAtomic(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "parameter.take")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_take")>]
     extern uint32 parameterTake(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "parameter.undeclare")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_undeclare")>]
     extern uint32 parameterUndeclare(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "permission.report")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_permission_report")>]
     extern uint32 permissionReport(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "proposal.accept")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_proposal_accept")>]
     extern uint32 proposalAccept(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "proposal.capture")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_proposal_capture")>]
     extern uint32 proposalCapture(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "proposal.publish")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_proposal_publish")>]
     extern uint32 proposalPublish(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "proposal.read")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_proposal_read")>]
     extern uint32 proposalRead(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "qos.acknowledgements.wait")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_qos_acknowledgements_wait")>]
     extern uint32 qosAcknowledgementsWait(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "qos.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_qos_describe")>]
     extern uint32 qosDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "qos.liveliness.assert")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_qos_liveliness_assert")>]
     extern uint32 qosLivelinessAssert(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "recording.append")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_recording_append")>]
     extern uint32 recordingAppend(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "recording.checkpoint")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_recording_checkpoint")>]
     extern uint32 recordingCheckpoint(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "recording.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_recording_open")>]
     extern uint32 recordingOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "recording.stop")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_recording_stop")>]
     extern uint32 recordingStop(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "replay.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_replay_open")>]
     extern uint32 replayOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "replay.read")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_replay_read")>]
     extern uint32 replayRead(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "replay.seek")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_replay_seek")>]
     extern uint32 replaySeek(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "request.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_request_describe")>]
     extern uint32 requestDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "request.release")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_request_release")>]
     extern uint32 requestRelease(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "resource.close")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_resource_close")>]
     extern uint32 resourceClose(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "sensor.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_sensor_describe")>]
     extern uint32 sensorDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "sensor.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_sensor_open")>]
     extern uint32 sensorOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "sensor.take")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_sensor_take")>]
     extern uint32 sensorTake(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "service.abandon")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_abandon")>]
     extern uint32 serviceAbandon(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "service.acknowledge")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_acknowledge")>]
     extern uint32 serviceAcknowledge(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "service.available")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_available")>]
     extern uint32 serviceAvailable(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "service.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_describe")>]
     extern uint32 serviceDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "service.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_open")>]
     extern uint32 serviceOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "service.release")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_release")>]
     extern uint32 serviceRelease(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "service.reserve")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_reserve")>]
     extern uint32 serviceReserve(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "service.respond")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_respond")>]
     extern uint32 serviceRespond(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "service.submit")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_submit")>]
     extern uint32 serviceSubmit(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "service.take")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_take")>]
     extern uint32 serviceTake(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "timer.cancel")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_timer_cancel")>]
     extern uint32 timerCancel(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "timer.create")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_timer_create")>]
     extern uint32 timerCreate(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "timer.reset")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_timer_reset")>]
     extern uint32 timerReset(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "timer.take")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_timer_take")>]
     extern uint32 timerTake(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "topic.acknowledge")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_acknowledge")>]
     extern uint32 topicAcknowledge(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "topic.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_describe")>]
     extern uint32 topicDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "topic.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_open")>]
     extern uint32 topicOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "topic.publish")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_publish")>]
     extern uint32 topicPublish(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "topic.release")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_release")>]
     extern uint32 topicRelease(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "topic.reserve")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_reserve")>]
     extern uint32 topicReserve(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "topic.take")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_take")>]
     extern uint32 topicTake(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "transform.available")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_available")>]
     extern uint32 transformAvailable(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "transform.cancel")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_cancel")>]
     extern uint32 transformCancel(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "transform.clear")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_clear")>]
     extern uint32 transformClear(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "transform.lookup")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_lookup")>]
     extern uint32 transformLookup(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "transform.open")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_open")>]
     extern uint32 transformOpen(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "transform.publish")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_publish")>]
     extern uint32 transformPublish(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "transform.submit")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_submit")>]
     extern uint32 transformSubmit(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "transform.take")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_take")>]
     extern uint32 transformTake(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "transform.velocity")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_velocity")>]
     extern uint32 transformVelocity(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "type.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_type_describe")>]
     extern uint32 typeDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "vm.describe")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_vm_describe")>]
     extern uint32 vmDescribe(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "wait.acknowledge")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_wait_acknowledge")>]
     extern uint32 waitAcknowledge(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "wait.add")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_wait_add")>]
     extern uint32 waitAdd(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "wait.create")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_wait_create")>]
     extern uint32 waitCreate(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "wait.poll")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_wait_poll")>]
     extern uint32 waitPoll(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
-    [<DllImport("uwvm_ros_v2", EntryPoint = "wait.remove")>]
+    [<DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_wait_remove")>]
     extern uint32 waitRemove(uint64 a0, uint32 a1, uint64 a2, uint64 a3, uint64 a4, uint64 a5, uint64 a6)
+
+module Universal =
+    [<Literal>]
+    let DomainCount = 38
+    [<Literal>]
+    let OperationCount = 163
+    [<Literal>]
+    let StatusCount = 12
+    [<Literal>]
+    let SchemaCount = 87
+
+    let hasDomain (s: string) =
+        match s with
+        | "action" | "artifact" | "bridge" | "buffer" | "capability" | "clock" | "communication" | "context" -> true
+        | "control" | "device" | "diagnostic" | "driver" | "event" | "graph" | "guard" | "lifecycle" -> true
+        | "log" | "media" | "model" | "module_call" | "modules" | "node" | "parameter" | "permission" -> true
+        | "proposal" | "qos" | "recording" | "replay" | "request" | "resource" | "sensor" | "service" -> true
+        | "timer" | "topic" | "transform" | "types" | "vm" | "wait" -> true
+        | _ -> false
+    let hasOperation (s: string) =
+        match s with
+        | "abi" | "action.cancel" | "action.cancel.set" | "action.describe" | "action.open" | "action.respond" -> true
+        | "action.submit" | "action.take" | "artifact.abort" | "artifact.append" | "artifact.begin" | "artifact.commit" -> true
+        | "artifact.describe" | "artifact.open" | "artifact.publish" | "artifact.read" | "artifact.receipt" | "artifact.remove" -> true
+        | "artifact.status" | "bridge.create" | "bridge.describe" | "bridge.start" | "bridge.stop" | "buffer.create" -> true
+        | "buffer.describe" | "buffer.read" | "buffer.seal" | "buffer.write" | "capability.close" | "capability.open" -> true
+        | "capability.revoke" | "clock.create" | "clock.read" | "clock.update" | "communication.open.cancel" | "communication.open.take" -> true
+        | "context.describe" | "context.open" | "context.shutdown" | "control.open" | "control.result" | "control.sample" -> true
+        | "control.stop" | "control.submit" | "device.describe" | "device.open" | "device.result" | "device.stop" -> true
+        | "device.submit" | "diagnostic.read" | "driver.connect" | "driver.describe" | "driver.disconnect" | "driver.result" -> true
+        | "driver.submit" | "event.stream.close" | "event.stream.open" | "event.stream.poll" | "graph.snapshot" | "graph.watch" -> true
+        | "guard.create" | "guard.take" | "guard.trigger" | "lifecycle.open" | "lifecycle.respond" | "lifecycle.state" -> true
+        | "lifecycle.submit" | "lifecycle.take" | "lifecycle.transitions" | "log.emit" | "media.close" | "media.open" -> true
+        | "media.submit" | "media.take" | "model.cancel" | "model.describe" | "model.open" | "model.submit" -> true
+        | "model.take" | "module.call.acknowledge" | "module.call.cancel" | "module.call.respond" | "module.call.result" | "module.call.submit" -> true
+        | "module.call.take" | "module.describe" | "module.exports" | "module.group" | "module.importers" | "module.imports" -> true
+        | "module.permission.report" | "node.describe" | "node.open" | "parameter.declare" | "parameter.describe" | "parameter.exists" -> true
+        | "parameter.get" | "parameter.list" | "parameter.open" | "parameter.respond" | "parameter.search" | "parameter.set" -> true
+        | "parameter.set.atomic" | "parameter.take" | "parameter.undeclare" | "permission.report" | "proposal.accept" | "proposal.capture" -> true
+        | "proposal.publish" | "proposal.read" | "qos.acknowledgements.wait" | "qos.describe" | "qos.liveliness.assert" | "recording.append" -> true
+        | "recording.checkpoint" | "recording.open" | "recording.stop" | "replay.open" | "replay.read" | "replay.seek" -> true
+        | "request.describe" | "request.release" | "resource.close" | "sensor.describe" | "sensor.open" | "sensor.take" -> true
+        | "service.abandon" | "service.acknowledge" | "service.available" | "service.describe" | "service.open" | "service.release" -> true
+        | "service.reserve" | "service.respond" | "service.submit" | "service.take" | "timer.cancel" | "timer.create" -> true
+        | "timer.reset" | "timer.take" | "topic.acknowledge" | "topic.describe" | "topic.open" | "topic.publish" -> true
+        | "topic.release" | "topic.reserve" | "topic.take" | "transform.available" | "transform.cancel" | "transform.clear" -> true
+        | "transform.lookup" | "transform.open" | "transform.publish" | "transform.submit" | "transform.take" | "transform.velocity" -> true
+        | "type.describe" | "vm.describe" | "wait.acknowledge" | "wait.add" | "wait.create" | "wait.poll" -> true
+        | "wait.remove" -> true
+        | _ -> false
+    let hasSchema (s: string) =
+        match s with
+        | "action_cancel_item" | "action_cancel_response" | "action_cancel_selection" | "action_endpoint_state" | "action_event" | "action_goal_info" -> true
+        | "action_response" | "artifact_commit" | "artifact_member" | "bridge_binding" | "bridge_description" | "bridge_request" -> true
+        | "buffer_layout" | "buffer_ref" | "capacity" | "command" | "communication_creation_receipt" | "component_binding" -> true
+        | "component_description" | "component_request" | "control_opening" | "control_source" | "controller_ref" | "cycle_sample" -> true
+        | "delivery" | "delivery_reservation" | "device_description" | "diagnostic_counter" | "diagnostic_page" | "endpoint_info" -> true
+        | "endpoint_qos_profile" | "endpoint_request" | "event_record" | "execution_evidence" | "goal" | "inference" -> true
+        | "lifecycle_state" | "log_location" | "log_receipt" | "log_stamp" | "media_delivery" | "media_frame" -> true
+        | "media_plane" | "message" | "metadata" | "numeric_range" | "object_info" | "object_ref" -> true
+        | "observation" | "page" | "parameter_decision" | "parameter_descriptor" | "parameter_event" | "parameter_item" -> true
+        | "parameter_transaction" | "parameter_value" | "permission_page" | "permission_row" | "profile" | "proposal" -> true
+        | "proposal_capture_source" | "proposal_captured_buffer" | "provider_feature" | "qos_info" | "quaternion" | "ready_record" -> true
+        | "receipt" | "recording_buffer_item" | "recording_item" | "recording_message" | "recording_object" | "recording_receipt" -> true
+        | "replay_item" | "request_key" | "reservation_ref" | "resource_ref" | "sensor_state" | "source_ref" -> true
+        | "stamp" | "transform" | "transform_query" | "transition" | "vector" | "velocity" -> true
+        | "velocity_query" | "version_ref" | "watchdog_description" -> true
+        | _ -> false
+    let domainOpCount (s: string) =
+        match s with
+        | "action" -> 7
+        | "artifact" -> 11
+        | "bridge" -> 4
+        | "buffer" -> 5
+        | "capability" -> 4
+        | "clock" -> 3
+        | "communication" -> 2
+        | "context" -> 3
+        | "control" -> 5
+        | "device" -> 5
+        | "diagnostic" -> 1
+        | "driver" -> 5
+        | "event" -> 3
+        | "graph" -> 2
+        | "guard" -> 3
+        | "lifecycle" -> 6
+        | "log" -> 1
+        | "media" -> 4
+        | "model" -> 5
+        | "module_call" -> 6
+        | "modules" -> 6
+        | "node" -> 2
+        | "parameter" -> 12
+        | "permission" -> 1
+        | "proposal" -> 4
+        | "qos" -> 3
+        | "recording" -> 4
+        | "replay" -> 3
+        | "request" -> 2
+        | "resource" -> 1
+        | "sensor" -> 3
+        | "service" -> 10
+        | "timer" -> 4
+        | "topic" -> 7
+        | "transform" -> 9
+        | "types" -> 1
+        | "vm" -> 1
+        | "wait" -> 5
+        | _ -> 0
+    let schemaFieldCount (s: string) =
+        match s with
+        | "action_cancel_item" -> 5
+        | "action_cancel_response" -> 1
+        | "action_cancel_selection" -> 1
+        | "action_endpoint_state" -> 9
+        | "action_event" -> 4
+        | "action_goal_info" -> 9
+        | "action_response" -> 5
+        | "artifact_commit" -> 5
+        | "artifact_member" -> 3
+        | "bridge_binding" -> 3
+        | "bridge_description" -> 8
+        | "bridge_request" -> 2
+        | "buffer_layout" -> 7
+        | "buffer_ref" -> 2
+        | "capacity" -> 3
+        | "command" -> 9
+        | "communication_creation_receipt" -> 6
+        | "component_binding" -> 2
+        | "component_description" -> 10
+        | "component_request" -> 4
+        | "control_opening" -> 4
+        | "control_source" -> 3
+        | "controller_ref" -> 2
+        | "cycle_sample" -> 8
+        | "delivery" -> 4
+        | "delivery_reservation" -> 6
+        | "device_description" -> 13
+        | "diagnostic_counter" -> 4
+        | "diagnostic_page" -> 3
+        | "endpoint_info" -> 7
+        | "endpoint_qos_profile" -> 2
+        | "endpoint_request" -> 7
+        | "event_record" -> 7
+        | "execution_evidence" -> 5
+        | "goal" -> 2
+        | "inference" -> 7
+        | "lifecycle_state" -> 3
+        | "log_location" -> 3
+        | "log_receipt" -> 6
+        | "log_stamp" -> 3
+        | "media_delivery" -> 5
+        | "media_frame" -> 8
+        | "media_plane" -> 4
+        | "message" -> 3
+        | "metadata" -> 7
+        | "numeric_range" -> 2
+        | "object_info" -> 7
+        | "object_ref" -> 3
+        | "observation" -> 5
+        | "page" -> 3
+        | "parameter_decision" -> 3
+        | "parameter_descriptor" -> 7
+        | "parameter_event" -> 6
+        | "parameter_item" -> 2
+        | "parameter_transaction" -> 4
+        | "parameter_value" -> 13
+        | "permission_page" -> 5
+        | "permission_row" -> 4
+        | "profile" -> 2
+        | "proposal" -> 5
+        | "proposal_capture_source" -> 4
+        | "proposal_captured_buffer" -> 2
+        | "provider_feature" -> 3
+        | "qos_info" -> 3
+        | "quaternion" -> 4
+        | "ready_record" -> 4
+        | "receipt" -> 5
+        | "recording_buffer_item" -> 8
+        | "recording_item" -> 4
+        | "recording_message" -> 5
+        | "recording_object" -> 4
+        | "recording_receipt" -> 6
+        | "replay_item" -> 4
+        | "request_key" -> 2
+        | "reservation_ref" -> 4
+        | "resource_ref" -> 2
+        | "sensor_state" -> 26
+        | "source_ref" -> 2
+        | "stamp" -> 3
+        | "transform" -> 6
+        | "transform_query" -> 5
+        | "transition" -> 4
+        | "vector" -> 3
+        | "velocity" -> 4
+        | "velocity_query" -> 7
+        | "version_ref" -> 3
+        | "watchdog_description" -> 7
+        | _ -> 0
+
+    let invokeRecord (fn: uint64 * uint32 * uint64 * uint64 * uint64 * uint64 * uint64 -> uint32) (cap: uint64) (mem: uint32) (req: byte[]) (dst: byte[]) =
+        let sLen = if isNull req then 0 else req.Length
+        let dLen = if isNull dst then 0 else dst.Length
+        let sPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(max 1 sLen)
+        let dPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(max 1 dLen)
+        let wPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+        try
+            if sLen > 0 then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+            System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+            let st = fn(cap, mem, uint64 (sPtr.ToInt64()), uint64 sLen, uint64 (dPtr.ToInt64()), uint64 dLen, uint64 (wPtr.ToInt64()))
+            let wr = uint64 (System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+            if st = 0u && dLen > 0 && wr > 0UL then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, int (min (uint64 dLen) wr))
+            st, wr
+        finally
+            System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr); System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr); System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+
+    type Vec3 = { X: float; Y: float; Z: float }
+    type Quaternion = { X: float; Y: float; Z: float; W: float }
+    type Pose = { Position: Vec3; Orientation: Quaternion }
+    type Twist = { Linear: Vec3; Angular: Vec3 }
+    type Context = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Node = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Publisher = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Subscriber = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Service = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Action = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Parameter = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type TransformBuffer = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Lifecycle = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Clock = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Timer = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Rate = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type WaitSet = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type QoS = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Logger = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Control = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Sensor = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Device = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Driver = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Artifact = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Recording = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type Replay = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    type ModuleCall = { mutable Cap: uint64; mutable Handle: uint64; mutable Generation: uint64; mutable Seq: uint64 }
+    let contextOpen (s: Context) (req: byte[]) (dst: byte[]) = invokeRecord Scene.contextOpen s.Cap 0u req dst
+    let contextDescribe (s: Context) (req: byte[]) (dst: byte[]) = invokeRecord Scene.contextDescribe s.Cap 0u req dst
+    let contextShutdown (s: Context) (req: byte[]) (dst: byte[]) = invokeRecord Scene.contextShutdown s.Cap 0u req dst
+    let nodeOpen (s: Node) (req: byte[]) (dst: byte[]) = invokeRecord Scene.nodeOpen s.Cap 0u req dst
+    let nodeDescribe (s: Node) (req: byte[]) (dst: byte[]) = invokeRecord Scene.nodeDescribe s.Cap 0u req dst
+    let nodeGraphSnapshot (s: Node) (req: byte[]) (dst: byte[]) = invokeRecord Scene.graphSnapshot s.Cap 0u req dst
+    let nodePermissionReport (s: Node) (req: byte[]) (dst: byte[]) = invokeRecord Scene.permissionReport s.Cap 0u req dst
+    let publisherOpen (s: Publisher) (req: byte[]) (dst: byte[]) = invokeRecord Scene.topicOpen s.Cap 0u req dst
+    let publisherPublish (s: Publisher) (req: byte[]) (dst: byte[]) = invokeRecord Scene.topicPublish s.Cap 0u req dst
+    let publisherDescribe (s: Publisher) (req: byte[]) (dst: byte[]) = invokeRecord Scene.topicDescribe s.Cap 0u req dst
+    let publisherLivelinessAssert (s: Publisher) (req: byte[]) (dst: byte[]) = invokeRecord Scene.qosLivelinessAssert s.Cap 0u req dst
+    let subscriberOpen (s: Subscriber) (req: byte[]) (dst: byte[]) = invokeRecord Scene.topicOpen s.Cap 0u req dst
+    let subscriberTake (s: Subscriber) (req: byte[]) (dst: byte[]) = invokeRecord Scene.topicTake s.Cap 0u req dst
+    let subscriberReserve (s: Subscriber) (req: byte[]) (dst: byte[]) = invokeRecord Scene.topicReserve s.Cap 0u req dst
+    let subscriberAcknowledge (s: Subscriber) (req: byte[]) (dst: byte[]) = invokeRecord Scene.topicAcknowledge s.Cap 0u req dst
+    let subscriberRelease (s: Subscriber) (req: byte[]) (dst: byte[]) = invokeRecord Scene.topicRelease s.Cap 0u req dst
+    let subscriberDescribe (s: Subscriber) (req: byte[]) (dst: byte[]) = invokeRecord Scene.topicDescribe s.Cap 0u req dst
+    let serviceOpen (s: Service) (req: byte[]) (dst: byte[]) = invokeRecord Scene.serviceOpen s.Cap 0u req dst
+    let serviceSubmit (s: Service) (req: byte[]) (dst: byte[]) = invokeRecord Scene.serviceSubmit s.Cap 0u req dst
+    let serviceTake (s: Service) (req: byte[]) (dst: byte[]) = invokeRecord Scene.serviceTake s.Cap 0u req dst
+    let serviceRespond (s: Service) (req: byte[]) (dst: byte[]) = invokeRecord Scene.serviceRespond s.Cap 0u req dst
+    let serviceReserve (s: Service) (req: byte[]) (dst: byte[]) = invokeRecord Scene.serviceReserve s.Cap 0u req dst
+    let serviceAcknowledge (s: Service) (req: byte[]) (dst: byte[]) = invokeRecord Scene.serviceAcknowledge s.Cap 0u req dst
+    let serviceRelease (s: Service) (req: byte[]) (dst: byte[]) = invokeRecord Scene.serviceRelease s.Cap 0u req dst
+    let serviceAbandon (s: Service) (req: byte[]) (dst: byte[]) = invokeRecord Scene.serviceAbandon s.Cap 0u req dst
+    let serviceAvailable (s: Service) (req: byte[]) (dst: byte[]) = invokeRecord Scene.serviceAvailable s.Cap 0u req dst
+    let serviceDescribe (s: Service) (req: byte[]) (dst: byte[]) = invokeRecord Scene.serviceDescribe s.Cap 0u req dst
+    let actionOpen (s: Action) (req: byte[]) (dst: byte[]) = invokeRecord Scene.actionOpen s.Cap 0u req dst
+    let actionSubmit (s: Action) (req: byte[]) (dst: byte[]) = invokeRecord Scene.actionSubmit s.Cap 0u req dst
+    let actionTake (s: Action) (req: byte[]) (dst: byte[]) = invokeRecord Scene.actionTake s.Cap 0u req dst
+    let actionRespond (s: Action) (req: byte[]) (dst: byte[]) = invokeRecord Scene.actionRespond s.Cap 0u req dst
+    let actionCancel (s: Action) (req: byte[]) (dst: byte[]) = invokeRecord Scene.actionCancel s.Cap 0u req dst
+    let actionCancelSet (s: Action) (req: byte[]) (dst: byte[]) = invokeRecord Scene.actionCancelSet s.Cap 0u req dst
+    let actionDescribe (s: Action) (req: byte[]) (dst: byte[]) = invokeRecord Scene.actionDescribe s.Cap 0u req dst
+    let parameterOpen (s: Parameter) (req: byte[]) (dst: byte[]) = invokeRecord Scene.parameterOpen s.Cap 0u req dst
+    let parameterDeclare (s: Parameter) (req: byte[]) (dst: byte[]) = invokeRecord Scene.parameterDeclare s.Cap 0u req dst
+    let parameterUndeclare (s: Parameter) (req: byte[]) (dst: byte[]) = invokeRecord Scene.parameterUndeclare s.Cap 0u req dst
+    let parameterExists (s: Parameter) (req: byte[]) (dst: byte[]) = invokeRecord Scene.parameterExists s.Cap 0u req dst
+    let parameterGet (s: Parameter) (req: byte[]) (dst: byte[]) = invokeRecord Scene.parameterGet s.Cap 0u req dst
+    let parameterSet (s: Parameter) (req: byte[]) (dst: byte[]) = invokeRecord Scene.parameterSet s.Cap 0u req dst
+    let parameterSetAtomic (s: Parameter) (req: byte[]) (dst: byte[]) = invokeRecord Scene.parameterSetAtomic s.Cap 0u req dst
+    let parameterList (s: Parameter) (req: byte[]) (dst: byte[]) = invokeRecord Scene.parameterList s.Cap 0u req dst
+    let parameterSearch (s: Parameter) (req: byte[]) (dst: byte[]) = invokeRecord Scene.parameterSearch s.Cap 0u req dst
+    let parameterTake (s: Parameter) (req: byte[]) (dst: byte[]) = invokeRecord Scene.parameterTake s.Cap 0u req dst
+    let parameterRespond (s: Parameter) (req: byte[]) (dst: byte[]) = invokeRecord Scene.parameterRespond s.Cap 0u req dst
+    let parameterDescribe (s: Parameter) (req: byte[]) (dst: byte[]) = invokeRecord Scene.parameterDescribe s.Cap 0u req dst
+    let transformBufferOpen (s: TransformBuffer) (req: byte[]) (dst: byte[]) = invokeRecord Scene.transformOpen s.Cap 0u req dst
+    let transformBufferPublish (s: TransformBuffer) (req: byte[]) (dst: byte[]) = invokeRecord Scene.transformPublish s.Cap 0u req dst
+    let transformBufferLookup (s: TransformBuffer) (req: byte[]) (dst: byte[]) = invokeRecord Scene.transformLookup s.Cap 0u req dst
+    let transformBufferVelocity (s: TransformBuffer) (req: byte[]) (dst: byte[]) = invokeRecord Scene.transformVelocity s.Cap 0u req dst
+    let transformBufferAvailable (s: TransformBuffer) (req: byte[]) (dst: byte[]) = invokeRecord Scene.transformAvailable s.Cap 0u req dst
+    let transformBufferSubmit (s: TransformBuffer) (req: byte[]) (dst: byte[]) = invokeRecord Scene.transformSubmit s.Cap 0u req dst
+    let transformBufferTake (s: TransformBuffer) (req: byte[]) (dst: byte[]) = invokeRecord Scene.transformTake s.Cap 0u req dst
+    let transformBufferCancel (s: TransformBuffer) (req: byte[]) (dst: byte[]) = invokeRecord Scene.transformCancel s.Cap 0u req dst
+    let transformBufferClear (s: TransformBuffer) (req: byte[]) (dst: byte[]) = invokeRecord Scene.transformClear s.Cap 0u req dst
+    let lifecycleOpen (s: Lifecycle) (req: byte[]) (dst: byte[]) = invokeRecord Scene.lifecycleOpen s.Cap 0u req dst
+    let lifecycleState (s: Lifecycle) (req: byte[]) (dst: byte[]) = invokeRecord Scene.lifecycleState s.Cap 0u req dst
+    let lifecycleTransitions (s: Lifecycle) (req: byte[]) (dst: byte[]) = invokeRecord Scene.lifecycleTransitions s.Cap 0u req dst
+    let lifecycleSubmit (s: Lifecycle) (req: byte[]) (dst: byte[]) = invokeRecord Scene.lifecycleSubmit s.Cap 0u req dst
+    let lifecycleTake (s: Lifecycle) (req: byte[]) (dst: byte[]) = invokeRecord Scene.lifecycleTake s.Cap 0u req dst
+    let lifecycleRespond (s: Lifecycle) (req: byte[]) (dst: byte[]) = invokeRecord Scene.lifecycleRespond s.Cap 0u req dst
+    let clockCreate (s: Clock) (req: byte[]) (dst: byte[]) = invokeRecord Scene.clockCreate s.Cap 0u req dst
+    let clockRead (s: Clock) (req: byte[]) (dst: byte[]) = invokeRecord Scene.clockRead s.Cap 0u req dst
+    let clockUpdate (s: Clock) (req: byte[]) (dst: byte[]) = invokeRecord Scene.clockUpdate s.Cap 0u req dst
+    let timerCreate (s: Timer) (req: byte[]) (dst: byte[]) = invokeRecord Scene.timerCreate s.Cap 0u req dst
+    let timerTake (s: Timer) (req: byte[]) (dst: byte[]) = invokeRecord Scene.timerTake s.Cap 0u req dst
+    let timerReset (s: Timer) (req: byte[]) (dst: byte[]) = invokeRecord Scene.timerReset s.Cap 0u req dst
+    let timerCancel (s: Timer) (req: byte[]) (dst: byte[]) = invokeRecord Scene.timerCancel s.Cap 0u req dst
+    let rateCreate (s: Rate) (req: byte[]) (dst: byte[]) = invokeRecord Scene.waitCreate s.Cap 0u req dst
+    let rateAdd (s: Rate) (req: byte[]) (dst: byte[]) = invokeRecord Scene.waitAdd s.Cap 0u req dst
+    let ratePoll (s: Rate) (req: byte[]) (dst: byte[]) = invokeRecord Scene.waitPoll s.Cap 0u req dst
+    let rateAcknowledge (s: Rate) (req: byte[]) (dst: byte[]) = invokeRecord Scene.waitAcknowledge s.Cap 0u req dst
+    let waitSetCreate (s: WaitSet) (req: byte[]) (dst: byte[]) = invokeRecord Scene.waitCreate s.Cap 0u req dst
+    let waitSetAdd (s: WaitSet) (req: byte[]) (dst: byte[]) = invokeRecord Scene.waitAdd s.Cap 0u req dst
+    let waitSetRemove (s: WaitSet) (req: byte[]) (dst: byte[]) = invokeRecord Scene.waitRemove s.Cap 0u req dst
+    let waitSetPoll (s: WaitSet) (req: byte[]) (dst: byte[]) = invokeRecord Scene.waitPoll s.Cap 0u req dst
+    let waitSetAcknowledge (s: WaitSet) (req: byte[]) (dst: byte[]) = invokeRecord Scene.waitAcknowledge s.Cap 0u req dst
+    let qoSDescribe (s: QoS) (req: byte[]) (dst: byte[]) = invokeRecord Scene.qosDescribe s.Cap 0u req dst
+    let qoSLivelinessAssert (s: QoS) (req: byte[]) (dst: byte[]) = invokeRecord Scene.qosLivelinessAssert s.Cap 0u req dst
+    let qoSAcknowledgementsWait (s: QoS) (req: byte[]) (dst: byte[]) = invokeRecord Scene.qosAcknowledgementsWait s.Cap 0u req dst
+    let loggerEmit (s: Logger) (req: byte[]) (dst: byte[]) = invokeRecord Scene.logEmit s.Cap 0u req dst
+    let loggerDiagnosticRead (s: Logger) (req: byte[]) (dst: byte[]) = invokeRecord Scene.diagnosticRead s.Cap 0u req dst
+    let controlOpen (s: Control) (req: byte[]) (dst: byte[]) = invokeRecord Scene.controlOpen s.Cap 0u req dst
+    let controlSubmit (s: Control) (req: byte[]) (dst: byte[]) = invokeRecord Scene.controlSubmit s.Cap 0u req dst
+    let controlSample (s: Control) (req: byte[]) (dst: byte[]) = invokeRecord Scene.controlSample s.Cap 0u req dst
+    let controlResult (s: Control) (req: byte[]) (dst: byte[]) = invokeRecord Scene.controlResult s.Cap 0u req dst
+    let controlStop (s: Control) (req: byte[]) (dst: byte[]) = invokeRecord Scene.controlStop s.Cap 0u req dst
+    let sensorOpen (s: Sensor) (req: byte[]) (dst: byte[]) = invokeRecord Scene.sensorOpen s.Cap 0u req dst
+    let sensorDescribe (s: Sensor) (req: byte[]) (dst: byte[]) = invokeRecord Scene.sensorDescribe s.Cap 0u req dst
+    let sensorTake (s: Sensor) (req: byte[]) (dst: byte[]) = invokeRecord Scene.sensorTake s.Cap 0u req dst
+    let deviceOpen (s: Device) (req: byte[]) (dst: byte[]) = invokeRecord Scene.deviceOpen s.Cap 0u req dst
+    let deviceDescribe (s: Device) (req: byte[]) (dst: byte[]) = invokeRecord Scene.deviceDescribe s.Cap 0u req dst
+    let deviceSubmit (s: Device) (req: byte[]) (dst: byte[]) = invokeRecord Scene.deviceSubmit s.Cap 0u req dst
+    let deviceResult (s: Device) (req: byte[]) (dst: byte[]) = invokeRecord Scene.deviceResult s.Cap 0u req dst
+    let deviceStop (s: Device) (req: byte[]) (dst: byte[]) = invokeRecord Scene.deviceStop s.Cap 0u req dst
+    let driverConnect (s: Driver) (req: byte[]) (dst: byte[]) = invokeRecord Scene.driverConnect s.Cap 0u req dst
+    let driverDescribe (s: Driver) (req: byte[]) (dst: byte[]) = invokeRecord Scene.driverDescribe s.Cap 0u req dst
+    let driverSubmit (s: Driver) (req: byte[]) (dst: byte[]) = invokeRecord Scene.driverSubmit s.Cap 0u req dst
+    let driverResult (s: Driver) (req: byte[]) (dst: byte[]) = invokeRecord Scene.driverResult s.Cap 0u req dst
+    let driverDisconnect (s: Driver) (req: byte[]) (dst: byte[]) = invokeRecord Scene.driverDisconnect s.Cap 0u req dst
+    let artifactOpen (s: Artifact) (req: byte[]) (dst: byte[]) = invokeRecord Scene.artifactOpen s.Cap 0u req dst
+    let artifactBegin (s: Artifact) (req: byte[]) (dst: byte[]) = invokeRecord Scene.artifactBegin s.Cap 0u req dst
+    let artifactAppend (s: Artifact) (req: byte[]) (dst: byte[]) = invokeRecord Scene.artifactAppend s.Cap 0u req dst
+    let artifactCommit (s: Artifact) (req: byte[]) (dst: byte[]) = invokeRecord Scene.artifactCommit s.Cap 0u req dst
+    let artifactPublish (s: Artifact) (req: byte[]) (dst: byte[]) = invokeRecord Scene.artifactPublish s.Cap 0u req dst
+    let artifactRead (s: Artifact) (req: byte[]) (dst: byte[]) = invokeRecord Scene.artifactRead s.Cap 0u req dst
+    let artifactReceipt (s: Artifact) (req: byte[]) (dst: byte[]) = invokeRecord Scene.artifactReceipt s.Cap 0u req dst
+    let artifactStatus (s: Artifact) (req: byte[]) (dst: byte[]) = invokeRecord Scene.artifactStatus s.Cap 0u req dst
+    let artifactDescribe (s: Artifact) (req: byte[]) (dst: byte[]) = invokeRecord Scene.artifactDescribe s.Cap 0u req dst
+    let artifactAbort (s: Artifact) (req: byte[]) (dst: byte[]) = invokeRecord Scene.artifactAbort s.Cap 0u req dst
+    let artifactRemove (s: Artifact) (req: byte[]) (dst: byte[]) = invokeRecord Scene.artifactRemove s.Cap 0u req dst
+    let recordingOpen (s: Recording) (req: byte[]) (dst: byte[]) = invokeRecord Scene.recordingOpen s.Cap 0u req dst
+    let recordingAppend (s: Recording) (req: byte[]) (dst: byte[]) = invokeRecord Scene.recordingAppend s.Cap 0u req dst
+    let recordingCheckpoint (s: Recording) (req: byte[]) (dst: byte[]) = invokeRecord Scene.recordingCheckpoint s.Cap 0u req dst
+    let recordingStop (s: Recording) (req: byte[]) (dst: byte[]) = invokeRecord Scene.recordingStop s.Cap 0u req dst
+    let replayOpen (s: Replay) (req: byte[]) (dst: byte[]) = invokeRecord Scene.replayOpen s.Cap 0u req dst
+    let replayRead (s: Replay) (req: byte[]) (dst: byte[]) = invokeRecord Scene.replayRead s.Cap 0u req dst
+    let replaySeek (s: Replay) (req: byte[]) (dst: byte[]) = invokeRecord Scene.replaySeek s.Cap 0u req dst
+    let moduleCallSubmit (s: ModuleCall) (req: byte[]) (dst: byte[]) = invokeRecord Scene.moduleCallSubmit s.Cap 0u req dst
+    let moduleCallTake (s: ModuleCall) (req: byte[]) (dst: byte[]) = invokeRecord Scene.moduleCallTake s.Cap 0u req dst
+    let moduleCallRespond (s: ModuleCall) (req: byte[]) (dst: byte[]) = invokeRecord Scene.moduleCallRespond s.Cap 0u req dst
+    let moduleCallResult (s: ModuleCall) (req: byte[]) (dst: byte[]) = invokeRecord Scene.moduleCallResult s.Cap 0u req dst
+    let moduleCallAcknowledge (s: ModuleCall) (req: byte[]) (dst: byte[]) = invokeRecord Scene.moduleCallAcknowledge s.Cap 0u req dst
+    let moduleCallCancel (s: ModuleCall) (req: byte[]) (dst: byte[]) = invokeRecord Scene.moduleCallCancel s.Cap 0u req dst
+
+    let private putU32 (d: byte[]) (o: int) (v: uint32) (be: bool) =
+        if be then d.[o]<-byte(v>>>24); d.[o+1]<-byte(v>>>16); d.[o+2]<-byte(v>>>8); d.[o+3]<-byte v
+        else d.[o]<-byte v; d.[o+1]<-byte(v>>>8); d.[o+2]<-byte(v>>>16); d.[o+3]<-byte(v>>>24)
+    let private getU32 (s: byte[]) (o: int) (be: bool) : uint32 =
+        if be then ((uint32 s.[o]<<<24)|||(uint32 s.[o+1]<<<16)|||(uint32 s.[o+2]<<<8)|||uint32 s.[o+3])
+        else (uint32 s.[o]|||(uint32 s.[o+1]<<<8)|||(uint32 s.[o+2]<<<16)|||(uint32 s.[o+3]<<<24))
+    let private putU64 (d: byte[]) (o: int) (v: uint64) (be: bool) =
+        for i = 0 to 7 do d.[if be then o+7-i else o+i] <- byte ((v >>> (8 * i)) &&& 0xffUL)
+    let private getU64 (s: byte[]) (o: int) (be: bool) : uint64 =
+        let mutable v = 0UL
+        for i = 0 to 7 do v <- v ||| ((uint64 s.[if be then o+7-i else o+i]) <<< (8 * i))
+        v
+
+    let tf2Compose (a: Pose) (b: Pose) : Pose =
+        let px, py, pz = b.Position.X, b.Position.Y, b.Position.Z
+        let ax, ay, az, aw = a.Orientation.X, a.Orientation.Y, a.Orientation.Z, a.Orientation.W
+        let cx = ay * pz - az * py + aw * px
+        let cy = az * px - ax * pz + aw * py
+        let cz = ax * py - ay * px + aw * pz
+        let bx, by, bz, bw = b.Orientation.X, b.Orientation.Y, b.Orientation.Z, b.Orientation.W
+        { Position = { X = a.Position.X + px + 2.0 * (ay * cz - az * cy); Y = a.Position.Y + py + 2.0 * (az * cx - ax * cz); Z = a.Position.Z + pz + 2.0 * (ax * cy - ay * cx) };
+           Orientation = { X = aw*bx+ax*bw+ay*bz-az*by; Y = aw*by-ax*bz+ay*bw+az*bx; Z = aw*bz+ax*by-ay*bx+az*bw; W = aw*bw-ax*bx-ay*by-az*bz } }
+
+    let private validUtf16 (s: string) (forbidNul: bool) : bool =
+        if isNull s then false
+        else
+            let mutable ok = true
+            let mutable i = 0
+            while i < s.Length && ok do
+                let c = s.[i]
+                if forbidNul && c = '\u0000' then ok <- false
+                elif System.Char.IsHighSurrogate c then
+                    if i + 1 >= s.Length || not (System.Char.IsLowSurrogate s.[i + 1]) then ok <- false
+                    else i <- i + 2
+                elif System.Char.IsLowSurrogate c then ok <- false
+                else i <- i + 1
+            ok
+
+    let ros1EncodeString (s: string) : byte[] =
+        if not (validUtf16 s false) then Array.empty
+        else
+            let u = System.Text.Encoding.UTF8.GetBytes s
+            let o = Array.zeroCreate<byte> (4 + u.Length)
+            putU32 o 0 (uint32 u.Length) false; System.Array.Copy(u, 0, o, 4, u.Length); o
+
+    let cdr1EncodeString (be: bool) (s: string) : byte[] =
+        if not (validUtf16 s true) then Array.empty
+        else
+            let u = System.Text.Encoding.UTF8.GetBytes s
+            let o = Array.zeroCreate<byte> (9 + u.Length)
+            o.[1] <- (if be then 0uy else 1uy); putU32 o 4 (uint32 (u.Length + 1)) be; System.Array.Copy(u, 0, o, 8, u.Length); o
+
+    let cdr1EncodeAddTwoIntsReq (be: bool) (a: int64) (b: int64) : byte[] =
+        let o = Array.zeroCreate<byte> 20
+        o.[1] <- (if be then 0uy else 1uy); putU64 o 4 (uint64 a) be; putU64 o 12 (uint64 b) be; o
+
+    let cdr1DecodeAddTwoIntsReq (b: byte[]) : (int64 * int64) option =
+        if isNull b || b.Length <> 20 || b.[0] <> 0uy || b.[1] > 1uy || b.[2] <> 0uy || b.[3] <> 0uy then None
+        else let be = b.[1] = 0uy in Some (int64 (getU64 b 4 be), int64 (getU64 b 12 be))

@@ -21,6 +21,17 @@ public final class Operations {
     public static final int STATUS_TIMEOUT = 110;
     public static final int STATUS_CANCELLED = 125;
 
+    @Import(name = "wros_java_addr")
+    public static native long addrOf(Address p);
+
+    public static long byteArrayAddr(byte[] buf) {
+        return addrOf(Address.ofData(buf));
+    }
+
+    public static long longArrayAddr(long[] buf) {
+        return addrOf(Address.ofData(buf));
+    }
+
     @Import(name = "wros_java_op_abi")
     public static native int abi();
     @Import(name = "wros_java_op_action_cancel")

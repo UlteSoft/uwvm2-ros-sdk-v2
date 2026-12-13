@@ -1,13 +1,104 @@
+# Complete limx Perl example verifying ObservationRecord, DriverEnvelope, and RobotClient.
 use strict; use warnings;
 require "uwrosv2/platform/limx/Observation.pm";
-sub check {
-    my ($arr) = @_;
-    my $n = scalar(@$arr);
-    my $got_estimate_height = UwRosV2::PlatformObs::project_bytes($arr, $n, 0, 4, 0);
-    die "estimate_height" unless defined($got_estimate_height) && join(",", @$got_estimate_height) eq "0,0,0,0,0,0,228,63";
-    die "trunc" if defined(UwRosV2::PlatformObs::project_bytes($arr, $n - 1, 0, 4, 0));
-    my $got_header_seq = UwRosV2::PlatformObs::project_bytes($arr, $n, 0, 0, 0);
-    die "header_seq" unless defined($got_header_seq) && join(",", @$got_header_seq) eq "12,2,0,0";
-    die "trunc" if defined(UwRosV2::PlatformObs::project_bytes($arr, $n - 1, 0, 0, 0));
+require "uwrosv2/platform/limx/Robot.pm";
+sub check_obs {
+    my ($frame) = @_;
+    my $expected = UwRosV2::PlatformRobot::sample_observation();
+    my $actual = UwRosV2::PlatformRobot::decode_observation($frame);
+    die "decode" unless defined($actual);
+    die "cmp" unless join(",", @{$actual->{estimate_height}}) eq join(",", @{$expected->{estimate_height}});
+    my @trunc = @{$frame}[0 .. $#$frame - 1];
+    die "trunc" if defined(UwRosV2::PlatformRobot::decode_observation(\@trunc));
 }
-check(\@UwRosV2::PlatformObs::SAMPLE);
+check_obs(\@UwRosV2::PlatformRobot::SAMPLE_FRAME);
+my $reenc = UwRosV2::PlatformRobot::encode_observation(UwRosV2::PlatformRobot::sample_observation());
+die "encode" unless defined($reenc) && join(",", @$reenc) eq join(",", @UwRosV2::PlatformRobot::SAMPLE_FRAME);
+my $env = UwRosV2::PlatformRobot::encode_command_envelope(42, [0x11, 0x22, 0x33, 0x44]);
+my ($seq, $back) = UwRosV2::PlatformRobot::decode_feedback_envelope($env);
+die "env" unless defined($seq) && $seq == 42 && join(",", @$back) eq "17,34,51,68";
+my ($bs, $bb) = UwRosV2::PlatformRobot::decode_feedback_envelope([1, 2, 3]);
+die "short" if defined($bs);
+my $client = UwRosV2::PlatformRobot->new_client(0, 0);
+die "ver" unless $client->version() == $UwRosV2::PlatformRobot::DEFAULT_VERSION;
+die "prof" unless $client->profile() == $UwRosV2::PlatformRobot::DEFAULT_PROFILE_ID;
+die "dom" unless $UwRosV2::PlatformRobot::DOMAIN_DOF == 12 && $UwRosV2::PlatformRobot::DOMAIN_CONTROL_HZ == 1000 && $UwRosV2::PlatformRobot::LIMX_MODE_IDLE == 0;
+die "par" unless $UwRosV2::PlatformRobot::WIRE_TYPE_COUNT == 1 && $UwRosV2::PlatformRobot::OFFICIAL_RECORD_COUNT == 18 && $UwRosV2::PlatformRobot::ROUTE_COUNT == 6;
+die "neg" if UwRosV2::PlatformRobot::has_official_record("__wros_nonexistent__") || UwRosV2::PlatformRobot::has_route("/__wros_nonexistent__");
+die "rec" unless UwRosV2::PlatformRobot::has_official_record("limxsdk::msg::perception_msgs::HeightEstimateResult");
+die "rte" unless UwRosV2::PlatformRobot::has_route("/limx/read");
+die "nm" unless UwRosV2::PlatformRobot::has_native_method('PointFoot::getInstance') && !UwRosV2::PlatformRobot::has_native_method('__wros_nonexistent__');
+die "ng" unless UwRosV2::PlatformRobot::has_native_group('limxsdk');
+{
+    my $sub = UwRosV2::PlatformRobot->new_limx_stand_lifecycle_client($client);
+    my $cmd = UwRosV2::PlatformRobot::LimxLocomotionModeCmd();
+    my $bad = UwRosV2::PlatformRobot::LimxLocomotionModeCmd(); $bad->{loco_mode_code} = 88;
+    die "bad" if UwRosV2::PlatformRobot::limx_locomotion_mode_cmd_validate($bad) || defined(UwRosV2::PlatformRobot::limx_locomotion_mode_cmd_encode($bad));
+    my $br = $sub->switch_locomotion_mode($bad); die "sbad" unless $br->[0] == 22 && $sub->{next_seq} == 1;
+    my $w24 = UwRosV2::PlatformRobot::limx_locomotion_mode_cmd_encode($cmd); die "enc" unless defined($w24) && scalar(@$w24) == 24;
+    my $dec = UwRosV2::PlatformRobot::limx_locomotion_mode_cmd_decode($w24); die "dec" unless defined($dec) && $dec->{loco_mode_code} == $cmd->{loco_mode_code};
+    $w24->[0] = ($w24->[0] + 1) % 256; die "mag" if defined(UwRosV2::PlatformRobot::limx_locomotion_mode_cmd_decode($w24));
+    my $or = $sub->switch_locomotion_mode($cmd); die "sok" unless $or->[0] == 0 && $sub->{next_seq} == 2;
+    my ($osq, $opy) = UwRosV2::PlatformRobot::decode_feedback_envelope($or->[1]);
+    die "env" unless defined($osq) && $osq == 1 && defined(UwRosV2::PlatformRobot::limx_locomotion_mode_cmd_decode($opy));
+}
+{
+    my $sub = UwRosV2::PlatformRobot->new_limx_low_level_motor_client($client);
+    my $cmd = UwRosV2::PlatformRobot::LimxPointFootMotorCmd();
+    my $bad = UwRosV2::PlatformRobot::LimxPointFootMotorCmd(); $bad->{leg_slot_idx} = 8;
+    die "bad" if UwRosV2::PlatformRobot::limx_point_foot_motor_cmd_validate($bad) || defined(UwRosV2::PlatformRobot::limx_point_foot_motor_cmd_encode($bad));
+    my $br = $sub->publish_robot_cmd($bad); die "sbad" unless $br->[0] == 22 && $sub->{next_seq} == 1;
+    my $w24 = UwRosV2::PlatformRobot::limx_point_foot_motor_cmd_encode($cmd); die "enc" unless defined($w24) && scalar(@$w24) == 24;
+    my $dec = UwRosV2::PlatformRobot::limx_point_foot_motor_cmd_decode($w24); die "dec" unless defined($dec) && $dec->{leg_slot_idx} == $cmd->{leg_slot_idx};
+    $w24->[0] = ($w24->[0] + 1) % 256; die "mag" if defined(UwRosV2::PlatformRobot::limx_point_foot_motor_cmd_decode($w24));
+    my $or = $sub->publish_robot_cmd($cmd); die "sok" unless $or->[0] == 0 && $sub->{next_seq} == 2;
+    my ($osq, $opy) = UwRosV2::PlatformRobot::decode_feedback_envelope($or->[1]);
+    die "env" unless defined($osq) && $osq == 1 && defined(UwRosV2::PlatformRobot::limx_point_foot_motor_cmd_decode($opy));
+}
+{
+    my $sub = UwRosV2::PlatformRobot->new_limx_imu_calibration_client($client);
+    my $cmd = UwRosV2::PlatformRobot::LimxSensorCalibCmd();
+    my $bad = UwRosV2::PlatformRobot::LimxSensorCalibCmd(); $bad->{calib_action_code} = 25;
+    die "bad" if UwRosV2::PlatformRobot::limx_sensor_calib_cmd_validate($bad) || defined(UwRosV2::PlatformRobot::limx_sensor_calib_cmd_encode($bad));
+    my $br = $sub->trigger_perception_and_calib($bad); die "sbad" unless $br->[0] == 22 && $sub->{next_seq} == 1;
+    my $w24 = UwRosV2::PlatformRobot::limx_sensor_calib_cmd_encode($cmd); die "enc" unless defined($w24) && scalar(@$w24) == 24;
+    my $dec = UwRosV2::PlatformRobot::limx_sensor_calib_cmd_decode($w24); die "dec" unless defined($dec) && $dec->{calib_action_code} == $cmd->{calib_action_code};
+    $w24->[0] = ($w24->[0] + 1) % 256; die "mag" if defined(UwRosV2::PlatformRobot::limx_sensor_calib_cmd_decode($w24));
+    my $or = $sub->trigger_perception_and_calib($cmd); die "sok" unless $or->[0] == 0 && $sub->{next_seq} == 2;
+    my ($osq, $opy) = UwRosV2::PlatformRobot::decode_feedback_envelope($or->[1]);
+    die "env" unless defined($osq) && $osq == 1 && defined(UwRosV2::PlatformRobot::limx_sensor_calib_cmd_decode($opy));
+}
+{
+    my $sub = UwRosV2::PlatformRobot->new_limx_diagnostic_telemetry_client($client);
+    my $cmd = UwRosV2::PlatformRobot::LimxDiagnosticTelemetry();
+    my $bad = UwRosV2::PlatformRobot::LimxDiagnosticTelemetry(); $bad->{loco_mode_code} = 77;
+    die "bad" if UwRosV2::PlatformRobot::limx_diagnostic_telemetry_validate($bad) || defined(UwRosV2::PlatformRobot::limx_diagnostic_telemetry_encode($bad));
+    my $br = $sub->decode_height_and_diag($bad); die "sbad" unless $br->[0] == 22 && $sub->{next_seq} == 1;
+    my $w24 = UwRosV2::PlatformRobot::limx_diagnostic_telemetry_encode($cmd); die "enc" unless defined($w24) && scalar(@$w24) == 24;
+    my $dec = UwRosV2::PlatformRobot::limx_diagnostic_telemetry_decode($w24); die "dec" unless defined($dec) && $dec->{loco_mode_code} == $cmd->{loco_mode_code};
+    $w24->[0] = ($w24->[0] + 1) % 256; die "mag" if defined(UwRosV2::PlatformRobot::limx_diagnostic_telemetry_decode($w24));
+    my $or = $sub->decode_height_and_diag($cmd); die "sok" unless $or->[0] == 0 && $sub->{next_seq} == 2;
+    my ($osq, $opy) = UwRosV2::PlatformRobot::decode_feedback_envelope($or->[1]);
+    die "env" unless defined($osq) && $osq == 1 && defined(UwRosV2::PlatformRobot::limx_diagnostic_telemetry_decode($opy));
+}
+my $bw1 = UwRosV2::PlatformRobot::limx_point_foot_motor_cmd_encode(UwRosV2::PlatformRobot::LimxPointFootMotorCmd());
+my $bw3 = UwRosV2::PlatformRobot::limx_diagnostic_telemetry_encode(UwRosV2::PlatformRobot::LimxDiagnosticTelemetry());
+die "agp_cnt" unless UwRosV2::PlatformRobot::agp_page_count(48, 24) == 2;
+my $ap0 = UwRosV2::PlatformRobot::agp_encode_page(1, 48, 0, $bw1);
+my $ap1 = UwRosV2::PlatformRobot::agp_encode_page(1, 48, 24, $bw3);
+die "agp_e" unless defined($ap0) && scalar(@$ap0) == 48 && defined($ap1) && scalar(@$ap1) == 48;
+die "agp_o" if defined(UwRosV2::PlatformRobot::agp_encode_page(1, 48, 25, $bw1));
+my $dp0 = UwRosV2::PlatformRobot::agp_decode_page($ap0); my $dp1 = UwRosV2::PlatformRobot::agp_decode_page($ap1);
+die "agp_d" unless defined($dp0) && defined($dp1) && $dp0->{flags} == 1 && $dp0->{total_len} == 48 && $dp1->{page_offset} == 24;
+die "agp_p" unless defined(UwRosV2::PlatformRobot::limx_point_foot_motor_cmd_decode($dp0->{payload})) && defined(UwRosV2::PlatformRobot::limx_diagnostic_telemetry_decode($dp1->{payload}));
+$ap0->[0] = 0x42;
+die "agp_m" if defined(UwRosV2::PlatformRobot::agp_decode_page($ap0));
+die "mj_meta" unless $UwRosV2::PlatformRobot::MUJOCO_SUBMIT_BYTES == 288 && $UwRosV2::PlatformRobot::MUJOCO_RESULT_BYTES == 40;
+die "mj_adm" unless UwRosV2::PlatformRobot::mujoco_admit_target_mrad(500) && !UwRosV2::PlatformRobot::mujoco_admit_target_mrad(2000);
+die "mj_pd" unless UwRosV2::PlatformRobot::mujoco_compute_pd_milli(500, 100, 200) == 780 && UwRosV2::PlatformRobot::mujoco_compute_pd_milli(-500, 100, 200) == -1000;
+die "mj_rej" if defined(UwRosV2::PlatformRobot::mujoco_encode_driver_submit(7, 1000000, 2000));
+my $mj = UwRosV2::PlatformRobot::mujoco_encode_driver_submit(7, 1000000, 500);
+die "mj_enc" unless defined($mj) && scalar(@$mj) == 288 && $mj->[262] == 0xe0 && $mj->[263] == 0x3f;
+my $mj_r40 = [(0) x 40]; $mj_r40->[8] = 16; $mj_r40->[16] = 7;
+my $mj_dec = UwRosV2::PlatformRobot::mujoco_decode_driver_result($mj_r40);
+die "mj_dec" unless defined($mj_dec) && $mj_dec->{remote_status} == 0 && $mj_dec->{body_len} == 16 && $mj_dec->{echoed_seq} == 7;

@@ -1123,14 +1123,8 @@ def _resolve_target(
     )
 
 
-def _lit(val: Any) -> str:
-    """Format a Python literal cleanly using PEP 8 double quotes for strings."""
-    if isinstance(val, str):
-        return json.dumps(val, ensure_ascii=False)
-    return repr(val)
-
-
-def render_build_py(project: WrosProject, *, description: str | None = None) -> str:
+def _build_with_root(project: WrosProject, resolved: ResolvedTarget, *, quiet: bool = False) -> Path:
+    """Compile one resolved target into a Core WebAssembly module via `tools/xmake/build_guest.py`."""
     t = resolved.target
     resolved.output.parent.mkdir(parents=True, exist_ok=True)
     cmd: list[str] = [
@@ -1669,7 +1663,6 @@ def run_cli(project: WrosProject | None = None, argv: list[str] | None = None) -
             print(f"[configure] wrote {cfg_file}")
             return 0
 
-        sdk = resolve_sdk(args.sdk)
         selected_targets = (
             [t for t in project.targets if t.name in args.targets]
             if args.targets else list(project.targets)
@@ -1679,6 +1672,88 @@ def run_cli(project: WrosProject | None = None, argv: list[str] | None = None) -
         if getattr(args, "output", None) is not None and len(selected_targets) != 1:
             raise WrosBuildError("--output requires a single selected target")
 
+        if args.command == "info":
+            try:
+                sdk: Path | None = resolve_sdk(args.sdk)
+            except WrosBuildError:
+                sdk = None
+            effective_mode = config.get("mode", "release") if args.mode == "release" else args.mode
+            if sdk is not None:
+                resolved_list = [
+                    _resolve_target(
+                        project, t, sdk, config,
+                        abi_override=args.abi,
+                        core_override=args.core,
+                        mte_override=args.mte,
+                        eh_override=args.eh,
+                        memory64_override=args.memory64,
+                        threads_override=args.threads,
+                        memtag_override=args.memtag_mode,
+                        mode=effective_mode,
+                        optimize_override=args.optimize,
+                        debug_override=args.debug,
+                        output_override=getattr(args, "output", None),
+                    )
+                    for t in selected_targets
+                ]
+                target_items = [
+                    {
+                        "name": r.target.name,
+                        "language": r.lang,
+                        "platform": r.platform,
+                        "abi": r.abi,
+                        "core": r.core,
+                        "memory64": r.memory64,
+                        "eh": r.eh,
+                        "mte": r.mte,
+                        "threads": r.threads,
+                        "queries": r.queries,
+                        "tests": r.tests,
+                        "sources": [str(s) for s in r.sources],
+                        "output": str(r.output),
+                    }
+                    for r in resolved_list
+                ]
+            else:
+                target_items = [
+                    {
+                        "name": t.name,
+                        "language": t.language,
+                        "platform": t.platform,
+                        "abi": t.abi or args.abi or "auto",
+                        "core": t.core or args.core or "3.0",
+                        "memory64": t.memory64 if t.memory64 is not None else args.memory64,
+                        "eh": t.eh if t.eh is not None else args.eh,
+                        "mte": t.mte if t.mte is not None else args.mte,
+                        "threads": t.threads if t.threads is not None else args.threads,
+                        "queries": list(t.queries),
+                        "tests": list(t.tests),
+                        "files": list(t.files),
+                        "operations": list(t.operations),
+                    }
+                    for t in selected_targets
+                ]
+            payload = {
+                "project": project.name,
+                "version": project.version,
+                "root": str(project.root),
+                "sdk": str(sdk) if sdk is not None else None,
+                "targets": target_items,
+            }
+            if args.json:
+                print(json.dumps(payload, indent=2))
+            else:
+                print(f"Project: {payload['project']} ({payload['version']})")
+                print(f"SDK:     {payload['sdk'] or '<uninstalled (source tree)>'}")
+                for item in payload["targets"]:
+                    print(
+                        f"  Target {item['name']}: {item['language']}/{item['platform']} "
+                        f"abi={item['abi']} core={item['core']} mte={item['mte']} eh={item['eh']} "
+                        f"tests={item['tests']}"
+                    )
+            return 0
+
+        sdk = resolve_sdk(args.sdk)
         effective_mode = config.get("mode", "release") if args.mode == "release" else args.mode
         resolved_list = [
             _resolve_target(
@@ -1697,44 +1772,6 @@ def run_cli(project: WrosProject | None = None, argv: list[str] | None = None) -
             )
             for t in selected_targets
         ]
-
-        if args.command == "info":
-            payload = {
-                "project": project.name,
-                "version": project.version,
-                "root": str(project.root),
-                "sdk": str(sdk),
-                "targets": [
-                    {
-                        "name": r.target.name,
-                        "language": r.lang,
-                        "platform": r.platform,
-                        "abi": r.abi,
-                        "core": r.core,
-                        "memory64": r.memory64,
-                        "eh": r.eh,
-                        "mte": r.mte,
-                        "threads": r.threads,
-                        "queries": r.queries,
-                        "tests": r.tests,
-                        "sources": [str(s) for s in r.sources],
-                        "output": str(r.output),
-                    }
-                    for r in resolved_list
-                ],
-            }
-            if args.json:
-                print(json.dumps(payload, indent=2))
-            else:
-                print(f"Project: {payload['project']} ({payload['version']})")
-                print(f"SDK:     {payload['sdk']}")
-                for item in payload["targets"]:
-                    print(
-                        f"  Target {item['name']}: {item['language']}/{item['platform']} "
-                        f"abi={item['abi']} core={item['core']} mte={item['mte']} eh={item['eh']} "
-                        f"tests={item['tests']} -> {item['output']}"
-                    )
-            return 0
 
         if args.command == "build":
             for r in resolved_list:

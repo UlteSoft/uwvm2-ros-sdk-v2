@@ -1,10 +1,15 @@
+-- unitree wat robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
 set_project("go2-state")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
 target("go2-state")
     set_kind("binary")
-    set_language("wat")
-    set_ros_platform("unitree")
+    set_wros_language("wat")
+    set_wros_platform("unitree")
     add_files("main.wat")
     add_wros_tests("int", "aot")
 target_end()

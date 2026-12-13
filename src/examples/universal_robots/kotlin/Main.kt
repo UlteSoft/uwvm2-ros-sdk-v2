@@ -1,10 +1,135 @@
+// Complete universal_robots Kotlin (TeaVM) guest example exercising ObservationRecord, DriverEnvelope, and RobotClient.
 package example
-import u2rosv2.platform.universal_robots.Observation
-private fun check(data: ByteArray) {
-    if (Observation.readBits_status(data, data.size) != 3L) error("status")
-    if (Observation.readBits_status(data, data.size - 1) != null) error("trunc")
+
+import u2rosv2.platform.universal_robots.*
+
+private val wsGuest = byteArrayOf(0x03.toByte())
+private val wsWire = byteArrayOf(0x00.toByte(), 0x01.toByte(), 0x00.toByte(), 0x00.toByte(), 0x03.toByte())
+private val wsBad = byteArrayOf(0x00.toByte(), 0x01.toByte(), 0x00.toByte(), 0x00.toByte())
+
+private fun checkObs(frame: ByteArray) {
+    val expected = Robot.ObservationRecord.sample()
+    val actual = Robot.ObservationRecord.decode(frame) ?: error("decode")
+    if (Robot.ObservationRecord.decode(frame.copyOf(frame.size - 1)) != null) error("trunc")
+    if (actual.status != expected.status) error("status")
 }
+
 fun main() {
-    check(Observation.sampleFrame())
-    check(byteArrayOf(0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x03.toByte()))
+    val sf = Robot.sampleFrame()
+    checkObs(sf)
+    checkObs(byteArrayOf(0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x03.toByte()))
+    val reenc = ByteArray(5)
+    val rn = Robot.ObservationRecord.sample().encode(reenc)
+    if (rn != sf.size || !reenc.contentEquals(sf)) error("encode")
+
+    val payload = byteArrayOf(0x11.toByte(), 0x22.toByte(), 0x33.toByte(), 0x44.toByte())
+    val env = ByteArray(12)
+    if (Robot.DriverEnvelope.encodeCommand(42L, payload, env) != 12) error("env enc")
+    val seq = Robot.DriverEnvelope.decodeFeedbackSeq(env)
+    val back = Robot.DriverEnvelope.decodeFeedbackPayload(env) ?: error("env dec")
+    if (seq != 42L || !back.contentEquals(payload)) error("env cmp")
+    if (Robot.DriverEnvelope.decodeFeedbackPayload(ByteArray(7)) != null) error("short")
+
+    val client = KotlinRobotClient(0, 0L)
+    if (client.version() != Robot.DEFAULT_VERSION) error("version")
+    if (client.profile() != Robot.DEFAULT_PROFILE_ID) error("profile")
+    val gbuf = ByteArray(65)
+    val wbuf = ByteArray(69)
+    val gw = client.decodeWire(1, false, wsWire, gbuf)
+    if (gw != wsGuest.size || !gbuf.copyOf(gw).contentEquals(wsGuest)) error("decodeWire")
+    val ww = client.encodeWire(1, false, gbuf.copyOf(gw), wbuf)
+    if (ww != wsWire.size || !wbuf.copyOf(ww).contentEquals(wsWire)) error("encodeWire")
+    if (client.decodeWire(1, false, wsBad, gbuf) >= 0) error("badWire")
+    if (KotlinDomainSpec.dof != 6 || KotlinDomainSpec.controlHz != 500 || Robot.UR_MODE_POWER_OFF != 3) error("dom_meta")
+    if (client.wireTypeCount != 3 || client.officialRecordCount != 96 || client.routeCount != 3) error("parity")
+    if (client.hasOfficialRecord("__wros_nonexistent__") || client.hasRoute("/__wros_nonexistent__")) error("neg")
+    if (!client.hasOfficialRecord("ur_dashboard_msgs/msg/OperationalMode")) error("rec")
+    if (!client.hasRoute("/universal_robots/read")) error("route")
+    if (!client.hasNativeMethod("RTDEControlInterface::moveJ") || client.hasNativeMethod("__wros_nonexistent__")) error("nm")
+    if (!client.hasNativeGroup("ur_dashboard_msgs")) error("ng")
+    run {
+        val sub = KotlinUrDashboardClient(client)
+        val cmd = Robot.UrDashboardModeCmd.sample()
+        val bad = Robot.UrDashboardModeCmd.sample(); bad.dashboardOpCode = 77
+        val w24 = ByteArray(24); val rb = ByteArray(32)
+        if (bad.validate() || bad.encode(w24) >= 0) error("bad_val")
+        if (sub.powerOnAndReleaseBrakes(bad, rb) != -22 || sub.nextSeq != 1L) error("sub_bad")
+        if (!cmd.validate() || cmd.encode(w24) != 24) error("cmd_enc")
+        val dec = Robot.UrDashboardModeCmd.decode(w24) ?: error("cmd_dec")
+        if (dec.dashboardOpCode != cmd.dashboardOpCode) error("cmp")
+        if (Robot.UrDashboardModeCmd.decode(w24.copyOf(23)) != null) error("trunc24")
+        w24[0] = (w24[0].toInt() xor 0xff).toByte()
+        if (Robot.UrDashboardModeCmd.decode(w24) != null) error("magic24")
+        if (sub.powerOnAndReleaseBrakes(cmd, rb) >= 0 || sub.nextSeq != 2L) error("sub_ok")
+    }
+    run {
+        val sub = KotlinUrRtdeControlClient(client)
+        val cmd = Robot.UrRtdeServoJCmd.sample()
+        val bad = Robot.UrRtdeServoJCmd.sample(); bad.axisIndex = 12
+        val w24 = ByteArray(24); val rb = ByteArray(32)
+        if (bad.validate() || bad.encode(w24) >= 0) error("bad_val")
+        if (sub.sendRtdeServoJ(bad, rb) != -22 || sub.nextSeq != 1L) error("sub_bad")
+        if (!cmd.validate() || cmd.encode(w24) != 24) error("cmd_enc")
+        val dec = Robot.UrRtdeServoJCmd.decode(w24) ?: error("cmd_dec")
+        if (dec.axisIndex != cmd.axisIndex) error("cmp")
+        if (Robot.UrRtdeServoJCmd.decode(w24.copyOf(23)) != null) error("trunc24")
+        w24[0] = (w24[0].toInt() xor 0xff).toByte()
+        if (Robot.UrRtdeServoJCmd.decode(w24) != null) error("magic24")
+        if (sub.sendRtdeServoJ(cmd, rb) >= 0 || sub.nextSeq != 2L) error("sub_ok")
+    }
+    run {
+        val sub = KotlinUrToolIoClient(client)
+        val cmd = Robot.UrToolIoPayloadCmd.sample()
+        val bad = Robot.UrToolIoPayloadCmd.sample(); bad.toolVoltageV = 60
+        val w24 = ByteArray(24); val rb = ByteArray(32)
+        if (bad.validate() || bad.encode(w24) >= 0) error("bad_val")
+        if (sub.setToolVoltageAndPayload(bad, rb) != -22 || sub.nextSeq != 1L) error("sub_bad")
+        if (!cmd.validate() || cmd.encode(w24) != 24) error("cmd_enc")
+        val dec = Robot.UrToolIoPayloadCmd.decode(w24) ?: error("cmd_dec")
+        if (dec.toolVoltageV != cmd.toolVoltageV) error("cmp")
+        if (Robot.UrToolIoPayloadCmd.decode(w24.copyOf(23)) != null) error("trunc24")
+        w24[0] = (w24[0].toInt() xor 0xff).toByte()
+        if (Robot.UrToolIoPayloadCmd.decode(w24) != null) error("magic24")
+        if (sub.setToolVoltageAndPayload(cmd, rb) >= 0 || sub.nextSeq != 2L) error("sub_ok")
+    }
+    run {
+        val sub = KotlinUrRtdeReceiveClient(client)
+        val cmd = Robot.UrRtdeReceiveTelemetry.sample()
+        val bad = Robot.UrRtdeReceiveTelemetry.sample(); bad.robotModeCode = 99
+        val w24 = ByteArray(24); val rb = ByteArray(32)
+        if (bad.validate() || bad.encode(w24) >= 0) error("bad_val")
+        if (sub.readRtdeAndSafetyStatus(bad, rb) != -22 || sub.nextSeq != 1L) error("sub_bad")
+        if (!cmd.validate() || cmd.encode(w24) != 24) error("cmd_enc")
+        val dec = Robot.UrRtdeReceiveTelemetry.decode(w24) ?: error("cmd_dec")
+        if (dec.robotModeCode != cmd.robotModeCode) error("cmp")
+        if (Robot.UrRtdeReceiveTelemetry.decode(w24.copyOf(23)) != null) error("trunc24")
+        w24[0] = (w24[0].toInt() xor 0xff).toByte()
+        if (Robot.UrRtdeReceiveTelemetry.decode(w24) != null) error("magic24")
+        if (sub.readRtdeAndSafetyStatus(cmd, rb) >= 0 || sub.nextSeq != 2L) error("sub_ok")
+    }
+    val bw1 = ByteArray(24); val bw3 = ByteArray(24)
+    val b1 = Robot.UrRtdeServoJCmd.sample(); val b3 = Robot.UrRtdeReceiveTelemetry.sample()
+    if (b1.encode(bw1) != 24 || b3.encode(bw3) != 24) error("batch48")
+    if (client.agpPageCount(48L, 24) != 2L) error("agp_cnt")
+    val ap0 = ByteArray(48); val ap1 = ByteArray(48)
+    if (client.encodeAgpPage(1, 48L, 0, bw1, ap0) != 48 || client.encodeAgpPage(1, 48L, 24, bw3, ap1) != 48) error("ap_enc")
+    if (client.encodeAgpPage(1, 48L, 25, bw1, ap0) >= 0) error("ap_ovf")
+    val dp0 = client.decodeAgpPage(ap0) ?: error("ap_dec0")
+    val dp1 = client.decodeAgpPage(ap1) ?: error("ap_dec1")
+    if (dp0.flags != 1 || dp0.totalLen != 48L || dp0.payload.size != 24 || dp1.pageOffset != 24) error("ap_hdr")
+    val d1 = Robot.UrRtdeServoJCmd.decode(dp0.payload) ?: error("d1")
+    val d3 = Robot.UrRtdeReceiveTelemetry.decode(dp1.payload) ?: error("d3")
+    if (d1.axisIndex != b1.axisIndex || d3.robotModeCode != b3.robotModeCode) error("reasm")
+    if (client.decodeAgpPage(ap0.copyOf(23)) != null) error("agp short")
+    ap0[0] = 0x42.toByte()
+    if (client.decodeAgpPage(ap0) != null) error("agp magic")
+    if (client.mujocoSubmitBytes != 288 || !client.mujocoAdmitTargetMrad(500) || client.mujocoAdmitTargetMrad(2000)) error("mj_meta")
+    if (client.mujocoComputePdMilli(500, 100, 200) != 780 || client.mujocoComputePdMilli(-500, 100, 200) != -1000) error("mj_pd")
+    val mjBuf = ByteArray(288)
+    if (client.mujocoEncodeDriverSubmit(7L, 1000000L, 2000, mjBuf) >= 0) error("mj_rej")
+    if (client.mujocoEncodeDriverSubmit(7L, 1000000L, 500, mjBuf) != 288 || (mjBuf[262].toInt() and 0xff) != 0xe0 || (mjBuf[263].toInt() and 0xff) != 0x3f) error("mj_enc")
+    val mjR40 = ByteArray(40); mjR40[8] = 16.toByte(); mjR40[16] = 7.toByte()
+    val mjDec = client.mujocoDecodeDriverResult(mjR40) ?: error("mj_dec")
+    if (mjDec.remoteStatus != 0L || mjDec.bodyLen != 16L || mjDec.echoedSeq != 7L) error("mj_dec_v")
+    if (client.mujocoDecodeDriverResult(mjR40.copyOf(23)) != null) error("mj_short")
 }

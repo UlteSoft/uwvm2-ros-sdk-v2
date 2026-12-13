@@ -31,6 +31,12 @@
       "upstream_sha256": "5adc24652b99840a50e845592dd6cc1a76f3795fcb1966acf1d1b6e536fab7b4",
       "modified_sha256": "7421aa9fbd162a0d42e5b2af802c6e9b74188e2ebae8aa884e242675a5b97983",
       "description": "Keep the pinned generated parser in sync with its grammar source."
+    },
+    {
+      "path": "src/vm.c",
+      "upstream_sha256": "dc5751c9f7b81331b73c9f4079bc4163f8e5ab691e67abc1160d16153d5b18af",
+      "modified_sha256": "7868fefa64bb5a99dddb117c72c68e9cb523bc55c5ffa08ce6ea877d56248a07",
+      "description": "Preserve newbase tagged-memory provenance when relocating callinfo stack pointers in envadjust."
     }
   ],
   "selected_files": 514,

@@ -19,331 +19,1125 @@ namespace UwRosV2
         public const uint StatusTimeout = 110u;
         public const uint StatusCancelled = 125u;
 
-        [DllImport("uwvm_ros_v2", EntryPoint = "abi", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_abi", ExactSpelling = true)]
         public static extern uint Abi();
-        [DllImport("uwvm_ros_v2", EntryPoint = "action.cancel", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_cancel", ExactSpelling = true)]
         public static extern uint ActionCancel(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "action.cancel.set", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_cancel_set", ExactSpelling = true)]
         public static extern uint ActionCancelSet(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "action.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_describe", ExactSpelling = true)]
         public static extern uint ActionDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "action.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_open", ExactSpelling = true)]
         public static extern uint ActionOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "action.respond", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_respond", ExactSpelling = true)]
         public static extern uint ActionRespond(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "action.submit", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_submit", ExactSpelling = true)]
         public static extern uint ActionSubmit(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "action.take", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_action_take", ExactSpelling = true)]
         public static extern uint ActionTake(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "artifact.abort", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_abort", ExactSpelling = true)]
         public static extern uint ArtifactAbort(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "artifact.append", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_append", ExactSpelling = true)]
         public static extern uint ArtifactAppend(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "artifact.begin", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_begin", ExactSpelling = true)]
         public static extern uint ArtifactBegin(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "artifact.commit", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_commit", ExactSpelling = true)]
         public static extern uint ArtifactCommit(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "artifact.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_describe", ExactSpelling = true)]
         public static extern uint ArtifactDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "artifact.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_open", ExactSpelling = true)]
         public static extern uint ArtifactOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "artifact.publish", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_publish", ExactSpelling = true)]
         public static extern uint ArtifactPublish(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "artifact.read", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_read", ExactSpelling = true)]
         public static extern uint ArtifactRead(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "artifact.receipt", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_receipt", ExactSpelling = true)]
         public static extern uint ArtifactReceipt(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "artifact.remove", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_remove", ExactSpelling = true)]
         public static extern uint ArtifactRemove(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "artifact.status", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_artifact_status", ExactSpelling = true)]
         public static extern uint ArtifactStatus(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "bridge.create", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_bridge_create", ExactSpelling = true)]
         public static extern uint BridgeCreate(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "bridge.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_bridge_describe", ExactSpelling = true)]
         public static extern uint BridgeDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "bridge.start", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_bridge_start", ExactSpelling = true)]
         public static extern uint BridgeStart(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "bridge.stop", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_bridge_stop", ExactSpelling = true)]
         public static extern uint BridgeStop(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "buffer.create", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_buffer_create", ExactSpelling = true)]
         public static extern uint BufferCreate(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "buffer.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_buffer_describe", ExactSpelling = true)]
         public static extern uint BufferDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "buffer.read", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_buffer_read", ExactSpelling = true)]
         public static extern uint BufferRead(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "buffer.seal", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_buffer_seal", ExactSpelling = true)]
         public static extern uint BufferSeal(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "buffer.write", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_buffer_write", ExactSpelling = true)]
         public static extern uint BufferWrite(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "capability.close", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_capability_close", ExactSpelling = true)]
         public static extern uint CapabilityClose(ulong a0);
-        [DllImport("uwvm_ros_v2", EntryPoint = "capability.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_capability_open", ExactSpelling = true)]
         public static extern uint CapabilityOpen(uint a0, ulong a1, ulong a2, ulong a3);
-        [DllImport("uwvm_ros_v2", EntryPoint = "capability.revoke", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_capability_revoke", ExactSpelling = true)]
         public static extern uint CapabilityRevoke(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "clock.create", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_clock_create", ExactSpelling = true)]
         public static extern uint ClockCreate(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "clock.read", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_clock_read", ExactSpelling = true)]
         public static extern uint ClockRead(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "clock.update", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_clock_update", ExactSpelling = true)]
         public static extern uint ClockUpdate(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "communication.open.cancel", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_communication_open_cancel", ExactSpelling = true)]
         public static extern uint CommunicationOpenCancel(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "communication.open.take", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_communication_open_take", ExactSpelling = true)]
         public static extern uint CommunicationOpenTake(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "context.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_context_describe", ExactSpelling = true)]
         public static extern uint ContextDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "context.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_context_open", ExactSpelling = true)]
         public static extern uint ContextOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "context.shutdown", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_context_shutdown", ExactSpelling = true)]
         public static extern uint ContextShutdown(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "control.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_control_open", ExactSpelling = true)]
         public static extern uint ControlOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "control.result", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_control_result", ExactSpelling = true)]
         public static extern uint ControlResult(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "control.sample", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_control_sample", ExactSpelling = true)]
         public static extern uint ControlSample(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "control.stop", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_control_stop", ExactSpelling = true)]
         public static extern uint ControlStop(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "control.submit", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_control_submit", ExactSpelling = true)]
         public static extern uint ControlSubmit(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "device.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_device_describe", ExactSpelling = true)]
         public static extern uint DeviceDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "device.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_device_open", ExactSpelling = true)]
         public static extern uint DeviceOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "device.result", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_device_result", ExactSpelling = true)]
         public static extern uint DeviceResult(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "device.stop", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_device_stop", ExactSpelling = true)]
         public static extern uint DeviceStop(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "device.submit", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_device_submit", ExactSpelling = true)]
         public static extern uint DeviceSubmit(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "diagnostic.read", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_diagnostic_read", ExactSpelling = true)]
         public static extern uint DiagnosticRead(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "driver.connect", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_driver_connect", ExactSpelling = true)]
         public static extern uint DriverConnect(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "driver.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_driver_describe", ExactSpelling = true)]
         public static extern uint DriverDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "driver.disconnect", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_driver_disconnect", ExactSpelling = true)]
         public static extern uint DriverDisconnect(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "driver.result", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_driver_result", ExactSpelling = true)]
         public static extern uint DriverResult(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "driver.submit", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_driver_submit", ExactSpelling = true)]
         public static extern uint DriverSubmit(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "event.stream.close", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_event_stream_close", ExactSpelling = true)]
         public static extern uint EventStreamClose(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "event.stream.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_event_stream_open", ExactSpelling = true)]
         public static extern uint EventStreamOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "event.stream.poll", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_event_stream_poll", ExactSpelling = true)]
         public static extern uint EventStreamPoll(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "graph.snapshot", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_graph_snapshot", ExactSpelling = true)]
         public static extern uint GraphSnapshot(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "graph.watch", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_graph_watch", ExactSpelling = true)]
         public static extern uint GraphWatch(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "guard.create", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_guard_create", ExactSpelling = true)]
         public static extern uint GuardCreate(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "guard.take", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_guard_take", ExactSpelling = true)]
         public static extern uint GuardTake(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "guard.trigger", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_guard_trigger", ExactSpelling = true)]
         public static extern uint GuardTrigger(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "lifecycle.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_lifecycle_open", ExactSpelling = true)]
         public static extern uint LifecycleOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "lifecycle.respond", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_lifecycle_respond", ExactSpelling = true)]
         public static extern uint LifecycleRespond(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "lifecycle.state", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_lifecycle_state", ExactSpelling = true)]
         public static extern uint LifecycleState(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "lifecycle.submit", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_lifecycle_submit", ExactSpelling = true)]
         public static extern uint LifecycleSubmit(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "lifecycle.take", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_lifecycle_take", ExactSpelling = true)]
         public static extern uint LifecycleTake(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "lifecycle.transitions", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_lifecycle_transitions", ExactSpelling = true)]
         public static extern uint LifecycleTransitions(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "log.emit", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_log_emit", ExactSpelling = true)]
         public static extern uint LogEmit(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "media.close", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_media_close", ExactSpelling = true)]
         public static extern uint MediaClose(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "media.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_media_open", ExactSpelling = true)]
         public static extern uint MediaOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "media.submit", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_media_submit", ExactSpelling = true)]
         public static extern uint MediaSubmit(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "media.take", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_media_take", ExactSpelling = true)]
         public static extern uint MediaTake(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "model.cancel", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_model_cancel", ExactSpelling = true)]
         public static extern uint ModelCancel(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "model.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_model_describe", ExactSpelling = true)]
         public static extern uint ModelDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "model.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_model_open", ExactSpelling = true)]
         public static extern uint ModelOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "model.submit", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_model_submit", ExactSpelling = true)]
         public static extern uint ModelSubmit(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "model.take", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_model_take", ExactSpelling = true)]
         public static extern uint ModelTake(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "module.call.acknowledge", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_call_acknowledge", ExactSpelling = true)]
         public static extern uint ModuleCallAcknowledge(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "module.call.cancel", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_call_cancel", ExactSpelling = true)]
         public static extern uint ModuleCallCancel(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "module.call.respond", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_call_respond", ExactSpelling = true)]
         public static extern uint ModuleCallRespond(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "module.call.result", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_call_result", ExactSpelling = true)]
         public static extern uint ModuleCallResult(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "module.call.submit", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_call_submit", ExactSpelling = true)]
         public static extern uint ModuleCallSubmit(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "module.call.take", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_call_take", ExactSpelling = true)]
         public static extern uint ModuleCallTake(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "module.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_describe", ExactSpelling = true)]
         public static extern uint ModuleDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "module.exports", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_exports", ExactSpelling = true)]
         public static extern uint ModuleExports(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "module.group", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_group", ExactSpelling = true)]
         public static extern uint ModuleGroup(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "module.importers", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_importers", ExactSpelling = true)]
         public static extern uint ModuleImporters(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "module.imports", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_imports", ExactSpelling = true)]
         public static extern uint ModuleImports(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "module.permission.report", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_module_permission_report", ExactSpelling = true)]
         public static extern uint ModulePermissionReport(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "node.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_node_describe", ExactSpelling = true)]
         public static extern uint NodeDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "node.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_node_open", ExactSpelling = true)]
         public static extern uint NodeOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "parameter.declare", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_declare", ExactSpelling = true)]
         public static extern uint ParameterDeclare(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "parameter.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_describe", ExactSpelling = true)]
         public static extern uint ParameterDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "parameter.exists", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_exists", ExactSpelling = true)]
         public static extern uint ParameterExists(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "parameter.get", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_get", ExactSpelling = true)]
         public static extern uint ParameterGet(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "parameter.list", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_list", ExactSpelling = true)]
         public static extern uint ParameterList(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "parameter.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_open", ExactSpelling = true)]
         public static extern uint ParameterOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "parameter.respond", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_respond", ExactSpelling = true)]
         public static extern uint ParameterRespond(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "parameter.search", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_search", ExactSpelling = true)]
         public static extern uint ParameterSearch(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "parameter.set", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_set", ExactSpelling = true)]
         public static extern uint ParameterSet(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "parameter.set.atomic", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_set_atomic", ExactSpelling = true)]
         public static extern uint ParameterSetAtomic(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "parameter.take", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_take", ExactSpelling = true)]
         public static extern uint ParameterTake(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "parameter.undeclare", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_parameter_undeclare", ExactSpelling = true)]
         public static extern uint ParameterUndeclare(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "permission.report", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_permission_report", ExactSpelling = true)]
         public static extern uint PermissionReport(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "proposal.accept", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_proposal_accept", ExactSpelling = true)]
         public static extern uint ProposalAccept(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "proposal.capture", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_proposal_capture", ExactSpelling = true)]
         public static extern uint ProposalCapture(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "proposal.publish", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_proposal_publish", ExactSpelling = true)]
         public static extern uint ProposalPublish(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "proposal.read", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_proposal_read", ExactSpelling = true)]
         public static extern uint ProposalRead(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "qos.acknowledgements.wait", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_qos_acknowledgements_wait", ExactSpelling = true)]
         public static extern uint QosAcknowledgementsWait(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "qos.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_qos_describe", ExactSpelling = true)]
         public static extern uint QosDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "qos.liveliness.assert", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_qos_liveliness_assert", ExactSpelling = true)]
         public static extern uint QosLivelinessAssert(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "recording.append", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_recording_append", ExactSpelling = true)]
         public static extern uint RecordingAppend(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "recording.checkpoint", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_recording_checkpoint", ExactSpelling = true)]
         public static extern uint RecordingCheckpoint(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "recording.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_recording_open", ExactSpelling = true)]
         public static extern uint RecordingOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "recording.stop", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_recording_stop", ExactSpelling = true)]
         public static extern uint RecordingStop(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "replay.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_replay_open", ExactSpelling = true)]
         public static extern uint ReplayOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "replay.read", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_replay_read", ExactSpelling = true)]
         public static extern uint ReplayRead(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "replay.seek", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_replay_seek", ExactSpelling = true)]
         public static extern uint ReplaySeek(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "request.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_request_describe", ExactSpelling = true)]
         public static extern uint RequestDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "request.release", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_request_release", ExactSpelling = true)]
         public static extern uint RequestRelease(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "resource.close", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_resource_close", ExactSpelling = true)]
         public static extern uint ResourceClose(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "sensor.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_sensor_describe", ExactSpelling = true)]
         public static extern uint SensorDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "sensor.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_sensor_open", ExactSpelling = true)]
         public static extern uint SensorOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "sensor.take", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_sensor_take", ExactSpelling = true)]
         public static extern uint SensorTake(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "service.abandon", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_abandon", ExactSpelling = true)]
         public static extern uint ServiceAbandon(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "service.acknowledge", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_acknowledge", ExactSpelling = true)]
         public static extern uint ServiceAcknowledge(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "service.available", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_available", ExactSpelling = true)]
         public static extern uint ServiceAvailable(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "service.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_describe", ExactSpelling = true)]
         public static extern uint ServiceDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "service.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_open", ExactSpelling = true)]
         public static extern uint ServiceOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "service.release", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_release", ExactSpelling = true)]
         public static extern uint ServiceRelease(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "service.reserve", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_reserve", ExactSpelling = true)]
         public static extern uint ServiceReserve(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "service.respond", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_respond", ExactSpelling = true)]
         public static extern uint ServiceRespond(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "service.submit", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_submit", ExactSpelling = true)]
         public static extern uint ServiceSubmit(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "service.take", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_service_take", ExactSpelling = true)]
         public static extern uint ServiceTake(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "timer.cancel", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_timer_cancel", ExactSpelling = true)]
         public static extern uint TimerCancel(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "timer.create", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_timer_create", ExactSpelling = true)]
         public static extern uint TimerCreate(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "timer.reset", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_timer_reset", ExactSpelling = true)]
         public static extern uint TimerReset(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "timer.take", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_timer_take", ExactSpelling = true)]
         public static extern uint TimerTake(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "topic.acknowledge", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_acknowledge", ExactSpelling = true)]
         public static extern uint TopicAcknowledge(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "topic.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_describe", ExactSpelling = true)]
         public static extern uint TopicDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "topic.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_open", ExactSpelling = true)]
         public static extern uint TopicOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "topic.publish", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_publish", ExactSpelling = true)]
         public static extern uint TopicPublish(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "topic.release", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_release", ExactSpelling = true)]
         public static extern uint TopicRelease(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "topic.reserve", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_reserve", ExactSpelling = true)]
         public static extern uint TopicReserve(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "topic.take", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_topic_take", ExactSpelling = true)]
         public static extern uint TopicTake(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "transform.available", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_available", ExactSpelling = true)]
         public static extern uint TransformAvailable(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "transform.cancel", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_cancel", ExactSpelling = true)]
         public static extern uint TransformCancel(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "transform.clear", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_clear", ExactSpelling = true)]
         public static extern uint TransformClear(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "transform.lookup", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_lookup", ExactSpelling = true)]
         public static extern uint TransformLookup(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "transform.open", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_open", ExactSpelling = true)]
         public static extern uint TransformOpen(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "transform.publish", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_publish", ExactSpelling = true)]
         public static extern uint TransformPublish(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "transform.submit", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_submit", ExactSpelling = true)]
         public static extern uint TransformSubmit(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "transform.take", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_take", ExactSpelling = true)]
         public static extern uint TransformTake(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "transform.velocity", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_transform_velocity", ExactSpelling = true)]
         public static extern uint TransformVelocity(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "type.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_type_describe", ExactSpelling = true)]
         public static extern uint TypeDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "vm.describe", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_vm_describe", ExactSpelling = true)]
         public static extern uint VmDescribe(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "wait.acknowledge", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_wait_acknowledge", ExactSpelling = true)]
         public static extern uint WaitAcknowledge(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "wait.add", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_wait_add", ExactSpelling = true)]
         public static extern uint WaitAdd(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "wait.create", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_wait_create", ExactSpelling = true)]
         public static extern uint WaitCreate(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "wait.poll", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_wait_poll", ExactSpelling = true)]
         public static extern uint WaitPoll(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
-        [DllImport("uwvm_ros_v2", EntryPoint = "wait.remove", ExactSpelling = true)]
+        [DllImport("uwvm_ros_v2", EntryPoint = "wros_plat_u2r_wait_remove", ExactSpelling = true)]
         public static extern uint WaitRemove(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
+    }
+
+    public sealed class Vec3 { public double X, Y, Z; public Vec3() {} public Vec3(double x, double y, double z) { X=x; Y=y; Z=z; } }
+    public sealed class Quaternion { public double X, Y, Z, W = 1.0; public Quaternion() {} public Quaternion(double x, double y, double z, double w) { X=x; Y=y; Z=z; W=w; } }
+    public sealed class Pose { public Vec3 Position = new Vec3(); public Quaternion Orientation = new Quaternion(); }
+    public sealed class Twist { public Vec3 Linear = new Vec3(); public Vec3 Angular = new Vec3(); }
+
+    public static class Universal {
+        public const int DomainCount = 38;
+        public const int OperationCount = 163;
+        public const int StatusCount = 12;
+        public const int SchemaCount = 87;
+        private const string DomainsCsv = ",action,artifact,bridge,buffer,capability,clock,communication,context,control,device,diagnostic,driver,event,graph,guard,lifecycle,log,media,model,module_call,modules,node,parameter,permission,proposal,qos,recording,replay,request,resource,sensor,service,timer,topic,transform,types,vm,wait,";
+        private const string OperationsCsv = ",abi,action.cancel,action.cancel.set,action.describe,action.open,action.respond,action.submit,action.take,artifact.abort,artifact.append,artifact.begin,artifact.commit,artifact.describe,artifact.open,artifact.publish,artifact.read,artifact.receipt,artifact.remove,artifact.status,bridge.create,bridge.describe,bridge.start,bridge.stop,buffer.create,buffer.describe,buffer.read,buffer.seal,buffer.write,capability.close,capability.open,capability.revoke,clock.create,clock.read,clock.update,communication.open.cancel,communication.open.take,context.describe,context.open,context.shutdown,control.open,control.result,control.sample,control.stop,control.submit,device.describe,device.open,device.result,device.stop,device.submit,diagnostic.read,driver.connect,driver.describe,driver.disconnect,driver.result,driver.submit,event.stream.close,event.stream.open,event.stream.poll,graph.snapshot,graph.watch,guard.create,guard.take,guard.trigger,lifecycle.open,lifecycle.respond,lifecycle.state,lifecycle.submit,lifecycle.take,lifecycle.transitions,log.emit,media.close,media.open,media.submit,media.take,model.cancel,model.describe,model.open,model.submit,model.take,module.call.acknowledge,module.call.cancel,module.call.respond,module.call.result,module.call.submit,module.call.take,module.describe,module.exports,module.group,module.importers,module.imports,module.permission.report,node.describe,node.open,parameter.declare,parameter.describe,parameter.exists,parameter.get,parameter.list,parameter.open,parameter.respond,parameter.search,parameter.set,parameter.set.atomic,parameter.take,parameter.undeclare,permission.report,proposal.accept,proposal.capture,proposal.publish,proposal.read,qos.acknowledgements.wait,qos.describe,qos.liveliness.assert,recording.append,recording.checkpoint,recording.open,recording.stop,replay.open,replay.read,replay.seek,request.describe,request.release,resource.close,sensor.describe,sensor.open,sensor.take,service.abandon,service.acknowledge,service.available,service.describe,service.open,service.release,service.reserve,service.respond,service.submit,service.take,timer.cancel,timer.create,timer.reset,timer.take,topic.acknowledge,topic.describe,topic.open,topic.publish,topic.release,topic.reserve,topic.take,transform.available,transform.cancel,transform.clear,transform.lookup,transform.open,transform.publish,transform.submit,transform.take,transform.velocity,type.describe,vm.describe,wait.acknowledge,wait.add,wait.create,wait.poll,wait.remove,";
+        private const string SchemasCsv = ",action_cancel_item,action_cancel_response,action_cancel_selection,action_endpoint_state,action_event,action_goal_info,action_response,artifact_commit,artifact_member,bridge_binding,bridge_description,bridge_request,buffer_layout,buffer_ref,capacity,command,communication_creation_receipt,component_binding,component_description,component_request,control_opening,control_source,controller_ref,cycle_sample,delivery,delivery_reservation,device_description,diagnostic_counter,diagnostic_page,endpoint_info,endpoint_qos_profile,endpoint_request,event_record,execution_evidence,goal,inference,lifecycle_state,log_location,log_receipt,log_stamp,media_delivery,media_frame,media_plane,message,metadata,numeric_range,object_info,object_ref,observation,page,parameter_decision,parameter_descriptor,parameter_event,parameter_item,parameter_transaction,parameter_value,permission_page,permission_row,profile,proposal,proposal_capture_source,proposal_captured_buffer,provider_feature,qos_info,quaternion,ready_record,receipt,recording_buffer_item,recording_item,recording_message,recording_object,recording_receipt,replay_item,request_key,reservation_ref,resource_ref,sensor_state,source_ref,stamp,transform,transform_query,transition,vector,velocity,velocity_query,version_ref,watchdog_description,";
+        private static readonly System.Text.UTF8Encoding StrictUtf8 = new System.Text.UTF8Encoding(false, true);
+        public static bool HasDomain(string name) {
+            switch (name) {
+                case "action": case "artifact": case "bridge": case "buffer": case "capability": case "clock": case "communication": case "context": case "control": case "device": case "diagnostic": case "driver": case "event": case "graph": case "guard": case "lifecycle": case "log": case "media": case "model": case "module_call": case "modules": case "node": case "parameter": case "permission": case "proposal": case "qos": case "recording": case "replay": case "request": case "resource": case "sensor": case "service": case "timer": case "topic": case "transform": case "types": case "vm": case "wait": return true;
+                default: return false;
+            }
+        }
+        public static bool HasOperation(string name) {
+            switch (name) {
+                case "abi": case "action.cancel": case "action.cancel.set": case "action.describe": case "action.open": case "action.respond": case "action.submit": case "action.take": case "artifact.abort": case "artifact.append": case "artifact.begin": case "artifact.commit": case "artifact.describe": case "artifact.open": case "artifact.publish": case "artifact.read": case "artifact.receipt": case "artifact.remove": case "artifact.status": case "bridge.create": case "bridge.describe": case "bridge.start": case "bridge.stop": case "buffer.create": case "buffer.describe": case "buffer.read": case "buffer.seal": case "buffer.write": case "capability.close": case "capability.open": case "capability.revoke": case "clock.create": case "clock.read": case "clock.update": case "communication.open.cancel": case "communication.open.take": case "context.describe": case "context.open": case "context.shutdown": case "control.open": case "control.result": case "control.sample": case "control.stop": case "control.submit": case "device.describe": case "device.open": case "device.result": case "device.stop": case "device.submit": case "diagnostic.read": case "driver.connect": case "driver.describe": case "driver.disconnect": case "driver.result": case "driver.submit": case "event.stream.close": case "event.stream.open": case "event.stream.poll": case "graph.snapshot": case "graph.watch": case "guard.create": case "guard.take": case "guard.trigger": case "lifecycle.open": case "lifecycle.respond": case "lifecycle.state": case "lifecycle.submit": case "lifecycle.take": case "lifecycle.transitions": case "log.emit": case "media.close": case "media.open": case "media.submit": case "media.take": case "model.cancel": case "model.describe": case "model.open": case "model.submit": case "model.take": case "module.call.acknowledge": case "module.call.cancel": case "module.call.respond": case "module.call.result": case "module.call.submit": case "module.call.take": case "module.describe": case "module.exports": case "module.group": case "module.importers": case "module.imports": case "module.permission.report": case "node.describe": case "node.open": case "parameter.declare": case "parameter.describe": case "parameter.exists": case "parameter.get": case "parameter.list": case "parameter.open": case "parameter.respond": case "parameter.search": case "parameter.set": case "parameter.set.atomic": case "parameter.take": case "parameter.undeclare": case "permission.report": case "proposal.accept": case "proposal.capture": case "proposal.publish": case "proposal.read": case "qos.acknowledgements.wait": case "qos.describe": case "qos.liveliness.assert": case "recording.append": case "recording.checkpoint": case "recording.open": case "recording.stop": case "replay.open": case "replay.read": case "replay.seek": case "request.describe": case "request.release": case "resource.close": case "sensor.describe": case "sensor.open": case "sensor.take": case "service.abandon": case "service.acknowledge": case "service.available": case "service.describe": case "service.open": case "service.release": case "service.reserve": case "service.respond": case "service.submit": case "service.take": case "timer.cancel": case "timer.create": case "timer.reset": case "timer.take": case "topic.acknowledge": case "topic.describe": case "topic.open": case "topic.publish": case "topic.release": case "topic.reserve": case "topic.take": case "transform.available": case "transform.cancel": case "transform.clear": case "transform.lookup": case "transform.open": case "transform.publish": case "transform.submit": case "transform.take": case "transform.velocity": case "type.describe": case "vm.describe": case "wait.acknowledge": case "wait.add": case "wait.create": case "wait.poll": case "wait.remove": return true;
+                default: return false;
+            }
+        }
+        public static bool HasSchema(string name) {
+            switch (name) {
+                case "action_cancel_item": case "action_cancel_response": case "action_cancel_selection": case "action_endpoint_state": case "action_event": case "action_goal_info": case "action_response": case "artifact_commit": case "artifact_member": case "bridge_binding": case "bridge_description": case "bridge_request": case "buffer_layout": case "buffer_ref": case "capacity": case "command": case "communication_creation_receipt": case "component_binding": case "component_description": case "component_request": case "control_opening": case "control_source": case "controller_ref": case "cycle_sample": case "delivery": case "delivery_reservation": case "device_description": case "diagnostic_counter": case "diagnostic_page": case "endpoint_info": case "endpoint_qos_profile": case "endpoint_request": case "event_record": case "execution_evidence": case "goal": case "inference": case "lifecycle_state": case "log_location": case "log_receipt": case "log_stamp": case "media_delivery": case "media_frame": case "media_plane": case "message": case "metadata": case "numeric_range": case "object_info": case "object_ref": case "observation": case "page": case "parameter_decision": case "parameter_descriptor": case "parameter_event": case "parameter_item": case "parameter_transaction": case "parameter_value": case "permission_page": case "permission_row": case "profile": case "proposal": case "proposal_capture_source": case "proposal_captured_buffer": case "provider_feature": case "qos_info": case "quaternion": case "ready_record": case "receipt": case "recording_buffer_item": case "recording_item": case "recording_message": case "recording_object": case "recording_receipt": case "replay_item": case "request_key": case "reservation_ref": case "resource_ref": case "sensor_state": case "source_ref": case "stamp": case "transform": case "transform_query": case "transition": case "vector": case "velocity": case "velocity_query": case "version_ref": case "watchdog_description": return true;
+                default: return false;
+            }
+        }
+        public static int DomainOpCount(string domain) {
+            if (domain == null) return 0;
+            switch (domain) {
+                case "action": return 7;
+                case "artifact": return 11;
+                case "bridge": return 4;
+                case "buffer": return 5;
+                case "capability": return 4;
+                case "clock": return 3;
+                case "communication": return 2;
+                case "context": return 3;
+                case "control": return 5;
+                case "device": return 5;
+                case "diagnostic": return 1;
+                case "driver": return 5;
+                case "event": return 3;
+                case "graph": return 2;
+                case "guard": return 3;
+                case "lifecycle": return 6;
+                case "log": return 1;
+                case "media": return 4;
+                case "model": return 5;
+                case "module_call": return 6;
+                case "modules": return 6;
+                case "node": return 2;
+                case "parameter": return 12;
+                case "permission": return 1;
+                case "proposal": return 4;
+                case "qos": return 3;
+                case "recording": return 4;
+                case "replay": return 3;
+                case "request": return 2;
+                case "resource": return 1;
+                case "sensor": return 3;
+                case "service": return 10;
+                case "timer": return 4;
+                case "topic": return 7;
+                case "transform": return 9;
+                case "types": return 1;
+                case "vm": return 1;
+                case "wait": return 5;
+                default: return 0;
+            }
+        }
+        public static int SchemaFieldCount(string schema) {
+            if (schema == null) return 0;
+            switch (schema) {
+                case "action_cancel_item": return 5;
+                case "action_cancel_response": return 1;
+                case "action_cancel_selection": return 1;
+                case "action_endpoint_state": return 9;
+                case "action_event": return 4;
+                case "action_goal_info": return 9;
+                case "action_response": return 5;
+                case "artifact_commit": return 5;
+                case "artifact_member": return 3;
+                case "bridge_binding": return 3;
+                case "bridge_description": return 8;
+                case "bridge_request": return 2;
+                case "buffer_layout": return 7;
+                case "buffer_ref": return 2;
+                case "capacity": return 3;
+                case "command": return 9;
+                case "communication_creation_receipt": return 6;
+                case "component_binding": return 2;
+                case "component_description": return 10;
+                case "component_request": return 4;
+                case "control_opening": return 4;
+                case "control_source": return 3;
+                case "controller_ref": return 2;
+                case "cycle_sample": return 8;
+                case "delivery": return 4;
+                case "delivery_reservation": return 6;
+                case "device_description": return 13;
+                case "diagnostic_counter": return 4;
+                case "diagnostic_page": return 3;
+                case "endpoint_info": return 7;
+                case "endpoint_qos_profile": return 2;
+                case "endpoint_request": return 7;
+                case "event_record": return 7;
+                case "execution_evidence": return 5;
+                case "goal": return 2;
+                case "inference": return 7;
+                case "lifecycle_state": return 3;
+                case "log_location": return 3;
+                case "log_receipt": return 6;
+                case "log_stamp": return 3;
+                case "media_delivery": return 5;
+                case "media_frame": return 8;
+                case "media_plane": return 4;
+                case "message": return 3;
+                case "metadata": return 7;
+                case "numeric_range": return 2;
+                case "object_info": return 7;
+                case "object_ref": return 3;
+                case "observation": return 5;
+                case "page": return 3;
+                case "parameter_decision": return 3;
+                case "parameter_descriptor": return 7;
+                case "parameter_event": return 6;
+                case "parameter_item": return 2;
+                case "parameter_transaction": return 4;
+                case "parameter_value": return 13;
+                case "permission_page": return 5;
+                case "permission_row": return 4;
+                case "profile": return 2;
+                case "proposal": return 5;
+                case "proposal_capture_source": return 4;
+                case "proposal_captured_buffer": return 2;
+                case "provider_feature": return 3;
+                case "qos_info": return 3;
+                case "quaternion": return 4;
+                case "ready_record": return 4;
+                case "receipt": return 5;
+                case "recording_buffer_item": return 8;
+                case "recording_item": return 4;
+                case "recording_message": return 5;
+                case "recording_object": return 4;
+                case "recording_receipt": return 6;
+                case "replay_item": return 4;
+                case "request_key": return 2;
+                case "reservation_ref": return 4;
+                case "resource_ref": return 2;
+                case "sensor_state": return 26;
+                case "source_ref": return 2;
+                case "stamp": return 3;
+                case "transform": return 6;
+                case "transform_query": return 5;
+                case "transition": return 4;
+                case "vector": return 3;
+                case "velocity": return 4;
+                case "velocity_query": return 7;
+                case "version_ref": return 3;
+                case "watchdog_description": return 7;
+                default: return 0;
+            }
+        }
+        public static string StatusName(uint code) {
+            switch (code) {
+                case 0u: return "success";
+                case 5u: return "io";
+                case 9u: return "bad_handle";
+                case 11u: return "again";
+                case 12u: return "no_memory";
+                case 13u: return "denied";
+                case 17u: return "conflict";
+                case 22u: return "invalid";
+                case 90u: return "too_large";
+                case 95u: return "unsupported";
+                case 110u: return "timeout";
+                case 125u: return "cancelled";
+                default: return "unknown";
+            }
+        }
+        private static void PutU32(byte[] d, int o, uint v, bool be) {
+            if (be) { d[o]=(byte)(v>>24); d[o+1]=(byte)(v>>16); d[o+2]=(byte)(v>>8); d[o+3]=(byte)v; }
+            else { d[o]=(byte)v; d[o+1]=(byte)(v>>8); d[o+2]=(byte)(v>>16); d[o+3]=(byte)(v>>24); }
+        }
+        private static uint GetU32(byte[] s, int o, bool be) => be ? (((uint)s[o]<<24)|((uint)s[o+1]<<16)|((uint)s[o+2]<<8)|s[o+3]) : (s[o]|((uint)s[o+1]<<8)|((uint)s[o+2]<<16)|((uint)s[o+3]<<24));
+        private static void PutU64(byte[] d, int o, ulong v, bool be) {
+            if (be) { d[o]=(byte)(v>>56); d[o+1]=(byte)(v>>48); d[o+2]=(byte)(v>>40); d[o+3]=(byte)(v>>32); d[o+4]=(byte)(v>>24); d[o+5]=(byte)(v>>16); d[o+6]=(byte)(v>>8); d[o+7]=(byte)v; }
+            else { d[o]=(byte)v; d[o+1]=(byte)(v>>8); d[o+2]=(byte)(v>>16); d[o+3]=(byte)(v>>24); d[o+4]=(byte)(v>>32); d[o+5]=(byte)(v>>40); d[o+6]=(byte)(v>>48); d[o+7]=(byte)(v>>56); }
+        }
+        private static ulong GetU64(byte[] s, int o, bool be) {
+            if (be) return ((ulong)s[o]<<56)|((ulong)s[o+1]<<48)|((ulong)s[o+2]<<40)|((ulong)s[o+3]<<32)|((ulong)s[o+4]<<24)|((ulong)s[o+5]<<16)|((ulong)s[o+6]<<8)|s[o+7];
+            return s[o]|((ulong)s[o+1]<<8)|((ulong)s[o+2]<<16)|((ulong)s[o+3]<<24)|((ulong)s[o+4]<<32)|((ulong)s[o+5]<<40)|((ulong)s[o+6]<<48)|((ulong)s[o+7]<<56);
+        }
+        private static void PutF64(byte[] d, int o, double v, bool be) => PutU64(d, o, unchecked((ulong)BitConverter.DoubleToInt64Bits(v)), be);
+        private static double GetF64(byte[] s, int o, bool be) => BitConverter.Int64BitsToDouble(unchecked((long)GetU64(s, o, be)));
+        private static string DecodeUtf8Strict(byte[] b, int off, int len, bool forbidNul) {
+            if (forbidNul && Array.IndexOf(b, (byte)0, off, len) >= 0) return null;
+            try { return StrictUtf8.GetString(b, off, len); } catch { return null; }
+        }
+        private static bool ValidUtf16(string s, bool forbidNul) {
+            if (s == null) return false;
+            for (int i = 0; i < s.Length; ++i) {
+                char c = s[i];
+                if (forbidNul && c == '\0') return false;
+                if (char.IsHighSurrogate(c)) {
+                    if (i + 1 >= s.Length || !char.IsLowSurrogate(s[i + 1])) return false;
+                    ++i;
+                } else if (char.IsLowSurrogate(c)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        private static bool CdrCheckTail(byte tail, int end, int len) {
+            int left = len - end, expTail = (4 - ((end - 4) & 3)) & 3;
+            return left <= 3 && tail == left && (tail == 0 || tail == expTail);
+        }
+
+        public static Pose Tf2Compose(Pose a, Pose b) {
+            double px=b.Position.X, py=b.Position.Y, pz=b.Position.Z;
+            double ax=a.Orientation.X, ay=a.Orientation.Y, az=a.Orientation.Z, aw=a.Orientation.W;
+            double cx=ay*pz-az*py+aw*px, cy=az*px-ax*pz+aw*py, cz=ax*py-ay*px+aw*pz;
+            double bx=b.Orientation.X, by=b.Orientation.Y, bz=b.Orientation.Z, bw=b.Orientation.W;
+            return new Pose {
+                Position = new Vec3(a.Position.X+px+2.0*(ay*cz-az*cy), a.Position.Y+py+2.0*(az*cx-ax*cz), a.Position.Z+pz+2.0*(ax*cy-ay*cx)),
+                Orientation = new Quaternion(aw*bx+ax*bw+ay*bz-az*by, aw*by-ax*bz+ay*bw+az*bx, aw*bz+ax*by-ay*bx+az*bw, aw*bw-ax*bx-ay*by-az*bz)
+            };
+        }
+        public static byte[] Ros1EncodeString(string s) {
+            if (s == null) return null;
+            if (!ValidUtf16(s, false)) return Array.Empty<byte>();
+            byte[] u = StrictUtf8.GetBytes(s); byte[] o = new byte[4+u.Length];
+            PutU32(o,0,(uint)u.Length,false); Array.Copy(u,0,o,4,u.Length); return o;
+        }
+        public static string Ros1DecodeString(byte[] b) {
+            if (b==null||b.Length<4) return null; uint n = GetU32(b,0,false);
+            if (n!=(uint)(b.Length-4)) return null; return DecodeUtf8Strict(b,4,(int)n,false);
+        }
+        public static byte[] Ros1EncodeTwist(Twist t) {
+            byte[] o = new byte[48];
+            PutF64(o,0,t.Linear.X,false); PutF64(o,8,t.Linear.Y,false); PutF64(o,16,t.Linear.Z,false);
+            PutF64(o,24,t.Angular.X,false); PutF64(o,32,t.Angular.Y,false); PutF64(o,40,t.Angular.Z,false); return o;
+        }
+        public static Twist Ros1DecodeTwist(byte[] b) {
+            if (b==null||b.Length!=48) return null;
+            return new Twist { Linear = new Vec3(GetF64(b,0,false),GetF64(b,8,false),GetF64(b,16,false)), Angular = new Vec3(GetF64(b,24,false),GetF64(b,32,false),GetF64(b,40,false)) };
+        }
+        public static byte[] Cdr1EncodeString(bool be, string s) {
+            if (s == null || !ValidUtf16(s, true)) return Array.Empty<byte>();
+            byte[] u = StrictUtf8.GetBytes(s); byte[] o = new byte[9+u.Length];
+            o[1]=(byte)(be?0:1); PutU32(o,4,(uint)(u.Length+1),be); Array.Copy(u,0,o,8,u.Length); return o;
+        }
+        public static string Cdr1DecodeString(byte[] b) {
+            if (b==null||b.Length<9||b[0]!=0||b[1]>1||b[2]!=0||b[3]>3) return null;
+            bool be = b[1]==0; int n = (int)GetU32(b,4,be);
+            if (n<=0||n>b.Length-8) return null;
+            int end = 8 + n;
+            if (b[end-1]!=0||!CdrCheckTail(b[3],end,b.Length)) return null;
+            return DecodeUtf8Strict(b,8,n-1,true);
+        }
+        public static byte[] Cdr1EncodeTwist(bool be, Twist t) {
+            byte[] o = new byte[52]; o[1]=(byte)(be?0:1);
+            PutF64(o,4,t.Linear.X,be); PutF64(o,12,t.Linear.Y,be); PutF64(o,20,t.Linear.Z,be);
+            PutF64(o,28,t.Angular.X,be); PutF64(o,36,t.Angular.Y,be); PutF64(o,44,t.Angular.Z,be); return o;
+        }
+        public static Twist Cdr1DecodeTwist(byte[] b) {
+            if (b==null||b.Length!=52||b[0]!=0||b[1]>1||b[2]!=0||b[3]!=0) return null;
+            bool be = b[1]==0;
+            return new Twist { Linear = new Vec3(GetF64(b,4,be),GetF64(b,12,be),GetF64(b,20,be)), Angular = new Vec3(GetF64(b,28,be),GetF64(b,36,be),GetF64(b,44,be)) };
+        }
+        public static byte[] Cdr1EncodeAddTwoIntsReq(bool be, long a, long b) {
+            byte[] o = new byte[20]; o[1]=(byte)(be?0:1); PutU64(o,4,unchecked((ulong)a),be); PutU64(o,12,unchecked((ulong)b),be); return o;
+        }
+        public static bool Cdr1DecodeAddTwoIntsReq(byte[] b, out long a, out long bv) {
+            a = 0; bv = 0;
+            if (b==null||b.Length!=20||b[0]!=0||b[1]>1||b[2]!=0||b[3]!=0) return false;
+            bool be = b[1]==0; a = unchecked((long)GetU64(b,4,be)); bv = unchecked((long)GetU64(b,12,be)); return true;
+        }
+    }
+
+    public sealed class Context {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "context";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ContextOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Describe(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ContextDescribe, Cap, 0u, req, dst);
+        }
+        public DomainResult Shutdown(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ContextShutdown, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Node {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "node";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.NodeOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Describe(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.NodeDescribe, Cap, 0u, req, dst);
+        }
+        public DomainResult GraphSnapshot(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.GraphSnapshot, Cap, 0u, req, dst);
+        }
+        public DomainResult PermissionReport(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.PermissionReport, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Publisher {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "topic";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TopicOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Publish(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TopicPublish, Cap, 0u, req, dst);
+        }
+        public DomainResult Describe(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TopicDescribe, Cap, 0u, req, dst);
+        }
+        public DomainResult LivelinessAssert(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.QosLivelinessAssert, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Subscriber {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "topic";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TopicOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Take(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TopicTake, Cap, 0u, req, dst);
+        }
+        public DomainResult Reserve(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TopicReserve, Cap, 0u, req, dst);
+        }
+        public DomainResult Acknowledge(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TopicAcknowledge, Cap, 0u, req, dst);
+        }
+        public DomainResult Release(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TopicRelease, Cap, 0u, req, dst);
+        }
+        public DomainResult Describe(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TopicDescribe, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Service {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "service";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ServiceOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Submit(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ServiceSubmit, Cap, 0u, req, dst);
+        }
+        public DomainResult Take(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ServiceTake, Cap, 0u, req, dst);
+        }
+        public DomainResult Respond(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ServiceRespond, Cap, 0u, req, dst);
+        }
+        public DomainResult Reserve(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ServiceReserve, Cap, 0u, req, dst);
+        }
+        public DomainResult Acknowledge(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ServiceAcknowledge, Cap, 0u, req, dst);
+        }
+        public DomainResult Release(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ServiceRelease, Cap, 0u, req, dst);
+        }
+        public DomainResult Abandon(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ServiceAbandon, Cap, 0u, req, dst);
+        }
+        public DomainResult Available(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ServiceAvailable, Cap, 0u, req, dst);
+        }
+        public DomainResult Describe(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ServiceDescribe, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Action {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "action";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ActionOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Submit(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ActionSubmit, Cap, 0u, req, dst);
+        }
+        public DomainResult Take(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ActionTake, Cap, 0u, req, dst);
+        }
+        public DomainResult Respond(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ActionRespond, Cap, 0u, req, dst);
+        }
+        public DomainResult Cancel(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ActionCancel, Cap, 0u, req, dst);
+        }
+        public DomainResult CancelSet(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ActionCancelSet, Cap, 0u, req, dst);
+        }
+        public DomainResult Describe(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ActionDescribe, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Parameter {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "parameter";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ParameterOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Declare(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ParameterDeclare, Cap, 0u, req, dst);
+        }
+        public DomainResult Undeclare(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ParameterUndeclare, Cap, 0u, req, dst);
+        }
+        public DomainResult Exists(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ParameterExists, Cap, 0u, req, dst);
+        }
+        public DomainResult Get(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ParameterGet, Cap, 0u, req, dst);
+        }
+        public DomainResult Set(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ParameterSet, Cap, 0u, req, dst);
+        }
+        public DomainResult SetAtomic(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ParameterSetAtomic, Cap, 0u, req, dst);
+        }
+        public DomainResult List(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ParameterList, Cap, 0u, req, dst);
+        }
+        public DomainResult Search(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ParameterSearch, Cap, 0u, req, dst);
+        }
+        public DomainResult Take(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ParameterTake, Cap, 0u, req, dst);
+        }
+        public DomainResult Respond(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ParameterRespond, Cap, 0u, req, dst);
+        }
+        public DomainResult Describe(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ParameterDescribe, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class TransformBuffer {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "transform";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TransformOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Publish(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TransformPublish, Cap, 0u, req, dst);
+        }
+        public DomainResult Lookup(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TransformLookup, Cap, 0u, req, dst);
+        }
+        public DomainResult Velocity(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TransformVelocity, Cap, 0u, req, dst);
+        }
+        public DomainResult Available(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TransformAvailable, Cap, 0u, req, dst);
+        }
+        public DomainResult Submit(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TransformSubmit, Cap, 0u, req, dst);
+        }
+        public DomainResult Take(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TransformTake, Cap, 0u, req, dst);
+        }
+        public DomainResult Cancel(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TransformCancel, Cap, 0u, req, dst);
+        }
+        public DomainResult Clear(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TransformClear, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Lifecycle {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "lifecycle";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.LifecycleOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult State(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.LifecycleState, Cap, 0u, req, dst);
+        }
+        public DomainResult Transitions(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.LifecycleTransitions, Cap, 0u, req, dst);
+        }
+        public DomainResult Submit(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.LifecycleSubmit, Cap, 0u, req, dst);
+        }
+        public DomainResult Take(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.LifecycleTake, Cap, 0u, req, dst);
+        }
+        public DomainResult Respond(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.LifecycleRespond, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Clock {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "clock";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Create(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ClockCreate, Cap, 0u, req, dst);
+        }
+        public DomainResult Read(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ClockRead, Cap, 0u, req, dst);
+        }
+        public DomainResult Update(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ClockUpdate, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Timer {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "timer";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Create(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TimerCreate, Cap, 0u, req, dst);
+        }
+        public DomainResult Take(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TimerTake, Cap, 0u, req, dst);
+        }
+        public DomainResult Reset(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TimerReset, Cap, 0u, req, dst);
+        }
+        public DomainResult Cancel(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.TimerCancel, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Rate {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "wait";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Create(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.WaitCreate, Cap, 0u, req, dst);
+        }
+        public DomainResult Add(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.WaitAdd, Cap, 0u, req, dst);
+        }
+        public DomainResult Poll(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.WaitPoll, Cap, 0u, req, dst);
+        }
+        public DomainResult Acknowledge(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.WaitAcknowledge, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class WaitSet {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "wait";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Create(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.WaitCreate, Cap, 0u, req, dst);
+        }
+        public DomainResult Add(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.WaitAdd, Cap, 0u, req, dst);
+        }
+        public DomainResult Remove(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.WaitRemove, Cap, 0u, req, dst);
+        }
+        public DomainResult Poll(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.WaitPoll, Cap, 0u, req, dst);
+        }
+        public DomainResult Acknowledge(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.WaitAcknowledge, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class QoS {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "qos";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Describe(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.QosDescribe, Cap, 0u, req, dst);
+        }
+        public DomainResult LivelinessAssert(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.QosLivelinessAssert, Cap, 0u, req, dst);
+        }
+        public DomainResult AcknowledgementsWait(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.QosAcknowledgementsWait, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Logger {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "log";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Emit(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.LogEmit, Cap, 0u, req, dst);
+        }
+        public DomainResult DiagnosticRead(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.DiagnosticRead, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Control {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "control";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ControlOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Submit(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ControlSubmit, Cap, 0u, req, dst);
+        }
+        public DomainResult Sample(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ControlSample, Cap, 0u, req, dst);
+        }
+        public DomainResult Result(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ControlResult, Cap, 0u, req, dst);
+        }
+        public DomainResult Stop(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ControlStop, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Sensor {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "sensor";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.SensorOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Describe(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.SensorDescribe, Cap, 0u, req, dst);
+        }
+        public DomainResult Take(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.SensorTake, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Device {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "device";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.DeviceOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Describe(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.DeviceDescribe, Cap, 0u, req, dst);
+        }
+        public DomainResult Submit(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.DeviceSubmit, Cap, 0u, req, dst);
+        }
+        public DomainResult Result(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.DeviceResult, Cap, 0u, req, dst);
+        }
+        public DomainResult Stop(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.DeviceStop, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Driver {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "driver";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Connect(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.DriverConnect, Cap, 0u, req, dst);
+        }
+        public DomainResult Describe(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.DriverDescribe, Cap, 0u, req, dst);
+        }
+        public DomainResult Submit(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.DriverSubmit, Cap, 0u, req, dst);
+        }
+        public DomainResult Result(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.DriverResult, Cap, 0u, req, dst);
+        }
+        public DomainResult Disconnect(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.DriverDisconnect, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Artifact {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "artifact";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ArtifactOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Begin(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ArtifactBegin, Cap, 0u, req, dst);
+        }
+        public DomainResult Append(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ArtifactAppend, Cap, 0u, req, dst);
+        }
+        public DomainResult Commit(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ArtifactCommit, Cap, 0u, req, dst);
+        }
+        public DomainResult Publish(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ArtifactPublish, Cap, 0u, req, dst);
+        }
+        public DomainResult Read(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ArtifactRead, Cap, 0u, req, dst);
+        }
+        public DomainResult Receipt(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ArtifactReceipt, Cap, 0u, req, dst);
+        }
+        public DomainResult Status(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ArtifactStatus, Cap, 0u, req, dst);
+        }
+        public DomainResult Describe(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ArtifactDescribe, Cap, 0u, req, dst);
+        }
+        public DomainResult Abort(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ArtifactAbort, Cap, 0u, req, dst);
+        }
+        public DomainResult Remove(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ArtifactRemove, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Recording {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "recording";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.RecordingOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Append(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.RecordingAppend, Cap, 0u, req, dst);
+        }
+        public DomainResult Checkpoint(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.RecordingCheckpoint, Cap, 0u, req, dst);
+        }
+        public DomainResult Stop(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.RecordingStop, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class Replay {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "replay";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Open(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ReplayOpen, Cap, 0u, req, dst);
+        }
+        public DomainResult Read(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ReplayRead, Cap, 0u, req, dst);
+        }
+        public DomainResult Seek(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ReplaySeek, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class ModuleCall {
+        public ulong Cap; public ulong Handle; public ulong Generation; public ulong Seq;
+        public static string Domain => "module_call";
+        public ulong NextSeq() => ++Seq;
+        public DomainResult Submit(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ModuleCallSubmit, Cap, 0u, req, dst);
+        }
+        public DomainResult Take(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ModuleCallTake, Cap, 0u, req, dst);
+        }
+        public DomainResult Respond(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ModuleCallRespond, Cap, 0u, req, dst);
+        }
+        public DomainResult Result(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ModuleCallResult, Cap, 0u, req, dst);
+        }
+        public DomainResult Acknowledge(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ModuleCallAcknowledge, Cap, 0u, req, dst);
+        }
+        public DomainResult Cancel(byte[] req, byte[] dst) {
+            return DomainCall.Invoke(Scene.ModuleCallCancel, Cap, 0u, req, dst);
+        }
+    }
+    public sealed class DomainResult { public uint Status; public ulong Written; public ulong Capability; public bool Ok => Status == 0u; }
+    internal static class DomainCall {
+        internal delegate uint RawOp(ulong a0, uint a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
+        internal static DomainResult Invoke(RawOp fn, ulong cap, uint mem, byte[] req, byte[] dst) {
+            int sLen = req == null ? 0 : req.Length; int dLen = dst == null ? 0 : dst.Length;
+            System.IntPtr sPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen));
+            System.IntPtr dPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen));
+            System.IntPtr wPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8);
+            try {
+                if (sLen > 0) System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen);
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L);
+                uint st = fn(cap, mem, (ulong)sPtr.ToInt64(), (ulong)sLen, (ulong)dPtr.ToInt64(), (ulong)dLen, (ulong)wPtr.ToInt64());
+                ulong wr = (ulong)System.Runtime.InteropServices.Marshal.ReadInt64(wPtr);
+                if (st == 0u && dLen > 0 && wr > 0u) System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, (int)System.Math.Min((ulong)dLen, wr));
+                return new DomainResult { Status = st, Written = wr };
+            } finally {
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr); System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr); System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr);
+            }
+        }
     }
 }

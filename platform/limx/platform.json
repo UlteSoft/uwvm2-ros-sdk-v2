@@ -1,6 +1,6 @@
 {
   "id": "limx",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.limx.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -34,5 +34,132 @@
         "sha256": "8762c752bab0227f2027e0dc60141117e5f3814c9d722c8485febc74d53668bf"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.limx.v1",
+    "default_version": 65536,
+    "default_profile_id": 1313700722,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 2,
+    "wire_type_count": 1,
+    "official_record_count": 18,
+    "official_constant_count": 13,
+    "route_count": 6,
+    "route_sample_count": 6,
+    "feedback_route_count": 2,
+    "command_route_count": 4,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "PointFoot::getInstance",
+      "PointFoot::init",
+      "PointFoot::subscribeRobotState",
+      "PointFoot::publishRobotCmd",
+      "PointFoot::subscribeImuData",
+      "PointFoot::subscribeSensorJoy",
+      "PointFoot::subscribeDiagnosticValue",
+      "PointFoot::getMotorNumber",
+      "WheeledBiped::init",
+      "WheeledBiped::publishRobotCmd",
+      "WheeledBiped::subscribeRobotState",
+      "Humanoid::init",
+      "Humanoid::publishRobotCmd",
+      "Humanoid::subscribeRobotState",
+      "HeightEstimate::Subscribe",
+      "SafetyGuard::CheckLimits"
+    ],
+    "native_groups": [
+      "limxsdk",
+      "limxsdk::msg::perception_msgs"
+    ],
+    "official_api": {
+      "source_kind": "official_vendor_and_ros_specs",
+      "total_records": 18,
+      "catalog_record_count": 18,
+      "cdr_record_count": 0,
+      "total_constants": 13,
+      "total_routes": 6,
+      "services_count": 0,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "limxsdk",
+        "limxsdk::msg::perception_msgs"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "xml/robot.xml",
+      "joint": "hip_L_Joint",
+      "actuator": "hip_L_Joint",
+      "actuation": "actuator",
+      "nq": 13,
+      "nv": 12,
+      "nu": 6,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 164426,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "LimX Dynamics Tron1 / PointFoot C++ & ROS2 SDK",
+      "protocol": "UDP LowLevel + ROS1/ROS2",
+      "dof": 12,
+      "control_hz": 1000,
+      "enums": [
+        "LIMX_MODE_IDLE",
+        "LIMX_MODE_STAND",
+        "LIMX_MODE_WALK",
+        "LIMX_MODE_DAMPING",
+        "LIMX_MOTOR_KP_ACTIVE",
+        "LIMX_PERCEPT_FLAT",
+        "LIMX_PERCEPT_STAIRS",
+        "LIMX_IMU_CALIB_OK"
+      ],
+      "records": [
+        "LimxLocomotionModeCmd",
+        "LimxPointFootMotorCmd",
+        "LimxSensorCalibCmd",
+        "LimxDiagnosticTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "LimxStandLifecycleClient",
+          "method": "switch_locomotion_mode",
+          "record": "LimxLocomotionModeCmd",
+          "route_kind": "command",
+          "upstream_api": "limxsdk::PointFoot::subscribeRobotCmd / switchMode"
+        },
+        {
+          "class": "LimxLowLevelMotorClient",
+          "method": "publish_robot_cmd",
+          "record": "LimxPointFootMotorCmd",
+          "route_kind": "command",
+          "upstream_api": "limxsdk::PointFoot::publishRobotCmd"
+        },
+        {
+          "class": "LimxImuCalibrationClient",
+          "method": "trigger_perception_and_calib",
+          "record": "LimxSensorCalibCmd",
+          "route_kind": "command",
+          "upstream_api": "limxsdk::msg::perception_msgs::HeightEstimateCmd"
+        },
+        {
+          "class": "LimxDiagnosticTelemetryClient",
+          "method": "decode_height_and_diag",
+          "record": "LimxDiagnosticTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "limxsdk::msg::perception_msgs::HeightEstimateResult"
+        }
+      ]
+    }
   }
 }

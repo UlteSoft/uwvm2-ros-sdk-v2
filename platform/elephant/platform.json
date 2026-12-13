@@ -1,6 +1,6 @@
 {
   "id": "elephant",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.elephant.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -34,5 +34,178 @@
         "sha256": "4126837fed94e7f5ef94f448706c02b225128a006b0780f748065fa9ed4f92bc"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.elephant.v1",
+    "default_version": 0,
+    "default_profile_id": 4148910398,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 43,
+    "wire_type_count": 196,
+    "official_record_count": 196,
+    "official_constant_count": 130,
+    "route_count": 12161,
+    "route_sample_count": 16,
+    "feedback_route_count": 2489,
+    "command_route_count": 9672,
+    "rt_op_count": 0,
+    "native_method_count": 5187,
+    "native_methods": [
+      "ChassisControl/close",
+      "ChassisControl/get_base_version",
+      "ChassisControl/get_power_voltage",
+      "ChassisControl/get_ultrasonic_value",
+      "ChassisControl/go_back",
+      "ChassisControl/go_straight",
+      "ChassisControl/open",
+      "ChassisControl/set_color",
+      "ChassisControl/stop",
+      "ChassisControl/turn_left",
+      "ChassisControl/turn_right",
+      "CommandGenerator/check_python_version",
+      "CommandGenerator/crc_check",
+      "CommandGenerator/focus_all_servos",
+      "CommandGenerator/focus_servo",
+      "CommandGenerator/get_angles",
+      "CommandGenerator/get_basic_input",
+      "CommandGenerator/get_basic_version",
+      "CommandGenerator/get_coords",
+      "CommandGenerator/get_digital_input",
+      "CommandGenerator/get_encoder",
+      "CommandGenerator/get_encoders",
+      "CommandGenerator/get_error_information",
+      "CommandGenerator/get_joint_max_angle",
+      "CommandGenerator/get_joint_min_angle",
+      "CommandGenerator/get_servo_data",
+      "CommandGenerator/get_ssid_pwd",
+      "CommandGenerator/get_system_version",
+      "CommandGenerator/get_tof_distance",
+      "CommandGenerator/is_all_servo_enable",
+      "CommandGenerator/is_in_position",
+      "CommandGenerator/is_moving",
+      "CommandGenerator/is_paused",
+      "CommandGenerator/is_power_on",
+      "CommandGenerator/is_servo_enable",
+      "CommandGenerator/jog_angle",
+      "CommandGenerator/jog_coord",
+      "CommandGenerator/jog_increment",
+      "CommandGenerator/joint_brake",
+      "CommandGenerator/pause",
+      "CommandGenerator/power_off",
+      "CommandGenerator/power_on",
+      "CommandGenerator/release_all_servos",
+      "CommandGenerator/release_servo",
+      "CommandGenerator/resume",
+      "CommandGenerator/send_angle",
+      "CommandGenerator/send_angles",
+      "CommandGenerator/send_coord",
+      "CommandGenerator/send_coords",
+      "CommandGenerator/set_basic_output",
+      "CommandGenerator/set_color",
+      "CommandGenerator/set_digital_output",
+      "CommandGenerator/set_encoder",
+      "CommandGenerator/set_encoders",
+      "CommandGenerator/set_encoders_drag",
+      "CommandGenerator/set_gripper_calibration",
+      "CommandGenerator/set_gripper_state",
+      "CommandGenerator/set_gripper_value",
+      "CommandGenerator/set_server_port",
+      "CommandGenerator/set_servo_calibration",
+      "CommandGenerator/set_servo_data",
+      "CommandGenerator/set_ssid_pwd",
+      "CommandGenerator/stop",
+      "ConveyorAPI/close"
+    ],
+    "native_groups": [
+      "vendor_native"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 196,
+      "catalog_record_count": 196,
+      "cdr_record_count": 0,
+      "total_constants": 130,
+      "total_routes": 12161,
+      "services_count": 43,
+      "actions_count": 1,
+      "native_method_count": 5187,
+      "rt_op_count": 0,
+      "native_groups": [
+        "vendor_native"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "mycobot_pro/mycobotpro450_gazebo/config/mycobot_pro_450_force_gripper.urdf",
+      "joint": "joint1",
+      "actuator": "",
+      "actuation": "urdf-joint-effort",
+      "nq": 12,
+      "nv": 12,
+      "nu": 0,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 769,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Elephant Robotics MyCobot / MyArm SDK",
+      "protocol": "Serial Binary + ROS1",
+      "dof": 6,
+      "control_hz": 100,
+      "enums": [
+        "MYCOBOT_POWER_OFF",
+        "MYCOBOT_POWER_ON",
+        "MYCOBOT_SERVO_FOCUS_ALL",
+        "MYCOBOT_GRIPPER_OPEN",
+        "MYCOBOT_GRIPPER_CLOSE",
+        "MYARM_PUMP_OFF",
+        "MYARM_PUMP_ON",
+        "MYCOBOT_FRESH_MODE_RT"
+      ],
+      "records": [
+        "MyCobotPowerModeCmd",
+        "MyCobotAnglesSpeedCmd",
+        "MyCobotGripperIoCmd",
+        "MyCobotStatusTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "MyCobotPowerServoClient",
+          "method": "power_on_and_enable_fresh_mode",
+          "record": "MyCobotPowerModeCmd",
+          "route_kind": "command",
+          "upstream_api": "MyCobot::power_on / set_fresh_mode"
+        },
+        {
+          "class": "MyCobotJointAnglesClient",
+          "method": "send_joint_angles",
+          "record": "MyCobotAnglesSpeedCmd",
+          "route_kind": "command",
+          "upstream_api": "MyCobot::send_angles / send_angle"
+        },
+        {
+          "class": "MyCobotGripperPumpClient",
+          "method": "control_gripper_and_pump",
+          "record": "MyCobotGripperIoCmd",
+          "route_kind": "command",
+          "upstream_api": "MyCobot::set_gripper_value / pump_control"
+        },
+        {
+          "class": "MyCobotStatusTelemetryClient",
+          "method": "decode_pump_and_servo_state",
+          "record": "MyCobotStatusTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "myarm_communication::MyArmPumpStatus"
+        }
+      ]
+    }
   }
 }

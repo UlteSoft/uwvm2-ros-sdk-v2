@@ -1,23 +1,31 @@
-# fourier read-only observations
+# fourier Platform Interfaces and All-Language Wrappers
 
 `simulator_pub_msg`. Decode the complete Fourier Aurora MuJoCo simulator feedback message including its LCM fingerprint, signed motor count and big-endian joint and contact values.
 
-Supply the big-endian LCM message body, starting at the eight-byte type fingerprint. The accessors are `read_timestamp`, `read_q`, `read_q_dot`, `read_lf_touch`, `read_rf_touch`.
+Supply the big-endian LCM message body, starting at the eight-byte type fingerprint. Field accessors are `read_timestamp`, `read_q`, `read_q_dot`, `read_lf_touch`, `read_rf_touch`; all 33 SDK languages also provide bidirectional `ObservationRecord`, `DriverEnvelope`, 48-byte 2-page `AGP\1` attachment paging, WasmMTE-safe `RobotClient` host bindings, and vendor-authentic multi-subsystem wrappers.
 
-C applications include `<uwrosv2/fourier/observation.h>` and use the `uwrosv2_fourier_` function prefix.
-C++98 and later include `<uwrosv2/fourier/observation.hpp>` and use namespace `uwrosv2::fourier`.
-C takes an output pointer and C++ takes an output reference. Both write the value on success. The Rust crate `wros_observation` returns `Option<T>`.
-JS and TypeScript import the accessors from `uwrosv2/platform/fourier/observation` and pass a Uint8Array. Invalid records return undefined. The 64-bit integer fields return bigint.
-In the AssemblyScript bounded-driver profile, pass a staged request length or set the final argument to true to read the last successful driver reply. Each successful accessor returns true and sets the exported field value.
-The standalone WAT library at `include/u2rosv2/platform/fourier/wat/observation.wat` exports its memory and the named functions. Supply the input address, length, optional array index and output address. A return value of 1 stores the field at its original width in little-endian order.
+- **Host Extension Module**: `uwvm_ros_v2.platform_extension.fourier.v1` (default version `v262401`, default profile `2370013281`)
+- **Vendor Domain SDK Spec**: `Fourier Intelligence Aurora GR-1 / GR-2 SDK` / `LCM Big-Endian Wire + ROS2 XCDR1` (`32` DOF @ `500` Hz)
+- **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (joint `left_hip_pitch_joint`, actuator `left_hip_pitch_link`, `actuator`, `nq=30 nv=29 nu=23`, `288B` submit / `40B` result / reject status `13`)
+- **4 Typed 24-Byte LE Domain Records**: `FourierFsmStateCmd`, `FourierWholeBodyPdCmd`, `FourierDexHandCmd`, `FourierAuroraTelemetry`
+- **4 Vendor Subsystem Clients**: `FourierFsmLifecycleClient.set_aurora_fsm_state`, `FourierWholeBodyPdClient.set_joint_pd_command`, `FourierDexHandClient.set_dex_hand_fingers`, `FourierAuroraTelemetryClient.decode_aurora_state`
+- **100% Official API Parity**: `45` wire types, `107` profiles, `45` official records, `13` official constants, `7172` routes (`229` feedback / `6943` command), `0` RT ops, `16` native methods (e.g. `AuroraClient::Init`, `AuroraClient::SetFsmState`, `AuroraClient::GetFsmState`, `AuroraClient::SetVelocityCommand`)
+- **Wire Codec Operations**: `wire.encode` / `wire.decode` with 24-byte `AGP\1` attachment paging
+- **C / C++**: `<uwrosv2/fourier/robot.h>` (`uwrosv2_fourier_*`) and `<uwrosv2/fourier/robot.hpp>` (`uwrosv2::fourier`)
+- **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.
+- **JS / TypeScript**: `uwrosv2/platform/fourier/observation` and `uwrosv2/platform/fourier/robot` (`Uint8Array`, `bigint`, `wros.addressOf`).
+- **AssemblyScript / WAT**: `uwrosv2/platform/fourier/robot` (Memory64 WasmMTE) and `include/u2rosv2/platform/fourier/wat/robot.wat` alongside `observation.ts` / `observation.wat`.
+- **All 33 Languages**: C, C++, ObjC, ObjC++, Rust, Zig, Odin, D, Nim, Fortran, Pascal, Ada, MoonBit, Swift, Go, TinyGo, Java, Kotlin, C#, F#, Visual Basic, AssemblyScript, JavaScript, TypeScript, Python, WAT, Common Lisp, Lua, Perl, PHP, GNU R, Ruby, and Tcl.
 
-## Run the example
+## Build and Run (Xmake & Python)
 
-Install `--platform fourier` and the selected language. Copy `examples/fourier/<language>` into a user project and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`.
-Run `xmake build` and `xmake test -j1`. The guest reads constructed offline samples and checks field values and truncated input.
+Install `--platform fourier` and the desired language, copy `examples/fourier/<language>` to a working directory, and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`:
 
-## Upstream definitions
+- **Official Xmake**: `xmake f -y && xmake build && xmake test -j1` (uses canonical `set_wros_*()` controls in `tools/xmake/ros.lua`)
+- **Normative Python**: `python3 build.py configure && python3 build.py build && python3 build.py test` (delegates to `$UWVM_ROS_SDK_ROOT/tools/xmake/wros_build.py`)
+
+## Upstream Definitions
 
 - [sim/mujoco/simulator_pub_msg.py](https://github.com/FFTAI/fourier_aurora_sdk/blob/b434869719ae256d02d8285e88ea2b22c1515602/sim/mujoco/simulator_pub_msg.py)
 
-The platform.json manifest records each source revision and file SHA-256.
+The `platform.json` manifest records each source revision, SHA-256, and platform extension contract metadata.

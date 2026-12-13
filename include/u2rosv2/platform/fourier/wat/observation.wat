@@ -23,6 +23,53 @@
       (br_if $bytes (i32.lt_u (local.get $i) (local.get $width))))
     (local.get $result))
 
+  ;; Validates RFC 3629 UTF-8 over [ptr, ptr + len); when forbid_nul != 0, rejects 0x00 bytes.
+  (func $obs_utf8 (param $ptr i32) (param $len i32) (param $forbid_nul i32) (result i32)
+    (local $i i32) (local $rem i32) (local $b i32) (local $b1 i32) (local $b2 i32) (local $b3 i32)
+    (block $fail
+      (loop $step
+        (if (i32.ge_u (local.get $i) (local.get $len)) (then (return (i32.const 1))))
+        (local.set $rem (i32.sub (local.get $len) (local.get $i)))
+        (local.set $b (i32.load8_u (i32.add (local.get $ptr) (local.get $i))))
+        (if (i32.lt_u (local.get $b) (i32.const 0x80))
+          (then
+            (if (i32.and (local.get $forbid_nul) (i32.eqz (local.get $b))) (then (br $fail)))
+            (local.set $i (i32.add (local.get $i) (i32.const 1)))
+            (br $step)))
+        (if (i32.and (i32.ge_u (local.get $b) (i32.const 0xc2)) (i32.le_u (local.get $b) (i32.const 0xdf)))
+          (then
+            (br_if $fail (i32.lt_u (local.get $rem) (i32.const 2)))
+            (local.set $b1 (i32.load8_u (i32.add (local.get $ptr) (i32.add (local.get $i) (i32.const 1)))))
+            (br_if $fail (i32.ne (i32.and (local.get $b1) (i32.const 0xc0)) (i32.const 0x80)))
+            (local.set $i (i32.add (local.get $i) (i32.const 2)))
+            (br $step)))
+        (if (i32.and (i32.ge_u (local.get $b) (i32.const 0xe0)) (i32.le_u (local.get $b) (i32.const 0xef)))
+          (then
+            (br_if $fail (i32.lt_u (local.get $rem) (i32.const 3)))
+            (local.set $b1 (i32.load8_u (i32.add (local.get $ptr) (i32.add (local.get $i) (i32.const 1)))))
+            (local.set $b2 (i32.load8_u (i32.add (local.get $ptr) (i32.add (local.get $i) (i32.const 2)))))
+            (br_if $fail (i32.ne (i32.and (local.get $b1) (i32.const 0xc0)) (i32.const 0x80)))
+            (br_if $fail (i32.ne (i32.and (local.get $b2) (i32.const 0xc0)) (i32.const 0x80)))
+            (if (i32.and (i32.eq (local.get $b) (i32.const 0xe0)) (i32.lt_u (local.get $b1) (i32.const 0xa0))) (then (br $fail)))
+            (if (i32.and (i32.eq (local.get $b) (i32.const 0xed)) (i32.ge_u (local.get $b1) (i32.const 0xa0))) (then (br $fail)))
+            (local.set $i (i32.add (local.get $i) (i32.const 3)))
+            (br $step)))
+        (if (i32.and (i32.ge_u (local.get $b) (i32.const 0xf0)) (i32.le_u (local.get $b) (i32.const 0xf4)))
+          (then
+            (br_if $fail (i32.lt_u (local.get $rem) (i32.const 4)))
+            (local.set $b1 (i32.load8_u (i32.add (local.get $ptr) (i32.add (local.get $i) (i32.const 1)))))
+            (local.set $b2 (i32.load8_u (i32.add (local.get $ptr) (i32.add (local.get $i) (i32.const 2)))))
+            (local.set $b3 (i32.load8_u (i32.add (local.get $ptr) (i32.add (local.get $i) (i32.const 3)))))
+            (br_if $fail (i32.ne (i32.and (local.get $b1) (i32.const 0xc0)) (i32.const 0x80)))
+            (br_if $fail (i32.ne (i32.and (local.get $b2) (i32.const 0xc0)) (i32.const 0x80)))
+            (br_if $fail (i32.ne (i32.and (local.get $b3) (i32.const 0xc0)) (i32.const 0x80)))
+            (if (i32.and (i32.eq (local.get $b) (i32.const 0xf0)) (i32.lt_u (local.get $b1) (i32.const 0x90))) (then (br $fail)))
+            (if (i32.and (i32.eq (local.get $b) (i32.const 0xf4)) (i32.gt_u (local.get $b1) (i32.const 0x8f))) (then (br $fail)))
+            (local.set $i (i32.add (local.get $i) (i32.const 4)))
+            (br $step)))
+        (br $fail)))
+    (i32.const 0))
+
   ;; Returns next offset (-1 on error), saved count, selected bits, and a hit flag.
   (func $obs_field (param $p i32) (param $size i64) (param $pos i64)
     (param $width i32) (param $repeat i32) (param $kind i32) (param $saved i64)
@@ -60,6 +107,10 @@
               (br_if $bad (i64.eqz (local.get $bytes)))
               (br_if $bad (i32.load8_u (i32.add (local.get $p)
                   (i32.wrap_i64 (i64.sub (local.get $pos) (i64.const 1))))))))
+            (br_if $bad (i32.eqz (call $obs_utf8
+              (i32.add (local.get $p) (i32.wrap_i64 (i64.sub (local.get $pos) (local.get $bytes))))
+              (i32.sub (i32.wrap_i64 (local.get $bytes)) (local.get $cdr))
+              (local.get $cdr))))
             (local.set $count (i64.sub (local.get $count) (i64.const 1)))
             (br $strings))))
         (else (if (i64.ne (local.get $count) (i64.const 0)) (then
@@ -174,8 +225,7 @@
       (br_if $bad (i64.lt_s (local.get $pos) (i64.const 0)))
       (if (local.get $hit) (then (local.set $found (i32.const 1)) (local.set $bits (local.get $v))))
       (br_if $bad (i32.eqz (local.get $found)))
-      (if (i64.ne (local.get $size) (local.get $pos)) (then
-        (br_if $bad (i64.ne (i64.sub (local.get $size) (local.get $pos)) (local.get $tail)))))
+      (br_if $bad (i64.ne (i64.sub (local.get $size) (local.get $pos)) (local.get $tail)))
       (if (i64.ne (local.get $tail) (i64.const 0)) (then
         (br_if $bad (i64.ne (local.get $tail) (i64.and (i64.sub (i64.const 0) (local.get $pos)) (i64.const 3))))))
       (return (i32.const 1) (local.get $bits)))

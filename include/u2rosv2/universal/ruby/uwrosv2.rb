@@ -3,4 +3,656 @@ module UwRosV2
   MODULE = "uwvm_ros_v2"
   STATUS = { success: 0, io: 5, bad_handle: 9, again: 11, no_memory: 12, denied: 13, conflict: 17, invalid: 22, too_large: 90, unsupported: 95, timeout: 110, cancelled: 125 }.freeze
   OPERATIONS = ["abi", "action.cancel", "action.cancel.set", "action.describe", "action.open", "action.respond", "action.submit", "action.take", "artifact.abort", "artifact.append", "artifact.begin", "artifact.commit", "artifact.describe", "artifact.open", "artifact.publish", "artifact.read", "artifact.receipt", "artifact.remove", "artifact.status", "bridge.create", "bridge.describe", "bridge.start", "bridge.stop", "buffer.create", "buffer.describe", "buffer.read", "buffer.seal", "buffer.write", "capability.close", "capability.open", "capability.revoke", "clock.create", "clock.read", "clock.update", "communication.open.cancel", "communication.open.take", "context.describe", "context.open", "context.shutdown", "control.open", "control.result", "control.sample", "control.stop", "control.submit", "device.describe", "device.open", "device.result", "device.stop", "device.submit", "diagnostic.read", "driver.connect", "driver.describe", "driver.disconnect", "driver.result", "driver.submit", "event.stream.close", "event.stream.open", "event.stream.poll", "graph.snapshot", "graph.watch", "guard.create", "guard.take", "guard.trigger", "lifecycle.open", "lifecycle.respond", "lifecycle.state", "lifecycle.submit", "lifecycle.take", "lifecycle.transitions", "log.emit", "media.close", "media.open", "media.submit", "media.take", "model.cancel", "model.describe", "model.open", "model.submit", "model.take", "module.call.acknowledge", "module.call.cancel", "module.call.respond", "module.call.result", "module.call.submit", "module.call.take", "module.describe", "module.exports", "module.group", "module.importers", "module.imports", "module.permission.report", "node.describe", "node.open", "parameter.declare", "parameter.describe", "parameter.exists", "parameter.get", "parameter.list", "parameter.open", "parameter.respond", "parameter.search", "parameter.set", "parameter.set.atomic", "parameter.take", "parameter.undeclare", "permission.report", "proposal.accept", "proposal.capture", "proposal.publish", "proposal.read", "qos.acknowledgements.wait", "qos.describe", "qos.liveliness.assert", "recording.append", "recording.checkpoint", "recording.open", "recording.stop", "replay.open", "replay.read", "replay.seek", "request.describe", "request.release", "resource.close", "sensor.describe", "sensor.open", "sensor.take", "service.abandon", "service.acknowledge", "service.available", "service.describe", "service.open", "service.release", "service.reserve", "service.respond", "service.submit", "service.take", "timer.cancel", "timer.create", "timer.reset", "timer.take", "topic.acknowledge", "topic.describe", "topic.open", "topic.publish", "topic.release", "topic.reserve", "topic.take", "transform.available", "transform.cancel", "transform.clear", "transform.lookup", "transform.open", "transform.publish", "transform.submit", "transform.take", "transform.velocity", "type.describe", "vm.describe", "wait.acknowledge", "wait.add", "wait.create", "wait.poll", "wait.remove"].freeze
+  DOMAIN_COUNT = 38
+  OPERATION_COUNT = 163
+  STATUS_COUNT = 12
+  SCHEMA_COUNT = 87
+  DOMAINS_SET = { "action" => true, "artifact" => true, "bridge" => true, "buffer" => true, "capability" => true, "clock" => true, "communication" => true, "context" => true, "control" => true, "device" => true, "diagnostic" => true, "driver" => true, "event" => true, "graph" => true, "guard" => true, "lifecycle" => true, "log" => true, "media" => true, "model" => true, "module_call" => true, "modules" => true, "node" => true, "parameter" => true, "permission" => true, "proposal" => true, "qos" => true, "recording" => true, "replay" => true, "request" => true, "resource" => true, "sensor" => true, "service" => true, "timer" => true, "topic" => true, "transform" => true, "types" => true, "vm" => true, "wait" => true }.freeze
+  OPS_SET = { "abi" => true, "action.cancel" => true, "action.cancel.set" => true, "action.describe" => true, "action.open" => true, "action.respond" => true, "action.submit" => true, "action.take" => true, "artifact.abort" => true, "artifact.append" => true, "artifact.begin" => true, "artifact.commit" => true, "artifact.describe" => true, "artifact.open" => true, "artifact.publish" => true, "artifact.read" => true, "artifact.receipt" => true, "artifact.remove" => true, "artifact.status" => true, "bridge.create" => true, "bridge.describe" => true, "bridge.start" => true, "bridge.stop" => true, "buffer.create" => true, "buffer.describe" => true, "buffer.read" => true, "buffer.seal" => true, "buffer.write" => true, "capability.close" => true, "capability.open" => true, "capability.revoke" => true, "clock.create" => true, "clock.read" => true, "clock.update" => true, "communication.open.cancel" => true, "communication.open.take" => true, "context.describe" => true, "context.open" => true, "context.shutdown" => true, "control.open" => true, "control.result" => true, "control.sample" => true, "control.stop" => true, "control.submit" => true, "device.describe" => true, "device.open" => true, "device.result" => true, "device.stop" => true, "device.submit" => true, "diagnostic.read" => true, "driver.connect" => true, "driver.describe" => true, "driver.disconnect" => true, "driver.result" => true, "driver.submit" => true, "event.stream.close" => true, "event.stream.open" => true, "event.stream.poll" => true, "graph.snapshot" => true, "graph.watch" => true, "guard.create" => true, "guard.take" => true, "guard.trigger" => true, "lifecycle.open" => true, "lifecycle.respond" => true, "lifecycle.state" => true, "lifecycle.submit" => true, "lifecycle.take" => true, "lifecycle.transitions" => true, "log.emit" => true, "media.close" => true, "media.open" => true, "media.submit" => true, "media.take" => true, "model.cancel" => true, "model.describe" => true, "model.open" => true, "model.submit" => true, "model.take" => true, "module.call.acknowledge" => true, "module.call.cancel" => true, "module.call.respond" => true, "module.call.result" => true, "module.call.submit" => true, "module.call.take" => true, "module.describe" => true, "module.exports" => true, "module.group" => true, "module.importers" => true, "module.imports" => true, "module.permission.report" => true, "node.describe" => true, "node.open" => true, "parameter.declare" => true, "parameter.describe" => true, "parameter.exists" => true, "parameter.get" => true, "parameter.list" => true, "parameter.open" => true, "parameter.respond" => true, "parameter.search" => true, "parameter.set" => true, "parameter.set.atomic" => true, "parameter.take" => true, "parameter.undeclare" => true, "permission.report" => true, "proposal.accept" => true, "proposal.capture" => true, "proposal.publish" => true, "proposal.read" => true, "qos.acknowledgements.wait" => true, "qos.describe" => true, "qos.liveliness.assert" => true, "recording.append" => true, "recording.checkpoint" => true, "recording.open" => true, "recording.stop" => true, "replay.open" => true, "replay.read" => true, "replay.seek" => true, "request.describe" => true, "request.release" => true, "resource.close" => true, "sensor.describe" => true, "sensor.open" => true, "sensor.take" => true, "service.abandon" => true, "service.acknowledge" => true, "service.available" => true, "service.describe" => true, "service.open" => true, "service.release" => true, "service.reserve" => true, "service.respond" => true, "service.submit" => true, "service.take" => true, "timer.cancel" => true, "timer.create" => true, "timer.reset" => true, "timer.take" => true, "topic.acknowledge" => true, "topic.describe" => true, "topic.open" => true, "topic.publish" => true, "topic.release" => true, "topic.reserve" => true, "topic.take" => true, "transform.available" => true, "transform.cancel" => true, "transform.clear" => true, "transform.lookup" => true, "transform.open" => true, "transform.publish" => true, "transform.submit" => true, "transform.take" => true, "transform.velocity" => true, "type.describe" => true, "vm.describe" => true, "wait.acknowledge" => true, "wait.add" => true, "wait.create" => true, "wait.poll" => true, "wait.remove" => true }.freeze
+  SCHEMAS_SET = { "action_cancel_item" => true, "action_cancel_response" => true, "action_cancel_selection" => true, "action_endpoint_state" => true, "action_event" => true, "action_goal_info" => true, "action_response" => true, "artifact_commit" => true, "artifact_member" => true, "bridge_binding" => true, "bridge_description" => true, "bridge_request" => true, "buffer_layout" => true, "buffer_ref" => true, "capacity" => true, "command" => true, "communication_creation_receipt" => true, "component_binding" => true, "component_description" => true, "component_request" => true, "control_opening" => true, "control_source" => true, "controller_ref" => true, "cycle_sample" => true, "delivery" => true, "delivery_reservation" => true, "device_description" => true, "diagnostic_counter" => true, "diagnostic_page" => true, "endpoint_info" => true, "endpoint_qos_profile" => true, "endpoint_request" => true, "event_record" => true, "execution_evidence" => true, "goal" => true, "inference" => true, "lifecycle_state" => true, "log_location" => true, "log_receipt" => true, "log_stamp" => true, "media_delivery" => true, "media_frame" => true, "media_plane" => true, "message" => true, "metadata" => true, "numeric_range" => true, "object_info" => true, "object_ref" => true, "observation" => true, "page" => true, "parameter_decision" => true, "parameter_descriptor" => true, "parameter_event" => true, "parameter_item" => true, "parameter_transaction" => true, "parameter_value" => true, "permission_page" => true, "permission_row" => true, "profile" => true, "proposal" => true, "proposal_capture_source" => true, "proposal_captured_buffer" => true, "provider_feature" => true, "qos_info" => true, "quaternion" => true, "ready_record" => true, "receipt" => true, "recording_buffer_item" => true, "recording_item" => true, "recording_message" => true, "recording_object" => true, "recording_receipt" => true, "replay_item" => true, "request_key" => true, "reservation_ref" => true, "resource_ref" => true, "sensor_state" => true, "source_ref" => true, "stamp" => true, "transform" => true, "transform_query" => true, "transition" => true, "vector" => true, "velocity" => true, "velocity_query" => true, "version_ref" => true, "watchdog_description" => true }.freeze
+  DOMAIN_OPS = { "action" => ["action.cancel", "action.cancel.set", "action.describe", "action.open", "action.respond", "action.submit", "action.take"], "artifact" => ["artifact.abort", "artifact.append", "artifact.begin", "artifact.commit", "artifact.describe", "artifact.open", "artifact.publish", "artifact.read", "artifact.receipt", "artifact.remove", "artifact.status"], "bridge" => ["bridge.create", "bridge.describe", "bridge.start", "bridge.stop"], "buffer" => ["buffer.create", "buffer.describe", "buffer.read", "buffer.seal", "buffer.write"], "capability" => ["abi", "capability.close", "capability.open", "capability.revoke"], "clock" => ["clock.create", "clock.read", "clock.update"], "communication" => ["communication.open.cancel", "communication.open.take"], "context" => ["context.describe", "context.open", "context.shutdown"], "control" => ["control.open", "control.result", "control.sample", "control.stop", "control.submit"], "device" => ["device.describe", "device.open", "device.result", "device.stop", "device.submit"], "diagnostic" => ["diagnostic.read"], "driver" => ["driver.connect", "driver.describe", "driver.disconnect", "driver.result", "driver.submit"], "event" => ["event.stream.close", "event.stream.open", "event.stream.poll"], "graph" => ["graph.snapshot", "graph.watch"], "guard" => ["guard.create", "guard.take", "guard.trigger"], "lifecycle" => ["lifecycle.open", "lifecycle.respond", "lifecycle.state", "lifecycle.submit", "lifecycle.take", "lifecycle.transitions"], "log" => ["log.emit"], "media" => ["media.close", "media.open", "media.submit", "media.take"], "model" => ["model.cancel", "model.describe", "model.open", "model.submit", "model.take"], "module_call" => ["module.call.acknowledge", "module.call.cancel", "module.call.respond", "module.call.result", "module.call.submit", "module.call.take"], "modules" => ["module.describe", "module.exports", "module.group", "module.importers", "module.imports", "module.permission.report"], "node" => ["node.describe", "node.open"], "parameter" => ["parameter.declare", "parameter.describe", "parameter.exists", "parameter.get", "parameter.list", "parameter.open", "parameter.respond", "parameter.search", "parameter.set", "parameter.set.atomic", "parameter.take", "parameter.undeclare"], "permission" => ["permission.report"], "proposal" => ["proposal.accept", "proposal.capture", "proposal.publish", "proposal.read"], "qos" => ["qos.acknowledgements.wait", "qos.describe", "qos.liveliness.assert"], "recording" => ["recording.append", "recording.checkpoint", "recording.open", "recording.stop"], "replay" => ["replay.open", "replay.read", "replay.seek"], "request" => ["request.describe", "request.release"], "resource" => ["resource.close"], "sensor" => ["sensor.describe", "sensor.open", "sensor.take"], "service" => ["service.abandon", "service.acknowledge", "service.available", "service.describe", "service.open", "service.release", "service.reserve", "service.respond", "service.submit", "service.take"], "timer" => ["timer.cancel", "timer.create", "timer.reset", "timer.take"], "topic" => ["topic.acknowledge", "topic.describe", "topic.open", "topic.publish", "topic.release", "topic.reserve", "topic.take"], "transform" => ["transform.available", "transform.cancel", "transform.clear", "transform.lookup", "transform.open", "transform.publish", "transform.submit", "transform.take", "transform.velocity"], "types" => ["type.describe"], "vm" => ["vm.describe"], "wait" => ["wait.acknowledge", "wait.add", "wait.create", "wait.poll", "wait.remove"] }.freeze
+  SCHEMA_FIELD_COUNTS = { "action_cancel_item" => 5, "action_cancel_response" => 1, "action_cancel_selection" => 1, "action_endpoint_state" => 9, "action_event" => 4, "action_goal_info" => 9, "action_response" => 5, "artifact_commit" => 5, "artifact_member" => 3, "bridge_binding" => 3, "bridge_description" => 8, "bridge_request" => 2, "buffer_layout" => 7, "buffer_ref" => 2, "capacity" => 3, "command" => 9, "communication_creation_receipt" => 6, "component_binding" => 2, "component_description" => 10, "component_request" => 4, "control_opening" => 4, "control_source" => 3, "controller_ref" => 2, "cycle_sample" => 8, "delivery" => 4, "delivery_reservation" => 6, "device_description" => 13, "diagnostic_counter" => 4, "diagnostic_page" => 3, "endpoint_info" => 7, "endpoint_qos_profile" => 2, "endpoint_request" => 7, "event_record" => 7, "execution_evidence" => 5, "goal" => 2, "inference" => 7, "lifecycle_state" => 3, "log_location" => 3, "log_receipt" => 6, "log_stamp" => 3, "media_delivery" => 5, "media_frame" => 8, "media_plane" => 4, "message" => 3, "metadata" => 7, "numeric_range" => 2, "object_info" => 7, "object_ref" => 3, "observation" => 5, "page" => 3, "parameter_decision" => 3, "parameter_descriptor" => 7, "parameter_event" => 6, "parameter_item" => 2, "parameter_transaction" => 4, "parameter_value" => 13, "permission_page" => 5, "permission_row" => 4, "profile" => 2, "proposal" => 5, "proposal_capture_source" => 4, "proposal_captured_buffer" => 2, "provider_feature" => 3, "qos_info" => 3, "quaternion" => 4, "ready_record" => 4, "receipt" => 5, "recording_buffer_item" => 8, "recording_item" => 4, "recording_message" => 5, "recording_object" => 4, "recording_receipt" => 6, "replay_item" => 4, "request_key" => 2, "reservation_ref" => 4, "resource_ref" => 2, "sensor_state" => 26, "source_ref" => 2, "stamp" => 3, "transform" => 6, "transform_query" => 5, "transition" => 4, "vector" => 3, "velocity" => 4, "velocity_query" => 7, "version_ref" => 3, "watchdog_description" => 7 }.freeze
+  def self.set_carrier(&blk); @carrier = blk; end
+  def self.call_record(op, cap = 0, req = ''); @carrier ? @carrier.call(op, cap, req) : [95, '']; end
+  def self.domain_op_count(d); (DOMAIN_OPS[d] || []).length; end
+  def self.domain_operations(d); DOMAIN_OPS[d] || []; end
+  def self.schema_field_count(s); SCHEMA_FIELD_COUNTS[s] || 0; end
+  module ActionDomain
+    def self.cancel(cap = 0, req = ''); UwRosV2.call_record('action.cancel', cap, req); end
+    def self.cancel_set(cap = 0, req = ''); UwRosV2.call_record('action.cancel.set', cap, req); end
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('action.describe', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('action.open', cap, req); end
+    def self.respond(cap = 0, req = ''); UwRosV2.call_record('action.respond', cap, req); end
+    def self.submit(cap = 0, req = ''); UwRosV2.call_record('action.submit', cap, req); end
+    def self.take(cap = 0, req = ''); UwRosV2.call_record('action.take', cap, req); end
+  end
+  module ArtifactDomain
+    def self.abort(cap = 0, req = ''); UwRosV2.call_record('artifact.abort', cap, req); end
+    def self.append(cap = 0, req = ''); UwRosV2.call_record('artifact.append', cap, req); end
+    def self.begin(cap = 0, req = ''); UwRosV2.call_record('artifact.begin', cap, req); end
+    def self.commit(cap = 0, req = ''); UwRosV2.call_record('artifact.commit', cap, req); end
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('artifact.describe', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('artifact.open', cap, req); end
+    def self.publish(cap = 0, req = ''); UwRosV2.call_record('artifact.publish', cap, req); end
+    def self.read(cap = 0, req = ''); UwRosV2.call_record('artifact.read', cap, req); end
+    def self.receipt(cap = 0, req = ''); UwRosV2.call_record('artifact.receipt', cap, req); end
+    def self.remove(cap = 0, req = ''); UwRosV2.call_record('artifact.remove', cap, req); end
+    def self.status(cap = 0, req = ''); UwRosV2.call_record('artifact.status', cap, req); end
+  end
+  module BridgeDomain
+    def self.create(cap = 0, req = ''); UwRosV2.call_record('bridge.create', cap, req); end
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('bridge.describe', cap, req); end
+    def self.start(cap = 0, req = ''); UwRosV2.call_record('bridge.start', cap, req); end
+    def self.stop(cap = 0, req = ''); UwRosV2.call_record('bridge.stop', cap, req); end
+  end
+  module BufferDomain
+    def self.create(cap = 0, req = ''); UwRosV2.call_record('buffer.create', cap, req); end
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('buffer.describe', cap, req); end
+    def self.read(cap = 0, req = ''); UwRosV2.call_record('buffer.read', cap, req); end
+    def self.seal(cap = 0, req = ''); UwRosV2.call_record('buffer.seal', cap, req); end
+    def self.write(cap = 0, req = ''); UwRosV2.call_record('buffer.write', cap, req); end
+  end
+  module CapabilityDomain
+    def self.abi(cap = 0, req = ''); UwRosV2.call_record('abi', cap, req); end
+    def self.close(cap = 0, req = ''); UwRosV2.call_record('capability.close', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('capability.open', cap, req); end
+    def self.revoke(cap = 0, req = ''); UwRosV2.call_record('capability.revoke', cap, req); end
+  end
+  module ClockDomain
+    def self.create(cap = 0, req = ''); UwRosV2.call_record('clock.create', cap, req); end
+    def self.read(cap = 0, req = ''); UwRosV2.call_record('clock.read', cap, req); end
+    def self.update(cap = 0, req = ''); UwRosV2.call_record('clock.update', cap, req); end
+  end
+  module CommunicationDomain
+    def self.open_cancel(cap = 0, req = ''); UwRosV2.call_record('communication.open.cancel', cap, req); end
+    def self.open_take(cap = 0, req = ''); UwRosV2.call_record('communication.open.take', cap, req); end
+  end
+  module ContextDomain
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('context.describe', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('context.open', cap, req); end
+    def self.shutdown(cap = 0, req = ''); UwRosV2.call_record('context.shutdown', cap, req); end
+  end
+  module ControlDomain
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('control.open', cap, req); end
+    def self.result(cap = 0, req = ''); UwRosV2.call_record('control.result', cap, req); end
+    def self.sample(cap = 0, req = ''); UwRosV2.call_record('control.sample', cap, req); end
+    def self.stop(cap = 0, req = ''); UwRosV2.call_record('control.stop', cap, req); end
+    def self.submit(cap = 0, req = ''); UwRosV2.call_record('control.submit', cap, req); end
+  end
+  module DeviceDomain
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('device.describe', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('device.open', cap, req); end
+    def self.result(cap = 0, req = ''); UwRosV2.call_record('device.result', cap, req); end
+    def self.stop(cap = 0, req = ''); UwRosV2.call_record('device.stop', cap, req); end
+    def self.submit(cap = 0, req = ''); UwRosV2.call_record('device.submit', cap, req); end
+  end
+  module DiagnosticDomain
+    def self.read(cap = 0, req = ''); UwRosV2.call_record('diagnostic.read', cap, req); end
+  end
+  module DriverDomain
+    def self.connect(cap = 0, req = ''); UwRosV2.call_record('driver.connect', cap, req); end
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('driver.describe', cap, req); end
+    def self.disconnect(cap = 0, req = ''); UwRosV2.call_record('driver.disconnect', cap, req); end
+    def self.result(cap = 0, req = ''); UwRosV2.call_record('driver.result', cap, req); end
+    def self.submit(cap = 0, req = ''); UwRosV2.call_record('driver.submit', cap, req); end
+  end
+  module EventDomain
+    def self.stream_close(cap = 0, req = ''); UwRosV2.call_record('event.stream.close', cap, req); end
+    def self.stream_open(cap = 0, req = ''); UwRosV2.call_record('event.stream.open', cap, req); end
+    def self.stream_poll(cap = 0, req = ''); UwRosV2.call_record('event.stream.poll', cap, req); end
+  end
+  module GraphDomain
+    def self.snapshot(cap = 0, req = ''); UwRosV2.call_record('graph.snapshot', cap, req); end
+    def self.watch(cap = 0, req = ''); UwRosV2.call_record('graph.watch', cap, req); end
+  end
+  module GuardDomain
+    def self.create(cap = 0, req = ''); UwRosV2.call_record('guard.create', cap, req); end
+    def self.take(cap = 0, req = ''); UwRosV2.call_record('guard.take', cap, req); end
+    def self.trigger(cap = 0, req = ''); UwRosV2.call_record('guard.trigger', cap, req); end
+  end
+  module LifecycleDomain
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('lifecycle.open', cap, req); end
+    def self.respond(cap = 0, req = ''); UwRosV2.call_record('lifecycle.respond', cap, req); end
+    def self.state(cap = 0, req = ''); UwRosV2.call_record('lifecycle.state', cap, req); end
+    def self.submit(cap = 0, req = ''); UwRosV2.call_record('lifecycle.submit', cap, req); end
+    def self.take(cap = 0, req = ''); UwRosV2.call_record('lifecycle.take', cap, req); end
+    def self.transitions(cap = 0, req = ''); UwRosV2.call_record('lifecycle.transitions', cap, req); end
+  end
+  module LogDomain
+    def self.emit(cap = 0, req = ''); UwRosV2.call_record('log.emit', cap, req); end
+  end
+  module MediaDomain
+    def self.close(cap = 0, req = ''); UwRosV2.call_record('media.close', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('media.open', cap, req); end
+    def self.submit(cap = 0, req = ''); UwRosV2.call_record('media.submit', cap, req); end
+    def self.take(cap = 0, req = ''); UwRosV2.call_record('media.take', cap, req); end
+  end
+  module ModelDomain
+    def self.cancel(cap = 0, req = ''); UwRosV2.call_record('model.cancel', cap, req); end
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('model.describe', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('model.open', cap, req); end
+    def self.submit(cap = 0, req = ''); UwRosV2.call_record('model.submit', cap, req); end
+    def self.take(cap = 0, req = ''); UwRosV2.call_record('model.take', cap, req); end
+  end
+  module ModuleCallDomain
+    def self.acknowledge(cap = 0, req = ''); UwRosV2.call_record('module.call.acknowledge', cap, req); end
+    def self.cancel(cap = 0, req = ''); UwRosV2.call_record('module.call.cancel', cap, req); end
+    def self.respond(cap = 0, req = ''); UwRosV2.call_record('module.call.respond', cap, req); end
+    def self.result(cap = 0, req = ''); UwRosV2.call_record('module.call.result', cap, req); end
+    def self.submit(cap = 0, req = ''); UwRosV2.call_record('module.call.submit', cap, req); end
+    def self.take(cap = 0, req = ''); UwRosV2.call_record('module.call.take', cap, req); end
+  end
+  module ModulesDomain
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('module.describe', cap, req); end
+    def self.exports(cap = 0, req = ''); UwRosV2.call_record('module.exports', cap, req); end
+    def self.group(cap = 0, req = ''); UwRosV2.call_record('module.group', cap, req); end
+    def self.importers(cap = 0, req = ''); UwRosV2.call_record('module.importers', cap, req); end
+    def self.imports(cap = 0, req = ''); UwRosV2.call_record('module.imports', cap, req); end
+    def self.permission_report(cap = 0, req = ''); UwRosV2.call_record('module.permission.report', cap, req); end
+  end
+  module NodeDomain
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('node.describe', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('node.open', cap, req); end
+  end
+  module ParameterDomain
+    def self.declare(cap = 0, req = ''); UwRosV2.call_record('parameter.declare', cap, req); end
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('parameter.describe', cap, req); end
+    def self.exists(cap = 0, req = ''); UwRosV2.call_record('parameter.exists', cap, req); end
+    def self.get(cap = 0, req = ''); UwRosV2.call_record('parameter.get', cap, req); end
+    def self.list(cap = 0, req = ''); UwRosV2.call_record('parameter.list', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('parameter.open', cap, req); end
+    def self.respond(cap = 0, req = ''); UwRosV2.call_record('parameter.respond', cap, req); end
+    def self.search(cap = 0, req = ''); UwRosV2.call_record('parameter.search', cap, req); end
+    def self.set(cap = 0, req = ''); UwRosV2.call_record('parameter.set', cap, req); end
+    def self.set_atomic(cap = 0, req = ''); UwRosV2.call_record('parameter.set.atomic', cap, req); end
+    def self.take(cap = 0, req = ''); UwRosV2.call_record('parameter.take', cap, req); end
+    def self.undeclare(cap = 0, req = ''); UwRosV2.call_record('parameter.undeclare', cap, req); end
+  end
+  module PermissionDomain
+    def self.report(cap = 0, req = ''); UwRosV2.call_record('permission.report', cap, req); end
+  end
+  module ProposalDomain
+    def self.accept(cap = 0, req = ''); UwRosV2.call_record('proposal.accept', cap, req); end
+    def self.capture(cap = 0, req = ''); UwRosV2.call_record('proposal.capture', cap, req); end
+    def self.publish(cap = 0, req = ''); UwRosV2.call_record('proposal.publish', cap, req); end
+    def self.read(cap = 0, req = ''); UwRosV2.call_record('proposal.read', cap, req); end
+  end
+  module QosDomain
+    def self.acknowledgements_wait(cap = 0, req = ''); UwRosV2.call_record('qos.acknowledgements.wait', cap, req); end
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('qos.describe', cap, req); end
+    def self.liveliness_assert(cap = 0, req = ''); UwRosV2.call_record('qos.liveliness.assert', cap, req); end
+  end
+  module RecordingDomain
+    def self.append(cap = 0, req = ''); UwRosV2.call_record('recording.append', cap, req); end
+    def self.checkpoint(cap = 0, req = ''); UwRosV2.call_record('recording.checkpoint', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('recording.open', cap, req); end
+    def self.stop(cap = 0, req = ''); UwRosV2.call_record('recording.stop', cap, req); end
+  end
+  module ReplayDomain
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('replay.open', cap, req); end
+    def self.read(cap = 0, req = ''); UwRosV2.call_record('replay.read', cap, req); end
+    def self.seek(cap = 0, req = ''); UwRosV2.call_record('replay.seek', cap, req); end
+  end
+  module RequestDomain
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('request.describe', cap, req); end
+    def self.release(cap = 0, req = ''); UwRosV2.call_record('request.release', cap, req); end
+  end
+  module ResourceDomain
+    def self.close(cap = 0, req = ''); UwRosV2.call_record('resource.close', cap, req); end
+  end
+  module SensorDomain
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('sensor.describe', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('sensor.open', cap, req); end
+    def self.take(cap = 0, req = ''); UwRosV2.call_record('sensor.take', cap, req); end
+  end
+  module ServiceDomain
+    def self.abandon(cap = 0, req = ''); UwRosV2.call_record('service.abandon', cap, req); end
+    def self.acknowledge(cap = 0, req = ''); UwRosV2.call_record('service.acknowledge', cap, req); end
+    def self.available(cap = 0, req = ''); UwRosV2.call_record('service.available', cap, req); end
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('service.describe', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('service.open', cap, req); end
+    def self.release(cap = 0, req = ''); UwRosV2.call_record('service.release', cap, req); end
+    def self.reserve(cap = 0, req = ''); UwRosV2.call_record('service.reserve', cap, req); end
+    def self.respond(cap = 0, req = ''); UwRosV2.call_record('service.respond', cap, req); end
+    def self.submit(cap = 0, req = ''); UwRosV2.call_record('service.submit', cap, req); end
+    def self.take(cap = 0, req = ''); UwRosV2.call_record('service.take', cap, req); end
+  end
+  module TimerDomain
+    def self.cancel(cap = 0, req = ''); UwRosV2.call_record('timer.cancel', cap, req); end
+    def self.create(cap = 0, req = ''); UwRosV2.call_record('timer.create', cap, req); end
+    def self.reset(cap = 0, req = ''); UwRosV2.call_record('timer.reset', cap, req); end
+    def self.take(cap = 0, req = ''); UwRosV2.call_record('timer.take', cap, req); end
+  end
+  module TopicDomain
+    def self.acknowledge(cap = 0, req = ''); UwRosV2.call_record('topic.acknowledge', cap, req); end
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('topic.describe', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('topic.open', cap, req); end
+    def self.publish(cap = 0, req = ''); UwRosV2.call_record('topic.publish', cap, req); end
+    def self.release(cap = 0, req = ''); UwRosV2.call_record('topic.release', cap, req); end
+    def self.reserve(cap = 0, req = ''); UwRosV2.call_record('topic.reserve', cap, req); end
+    def self.take(cap = 0, req = ''); UwRosV2.call_record('topic.take', cap, req); end
+  end
+  module TransformDomain
+    def self.available(cap = 0, req = ''); UwRosV2.call_record('transform.available', cap, req); end
+    def self.cancel(cap = 0, req = ''); UwRosV2.call_record('transform.cancel', cap, req); end
+    def self.clear(cap = 0, req = ''); UwRosV2.call_record('transform.clear', cap, req); end
+    def self.lookup(cap = 0, req = ''); UwRosV2.call_record('transform.lookup', cap, req); end
+    def self.open(cap = 0, req = ''); UwRosV2.call_record('transform.open', cap, req); end
+    def self.publish(cap = 0, req = ''); UwRosV2.call_record('transform.publish', cap, req); end
+    def self.submit(cap = 0, req = ''); UwRosV2.call_record('transform.submit', cap, req); end
+    def self.take(cap = 0, req = ''); UwRosV2.call_record('transform.take', cap, req); end
+    def self.velocity(cap = 0, req = ''); UwRosV2.call_record('transform.velocity', cap, req); end
+  end
+  module TypesDomain
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('type.describe', cap, req); end
+  end
+  module VmDomain
+    def self.describe(cap = 0, req = ''); UwRosV2.call_record('vm.describe', cap, req); end
+  end
+  module WaitDomain
+    def self.acknowledge(cap = 0, req = ''); UwRosV2.call_record('wait.acknowledge', cap, req); end
+    def self.add(cap = 0, req = ''); UwRosV2.call_record('wait.add', cap, req); end
+    def self.create(cap = 0, req = ''); UwRosV2.call_record('wait.create', cap, req); end
+    def self.poll(cap = 0, req = ''); UwRosV2.call_record('wait.poll', cap, req); end
+    def self.remove(cap = 0, req = ''); UwRosV2.call_record('wait.remove', cap, req); end
+  end
+  class Context
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'context'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('context.open', @cap, req); end
+    def describe(req = ''); UwRosV2.call_record('context.describe', @cap, req); end
+    def shutdown(req = ''); UwRosV2.call_record('context.shutdown', @cap, req); end
+  end
+  class Node
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'node'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('node.open', @cap, req); end
+    def describe(req = ''); UwRosV2.call_record('node.describe', @cap, req); end
+    def graph_snapshot(req = ''); UwRosV2.call_record('graph.snapshot', @cap, req); end
+    def permission_report(req = ''); UwRosV2.call_record('permission.report', @cap, req); end
+  end
+  class Publisher
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'topic'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('topic.open', @cap, req); end
+    def publish(req = ''); UwRosV2.call_record('topic.publish', @cap, req); end
+    def describe(req = ''); UwRosV2.call_record('topic.describe', @cap, req); end
+    def liveliness_assert(req = ''); UwRosV2.call_record('qos.liveliness.assert', @cap, req); end
+  end
+  class Subscriber
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'topic'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('topic.open', @cap, req); end
+    def take(req = ''); UwRosV2.call_record('topic.take', @cap, req); end
+    def reserve(req = ''); UwRosV2.call_record('topic.reserve', @cap, req); end
+    def acknowledge(req = ''); UwRosV2.call_record('topic.acknowledge', @cap, req); end
+    def release(req = ''); UwRosV2.call_record('topic.release', @cap, req); end
+    def describe(req = ''); UwRosV2.call_record('topic.describe', @cap, req); end
+  end
+  class Service
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'service'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('service.open', @cap, req); end
+    def submit(req = ''); UwRosV2.call_record('service.submit', @cap, req); end
+    def take(req = ''); UwRosV2.call_record('service.take', @cap, req); end
+    def respond(req = ''); UwRosV2.call_record('service.respond', @cap, req); end
+    def reserve(req = ''); UwRosV2.call_record('service.reserve', @cap, req); end
+    def acknowledge(req = ''); UwRosV2.call_record('service.acknowledge', @cap, req); end
+    def release(req = ''); UwRosV2.call_record('service.release', @cap, req); end
+    def abandon(req = ''); UwRosV2.call_record('service.abandon', @cap, req); end
+    def available(req = ''); UwRosV2.call_record('service.available', @cap, req); end
+    def describe(req = ''); UwRosV2.call_record('service.describe', @cap, req); end
+  end
+  class Action
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'action'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('action.open', @cap, req); end
+    def submit(req = ''); UwRosV2.call_record('action.submit', @cap, req); end
+    def take(req = ''); UwRosV2.call_record('action.take', @cap, req); end
+    def respond(req = ''); UwRosV2.call_record('action.respond', @cap, req); end
+    def cancel(req = ''); UwRosV2.call_record('action.cancel', @cap, req); end
+    def cancel_set(req = ''); UwRosV2.call_record('action.cancel.set', @cap, req); end
+    def describe(req = ''); UwRosV2.call_record('action.describe', @cap, req); end
+  end
+  class Parameter
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'parameter'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('parameter.open', @cap, req); end
+    def declare(req = ''); UwRosV2.call_record('parameter.declare', @cap, req); end
+    def undeclare(req = ''); UwRosV2.call_record('parameter.undeclare', @cap, req); end
+    def exists(req = ''); UwRosV2.call_record('parameter.exists', @cap, req); end
+    def get(req = ''); UwRosV2.call_record('parameter.get', @cap, req); end
+    def set(req = ''); UwRosV2.call_record('parameter.set', @cap, req); end
+    def set_atomic(req = ''); UwRosV2.call_record('parameter.set.atomic', @cap, req); end
+    def list(req = ''); UwRosV2.call_record('parameter.list', @cap, req); end
+    def search(req = ''); UwRosV2.call_record('parameter.search', @cap, req); end
+    def take(req = ''); UwRosV2.call_record('parameter.take', @cap, req); end
+    def respond(req = ''); UwRosV2.call_record('parameter.respond', @cap, req); end
+    def describe(req = ''); UwRosV2.call_record('parameter.describe', @cap, req); end
+  end
+  class TransformBuffer
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'transform'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('transform.open', @cap, req); end
+    def publish(req = ''); UwRosV2.call_record('transform.publish', @cap, req); end
+    def lookup(req = ''); UwRosV2.call_record('transform.lookup', @cap, req); end
+    def velocity(req = ''); UwRosV2.call_record('transform.velocity', @cap, req); end
+    def available(req = ''); UwRosV2.call_record('transform.available', @cap, req); end
+    def submit(req = ''); UwRosV2.call_record('transform.submit', @cap, req); end
+    def take(req = ''); UwRosV2.call_record('transform.take', @cap, req); end
+    def cancel(req = ''); UwRosV2.call_record('transform.cancel', @cap, req); end
+    def clear(req = ''); UwRosV2.call_record('transform.clear', @cap, req); end
+  end
+  class Lifecycle
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'lifecycle'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('lifecycle.open', @cap, req); end
+    def state(req = ''); UwRosV2.call_record('lifecycle.state', @cap, req); end
+    def transitions(req = ''); UwRosV2.call_record('lifecycle.transitions', @cap, req); end
+    def submit(req = ''); UwRosV2.call_record('lifecycle.submit', @cap, req); end
+    def take(req = ''); UwRosV2.call_record('lifecycle.take', @cap, req); end
+    def respond(req = ''); UwRosV2.call_record('lifecycle.respond', @cap, req); end
+  end
+  class Clock
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'clock'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def create(req = ''); UwRosV2.call_record('clock.create', @cap, req); end
+    def read(req = ''); UwRosV2.call_record('clock.read', @cap, req); end
+    def update(req = ''); UwRosV2.call_record('clock.update', @cap, req); end
+  end
+  class Timer
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'timer'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def create(req = ''); UwRosV2.call_record('timer.create', @cap, req); end
+    def take(req = ''); UwRosV2.call_record('timer.take', @cap, req); end
+    def reset(req = ''); UwRosV2.call_record('timer.reset', @cap, req); end
+    def cancel(req = ''); UwRosV2.call_record('timer.cancel', @cap, req); end
+  end
+  class Rate
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'wait'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def create(req = ''); UwRosV2.call_record('wait.create', @cap, req); end
+    def add(req = ''); UwRosV2.call_record('wait.add', @cap, req); end
+    def poll(req = ''); UwRosV2.call_record('wait.poll', @cap, req); end
+    def acknowledge(req = ''); UwRosV2.call_record('wait.acknowledge', @cap, req); end
+  end
+  class WaitSet
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'wait'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def create(req = ''); UwRosV2.call_record('wait.create', @cap, req); end
+    def add(req = ''); UwRosV2.call_record('wait.add', @cap, req); end
+    def remove(req = ''); UwRosV2.call_record('wait.remove', @cap, req); end
+    def poll(req = ''); UwRosV2.call_record('wait.poll', @cap, req); end
+    def acknowledge(req = ''); UwRosV2.call_record('wait.acknowledge', @cap, req); end
+  end
+  class QoS
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'qos'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def describe(req = ''); UwRosV2.call_record('qos.describe', @cap, req); end
+    def liveliness_assert(req = ''); UwRosV2.call_record('qos.liveliness.assert', @cap, req); end
+    def acknowledgements_wait(req = ''); UwRosV2.call_record('qos.acknowledgements.wait', @cap, req); end
+  end
+  class Logger
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'log'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def emit(req = ''); UwRosV2.call_record('log.emit', @cap, req); end
+    def diagnostic_read(req = ''); UwRosV2.call_record('diagnostic.read', @cap, req); end
+  end
+  class Control
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'control'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('control.open', @cap, req); end
+    def submit(req = ''); UwRosV2.call_record('control.submit', @cap, req); end
+    def sample(req = ''); UwRosV2.call_record('control.sample', @cap, req); end
+    def result(req = ''); UwRosV2.call_record('control.result', @cap, req); end
+    def stop(req = ''); UwRosV2.call_record('control.stop', @cap, req); end
+  end
+  class Sensor
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'sensor'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('sensor.open', @cap, req); end
+    def describe(req = ''); UwRosV2.call_record('sensor.describe', @cap, req); end
+    def take(req = ''); UwRosV2.call_record('sensor.take', @cap, req); end
+  end
+  class Device
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'device'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('device.open', @cap, req); end
+    def describe(req = ''); UwRosV2.call_record('device.describe', @cap, req); end
+    def submit(req = ''); UwRosV2.call_record('device.submit', @cap, req); end
+    def result(req = ''); UwRosV2.call_record('device.result', @cap, req); end
+    def stop(req = ''); UwRosV2.call_record('device.stop', @cap, req); end
+  end
+  class Driver
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'driver'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def connect(req = ''); UwRosV2.call_record('driver.connect', @cap, req); end
+    def describe(req = ''); UwRosV2.call_record('driver.describe', @cap, req); end
+    def submit(req = ''); UwRosV2.call_record('driver.submit', @cap, req); end
+    def result(req = ''); UwRosV2.call_record('driver.result', @cap, req); end
+    def disconnect(req = ''); UwRosV2.call_record('driver.disconnect', @cap, req); end
+  end
+  class Artifact
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'artifact'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('artifact.open', @cap, req); end
+    def begin(req = ''); UwRosV2.call_record('artifact.begin', @cap, req); end
+    def append(req = ''); UwRosV2.call_record('artifact.append', @cap, req); end
+    def commit(req = ''); UwRosV2.call_record('artifact.commit', @cap, req); end
+    def publish(req = ''); UwRosV2.call_record('artifact.publish', @cap, req); end
+    def read(req = ''); UwRosV2.call_record('artifact.read', @cap, req); end
+    def receipt(req = ''); UwRosV2.call_record('artifact.receipt', @cap, req); end
+    def status(req = ''); UwRosV2.call_record('artifact.status', @cap, req); end
+    def describe(req = ''); UwRosV2.call_record('artifact.describe', @cap, req); end
+    def abort(req = ''); UwRosV2.call_record('artifact.abort', @cap, req); end
+    def remove(req = ''); UwRosV2.call_record('artifact.remove', @cap, req); end
+  end
+  class Recording
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'recording'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('recording.open', @cap, req); end
+    def append(req = ''); UwRosV2.call_record('recording.append', @cap, req); end
+    def checkpoint(req = ''); UwRosV2.call_record('recording.checkpoint', @cap, req); end
+    def stop(req = ''); UwRosV2.call_record('recording.stop', @cap, req); end
+  end
+  class Replay
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'replay'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def open(req = ''); UwRosV2.call_record('replay.open', @cap, req); end
+    def read(req = ''); UwRosV2.call_record('replay.read', @cap, req); end
+    def seek(req = ''); UwRosV2.call_record('replay.seek', @cap, req); end
+  end
+  class ModuleCall
+    attr_accessor :cap, :handle, :seq
+    DOMAIN = 'module_call'
+    def initialize(cap = 0, handle = 0); @cap = cap; @handle = handle; @seq = 0; end
+    def next_seq; @seq += 1; end
+    def submit(req = ''); UwRosV2.call_record('module.call.submit', @cap, req); end
+    def take(req = ''); UwRosV2.call_record('module.call.take', @cap, req); end
+    def respond(req = ''); UwRosV2.call_record('module.call.respond', @cap, req); end
+    def result(req = ''); UwRosV2.call_record('module.call.result', @cap, req); end
+    def acknowledge(req = ''); UwRosV2.call_record('module.call.acknowledge', @cap, req); end
+    def cancel(req = ''); UwRosV2.call_record('module.call.cancel', @cap, req); end
+  end
+  def self.has_domain?(n); DOMAINS_SET.key?(n); end
+  def self.has_operation?(n); OPS_SET.key?(n); end
+  def self.has_schema?(n); SCHEMAS_SET.key?(n); end
+  def self.u32_le(v); [v].pack("V").bytes; end
+  def self.i64_le(v); [v].pack("q<").bytes; end
+  def self.f64_le(x); [x.to_f].pack("E").bytes; end
+  def self.tf2_compose(ap, aq, bp, bq)
+    px, py, pz = bp[0], bp[1], bp[2]; ax, ay, az, aw = aq[0], aq[1], aq[2], aq[3]; bx, by, bz, bw = bq[0], bq[1], bq[2], bq[3]
+    cx = ay*pz - az*py + aw*px; cy = az*px - ax*pz + aw*py; cz = ax*py - ay*px + aw*pz
+    [[ap[0]+px+2.0*(ay*cz-az*cy), ap[1]+py+2.0*(az*cx-ax*cz), ap[2]+pz+2.0*(ax*cy-ay*cx)],
+     [aw*bx+ax*bw+ay*bz-az*by, aw*by-ax*bz+ay*bw+az*bx, aw*bz+ax*by-ay*bx+az*bw, aw*bw-ax*bx-ay*by-az*bz]]
+  end
+  def self._utf8_bytes(s, forbid_nul)
+    raise ArgumentError, "expected String" unless s.is_a?(String)
+    u = if s.encoding == Encoding::UTF_8
+          s
+        elsif s.encoding == Encoding::ASCII_8BIT
+          s.b.force_encoding(Encoding::UTF_8)
+        else
+          s.encode(Encoding::UTF_8)
+        end
+    raise ArgumentError, "invalid UTF-8" unless u.valid_encoding?
+    ub = u.b
+    raise ArgumentError, "interior NUL forbidden in XCDRv1 string" if forbid_nul && ub.include?("\x00")
+    ub
+  end
+  def self._to_bytes(b)
+    return b if b.is_a?(String)
+    return nil unless b.is_a?(Array)
+    b.each do |x|
+      return nil unless x.is_a?(Integer) && x >= 0 && x <= 255
+    end
+    b.pack("C*")
+  end
+  def self._valid_utf8_bytes?(raw, forbid_nul)
+    return false if forbid_nul && raw.include?("\x00")
+    raw.b.force_encoding(Encoding::UTF_8).valid_encoding?
+  end
+  def self._cdr_check_tail?(tail, ending, total)
+    left = total - ending
+    exp_tail = (4 - ((ending - 4) & 3)) & 3
+    left <= 3 && tail == left && (tail == 0 || tail == exp_tail)
+  end
+  def self.ros1_encode_string(s)
+    u = _utf8_bytes(s, false)
+    [u.bytesize, u].pack("Va*").bytes
+  end
+  def self.ros1_decode_string(raw_in)
+    b = _to_bytes(raw_in)
+    return nil if b.nil? || b.bytesize < 4
+    n = b.unpack1("V")
+    return nil if n != b.bytesize - 4
+    s = b.byteslice(4, n)
+    return nil unless _valid_utf8_bytes?(s, false)
+    s.force_encoding(Encoding::UTF_8)
+  end
+  def self.ros1_encode_twist(l, a); (l + a).pack("E6").bytes; end
+  def self.ros1_decode_set_bool_req(raw_in)
+    b = _to_bytes(raw_in)
+    return nil if b.nil? || b.bytesize != 1
+    v = b.getbyte(0)
+    return nil if v > 1
+    v != 0
+  end
+  def self.ros1_decode_set_bool_resp(raw_in)
+    b = _to_bytes(raw_in)
+    return nil if b.nil? || b.bytesize < 5
+    ok = b.getbyte(0)
+    return nil if ok > 1
+    n = b.byteslice(1, 4).unpack1("V")
+    return nil if n != b.bytesize - 5
+    s = b.byteslice(5, n)
+    return nil unless _valid_utf8_bytes?(s, false)
+    [ok != 0, s.force_encoding(Encoding::UTF_8)]
+  end
+  def self.cdr1_encode_string(be, s)
+    u = _utf8_bytes(s, true)
+    [0, be ? 0 : 1, 0, 0, u.bytesize + 1, u, 0].pack(be ? "C4Na*C" : "C4Va*C").bytes
+  end
+  def self.cdr1_decode_string(raw_in)
+    b = _to_bytes(raw_in)
+    return nil if b.nil? || b.bytesize < 9
+    h0, h1, h2, h3 = b.byteslice(0, 4).unpack("C4")
+    return nil if h0 != 0 || h1 > 1 || h2 != 0 || h3 > 3
+    be = (h1 == 0)
+    n = b.byteslice(4, 4).unpack1(be ? "N" : "V")
+    ending = 8 + n
+    return nil if n == 0 || ending > b.bytesize || b.getbyte(ending - 1) != 0 || !_cdr_check_tail?(h3, ending, b.bytesize)
+    s = b.byteslice(8, n - 1)
+    return nil unless _valid_utf8_bytes?(s, true)
+    s.force_encoding(Encoding::UTF_8)
+  end
+  def self.cdr1_encode_twist(be, l, a)
+    [0, be ? 0 : 1, 0, 0, l[0].to_f, l[1].to_f, l[2].to_f, a[0].to_f, a[1].to_f, a[2].to_f].pack(be ? "C4G6" : "C4E6").bytes
+  end
+  def self.cdr1_decode_twist(raw_in)
+    b = _to_bytes(raw_in)
+    return nil if b.nil? || b.bytesize != 52
+    h0, h1, h2, h3 = b.byteslice(0, 4).unpack("C4")
+    return nil if h0 != 0 || h1 > 1 || h2 != 0 || h3 != 0
+    v = b.byteslice(4, 48).unpack(h1 == 0 ? "G6" : "E6")
+    [v[0, 3], v[3, 3]]
+  end
+  def self.cdr1_encode_add_two_ints_req(be, a, b)
+    [0, be ? 0 : 1, 0, 0, a, b].pack(be ? "C4q>2" : "C4q<2").bytes
+  end
+  def self.cdr1_decode_add_two_ints_req(raw_in)
+    b = _to_bytes(raw_in)
+    return nil if b.nil? || b.bytesize != 20
+    h0, h1, h2, h3 = b.byteslice(0, 4).unpack("C4")
+    return nil if h0 != 0 || h1 > 1 || h2 != 0 || h3 != 0
+    b.byteslice(4, 16).unpack(h1 == 0 ? "q>2" : "q<2")
+  end
+  def self.cdr1_decode_set_bool_req(raw_in)
+    b = _to_bytes(raw_in)
+    return nil if b.nil? || b.bytesize < 5
+    h0, h1, h2, h3 = b.byteslice(0, 4).unpack("C4")
+    return nil if h0 != 0 || h1 > 1 || h2 != 0
+    len = b.bytesize
+    ok_len = (len == 5 && h3 == 0) || (len == 8 && (h3 == 0 || h3 == 3) && b.getbyte(5) == 0 && b.getbyte(6) == 0 && b.getbyte(7) == 0)
+    v = b.getbyte(4)
+    return nil if !ok_len || v > 1
+    v != 0
+  end
+  def self.cdr1_decode_set_bool_resp(raw_in)
+    b = _to_bytes(raw_in)
+    return nil if b.nil? || b.bytesize < 13
+    h0, h1, h2, h3, ok, p1, p2, p3 = b.byteslice(0, 8).unpack("C8")
+    return nil if h0 != 0 || h1 > 1 || h2 != 0 || h3 > 3 || ok > 1 || p1 != 0 || p2 != 0 || p3 != 0
+    be = (h1 == 0)
+    n = b.byteslice(8, 4).unpack1(be ? "N" : "V")
+    ending = 12 + n
+    return nil if n == 0 || ending > b.bytesize || b.getbyte(ending - 1) != 0 || !_cdr_check_tail?(h3, ending, b.bytesize)
+    s = b.byteslice(12, n - 1)
+    return nil unless _valid_utf8_bytes?(s, true)
+    [ok != 0, s.force_encoding(Encoding::UTF_8)]
+  end
 end

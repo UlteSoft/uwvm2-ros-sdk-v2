@@ -1,6 +1,6 @@
 {
   "id": "kuka",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.kuka.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -40,5 +40,138 @@
         "sha256": "6bb238b937abab031f855506796d1a4b6412d65a0d3d3ab24bd5d420714cc388"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.kuka.v1",
+    "default_version": 131072,
+    "default_profile_id": 1645821729,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 104,
+    "wire_type_count": 67,
+    "official_record_count": 67,
+    "official_constant_count": 76,
+    "route_count": 3575,
+    "route_sample_count": 16,
+    "feedback_route_count": 1850,
+    "command_route_count": 1725,
+    "rt_op_count": 0,
+    "native_method_count": 24,
+    "native_methods": [
+      "kuka.fri.CartesianVector",
+      "kuka.fri.ConnectionInfo",
+      "kuka.fri.FRICommandMessage",
+      "kuka.fri.FRIMonitoringMessage",
+      "kuka.fri.FriIOValue",
+      "kuka.fri.JointValues",
+      "kuka.fri.MessageCommandData",
+      "kuka.fri.MessageHeader",
+      "kuka.fri.MessageIpoData",
+      "kuka.fri.MessageMonitorData",
+      "kuka.fri.QuaternionTransformation",
+      "kuka.fri.RedundancyInformation",
+      "kuka.fri.RobotInfo",
+      "kuka.fri.TimeStamp",
+      "kuka/fri_wire/FRICommandMessage",
+      "kuka/fri_wire/FRIMonitoringMessage",
+      "kuka::fri::ClientApplication::connect",
+      "kuka::fri::ClientApplication::step",
+      "kuka::fri::ClientApplication::disconnect",
+      "kuka::fri::LBRClient::waitForCommand",
+      "kuka::fri::LBRClient::command",
+      "kuka::fri::LBRClient::monitor",
+      "kuka::fri::LBRState::getMeasuredJointPosition",
+      "kuka::fri::LBRCommand::setJointPosition"
+    ],
+    "native_groups": [
+      "vendor_native"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 67,
+      "catalog_record_count": 67,
+      "cdr_record_count": 0,
+      "total_constants": 76,
+      "total_routes": 3575,
+      "services_count": 11,
+      "actions_count": 1,
+      "native_method_count": 24,
+      "rt_op_count": 0,
+      "native_groups": [
+        "vendor_native"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "joint1",
+      "actuator": "actuator1",
+      "actuation": "actuator",
+      "nq": 7,
+      "nv": 7,
+      "nu": 7,
+      "direct_steps": 128,
+      "direct_final_pos_urad": -6819,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "KUKA LBR iiwa FRI + RSI + KSS Driver SDK",
+      "protocol": "FRI UDP 1kHz + RSI XML + ROS2",
+      "dof": 7,
+      "control_hz": 1000,
+      "enums": [
+        "KUKA_FRI_SESSION_IDLE",
+        "KUKA_FRI_MONITORING_READY",
+        "KUKA_FRI_COMMANDING_WAIT",
+        "KUKA_FRI_COMMANDING_ACTIVE",
+        "KUKA_CTRL_POSITION",
+        "KUKA_CTRL_JOINT_IMPEDANCE",
+        "KUKA_SAFETY_NORMAL",
+        "KUKA_DRIVES_ENABLE"
+      ],
+      "records": [
+        "KukaFriSessionModeCmd",
+        "KukaFriJointTorqueCmd",
+        "KukaRsiCartesianCmd",
+        "KukaFriMonitorTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "KukaFriSessionClient",
+          "method": "configure_fri_session_mode",
+          "record": "KukaFriSessionModeCmd",
+          "route_kind": "command",
+          "upstream_api": "KUKA::FRI::ClientApplication / kuka_drivers::KssController"
+        },
+        {
+          "class": "KukaFriJointOverlayClient",
+          "method": "send_fri_joint_impedance_cmd",
+          "record": "KukaFriJointTorqueCmd",
+          "route_kind": "command",
+          "upstream_api": "KUKA::FRI::LBRCommand::setJointPosition / setTorque"
+        },
+        {
+          "class": "KukaRsiCartesianIoClient",
+          "method": "send_rsi_cartesian_corr",
+          "record": "KukaRsiCartesianCmd",
+          "route_kind": "command",
+          "upstream_api": "kuka_drivers::RsiDriver / KRL IO"
+        },
+        {
+          "class": "KukaFriMonitorClient",
+          "method": "read_kss_and_fri_telemetry",
+          "record": "KukaFriMonitorTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "kuka_driver_interfaces::msg::KssStatus / LBRState"
+        }
+      ]
+    }
   }
 }

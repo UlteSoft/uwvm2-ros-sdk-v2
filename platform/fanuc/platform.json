@@ -1,6 +1,6 @@
 {
   "id": "fanuc",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.fanuc.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -40,5 +40,178 @@
         "sha256": "9c1fbfff859e53e1d9e12c8ec7dc6fad4644897dcbecbdd9b880a6a95d880bb3"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.fanuc.v1",
+    "default_version": 132352,
+    "default_profile_id": 1130163310,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 28,
+    "wire_type_count": 151,
+    "official_record_count": 151,
+    "official_constant_count": 102,
+    "route_count": 1274,
+    "route_sample_count": 16,
+    "feedback_route_count": 449,
+    "command_route_count": 825,
+    "rt_op_count": 0,
+    "native_method_count": 64,
+    "native_methods": [
+      "fanuc_stream/msg/CommandPacket",
+      "fanuc_stream/msg/ControllerCapabilityPacket",
+      "fanuc_stream/msg/ControllerCapabilityResultPacket",
+      "fanuc_stream/msg/ForceSensorConfigPacket",
+      "fanuc_stream/msg/GPIOConfigPacket",
+      "fanuc_stream/msg/GPIOConfigResultPacket",
+      "fanuc_stream/msg/RobotStatusPacket",
+      "fanuc_stream/msg/RobotThresholdPacket",
+      "fanuc_stream/msg/StartPacket",
+      "fanuc_stream/msg/StopPacket",
+      "fanuc_stream/msg/ThresholdPacket",
+      "fanuc_stream/msg/V3RobotStatusPacket",
+      "action_msgs/srv/CancelGoal",
+      "control_msgs/action/FollowJointTrajectory_GetResult",
+      "control_msgs/action/FollowJointTrajectory_SendGoal",
+      "control_msgs/srv/QueryTrajectoryState",
+      "fanuc_msgs/srv/CfgForceSensor",
+      "fanuc_msgs/srv/GetAnalogIO",
+      "fanuc_msgs/srv/GetBoolIO",
+      "fanuc_msgs/srv/GetCartesianPosition",
+      "fanuc_msgs/srv/GetGroupIO",
+      "fanuc_msgs/srv/GetNumReg",
+      "fanuc_msgs/srv/GetPayloadComp",
+      "fanuc_msgs/srv/GetPayloadID",
+      "fanuc_msgs/srv/GetPayloadValue",
+      "fanuc_msgs/srv/GetPosReg",
+      "fanuc_msgs/srv/GetTCPSpeed",
+      "fanuc_msgs/srv/GetUFrameData",
+      "fanuc_msgs/srv/GetUFrameUTool",
+      "fanuc_msgs/srv/GetUToolData",
+      "fanuc_msgs/srv/ReadError",
+      "fanuc_msgs/srv/Reset",
+      "fanuc_msgs/srv/SetAnalogIO",
+      "fanuc_msgs/srv/SetBoolIO",
+      "fanuc_msgs/srv/SetGenOverride",
+      "fanuc_msgs/srv/SetGroupIO",
+      "fanuc_msgs/srv/SetNumReg",
+      "fanuc_msgs/srv/SetPayloadComp",
+      "fanuc_msgs/srv/SetPayloadID",
+      "fanuc_msgs/srv/SetPayloadValue",
+      "fanuc_msgs/srv/SetPosReg",
+      "fanuc_msgs/srv/SetUFrameData",
+      "fanuc_msgs/srv/SetUFrameUTool",
+      "fanuc_msgs/srv/SetUToolData",
+      "fanuc_msgs/srv/SwitchControlState",
+      "industrial_msgs/srv/CmdJointTrajectory",
+      "industrial_msgs/srv/GetRobotInfo",
+      "industrial_msgs/srv/SetDrivePower",
+      "industrial_msgs/srv/SetRemoteLoggerLevel",
+      "industrial_msgs/srv/StartMotion",
+      "industrial_msgs/srv/StopMotion",
+      "rmi_msgs/srv/AddCall",
+      "rmi_msgs/srv/AddMotionInstruction",
+      "rmi_msgs/srv/AddSetPayload",
+      "rmi_msgs/srv/AddSetUFrame",
+      "rmi_msgs/srv/AddSetUTool",
+      "rmi_msgs/srv/AddWaitDIN",
+      "rmi_msgs/srv/AddWaitTime",
+      "rmi_msgs/srv/CallCommand",
+      "fanuc_rmi::Connect",
+      "fanuc_rmi::Initialize",
+      "fanuc_rmi::ReadJointAngles",
+      "fanuc_rmi::SetSpeedOverride",
+      "fanuc_rmi::Abort"
+    ],
+    "native_groups": [
+      "fanuc_stream"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 151,
+      "catalog_record_count": 151,
+      "cdr_record_count": 0,
+      "total_constants": 102,
+      "total_routes": 1274,
+      "services_count": 41,
+      "actions_count": 1,
+      "native_method_count": 64,
+      "rt_op_count": 0,
+      "native_groups": [
+        "fanuc_stream"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "J1",
+      "actuator": "J1",
+      "actuation": "actuator",
+      "nq": 6,
+      "nv": 6,
+      "nu": 6,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 23283,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "FANUC Stream Motion (8ms) + RMI SDK",
+      "protocol": "UDP Stream Motion + TCP RMI + ROS2",
+      "dof": 6,
+      "control_hz": 125,
+      "enums": [
+        "FANUC_RMI_CONNECT",
+        "FANUC_RMI_INIT",
+        "FANUC_STREAM_START",
+        "FANUC_STREAM_STOP",
+        "FANUC_MOTION_JOINT",
+        "FANUC_MOTION_CARTESIAN",
+        "FANUC_DO_ON",
+        "FANUC_SAFETY_NORMAL"
+      ],
+      "records": [
+        "FanucRmiModeCmd",
+        "FanucStreamJointCmd",
+        "FanucToolIoRegCmd",
+        "FanucStreamStatusTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "FanucRmiControllerClient",
+          "method": "initialize_rmi_and_start_stream",
+          "record": "FanucRmiModeCmd",
+          "route_kind": "command",
+          "upstream_api": "FANUC::RMI::FRC_Initialize / StartStreamMotion"
+        },
+        {
+          "class": "FanucStreamMotionClient",
+          "method": "send_stream_joint_command",
+          "record": "FanucStreamJointCmd",
+          "route_kind": "command",
+          "upstream_api": "FANUC::StreamMotion::CommandPacket"
+        },
+        {
+          "class": "FanucToolIoRegisterClient",
+          "method": "write_register_or_dout",
+          "record": "FanucToolIoRegCmd",
+          "route_kind": "command",
+          "upstream_api": "FANUC::RMI::FRC_WriteNumericRegister / WriteDOUT"
+        },
+        {
+          "class": "FanucStreamStatusClient",
+          "method": "read_force_and_stream_status",
+          "record": "FanucStreamStatusTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "fanuc_msgs::msg::ForceSensor / StreamState"
+        }
+      ]
+    }
   }
 }

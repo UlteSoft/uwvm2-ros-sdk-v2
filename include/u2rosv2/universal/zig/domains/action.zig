@@ -1,4 +1,6 @@
-//! ROSv2 action imports generated from src/abi/contract.json.
+//! ROSv2 action imports and safe slice wrappers generated from src/abi/contract.json.
+
+pub const RecordResult = struct { status: u32, written: usize, capability: u64 = 0 };
 
 const raw = struct {
     extern "uwvm_ros_v2" fn @"action.cancel"(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64) u32;
@@ -31,6 +33,14 @@ const raw = struct {
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const cancel = raw.@"action.cancel";
+pub fn cancelRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"action.cancel"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// action.cancel.set. Separately authorized finite explicit cancellation of owned goals. Whole-set
 /// identity validation precedes native effects, each candidate has independent authority admission and
@@ -56,6 +66,14 @@ pub const cancel = raw.@"action.cancel";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const cancel_set = raw.@"action.cancel.set";
+pub fn cancelSetRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"action.cancel.set"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// action.describe. Sanitized endpoint/owned-goal state and retention; no unrelated UUID discovery.
 /// uwvm/action/State body follows action_endpoint_state.
@@ -78,6 +96,14 @@ pub const cancel_set = raw.@"action.cancel.set";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const describe = raw.@"action.describe";
+pub fn describeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"action.describe"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// action.open. Fix action role, goal/feedback/result types and retention. Creation is asynchronous:
 /// explicit monotonically increasing key and finite absolute steady deadline; response is a request
@@ -104,6 +130,14 @@ pub const describe = raw.@"action.describe";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const open = raw.@"action.open";
+pub fn openRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"action.open"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// action.respond. Legal transition and exact secondary action checked; accepted cancel is not
 /// terminal.
@@ -126,6 +160,14 @@ pub const open = raw.@"action.open";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const respond = raw.@"action.respond";
+pub fn respondRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"action.respond"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// action.submit. Goal UUID is correlated with owned goal resource; not a transferable authority token.
 /// The caller must belong to the capability's environment. The deployment must expose action.submit and
@@ -147,6 +189,14 @@ pub const respond = raw.@"action.respond";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const submit = raw.@"action.submit";
+pub fn submitRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"action.submit"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// action.take. Goal proposal/status/feedback/result/cancel request are distinct closed event kinds.
 /// uwvm/action/Event body follows action_event; outer correlation is request, body goal/UUID remain
@@ -169,3 +219,11 @@ pub const submit = raw.@"action.submit";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const take = raw.@"action.take";
+pub fn takeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"action.take"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}

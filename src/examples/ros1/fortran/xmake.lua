@@ -1,11 +1,16 @@
-set_project("ros1-observation")
+-- ros1 fortran robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("ros1-fortran-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("ros1-observation")
+target("ros1-fortran-robot")
     set_kind("binary")
-    set_language("fortran")
-    set_ros_platform("ros1")
+    set_wros_language("fortran")
+    set_wros_platform("ros1")
     add_files("main.f90")
-    set_wros_test_queries("fortran-runtime")
+    set_wros_test_queries("platform-extension", "fortran-runtime")
     add_wros_tests("int", "aot")
 target_end()

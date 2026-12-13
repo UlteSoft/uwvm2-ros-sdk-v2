@@ -1,4 +1,6 @@
 /** Read-only projections of drdds/ImuDataValue. */
+export declare function projectBatchObs(data: Uint8Array, reqs: Array<[number, number]>): Array<number | bigint | boolean> | null;
+
 /** Read roll from the complete record. Invalid data or an invalid index returns undefined. */
 export declare function read_roll(data: Uint8Array): number | undefined;
 

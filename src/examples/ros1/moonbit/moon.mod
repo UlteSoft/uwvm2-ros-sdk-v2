@@ -1,2 +1,2 @@
-name = "wros-sdk/ros1-obs"
+name = "wros-sdk/ros1-robot"
 version = "0.1.0"

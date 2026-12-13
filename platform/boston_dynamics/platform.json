@@ -1,6 +1,6 @@
 {
   "id": "boston_dynamics",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.boston_dynamics.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -40,5 +40,134 @@
         "sha256": "5b6fa58ee76d528d19de90f6f63545a71ac7ecf108e9644c640248d89ff9fcb6"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.boston_dynamics.v1",
+    "default_version": 327681,
+    "default_profile_id": 535878328,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 3,
+    "wire_type_count": 1319,
+    "official_record_count": 1319,
+    "official_constant_count": 14,
+    "route_count": 599,
+    "route_sample_count": 16,
+    "feedback_route_count": 170,
+    "command_route_count": 429,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "LeaseClient::AcquireLease",
+      "LeaseClient::ReturnLease",
+      "LeaseKeepAlive::Start",
+      "EstopClient::RegisterEndpoint",
+      "EstopEndpoint::ForceSimpleSetup",
+      "EstopKeepAlive::CheckIn",
+      "PowerClient::PowerCommand",
+      "PowerClient::PowerCommandAsync",
+      "RobotCommandClient::RobotCommand",
+      "RobotCommandClient::RobotCommandFeedback",
+      "RobotStateClient::GetRobotState",
+      "RobotStateClient::GetRobotMetrics",
+      "RobotStateClient::GetRobotHardwareConfiguration",
+      "GraphNavClient::DownloadGraph",
+      "GraphNavClient::NavigateTo",
+      "LocalGridClient::GetLocalGrids"
+    ],
+    "native_groups": [
+      "bosdyn.api",
+      "bosdyn.api.spot",
+      "bosdyn.api.graph_nav"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 1319,
+      "catalog_record_count": 1319,
+      "cdr_record_count": 0,
+      "total_constants": 14,
+      "total_routes": 599,
+      "services_count": 257,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "bosdyn.api",
+        "bosdyn.api.spot",
+        "bosdyn.api.graph_nav"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "fl_hx",
+      "actuator": "fl_hx",
+      "actuation": "actuator",
+      "nq": 19,
+      "nv": 18,
+      "nu": 12,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 770,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Boston Dynamics bosdyn.client Spot SDK",
+      "protocol": "Protobuf over gRPC + ROS2",
+      "dof": 12,
+      "control_hz": 100,
+      "enums": [
+        "SPOT_LEASE_BODY",
+        "SPOT_LEASE_ARM",
+        "SPOT_ESTOP_NONE",
+        "SPOT_ESTOP_CUT",
+        "SPOT_POWER_OFF",
+        "SPOT_POWER_ON",
+        "SPOT_GAIT_TROT",
+        "SPOT_GRIPPER_OPEN"
+      ],
+      "records": [
+        "SpotLeasePowerCmd",
+        "SpotSe2VelocityCmd",
+        "SpotArmClawCmd",
+        "SpotMetricsTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "SpotLeasePowerClient",
+          "method": "acquire_lease_and_power_on",
+          "record": "SpotLeasePowerCmd",
+          "route_kind": "command",
+          "upstream_api": "bosdyn.client.lease.LeaseClient / PowerClient"
+        },
+        {
+          "class": "SpotMobilityCommandClient",
+          "method": "send_se2_velocity_command",
+          "record": "SpotSe2VelocityCmd",
+          "route_kind": "command",
+          "upstream_api": "bosdyn.client.robot_command.RobotCommandClient"
+        },
+        {
+          "class": "SpotArmGripperClient",
+          "method": "command_arm_claw_gripper",
+          "record": "SpotArmClawCmd",
+          "route_kind": "command",
+          "upstream_api": "bosdyn.client.robot_command.arm_cartesian_command"
+        },
+        {
+          "class": "SpotStateMetricsClient",
+          "method": "poll_robot_state_and_cloud",
+          "record": "SpotMetricsTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "bosdyn.client.robot_state.RobotStateClient"
+        }
+      ]
+    }
   }
 }

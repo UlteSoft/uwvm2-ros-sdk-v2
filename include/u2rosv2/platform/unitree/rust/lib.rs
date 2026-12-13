@@ -1,5 +1,52 @@
-//! Guest-side codec for the Unitree Go2 low-state attachment.
+//! Read-only projections of unitree_go/BmsState.
 #![no_std]
+#[path = "../../shared/reader.rs"]
+mod reader;
+use reader::Field;
+
+const LAYOUT: &[Field] = &[
+    Field(1, 1, 0), // version_high
+    Field(1, 1, 0), // version_low
+    Field(1, 1, 0), // status
+    Field(1, 1, 0), // soc
+    Field(4, 1, 0), // current
+    Field(2, 1, 0), // cycle
+    Field(1, 2, 0), // bq_ntc
+    Field(1, 2, 0), // mcu_ntc
+    Field(2, 15, 0), // cell_vol
+];
+
+/// Read soc.
+pub fn read_soc(data: &[u8]) -> Option<u8> {
+    let bits = reader::project(data, 1, LAYOUT, 3, 0)?;
+    Some(bits as u8)
+}
+
+/// Read current.
+pub fn read_current(data: &[u8]) -> Option<i32> {
+    let bits = reader::project(data, 1, LAYOUT, 4, 0)?;
+    Some(bits as i32)
+}
+
+/// Read cycle.
+pub fn read_cycle(data: &[u8]) -> Option<u16> {
+    let bits = reader::project(data, 1, LAYOUT, 5, 0)?;
+    Some(bits as u16)
+}
+
+/// Read cell_vol at a zero-based index.
+pub fn read_cell_vol(data: &[u8], index: usize) -> Option<u16> {
+    let bits = reader::project(data, 1, LAYOUT, 8, index)?;
+    Some(bits as u16)
+}
+
+#[allow(dead_code)]
+pub(crate) fn project_batch_obs(data: &[u8], reqs: &[(usize, usize)], results: &mut [u64]) -> bool {
+    reader::project_batch(data, 1, LAYOUT, reqs, results)
+}
+
+pub mod robot;
+pub use robot::*;
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub struct LowState {

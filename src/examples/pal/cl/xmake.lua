@@ -1,10 +1,15 @@
-set_project("pal-observation")
+-- pal cl robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("pal-cl-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("pal-observation")
+target("pal-cl-robot")
     set_kind("binary")
-    set_language("cl")
-    set_ros_platform("pal")
+    set_wros_language("cl")
+    set_wros_platform("pal")
     set_wros_entry("main.lisp")
     add_files("main.lisp")
     set_wros_test_queries("cl-runtime")

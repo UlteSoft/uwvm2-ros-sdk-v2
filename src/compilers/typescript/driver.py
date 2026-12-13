@@ -95,15 +95,31 @@ def sdk_declarations(operations, platform="generic"):
     return "\n".join([*body, "};", ""])
 
 
+def _domain_helper_name(op_name):
+    if op_name == "abi":
+        return "abiVersion"
+    if op_name == "capability.open":
+        return "openRecord"
+    if op_name == "capability.close":
+        return "closeRecord"
+    parts = op_name.split(".")
+    tail = parts[2:] if parts[:2] == ["module", "call"] else parts[1:]
+    snake = "_".join(tail)
+    segs = [p for p in snake.split("_") if p]
+    camel = segs[0] + "".join(p.capitalize() for p in segs[1:]) if segs else snake
+    return camel + "Record"
+
+
 def sdk_modules(operations, platform):
     include = include_root("typescript")
     public = include / "universal/typescript/uwrosv2"
     selected = {"wr_" + name.replace(".", "_") for name in operations}
+    selected |= {_domain_helper_name(name) for name in operations}
     modules = {"uwrosv2": public.with_suffix(".d.ts").read_text()}
     for path in sorted(public.glob("*.d.ts")):
         domain = path.name.removesuffix(".d.ts")
         text = path.read_text()
-        if domain not in ("memory", "status"):
+        if domain not in ("memory", "status", "universal"):
             declarations = re.findall(r"^export declare function (\w+)([^\n]+);$", text, re.M)
             text = "\n".join("export declare function " + name + signature + ";"
                              for name, signature in declarations if name in selected) or "export {};"

@@ -1,28 +1,26 @@
-#include <uwrosv2/nvidia_groot/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x40, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0xbe,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { float v = 0;
-      if (!uwrosv2_nvidia_groot_read_eef_9d(buf, sz, 1, &v) || v != 0.125f) __builtin_trap();
-      if (uwrosv2_nvidia_groot_read_eef_9d(buf, sz - 1, 1, &v)) __builtin_trap(); }
-    { float v = 0;
-      if (!uwrosv2_nvidia_groot_read_gripper_position(buf, sz, &v) || v != 0.75f) __builtin_trap();
-      if (uwrosv2_nvidia_groot_read_gripper_position(buf, sz - 1, &v)) __builtin_trap(); }
-    { float v = 0;
-      if (!uwrosv2_nvidia_groot_read_joint_position(buf, sz, 1, &v) || v != -0.25f) __builtin_trap();
-      if (uwrosv2_nvidia_groot_read_joint_position(buf, sz - 1, 1, &v)) __builtin_trap(); }
-}
+// Complete nvidia-groot Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/nvidia_groot/Robot.h>
+
 void _start(void) {
-    UWRObsNvidiaGroot *obj = [UWRObsNvidiaGroot create];
-    if (!obj || [UWRObsNvidiaGroot sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsNvidiaGroot *obsObj = [UWRObsNvidiaGroot create];
+    if (!obsObj || [UWRObsNvidiaGroot sampleSize] != 68u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotNvidiaGroot hostVersion] != [UWRRobotNvidiaGroot defaultVersion]) __builtin_trap();
+    if ([UWRRobotNvidiaGroot hostProfile] != [UWRRobotNvidiaGroot defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotNvidiaGroot verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotNvidiaGroot verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotNvidiaGroot verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotNvidiaGroot wireTypeCount] != 1u || [UWRRobotNvidiaGroot officialRecordCount] != 18u || [UWRRobotNvidiaGroot routeCount] != 3u) __builtin_trap();
+    if ([UWRRobotNvidiaGroot hasOfficialRecord:"DROID observation.state"] != 1) __builtin_trap();
+    if ([UWRRobotNvidiaGroot hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoNvidiaGroot hasNativeMethod:"Gr00tPolicy::load_from_pretrained"] != 1 || [UWRMujocoNvidiaGroot hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotNvidiaGroot verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoNvidiaGroot verifyProtocol] != 1 || [UWRMujocoNvidiaGroot submitBytes] != 288u) __builtin_trap();
+    if ([UWRGrootPolicyLifecycleClient validateSample] != 1 || [UWRGrootPolicyLifecycleClient loadAndWarmupPolicyDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRGrootActionChunkClient validateSample] != 1 || [UWRGrootActionChunkClient validateAndDispatchActionChunkDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRGrootObservationTokenClient validateSample] != 1 || [UWRGrootObservationTokenClient encodeMultiModalObservationDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRGrootInferenceTelemetryClient validateSample] != 1 || [UWRGrootInferenceTelemetryClient monitorPolicyLatencyDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

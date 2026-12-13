@@ -39,13 +39,20 @@ impl<'a> Reader<'a> {
         Ok(word)
     }
     pub fn blob(&mut self) -> Result<&'a [u8]> {
-        let n = usize::try_from(self.word()?).map_err(|_| invalid())?;
-        let bytes = self.remaining.get(..n).ok_or_else(invalid)?;
+        let saved = self.remaining;
+        let Ok(raw_len) = self.word() else { self.remaining = saved; return Err(invalid()); };
+        let Ok(n) = usize::try_from(raw_len) else { self.remaining = saved; return Err(invalid()); };
+        let Some(bytes) = self.remaining.get(..n) else { self.remaining = saved; return Err(invalid()); };
         self.remaining = &self.remaining[n..];
         Ok(bytes)
     }
     pub fn text(&mut self) -> Result<&'a str> {
-        core::str::from_utf8(self.blob()?).map_err(|_| invalid())
+        let saved = self.remaining;
+        let Ok(bytes) = self.blob() else { self.remaining = saved; return Err(invalid()); };
+        match core::str::from_utf8(bytes) {
+            Ok(s) => Ok(s),
+            Err(_) => { self.remaining = saved; Err(invalid()) }
+        }
     }
     pub fn complete(&self) -> Result<()> {
         if self.remaining.is_empty() { Ok(()) } else { Err(invalid()) }

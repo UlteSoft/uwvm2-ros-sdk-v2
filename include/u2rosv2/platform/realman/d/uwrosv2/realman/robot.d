@@ -1,0 +1,578 @@
+module uwrosv2.realman.robot;
+public import uwrosv2.realman.observation;
+
+enum string EXTENSION_MODULE = "uwvm_ros_v2.platform_extension.realman.v1";
+enum uint DEFAULT_VERSION = 131584u;
+enum uint DEFAULT_PROFILE_ID = 1788676199u;
+enum bool HAS_PROFILE = true;
+enum bool HAS_RT = false;
+enum ulong BIG_ENDIAN_CDR_FLAG = 1UL << 32;
+enum ulong RMW_BUFFER_FLAG = 1UL << 33;
+enum size_t WIRE_TYPE_COUNT = 1;
+enum size_t PROFILE_COUNT = 1;
+enum size_t OFFICIAL_RECORD_COUNT = 18;
+enum size_t OFFICIAL_CONSTANT_COUNT = 13;
+enum size_t ROUTE_COUNT = 3;
+enum size_t ROUTE_SAMPLE_COUNT = 3;
+enum size_t FEEDBACK_ROUTE_COUNT = 1;
+enum size_t COMMAND_ROUTE_COUNT = 2;
+enum size_t RT_OP_COUNT = 0;
+enum size_t NATIVE_METHOD_COUNT = 16;
+enum uint PROFILE_RM_ROS2_2_2_0 = 1788676199u;
+enum uint WIRE_TYPE_RM_ROS_INTERFACES_JOINTERRORCODE = 1u;
+enum int CONST_RM_ROS_INTERFACES_MSG_JOINTERRORCODE_DOF_RM65 = 6;
+enum int CONST_RM_ROS_INTERFACES_MSG_JOINTERRORCODE_DOF_RM75 = 7;
+enum int CONST_RM_ROS_INTERFACES_MSG_MOVEJ_MAX_SPEED_PCT = 100;
+enum int CONST_RM_ROS_INTERFACES_MSG_GRIPPERPICK_GRIPPER_PICK_FORCE = 350;
+enum int CONST_RM_ROS_INTERFACES_MSG_HANDPOSTURE_POSTURE_OPEN = 1;
+enum int CONST_RM_ROS_INTERFACES_MSG_HANDPOSTURE_POSTURE_GRASP = 2;
+enum int CONST_RM_ROS_INTERFACES_MSG_SETREALTIMEPUSH_UDP_CYCLE_MS_2 = 2;
+enum int CONST_RM_ROS_INTERFACES_MSG_STOP_EMERGENCY_HALT = 1;
+enum int CONST_RM_ROS_INTERFACES_MSG_MOVEJ_DEFAULT_SPEED_PCT = 20;
+enum int CONST_RM_ROS_INTERFACES_MSG_GRIPPERPICK_GRIPPER_DEFAULT_SPEED = 500;
+enum int CONST_RM_ROS_INTERFACES_MSG_SETREALTIMEPUSH_UDP_CYCLE_MS_5 = 5;
+enum int CONST_RM_ROS_INTERFACES_MSG_SETREALTIMEPUSH_UDP_CYCLE_MS_10 = 10;
+enum int CONST_RM_ROS_INTERFACES_MSG_STOP_SOFT_STOP = 0;
+
+@nogc nothrow bool wrosChunkContains(scope const(string)[] chunks, scope const(char)[] name) {
+    if (name.length == 0) return false;
+    foreach (k; 0 .. name.length) if (name[k] == ',') return false;
+    foreach (c; 0 .. chunks.length) {
+        auto ch = chunks[c];
+        if (ch.length < name.length + 2) continue;
+        foreach (pos; 0 .. ch.length - name.length - 1) {
+            if (ch[pos] == ',' && ch[pos + 1 + name.length] == ',' && ch[pos + 1 .. pos + 1 + name.length] == name) return true;
+        }
+    }
+    return false;
+}
+@nogc nothrow bool hasOfficialRecord(scope const(char)[] name) {
+    static immutable string[1] chunks = [
+        ",rm_ros_interfaces/Jointerrorcode,rm_ros_interfaces/msg/Jointerrorcode,rm_ros_interfaces/msg/Movej,rm_ros_interfaces/msg/Movel,rm_ros_interfaces/msg/Movec,rm_ros_interfaces/msg/Jointpos,rm_ros_interfaces/msg/Gripperpick,rm_ros_interfaces/msg/Gripperset,rm_ros_interfaces/msg/Handposture,rm_ros_interfaces/msg/Sixforce,rm_ros_interfaces/msg/Armcurrentstate,rm_ros_interfaces/msg/Setrealtimepush,rm_ros_interfaces/msg/Stop,rm_ros_interfaces/msg/Jointspeed,rm_ros_interfaces/msg/Cartepos,rm_ros_interfaces/msg/Liftstate,rm_ros_interfaces/srv/Getarmstate_Request,rm_ros_interfaces/srv/Getarmstate_Response,"
+    ];
+    return wrosChunkContains(chunks[], name);
+}
+@nogc nothrow bool hasRoute(scope const(char)[] endpoint) {
+    static immutable string[1] chunks = [
+        ",/realman/read,/realman/call,/realman/publish,"
+    ];
+    return wrosChunkContains(chunks[], endpoint);
+}
+@nogc nothrow string routeRole(scope const(char)[] endpoint) {
+    static immutable string[1] fb = [
+        ",/realman/read,"
+    ];
+    static immutable string[1] cmd = [
+        ",/realman/call,/realman/publish,"
+    ];
+    if (wrosChunkContains(fb[], endpoint)) return "feedback";
+    if (wrosChunkContains(cmd[], endpoint)) return "command";
+    return "";
+}
+@nogc nothrow ulong agpPageCount(ulong totalLen, uint pageCap) {
+    if (totalLen == 0 || pageCap == 0) return 0;
+    ulong c = cast(ulong)pageCap;
+    return (totalLen - 1) / c + 1;
+}
+@nogc nothrow string rtOpName(uint typeId) {
+    return "";
+}
+
+struct AgpPage {
+    uint flags;
+    ulong totalLen;
+    uint pageOffset;
+    uint pageLen;
+    const(ubyte)[] payload;
+    @nogc nothrow static size_t encode(uint flags, ulong totalLen, uint pageOffset, scope const(ubyte)[] payload, scope ubyte[] outBuf) {
+        if (cast(ulong)payload.length > 0xffffffffUL) return 0;
+        if (cast(ulong)pageOffset + cast(ulong)payload.length > totalLen) return 0;
+        if (cast(ulong)outBuf.length < 24UL + cast(ulong)payload.length) return 0;
+        size_t need = 24 + payload.length;
+        outBuf[0] = 0x41; outBuf[1] = 0x47; outBuf[2] = 0x50; outBuf[3] = 0x01;
+        foreach (i; 0 .. 4) outBuf[4 + i] = cast(ubyte)((flags >> (8 * i)) & 0xffu);
+        foreach (i; 0 .. 8) outBuf[8 + i] = cast(ubyte)((totalLen >> (8 * i)) & 0xffUL);
+        foreach (i; 0 .. 4) outBuf[16 + i] = cast(ubyte)((pageOffset >> (8 * i)) & 0xffu);
+        uint plen = cast(uint)payload.length;
+        foreach (i; 0 .. 4) outBuf[20 + i] = cast(ubyte)((plen >> (8 * i)) & 0xffu);
+        if (payload.length) outBuf[24 .. need] = payload[];
+        return need;
+    }
+    @nogc nothrow static bool decode(scope const(ubyte)[] frame, out AgpPage res) {
+        res = AgpPage.init;
+        if (frame.length < 24 || frame[0] != 0x41 || frame[1] != 0x47 || frame[2] != 0x50 || frame[3] != 0x01) return false;
+        uint flags = 0, off = 0, plen = 0; ulong tlen = 0;
+        foreach (i; 0 .. 4) flags |= cast(uint)frame[4 + i] << (8 * i);
+        foreach (i; 0 .. 8) tlen |= cast(ulong)frame[8 + i] << (8 * i);
+        foreach (i; 0 .. 4) off |= cast(uint)frame[16 + i] << (8 * i);
+        foreach (i; 0 .. 4) plen |= cast(uint)frame[20 + i] << (8 * i);
+        if (24UL + cast(ulong)plen != cast(ulong)frame.length) return false;
+        if (cast(ulong)off + cast(ulong)plen > tlen) return false;
+        res.flags = flags; res.totalLen = tlen; res.pageOffset = off; res.pageLen = plen; res.payload = frame[24 .. $];
+        return true;
+    }
+}
+
+extern(C) @nogc nothrow {
+    uint uwrosv2_d_plat_realman_version();
+    uint uwrosv2_d_plat_realman_profile();
+    uint uwrosv2_d_plat_realman_encode(ulong sel, uint mem, ulong src, ulong sz, ulong dst, ulong cap, ulong wr);
+    uint uwrosv2_d_plat_realman_decode(ulong sel, uint mem, ulong src, ulong sz, ulong dst, ulong cap, ulong wr);
+    uint uwrosv2_d_plat_realman_feedback_submit(ulong cap, uint mem, ulong req, ulong sz, ulong dst, ulong capOut, ulong wr);
+    uint uwrosv2_d_plat_realman_feedback_take(ulong cap, uint mem, ulong req, ulong sz, ulong dst, ulong capOut, ulong wr);
+    uint uwrosv2_d_plat_realman_command_submit(ulong cap, uint mem, ulong req, ulong sz, ulong dst, ulong capOut, ulong wr);
+    uint uwrosv2_d_plat_realman_command_result(ulong cap, uint mem, ulong req, ulong sz, ulong dst, ulong capOut, ulong wr);
+}
+
+struct ObservationRecord {
+    ushort joint_error;
+    ubyte dof;
+    @nogc nothrow static ObservationRecord sample() {
+        ObservationRecord rec;
+        rec.joint_error = 258;
+        rec.dof = 2;
+        return rec;
+    }
+    @nogc nothrow static bool decode(scope const(ubyte)[] data, out ObservationRecord rec) {
+        rec = ObservationRecord.init;
+        if (!read_joint_error(data, 1, rec.joint_error)) return false;
+        if (!read_dof(data, rec.dof)) return false;
+        return true;
+    }
+    @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
+        if (outBuf.length < SAMPLE_FRAME.length) return 0;
+        outBuf[0 .. SAMPLE_FRAME.length] = SAMPLE_FRAME[];
+        {
+            ulong rawB = cast(ulong)joint_error;
+            outBuf[10] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[11] = cast(ubyte)((rawB >> 8) & 0xffUL);
+        }
+        outBuf[12] = cast(ubyte)dof;
+        return SAMPLE_FRAME.length;
+    }
+}
+
+struct DriverEnvelope {
+    @nogc nothrow static size_t encodeCommand(ulong sequence, scope const(ubyte)[] payload, scope ubyte[] outBuf) {
+        if (outBuf.length < 8 || payload.length > outBuf.length - 8) return 0;
+        foreach (i; 0 .. 8) outBuf[i] = cast(ubyte)((sequence >> (8 * i)) & 0xffUL);
+        if (payload.length) outBuf[8 .. 8 + payload.length] = payload[];
+        return 8 + payload.length;
+    }
+    @nogc nothrow static bool decodeFeedback(scope const(ubyte)[] frame, out ulong sequence, out const(ubyte)[] payload) {
+        sequence = 0; payload = frame[0 .. 0];
+        if (frame.length < 8) return false;
+        foreach (i; 0 .. 8) sequence |= cast(ulong)frame[i] << (8 * i);
+        payload = frame[8 .. $];
+        return true;
+    }
+}
+
+struct RobotClient {
+    uint memoryIndex = 0;
+    ulong capability = 0;
+    @nogc nothrow uint hostVersion() const { return uwrosv2_d_plat_realman_version(); }
+    @nogc nothrow uint hostProfile() const { return uwrosv2_d_plat_realman_profile(); }
+    @nogc nothrow uint encodeWire(uint typeId, bool bigEndian, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {
+        ubyte[1] dummy = [0]; written = 0;
+        const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
+        ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        ulong sel = cast(ulong)typeId | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0UL);
+        return uwrosv2_d_plat_realman_encode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
+    }
+    @nogc nothrow uint decodeWire(uint typeId, bool rmwBuffer, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {
+        ubyte[1] dummy = [0]; written = 0;
+        const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
+        ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        ulong sel = cast(ulong)typeId | (rmwBuffer ? RMW_BUFFER_FLAG : 0UL);
+        return uwrosv2_d_plat_realman_decode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
+    }
+    @nogc nothrow uint feedbackSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
+        ubyte[1] dummy = [0]; written = 0;
+        const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        return uwrosv2_d_plat_realman_feedback_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
+    }
+    @nogc nothrow uint feedbackTake(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
+        ubyte[1] dummy = [0]; written = 0;
+        const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        return uwrosv2_d_plat_realman_feedback_take(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
+    }
+    @nogc nothrow uint commandSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
+        ubyte[1] dummy = [0]; written = 0;
+        const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        return uwrosv2_d_plat_realman_command_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
+    }
+    @nogc nothrow uint commandResult(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
+        ubyte[1] dummy = [0]; written = 0;
+        const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        return uwrosv2_d_plat_realman_command_result(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
+    }
+    @nogc nothrow uint submitCommandSeq(ulong seq, scope const(ubyte)[] payload, scope ubyte[] dst, out ulong written) const {
+        written = 0;
+        if (payload.length > 512) return 22u;
+        ubyte[520] env;
+        size_t n = DriverEnvelope.encodeCommand(seq, payload, env[]);
+        if (n == 0) return 22u;
+        return commandSubmit(env[0 .. n], dst, written);
+    }
+    @nogc nothrow uint submitFeedbackSeq(ulong seq, scope const(ubyte)[] payload, scope ubyte[] dst, out ulong written) const {
+        written = 0;
+        if (payload.length > 512) return 22u;
+        ubyte[520] env;
+        size_t n = DriverEnvelope.encodeCommand(seq, payload, env[]);
+        if (n == 0) return 22u;
+        return feedbackSubmit(env[0 .. n], dst, written);
+    }
+    @nogc nothrow uint encodeObservationWire(ref const ObservationRecord rec, uint typeId, bool bigEndian, scope ubyte[] dst, out ulong written) const {
+        written = 0;
+        ubyte[SAMPLE_FRAME.length] raw;
+        size_t n = rec.encode(raw[]);
+        if (n == 0) return 22u;
+        return encodeWire(typeId, bigEndian, raw[0 .. n], dst, written);
+    }
+}
+
+enum size_t DOMAIN_DOF = 7;
+enum uint DOMAIN_CONTROL_HZ = 500u;
+enum int REALMAN_ARM_DISABLED = 0;
+enum int REALMAN_ARM_ENABLED = 1;
+enum int REALMAN_MOVE_JOINT = 1;
+enum int REALMAN_MOVE_CANFD = 2;
+enum int REALMAN_GRIPPER_RELEASE = 0;
+enum int REALMAN_GRIPPER_PICK = 1;
+enum int REALMAN_COLLISION_STAGE_2 = 2;
+enum int REALMAN_ERR_NONE = 0;
+
+@nogc nothrow int wrosReadI32Le(scope const(ubyte)[] b, size_t off) {
+    uint u = cast(uint)b[off] | (cast(uint)b[off + 1] << 8) | (cast(uint)b[off + 2] << 16) | (cast(uint)b[off + 3] << 24);
+    return cast(int)u;
+}
+@nogc nothrow void wrosWriteI32Le(scope ubyte[] b, size_t off, int v) {
+    uint u = cast(uint)v;
+    b[off] = cast(ubyte)(u & 0xffu); b[off + 1] = cast(ubyte)((u >> 8) & 0xffu);
+    b[off + 2] = cast(ubyte)((u >> 16) & 0xffu); b[off + 3] = cast(ubyte)((u >> 24) & 0xffu);
+}
+
+struct RealmanArmEnableCmd {
+    enum int MAGIC = 1464998145;
+    int armEnableBit;
+    int clearErrBit;
+    int collisionStage;
+    int workFrameIdx;
+    int toolFrameIdx;
+    @nogc nothrow static RealmanArmEnableCmd sample() {
+        RealmanArmEnableCmd r;
+        r.armEnableBit = 1;
+        r.clearErrBit = 1;
+        r.collisionStage = 3;
+        r.workFrameIdx = 0;
+        r.toolFrameIdx = 1;
+        return r;
+    }
+    @nogc nothrow bool validate() const {
+        if (armEnableBit < 0 || armEnableBit > 1) return false;
+        if (clearErrBit < 0 || clearErrBit > 1) return false;
+        if (collisionStage < 0 || collisionStage > 8) return false;
+        if (workFrameIdx < 0 || workFrameIdx > 10) return false;
+        if (toolFrameIdx < 0 || toolFrameIdx > 10) return false;
+        return true;
+    }
+    @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
+        if (outBuf.length < 24 || !validate()) return 0;
+        wrosWriteI32Le(outBuf, 0, MAGIC);
+        wrosWriteI32Le(outBuf, 4, armEnableBit);
+        wrosWriteI32Le(outBuf, 8, clearErrBit);
+        wrosWriteI32Le(outBuf, 12, collisionStage);
+        wrosWriteI32Le(outBuf, 16, workFrameIdx);
+        wrosWriteI32Le(outBuf, 20, toolFrameIdx);
+        return 24;
+    }
+    @nogc nothrow static bool decode(scope const(ubyte)[] data, out RealmanArmEnableCmd outRec) {
+        if (data.length != 24 || wrosReadI32Le(data, 0) != MAGIC) return false;
+        outRec.armEnableBit = wrosReadI32Le(data, 4);
+        outRec.clearErrBit = wrosReadI32Le(data, 8);
+        outRec.collisionStage = wrosReadI32Le(data, 12);
+        outRec.workFrameIdx = wrosReadI32Le(data, 16);
+        outRec.toolFrameIdx = wrosReadI32Le(data, 20);
+        return outRec.validate();
+    }
+}
+
+struct RealmanMoveJServoCmd {
+    enum int MAGIC = 1464998146;
+    int cmdKindCode;
+    int jointIdx;
+    int angleMdeg;
+    int speedPct;
+    int followFlagBit;
+    @nogc nothrow static RealmanMoveJServoCmd sample() {
+        RealmanMoveJServoCmd r;
+        r.cmdKindCode = 2;
+        r.jointIdx = 2;
+        r.angleMdeg = 45000;
+        r.speedPct = 40;
+        r.followFlagBit = 1;
+        return r;
+    }
+    @nogc nothrow bool validate() const {
+        if (cmdKindCode < 1 || cmdKindCode > 3) return false;
+        if (jointIdx < 0 || jointIdx > 6) return false;
+        if (angleMdeg < -360000 || angleMdeg > 360000) return false;
+        if (speedPct < 1 || speedPct > 100) return false;
+        if (followFlagBit < 0 || followFlagBit > 1) return false;
+        return true;
+    }
+    @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
+        if (outBuf.length < 24 || !validate()) return 0;
+        wrosWriteI32Le(outBuf, 0, MAGIC);
+        wrosWriteI32Le(outBuf, 4, cmdKindCode);
+        wrosWriteI32Le(outBuf, 8, jointIdx);
+        wrosWriteI32Le(outBuf, 12, angleMdeg);
+        wrosWriteI32Le(outBuf, 16, speedPct);
+        wrosWriteI32Le(outBuf, 20, followFlagBit);
+        return 24;
+    }
+    @nogc nothrow static bool decode(scope const(ubyte)[] data, out RealmanMoveJServoCmd outRec) {
+        if (data.length != 24 || wrosReadI32Le(data, 0) != MAGIC) return false;
+        outRec.cmdKindCode = wrosReadI32Le(data, 4);
+        outRec.jointIdx = wrosReadI32Le(data, 8);
+        outRec.angleMdeg = wrosReadI32Le(data, 12);
+        outRec.speedPct = wrosReadI32Le(data, 16);
+        outRec.followFlagBit = wrosReadI32Le(data, 20);
+        return outRec.validate();
+    }
+}
+
+struct RealmanForceGripperCmd {
+    enum int MAGIC = 1464998147;
+    int effectorOpCode;
+    int gripperSpeedU16;
+    int gripperForceU16;
+    int forceZeroBit;
+    int handPostureIdx;
+    @nogc nothrow static RealmanForceGripperCmd sample() {
+        RealmanForceGripperCmd r;
+        r.effectorOpCode = 1;
+        r.gripperSpeedU16 = 500;
+        r.gripperForceU16 = 350;
+        r.forceZeroBit = 1;
+        r.handPostureIdx = 2;
+        return r;
+    }
+    @nogc nothrow bool validate() const {
+        if (effectorOpCode < 0 || effectorOpCode > 3) return false;
+        if (gripperSpeedU16 < 1 || gripperSpeedU16 > 1000) return false;
+        if (gripperForceU16 < 50 || gripperForceU16 > 1000) return false;
+        if (forceZeroBit < 0 || forceZeroBit > 1) return false;
+        if (handPostureIdx < 0 || handPostureIdx > 40) return false;
+        return true;
+    }
+    @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
+        if (outBuf.length < 24 || !validate()) return 0;
+        wrosWriteI32Le(outBuf, 0, MAGIC);
+        wrosWriteI32Le(outBuf, 4, effectorOpCode);
+        wrosWriteI32Le(outBuf, 8, gripperSpeedU16);
+        wrosWriteI32Le(outBuf, 12, gripperForceU16);
+        wrosWriteI32Le(outBuf, 16, forceZeroBit);
+        wrosWriteI32Le(outBuf, 20, handPostureIdx);
+        return 24;
+    }
+    @nogc nothrow static bool decode(scope const(ubyte)[] data, out RealmanForceGripperCmd outRec) {
+        if (data.length != 24 || wrosReadI32Le(data, 0) != MAGIC) return false;
+        outRec.effectorOpCode = wrosReadI32Le(data, 4);
+        outRec.gripperSpeedU16 = wrosReadI32Le(data, 8);
+        outRec.gripperForceU16 = wrosReadI32Le(data, 12);
+        outRec.forceZeroBit = wrosReadI32Le(data, 16);
+        outRec.handPostureIdx = wrosReadI32Le(data, 20);
+        return outRec.validate();
+    }
+}
+
+struct RealmanArmTelemetry {
+    enum int MAGIC = 1464998148;
+    int armErrCode;
+    int jointErrMask;
+    int measAngleMdeg;
+    int jointCurrentMa;
+    int forceFzMn;
+    @nogc nothrow static RealmanArmTelemetry sample() {
+        RealmanArmTelemetry r;
+        r.armErrCode = 0;
+        r.jointErrMask = 0;
+        r.measAngleMdeg = 44990;
+        r.jointCurrentMa = 1600;
+        r.forceFzMn = 2400;
+        return r;
+    }
+    @nogc nothrow bool validate() const {
+        if (armErrCode < 0 || armErrCode > 65535) return false;
+        if (jointErrMask < 0 || jointErrMask > 255) return false;
+        if (measAngleMdeg < -360000 || measAngleMdeg > 360000) return false;
+        if (jointCurrentMa < -20000 || jointCurrentMa > 20000) return false;
+        if (forceFzMn < -200000 || forceFzMn > 200000) return false;
+        return true;
+    }
+    @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
+        if (outBuf.length < 24 || !validate()) return 0;
+        wrosWriteI32Le(outBuf, 0, MAGIC);
+        wrosWriteI32Le(outBuf, 4, armErrCode);
+        wrosWriteI32Le(outBuf, 8, jointErrMask);
+        wrosWriteI32Le(outBuf, 12, measAngleMdeg);
+        wrosWriteI32Le(outBuf, 16, jointCurrentMa);
+        wrosWriteI32Le(outBuf, 20, forceFzMn);
+        return 24;
+    }
+    @nogc nothrow static bool decode(scope const(ubyte)[] data, out RealmanArmTelemetry outRec) {
+        if (data.length != 24 || wrosReadI32Le(data, 0) != MAGIC) return false;
+        outRec.armErrCode = wrosReadI32Le(data, 4);
+        outRec.jointErrMask = wrosReadI32Le(data, 8);
+        outRec.measAngleMdeg = wrosReadI32Le(data, 12);
+        outRec.jointCurrentMa = wrosReadI32Le(data, 16);
+        outRec.forceFzMn = wrosReadI32Le(data, 20);
+        return outRec.validate();
+    }
+}
+
+struct RealmanArmStateClient {
+    RobotClient client;
+    ulong nextSeq = 1UL;
+    @nogc nothrow this(RobotClient c) { client = c; nextSeq = 1UL; }
+    @nogc nothrow uint setArmPowerAndCollision(ref const RealmanArmEnableCmd cmd, scope ubyte[] dst, out ulong written) {
+        written = 0UL;
+        ubyte[24] wire;
+        if (cmd.encode(wire[]) != 24) return 22u;
+        ulong seq = nextSeq;
+        nextSeq += 1UL;
+        return client.submitCommandSeq(seq, wire[], dst, written);
+    }
+}
+
+struct RealmanCanfdMoveClient {
+    RobotClient client;
+    ulong nextSeq = 1UL;
+    @nogc nothrow this(RobotClient c) { client = c; nextSeq = 1UL; }
+    @nogc nothrow uint sendMovejCanfd(ref const RealmanMoveJServoCmd cmd, scope ubyte[] dst, out ulong written) {
+        written = 0UL;
+        ubyte[24] wire;
+        if (cmd.encode(wire[]) != 24) return 22u;
+        ulong seq = nextSeq;
+        nextSeq += 1UL;
+        return client.submitCommandSeq(seq, wire[], dst, written);
+    }
+}
+
+struct RealmanForceGripperClient {
+    RobotClient client;
+    ulong nextSeq = 1UL;
+    @nogc nothrow this(RobotClient c) { client = c; nextSeq = 1UL; }
+    @nogc nothrow uint pickGripperAndZeroForce(ref const RealmanForceGripperCmd cmd, scope ubyte[] dst, out ulong written) {
+        written = 0UL;
+        ubyte[24] wire;
+        if (cmd.encode(wire[]) != 24) return 22u;
+        ulong seq = nextSeq;
+        nextSeq += 1UL;
+        return client.submitCommandSeq(seq, wire[], dst, written);
+    }
+}
+
+struct RealmanRealtimeTelemetryClient {
+    RobotClient client;
+    ulong nextSeq = 1UL;
+    @nogc nothrow this(RobotClient c) { client = c; nextSeq = 1UL; }
+    @nogc nothrow uint decodeJointErrorAndState(ref const RealmanArmTelemetry cmd, scope ubyte[] dst, out ulong written) {
+        written = 0UL;
+        ubyte[24] wire;
+        if (cmd.encode(wire[]) != 24) return 22u;
+        ulong seq = nextSeq;
+        nextSeq += 1UL;
+        return client.submitFeedbackSeq(seq, wire[], dst, written);
+    }
+}
+
+enum size_t MUJOCO_SUBMIT_BYTES = 288;
+enum size_t MUJOCO_RESULT_BYTES = 40;
+enum ulong MUJOCO_STATUS_OUT_OF_RANGE = 13UL;
+enum string MUJOCO_MODEL = "urdf/rm_65.urdf";
+enum string MUJOCO_JOINT = "joint1";
+enum string MUJOCO_ACTUATOR = "";
+enum string MUJOCO_ACTUATION = "urdf-joint-effort";
+enum size_t MUJOCO_NQ = 6;
+enum size_t MUJOCO_NV = 6;
+enum size_t MUJOCO_NU = 0;
+enum uint MUJOCO_DIRECT_STEPS = 128u;
+
+@nogc nothrow bool hasNativeMethod(scope const(char)[] name) {
+    static immutable string[1] chunks = [
+        ",RM_Arm::rm_create_robot_arm,RM_Arm::rm_get_arm_software_info,RM_Arm::rm_movej,RM_Arm::rm_movel,RM_Arm::rm_movec,RM_Arm::rm_movej_canfd,RM_Arm::rm_movep_canfd,RM_Arm::rm_set_arm_stop,RM_Arm::rm_clear_system_err,RM_Arm::rm_set_gripper_pick,RM_Arm::rm_set_gripper_position,RM_Arm::rm_set_hand_posture,RM_Arm::rm_get_joint_err_flag,RM_Arm::rm_get_force_data,RM_Arm::rm_zero_force_data,RM_Arm::rm_set_collision_stage,"
+    ];
+    return wrosChunkContains(chunks[], name);
+}
+@nogc nothrow bool hasNativeGroup(scope const(char)[] name) {
+    static immutable string[1] chunks = [
+        ",rm_ros_interfaces,rm_driver,rm_control,"
+    ];
+    return wrosChunkContains(chunks[], name);
+}
+@nogc nothrow void wrosWriteU64Le(scope ubyte[] b, size_t off, ulong v) {
+    foreach (i; 0 .. 8) b[off + i] = cast(ubyte)((v >> (8 * i)) & 0xffUL);
+}
+@nogc nothrow ulong wrosReadU64Le(scope const(ubyte)[] b, size_t off) {
+    ulong r = 0UL;
+    foreach (i; 0 .. 8) r |= (cast(ulong)b[off + i]) << (8 * i);
+    return r;
+}
+@nogc nothrow bool mujocoAdmitTargetMrad(int angleMrad) {
+    return angleMrad >= -1000 && angleMrad <= 1000;
+}
+@nogc nothrow int mujocoComputePdMilli(int targetMrad, int qposMrad, int qvelMradS) {
+    long diff = cast(long)targetMrad - cast(long)qposMrad;
+    long num = 2000L * diff - 100L * cast(long)qvelMradS;
+    long q = num / 1000L;
+    if (q > 1000L) return 1000;
+    if (q < -1000L) return -1000;
+    return cast(int)q;
+}
+@nogc nothrow size_t mujocoEncodeDriverSubmit(ulong seq, ulong deadlineNs, int angleMrad, scope ubyte[] outBuf) {
+    static immutable ubyte[288] tmpl = [
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x08, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x13, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x73, 0x69, 0x6d, 0x75, 0x6c, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x2e, 0x70, 0x6f, 0x73, 0x69, 0x74,
+        0x69, 0x6f, 0x6e, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x24, 0xae, 0x95, 0x88, 0x42,
+        0x51, 0x20, 0xe8, 0xf9, 0x80, 0x6a, 0x7c, 0xb1, 0x67, 0x77, 0x99, 0xb1, 0x4c, 0xe7, 0xd9, 0x15,
+        0xe8, 0x2f, 0xc3, 0x3b, 0x7e, 0xf6, 0xb1, 0x69, 0x7e, 0xbc, 0xc4, 0x19, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x73, 0x69, 0x6d, 0x75, 0x6c, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x2e, 0x72, 0x61,
+        0x64, 0x69, 0x61, 0x6e, 0x2e, 0x6c, 0x6f, 0x67, 0x69, 0x63, 0x61, 0x6c, 0x20, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0xdd, 0x64, 0x8e, 0xc1, 0xe0, 0x0b, 0xb0, 0xac, 0x63, 0x44, 0x0e, 0x21,
+        0x22, 0xc9, 0xe3, 0xdc, 0x9b, 0xe9, 0xe6, 0x35, 0xff, 0x3b, 0xb2, 0xf7, 0x7c, 0x8a, 0x45, 0x3a,
+        0x20, 0x04, 0xaa, 0x24, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x73, 0x69, 0x6d, 0x75,
+        0x6c, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x2e, 0x6a, 0x6f, 0x69, 0x6e, 0x74, 0x04, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x6c, 0x65, 0x36, 0x34, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    ];
+    if (outBuf.length < 288 || !mujocoAdmitTargetMrad(angleMrad)) return 0;
+    foreach (i; 0 .. 288) outBuf[i] = tmpl[i];
+    wrosWriteU64Le(outBuf, 0, seq);
+    wrosWriteU64Le(outBuf, 8, deadlineNs);
+    wrosWriteU64Le(outBuf, 32, seq);
+    union Bits { double d; ulong u; }
+    Bits bs; bs.d = cast(double)angleMrad / 1000.0;
+    wrosWriteU64Le(outBuf, 256, bs.u);
+    wrosWriteU64Le(outBuf, 280, deadlineNs);
+    return 288;
+}
+struct MujocoDriverResult {
+    ulong remoteStatus;
+    ulong bodyLen;
+    ulong echoedSeq;
+}
+@nogc nothrow bool mujocoDecodeDriverResult(scope const(ubyte)[] data, out MujocoDriverResult outRes) {
+    if (data.length < 24) return false;
+    outRes.remoteStatus = wrosReadU64Le(data, 0);
+    outRes.bodyLen = wrosReadU64Le(data, 8);
+    outRes.echoedSeq = wrosReadU64Le(data, 16);
+    return true;
+}

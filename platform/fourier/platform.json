@@ -1,6 +1,6 @@
 {
   "id": "fourier",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.fourier.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -46,5 +46,132 @@
         "sha256": "516f1746f9f3f2758d931417f9098efcbc0240235a936c88e381bbef7c848813"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.fourier.v1",
+    "default_version": 262401,
+    "default_profile_id": 2370013281,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 107,
+    "wire_type_count": 45,
+    "official_record_count": 45,
+    "official_constant_count": 13,
+    "route_count": 7172,
+    "route_sample_count": 16,
+    "feedback_route_count": 229,
+    "command_route_count": 6943,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "AuroraClient::Init",
+      "AuroraClient::SetFsmState",
+      "AuroraClient::GetFsmState",
+      "AuroraClient::SetVelocityCommand",
+      "AuroraClient::SetJointPosition",
+      "AuroraClient::SetJointPd",
+      "AuroraClient::SetUpperBodyMode",
+      "AuroraClient::GetJointPosition",
+      "AuroraClient::GetJointVelocity",
+      "AuroraClient::GetJointEffort",
+      "AuroraClient::GetBaseRpy",
+      "AuroraClient::GetBaseOmega",
+      "AuroraClient::SetDexHand",
+      "AuroraClient::GetDexHandState",
+      "AuroraClient::Close",
+      "AuroraClient::GetBatteryState"
+    ],
+    "native_groups": [
+      "fourier_aurora",
+      "lcm_wire"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 45,
+      "catalog_record_count": 45,
+      "cdr_record_count": 0,
+      "total_constants": 13,
+      "total_routes": 7172,
+      "services_count": 5,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "fourier_aurora",
+        "lcm_wire"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "left_hip_pitch_joint",
+      "actuator": "left_hip_pitch_link",
+      "actuation": "actuator",
+      "nq": 30,
+      "nv": 29,
+      "nu": 23,
+      "direct_steps": 128,
+      "direct_final_pos_urad": -82745,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Fourier Intelligence Aurora GR-1 / GR-2 SDK",
+      "protocol": "LCM Big-Endian Wire + ROS2 XCDR1",
+      "dof": 32,
+      "control_hz": 500,
+      "enums": [
+        "FOURIER_FSM_PASSIVE",
+        "FOURIER_FSM_STAND_UP",
+        "FOURIER_FSM_WALK",
+        "FOURIER_FSM_RL_CONTROL",
+        "FOURIER_PD_LOW_LEVEL",
+        "FOURIER_HAND_LEFT",
+        "FOURIER_HAND_RIGHT",
+        "FOURIER_UPPER_ACTIVE"
+      ],
+      "records": [
+        "FourierFsmStateCmd",
+        "FourierWholeBodyPdCmd",
+        "FourierDexHandCmd",
+        "FourierAuroraTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "FourierFsmLifecycleClient",
+          "method": "set_aurora_fsm_state",
+          "record": "FourierFsmStateCmd",
+          "route_kind": "command",
+          "upstream_api": "fourier_aurora::AuroraClient::SetFsmState"
+        },
+        {
+          "class": "FourierWholeBodyPdClient",
+          "method": "set_joint_pd_command",
+          "record": "FourierWholeBodyPdCmd",
+          "route_kind": "command",
+          "upstream_api": "fourier_aurora::AuroraClient::SetJointCmd"
+        },
+        {
+          "class": "FourierDexHandClient",
+          "method": "set_dex_hand_fingers",
+          "record": "FourierDexHandCmd",
+          "route_kind": "command",
+          "upstream_api": "fourier_aurora::AuroraClient::SetDexHand"
+        },
+        {
+          "class": "FourierAuroraTelemetryClient",
+          "method": "decode_aurora_state",
+          "record": "FourierAuroraTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "fourier::simulator_pub_msg"
+        }
+      ]
+    }
   }
 }

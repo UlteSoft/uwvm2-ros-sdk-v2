@@ -1,6 +1,6 @@
 {
   "id": "dobot",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.dobot.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -28,5 +28,134 @@
         "sha256": "1ec166dc668196f7f34f2cb41726c021019be19328d434c90a5ba85015998bba"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.dobot.v1",
+    "default_version": 263685,
+    "default_profile_id": 1184024337,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 14,
+    "wire_type_count": 294,
+    "official_record_count": 294,
+    "official_constant_count": 40,
+    "route_count": 1206,
+    "route_sample_count": 16,
+    "feedback_route_count": 72,
+    "command_route_count": 1134,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "DobotDashboard::EnableRobot",
+      "DobotDashboard::DisableRobot",
+      "DobotDashboard::ClearError",
+      "DobotDashboard::ResetRobot",
+      "DobotDashboard::SpeedFactor",
+      "DobotDashboard::SetPayload",
+      "DobotDashboard::EmergencyStop",
+      "DobotDashboard::RobotMode",
+      "DobotMotion::MovJ",
+      "DobotMotion::MovL",
+      "DobotMotion::ServoJ",
+      "DobotMotion::ServoP",
+      "DobotMotion::Sync",
+      "DobotIO::ToolDO",
+      "DobotIO::DO",
+      "DobotFeed::GetFeedBackStatus"
+    ],
+    "native_groups": [
+      "dobot_msgs_v4",
+      "dobot_tcp4",
+      "dobot_tcp6"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 294,
+      "catalog_record_count": 294,
+      "cdr_record_count": 0,
+      "total_constants": 40,
+      "total_routes": 1206,
+      "services_count": 127,
+      "actions_count": 1,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "dobot_msgs_v4",
+        "dobot_tcp4",
+        "dobot_tcp6"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "urdf/cr16_robot.urdf",
+      "joint": "joint1",
+      "actuator": "",
+      "actuation": "urdf-joint-effort",
+      "nq": 6,
+      "nv": 6,
+      "nu": 0,
+      "direct_steps": 128,
+      "direct_final_pos_urad": -3247,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Dobot CR / Nova / Magician V4 SDK",
+      "protocol": "TCP JSON/Binary + ROS2 XCDR1",
+      "dof": 6,
+      "control_hz": 250,
+      "enums": [
+        "DOBOT_MODE_INIT",
+        "DOBOT_MODE_BRAKE_OPEN",
+        "DOBOT_MODE_POWEROFF",
+        "DOBOT_MODE_DISABLED",
+        "DOBOT_MODE_ENABLE",
+        "DOBOT_MODE_RUNNING",
+        "DOBOT_MODE_ERROR",
+        "DOBOT_SERVOJ_READY"
+      ],
+      "records": [
+        "DobotDashboardModeCmd",
+        "DobotMovJServoCmd",
+        "DobotToolIoCmd",
+        "DobotRealtimeTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "DobotDashboardClient",
+          "method": "enable_and_clear_error",
+          "record": "DobotDashboardModeCmd",
+          "route_kind": "command",
+          "upstream_api": "dobot_msgs_v4::srv::EnableRobot / ClearError"
+        },
+        {
+          "class": "DobotMotionMoveClient",
+          "method": "send_mov_j_or_servo_j",
+          "record": "DobotMovJServoCmd",
+          "route_kind": "command",
+          "upstream_api": "dobot_msgs_v4::srv::MovJ / ServoJ"
+        },
+        {
+          "class": "DobotToolIoGripperClient",
+          "method": "set_tool_digital_output",
+          "record": "DobotToolIoCmd",
+          "route_kind": "command",
+          "upstream_api": "dobot_msgs_v4::srv::ToolDO / SetCollisionLevel"
+        },
+        {
+          "class": "DobotRealtimeTelemetryClient",
+          "method": "read_robot_status_packet",
+          "record": "DobotRealtimeTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "dobot_msgs_v4::msg::RobotStatus"
+        }
+      ]
+    }
   }
 }

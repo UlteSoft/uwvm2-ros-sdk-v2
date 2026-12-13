@@ -1,5 +1,5 @@
 /** Read-only projections of Wacc_Protocol_P0.unpack_status. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["f32", 1, 0], // ax
@@ -15,6 +15,8 @@ const fields = [
     ["u32", 1, 0], // timestamp
     ["u32", 1, 0], // debug
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
 
 /** Read ax from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_ax(data) {

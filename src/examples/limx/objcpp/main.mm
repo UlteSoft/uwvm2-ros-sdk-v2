@@ -1,23 +1,19 @@
-#include <uwrosv2/limx/Observation.hh>
-static const volatile uint8_t sample_le[] = {
-    0x0c, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x05, 0x00, 0x00, 0x00, 0x66, 0x72, 0x61, 0x6d, 0x65, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0xe4, 0x3f, 0x05, 0x00, 0x00, 0x00, 0x66, 0x72, 0x61,
-    0x6d, 0x65
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { double v = 0;
-      if (!uwrosv2::limx::read_estimate_height(buf, sz, v) || v != 0.625) __builtin_trap();
-      if (uwrosv2::limx::read_estimate_height(buf, sz - 1, v)) __builtin_trap(); }
-    { uint32_t v = 0;
-      if (!uwrosv2::limx::read_header_seq(buf, sz, v) || v != 524) __builtin_trap();
-      if (uwrosv2::limx::read_header_seq(buf, sz - 1, v)) __builtin_trap(); }
-}
+// Complete limx Objective-C++ example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/limx/Robot.hh>
+
 extern "C" void _start(void) {
-    UWRObsLimxCpp *obj = [UWRObsLimxCpp create];
-    if (!obj || [UWRObsLimxCpp ready] != 1u) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    UWRObsLimxCpp *obsObj = [UWRObsLimxCpp create];
+    if (!obsObj || [UWRObsLimxCpp ready] != 1u) __builtin_trap();
+    if ([UWRRobotLimxCpp hostVersion] != [UWRRobotLimxCpp defaultVersion]) __builtin_trap();
+    if ([UWRRobotLimxCpp hostProfile] != [UWRRobotLimxCpp defaultProfileId]) __builtin_trap();
+    if ([UWRRobotLimxCpp wireTypeCount] != 1u || [UWRRobotLimxCpp officialRecordCount] != 18u || [UWRRobotLimxCpp routeCount] != 6u) __builtin_trap();
+    if ([UWRRobotLimxCpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoLimxCpp hasNativeMethod:"PointFoot::getInstance"] != 1 || [UWRMujocoLimxCpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotLimxCpp verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRRobotLimxCpp verifyAll] != 1 || [UWRMujocoLimxCpp verifyProtocol] != 1 || [UWRMujocoLimxCpp submitBytes] != 288u) __builtin_trap();
+    if ([UWRLimxStandLifecycleClientCpp validateRoundTrip] != 1 || [UWRLimxStandLifecycleClientCpp switchLocomotionModeDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRLimxLowLevelMotorClientCpp validateRoundTrip] != 1 || [UWRLimxLowLevelMotorClientCpp publishRobotCmdDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRLimxImuCalibrationClientCpp validateRoundTrip] != 1 || [UWRLimxImuCalibrationClientCpp triggerPerceptionAndCalibDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRLimxDiagnosticTelemetryClientCpp validateRoundTrip] != 1 || [UWRLimxDiagnosticTelemetryClientCpp decodeHeightAndDiagDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

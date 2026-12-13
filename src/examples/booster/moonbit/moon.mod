@@ -1,2 +1,2 @@
-name = "wros-sdk/booster-obs"
+name = "wros-sdk/booster-robot"
 version = "0.1.0"

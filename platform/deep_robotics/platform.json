@@ -1,6 +1,6 @@
 {
   "id": "deep_robotics",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.deep_robotics.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -40,5 +40,132 @@
         "sha256": "22bebf5075489f7bf9e717c3872a50e319c5db7101d65b276c892c6a1c8e211f"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.deep_robotics.v1",
+    "default_version": 65792,
+    "default_profile_id": 247606524,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 21,
+    "wire_type_count": 44,
+    "official_record_count": 44,
+    "official_constant_count": 14,
+    "route_count": 435,
+    "route_sample_count": 16,
+    "feedback_route_count": 197,
+    "command_route_count": 238,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "Sender::SendCmd",
+      "Sender::RobotCtl",
+      "Sender::AllJointBackZero",
+      "Receiver::GetRobotData",
+      "Receiver::GetImuData",
+      "Receiver::GetJointData",
+      "ParseCommand::SetGait",
+      "ParseCommand::SendMove",
+      "ParseCommand::StandUp",
+      "ParseCommand::LieDown",
+      "ParseCommand::TriggerDamping",
+      "ParseCommand::SetPayloadPower",
+      "ParseCommand::YawTurn",
+      "ParseCommand::RollPitch",
+      "Receiver::GetBatteryData",
+      "Receiver::GetFaultEvents"
+    ],
+    "native_groups": [
+      "drdds",
+      "dr_sdk"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 44,
+      "catalog_record_count": 44,
+      "cdr_record_count": 0,
+      "total_constants": 14,
+      "total_routes": 435,
+      "services_count": 2,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "drdds",
+        "dr_sdk"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "Lite3.xml",
+      "joint": "FL_HipX_joint",
+      "actuator": "FL_HipX_joint_ctrl",
+      "actuation": "actuator",
+      "nq": 19,
+      "nv": 18,
+      "nu": 12,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 42705,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Deep Robotics Lite3 / X30 Quadruped SDK",
+      "protocol": "UDP Motion SDK + ROS2 DDS",
+      "dof": 12,
+      "control_hz": 1000,
+      "enums": [
+        "DR_MODE_PASSIVE",
+        "DR_MODE_STAND_UP",
+        "DR_MODE_TROT",
+        "DR_MODE_JOINT_RT",
+        "DR_GAIT_NORMAL",
+        "DR_GAIT_STAIRS",
+        "DR_PAYLOAD_POWER_ON",
+        "DR_IMU_NOMINAL"
+      ],
+      "records": [
+        "DeepRoboticsGaitModeCmd",
+        "DeepRoboticsJointTorqueCmd",
+        "DeepRoboticsPayloadIoCmd",
+        "DeepRoboticsStateTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "DeepRoboticsGaitModeClient",
+          "method": "set_locomotion_gait",
+          "record": "DeepRoboticsGaitModeCmd",
+          "route_kind": "command",
+          "upstream_api": "drdds::RobotCommand::SetMode"
+        },
+        {
+          "class": "DeepRoboticsJointTorqueClient",
+          "method": "send_leg_joint_command",
+          "record": "DeepRoboticsJointTorqueCmd",
+          "route_kind": "command",
+          "upstream_api": "drdds::LowCmd::Publish"
+        },
+        {
+          "class": "DeepRoboticsPayloadIoClient",
+          "method": "configure_payload_rails",
+          "record": "DeepRoboticsPayloadIoCmd",
+          "route_kind": "command",
+          "upstream_api": "drdds::AuxControl::SetPayloadPower"
+        },
+        {
+          "class": "DeepRoboticsStateTelemetryClient",
+          "method": "decode_imu_and_contact",
+          "record": "DeepRoboticsStateTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "drdds::ImuDataValue / RobotState"
+        }
+      ]
+    }
   }
 }

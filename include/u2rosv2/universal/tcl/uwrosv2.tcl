@@ -3,4 +3,597 @@ namespace eval ::uwrosv2 {
     variable module "uwvm_ros_v2"
     array set status {success 0 io 5 bad_handle 9 again 11 no_memory 12 denied 13 conflict 17 invalid 22 too_large 90 unsupported 95 timeout 110 cancelled 125}
     variable operations [list abi action.cancel action.cancel.set action.describe action.open action.respond action.submit action.take artifact.abort artifact.append artifact.begin artifact.commit artifact.describe artifact.open artifact.publish artifact.read artifact.receipt artifact.remove artifact.status bridge.create bridge.describe bridge.start bridge.stop buffer.create buffer.describe buffer.read buffer.seal buffer.write capability.close capability.open capability.revoke clock.create clock.read clock.update communication.open.cancel communication.open.take context.describe context.open context.shutdown control.open control.result control.sample control.stop control.submit device.describe device.open device.result device.stop device.submit diagnostic.read driver.connect driver.describe driver.disconnect driver.result driver.submit event.stream.close event.stream.open event.stream.poll graph.snapshot graph.watch guard.create guard.take guard.trigger lifecycle.open lifecycle.respond lifecycle.state lifecycle.submit lifecycle.take lifecycle.transitions log.emit media.close media.open media.submit media.take model.cancel model.describe model.open model.submit model.take module.call.acknowledge module.call.cancel module.call.respond module.call.result module.call.submit module.call.take module.describe module.exports module.group module.importers module.imports module.permission.report node.describe node.open parameter.declare parameter.describe parameter.exists parameter.get parameter.list parameter.open parameter.respond parameter.search parameter.set parameter.set.atomic parameter.take parameter.undeclare permission.report proposal.accept proposal.capture proposal.publish proposal.read qos.acknowledgements.wait qos.describe qos.liveliness.assert recording.append recording.checkpoint recording.open recording.stop replay.open replay.read replay.seek request.describe request.release resource.close sensor.describe sensor.open sensor.take service.abandon service.acknowledge service.available service.describe service.open service.release service.reserve service.respond service.submit service.take timer.cancel timer.create timer.reset timer.take topic.acknowledge topic.describe topic.open topic.publish topic.release topic.reserve topic.take transform.available transform.cancel transform.clear transform.lookup transform.open transform.publish transform.submit transform.take transform.velocity type.describe vm.describe wait.acknowledge wait.add wait.create wait.poll wait.remove]
+    variable domain_count 38
+    variable operation_count 163
+    variable status_count 12
+    variable schema_count 87
+    variable domains_csv ",action,artifact,bridge,buffer,capability,clock,communication,context,control,device,diagnostic,driver,event,graph,guard,lifecycle,log,media,model,module_call,modules,node,parameter,permission,proposal,qos,recording,replay,request,resource,sensor,service,timer,topic,transform,types,vm,wait,"
+    variable ops_csv ",abi,action.cancel,action.cancel.set,action.describe,action.open,action.respond,action.submit,action.take,artifact.abort,artifact.append,artifact.begin,artifact.commit,artifact.describe,artifact.open,artifact.publish,artifact.read,artifact.receipt,artifact.remove,artifact.status,bridge.create,bridge.describe,bridge.start,bridge.stop,buffer.create,buffer.describe,buffer.read,buffer.seal,buffer.write,capability.close,capability.open,capability.revoke,clock.create,clock.read,clock.update,communication.open.cancel,communication.open.take,context.describe,context.open,context.shutdown,control.open,control.result,control.sample,control.stop,control.submit,device.describe,device.open,device.result,device.stop,device.submit,diagnostic.read,driver.connect,driver.describe,driver.disconnect,driver.result,driver.submit,event.stream.close,event.stream.open,event.stream.poll,graph.snapshot,graph.watch,guard.create,guard.take,guard.trigger,lifecycle.open,lifecycle.respond,lifecycle.state,lifecycle.submit,lifecycle.take,lifecycle.transitions,log.emit,media.close,media.open,media.submit,media.take,model.cancel,model.describe,model.open,model.submit,model.take,module.call.acknowledge,module.call.cancel,module.call.respond,module.call.result,module.call.submit,module.call.take,module.describe,module.exports,module.group,module.importers,module.imports,module.permission.report,node.describe,node.open,parameter.declare,parameter.describe,parameter.exists,parameter.get,parameter.list,parameter.open,parameter.respond,parameter.search,parameter.set,parameter.set.atomic,parameter.take,parameter.undeclare,permission.report,proposal.accept,proposal.capture,proposal.publish,proposal.read,qos.acknowledgements.wait,qos.describe,qos.liveliness.assert,recording.append,recording.checkpoint,recording.open,recording.stop,replay.open,replay.read,replay.seek,request.describe,request.release,resource.close,sensor.describe,sensor.open,sensor.take,service.abandon,service.acknowledge,service.available,service.describe,service.open,service.release,service.reserve,service.respond,service.submit,service.take,timer.cancel,timer.create,timer.reset,timer.take,topic.acknowledge,topic.describe,topic.open,topic.publish,topic.release,topic.reserve,topic.take,transform.available,transform.cancel,transform.clear,transform.lookup,transform.open,transform.publish,transform.submit,transform.take,transform.velocity,type.describe,vm.describe,wait.acknowledge,wait.add,wait.create,wait.poll,wait.remove,"
+    variable schemas_csv ",action_cancel_item,action_cancel_response,action_cancel_selection,action_endpoint_state,action_event,action_goal_info,action_response,artifact_commit,artifact_member,bridge_binding,bridge_description,bridge_request,buffer_layout,buffer_ref,capacity,command,communication_creation_receipt,component_binding,component_description,component_request,control_opening,control_source,controller_ref,cycle_sample,delivery,delivery_reservation,device_description,diagnostic_counter,diagnostic_page,endpoint_info,endpoint_qos_profile,endpoint_request,event_record,execution_evidence,goal,inference,lifecycle_state,log_location,log_receipt,log_stamp,media_delivery,media_frame,media_plane,message,metadata,numeric_range,object_info,object_ref,observation,page,parameter_decision,parameter_descriptor,parameter_event,parameter_item,parameter_transaction,parameter_value,permission_page,permission_row,profile,proposal,proposal_capture_source,proposal_captured_buffer,provider_feature,qos_info,quaternion,ready_record,receipt,recording_buffer_item,recording_item,recording_message,recording_object,recording_receipt,replay_item,request_key,reservation_ref,resource_ref,sensor_state,source_ref,stamp,transform,transform_query,transition,vector,velocity,velocity_query,version_ref,watchdog_description,"
+    variable carrier ""
+    array set domain_ops {}
+    set domain_ops(action) [list action.cancel action.cancel.set action.describe action.open action.respond action.submit action.take]
+    set domain_ops(artifact) [list artifact.abort artifact.append artifact.begin artifact.commit artifact.describe artifact.open artifact.publish artifact.read artifact.receipt artifact.remove artifact.status]
+    set domain_ops(bridge) [list bridge.create bridge.describe bridge.start bridge.stop]
+    set domain_ops(buffer) [list buffer.create buffer.describe buffer.read buffer.seal buffer.write]
+    set domain_ops(capability) [list abi capability.close capability.open capability.revoke]
+    set domain_ops(clock) [list clock.create clock.read clock.update]
+    set domain_ops(communication) [list communication.open.cancel communication.open.take]
+    set domain_ops(context) [list context.describe context.open context.shutdown]
+    set domain_ops(control) [list control.open control.result control.sample control.stop control.submit]
+    set domain_ops(device) [list device.describe device.open device.result device.stop device.submit]
+    set domain_ops(diagnostic) [list diagnostic.read]
+    set domain_ops(driver) [list driver.connect driver.describe driver.disconnect driver.result driver.submit]
+    set domain_ops(event) [list event.stream.close event.stream.open event.stream.poll]
+    set domain_ops(graph) [list graph.snapshot graph.watch]
+    set domain_ops(guard) [list guard.create guard.take guard.trigger]
+    set domain_ops(lifecycle) [list lifecycle.open lifecycle.respond lifecycle.state lifecycle.submit lifecycle.take lifecycle.transitions]
+    set domain_ops(log) [list log.emit]
+    set domain_ops(media) [list media.close media.open media.submit media.take]
+    set domain_ops(model) [list model.cancel model.describe model.open model.submit model.take]
+    set domain_ops(module_call) [list module.call.acknowledge module.call.cancel module.call.respond module.call.result module.call.submit module.call.take]
+    set domain_ops(modules) [list module.describe module.exports module.group module.importers module.imports module.permission.report]
+    set domain_ops(node) [list node.describe node.open]
+    set domain_ops(parameter) [list parameter.declare parameter.describe parameter.exists parameter.get parameter.list parameter.open parameter.respond parameter.search parameter.set parameter.set.atomic parameter.take parameter.undeclare]
+    set domain_ops(permission) [list permission.report]
+    set domain_ops(proposal) [list proposal.accept proposal.capture proposal.publish proposal.read]
+    set domain_ops(qos) [list qos.acknowledgements.wait qos.describe qos.liveliness.assert]
+    set domain_ops(recording) [list recording.append recording.checkpoint recording.open recording.stop]
+    set domain_ops(replay) [list replay.open replay.read replay.seek]
+    set domain_ops(request) [list request.describe request.release]
+    set domain_ops(resource) [list resource.close]
+    set domain_ops(sensor) [list sensor.describe sensor.open sensor.take]
+    set domain_ops(service) [list service.abandon service.acknowledge service.available service.describe service.open service.release service.reserve service.respond service.submit service.take]
+    set domain_ops(timer) [list timer.cancel timer.create timer.reset timer.take]
+    set domain_ops(topic) [list topic.acknowledge topic.describe topic.open topic.publish topic.release topic.reserve topic.take]
+    set domain_ops(transform) [list transform.available transform.cancel transform.clear transform.lookup transform.open transform.publish transform.submit transform.take transform.velocity]
+    set domain_ops(types) [list type.describe]
+    set domain_ops(vm) [list vm.describe]
+    set domain_ops(wait) [list wait.acknowledge wait.add wait.create wait.poll wait.remove]
+    array set schema_field_counts [list action_cancel_item 5 action_cancel_response 1 action_cancel_selection 1 action_endpoint_state 9 action_event 4 action_goal_info 9 action_response 5 artifact_commit 5 artifact_member 3 bridge_binding 3 bridge_description 8 bridge_request 2 buffer_layout 7 buffer_ref 2 capacity 3 command 9 communication_creation_receipt 6 component_binding 2 component_description 10 component_request 4 control_opening 4 control_source 3 controller_ref 2 cycle_sample 8 delivery 4 delivery_reservation 6 device_description 13 diagnostic_counter 4 diagnostic_page 3 endpoint_info 7 endpoint_qos_profile 2 endpoint_request 7 event_record 7 execution_evidence 5 goal 2 inference 7 lifecycle_state 3 log_location 3 log_receipt 6 log_stamp 3 media_delivery 5 media_frame 8 media_plane 4 message 3 metadata 7 numeric_range 2 object_info 7 object_ref 3 observation 5 page 3 parameter_decision 3 parameter_descriptor 7 parameter_event 6 parameter_item 2 parameter_transaction 4 parameter_value 13 permission_page 5 permission_row 4 profile 2 proposal 5 proposal_capture_source 4 proposal_captured_buffer 2 provider_feature 3 qos_info 3 quaternion 4 ready_record 4 receipt 5 recording_buffer_item 8 recording_item 4 recording_message 5 recording_object 4 recording_receipt 6 replay_item 4 request_key 2 reservation_ref 4 resource_ref 2 sensor_state 26 source_ref 2 stamp 3 transform 6 transform_query 5 transition 4 vector 3 velocity 4 velocity_query 7 version_ref 3 watchdog_description 7]
+    proc set_carrier {fn} { variable carrier; set carrier $fn }
+    proc call_record {op cap {req ""}} { variable carrier; if {$carrier ne ""} { return [uplevel #0 [list {*}$carrier $op $cap $req]] }; return [list 95 ""] }
+    proc domain_op_count {d} { variable domain_ops; if {[info exists domain_ops($d)]} { return [llength $domain_ops($d)] }; return 0 }
+    proc domain_operations {d} { variable domain_ops; if {[info exists domain_ops($d)]} { return $domain_ops($d) }; return {} }
+    proc schema_field_count {s} { variable schema_field_counts; if {[info exists schema_field_counts($s)]} { return $schema_field_counts($s) }; return 0 }
+    namespace eval action {
+        proc cancel {cap {req ""}} { return [::uwrosv2::call_record "action.cancel" $cap $req] }
+        proc cancel_set {cap {req ""}} { return [::uwrosv2::call_record "action.cancel.set" $cap $req] }
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "action.describe" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "action.open" $cap $req] }
+        proc respond {cap {req ""}} { return [::uwrosv2::call_record "action.respond" $cap $req] }
+        proc submit {cap {req ""}} { return [::uwrosv2::call_record "action.submit" $cap $req] }
+        proc take {cap {req ""}} { return [::uwrosv2::call_record "action.take" $cap $req] }
+    }
+    namespace eval artifact {
+        proc abort {cap {req ""}} { return [::uwrosv2::call_record "artifact.abort" $cap $req] }
+        proc append {cap {req ""}} { return [::uwrosv2::call_record "artifact.append" $cap $req] }
+        proc begin {cap {req ""}} { return [::uwrosv2::call_record "artifact.begin" $cap $req] }
+        proc commit {cap {req ""}} { return [::uwrosv2::call_record "artifact.commit" $cap $req] }
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "artifact.describe" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "artifact.open" $cap $req] }
+        proc publish {cap {req ""}} { return [::uwrosv2::call_record "artifact.publish" $cap $req] }
+        proc read {cap {req ""}} { return [::uwrosv2::call_record "artifact.read" $cap $req] }
+        proc receipt {cap {req ""}} { return [::uwrosv2::call_record "artifact.receipt" $cap $req] }
+        proc remove {cap {req ""}} { return [::uwrosv2::call_record "artifact.remove" $cap $req] }
+        proc status {cap {req ""}} { return [::uwrosv2::call_record "artifact.status" $cap $req] }
+    }
+    namespace eval bridge {
+        proc create {cap {req ""}} { return [::uwrosv2::call_record "bridge.create" $cap $req] }
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "bridge.describe" $cap $req] }
+        proc start {cap {req ""}} { return [::uwrosv2::call_record "bridge.start" $cap $req] }
+        proc stop {cap {req ""}} { return [::uwrosv2::call_record "bridge.stop" $cap $req] }
+    }
+    namespace eval buffer {
+        proc create {cap {req ""}} { return [::uwrosv2::call_record "buffer.create" $cap $req] }
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "buffer.describe" $cap $req] }
+        proc read {cap {req ""}} { return [::uwrosv2::call_record "buffer.read" $cap $req] }
+        proc seal {cap {req ""}} { return [::uwrosv2::call_record "buffer.seal" $cap $req] }
+        proc write {cap {req ""}} { return [::uwrosv2::call_record "buffer.write" $cap $req] }
+    }
+    namespace eval capability {
+        proc abi {cap {req ""}} { return [::uwrosv2::call_record "abi" $cap $req] }
+        proc close {cap {req ""}} { return [::uwrosv2::call_record "capability.close" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "capability.open" $cap $req] }
+        proc revoke {cap {req ""}} { return [::uwrosv2::call_record "capability.revoke" $cap $req] }
+    }
+    namespace eval clock {
+        proc create {cap {req ""}} { return [::uwrosv2::call_record "clock.create" $cap $req] }
+        proc read {cap {req ""}} { return [::uwrosv2::call_record "clock.read" $cap $req] }
+        proc update {cap {req ""}} { return [::uwrosv2::call_record "clock.update" $cap $req] }
+    }
+    namespace eval communication {
+        proc open_cancel {cap {req ""}} { return [::uwrosv2::call_record "communication.open.cancel" $cap $req] }
+        proc open_take {cap {req ""}} { return [::uwrosv2::call_record "communication.open.take" $cap $req] }
+    }
+    namespace eval context {
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "context.describe" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "context.open" $cap $req] }
+        proc shutdown {cap {req ""}} { return [::uwrosv2::call_record "context.shutdown" $cap $req] }
+    }
+    namespace eval control {
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "control.open" $cap $req] }
+        proc result {cap {req ""}} { return [::uwrosv2::call_record "control.result" $cap $req] }
+        proc sample {cap {req ""}} { return [::uwrosv2::call_record "control.sample" $cap $req] }
+        proc stop {cap {req ""}} { return [::uwrosv2::call_record "control.stop" $cap $req] }
+        proc submit {cap {req ""}} { return [::uwrosv2::call_record "control.submit" $cap $req] }
+    }
+    namespace eval device {
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "device.describe" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "device.open" $cap $req] }
+        proc result {cap {req ""}} { return [::uwrosv2::call_record "device.result" $cap $req] }
+        proc stop {cap {req ""}} { return [::uwrosv2::call_record "device.stop" $cap $req] }
+        proc submit {cap {req ""}} { return [::uwrosv2::call_record "device.submit" $cap $req] }
+    }
+    namespace eval diagnostic {
+        proc read {cap {req ""}} { return [::uwrosv2::call_record "diagnostic.read" $cap $req] }
+    }
+    namespace eval driver {
+        proc connect {cap {req ""}} { return [::uwrosv2::call_record "driver.connect" $cap $req] }
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "driver.describe" $cap $req] }
+        proc disconnect {cap {req ""}} { return [::uwrosv2::call_record "driver.disconnect" $cap $req] }
+        proc result {cap {req ""}} { return [::uwrosv2::call_record "driver.result" $cap $req] }
+        proc submit {cap {req ""}} { return [::uwrosv2::call_record "driver.submit" $cap $req] }
+    }
+    namespace eval event {
+        proc stream_close {cap {req ""}} { return [::uwrosv2::call_record "event.stream.close" $cap $req] }
+        proc stream_open {cap {req ""}} { return [::uwrosv2::call_record "event.stream.open" $cap $req] }
+        proc stream_poll {cap {req ""}} { return [::uwrosv2::call_record "event.stream.poll" $cap $req] }
+    }
+    namespace eval graph {
+        proc snapshot {cap {req ""}} { return [::uwrosv2::call_record "graph.snapshot" $cap $req] }
+        proc watch {cap {req ""}} { return [::uwrosv2::call_record "graph.watch" $cap $req] }
+    }
+    namespace eval guard {
+        proc create {cap {req ""}} { return [::uwrosv2::call_record "guard.create" $cap $req] }
+        proc take {cap {req ""}} { return [::uwrosv2::call_record "guard.take" $cap $req] }
+        proc trigger {cap {req ""}} { return [::uwrosv2::call_record "guard.trigger" $cap $req] }
+    }
+    namespace eval lifecycle {
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "lifecycle.open" $cap $req] }
+        proc respond {cap {req ""}} { return [::uwrosv2::call_record "lifecycle.respond" $cap $req] }
+        proc state {cap {req ""}} { return [::uwrosv2::call_record "lifecycle.state" $cap $req] }
+        proc submit {cap {req ""}} { return [::uwrosv2::call_record "lifecycle.submit" $cap $req] }
+        proc take {cap {req ""}} { return [::uwrosv2::call_record "lifecycle.take" $cap $req] }
+        proc transitions {cap {req ""}} { return [::uwrosv2::call_record "lifecycle.transitions" $cap $req] }
+    }
+    namespace eval log {
+        proc emit {cap {req ""}} { return [::uwrosv2::call_record "log.emit" $cap $req] }
+    }
+    namespace eval media {
+        proc close {cap {req ""}} { return [::uwrosv2::call_record "media.close" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "media.open" $cap $req] }
+        proc submit {cap {req ""}} { return [::uwrosv2::call_record "media.submit" $cap $req] }
+        proc take {cap {req ""}} { return [::uwrosv2::call_record "media.take" $cap $req] }
+    }
+    namespace eval model {
+        proc cancel {cap {req ""}} { return [::uwrosv2::call_record "model.cancel" $cap $req] }
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "model.describe" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "model.open" $cap $req] }
+        proc submit {cap {req ""}} { return [::uwrosv2::call_record "model.submit" $cap $req] }
+        proc take {cap {req ""}} { return [::uwrosv2::call_record "model.take" $cap $req] }
+    }
+    namespace eval module_call {
+        proc acknowledge {cap {req ""}} { return [::uwrosv2::call_record "module.call.acknowledge" $cap $req] }
+        proc cancel {cap {req ""}} { return [::uwrosv2::call_record "module.call.cancel" $cap $req] }
+        proc respond {cap {req ""}} { return [::uwrosv2::call_record "module.call.respond" $cap $req] }
+        proc result {cap {req ""}} { return [::uwrosv2::call_record "module.call.result" $cap $req] }
+        proc submit {cap {req ""}} { return [::uwrosv2::call_record "module.call.submit" $cap $req] }
+        proc take {cap {req ""}} { return [::uwrosv2::call_record "module.call.take" $cap $req] }
+    }
+    namespace eval modules {
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "module.describe" $cap $req] }
+        proc exports {cap {req ""}} { return [::uwrosv2::call_record "module.exports" $cap $req] }
+        proc group {cap {req ""}} { return [::uwrosv2::call_record "module.group" $cap $req] }
+        proc importers {cap {req ""}} { return [::uwrosv2::call_record "module.importers" $cap $req] }
+        proc imports {cap {req ""}} { return [::uwrosv2::call_record "module.imports" $cap $req] }
+        proc permission_report {cap {req ""}} { return [::uwrosv2::call_record "module.permission.report" $cap $req] }
+    }
+    namespace eval node {
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "node.describe" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "node.open" $cap $req] }
+    }
+    namespace eval parameter {
+        proc declare {cap {req ""}} { return [::uwrosv2::call_record "parameter.declare" $cap $req] }
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "parameter.describe" $cap $req] }
+        proc exists {cap {req ""}} { return [::uwrosv2::call_record "parameter.exists" $cap $req] }
+        proc get {cap {req ""}} { return [::uwrosv2::call_record "parameter.get" $cap $req] }
+        proc list {cap {req ""}} { return [::uwrosv2::call_record "parameter.list" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "parameter.open" $cap $req] }
+        proc respond {cap {req ""}} { return [::uwrosv2::call_record "parameter.respond" $cap $req] }
+        proc search {cap {req ""}} { return [::uwrosv2::call_record "parameter.search" $cap $req] }
+        proc set {cap {req ""}} { return [::uwrosv2::call_record "parameter.set" $cap $req] }
+        proc set_atomic {cap {req ""}} { return [::uwrosv2::call_record "parameter.set.atomic" $cap $req] }
+        proc take {cap {req ""}} { return [::uwrosv2::call_record "parameter.take" $cap $req] }
+        proc undeclare {cap {req ""}} { return [::uwrosv2::call_record "parameter.undeclare" $cap $req] }
+    }
+    namespace eval permission {
+        proc report {cap {req ""}} { return [::uwrosv2::call_record "permission.report" $cap $req] }
+    }
+    namespace eval proposal {
+        proc accept {cap {req ""}} { return [::uwrosv2::call_record "proposal.accept" $cap $req] }
+        proc capture {cap {req ""}} { return [::uwrosv2::call_record "proposal.capture" $cap $req] }
+        proc publish {cap {req ""}} { return [::uwrosv2::call_record "proposal.publish" $cap $req] }
+        proc read {cap {req ""}} { return [::uwrosv2::call_record "proposal.read" $cap $req] }
+    }
+    namespace eval qos {
+        proc acknowledgements_wait {cap {req ""}} { return [::uwrosv2::call_record "qos.acknowledgements.wait" $cap $req] }
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "qos.describe" $cap $req] }
+        proc liveliness_assert {cap {req ""}} { return [::uwrosv2::call_record "qos.liveliness.assert" $cap $req] }
+    }
+    namespace eval recording {
+        proc append {cap {req ""}} { return [::uwrosv2::call_record "recording.append" $cap $req] }
+        proc checkpoint {cap {req ""}} { return [::uwrosv2::call_record "recording.checkpoint" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "recording.open" $cap $req] }
+        proc stop {cap {req ""}} { return [::uwrosv2::call_record "recording.stop" $cap $req] }
+    }
+    namespace eval replay {
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "replay.open" $cap $req] }
+        proc read {cap {req ""}} { return [::uwrosv2::call_record "replay.read" $cap $req] }
+        proc seek {cap {req ""}} { return [::uwrosv2::call_record "replay.seek" $cap $req] }
+    }
+    namespace eval request {
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "request.describe" $cap $req] }
+        proc release {cap {req ""}} { return [::uwrosv2::call_record "request.release" $cap $req] }
+    }
+    namespace eval resource {
+        proc close {cap {req ""}} { return [::uwrosv2::call_record "resource.close" $cap $req] }
+    }
+    namespace eval sensor {
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "sensor.describe" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "sensor.open" $cap $req] }
+        proc take {cap {req ""}} { return [::uwrosv2::call_record "sensor.take" $cap $req] }
+    }
+    namespace eval service {
+        proc abandon {cap {req ""}} { return [::uwrosv2::call_record "service.abandon" $cap $req] }
+        proc acknowledge {cap {req ""}} { return [::uwrosv2::call_record "service.acknowledge" $cap $req] }
+        proc available {cap {req ""}} { return [::uwrosv2::call_record "service.available" $cap $req] }
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "service.describe" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "service.open" $cap $req] }
+        proc release {cap {req ""}} { return [::uwrosv2::call_record "service.release" $cap $req] }
+        proc reserve {cap {req ""}} { return [::uwrosv2::call_record "service.reserve" $cap $req] }
+        proc respond {cap {req ""}} { return [::uwrosv2::call_record "service.respond" $cap $req] }
+        proc submit {cap {req ""}} { return [::uwrosv2::call_record "service.submit" $cap $req] }
+        proc take {cap {req ""}} { return [::uwrosv2::call_record "service.take" $cap $req] }
+    }
+    namespace eval timer {
+        proc cancel {cap {req ""}} { return [::uwrosv2::call_record "timer.cancel" $cap $req] }
+        proc create {cap {req ""}} { return [::uwrosv2::call_record "timer.create" $cap $req] }
+        proc reset {cap {req ""}} { return [::uwrosv2::call_record "timer.reset" $cap $req] }
+        proc take {cap {req ""}} { return [::uwrosv2::call_record "timer.take" $cap $req] }
+    }
+    namespace eval topic {
+        proc acknowledge {cap {req ""}} { return [::uwrosv2::call_record "topic.acknowledge" $cap $req] }
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "topic.describe" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "topic.open" $cap $req] }
+        proc publish {cap {req ""}} { return [::uwrosv2::call_record "topic.publish" $cap $req] }
+        proc release {cap {req ""}} { return [::uwrosv2::call_record "topic.release" $cap $req] }
+        proc reserve {cap {req ""}} { return [::uwrosv2::call_record "topic.reserve" $cap $req] }
+        proc take {cap {req ""}} { return [::uwrosv2::call_record "topic.take" $cap $req] }
+    }
+    namespace eval transform {
+        proc available {cap {req ""}} { return [::uwrosv2::call_record "transform.available" $cap $req] }
+        proc cancel {cap {req ""}} { return [::uwrosv2::call_record "transform.cancel" $cap $req] }
+        proc clear {cap {req ""}} { return [::uwrosv2::call_record "transform.clear" $cap $req] }
+        proc lookup {cap {req ""}} { return [::uwrosv2::call_record "transform.lookup" $cap $req] }
+        proc open {cap {req ""}} { return [::uwrosv2::call_record "transform.open" $cap $req] }
+        proc publish {cap {req ""}} { return [::uwrosv2::call_record "transform.publish" $cap $req] }
+        proc submit {cap {req ""}} { return [::uwrosv2::call_record "transform.submit" $cap $req] }
+        proc take {cap {req ""}} { return [::uwrosv2::call_record "transform.take" $cap $req] }
+        proc velocity {cap {req ""}} { return [::uwrosv2::call_record "transform.velocity" $cap $req] }
+    }
+    namespace eval types {
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "type.describe" $cap $req] }
+    }
+    namespace eval vm {
+        proc describe {cap {req ""}} { return [::uwrosv2::call_record "vm.describe" $cap $req] }
+    }
+    namespace eval wait {
+        proc acknowledge {cap {req ""}} { return [::uwrosv2::call_record "wait.acknowledge" $cap $req] }
+        proc add {cap {req ""}} { return [::uwrosv2::call_record "wait.add" $cap $req] }
+        proc create {cap {req ""}} { return [::uwrosv2::call_record "wait.create" $cap $req] }
+        proc poll {cap {req ""}} { return [::uwrosv2::call_record "wait.poll" $cap $req] }
+        proc remove {cap {req ""}} { return [::uwrosv2::call_record "wait.remove" $cap $req] }
+    }
+    proc context_open {cap {req ""}} { return [call_record "context.open" $cap $req] }
+    proc context_describe {cap {req ""}} { return [call_record "context.describe" $cap $req] }
+    proc context_shutdown {cap {req ""}} { return [call_record "context.shutdown" $cap $req] }
+    proc node_open {cap {req ""}} { return [call_record "node.open" $cap $req] }
+    proc node_describe {cap {req ""}} { return [call_record "node.describe" $cap $req] }
+    proc node_graph_snapshot {cap {req ""}} { return [call_record "graph.snapshot" $cap $req] }
+    proc node_permission_report {cap {req ""}} { return [call_record "permission.report" $cap $req] }
+    proc publisher_open {cap {req ""}} { return [call_record "topic.open" $cap $req] }
+    proc publisher_publish {cap {req ""}} { return [call_record "topic.publish" $cap $req] }
+    proc publisher_describe {cap {req ""}} { return [call_record "topic.describe" $cap $req] }
+    proc publisher_liveliness_assert {cap {req ""}} { return [call_record "qos.liveliness.assert" $cap $req] }
+    proc subscriber_open {cap {req ""}} { return [call_record "topic.open" $cap $req] }
+    proc subscriber_take {cap {req ""}} { return [call_record "topic.take" $cap $req] }
+    proc subscriber_reserve {cap {req ""}} { return [call_record "topic.reserve" $cap $req] }
+    proc subscriber_acknowledge {cap {req ""}} { return [call_record "topic.acknowledge" $cap $req] }
+    proc subscriber_release {cap {req ""}} { return [call_record "topic.release" $cap $req] }
+    proc subscriber_describe {cap {req ""}} { return [call_record "topic.describe" $cap $req] }
+    proc service_open {cap {req ""}} { return [call_record "service.open" $cap $req] }
+    proc service_submit {cap {req ""}} { return [call_record "service.submit" $cap $req] }
+    proc service_take {cap {req ""}} { return [call_record "service.take" $cap $req] }
+    proc service_respond {cap {req ""}} { return [call_record "service.respond" $cap $req] }
+    proc service_reserve {cap {req ""}} { return [call_record "service.reserve" $cap $req] }
+    proc service_acknowledge {cap {req ""}} { return [call_record "service.acknowledge" $cap $req] }
+    proc service_release {cap {req ""}} { return [call_record "service.release" $cap $req] }
+    proc service_abandon {cap {req ""}} { return [call_record "service.abandon" $cap $req] }
+    proc service_available {cap {req ""}} { return [call_record "service.available" $cap $req] }
+    proc service_describe {cap {req ""}} { return [call_record "service.describe" $cap $req] }
+    proc action_open {cap {req ""}} { return [call_record "action.open" $cap $req] }
+    proc action_submit {cap {req ""}} { return [call_record "action.submit" $cap $req] }
+    proc action_take {cap {req ""}} { return [call_record "action.take" $cap $req] }
+    proc action_respond {cap {req ""}} { return [call_record "action.respond" $cap $req] }
+    proc action_cancel {cap {req ""}} { return [call_record "action.cancel" $cap $req] }
+    proc action_cancel_set {cap {req ""}} { return [call_record "action.cancel.set" $cap $req] }
+    proc action_describe {cap {req ""}} { return [call_record "action.describe" $cap $req] }
+    proc parameter_open {cap {req ""}} { return [call_record "parameter.open" $cap $req] }
+    proc parameter_declare {cap {req ""}} { return [call_record "parameter.declare" $cap $req] }
+    proc parameter_undeclare {cap {req ""}} { return [call_record "parameter.undeclare" $cap $req] }
+    proc parameter_exists {cap {req ""}} { return [call_record "parameter.exists" $cap $req] }
+    proc parameter_get {cap {req ""}} { return [call_record "parameter.get" $cap $req] }
+    proc parameter_set {cap {req ""}} { return [call_record "parameter.set" $cap $req] }
+    proc parameter_set_atomic {cap {req ""}} { return [call_record "parameter.set.atomic" $cap $req] }
+    proc parameter_list {cap {req ""}} { return [call_record "parameter.list" $cap $req] }
+    proc parameter_search {cap {req ""}} { return [call_record "parameter.search" $cap $req] }
+    proc parameter_take {cap {req ""}} { return [call_record "parameter.take" $cap $req] }
+    proc parameter_respond {cap {req ""}} { return [call_record "parameter.respond" $cap $req] }
+    proc parameter_describe {cap {req ""}} { return [call_record "parameter.describe" $cap $req] }
+    proc transformbuffer_open {cap {req ""}} { return [call_record "transform.open" $cap $req] }
+    proc transformbuffer_publish {cap {req ""}} { return [call_record "transform.publish" $cap $req] }
+    proc transformbuffer_lookup {cap {req ""}} { return [call_record "transform.lookup" $cap $req] }
+    proc transformbuffer_velocity {cap {req ""}} { return [call_record "transform.velocity" $cap $req] }
+    proc transformbuffer_available {cap {req ""}} { return [call_record "transform.available" $cap $req] }
+    proc transformbuffer_submit {cap {req ""}} { return [call_record "transform.submit" $cap $req] }
+    proc transformbuffer_take {cap {req ""}} { return [call_record "transform.take" $cap $req] }
+    proc transformbuffer_cancel {cap {req ""}} { return [call_record "transform.cancel" $cap $req] }
+    proc transformbuffer_clear {cap {req ""}} { return [call_record "transform.clear" $cap $req] }
+    proc lifecycle_open {cap {req ""}} { return [call_record "lifecycle.open" $cap $req] }
+    proc lifecycle_state {cap {req ""}} { return [call_record "lifecycle.state" $cap $req] }
+    proc lifecycle_transitions {cap {req ""}} { return [call_record "lifecycle.transitions" $cap $req] }
+    proc lifecycle_submit {cap {req ""}} { return [call_record "lifecycle.submit" $cap $req] }
+    proc lifecycle_take {cap {req ""}} { return [call_record "lifecycle.take" $cap $req] }
+    proc lifecycle_respond {cap {req ""}} { return [call_record "lifecycle.respond" $cap $req] }
+    proc clock_create {cap {req ""}} { return [call_record "clock.create" $cap $req] }
+    proc clock_read {cap {req ""}} { return [call_record "clock.read" $cap $req] }
+    proc clock_update {cap {req ""}} { return [call_record "clock.update" $cap $req] }
+    proc timer_create {cap {req ""}} { return [call_record "timer.create" $cap $req] }
+    proc timer_take {cap {req ""}} { return [call_record "timer.take" $cap $req] }
+    proc timer_reset {cap {req ""}} { return [call_record "timer.reset" $cap $req] }
+    proc timer_cancel {cap {req ""}} { return [call_record "timer.cancel" $cap $req] }
+    proc rate_create {cap {req ""}} { return [call_record "wait.create" $cap $req] }
+    proc rate_add {cap {req ""}} { return [call_record "wait.add" $cap $req] }
+    proc rate_poll {cap {req ""}} { return [call_record "wait.poll" $cap $req] }
+    proc rate_acknowledge {cap {req ""}} { return [call_record "wait.acknowledge" $cap $req] }
+    proc waitset_create {cap {req ""}} { return [call_record "wait.create" $cap $req] }
+    proc waitset_add {cap {req ""}} { return [call_record "wait.add" $cap $req] }
+    proc waitset_remove {cap {req ""}} { return [call_record "wait.remove" $cap $req] }
+    proc waitset_poll {cap {req ""}} { return [call_record "wait.poll" $cap $req] }
+    proc waitset_acknowledge {cap {req ""}} { return [call_record "wait.acknowledge" $cap $req] }
+    proc qos_describe {cap {req ""}} { return [call_record "qos.describe" $cap $req] }
+    proc qos_liveliness_assert {cap {req ""}} { return [call_record "qos.liveliness.assert" $cap $req] }
+    proc qos_acknowledgements_wait {cap {req ""}} { return [call_record "qos.acknowledgements.wait" $cap $req] }
+    proc logger_emit {cap {req ""}} { return [call_record "log.emit" $cap $req] }
+    proc logger_diagnostic_read {cap {req ""}} { return [call_record "diagnostic.read" $cap $req] }
+    proc control_open {cap {req ""}} { return [call_record "control.open" $cap $req] }
+    proc control_submit {cap {req ""}} { return [call_record "control.submit" $cap $req] }
+    proc control_sample {cap {req ""}} { return [call_record "control.sample" $cap $req] }
+    proc control_result {cap {req ""}} { return [call_record "control.result" $cap $req] }
+    proc control_stop {cap {req ""}} { return [call_record "control.stop" $cap $req] }
+    proc sensor_open {cap {req ""}} { return [call_record "sensor.open" $cap $req] }
+    proc sensor_describe {cap {req ""}} { return [call_record "sensor.describe" $cap $req] }
+    proc sensor_take {cap {req ""}} { return [call_record "sensor.take" $cap $req] }
+    proc device_open {cap {req ""}} { return [call_record "device.open" $cap $req] }
+    proc device_describe {cap {req ""}} { return [call_record "device.describe" $cap $req] }
+    proc device_submit {cap {req ""}} { return [call_record "device.submit" $cap $req] }
+    proc device_result {cap {req ""}} { return [call_record "device.result" $cap $req] }
+    proc device_stop {cap {req ""}} { return [call_record "device.stop" $cap $req] }
+    proc driver_connect {cap {req ""}} { return [call_record "driver.connect" $cap $req] }
+    proc driver_describe {cap {req ""}} { return [call_record "driver.describe" $cap $req] }
+    proc driver_submit {cap {req ""}} { return [call_record "driver.submit" $cap $req] }
+    proc driver_result {cap {req ""}} { return [call_record "driver.result" $cap $req] }
+    proc driver_disconnect {cap {req ""}} { return [call_record "driver.disconnect" $cap $req] }
+    proc artifact_open {cap {req ""}} { return [call_record "artifact.open" $cap $req] }
+    proc artifact_begin {cap {req ""}} { return [call_record "artifact.begin" $cap $req] }
+    proc artifact_append {cap {req ""}} { return [call_record "artifact.append" $cap $req] }
+    proc artifact_commit {cap {req ""}} { return [call_record "artifact.commit" $cap $req] }
+    proc artifact_publish {cap {req ""}} { return [call_record "artifact.publish" $cap $req] }
+    proc artifact_read {cap {req ""}} { return [call_record "artifact.read" $cap $req] }
+    proc artifact_receipt {cap {req ""}} { return [call_record "artifact.receipt" $cap $req] }
+    proc artifact_status {cap {req ""}} { return [call_record "artifact.status" $cap $req] }
+    proc artifact_describe {cap {req ""}} { return [call_record "artifact.describe" $cap $req] }
+    proc artifact_abort {cap {req ""}} { return [call_record "artifact.abort" $cap $req] }
+    proc artifact_remove {cap {req ""}} { return [call_record "artifact.remove" $cap $req] }
+    proc recording_open {cap {req ""}} { return [call_record "recording.open" $cap $req] }
+    proc recording_append {cap {req ""}} { return [call_record "recording.append" $cap $req] }
+    proc recording_checkpoint {cap {req ""}} { return [call_record "recording.checkpoint" $cap $req] }
+    proc recording_stop {cap {req ""}} { return [call_record "recording.stop" $cap $req] }
+    proc replay_open {cap {req ""}} { return [call_record "replay.open" $cap $req] }
+    proc replay_read {cap {req ""}} { return [call_record "replay.read" $cap $req] }
+    proc replay_seek {cap {req ""}} { return [call_record "replay.seek" $cap $req] }
+    proc modulecall_submit {cap {req ""}} { return [call_record "module.call.submit" $cap $req] }
+    proc modulecall_take {cap {req ""}} { return [call_record "module.call.take" $cap $req] }
+    proc modulecall_respond {cap {req ""}} { return [call_record "module.call.respond" $cap $req] }
+    proc modulecall_result {cap {req ""}} { return [call_record "module.call.result" $cap $req] }
+    proc modulecall_acknowledge {cap {req ""}} { return [call_record "module.call.acknowledge" $cap $req] }
+    proc modulecall_cancel {cap {req ""}} { return [call_record "module.call.cancel" $cap $req] }
+    proc has_domain {n} { variable domains_csv; expr {$n ne "" && [string first "," $n] < 0 && [string first ",$n," $domains_csv] >= 0} }
+    proc has_operation {n} { variable ops_csv; expr {$n ne "" && [string first "," $n] < 0 && [string first ",$n," $ops_csv] >= 0} }
+    proc has_schema {n} { variable schemas_csv; expr {$n ne "" && [string first "," $n] < 0 && [string first ",$n," $schemas_csv] >= 0} }
+    proc tf2_compose {ap aq bp bq} {
+        lassign $ap axp ayp azp; lassign $bp px py pz
+        lassign $aq ax ay az aw; lassign $bq bx by bz bw
+        set cx [expr {$ay*$pz - $az*$py + $aw*$px}]
+        set cy [expr {$az*$px - $ax*$pz + $aw*$py}]
+        set cz [expr {$ax*$py - $ay*$px + $aw*$pz}]
+        list [list [expr {$axp+$px+2.0*($ay*$cz-$az*$cy)}] [expr {$ayp+$py+2.0*($az*$cx-$ax*$cz)}] [expr {$azp+$pz+2.0*($ax*$cy-$ay*$cx)}]] \
+             [list [expr {$aw*$bx+$ax*$bw+$ay*$bz-$az*$by}] [expr {$aw*$by-$ax*$bz+$ay*$bw+$az*$bx}] [expr {$aw*$bz+$ax*$by-$ay*$bx+$az*$bw}] [expr {$aw*$bw-$ax*$bx-$ay*$by-$az*$bz}]]
+    }
+    proc valid_utf8_bytes {raw forbid_nul} {
+        if {$raw eq ""} { return 1 }
+        set xs {}
+        binary scan $raw cu* xs
+        set n [llength $xs]
+        if {$n != [string length $raw]} { return 0 }
+        set i 0
+        while {$i < $n} {
+            set b0 [lindex $xs $i]
+            if {$b0 < 0x80} {
+                if {$forbid_nul && $b0 == 0} { return 0 }
+                incr i
+            } elseif {$b0 >= 0xc2 && $b0 <= 0xdf} {
+                if {$i + 2 > $n} { return 0 }
+                if {([lindex $xs [expr {$i + 1}]] & 0xc0) != 0x80} { return 0 }
+                incr i 2
+            } elseif {$b0 >= 0xe0 && $b0 <= 0xef} {
+                if {$i + 3 > $n} { return 0 }
+                set b1 [lindex $xs [expr {$i + 1}]]
+                set b2 [lindex $xs [expr {$i + 2}]]
+                if {($b1 & 0xc0) != 0x80 || ($b2 & 0xc0) != 0x80} { return 0 }
+                if {($b0 == 0xe0 && $b1 < 0xa0) || ($b0 == 0xed && $b1 > 0x9f)} { return 0 }
+                incr i 3
+            } elseif {$b0 >= 0xf0 && $b0 <= 0xf4} {
+                if {$i + 4 > $n} { return 0 }
+                set b1 [lindex $xs [expr {$i + 1}]]
+                set b2 [lindex $xs [expr {$i + 2}]]
+                set b3 [lindex $xs [expr {$i + 3}]]
+                if {($b1 & 0xc0) != 0x80 || ($b2 & 0xc0) != 0x80 || ($b3 & 0xc0) != 0x80} { return 0 }
+                if {($b0 == 0xf0 && $b1 < 0x90) || ($b0 == 0xf4 && $b1 > 0x8f)} { return 0 }
+                incr i 4
+            } else {
+                return 0
+            }
+        }
+        return 1
+    }
+    proc _cdr_check_tail {tail ending total} {
+        set left [expr {$total - $ending}]
+        set exp_tail [expr {(4 - (($ending - 4) & 3)) & 3}]
+        expr {$left <= 3 && $tail == $left && ($tail == 0 || $tail == $exp_tail)}
+    }
+    proc ros1_encode_string_bytes {raw} {
+        if {![valid_utf8_bytes $raw 0]} { error "invalid UTF-8" }
+        return [binary format i1a* [string length $raw] $raw]
+    }
+    proc ros1_encode_string {s} {
+        set raw [encoding convertto utf-8 $s]
+        if {![valid_utf8_bytes $raw 0]} { error "invalid UTF-8" }
+        return [binary format i1a* [string length $raw] $raw]
+    }
+    proc ros1_decode_string_bytes {b} {
+        set blen [string length $b]
+        if {$blen < 4} { return [list 0] }
+        binary scan [string range $b 0 3] iu1 n
+        if {$n != $blen - 4} { return [list 0] }
+        set raw [string range $b 4 end]
+        if {![valid_utf8_bytes $raw 0]} { return [list 0] }
+        return [list 1 $raw]
+    }
+    proc ros1_decode_string {b} {
+        set r [ros1_decode_string_bytes $b]
+        if {![lindex $r 0]} { return [list 0] }
+        return [list 1 [encoding convertfrom utf-8 [lindex $r 1]]]
+    }
+    proc ros1_encode_twist {l a} { return [binary format q6 [list {*}$l {*}$a]] }
+    proc ros1_decode_set_bool_req {b} {
+        if {[string length $b] != 1} { return [list 0] }
+        binary scan $b cu1 v
+        if {$v > 1} { return [list 0] }
+        return [list 1 [expr {$v != 0}]]
+    }
+    proc ros1_decode_set_bool_resp {b} {
+        set blen [string length $b]
+        if {$blen < 5} { return [list 0] }
+        binary scan [string range $b 0 4] cu1iu1 ok n
+        if {$ok > 1 || $n != $blen - 5} { return [list 0] }
+        set raw [string range $b 5 end]
+        if {![valid_utf8_bytes $raw 0]} { return [list 0] }
+        return [list 1 [expr {$ok != 0}] $raw]
+    }
+    proc cdr1_encode_string_bytes {be raw} {
+        if {![valid_utf8_bytes $raw 1]} { error "invalid XCDRv1 UTF-8" }
+        set fmt [expr {$be ? "c4I1a*c1" : "c4i1a*c1"}]
+        return [binary format $fmt [list 0 [expr {$be ? 0 : 1}] 0 0] [expr {[string length $raw] + 1}] $raw 0]
+    }
+    proc cdr1_encode_string {be s} {
+        set raw [encoding convertto utf-8 $s]
+        if {![valid_utf8_bytes $raw 1]} { error "invalid XCDRv1 UTF-8" }
+        set fmt [expr {$be ? "c4I1a*c1" : "c4i1a*c1"}]
+        return [binary format $fmt [list 0 [expr {$be ? 0 : 1}] 0 0] [expr {[string length $raw] + 1}] $raw 0]
+    }
+    proc cdr1_decode_string_bytes {b} {
+        set blen [string length $b]
+        if {$blen < 9} { return [list 0] }
+        binary scan [string range $b 0 3] cu4 hdr
+        lassign $hdr h0 h1 h2 h3
+        if {$h0 != 0 || $h1 > 1 || $h2 != 0 || $h3 > 3} { return [list 0] }
+        set be [expr {$h1 == 0}]
+        binary scan [string range $b 4 7] [expr {$be ? "Iu1" : "iu1"}] n
+        set ending [expr {8 + $n}]
+        if {$n == 0 || $ending > $blen} { return [list 0] }
+        binary scan [string index $b [expr {$ending - 1}]] cu1 term
+        if {$term != 0 || ![_cdr_check_tail $h3 $ending $blen]} { return [list 0] }
+        set raw [string range $b 8 [expr {$ending - 2}]]
+        if {![valid_utf8_bytes $raw 1]} { return [list 0] }
+        return [list 1 $raw]
+    }
+    proc cdr1_decode_string {b} {
+        set r [cdr1_decode_string_bytes $b]
+        if {![lindex $r 0]} { return [list 0] }
+        return [list 1 [encoding convertfrom utf-8 [lindex $r 1]]]
+    }
+    proc cdr1_encode_twist {be l a} {
+        set hdr [binary format c4 [list 0 [expr {$be ? 0 : 1}] 0 0]]
+        set fmt [expr {$be ? "Q6" : "q6"}]
+        return "$hdr[binary format $fmt [list {*}$l {*}$a]]"
+    }
+    proc cdr1_decode_twist {b} {
+        if {[string length $b] != 52} { return [list 0] }
+        binary scan [string range $b 0 3] cu4 hdr
+        lassign $hdr h0 h1 h2 h3
+        if {$h0 != 0 || $h1 > 1 || $h2 != 0 || $h3 != 0} { return [list 0] }
+        binary scan [string range $b 4 51] [expr {$h1 == 0 ? "Q6" : "q6"}] vs
+        return [list 1 [lrange $vs 0 2] [lrange $vs 3 5]]
+    }
+    proc cdr1_encode_add_two_ints_req {be a b} {
+        set hdr [binary format c4 [list 0 [expr {$be ? 0 : 1}] 0 0]]
+        set fmt [expr {$be ? "W2" : "w2"}]
+        return "$hdr[binary format $fmt [list $a $b]]"
+    }
+    proc cdr1_decode_add_two_ints_req {b} {
+        if {[string length $b] != 20} { return [list 0] }
+        binary scan [string range $b 0 3] cu4 hdr
+        lassign $hdr h0 h1 h2 h3
+        if {$h0 != 0 || $h1 > 1 || $h2 != 0 || $h3 != 0} { return [list 0] }
+        binary scan [string range $b 4 19] [expr {$h1 == 0 ? "W2" : "w2"}] vs
+        return [list 1 [lindex $vs 0] [lindex $vs 1]]
+    }
+    proc cdr1_decode_set_bool_req {b} {
+        set blen [string length $b]
+        if {$blen != 5 && $blen != 8} { return [list 0] }
+        binary scan $b cu* bs
+        lassign $bs h0 h1 h2 h3 v
+        if {$h0 != 0 || $h1 > 1 || $h2 != 0 || $v > 1} { return [list 0] }
+        set ok_len [expr {($blen == 5 && $h3 == 0) || ($blen == 8 && ($h3 == 0 || $h3 == 3) && [lindex $bs 5] == 0 && [lindex $bs 6] == 0 && [lindex $bs 7] == 0)}]
+        if {!$ok_len} { return [list 0] }
+        return [list 1 [expr {$v != 0}]]
+    }
+    proc cdr1_decode_set_bool_resp {b} {
+        set blen [string length $b]
+        if {$blen < 13} { return [list 0] }
+        binary scan [string range $b 0 7] cu8 hdr
+        lassign $hdr h0 h1 h2 h3 ok p1 p2 p3
+        if {$h0 != 0 || $h1 > 1 || $h2 != 0 || $h3 > 3 || $ok > 1 || $p1 != 0 || $p2 != 0 || $p3 != 0} { return [list 0] }
+        set be [expr {$h1 == 0}]
+        binary scan [string range $b 8 11] [expr {$be ? "Iu1" : "iu1"}] n
+        set ending [expr {12 + $n}]
+        if {$n == 0 || $ending > $blen} { return [list 0] }
+        binary scan [string index $b [expr {$ending - 1}]] cu1 term
+        if {$term != 0 || ![_cdr_check_tail $h3 $ending $blen]} { return [list 0] }
+        set raw [string range $b 12 [expr {$ending - 2}]]
+        if {![valid_utf8_bytes $raw 1]} { return [list 0] }
+        return [list 1 [expr {$ok != 0}] $raw]
+    }
 }

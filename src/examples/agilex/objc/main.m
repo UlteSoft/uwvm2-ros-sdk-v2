@@ -1,29 +1,26 @@
-#include <uwrosv2/agilex/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x60, 0x52, 0x40, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x48, 0x40,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf8, 0xbf, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { double v = 0;
-      if (!uwrosv2_agilex_read_soc(buf, sz, &v) || v != 73.5) __builtin_trap();
-      if (uwrosv2_agilex_read_soc(buf, sz - 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_agilex_read_battery_voltage(buf, sz, &v) || v != 48.25) __builtin_trap();
-      if (uwrosv2_agilex_read_battery_voltage(buf, sz - 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_agilex_read_battery_current(buf, sz, &v) || v != -1.5) __builtin_trap();
-      if (uwrosv2_agilex_read_battery_current(buf, sz - 1, &v)) __builtin_trap(); }
-    { uint8_t v = 0;
-      if (!uwrosv2_agilex_read_alarm_status_1(buf, sz, &v) || v != 2) __builtin_trap();
-      if (uwrosv2_agilex_read_alarm_status_1(buf, sz - 1, &v)) __builtin_trap(); }
-}
+// Complete agilex Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/agilex/Robot.h>
+
 void _start(void) {
-    UWRObsAgilex *obj = [UWRObsAgilex create];
-    if (!obj || [UWRObsAgilex sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsAgilex *obsObj = [UWRObsAgilex create];
+    if (!obsObj || [UWRObsAgilex sampleSize] != 44u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotAgilex hostVersion] != [UWRRobotAgilex defaultVersion]) __builtin_trap();
+    if ([UWRRobotAgilex hostProfile] != [UWRRobotAgilex defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotAgilex verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotAgilex verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotAgilex verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotAgilex wireTypeCount] != 20u || [UWRRobotAgilex officialRecordCount] != 20u || [UWRRobotAgilex routeCount] != 89u) __builtin_trap();
+    if ([UWRRobotAgilex hasOfficialRecord:"builtin_interfaces/msg/Time"] != 1) __builtin_trap();
+    if ([UWRRobotAgilex hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoAgilex hasNativeMethod:"ScoutBase::Connect"] != 1 || [UWRMujocoAgilex hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotAgilex verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoAgilex verifyProtocol] != 1 || [UWRMujocoAgilex submitBytes] != 288u) __builtin_trap();
+    if ([UWRAgilexChassisModeClient validateSample] != 1 || [UWRAgilexChassisModeClient enableCanControlModeDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRAgilexMobilityArmClient validateSample] != 1 || [UWRAgilexMobilityArmClient sendMotionTwistOrJointDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRAgilexPiperGripperClient validateSample] != 1 || [UWRAgilexPiperGripperClient setGripperAndLightsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRAgilexPlatformTelemetryClient validateSample] != 1 || [UWRAgilexPlatformTelemetryClient decodeBmsAndMotionDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

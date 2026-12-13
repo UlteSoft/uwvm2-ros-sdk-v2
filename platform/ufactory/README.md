@@ -1,23 +1,31 @@
-# ufactory read-only observations
+# ufactory Platform Interfaces and All-Language Wrappers
 
 `xarm_msgs/IOState`. Read both digital and both analog input-port states from xArm IOState.
 
-Supply a compact ROS 1 message body, starting at its first field. The accessors are `read_digital_1`, `read_digital_2`, `read_analog_1`, `read_analog_2`.
+Supply a compact ROS 1 message body, starting at its first field. Field accessors are `read_digital_1`, `read_digital_2`, `read_analog_1`, `read_analog_2`; all 33 SDK languages also provide bidirectional `ObservationRecord`, `DriverEnvelope`, 48-byte 2-page `AGP\1` attachment paging, WasmMTE-safe `RobotClient` host bindings, and vendor-authentic multi-subsystem wrappers.
 
-C applications include `<uwrosv2/ufactory/observation.h>` and use the `uwrosv2_ufactory_` function prefix.
-C++98 and later include `<uwrosv2/ufactory/observation.hpp>` and use namespace `uwrosv2::ufactory`.
-C takes an output pointer and C++ takes an output reference. Both write the value on success. The Rust crate `wros_observation` returns `Option<T>`.
-JS and TypeScript import the accessors from `uwrosv2/platform/ufactory/observation` and pass a Uint8Array. Invalid records return undefined. The 64-bit integer fields return bigint.
-In the AssemblyScript bounded-driver profile, pass a staged request length or set the final argument to true to read the last successful driver reply. Each successful accessor returns true and sets the exported field value.
-The standalone WAT library at `include/u2rosv2/platform/ufactory/wat/observation.wat` exports its memory and the named functions. Supply the input address, length, optional array index and output address. A return value of 1 stores the field at its original width in little-endian order.
+- **Host Extension Module**: `uwvm_ros_v2.platform_extension.ufactory.v1` (default version `v65536`, default profile `740312003`)
+- **Vendor Domain SDK Spec**: `UFactory xArm / Lite6 C++ & ROS 2 SDK (xarm_msgs)` / `xArm TCP Socket + ROS1/ROS2` (`7` DOF @ `250` Hz)
+- **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (joint `joint1`, actuator ``, `actuator`, `nq=6 nv=6 nu=6`, `288B` submit / `40B` result / reject status `13`)
+- **4 Typed 24-Byte LE Domain Records**: `XArmAxisStateModeCmd`, `XArmServoJointCmd`, `XArmGripperIoCmd`, `XArmRealtimeTelemetry`
+- **4 Vendor Subsystem Clients**: `XArmMotionStateClient.enable_and_configure_mode`, `XArmServoMotionClient.send_servo_joint_setpoint`, `XArmGripperCioClient.control_gripper_and_gpio`, `XArmRealtimeTelemetryClient.decode_io_and_error_state`
+- **100% Official API Parity**: `1` wire types, `2` profiles, `20` official records, `13` official constants, `6` routes (`2` feedback / `4` command), `0` RT ops, `16` native methods (e.g. `XArmAPI::motion_enable`, `XArmAPI::set_mode`, `XArmAPI::set_state`, `XArmAPI::clean_error`)
+- **Wire Codec Operations**: `wire.encode` / `wire.decode` with 24-byte `AGP\1` attachment paging
+- **C / C++**: `<uwrosv2/ufactory/robot.h>` (`uwrosv2_ufactory_*`) and `<uwrosv2/ufactory/robot.hpp>` (`uwrosv2::ufactory`)
+- **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.
+- **JS / TypeScript**: `uwrosv2/platform/ufactory/observation` and `uwrosv2/platform/ufactory/robot` (`Uint8Array`, `bigint`, `wros.addressOf`).
+- **AssemblyScript / WAT**: `uwrosv2/platform/ufactory/robot` (Memory64 WasmMTE) and `include/u2rosv2/platform/ufactory/wat/robot.wat` alongside `observation.ts` / `observation.wat`.
+- **All 33 Languages**: C, C++, ObjC, ObjC++, Rust, Zig, Odin, D, Nim, Fortran, Pascal, Ada, MoonBit, Swift, Go, TinyGo, Java, Kotlin, C#, F#, Visual Basic, AssemblyScript, JavaScript, TypeScript, Python, WAT, Common Lisp, Lua, Perl, PHP, GNU R, Ruby, and Tcl.
 
-## Run the example
+## Build and Run (Xmake & Python)
 
-Install `--platform ufactory` and the selected language. Copy `examples/ufactory/<language>` into a user project and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`.
-Run `xmake build` and `xmake test -j1`. The guest reads constructed offline samples and checks field values and truncated input.
+Install `--platform ufactory` and the desired language, copy `examples/ufactory/<language>` to a working directory, and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`:
 
-## Upstream definitions
+- **Official Xmake**: `xmake f -y && xmake build && xmake test -j1` (uses canonical `set_wros_*()` controls in `tools/xmake/ros.lua`)
+- **Normative Python**: `python3 build.py configure && python3 build.py build && python3 build.py test` (delegates to `$UWVM_ROS_SDK_ROOT/tools/xmake/wros_build.py`)
+
+## Upstream Definitions
 
 - [xarm_msgs/msg/IOState.msg](https://github.com/xArm-Developer/xarm_ros/blob/3bc6c4da51769d90ce2a6d1419a0b65446d177e3/xarm_msgs/msg/IOState.msg)
 
-The platform.json manifest records each source revision and file SHA-256.
+The `platform.json` manifest records each source revision, SHA-256, and platform extension contract metadata.

@@ -1,20 +1,29 @@
-# nvidia-isaac-sim 只读观测
+# nvidia-isaac-sim 平台接口与全语言封装
 
 `Isaac Sim ROS2 Publish Clock / rosgraph_msgs/Clock`。读取 Isaac Sim ROS2 Publish Clock 图节点输出的时钟消息。该节点的 timeStamp 输入以秒为单位。
 
-输入为含封装头的 ROS 2 CDR1 消息，支持大端和小端。可读取的字段函数为 `read_clock_sec`、`read_clock_nanosec`。
+输入为含封装头的 ROS 2 CDR1 消息，支持大端和小端。只读字段访问器为 `read_clock_sec`、`read_clock_nanosec`；同时在全部 33 种 SDK 语言中提供双向 `ObservationRecord`、`DriverEnvelope`、`AGP\1` 48 字节双页批处理、`RobotClient` 以及完整官方对齐的领域子系统封装。
 
-C 包含 `<uwrosv2/nvidia_isaac_sim/observation.h>`，函数带 `uwrosv2_nvidia_isaac_sim_` 前缀。
-C++98 及后续标准包含 `<uwrosv2/nvidia_isaac_sim/observation.hpp>`，使用 `uwrosv2::nvidia_isaac_sim` 命名空间。
-C 函数接受输出指针，C++ 函数接受输出引用。解码成功时才写入输出。Rust 的 `wros_observation` crate 返回 `Option<T>`。
-JS 和 TypeScript 从 `uwrosv2/platform/nvidia-isaac-sim/observation` 导入函数，传入 `Uint8Array`。64 位整数返回 `bigint`，无效记录返回 `undefined`。
-AssemblyScript 在有界驱动模式下读取请求暂存区，传入最后一个参数 true 可读取上一次成功回复。读取成功时返回 true，并更新同名字段值。
-WAT 库 `include/u2rosv2/platform/nvidia-isaac-sim/wat/observation.wat` 导出线性内存和上述函数。传入输入地址、长度、数组索引（如适用）和输出地址。成功返回 1，并将字段按原宽度以小端序写入。
+- 宿主扩展模块：`uwvm_ros_v2.platform_extension.nvidia-isaac-sim.v1`（默认版本 `v262656`，默认 Profile `3884460128`）
+- 厂商领域 SDK 规格：`NVIDIA Isaac Sim OmniGraph ROS2 Bridge SDK` / 协议 `ROS2 DDS XCDR1 + SimulationControl`（8 DOF @ 240 Hz）
+- MuJoCo 3.9.0 闭环仿真模型：`nv_humanoid.xml`（关节 `left_elbow`，执行器 `left_elbow`，驱动 `actuator`，`nq=28 nv=27 nu=21`，288B Submit / 40B Result / 超限拒收码 `13`）
+- 4 个 24B 类型化领域记录：`IsaacSimStepModeCmd`, `IsaacSimArticulationCmd`, `IsaacSimSensorRigCmd`, `IsaacSimPhysicsTelemetry`
+- 4 个子系统客户端门面：`IsaacSimTimelineClient.set_simulation_timeline`, `IsaacSimArticulationClient.command_articulation_joints`, `IsaacSimSensorCaptureClient.configure_rtx_sensor_rig`, `IsaacSimPhysicsTelemetryClient.decode_sim_clock_telemetry`
+- 官方 API 100% 对等指标：`1` 个 WireType、`1` 个 Profile、`19` 个官方记录、`13` 个官方常量、`3` 条路由（反馈 `1` / 命令 `2`）、`0` 个 RT 算子、`16` 个原生方法（示例：`SimulationContext::play`, `SimulationContext::pause`, `SimulationContext::step`, `SimulationContext::reset`）
+- 线缆编码 / 解码原语：`wire.encode` / `wire.decode`（支持 `AGP\1` 24 字节附件分页）
+- C 头文件：`<uwrosv2/nvidia_isaac_sim/observation.h>` 与 `<uwrosv2/nvidia_isaac_sim/robot.h>`（前缀 `uwrosv2_nvidia_isaac_sim_`）
+- C++98–C++26：`<uwrosv2/nvidia_isaac_sim/observation.hpp>` 与 `<uwrosv2/nvidia_isaac_sim/robot.hpp>`（命名空间 `uwrosv2::nvidia_isaac_sim`）
+- Rust：`wros_observation` / `wros_robot` crate 导出 `read_*`、`ObservationRecord`、`DriverEnvelope` 与 `RobotClient`。
+- JS / TypeScript：`uwrosv2/platform/nvidia-isaac-sim/observation` 与 `uwrosv2/platform/nvidia-isaac-sim/robot`（支持 `Uint8Array`、`bigint` 与 `wros.addressOf` 零拷贝传址）。
+- AssemblyScript：`uwrosv2/platform/<platform>/robot` 在 `wasm64_adm16` WasmMTE 下原生运行；传统有界驱动 `observation.ts` 保留兼容。
+- Python / Go / TinyGo / Java / Kotlin / C# / F# / VB / Zig / Odin / D / Nim / Fortran / Pascal / Ada / MoonBit / Swift / WAT / Lua / CL / Perl / PHP / R / Ruby / Tcl：全部 33 种语言均已完整生成封装与可运行示例。
 
-## 在本地运行
+## 使用 Xmake 与 Python 构建运行
 
-安装时指定 `--platform nvidia-isaac-sim` 和语言，将 `examples/nvidia-isaac-sim/<language>` 复制到用户工程，设置 `UWVM_ROS_SDK_ROOT`、`WROS_VM`。
-执行 `xmake build` 和 `xmake test -j1`。示例使用按原始定义构造的离线样本，校验字段值并拒绝截断数据。
+安装指定 `--platform nvidia-isaac-sim` 与目标语言后，将 `examples/nvidia-isaac-sim/<language>` 复制到工作目录并设置 `UWVM_ROS_SDK_ROOT`：
+
+- **官方 Xmake 构建**：`xmake f -y && xmake build && xmake test -j1`（使用规范 `set_wros_*()` 控制接口）
+- **PEP 8 Python 构建**：`python3 build.py configure && python3 build.py build && python3 build.py test`（委托至 `$UWVM_ROS_SDK_ROOT/tools/xmake/wros_build.py`）
 
 ## 上游定义
 
@@ -22,4 +31,4 @@ WAT 库 `include/u2rosv2/platform/nvidia-isaac-sim/wat/observation.wat` 导出�
 - [rosgraph_msgs/msg/Clock.msg](https://github.com/ros2/rcl_interfaces/blob/7aa3caf43377ea6ad615bc1040832e2c7566bfbe/rosgraph_msgs/msg/Clock.msg)
 - [builtin_interfaces/msg/Time.msg](https://github.com/ros2/rcl_interfaces/blob/7aa3caf43377ea6ad615bc1040832e2c7566bfbe/builtin_interfaces/msg/Time.msg)
 
-platform.json 记录各定义文件的 SHA-256 和源码版本。
+platform.json 记录各定义文件的 SHA-256 与扩展契约元数据。

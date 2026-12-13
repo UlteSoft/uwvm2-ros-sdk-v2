@@ -1,24 +1,32 @@
-# nvidia-groot read-only observations
+# nvidia-groot Platform Interfaces and All-Language Wrappers
 
 `DROID observation.state`. Read one DROID sample from the GR00T demonstration dataset. Supply the 17 decoded float32 values in little-endian order. The end-effector slice is [0,9), gripper [9,10), and seven joints [10,17).
 
-Supply the field or record described above, in little-endian byte order. The accessors are `read_eef_9d`, `read_gripper_position`, `read_joint_position`.
+Supply the field or record described above, in little-endian byte order. Field accessors are `read_eef_9d`, `read_gripper_position`, `read_joint_position`; all 33 SDK languages also provide bidirectional `ObservationRecord`, `DriverEnvelope`, 48-byte 2-page `AGP\1` attachment paging, WasmMTE-safe `RobotClient` host bindings, and vendor-authentic multi-subsystem wrappers.
 
-C applications include `<uwrosv2/nvidia_groot/observation.h>` and use the `uwrosv2_nvidia_groot_` function prefix.
-C++98 and later include `<uwrosv2/nvidia_groot/observation.hpp>` and use namespace `uwrosv2::nvidia_groot`.
-C takes an output pointer and C++ takes an output reference. Both write the value on success. The Rust crate `wros_observation` returns `Option<T>`.
-JS and TypeScript import the accessors from `uwrosv2/platform/nvidia-groot/observation` and pass a Uint8Array. Invalid records return undefined. The 64-bit integer fields return bigint.
-In the AssemblyScript bounded-driver profile, pass a staged request length or set the final argument to true to read the last successful driver reply. Each successful accessor returns true and sets the exported field value.
-The standalone WAT library at `include/u2rosv2/platform/nvidia-groot/wat/observation.wat` exports its memory and the named functions. Supply the input address, length, optional array index and output address. A return value of 1 stores the field at its original width in little-endian order.
+- **Host Extension Module**: `uwvm_ros_v2.platform_extension.nvidia-groot.v1` (default version `v65536`, default profile `3366076661`)
+- **Vendor Domain SDK Spec**: `NVIDIA Isaac GR00T N1 Foundation VLA Policy SDK` / `Packed DROID Tensor + ZMQ/ROS2` (`16` DOF @ `100` Hz)
+- **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (joint `left_hip_pitch_joint`, actuator `left_hip_pitch_joint`, `actuator`, `nq=36 nv=35 nu=29`, `288B` submit / `40B` result / reject status `13`)
+- **4 Typed 24-Byte LE Domain Records**: `GrootPolicyConfigCmd`, `GrootActionChunkCmd`, `GrootObservationTokenCmd`, `GrootInferenceTelemetry`
+- **4 Vendor Subsystem Clients**: `GrootPolicyLifecycleClient.load_and_warmup_policy`, `GrootActionChunkClient.validate_and_dispatch_action_chunk`, `GrootObservationTokenClient.encode_multi_modal_observation`, `GrootInferenceTelemetryClient.monitor_policy_latency`
+- **100% Official API Parity**: `1` wire types, `1` profiles, `18` official records, `13` official constants, `3` routes (`1` feedback / `2` command), `0` RT ops, `16` native methods (e.g. `Gr00tPolicy::load_from_pretrained`, `Gr00tPolicy::get_action`, `Gr00tPolicy::reset`, `Gr00tPolicy::get_modality_config`)
+- **Wire Codec Operations**: `wire.encode` / `wire.decode` with 24-byte `AGP\1` attachment paging
+- **C / C++**: `<uwrosv2/nvidia_groot/robot.h>` (`uwrosv2_nvidia_groot_*`) and `<uwrosv2/nvidia_groot/robot.hpp>` (`uwrosv2::nvidia_groot`)
+- **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.
+- **JS / TypeScript**: `uwrosv2/platform/nvidia-groot/observation` and `uwrosv2/platform/nvidia-groot/robot` (`Uint8Array`, `bigint`, `wros.addressOf`).
+- **AssemblyScript / WAT**: `uwrosv2/platform/nvidia-groot/robot` (Memory64 WasmMTE) and `include/u2rosv2/platform/nvidia-groot/wat/robot.wat` alongside `observation.ts` / `observation.wat`.
+- **All 33 Languages**: C, C++, ObjC, ObjC++, Rust, Zig, Odin, D, Nim, Fortran, Pascal, Ada, MoonBit, Swift, Go, TinyGo, Java, Kotlin, C#, F#, Visual Basic, AssemblyScript, JavaScript, TypeScript, Python, WAT, Common Lisp, Lua, Perl, PHP, GNU R, Ruby, and Tcl.
 
-## Run the example
+## Build and Run (Xmake & Python)
 
-Install `--platform nvidia-groot` and the selected language. Copy `examples/nvidia-groot/<language>` into a user project and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`.
-Run `xmake build` and `xmake test -j1`. The guest reads constructed offline samples and checks field values and truncated input.
+Install `--platform nvidia-groot` and the desired language, copy `examples/nvidia-groot/<language>` to a working directory, and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`:
 
-## Upstream definitions
+- **Official Xmake**: `xmake f -y && xmake build && xmake test -j1` (uses canonical `set_wros_*()` controls in `tools/xmake/ros.lua`)
+- **Normative Python**: `python3 build.py configure && python3 build.py build && python3 build.py test` (delegates to `$UWVM_ROS_SDK_ROOT/tools/xmake/wros_build.py`)
+
+## Upstream Definitions
 
 - [demo_data/droid_sample/meta/modality.json](https://github.com/NVIDIA/Isaac-GR00T/blob/dac54b313160c201c450f97df0fd74ebd379c892/demo_data/droid_sample/meta/modality.json)
 - [demo_data/droid_sample/meta/info.json](https://github.com/NVIDIA/Isaac-GR00T/blob/dac54b313160c201c450f97df0fd74ebd379c892/demo_data/droid_sample/meta/info.json)
 
-The platform.json manifest records each source revision and file SHA-256.
+The `platform.json` manifest records each source revision, SHA-256, and platform extension contract metadata.

@@ -1,35 +1,26 @@
-#include <uwrosv2/ros/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0, 0x3f,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0, 0xbf, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0xe0, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0, 0x3f
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0x3f, 0xe0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0xbf, 0xe0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3f, 0xe0, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x3f, 0xe0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { double v = 0;
-      if (!uwrosv2_ros_read_x(buf, sz, &v) || v != 0.5) __builtin_trap();
-      if (uwrosv2_ros_read_x(buf, sz - 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_ros_read_y(buf, sz, &v) || v != -0.5) __builtin_trap();
-      if (uwrosv2_ros_read_y(buf, sz - 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_ros_read_z(buf, sz, &v) || v != 0.5) __builtin_trap();
-      if (uwrosv2_ros_read_z(buf, sz - 1, &v)) __builtin_trap(); }
-    { double v = 0;
-      if (!uwrosv2_ros_read_w(buf, sz, &v) || v != 0.5) __builtin_trap();
-      if (uwrosv2_ros_read_w(buf, sz - 1, &v)) __builtin_trap(); }
-}
+// Complete ros Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/ros/Robot.h>
+
 void _start(void) {
-    UWRObsRos *obj = [UWRObsRos create];
-    if (!obj || [UWRObsRos sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    check_buf(sample_le + 4, sizeof sample_le - 4);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsRos *obsObj = [UWRObsRos create];
+    if (!obsObj || [UWRObsRos sampleSize] != 36u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotRos hostVersion] != [UWRRobotRos defaultVersion]) __builtin_trap();
+    if ([UWRRobotRos hostProfile] != [UWRRobotRos defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotRos verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotRos verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotRos verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotRos wireTypeCount] != 1u || [UWRRobotRos officialRecordCount] != 16u || [UWRRobotRos routeCount] != 6u) __builtin_trap();
+    if ([UWRRobotRos hasOfficialRecord:"geometry_msgs/Quaternion"] != 1) __builtin_trap();
+    if ([UWRRobotRos hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoRos hasNativeMethod:"BridgeFactory::create_bridge"] != 1 || [UWRMujocoRos hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotRos verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoRos verifyProtocol] != 1 || [UWRMujocoRos submitBytes] != 288u) __builtin_trap();
+    if ([UWRRosBridgeLifecycleClient validateSample] != 1 || [UWRRosBridgeLifecycleClient configureBridgeDirectionDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRRosTf2TransformClient validateSample] != 1 || [UWRRosTf2TransformClient broadcastTransformQuaternionDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRRosRelayChannelClient validateSample] != 1 || [UWRRosRelayChannelClient transcodeAndRelayTopicDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRRosBridgeTelemetryClient validateSample] != 1 || [UWRRosBridgeTelemetryClient decodeBridgeHealthDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

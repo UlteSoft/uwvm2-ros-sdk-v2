@@ -1,13 +1,84 @@
 source [file join [file dirname [info script]] uwrosv2 platform ufactory observation.tcl]
-proc check {d} {
-    set n [llength $d]
-    if {[::uwrosv2_obs::project_bytes $d $n 0 0 0] ne [list 1 0 0 0]} { error "digital_1" }
-    if {[llength [::uwrosv2_obs::project_bytes $d [expr {$n - 1}] 0 0 0]] != 0} { error "trunc" }
-    if {[::uwrosv2_obs::project_bytes $d $n 0 1 0] ne [list 0 0 0 0]} { error "digital_2" }
-    if {[llength [::uwrosv2_obs::project_bytes $d [expr {$n - 1}] 0 1 0]] != 0} { error "trunc" }
-    if {[::uwrosv2_obs::project_bytes $d $n 0 2 0] ne [list 0 0 160 63]} { error "analog_1" }
-    if {[llength [::uwrosv2_obs::project_bytes $d [expr {$n - 1}] 0 2 0]] != 0} { error "trunc" }
-    if {[::uwrosv2_obs::project_bytes $d $n 0 3 0] ne [list 0 0 96 64]} { error "analog_2" }
-    if {[llength [::uwrosv2_obs::project_bytes $d [expr {$n - 1}] 0 3 0]] != 0} { error "trunc" }
+source [file join [file dirname [info script]] uwrosv2 platform ufactory robot.tcl]
+proc check_obs {frame} {
+    set expected [::uwrosv2_robot::sample_observation]
+    set actual [::uwrosv2_robot::decode_observation $frame]
+    if {[llength $actual] == 0 || [dict get $actual digital_1] ne [dict get $expected digital_1]} { error "decode" }
+    if {[llength [::uwrosv2_robot::decode_observation [lrange $frame 0 end-1]]] != 0} { error "trunc" }
 }
-check $::uwrosv2_obs::sample
+check_obs $::uwrosv2_robot::sample_frame
+set reenc [::uwrosv2_robot::encode_observation [::uwrosv2_robot::sample_observation]]
+if {$reenc ne $::uwrosv2_robot::sample_frame} { error "encode" }
+set env [::uwrosv2_robot::encode_command_envelope 42 {17 34 51 68}]
+set fb [::uwrosv2_robot::decode_feedback_envelope $env]
+if {[llength $fb] != 2 || [lindex $fb 0] != 42 || [lindex $fb 1] ne {17 34 51 68}} { error "env" }
+if {[llength [::uwrosv2_robot::decode_feedback_envelope {1 2 3}]] != 0} { error "short" }
+if {[::uwrosv2_robot::version] != $::uwrosv2_robot::default_version} { error "ver" }
+if {[::uwrosv2_robot::profile] != $::uwrosv2_robot::default_profile_id} { error "prof" }
+if {$::uwrosv2_robot::domain_dof != 7 || $::uwrosv2_robot::domain_control_hz != 250 || $::uwrosv2_robot::domain_enums(XARM_MODE_POS_TRAJ) != 0} { error "dom_meta" }
+if {$::uwrosv2_robot::wire_type_count != 1 || $::uwrosv2_robot::official_record_count != 20 || $::uwrosv2_robot::route_count != 6} { error "parity" }
+if {[::uwrosv2_robot::has_official_record "__wros_nonexistent__"] || [::uwrosv2_robot::has_route "/__wros_nonexistent__"]} { error "neg" }
+if {![::uwrosv2_robot::has_official_record {xarm_msgs/IOState}]} { error "rec" }
+if {![::uwrosv2_robot::has_route {/ufactory/read}]} { error "route" }
+set _wros_nm0 "XArmAPI::motion_enable"
+if {![::uwrosv2_robot::has_native_method $_wros_nm0] || [::uwrosv2_robot::has_native_method "__wros_nonexistent__"]} { error "nm" }
+set _wros_ng0 "xarm_msgs"
+if {![::uwrosv2_robot::has_native_group $_wros_ng0]} { error "ng" }
+set cmd [::uwrosv2_robot::x_arm_axis_state_mode_cmd_sample]
+set bad [::uwrosv2_robot::x_arm_axis_state_mode_cmd_sample]; dict set bad motion_enable_bit 9
+if {[::uwrosv2_robot::x_arm_axis_state_mode_cmd_validate $bad] || [llength [::uwrosv2_robot::x_arm_axis_state_mode_cmd_encode $bad]] != 0} { error "bad_val" }
+set br [::uwrosv2_robot::x_arm_motion_state_client_enable_and_configure_mode $bad]; if {[lindex $br 0] != 22} { error "sub_bad" }
+set w24 [::uwrosv2_robot::x_arm_axis_state_mode_cmd_encode $cmd]; if {[llength $w24] != 24} { error "cmd_enc" }
+set dec [::uwrosv2_robot::x_arm_axis_state_mode_cmd_decode $w24]; if {[llength $dec] == 0 || [dict get $dec motion_enable_bit] != [dict get $cmd motion_enable_bit]} { error "cmd_dec" }
+set bm [lreplace $w24 0 0 [expr {([lindex $w24 0] ^ 0xff) & 0xff}]]; if {[llength [::uwrosv2_robot::x_arm_axis_state_mode_cmd_decode $bm]] != 0} { error "magic24" }
+set or [::uwrosv2_robot::x_arm_motion_state_client_enable_and_configure_mode $cmd]; if {[lindex $or 0] != 0} { error "sub_ok" }
+set ofb [::uwrosv2_robot::decode_feedback_envelope [lindex $or 1]]; if {[llength $ofb] != 2 || [lindex $ofb 0] != 1 || [llength [::uwrosv2_robot::x_arm_axis_state_mode_cmd_decode [lindex $ofb 1]]] == 0} { error "sub_env" }
+set cmd [::uwrosv2_robot::x_arm_servo_joint_cmd_sample]
+set bad [::uwrosv2_robot::x_arm_servo_joint_cmd_sample]; dict set bad servo_stream_bit 8
+if {[::uwrosv2_robot::x_arm_servo_joint_cmd_validate $bad] || [llength [::uwrosv2_robot::x_arm_servo_joint_cmd_encode $bad]] != 0} { error "bad_val" }
+set br [::uwrosv2_robot::x_arm_servo_motion_client_send_servo_joint_setpoint $bad]; if {[lindex $br 0] != 22} { error "sub_bad" }
+set w24 [::uwrosv2_robot::x_arm_servo_joint_cmd_encode $cmd]; if {[llength $w24] != 24} { error "cmd_enc" }
+set dec [::uwrosv2_robot::x_arm_servo_joint_cmd_decode $w24]; if {[llength $dec] == 0 || [dict get $dec servo_stream_bit] != [dict get $cmd servo_stream_bit]} { error "cmd_dec" }
+set bm [lreplace $w24 0 0 [expr {([lindex $w24 0] ^ 0xff) & 0xff}]]; if {[llength [::uwrosv2_robot::x_arm_servo_joint_cmd_decode $bm]] != 0} { error "magic24" }
+set or [::uwrosv2_robot::x_arm_servo_motion_client_send_servo_joint_setpoint $cmd]; if {[lindex $or 0] != 0} { error "sub_ok" }
+set ofb [::uwrosv2_robot::decode_feedback_envelope [lindex $or 1]]; if {[llength $ofb] != 2 || [lindex $ofb 0] != 1 || [llength [::uwrosv2_robot::x_arm_servo_joint_cmd_decode [lindex $ofb 1]]] == 0} { error "sub_env" }
+set cmd [::uwrosv2_robot::x_arm_gripper_io_cmd_sample]
+set bad [::uwrosv2_robot::x_arm_gripper_io_cmd_sample]; dict set bad gripper_enable_bit 6
+if {[::uwrosv2_robot::x_arm_gripper_io_cmd_validate $bad] || [llength [::uwrosv2_robot::x_arm_gripper_io_cmd_encode $bad]] != 0} { error "bad_val" }
+set br [::uwrosv2_robot::x_arm_gripper_cio_client_control_gripper_and_gpio $bad]; if {[lindex $br 0] != 22} { error "sub_bad" }
+set w24 [::uwrosv2_robot::x_arm_gripper_io_cmd_encode $cmd]; if {[llength $w24] != 24} { error "cmd_enc" }
+set dec [::uwrosv2_robot::x_arm_gripper_io_cmd_decode $w24]; if {[llength $dec] == 0 || [dict get $dec gripper_enable_bit] != [dict get $cmd gripper_enable_bit]} { error "cmd_dec" }
+set bm [lreplace $w24 0 0 [expr {([lindex $w24 0] ^ 0xff) & 0xff}]]; if {[llength [::uwrosv2_robot::x_arm_gripper_io_cmd_decode $bm]] != 0} { error "magic24" }
+set or [::uwrosv2_robot::x_arm_gripper_cio_client_control_gripper_and_gpio $cmd]; if {[lindex $or 0] != 0} { error "sub_ok" }
+set ofb [::uwrosv2_robot::decode_feedback_envelope [lindex $or 1]]; if {[llength $ofb] != 2 || [lindex $ofb 0] != 1 || [llength [::uwrosv2_robot::x_arm_gripper_io_cmd_decode [lindex $ofb 1]]] == 0} { error "sub_env" }
+set cmd [::uwrosv2_robot::x_arm_realtime_telemetry_sample]
+set bad [::uwrosv2_robot::x_arm_realtime_telemetry_sample]; dict set bad err_code 4096
+if {[::uwrosv2_robot::x_arm_realtime_telemetry_validate $bad] || [llength [::uwrosv2_robot::x_arm_realtime_telemetry_encode $bad]] != 0} { error "bad_val" }
+set br [::uwrosv2_robot::x_arm_realtime_telemetry_client_decode_io_and_error_state $bad]; if {[lindex $br 0] != 22} { error "sub_bad" }
+set w24 [::uwrosv2_robot::x_arm_realtime_telemetry_encode $cmd]; if {[llength $w24] != 24} { error "cmd_enc" }
+set dec [::uwrosv2_robot::x_arm_realtime_telemetry_decode $w24]; if {[llength $dec] == 0 || [dict get $dec err_code] != [dict get $cmd err_code]} { error "cmd_dec" }
+set bm [lreplace $w24 0 0 [expr {([lindex $w24 0] ^ 0xff) & 0xff}]]; if {[llength [::uwrosv2_robot::x_arm_realtime_telemetry_decode $bm]] != 0} { error "magic24" }
+set or [::uwrosv2_robot::x_arm_realtime_telemetry_client_decode_io_and_error_state $cmd]; if {[lindex $or 0] != 0} { error "sub_ok" }
+set ofb [::uwrosv2_robot::decode_feedback_envelope [lindex $or 1]]; if {[llength $ofb] != 2 || [lindex $ofb 0] != 1 || [llength [::uwrosv2_robot::x_arm_realtime_telemetry_decode [lindex $ofb 1]]] == 0} { error "sub_env" }
+set bw1 [::uwrosv2_robot::x_arm_servo_joint_cmd_encode [::uwrosv2_robot::x_arm_servo_joint_cmd_sample]]
+set bw3 [::uwrosv2_robot::x_arm_realtime_telemetry_encode [::uwrosv2_robot::x_arm_realtime_telemetry_sample]]
+if {[::uwrosv2_robot::agp_page_count 48 24] != 2} { error "agp cnt" }
+set ap0 [::uwrosv2_robot::agp_encode_page 1 48 0 $bw1]
+set ap1 [::uwrosv2_robot::agp_encode_page 1 48 24 $bw3]
+if {[llength $ap0] != 48 || [llength $ap1] != 48} { error "agp enc" }
+if {[llength [::uwrosv2_robot::agp_encode_page 1 48 25 $bw1]] != 0} { error "agp ovf" }
+set dp0 [::uwrosv2_robot::agp_decode_page $ap0]; set dp1 [::uwrosv2_robot::agp_decode_page $ap1]
+if {[llength $dp0] != 5 || [llength $dp1] != 5 || [lindex $dp0 0] != 1 || [lindex $dp0 1] != 48 || [lindex $dp1 2] != 24} { error "agp dec" }
+set d1 [::uwrosv2_robot::x_arm_servo_joint_cmd_decode [lindex $dp0 4]]; set d3 [::uwrosv2_robot::x_arm_realtime_telemetry_decode [lindex $dp1 4]]
+if {[llength $d1] == 0 || [llength $d3] == 0} { error "agp pay" }
+set agp_bad [lreplace $ap0 0 0 66]
+if {[llength [::uwrosv2_robot::agp_decode_page $agp_bad]] != 0} { error "agp magic" }
+if {$::uwrosv2_robot::mujoco_submit_bytes != 288 || $::uwrosv2_robot::mujoco_result_bytes != 40} { error "mj_meta" }
+if {![::uwrosv2_robot::mujoco_admit_target_mrad 500] || [::uwrosv2_robot::mujoco_admit_target_mrad 2000]} { error "mj_adm" }
+if {[::uwrosv2_robot::mujoco_compute_pd_milli 500 100 200] != 780 || [::uwrosv2_robot::mujoco_compute_pd_milli -500 100 200] != -1000} { error "mj_pd" }
+if {[llength [::uwrosv2_robot::mujoco_encode_driver_submit 7 1000000 2000]] != 0} { error "mj_rej" }
+set mj [::uwrosv2_robot::mujoco_encode_driver_submit 7 1000000 500]
+if {[llength $mj] != 288 || [lindex $mj 262] != 0xe0 || [lindex $mj 263] != 0x3f} { error "mj_enc" }
+set mj_r40 {}; for {set _i 0} {$_i < 40} {incr _i} { lappend mj_r40 0 }; lset mj_r40 8 16; lset mj_r40 16 7
+set mj_dec [::uwrosv2_robot::mujoco_decode_driver_result $mj_r40]
+if {[llength $mj_dec] == 0 || [dict get $mj_dec remote_status] != 0 || [dict get $mj_dec body_len] != 16 || [dict get $mj_dec echoed_seq] != 7} { error "mj_dec" }

@@ -1,5 +1,5 @@
 /** Read-only projections of drdds/ImuDataValue. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["f32", 1, 0], // roll
@@ -12,6 +12,8 @@ const fields = [
     ["f32", 1, 0], // acc_y
     ["f32", 1, 0], // acc_z
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
 
 /** Read roll from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_roll(data) {

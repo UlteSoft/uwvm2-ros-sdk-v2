@@ -160,3 +160,7 @@ __pycache__/
 !/bin/packages/wasm64_adm16-wasip1/wrdotnet/mono-da757b7fe4c09ed0d6b6.tar.xz
 !/bin/packages/wasm64_adm16-wasip1/wrperl/wrperl-5.42.0-5834bb442817a97973bf.tar.xz
 !/bin/packages/wasm64_adm16-wasip1/wrr/wrr-4.5.1-5b5332e059e6630e3e58.tar.xz
+
+!/bin/packages/wasm32-wasip1/wrruby/wrruby-4.0.0-fc1544a3dcddd504b6a7.tar.xz
+!/bin/packages/wasm64-wasip1/wrruby/wrruby-4.0.0-f905a63bfaf89e5bdf23.tar.xz
+!/bin/packages/wasm64_adm16-wasip1/wrruby/wrruby-4.0.0-123a7c3c266e757f2031.tar.xz

@@ -1,6 +1,6 @@
 {
   "id": "robotis",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.robotis.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -46,5 +46,134 @@
         "sha256": "5e64e71bb8d9d47019367f6a621934aab7e6ffedc6cfdcc912486aa5576ed693"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.robotis.v1",
+    "default_version": 66054,
+    "default_profile_id": 169880558,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 2,
+    "wire_type_count": 1,
+    "official_record_count": 18,
+    "official_constant_count": 16,
+    "route_count": 6,
+    "route_sample_count": 6,
+    "feedback_route_count": 2,
+    "command_route_count": 4,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "PortHandler::openPort",
+      "PortHandler::setBaudRate",
+      "PacketHandler::ping",
+      "PacketHandler::write1ByteTxRx",
+      "PacketHandler::write4ByteTxRx",
+      "PacketHandler::read4ByteTxRx",
+      "GroupSyncWrite::addParam",
+      "GroupSyncWrite::txPacket",
+      "GroupSyncRead::txRxPacket",
+      "GroupBulkWrite::txPacket",
+      "GroupBulkRead::txRxPacket",
+      "TurtleBot3::drive",
+      "TurtleBot3::setSound",
+      "TurtleBot3::getSensorState",
+      "PortHandler::closePort",
+      "PacketHandler::getRxPacketError"
+    ],
+    "native_groups": [
+      "dynamixel_sdk",
+      "turtlebot3_msgs",
+      "dynamixel_workbench_msgs"
+    ],
+    "official_api": {
+      "source_kind": "official_vendor_and_ros_specs",
+      "total_records": 18,
+      "catalog_record_count": 18,
+      "cdr_record_count": 0,
+      "total_constants": 16,
+      "total_routes": 6,
+      "services_count": 3,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "dynamixel_sdk",
+        "turtlebot3_msgs",
+        "dynamixel_workbench_msgs"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "head_pan",
+      "actuator": "head_pan_act",
+      "actuation": "actuator",
+      "nq": 27,
+      "nv": 26,
+      "nu": 20,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 4465,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "ROBOTIS Dynamixel SDK 2.0 + TurtleBot3 SDK",
+      "protocol": "Dynamixel Protocol 2.0 + ROS1/ROS2",
+      "dof": 6,
+      "control_hz": 250,
+      "enums": [
+        "DXL_TORQUE_DISABLE",
+        "DXL_TORQUE_ENABLE",
+        "DXL_MODE_CURRENT",
+        "DXL_MODE_VELOCITY",
+        "DXL_MODE_POSITION",
+        "DXL_MODE_EXT_POSITION",
+        "TB3_BUMPER_NONE",
+        "DXL_COMM_SUCCESS"
+      ],
+      "records": [
+        "DynamixelOperatingModeCmd",
+        "DynamixelSyncGoalCmd",
+        "DynamixelRegisterIoCmd",
+        "DynamixelBusTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "DynamixelTorqueModeClient",
+          "method": "set_operating_mode_and_torque",
+          "record": "DynamixelOperatingModeCmd",
+          "route_kind": "command",
+          "upstream_api": "dynamixel::PacketHandler::write1ByteTxRx"
+        },
+        {
+          "class": "DynamixelSyncWriteClient",
+          "method": "group_sync_write_goal_positions",
+          "record": "DynamixelSyncGoalCmd",
+          "route_kind": "command",
+          "upstream_api": "dynamixel::GroupSyncWrite::txPacket"
+        },
+        {
+          "class": "DynamixelControlTableClient",
+          "method": "write_control_table_register",
+          "record": "DynamixelRegisterIoCmd",
+          "route_kind": "command",
+          "upstream_api": "dynamixel_sdk_custom_interfaces::srv::SetPosition / Sound"
+        },
+        {
+          "class": "DynamixelBusTelemetryClient",
+          "method": "decode_turtle_bot3_sensor_state",
+          "record": "DynamixelBusTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "turtlebot3_msgs::msg::SensorState / SyncRead"
+        }
+      ]
+    }
   }
 }

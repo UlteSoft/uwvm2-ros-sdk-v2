@@ -1,5 +1,6 @@
-"""Raw driver imports from uwvm_ros_v2."""
+"""Raw and Buffer-safe driver bindings for uwvm_ros_v2."""
 from _uwros_runtime import raw
+from .memory import Buffer
 
 
 def wr_driver_connect(cap, memory, request, size, output, capacity, length_output):
@@ -40,6 +41,17 @@ def wr_driver_connect(cap, memory, request, size, output, capacity, length_outpu
     return raw('driver.connect', cap, memory, request, size, output, capacity, length_output)
 
 
+def connect_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('driver.connect', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_driver_describe(cap, memory, request, size, output, capacity, length_output):
     """Read detached session metadata only; never pump packets, infer physical safety, restart a
     driver or replenish authority.
@@ -78,6 +90,17 @@ def wr_driver_describe(cap, memory, request, size, output, capacity, length_outp
     return raw('driver.describe', cap, memory, request, size, output, capacity, length_output)
 
 
+def describe_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('driver.describe', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_driver_disconnect(cap, memory, request, size, output, capacity, length_output):
     """Release this connection and erase retained buffers. Best-effort release and local descriptor
     closure never terminate a shared driver. Independent receiver expiry remains mandatory.
@@ -114,6 +137,17 @@ def wr_driver_disconnect(cap, memory, request, size, output, capacity, length_ou
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('driver.disconnect', cap, memory, request, size, output, capacity, length_output)
+
+
+def disconnect_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('driver.disconnect', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_driver_result(cap, memory, request, size, output, capacity, length_output):
@@ -158,6 +192,17 @@ def wr_driver_result(cap, memory, request, size, output, capacity, length_output
     return raw('driver.result', cap, memory, request, size, output, capacity, length_output)
 
 
+def result_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('driver.result', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_driver_submit(cap, memory, request, size, output, capacity, length_output):
     """Submit one bounded fixed-contract request. Exact in-flight retry returns its receipt without
     resending. Changed bytes or deadline conflict; submission is local transport acceptance,
@@ -197,3 +242,14 @@ def wr_driver_submit(cap, memory, request, size, output, capacity, length_output
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('driver.submit', cap, memory, request, size, output, capacity, length_output)
+
+
+def submit_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('driver.submit', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got

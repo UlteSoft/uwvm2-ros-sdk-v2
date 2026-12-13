@@ -1,5 +1,6 @@
-"""Raw vm imports from uwvm_ros_v2."""
+"""Raw and Buffer-safe vm bindings for uwvm_ros_v2."""
 from _uwros_runtime import raw
+from .memory import Buffer
 
 
 def wr_vm_describe(cap, memory, request, size, output, capacity, length_output):
@@ -52,3 +53,14 @@ def wr_vm_describe(cap, memory, request, size, output, capacity, length_output):
     DENIED (13) leaves both outputs untouched. An unsupported observation returns UNSUPPORTED
     (95) before writing either output."""
     return raw('vm.describe', cap, memory, request, size, output, capacity, length_output)
+
+
+def describe_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('vm.describe', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got

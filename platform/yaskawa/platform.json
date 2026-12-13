@@ -1,6 +1,6 @@
 {
   "id": "yaskawa",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.yaskawa.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -46,5 +46,132 @@
         "sha256": "dc5a01ddde3aecffee21eb24974fe77cc969f873218a2b1811aa0ac8a456b8bd"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.yaskawa.v1",
+    "default_version": 512,
+    "default_profile_id": 2733954916,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 1,
+    "wire_type_count": 1,
+    "official_record_count": 19,
+    "official_constant_count": 13,
+    "route_count": 3,
+    "route_sample_count": 3,
+    "feedback_route_count": 1,
+    "command_route_count": 2,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "MotoRos2::Init",
+      "MotoRos2::StartTrajMode",
+      "MotoRos2::StopTrajMode",
+      "MotoRos2::ResetError",
+      "MotoRos2::StartPointQueueMode",
+      "MotoRos2::QueueTrajPoint",
+      "MotoRos2::ReadSingleIO",
+      "MotoRos2::WriteSingleIO",
+      "MotoRos2::ReadGroupIO",
+      "MotoRos2::WriteGroupIO",
+      "MotoRos2::ReadMRegister",
+      "MotoRos2::WriteMRegister",
+      "MotoRos2::GetMotionReady",
+      "MotoRos2::GetErrorInfo",
+      "MotoRos2::SelectTool",
+      "MotoRos2::StopPointQueueMode"
+    ],
+    "native_groups": [
+      "motoros2_interfaces",
+      "motoros2_client_interface"
+    ],
+    "official_api": {
+      "source_kind": "official_vendor_and_ros_specs",
+      "total_records": 19,
+      "catalog_record_count": 19,
+      "cdr_record_count": 0,
+      "total_constants": 13,
+      "total_routes": 3,
+      "services_count": 5,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "motoros2_interfaces",
+        "motoros2_client_interface"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "urdf/sia10d.urdf",
+      "joint": "joint_s",
+      "actuator": "",
+      "actuation": "urdf-joint-effort",
+      "nq": 7,
+      "nv": 7,
+      "nu": 0,
+      "direct_steps": 128,
+      "direct_final_pos_urad": -1,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Yaskawa Motoman MotoROS2 SDK (motoros2_interfaces)",
+      "protocol": "Micro-ROS / MotoROS2 DDS XCDR1",
+      "dof": 6,
+      "control_hz": 250,
+      "enums": [
+        "MOTOROS2_READY_CODE",
+        "MOTOROS2_SERVOS_ON",
+        "MOTOROS2_TRAJ_ACTIVE",
+        "MOTOROS2_TRAJ_ABORT",
+        "MOTOROS2_ERR_NOT_READY",
+        "MOTOROS2_IO_INPUT",
+        "MOTOROS2_IO_OUTPUT",
+        "MOTOROS2_GROUP_R1"
+      ],
+      "records": [
+        "MotoRos2TrajModeCmd",
+        "MotoRos2JointTrajPtCmd",
+        "MotoRos2SingleIoCmd",
+        "MotoRos2ControllerTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "MotoRos2ServoModeClient",
+          "method": "start_trajectory_mode",
+          "record": "MotoRos2TrajModeCmd",
+          "route_kind": "command",
+          "upstream_api": "motoros2_interfaces::srv::StartTrajMode / StopTrajMode"
+        },
+        {
+          "class": "MotoRos2TrajQueueClient",
+          "method": "send_joint_trajectory_point",
+          "record": "MotoRos2JointTrajPtCmd",
+          "route_kind": "command",
+          "upstream_api": "control_msgs::action::FollowJointTrajectory"
+        },
+        {
+          "class": "MotoRos2IoRegisterClient",
+          "method": "write_single_io_address",
+          "record": "MotoRos2SingleIoCmd",
+          "route_kind": "command",
+          "upstream_api": "motoros2_interfaces::srv::WriteSingleIO / WriteMRegister"
+        },
+        {
+          "class": "MotoRos2StatusTelemetryClient",
+          "method": "decode_error_info_and_status",
+          "record": "MotoRos2ControllerTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "motoros2_interfaces::msg::ErrorInfo / MotionReady"
+        }
+      ]
+    }
   }
 }

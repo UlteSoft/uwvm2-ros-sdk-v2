@@ -1,11 +1,17 @@
-set_project("fanuc-observation")
+-- fanuc py robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("fanuc-py-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("fanuc-observation")
+target("fanuc-py-robot")
     set_kind("binary")
-    set_language("py")
-    set_ros_platform("fanuc")
+    set_wros_language("py")
+    set_wros_platform("fanuc")
+    add_wros_operations("fanuc.version", "fanuc.profile", "fanuc.wire.decode", "fanuc.wire.encode", "fanuc.feedback.submit", "fanuc.feedback.take", "fanuc.command.submit", "fanuc.command.result")
     add_files("main.py")
-    set_wros_test_queries("python-runtime")
+    set_wros_test_queries("platform-extension", "python-runtime")
     add_wros_tests("int", "aot")
 target_end()

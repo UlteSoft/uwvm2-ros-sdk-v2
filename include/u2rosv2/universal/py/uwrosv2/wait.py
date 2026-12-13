@@ -1,5 +1,6 @@
-"""Raw wait imports from uwvm_ros_v2."""
+"""Raw and Buffer-safe wait bindings for uwvm_ros_v2."""
 from _uwros_runtime import raw
+from .memory import Buffer
 
 
 def wr_wait_acknowledge(cap, memory, request, size, output, capacity, length_output):
@@ -37,6 +38,17 @@ def wr_wait_acknowledge(cap, memory, request, size, output, capacity, length_out
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. The VM writes a
     zero length before the mutation. A later refusal can therefore also leave zero in the slot."""
     return raw('wait.acknowledge', cap, memory, request, size, output, capacity, length_output)
+
+
+def acknowledge_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('wait.acknowledge', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_wait_add(cap, memory, request, size, output, capacity, length_output):
@@ -77,6 +89,17 @@ def wr_wait_add(cap, memory, request, size, output, capacity, length_output):
     return raw('wait.add', cap, memory, request, size, output, capacity, length_output)
 
 
+def add_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('wait.add', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_wait_create(cap, memory, request, size, output, capacity, length_output):
     """Create empty owned waitset.
 
@@ -112,6 +135,17 @@ def wr_wait_create(cap, memory, request, size, output, capacity, length_output):
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('wait.create', cap, memory, request, size, output, capacity, length_output)
+
+
+def create_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('wait.create', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_wait_poll(cap, memory, request, size, output, capacity, length_output):
@@ -152,6 +186,17 @@ def wr_wait_poll(cap, memory, request, size, output, capacity, length_output):
     return raw('wait.poll', cap, memory, request, size, output, capacity, length_output)
 
 
+def poll_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('wait.poll', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_wait_remove(cap, memory, request, size, output, capacity, length_output):
     """Detach exact source from owned waitset.
 
@@ -187,3 +232,14 @@ def wr_wait_remove(cap, memory, request, size, output, capacity, length_output):
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. The VM writes a
     zero length before the mutation. A later refusal can therefore also leave zero in the slot."""
     return raw('wait.remove', cap, memory, request, size, output, capacity, length_output)
+
+
+def remove_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('wait.remove', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got

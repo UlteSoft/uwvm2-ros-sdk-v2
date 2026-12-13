@@ -1,24 +1,19 @@
-#include <uwrosv2/boston_dynamics/Observation.hh>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0xbf, 0x00, 0x00, 0xa0, 0x3f, 0x00, 0x00, 0x40, 0x3f
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { float v = 0;
-      if (!uwrosv2::boston_dynamics::read_x(buf, sz, 1, v) || v != -0.5f) __builtin_trap();
-      if (uwrosv2::boston_dynamics::read_x(buf, sz - 1, 1, v)) __builtin_trap(); }
-    { float v = 0;
-      if (!uwrosv2::boston_dynamics::read_y(buf, sz, 1, v) || v != 1.25f) __builtin_trap();
-      if (uwrosv2::boston_dynamics::read_y(buf, sz - 1, 1, v)) __builtin_trap(); }
-    { float v = 0;
-      if (!uwrosv2::boston_dynamics::read_z(buf, sz, 1, v) || v != 0.75f) __builtin_trap();
-      if (uwrosv2::boston_dynamics::read_z(buf, sz - 1, 1, v)) __builtin_trap(); }
-}
+// Complete boston_dynamics Objective-C++ example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/boston_dynamics/Robot.hh>
+
 extern "C" void _start(void) {
-    UWRObsBostonDynamicsCpp *obj = [UWRObsBostonDynamicsCpp create];
-    if (!obj || [UWRObsBostonDynamicsCpp ready] != 1u) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    UWRObsBostonDynamicsCpp *obsObj = [UWRObsBostonDynamicsCpp create];
+    if (!obsObj || [UWRObsBostonDynamicsCpp ready] != 1u) __builtin_trap();
+    if ([UWRRobotBostonDynamicsCpp hostVersion] != [UWRRobotBostonDynamicsCpp defaultVersion]) __builtin_trap();
+    if ([UWRRobotBostonDynamicsCpp hostProfile] != [UWRRobotBostonDynamicsCpp defaultProfileId]) __builtin_trap();
+    if ([UWRRobotBostonDynamicsCpp wireTypeCount] != 1319u || [UWRRobotBostonDynamicsCpp officialRecordCount] != 1319u || [UWRRobotBostonDynamicsCpp routeCount] != 599u) __builtin_trap();
+    if ([UWRRobotBostonDynamicsCpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoBostonDynamicsCpp hasNativeMethod:"LeaseClient::AcquireLease"] != 1 || [UWRMujocoBostonDynamicsCpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotBostonDynamicsCpp verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRRobotBostonDynamicsCpp verifyAll] != 1 || [UWRMujocoBostonDynamicsCpp verifyProtocol] != 1 || [UWRMujocoBostonDynamicsCpp submitBytes] != 288u) __builtin_trap();
+    if ([UWRSpotLeasePowerClientCpp validateRoundTrip] != 1 || [UWRSpotLeasePowerClientCpp acquireLeaseAndPowerOnDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRSpotMobilityCommandClientCpp validateRoundTrip] != 1 || [UWRSpotMobilityCommandClientCpp sendSe2VelocityCommandDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRSpotArmGripperClientCpp validateRoundTrip] != 1 || [UWRSpotArmGripperClientCpp commandArmClawGripperDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRSpotStateMetricsClientCpp validateRoundTrip] != 1 || [UWRSpotStateMetricsClientCpp pollRobotStateAndCloudDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

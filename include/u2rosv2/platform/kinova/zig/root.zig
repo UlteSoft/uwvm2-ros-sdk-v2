@@ -118,3 +118,46 @@ pub fn read_temperature_motor(data: []const u8) ?f32 {
     const bits = project(data, 0, 8, 0) orelse return null;
     return @bitCast(@as(u32, @truncate(bits)));
 }
+
+// --- WROS PLATFORM EXTENSION & CLIENT RE-EXPORT ---
+pub const robot = @import("robot.zig");
+pub const extension_module = robot.extension_module;
+pub const default_version = robot.default_version;
+pub const default_profile_id = robot.default_profile_id;
+pub const profiles = robot.profiles;
+pub const wire_types = robot.wire_types;
+pub const official_constants = robot.official_constants;
+pub const wire_type_count = robot.wire_type_count;
+pub const profile_count = robot.profile_count;
+pub const official_record_count = robot.official_record_count;
+pub const official_constant_count = robot.official_constant_count;
+pub const route_count = robot.route_count;
+pub const feedback_route_count = robot.feedback_route_count;
+pub const command_route_count = robot.command_route_count;
+pub const rt_op_count = robot.rt_op_count;
+pub const native_method_count = robot.native_method_count;
+pub const native_group_count = robot.native_group_count;
+pub const hasOfficialRecord = robot.hasOfficialRecord;
+pub const hasNativeMethod = robot.hasNativeMethod;
+pub const hasNativeGroup = robot.hasNativeGroup;
+pub const mujoco_submit_bytes = robot.mujoco_submit_bytes;
+pub const mujoco_result_bytes = robot.mujoco_result_bytes;
+pub const mujoco_status_out_of_range = robot.mujoco_status_out_of_range;
+pub const mujoco_nq = robot.mujoco_nq;
+pub const mujoco_nv = robot.mujoco_nv;
+pub const mujoco_nu = robot.mujoco_nu;
+pub const mujoco_direct_steps = robot.mujoco_direct_steps;
+pub const mujoco_direct_pos_urad = robot.mujoco_direct_pos_urad;
+pub const mujocoAdmitTargetMrad = robot.mujocoAdmitTargetMrad;
+pub const mujocoComputePdMilli = robot.mujocoComputePdMilli;
+pub const mujocoEncodeDriverSubmit = robot.mujocoEncodeDriverSubmit;
+pub const MujocoDriverResult = robot.MujocoDriverResult;
+pub const mujocoDecodeDriverResult = robot.mujocoDecodeDriverResult;
+pub const hasRoute = robot.hasRoute;
+pub const routeRole = robot.routeRole;
+pub const agpPageCount = robot.agpPageCount;
+pub const rtOpName = robot.rtOpName;
+pub const AgpPage = robot.AgpPage;
+pub const ObservationRecord = robot.ObservationRecord;
+pub const DriverEnvelope = robot.DriverEnvelope;
+pub const RobotClient = robot.RobotClient;

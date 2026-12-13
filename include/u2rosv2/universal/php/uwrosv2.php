@@ -17,3 +17,653 @@ final class Scene {
     public const STATUS_CANCELLED = 125;
     public const OPERATIONS = ["abi", "action.cancel", "action.cancel.set", "action.describe", "action.open", "action.respond", "action.submit", "action.take", "artifact.abort", "artifact.append", "artifact.begin", "artifact.commit", "artifact.describe", "artifact.open", "artifact.publish", "artifact.read", "artifact.receipt", "artifact.remove", "artifact.status", "bridge.create", "bridge.describe", "bridge.start", "bridge.stop", "buffer.create", "buffer.describe", "buffer.read", "buffer.seal", "buffer.write", "capability.close", "capability.open", "capability.revoke", "clock.create", "clock.read", "clock.update", "communication.open.cancel", "communication.open.take", "context.describe", "context.open", "context.shutdown", "control.open", "control.result", "control.sample", "control.stop", "control.submit", "device.describe", "device.open", "device.result", "device.stop", "device.submit", "diagnostic.read", "driver.connect", "driver.describe", "driver.disconnect", "driver.result", "driver.submit", "event.stream.close", "event.stream.open", "event.stream.poll", "graph.snapshot", "graph.watch", "guard.create", "guard.take", "guard.trigger", "lifecycle.open", "lifecycle.respond", "lifecycle.state", "lifecycle.submit", "lifecycle.take", "lifecycle.transitions", "log.emit", "media.close", "media.open", "media.submit", "media.take", "model.cancel", "model.describe", "model.open", "model.submit", "model.take", "module.call.acknowledge", "module.call.cancel", "module.call.respond", "module.call.result", "module.call.submit", "module.call.take", "module.describe", "module.exports", "module.group", "module.importers", "module.imports", "module.permission.report", "node.describe", "node.open", "parameter.declare", "parameter.describe", "parameter.exists", "parameter.get", "parameter.list", "parameter.open", "parameter.respond", "parameter.search", "parameter.set", "parameter.set.atomic", "parameter.take", "parameter.undeclare", "permission.report", "proposal.accept", "proposal.capture", "proposal.publish", "proposal.read", "qos.acknowledgements.wait", "qos.describe", "qos.liveliness.assert", "recording.append", "recording.checkpoint", "recording.open", "recording.stop", "replay.open", "replay.read", "replay.seek", "request.describe", "request.release", "resource.close", "sensor.describe", "sensor.open", "sensor.take", "service.abandon", "service.acknowledge", "service.available", "service.describe", "service.open", "service.release", "service.reserve", "service.respond", "service.submit", "service.take", "timer.cancel", "timer.create", "timer.reset", "timer.take", "topic.acknowledge", "topic.describe", "topic.open", "topic.publish", "topic.release", "topic.reserve", "topic.take", "transform.available", "transform.cancel", "transform.clear", "transform.lookup", "transform.open", "transform.publish", "transform.submit", "transform.take", "transform.velocity", "type.describe", "vm.describe", "wait.acknowledge", "wait.add", "wait.create", "wait.poll", "wait.remove"];
 }
+
+final class DomainAction {
+    public static function cancel(int $cap = 0, string $req = ''): array { return Universal::callRecord('action.cancel', $cap, $req); }
+    public static function cancel_set(int $cap = 0, string $req = ''): array { return Universal::callRecord('action.cancel.set', $cap, $req); }
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('action.describe', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('action.open', $cap, $req); }
+    public static function respond(int $cap = 0, string $req = ''): array { return Universal::callRecord('action.respond', $cap, $req); }
+    public static function submit(int $cap = 0, string $req = ''): array { return Universal::callRecord('action.submit', $cap, $req); }
+    public static function take(int $cap = 0, string $req = ''): array { return Universal::callRecord('action.take', $cap, $req); }
+}
+final class DomainArtifact {
+    public static function abort(int $cap = 0, string $req = ''): array { return Universal::callRecord('artifact.abort', $cap, $req); }
+    public static function append(int $cap = 0, string $req = ''): array { return Universal::callRecord('artifact.append', $cap, $req); }
+    public static function begin(int $cap = 0, string $req = ''): array { return Universal::callRecord('artifact.begin', $cap, $req); }
+    public static function commit(int $cap = 0, string $req = ''): array { return Universal::callRecord('artifact.commit', $cap, $req); }
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('artifact.describe', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('artifact.open', $cap, $req); }
+    public static function publish(int $cap = 0, string $req = ''): array { return Universal::callRecord('artifact.publish', $cap, $req); }
+    public static function read(int $cap = 0, string $req = ''): array { return Universal::callRecord('artifact.read', $cap, $req); }
+    public static function receipt(int $cap = 0, string $req = ''): array { return Universal::callRecord('artifact.receipt', $cap, $req); }
+    public static function remove(int $cap = 0, string $req = ''): array { return Universal::callRecord('artifact.remove', $cap, $req); }
+    public static function status(int $cap = 0, string $req = ''): array { return Universal::callRecord('artifact.status', $cap, $req); }
+}
+final class DomainBridge {
+    public static function create(int $cap = 0, string $req = ''): array { return Universal::callRecord('bridge.create', $cap, $req); }
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('bridge.describe', $cap, $req); }
+    public static function start(int $cap = 0, string $req = ''): array { return Universal::callRecord('bridge.start', $cap, $req); }
+    public static function stop(int $cap = 0, string $req = ''): array { return Universal::callRecord('bridge.stop', $cap, $req); }
+}
+final class DomainBuffer {
+    public static function create(int $cap = 0, string $req = ''): array { return Universal::callRecord('buffer.create', $cap, $req); }
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('buffer.describe', $cap, $req); }
+    public static function read(int $cap = 0, string $req = ''): array { return Universal::callRecord('buffer.read', $cap, $req); }
+    public static function seal(int $cap = 0, string $req = ''): array { return Universal::callRecord('buffer.seal', $cap, $req); }
+    public static function write(int $cap = 0, string $req = ''): array { return Universal::callRecord('buffer.write', $cap, $req); }
+}
+final class DomainCapability {
+    public static function abi(int $cap = 0, string $req = ''): array { return Universal::callRecord('abi', $cap, $req); }
+    public static function close(int $cap = 0, string $req = ''): array { return Universal::callRecord('capability.close', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('capability.open', $cap, $req); }
+    public static function revoke(int $cap = 0, string $req = ''): array { return Universal::callRecord('capability.revoke', $cap, $req); }
+}
+final class DomainClock {
+    public static function create(int $cap = 0, string $req = ''): array { return Universal::callRecord('clock.create', $cap, $req); }
+    public static function read(int $cap = 0, string $req = ''): array { return Universal::callRecord('clock.read', $cap, $req); }
+    public static function update(int $cap = 0, string $req = ''): array { return Universal::callRecord('clock.update', $cap, $req); }
+}
+final class DomainCommunication {
+    public static function open_cancel(int $cap = 0, string $req = ''): array { return Universal::callRecord('communication.open.cancel', $cap, $req); }
+    public static function open_take(int $cap = 0, string $req = ''): array { return Universal::callRecord('communication.open.take', $cap, $req); }
+}
+final class DomainContext {
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('context.describe', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('context.open', $cap, $req); }
+    public static function shutdown(int $cap = 0, string $req = ''): array { return Universal::callRecord('context.shutdown', $cap, $req); }
+}
+final class DomainControl {
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('control.open', $cap, $req); }
+    public static function result(int $cap = 0, string $req = ''): array { return Universal::callRecord('control.result', $cap, $req); }
+    public static function sample(int $cap = 0, string $req = ''): array { return Universal::callRecord('control.sample', $cap, $req); }
+    public static function stop(int $cap = 0, string $req = ''): array { return Universal::callRecord('control.stop', $cap, $req); }
+    public static function submit(int $cap = 0, string $req = ''): array { return Universal::callRecord('control.submit', $cap, $req); }
+}
+final class DomainDevice {
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('device.describe', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('device.open', $cap, $req); }
+    public static function result(int $cap = 0, string $req = ''): array { return Universal::callRecord('device.result', $cap, $req); }
+    public static function stop(int $cap = 0, string $req = ''): array { return Universal::callRecord('device.stop', $cap, $req); }
+    public static function submit(int $cap = 0, string $req = ''): array { return Universal::callRecord('device.submit', $cap, $req); }
+}
+final class DomainDiagnostic {
+    public static function read(int $cap = 0, string $req = ''): array { return Universal::callRecord('diagnostic.read', $cap, $req); }
+}
+final class DomainDriver {
+    public static function connect(int $cap = 0, string $req = ''): array { return Universal::callRecord('driver.connect', $cap, $req); }
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('driver.describe', $cap, $req); }
+    public static function disconnect(int $cap = 0, string $req = ''): array { return Universal::callRecord('driver.disconnect', $cap, $req); }
+    public static function result(int $cap = 0, string $req = ''): array { return Universal::callRecord('driver.result', $cap, $req); }
+    public static function submit(int $cap = 0, string $req = ''): array { return Universal::callRecord('driver.submit', $cap, $req); }
+}
+final class DomainEvent {
+    public static function stream_close(int $cap = 0, string $req = ''): array { return Universal::callRecord('event.stream.close', $cap, $req); }
+    public static function stream_open(int $cap = 0, string $req = ''): array { return Universal::callRecord('event.stream.open', $cap, $req); }
+    public static function stream_poll(int $cap = 0, string $req = ''): array { return Universal::callRecord('event.stream.poll', $cap, $req); }
+}
+final class DomainGraph {
+    public static function snapshot(int $cap = 0, string $req = ''): array { return Universal::callRecord('graph.snapshot', $cap, $req); }
+    public static function watch(int $cap = 0, string $req = ''): array { return Universal::callRecord('graph.watch', $cap, $req); }
+}
+final class DomainGuard {
+    public static function create(int $cap = 0, string $req = ''): array { return Universal::callRecord('guard.create', $cap, $req); }
+    public static function take(int $cap = 0, string $req = ''): array { return Universal::callRecord('guard.take', $cap, $req); }
+    public static function trigger(int $cap = 0, string $req = ''): array { return Universal::callRecord('guard.trigger', $cap, $req); }
+}
+final class DomainLifecycle {
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('lifecycle.open', $cap, $req); }
+    public static function respond(int $cap = 0, string $req = ''): array { return Universal::callRecord('lifecycle.respond', $cap, $req); }
+    public static function state(int $cap = 0, string $req = ''): array { return Universal::callRecord('lifecycle.state', $cap, $req); }
+    public static function submit(int $cap = 0, string $req = ''): array { return Universal::callRecord('lifecycle.submit', $cap, $req); }
+    public static function take(int $cap = 0, string $req = ''): array { return Universal::callRecord('lifecycle.take', $cap, $req); }
+    public static function transitions(int $cap = 0, string $req = ''): array { return Universal::callRecord('lifecycle.transitions', $cap, $req); }
+}
+final class DomainLog {
+    public static function emit(int $cap = 0, string $req = ''): array { return Universal::callRecord('log.emit', $cap, $req); }
+}
+final class DomainMedia {
+    public static function close(int $cap = 0, string $req = ''): array { return Universal::callRecord('media.close', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('media.open', $cap, $req); }
+    public static function submit(int $cap = 0, string $req = ''): array { return Universal::callRecord('media.submit', $cap, $req); }
+    public static function take(int $cap = 0, string $req = ''): array { return Universal::callRecord('media.take', $cap, $req); }
+}
+final class DomainModel {
+    public static function cancel(int $cap = 0, string $req = ''): array { return Universal::callRecord('model.cancel', $cap, $req); }
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('model.describe', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('model.open', $cap, $req); }
+    public static function submit(int $cap = 0, string $req = ''): array { return Universal::callRecord('model.submit', $cap, $req); }
+    public static function take(int $cap = 0, string $req = ''): array { return Universal::callRecord('model.take', $cap, $req); }
+}
+final class DomainModuleCall {
+    public static function acknowledge(int $cap = 0, string $req = ''): array { return Universal::callRecord('module.call.acknowledge', $cap, $req); }
+    public static function cancel(int $cap = 0, string $req = ''): array { return Universal::callRecord('module.call.cancel', $cap, $req); }
+    public static function respond(int $cap = 0, string $req = ''): array { return Universal::callRecord('module.call.respond', $cap, $req); }
+    public static function result(int $cap = 0, string $req = ''): array { return Universal::callRecord('module.call.result', $cap, $req); }
+    public static function submit(int $cap = 0, string $req = ''): array { return Universal::callRecord('module.call.submit', $cap, $req); }
+    public static function take(int $cap = 0, string $req = ''): array { return Universal::callRecord('module.call.take', $cap, $req); }
+}
+final class DomainModules {
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('module.describe', $cap, $req); }
+    public static function exports(int $cap = 0, string $req = ''): array { return Universal::callRecord('module.exports', $cap, $req); }
+    public static function group(int $cap = 0, string $req = ''): array { return Universal::callRecord('module.group', $cap, $req); }
+    public static function importers(int $cap = 0, string $req = ''): array { return Universal::callRecord('module.importers', $cap, $req); }
+    public static function imports(int $cap = 0, string $req = ''): array { return Universal::callRecord('module.imports', $cap, $req); }
+    public static function permission_report(int $cap = 0, string $req = ''): array { return Universal::callRecord('module.permission.report', $cap, $req); }
+}
+final class DomainNode {
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('node.describe', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('node.open', $cap, $req); }
+}
+final class DomainParameter {
+    public static function declare(int $cap = 0, string $req = ''): array { return Universal::callRecord('parameter.declare', $cap, $req); }
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('parameter.describe', $cap, $req); }
+    public static function exists(int $cap = 0, string $req = ''): array { return Universal::callRecord('parameter.exists', $cap, $req); }
+    public static function get(int $cap = 0, string $req = ''): array { return Universal::callRecord('parameter.get', $cap, $req); }
+    public static function list(int $cap = 0, string $req = ''): array { return Universal::callRecord('parameter.list', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('parameter.open', $cap, $req); }
+    public static function respond(int $cap = 0, string $req = ''): array { return Universal::callRecord('parameter.respond', $cap, $req); }
+    public static function search(int $cap = 0, string $req = ''): array { return Universal::callRecord('parameter.search', $cap, $req); }
+    public static function set(int $cap = 0, string $req = ''): array { return Universal::callRecord('parameter.set', $cap, $req); }
+    public static function set_atomic(int $cap = 0, string $req = ''): array { return Universal::callRecord('parameter.set.atomic', $cap, $req); }
+    public static function take(int $cap = 0, string $req = ''): array { return Universal::callRecord('parameter.take', $cap, $req); }
+    public static function undeclare(int $cap = 0, string $req = ''): array { return Universal::callRecord('parameter.undeclare', $cap, $req); }
+}
+final class DomainPermission {
+    public static function report(int $cap = 0, string $req = ''): array { return Universal::callRecord('permission.report', $cap, $req); }
+}
+final class DomainProposal {
+    public static function accept(int $cap = 0, string $req = ''): array { return Universal::callRecord('proposal.accept', $cap, $req); }
+    public static function capture(int $cap = 0, string $req = ''): array { return Universal::callRecord('proposal.capture', $cap, $req); }
+    public static function publish(int $cap = 0, string $req = ''): array { return Universal::callRecord('proposal.publish', $cap, $req); }
+    public static function read(int $cap = 0, string $req = ''): array { return Universal::callRecord('proposal.read', $cap, $req); }
+}
+final class DomainQos {
+    public static function acknowledgements_wait(int $cap = 0, string $req = ''): array { return Universal::callRecord('qos.acknowledgements.wait', $cap, $req); }
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('qos.describe', $cap, $req); }
+    public static function liveliness_assert(int $cap = 0, string $req = ''): array { return Universal::callRecord('qos.liveliness.assert', $cap, $req); }
+}
+final class DomainRecording {
+    public static function append(int $cap = 0, string $req = ''): array { return Universal::callRecord('recording.append', $cap, $req); }
+    public static function checkpoint(int $cap = 0, string $req = ''): array { return Universal::callRecord('recording.checkpoint', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('recording.open', $cap, $req); }
+    public static function stop(int $cap = 0, string $req = ''): array { return Universal::callRecord('recording.stop', $cap, $req); }
+}
+final class DomainReplay {
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('replay.open', $cap, $req); }
+    public static function read(int $cap = 0, string $req = ''): array { return Universal::callRecord('replay.read', $cap, $req); }
+    public static function seek(int $cap = 0, string $req = ''): array { return Universal::callRecord('replay.seek', $cap, $req); }
+}
+final class DomainRequest {
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('request.describe', $cap, $req); }
+    public static function release(int $cap = 0, string $req = ''): array { return Universal::callRecord('request.release', $cap, $req); }
+}
+final class DomainResource {
+    public static function close(int $cap = 0, string $req = ''): array { return Universal::callRecord('resource.close', $cap, $req); }
+}
+final class DomainSensor {
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('sensor.describe', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('sensor.open', $cap, $req); }
+    public static function take(int $cap = 0, string $req = ''): array { return Universal::callRecord('sensor.take', $cap, $req); }
+}
+final class DomainService {
+    public static function abandon(int $cap = 0, string $req = ''): array { return Universal::callRecord('service.abandon', $cap, $req); }
+    public static function acknowledge(int $cap = 0, string $req = ''): array { return Universal::callRecord('service.acknowledge', $cap, $req); }
+    public static function available(int $cap = 0, string $req = ''): array { return Universal::callRecord('service.available', $cap, $req); }
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('service.describe', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('service.open', $cap, $req); }
+    public static function release(int $cap = 0, string $req = ''): array { return Universal::callRecord('service.release', $cap, $req); }
+    public static function reserve(int $cap = 0, string $req = ''): array { return Universal::callRecord('service.reserve', $cap, $req); }
+    public static function respond(int $cap = 0, string $req = ''): array { return Universal::callRecord('service.respond', $cap, $req); }
+    public static function submit(int $cap = 0, string $req = ''): array { return Universal::callRecord('service.submit', $cap, $req); }
+    public static function take(int $cap = 0, string $req = ''): array { return Universal::callRecord('service.take', $cap, $req); }
+}
+final class DomainTimer {
+    public static function cancel(int $cap = 0, string $req = ''): array { return Universal::callRecord('timer.cancel', $cap, $req); }
+    public static function create(int $cap = 0, string $req = ''): array { return Universal::callRecord('timer.create', $cap, $req); }
+    public static function reset(int $cap = 0, string $req = ''): array { return Universal::callRecord('timer.reset', $cap, $req); }
+    public static function take(int $cap = 0, string $req = ''): array { return Universal::callRecord('timer.take', $cap, $req); }
+}
+final class DomainTopic {
+    public static function acknowledge(int $cap = 0, string $req = ''): array { return Universal::callRecord('topic.acknowledge', $cap, $req); }
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('topic.describe', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('topic.open', $cap, $req); }
+    public static function publish(int $cap = 0, string $req = ''): array { return Universal::callRecord('topic.publish', $cap, $req); }
+    public static function release(int $cap = 0, string $req = ''): array { return Universal::callRecord('topic.release', $cap, $req); }
+    public static function reserve(int $cap = 0, string $req = ''): array { return Universal::callRecord('topic.reserve', $cap, $req); }
+    public static function take(int $cap = 0, string $req = ''): array { return Universal::callRecord('topic.take', $cap, $req); }
+}
+final class DomainTransform {
+    public static function available(int $cap = 0, string $req = ''): array { return Universal::callRecord('transform.available', $cap, $req); }
+    public static function cancel(int $cap = 0, string $req = ''): array { return Universal::callRecord('transform.cancel', $cap, $req); }
+    public static function clear(int $cap = 0, string $req = ''): array { return Universal::callRecord('transform.clear', $cap, $req); }
+    public static function lookup(int $cap = 0, string $req = ''): array { return Universal::callRecord('transform.lookup', $cap, $req); }
+    public static function open(int $cap = 0, string $req = ''): array { return Universal::callRecord('transform.open', $cap, $req); }
+    public static function publish(int $cap = 0, string $req = ''): array { return Universal::callRecord('transform.publish', $cap, $req); }
+    public static function submit(int $cap = 0, string $req = ''): array { return Universal::callRecord('transform.submit', $cap, $req); }
+    public static function take(int $cap = 0, string $req = ''): array { return Universal::callRecord('transform.take', $cap, $req); }
+    public static function velocity(int $cap = 0, string $req = ''): array { return Universal::callRecord('transform.velocity', $cap, $req); }
+}
+final class DomainTypes {
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('type.describe', $cap, $req); }
+}
+final class DomainVm {
+    public static function describe(int $cap = 0, string $req = ''): array { return Universal::callRecord('vm.describe', $cap, $req); }
+}
+final class DomainWait {
+    public static function acknowledge(int $cap = 0, string $req = ''): array { return Universal::callRecord('wait.acknowledge', $cap, $req); }
+    public static function add(int $cap = 0, string $req = ''): array { return Universal::callRecord('wait.add', $cap, $req); }
+    public static function create(int $cap = 0, string $req = ''): array { return Universal::callRecord('wait.create', $cap, $req); }
+    public static function poll(int $cap = 0, string $req = ''): array { return Universal::callRecord('wait.poll', $cap, $req); }
+    public static function remove(int $cap = 0, string $req = ''): array { return Universal::callRecord('wait.remove', $cap, $req); }
+}
+final class FacadeContext {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'context';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('context.open', $this->cap, $req); }
+    public function describe(string $req = ''): array { return Universal::callRecord('context.describe', $this->cap, $req); }
+    public function shutdown(string $req = ''): array { return Universal::callRecord('context.shutdown', $this->cap, $req); }
+}
+final class FacadeNode {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'node';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('node.open', $this->cap, $req); }
+    public function describe(string $req = ''): array { return Universal::callRecord('node.describe', $this->cap, $req); }
+    public function graph_snapshot(string $req = ''): array { return Universal::callRecord('graph.snapshot', $this->cap, $req); }
+    public function permission_report(string $req = ''): array { return Universal::callRecord('permission.report', $this->cap, $req); }
+}
+final class FacadePublisher {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'topic';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('topic.open', $this->cap, $req); }
+    public function publish(string $req = ''): array { return Universal::callRecord('topic.publish', $this->cap, $req); }
+    public function describe(string $req = ''): array { return Universal::callRecord('topic.describe', $this->cap, $req); }
+    public function liveliness_assert(string $req = ''): array { return Universal::callRecord('qos.liveliness.assert', $this->cap, $req); }
+}
+final class FacadeSubscriber {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'topic';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('topic.open', $this->cap, $req); }
+    public function take(string $req = ''): array { return Universal::callRecord('topic.take', $this->cap, $req); }
+    public function reserve(string $req = ''): array { return Universal::callRecord('topic.reserve', $this->cap, $req); }
+    public function acknowledge(string $req = ''): array { return Universal::callRecord('topic.acknowledge', $this->cap, $req); }
+    public function release(string $req = ''): array { return Universal::callRecord('topic.release', $this->cap, $req); }
+    public function describe(string $req = ''): array { return Universal::callRecord('topic.describe', $this->cap, $req); }
+}
+final class FacadeService {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'service';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('service.open', $this->cap, $req); }
+    public function submit(string $req = ''): array { return Universal::callRecord('service.submit', $this->cap, $req); }
+    public function take(string $req = ''): array { return Universal::callRecord('service.take', $this->cap, $req); }
+    public function respond(string $req = ''): array { return Universal::callRecord('service.respond', $this->cap, $req); }
+    public function reserve(string $req = ''): array { return Universal::callRecord('service.reserve', $this->cap, $req); }
+    public function acknowledge(string $req = ''): array { return Universal::callRecord('service.acknowledge', $this->cap, $req); }
+    public function release(string $req = ''): array { return Universal::callRecord('service.release', $this->cap, $req); }
+    public function abandon(string $req = ''): array { return Universal::callRecord('service.abandon', $this->cap, $req); }
+    public function available(string $req = ''): array { return Universal::callRecord('service.available', $this->cap, $req); }
+    public function describe(string $req = ''): array { return Universal::callRecord('service.describe', $this->cap, $req); }
+}
+final class FacadeAction {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'action';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('action.open', $this->cap, $req); }
+    public function submit(string $req = ''): array { return Universal::callRecord('action.submit', $this->cap, $req); }
+    public function take(string $req = ''): array { return Universal::callRecord('action.take', $this->cap, $req); }
+    public function respond(string $req = ''): array { return Universal::callRecord('action.respond', $this->cap, $req); }
+    public function cancel(string $req = ''): array { return Universal::callRecord('action.cancel', $this->cap, $req); }
+    public function cancel_set(string $req = ''): array { return Universal::callRecord('action.cancel.set', $this->cap, $req); }
+    public function describe(string $req = ''): array { return Universal::callRecord('action.describe', $this->cap, $req); }
+}
+final class FacadeParameter {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'parameter';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('parameter.open', $this->cap, $req); }
+    public function declare(string $req = ''): array { return Universal::callRecord('parameter.declare', $this->cap, $req); }
+    public function undeclare(string $req = ''): array { return Universal::callRecord('parameter.undeclare', $this->cap, $req); }
+    public function exists(string $req = ''): array { return Universal::callRecord('parameter.exists', $this->cap, $req); }
+    public function get(string $req = ''): array { return Universal::callRecord('parameter.get', $this->cap, $req); }
+    public function set(string $req = ''): array { return Universal::callRecord('parameter.set', $this->cap, $req); }
+    public function set_atomic(string $req = ''): array { return Universal::callRecord('parameter.set.atomic', $this->cap, $req); }
+    public function list(string $req = ''): array { return Universal::callRecord('parameter.list', $this->cap, $req); }
+    public function search(string $req = ''): array { return Universal::callRecord('parameter.search', $this->cap, $req); }
+    public function take(string $req = ''): array { return Universal::callRecord('parameter.take', $this->cap, $req); }
+    public function respond(string $req = ''): array { return Universal::callRecord('parameter.respond', $this->cap, $req); }
+    public function describe(string $req = ''): array { return Universal::callRecord('parameter.describe', $this->cap, $req); }
+}
+final class FacadeTransformBuffer {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'transform';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('transform.open', $this->cap, $req); }
+    public function publish(string $req = ''): array { return Universal::callRecord('transform.publish', $this->cap, $req); }
+    public function lookup(string $req = ''): array { return Universal::callRecord('transform.lookup', $this->cap, $req); }
+    public function velocity(string $req = ''): array { return Universal::callRecord('transform.velocity', $this->cap, $req); }
+    public function available(string $req = ''): array { return Universal::callRecord('transform.available', $this->cap, $req); }
+    public function submit(string $req = ''): array { return Universal::callRecord('transform.submit', $this->cap, $req); }
+    public function take(string $req = ''): array { return Universal::callRecord('transform.take', $this->cap, $req); }
+    public function cancel(string $req = ''): array { return Universal::callRecord('transform.cancel', $this->cap, $req); }
+    public function clear(string $req = ''): array { return Universal::callRecord('transform.clear', $this->cap, $req); }
+}
+final class FacadeLifecycle {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'lifecycle';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('lifecycle.open', $this->cap, $req); }
+    public function state(string $req = ''): array { return Universal::callRecord('lifecycle.state', $this->cap, $req); }
+    public function transitions(string $req = ''): array { return Universal::callRecord('lifecycle.transitions', $this->cap, $req); }
+    public function submit(string $req = ''): array { return Universal::callRecord('lifecycle.submit', $this->cap, $req); }
+    public function take(string $req = ''): array { return Universal::callRecord('lifecycle.take', $this->cap, $req); }
+    public function respond(string $req = ''): array { return Universal::callRecord('lifecycle.respond', $this->cap, $req); }
+}
+final class FacadeClock {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'clock';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function create(string $req = ''): array { return Universal::callRecord('clock.create', $this->cap, $req); }
+    public function read(string $req = ''): array { return Universal::callRecord('clock.read', $this->cap, $req); }
+    public function update(string $req = ''): array { return Universal::callRecord('clock.update', $this->cap, $req); }
+}
+final class FacadeTimer {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'timer';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function create(string $req = ''): array { return Universal::callRecord('timer.create', $this->cap, $req); }
+    public function take(string $req = ''): array { return Universal::callRecord('timer.take', $this->cap, $req); }
+    public function reset(string $req = ''): array { return Universal::callRecord('timer.reset', $this->cap, $req); }
+    public function cancel(string $req = ''): array { return Universal::callRecord('timer.cancel', $this->cap, $req); }
+}
+final class FacadeRate {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'wait';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function create(string $req = ''): array { return Universal::callRecord('wait.create', $this->cap, $req); }
+    public function add(string $req = ''): array { return Universal::callRecord('wait.add', $this->cap, $req); }
+    public function poll(string $req = ''): array { return Universal::callRecord('wait.poll', $this->cap, $req); }
+    public function acknowledge(string $req = ''): array { return Universal::callRecord('wait.acknowledge', $this->cap, $req); }
+}
+final class FacadeWaitSet {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'wait';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function create(string $req = ''): array { return Universal::callRecord('wait.create', $this->cap, $req); }
+    public function add(string $req = ''): array { return Universal::callRecord('wait.add', $this->cap, $req); }
+    public function remove(string $req = ''): array { return Universal::callRecord('wait.remove', $this->cap, $req); }
+    public function poll(string $req = ''): array { return Universal::callRecord('wait.poll', $this->cap, $req); }
+    public function acknowledge(string $req = ''): array { return Universal::callRecord('wait.acknowledge', $this->cap, $req); }
+}
+final class FacadeQoS {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'qos';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function describe(string $req = ''): array { return Universal::callRecord('qos.describe', $this->cap, $req); }
+    public function liveliness_assert(string $req = ''): array { return Universal::callRecord('qos.liveliness.assert', $this->cap, $req); }
+    public function acknowledgements_wait(string $req = ''): array { return Universal::callRecord('qos.acknowledgements.wait', $this->cap, $req); }
+}
+final class FacadeLogger {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'log';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function emit(string $req = ''): array { return Universal::callRecord('log.emit', $this->cap, $req); }
+    public function diagnostic_read(string $req = ''): array { return Universal::callRecord('diagnostic.read', $this->cap, $req); }
+}
+final class FacadeControl {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'control';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('control.open', $this->cap, $req); }
+    public function submit(string $req = ''): array { return Universal::callRecord('control.submit', $this->cap, $req); }
+    public function sample(string $req = ''): array { return Universal::callRecord('control.sample', $this->cap, $req); }
+    public function result(string $req = ''): array { return Universal::callRecord('control.result', $this->cap, $req); }
+    public function stop(string $req = ''): array { return Universal::callRecord('control.stop', $this->cap, $req); }
+}
+final class FacadeSensor {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'sensor';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('sensor.open', $this->cap, $req); }
+    public function describe(string $req = ''): array { return Universal::callRecord('sensor.describe', $this->cap, $req); }
+    public function take(string $req = ''): array { return Universal::callRecord('sensor.take', $this->cap, $req); }
+}
+final class FacadeDevice {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'device';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('device.open', $this->cap, $req); }
+    public function describe(string $req = ''): array { return Universal::callRecord('device.describe', $this->cap, $req); }
+    public function submit(string $req = ''): array { return Universal::callRecord('device.submit', $this->cap, $req); }
+    public function result(string $req = ''): array { return Universal::callRecord('device.result', $this->cap, $req); }
+    public function stop(string $req = ''): array { return Universal::callRecord('device.stop', $this->cap, $req); }
+}
+final class FacadeDriver {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'driver';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function connect(string $req = ''): array { return Universal::callRecord('driver.connect', $this->cap, $req); }
+    public function describe(string $req = ''): array { return Universal::callRecord('driver.describe', $this->cap, $req); }
+    public function submit(string $req = ''): array { return Universal::callRecord('driver.submit', $this->cap, $req); }
+    public function result(string $req = ''): array { return Universal::callRecord('driver.result', $this->cap, $req); }
+    public function disconnect(string $req = ''): array { return Universal::callRecord('driver.disconnect', $this->cap, $req); }
+}
+final class FacadeArtifact {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'artifact';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('artifact.open', $this->cap, $req); }
+    public function begin(string $req = ''): array { return Universal::callRecord('artifact.begin', $this->cap, $req); }
+    public function append(string $req = ''): array { return Universal::callRecord('artifact.append', $this->cap, $req); }
+    public function commit(string $req = ''): array { return Universal::callRecord('artifact.commit', $this->cap, $req); }
+    public function publish(string $req = ''): array { return Universal::callRecord('artifact.publish', $this->cap, $req); }
+    public function read(string $req = ''): array { return Universal::callRecord('artifact.read', $this->cap, $req); }
+    public function receipt(string $req = ''): array { return Universal::callRecord('artifact.receipt', $this->cap, $req); }
+    public function status(string $req = ''): array { return Universal::callRecord('artifact.status', $this->cap, $req); }
+    public function describe(string $req = ''): array { return Universal::callRecord('artifact.describe', $this->cap, $req); }
+    public function abort(string $req = ''): array { return Universal::callRecord('artifact.abort', $this->cap, $req); }
+    public function remove(string $req = ''): array { return Universal::callRecord('artifact.remove', $this->cap, $req); }
+}
+final class FacadeRecording {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'recording';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('recording.open', $this->cap, $req); }
+    public function append(string $req = ''): array { return Universal::callRecord('recording.append', $this->cap, $req); }
+    public function checkpoint(string $req = ''): array { return Universal::callRecord('recording.checkpoint', $this->cap, $req); }
+    public function stop(string $req = ''): array { return Universal::callRecord('recording.stop', $this->cap, $req); }
+}
+final class FacadeReplay {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'replay';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function open(string $req = ''): array { return Universal::callRecord('replay.open', $this->cap, $req); }
+    public function read(string $req = ''): array { return Universal::callRecord('replay.read', $this->cap, $req); }
+    public function seek(string $req = ''): array { return Universal::callRecord('replay.seek', $this->cap, $req); }
+}
+final class FacadeModuleCall {
+    public int $cap;
+    public int $handle;
+    public int $seq = 0;
+    public const DOMAIN = 'module_call';
+    public function __construct(int $cap = 0, int $handle = 0) { $this->cap = $cap; $this->handle = $handle; }
+    public function submit(string $req = ''): array { return Universal::callRecord('module.call.submit', $this->cap, $req); }
+    public function take(string $req = ''): array { return Universal::callRecord('module.call.take', $this->cap, $req); }
+    public function respond(string $req = ''): array { return Universal::callRecord('module.call.respond', $this->cap, $req); }
+    public function result(string $req = ''): array { return Universal::callRecord('module.call.result', $this->cap, $req); }
+    public function acknowledge(string $req = ''): array { return Universal::callRecord('module.call.acknowledge', $this->cap, $req); }
+    public function cancel(string $req = ''): array { return Universal::callRecord('module.call.cancel', $this->cap, $req); }
+}
+final class Universal {
+    public const DOMAIN_COUNT = 38;
+    public const OPERATION_COUNT = 163;
+    public const STATUS_COUNT = 12;
+    public const SCHEMA_COUNT = 87;
+    private const DOMAINS_CSV = ",action,artifact,bridge,buffer,capability,clock,communication,context,control,device,diagnostic,driver,event,graph,guard,lifecycle,log,media,model,module_call,modules,node,parameter,permission,proposal,qos,recording,replay,request,resource,sensor,service,timer,topic,transform,types,vm,wait,";
+    private const OPS_CSV = ",abi,action.cancel,action.cancel.set,action.describe,action.open,action.respond,action.submit,action.take,artifact.abort,artifact.append,artifact.begin,artifact.commit,artifact.describe,artifact.open,artifact.publish,artifact.read,artifact.receipt,artifact.remove,artifact.status,bridge.create,bridge.describe,bridge.start,bridge.stop,buffer.create,buffer.describe,buffer.read,buffer.seal,buffer.write,capability.close,capability.open,capability.revoke,clock.create,clock.read,clock.update,communication.open.cancel,communication.open.take,context.describe,context.open,context.shutdown,control.open,control.result,control.sample,control.stop,control.submit,device.describe,device.open,device.result,device.stop,device.submit,diagnostic.read,driver.connect,driver.describe,driver.disconnect,driver.result,driver.submit,event.stream.close,event.stream.open,event.stream.poll,graph.snapshot,graph.watch,guard.create,guard.take,guard.trigger,lifecycle.open,lifecycle.respond,lifecycle.state,lifecycle.submit,lifecycle.take,lifecycle.transitions,log.emit,media.close,media.open,media.submit,media.take,model.cancel,model.describe,model.open,model.submit,model.take,module.call.acknowledge,module.call.cancel,module.call.respond,module.call.result,module.call.submit,module.call.take,module.describe,module.exports,module.group,module.importers,module.imports,module.permission.report,node.describe,node.open,parameter.declare,parameter.describe,parameter.exists,parameter.get,parameter.list,parameter.open,parameter.respond,parameter.search,parameter.set,parameter.set.atomic,parameter.take,parameter.undeclare,permission.report,proposal.accept,proposal.capture,proposal.publish,proposal.read,qos.acknowledgements.wait,qos.describe,qos.liveliness.assert,recording.append,recording.checkpoint,recording.open,recording.stop,replay.open,replay.read,replay.seek,request.describe,request.release,resource.close,sensor.describe,sensor.open,sensor.take,service.abandon,service.acknowledge,service.available,service.describe,service.open,service.release,service.reserve,service.respond,service.submit,service.take,timer.cancel,timer.create,timer.reset,timer.take,topic.acknowledge,topic.describe,topic.open,topic.publish,topic.release,topic.reserve,topic.take,transform.available,transform.cancel,transform.clear,transform.lookup,transform.open,transform.publish,transform.submit,transform.take,transform.velocity,type.describe,vm.describe,wait.acknowledge,wait.add,wait.create,wait.poll,wait.remove,";
+    private const SCHEMAS_CSV = ",action_cancel_item,action_cancel_response,action_cancel_selection,action_endpoint_state,action_event,action_goal_info,action_response,artifact_commit,artifact_member,bridge_binding,bridge_description,bridge_request,buffer_layout,buffer_ref,capacity,command,communication_creation_receipt,component_binding,component_description,component_request,control_opening,control_source,controller_ref,cycle_sample,delivery,delivery_reservation,device_description,diagnostic_counter,diagnostic_page,endpoint_info,endpoint_qos_profile,endpoint_request,event_record,execution_evidence,goal,inference,lifecycle_state,log_location,log_receipt,log_stamp,media_delivery,media_frame,media_plane,message,metadata,numeric_range,object_info,object_ref,observation,page,parameter_decision,parameter_descriptor,parameter_event,parameter_item,parameter_transaction,parameter_value,permission_page,permission_row,profile,proposal,proposal_capture_source,proposal_captured_buffer,provider_feature,qos_info,quaternion,ready_record,receipt,recording_buffer_item,recording_item,recording_message,recording_object,recording_receipt,replay_item,request_key,reservation_ref,resource_ref,sensor_state,source_ref,stamp,transform,transform_query,transition,vector,velocity,velocity_query,version_ref,watchdog_description,";
+    public static array $DOMAIN_OPS = ['action' => ['action.cancel', 'action.cancel.set', 'action.describe', 'action.open', 'action.respond', 'action.submit', 'action.take'], 'artifact' => ['artifact.abort', 'artifact.append', 'artifact.begin', 'artifact.commit', 'artifact.describe', 'artifact.open', 'artifact.publish', 'artifact.read', 'artifact.receipt', 'artifact.remove', 'artifact.status'], 'bridge' => ['bridge.create', 'bridge.describe', 'bridge.start', 'bridge.stop'], 'buffer' => ['buffer.create', 'buffer.describe', 'buffer.read', 'buffer.seal', 'buffer.write'], 'capability' => ['abi', 'capability.close', 'capability.open', 'capability.revoke'], 'clock' => ['clock.create', 'clock.read', 'clock.update'], 'communication' => ['communication.open.cancel', 'communication.open.take'], 'context' => ['context.describe', 'context.open', 'context.shutdown'], 'control' => ['control.open', 'control.result', 'control.sample', 'control.stop', 'control.submit'], 'device' => ['device.describe', 'device.open', 'device.result', 'device.stop', 'device.submit'], 'diagnostic' => ['diagnostic.read'], 'driver' => ['driver.connect', 'driver.describe', 'driver.disconnect', 'driver.result', 'driver.submit'], 'event' => ['event.stream.close', 'event.stream.open', 'event.stream.poll'], 'graph' => ['graph.snapshot', 'graph.watch'], 'guard' => ['guard.create', 'guard.take', 'guard.trigger'], 'lifecycle' => ['lifecycle.open', 'lifecycle.respond', 'lifecycle.state', 'lifecycle.submit', 'lifecycle.take', 'lifecycle.transitions'], 'log' => ['log.emit'], 'media' => ['media.close', 'media.open', 'media.submit', 'media.take'], 'model' => ['model.cancel', 'model.describe', 'model.open', 'model.submit', 'model.take'], 'module_call' => ['module.call.acknowledge', 'module.call.cancel', 'module.call.respond', 'module.call.result', 'module.call.submit', 'module.call.take'], 'modules' => ['module.describe', 'module.exports', 'module.group', 'module.importers', 'module.imports', 'module.permission.report'], 'node' => ['node.describe', 'node.open'], 'parameter' => ['parameter.declare', 'parameter.describe', 'parameter.exists', 'parameter.get', 'parameter.list', 'parameter.open', 'parameter.respond', 'parameter.search', 'parameter.set', 'parameter.set.atomic', 'parameter.take', 'parameter.undeclare'], 'permission' => ['permission.report'], 'proposal' => ['proposal.accept', 'proposal.capture', 'proposal.publish', 'proposal.read'], 'qos' => ['qos.acknowledgements.wait', 'qos.describe', 'qos.liveliness.assert'], 'recording' => ['recording.append', 'recording.checkpoint', 'recording.open', 'recording.stop'], 'replay' => ['replay.open', 'replay.read', 'replay.seek'], 'request' => ['request.describe', 'request.release'], 'resource' => ['resource.close'], 'sensor' => ['sensor.describe', 'sensor.open', 'sensor.take'], 'service' => ['service.abandon', 'service.acknowledge', 'service.available', 'service.describe', 'service.open', 'service.release', 'service.reserve', 'service.respond', 'service.submit', 'service.take'], 'timer' => ['timer.cancel', 'timer.create', 'timer.reset', 'timer.take'], 'topic' => ['topic.acknowledge', 'topic.describe', 'topic.open', 'topic.publish', 'topic.release', 'topic.reserve', 'topic.take'], 'transform' => ['transform.available', 'transform.cancel', 'transform.clear', 'transform.lookup', 'transform.open', 'transform.publish', 'transform.submit', 'transform.take', 'transform.velocity'], 'types' => ['type.describe'], 'vm' => ['vm.describe'], 'wait' => ['wait.acknowledge', 'wait.add', 'wait.create', 'wait.poll', 'wait.remove']];
+    public static array $SCHEMA_FIELD_COUNTS = ['action_cancel_item' => 5, 'action_cancel_response' => 1, 'action_cancel_selection' => 1, 'action_endpoint_state' => 9, 'action_event' => 4, 'action_goal_info' => 9, 'action_response' => 5, 'artifact_commit' => 5, 'artifact_member' => 3, 'bridge_binding' => 3, 'bridge_description' => 8, 'bridge_request' => 2, 'buffer_layout' => 7, 'buffer_ref' => 2, 'capacity' => 3, 'command' => 9, 'communication_creation_receipt' => 6, 'component_binding' => 2, 'component_description' => 10, 'component_request' => 4, 'control_opening' => 4, 'control_source' => 3, 'controller_ref' => 2, 'cycle_sample' => 8, 'delivery' => 4, 'delivery_reservation' => 6, 'device_description' => 13, 'diagnostic_counter' => 4, 'diagnostic_page' => 3, 'endpoint_info' => 7, 'endpoint_qos_profile' => 2, 'endpoint_request' => 7, 'event_record' => 7, 'execution_evidence' => 5, 'goal' => 2, 'inference' => 7, 'lifecycle_state' => 3, 'log_location' => 3, 'log_receipt' => 6, 'log_stamp' => 3, 'media_delivery' => 5, 'media_frame' => 8, 'media_plane' => 4, 'message' => 3, 'metadata' => 7, 'numeric_range' => 2, 'object_info' => 7, 'object_ref' => 3, 'observation' => 5, 'page' => 3, 'parameter_decision' => 3, 'parameter_descriptor' => 7, 'parameter_event' => 6, 'parameter_item' => 2, 'parameter_transaction' => 4, 'parameter_value' => 13, 'permission_page' => 5, 'permission_row' => 4, 'profile' => 2, 'proposal' => 5, 'proposal_capture_source' => 4, 'proposal_captured_buffer' => 2, 'provider_feature' => 3, 'qos_info' => 3, 'quaternion' => 4, 'ready_record' => 4, 'receipt' => 5, 'recording_buffer_item' => 8, 'recording_item' => 4, 'recording_message' => 5, 'recording_object' => 4, 'recording_receipt' => 6, 'replay_item' => 4, 'request_key' => 2, 'reservation_ref' => 4, 'resource_ref' => 2, 'sensor_state' => 26, 'source_ref' => 2, 'stamp' => 3, 'transform' => 6, 'transform_query' => 5, 'transition' => 4, 'vector' => 3, 'velocity' => 4, 'velocity_query' => 7, 'version_ref' => 3, 'watchdog_description' => 7];
+    private static $carrier = null;
+    public static function setCarrier(?callable $fn): void { self::$carrier = $fn; }
+    public static function callRecord(string $op, int $cap = 0, string $req = ''): array { return self::$carrier ? (self::$carrier)($op, $cap, $req) : [95, '']; }
+    public static function domainOpCount(string $d): int { return isset(self::$DOMAIN_OPS[$d]) ? count(self::$DOMAIN_OPS[$d]) : 0; }
+    public static function domainOperations(string $d): array { return self::$DOMAIN_OPS[$d] ?? []; }
+    public static function schemaFieldCount(string $s): int { return self::$SCHEMA_FIELD_COUNTS[$s] ?? 0; }
+    public static function hasDomain(string $n): bool { return $n !== "" && strpos($n, ',') === false && strpos(self::DOMAINS_CSV, "," . $n . ",") !== false; }
+    public static function hasOperation(string $n): bool { return $n !== "" && strpos($n, ',') === false && strpos(self::OPS_CSV, "," . $n . ",") !== false; }
+    public static function hasSchema(string $n): bool { return $n !== "" && strpos($n, ',') === false && strpos(self::SCHEMAS_CSV, "," . $n . ",") !== false; }
+    public static function tf2Compose(array $ap, array $aq, array $bp, array $bq): array {
+        [$px,$py,$pz] = $bp; [$ax,$ay,$az,$aw] = $aq; [$bx,$by,$bz,$bw] = $bq;
+        $cx = $ay*$pz - $az*$py + $aw*$px; $cy = $az*$px - $ax*$pz + $aw*$py; $cz = $ax*$py - $ay*$px + $aw*$pz;
+        return [
+            [$ap[0]+$px+2.0*($ay*$cz-$az*$cy), $ap[1]+$py+2.0*($az*$cx-$ax*$cz), $ap[2]+$pz+2.0*($ax*$cy-$ay*$cx)],
+            [$aw*$bx+$ax*$bw+$ay*$bz-$az*$by, $aw*$by-$ax*$bz+$ay*$bw+$az*$bx, $aw*$bz+$ax*$by-$ay*$bx+$az*$bw, $aw*$bw-$ax*$bx-$ay*$by-$az*$bz]
+        ];
+    }
+    private static function validUtf8(string $s, bool $forbidNul): bool {
+        if ($forbidNul && strpos($s, "\x00") !== false) return false;
+        return preg_match('//u', $s) === 1;
+    }
+    private static function cdrCheckTail(int $tail, int $end, int $len): bool {
+        $left = $len - $end;
+        $expTail = (4 - (($end - 4) & 3)) & 3;
+        return $left <= 3 && $tail === $left && ($tail === 0 || $tail === $expTail);
+    }
+    public static function ros1EncodeString(string $s): string {
+        if (!self::validUtf8($s, false)) throw new \InvalidArgumentException("invalid UTF-8");
+        return pack("V", strlen($s)) . $s;
+    }
+    public static function ros1DecodeString(string $b): ?string {
+        if (strlen($b) < 4) return null;
+        $n = unpack("V", substr($b, 0, 4))[1];
+        if ($n !== strlen($b) - 4) return null;
+        $s = substr($b, 4);
+        return self::validUtf8($s, false) ? $s : null;
+    }
+    public static function ros1EncodeTwist(array $l, array $a): string {
+        return pack("e6", $l[0], $l[1], $l[2], $a[0], $a[1], $a[2]);
+    }
+    public static function ros1DecodeSetBoolReq(string $b): ?bool {
+        if (strlen($b) !== 1) return null;
+        $v = ord($b[0]);
+        if ($v > 1) return null;
+        return $v !== 0;
+    }
+    public static function ros1DecodeSetBoolResp(string $b): ?array {
+        if (strlen($b) < 5) return null;
+        $ok = ord($b[0]);
+        if ($ok > 1) return null;
+        $n = unpack("V", substr($b, 1, 4))[1];
+        if ($n !== strlen($b) - 5) return null;
+        $s = substr($b, 5);
+        return self::validUtf8($s, false) ? [$ok !== 0, $s] : null;
+    }
+    public static function cdr1EncodeString(bool $be, string $s): string {
+        if (!self::validUtf8($s, true)) throw new \InvalidArgumentException("invalid XCDRv1 UTF-8");
+        return ($be ? "\x00\x00\x00\x00" : "\x00\x01\x00\x00") . pack($be ? "N" : "V", strlen($s) + 1) . $s . "\x00";
+    }
+    public static function cdr1DecodeString(string $b): ?string {
+        $len = strlen($b);
+        if ($len < 9 || ord($b[0]) !== 0 || ord($b[1]) > 1 || ord($b[2]) !== 0 || ord($b[3]) > 3) return null;
+        $be = (ord($b[1]) === 0);
+        $n = unpack($be ? "N" : "V", substr($b, 4, 4))[1];
+        $end = 8 + $n;
+        if ($n === 0 || $end > $len || ord($b[$end - 1]) !== 0 || !self::cdrCheckTail(ord($b[3]), $end, $len)) return null;
+        $s = substr($b, 8, $n - 1);
+        return self::validUtf8($s, true) ? $s : null;
+    }
+    public static function cdr1EncodeTwist(bool $be, array $l, array $a): string {
+        $f = $be ? "E6" : "e6";
+        return ($be ? "\x00\x00\x00\x00" : "\x00\x01\x00\x00") . pack($f, $l[0], $l[1], $l[2], $a[0], $a[1], $a[2]);
+    }
+    public static function cdr1DecodeTwist(string $b): ?array {
+        if (strlen($b) !== 52 || ord($b[0]) !== 0 || ord($b[1]) > 1 || ord($b[2]) !== 0 || ord($b[3]) !== 0) return null;
+        $be = (ord($b[1]) === 0);
+        $v = array_values(unpack($be ? "E6" : "e6", substr($b, 4, 48)));
+        return [[$v[0], $v[1], $v[2]], [$v[3], $v[4], $v[5]]];
+    }
+    public static function cdr1EncodeAddTwoIntsReq(bool $be, int $a, int $b): string {
+        $packI64 = function(int $v) use ($be): string {
+            if (PHP_INT_SIZE >= 8) return pack($be ? "J" : "P", $v);
+            $hi = ($v < 0) ? 0xffffffff : 0; $bytes = pack("VV", $v & 0xffffffff, $hi);
+            return $be ? strrev($bytes) : $bytes;
+        };
+        return ($be ? "\x00\x00\x00\x00" : "\x00\x01\x00\x00") . $packI64($a) . $packI64($b);
+    }
+    public static function cdr1DecodeAddTwoIntsReq(string $b): ?array {
+        if (strlen($b) !== 20 || ord($b[0]) !== 0 || ord($b[1]) > 1 || ord($b[2]) !== 0 || ord($b[3]) !== 0) return null;
+        $be = (ord($b[1]) === 0);
+        $fmt = $be ? "J" : "P";
+        $u1 = unpack($fmt, substr($b, 4, 8))[1];
+        $u2 = unpack($fmt, substr($b, 12, 8))[1];
+        return [$u1, $u2];
+    }
+    public static function cdr1DecodeSetBoolReq(string $b): ?bool {
+        $len = strlen($b);
+        if ($len < 5 || ord($b[0]) !== 0 || ord($b[1]) > 1 || ord($b[2]) !== 0) return null;
+        $tail = ord($b[3]);
+        $okLen = ($len === 5 && $tail === 0) || ($len === 8 && ($tail === 0 || $tail === 3) && ord($b[5]) === 0 && ord($b[6]) === 0 && ord($b[7]) === 0);
+        $v = ord($b[4]);
+        if (!$okLen || $v > 1) return null;
+        return $v !== 0;
+    }
+    public static function cdr1DecodeSetBoolResp(string $b): ?array {
+        $len = strlen($b);
+        if ($len < 13 || ord($b[0]) !== 0 || ord($b[1]) > 1 || ord($b[2]) !== 0 || ord($b[3]) > 3 || ord($b[4]) > 1 || ord($b[5]) !== 0 || ord($b[6]) !== 0 || ord($b[7]) !== 0) return null;
+        $be = (ord($b[1]) === 0);
+        $n = unpack($be ? "N" : "V", substr($b, 8, 4))[1];
+        $end = 12 + $n;
+        if ($n === 0 || $end > $len || ord($b[$end - 1]) !== 0 || !self::cdrCheckTail(ord($b[3]), $end, $len)) return null;
+        $s = substr($b, 12, $n - 1);
+        return self::validUtf8($s, true) ? [ord($b[4]) !== 0, $s] : null;
+    }
+}

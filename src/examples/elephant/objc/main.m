@@ -1,23 +1,26 @@
-#include <uwrosv2/elephant/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x01, 0xff, 0x02
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { uint8_t v = 0;
-      if (!uwrosv2_elephant_read_status(buf, sz, &v) || v != 1) __builtin_trap();
-      if (uwrosv2_elephant_read_status(buf, sz - 1, &v)) __builtin_trap(); }
-    { int8_t v = 0;
-      if (!uwrosv2_elephant_read_pin1(buf, sz, &v) || v != -1) __builtin_trap();
-      if (uwrosv2_elephant_read_pin1(buf, sz - 1, &v)) __builtin_trap(); }
-    { int8_t v = 0;
-      if (!uwrosv2_elephant_read_pin2(buf, sz, &v) || v != 2) __builtin_trap();
-      if (uwrosv2_elephant_read_pin2(buf, sz - 1, &v)) __builtin_trap(); }
-}
+// Complete elephant Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/elephant/Robot.h>
+
 void _start(void) {
-    UWRObsElephant *obj = [UWRObsElephant create];
-    if (!obj || [UWRObsElephant sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsElephant *obsObj = [UWRObsElephant create];
+    if (!obsObj || [UWRObsElephant sampleSize] != 3u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotElephant hostVersion] != [UWRRobotElephant defaultVersion]) __builtin_trap();
+    if ([UWRRobotElephant hostProfile] != [UWRRobotElephant defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotElephant verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotElephant verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotElephant verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotElephant wireTypeCount] != 196u || [UWRRobotElephant officialRecordCount] != 196u || [UWRRobotElephant routeCount] != 12161u) __builtin_trap();
+    if ([UWRRobotElephant hasOfficialRecord:"action_msgs/msg/GoalInfo"] != 1) __builtin_trap();
+    if ([UWRRobotElephant hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoElephant hasNativeMethod:"ChassisControl/close"] != 1 || [UWRMujocoElephant hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotElephant verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoElephant verifyProtocol] != 1 || [UWRMujocoElephant submitBytes] != 288u) __builtin_trap();
+    if ([UWRMyCobotPowerServoClient validateSample] != 1 || [UWRMyCobotPowerServoClient powerOnAndEnableFreshModeDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRMyCobotJointAnglesClient validateSample] != 1 || [UWRMyCobotJointAnglesClient sendJointAnglesDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRMyCobotGripperPumpClient validateSample] != 1 || [UWRMyCobotGripperPumpClient controlGripperAndPumpDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRMyCobotStatusTelemetryClient validateSample] != 1 || [UWRMyCobotStatusTelemetryClient decodePumpAndServoStateDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

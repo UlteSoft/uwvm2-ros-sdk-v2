@@ -1,4 +1,6 @@
-//! ROSv2 module_call imports generated from src/abi/contract.json.
+//! ROSv2 module_call imports and safe slice wrappers generated from src/abi/contract.json.
+
+pub const RecordResult = struct { status: u32, written: usize, capability: u64 = 0 };
 
 const raw = struct {
     extern "uwvm_ros_v2" fn @"module.call.acknowledge"(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64) u32;
@@ -50,6 +52,14 @@ const raw = struct {
 /// can be acknowledged again while its freed slot still carries that token. UNSUPPORTED (95) can
 /// indicate failure to capture an eligible tagged exchange span.
 pub const acknowledge = raw.@"module.call.acknowledge";
+pub fn acknowledgeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"module.call.acknowledge"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// module.call.cancel. Either registered endpoint may cancel its exact token with empty payload.
 /// Overwrite both delivery regions and host capacity. No foreign policy mutation; cleanup bypasses
@@ -92,6 +102,14 @@ pub const acknowledge = raw.@"module.call.acknowledge";
 /// erasure returns IO (5) and quarantines the slot. UNSUPPORTED (95) can indicate failure to capture an
 /// eligible tagged exchange span.
 pub const cancel = raw.@"module.call.cancel";
+pub fn cancelRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"module.call.cancel"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// module.call.respond. Require received request token and exact server incarnation. Copy bounded
 /// response and overwrite server delivery region before committing responded state. Lost output does
@@ -136,6 +154,14 @@ pub const cancel = raw.@"module.call.cancel";
 /// commit leaves the response available to the client. UNSUPPORTED (95) can indicate failure to capture
 /// an eligible tagged exchange span.
 pub const respond = raw.@"module.call.respond";
+pub fn respondRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"module.call.respond"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// module.call.result. Require exact original client token and empty payload. Copy committed response
 /// once and retain client erasure region until acknowledge. Pending returns again; duplicate
@@ -181,6 +207,14 @@ pub const respond = raw.@"module.call.respond";
 /// Repeating a completed delivery returns CONFLICT (17). UNSUPPORTED (95) can indicate failure to
 /// capture an eligible tagged exchange span.
 pub const result = raw.@"module.call.result";
+pub fn resultRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"module.call.result"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// module.call.submit. Require registered server incarnation, fixed caller role and token=0. Reserve a
 /// free slot, copy bounded request, return nonzero token. Failed delivery discards the unpublished
@@ -224,6 +258,14 @@ pub const result = raw.@"module.call.result";
 /// can mean the server has not registered or the route has no free slot. UNSUPPORTED (95) can indicate
 /// failure to capture an eligible tagged exchange span.
 pub const submit = raw.@"module.call.submit";
+pub fn submitRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"module.call.submit"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}
 
 /// module.call.take. Require exact server role, token=0 and empty payload. First authorized take pins
 /// server incarnation even when returning again. Copy queued request once into a registered erasure
@@ -267,3 +309,11 @@ pub const submit = raw.@"module.call.submit";
 /// exceeds capacity, TOO_LARGE (90) leaves the request queued and supplies no required length.
 /// UNSUPPORTED (95) can indicate failure to capture an eligible tagged exchange span.
 pub const take = raw.@"module.call.take";
+pub fn takeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"module.call.take"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}

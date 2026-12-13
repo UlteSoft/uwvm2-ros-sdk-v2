@@ -1,2 +1,2 @@
-name = "wros-sdk/boston_dynamics-obs"
+name = "wros-sdk/boston_dynamics-robot"
 version = "0.1.0"

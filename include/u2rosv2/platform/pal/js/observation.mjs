@@ -1,5 +1,5 @@
 /** Read-only projections of pal_device_msgs/BatteryState. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["i8", 1, 0], // charge_state
@@ -11,6 +11,8 @@ export const HIGH = 4;
 export const MEDIUM = 3;
 export const LOW = 2;
 export const CRITICAL_LOW = 1;
+export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
+
 /** Read charge_state from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_charge_state(data) {
     return project(data, 0, fields, 0, 0);

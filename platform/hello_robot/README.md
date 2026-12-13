@@ -1,24 +1,32 @@
-# hello_robot read-only observations
+# hello_robot Platform Interfaces and All-Language Wrappers
 
 `Wacc_Protocol_P0.unpack_status`. Read the unextended Stretch wrist accelerometer P0 status body on its little-endian host, after the RPC identifier or optional extension. Timestamp is the raw device counter before host-side conversion.
 
-Supply the field or record described above, in little-endian byte order. The accessors are `read_ax`, `read_az`, `read_a0`, `read_single_tap_count`, `read_timestamp`.
+Supply the field or record described above, in little-endian byte order. Field accessors are `read_ax`, `read_az`, `read_a0`, `read_single_tap_count`, `read_timestamp`; all 33 SDK languages also provide bidirectional `ObservationRecord`, `DriverEnvelope`, 48-byte 2-page `AGP\1` attachment paging, WasmMTE-safe `RobotClient` host bindings, and vendor-authentic multi-subsystem wrappers.
 
-C applications include `<uwrosv2/hello_robot/observation.h>` and use the `uwrosv2_hello_robot_` function prefix.
-C++98 and later include `<uwrosv2/hello_robot/observation.hpp>` and use namespace `uwrosv2::hello_robot`.
-C takes an output pointer and C++ takes an output reference. Both write the value on success. The Rust crate `wros_observation` returns `Option<T>`.
-JS and TypeScript import the accessors from `uwrosv2/platform/hello_robot/observation` and pass a Uint8Array. Invalid records return undefined. The 64-bit integer fields return bigint.
-In the AssemblyScript bounded-driver profile, pass a staged request length or set the final argument to true to read the last successful driver reply. Each successful accessor returns true and sets the exported field value.
-The standalone WAT library at `include/u2rosv2/platform/hello_robot/wat/observation.wat` exports its memory and the named functions. Supply the input address, length, optional array index and output address. A return value of 1 stores the field at its original width in little-endian order.
+- **Host Extension Module**: `uwvm_ros_v2.platform_extension.hello_robot.v1` (default version `v512`, default profile `2260725097`)
+- **Vendor Domain SDK Spec**: `Hello Robot Stretch Body / Stretch ROS 2 SDK` / `Wacc P0 USB Binary + ROS2` (`5` DOF @ `100` Hz)
+- **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (joint `joint_head_pan`, actuator `head_pan`, `actuator`, `nq=31 nv=29 nu=8`, `288B` submit / `40B` result / reject status `13`)
+- **4 Typed 24-Byte LE Domain Records**: `StretchRunstopModeCmd`, `StretchMobileArmCmd`, `StretchDexWristGripperCmd`, `StretchRobotTelemetry`
+- **4 Vendor Subsystem Clients**: `StretchHomingModeClient.home_and_set_runstop`, `StretchBaseLiftArmClient.move_base_lift_and_arm`, `StretchWristGripperHeadClient.set_dex_wrist_and_gripper`, `StretchTelemetryClient.unpack_wacc_status`
+- **100% Official API Parity**: `120` wire types, `175` profiles, `120` official records, `103` official constants, `9280` routes (`416` feedback / `8864` command), `0` RT ops, `168` native methods (e.g. `AbstractRobotClient.at_goal`, `AbstractRobotClient.execute_trajectory`, `AbstractRobotClient.get_base_pose`, `AbstractRobotClient.get_pose_graph`)
+- **Wire Codec Operations**: `wire.encode` / `wire.decode` with 24-byte `AGP\1` attachment paging
+- **C / C++**: `<uwrosv2/hello_robot/robot.h>` (`uwrosv2_hello_robot_*`) and `<uwrosv2/hello_robot/robot.hpp>` (`uwrosv2::hello_robot`)
+- **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.
+- **JS / TypeScript**: `uwrosv2/platform/hello_robot/observation` and `uwrosv2/platform/hello_robot/robot` (`Uint8Array`, `bigint`, `wros.addressOf`).
+- **AssemblyScript / WAT**: `uwrosv2/platform/hello_robot/robot` (Memory64 WasmMTE) and `include/u2rosv2/platform/hello_robot/wat/robot.wat` alongside `observation.ts` / `observation.wat`.
+- **All 33 Languages**: C, C++, ObjC, ObjC++, Rust, Zig, Odin, D, Nim, Fortran, Pascal, Ada, MoonBit, Swift, Go, TinyGo, Java, Kotlin, C#, F#, Visual Basic, AssemblyScript, JavaScript, TypeScript, Python, WAT, Common Lisp, Lua, Perl, PHP, GNU R, Ruby, and Tcl.
 
-## Run the example
+## Build and Run (Xmake & Python)
 
-Install `--platform hello_robot` and the selected language. Copy `examples/hello_robot/<language>` into a user project and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`.
-Run `xmake build` and `xmake test -j1`. The guest reads constructed offline samples and checks field values and truncated input.
+Install `--platform hello_robot` and the desired language, copy `examples/hello_robot/<language>` to a working directory, and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`:
 
-## Upstream definitions
+- **Official Xmake**: `xmake f -y && xmake build && xmake test -j1` (uses canonical `set_wros_*()` controls in `tools/xmake/ros.lua`)
+- **Normative Python**: `python3 build.py configure && python3 build.py build && python3 build.py test` (delegates to `$UWVM_ROS_SDK_ROOT/tools/xmake/wros_build.py`)
+
+## Upstream Definitions
 
 - [body/stretch_body/wacc.py](https://github.com/hello-robot/stretch_body/blob/92c9db0cc9ade6535f822e83bbf10cbd0c68136a/body/stretch_body/wacc.py)
 - [body/stretch_body/transport.py](https://github.com/hello-robot/stretch_body/blob/92c9db0cc9ade6535f822e83bbf10cbd0c68136a/body/stretch_body/transport.py)
 
-The platform.json manifest records each source revision and file SHA-256.
+The `platform.json` manifest records each source revision, SHA-256, and platform extension contract metadata.

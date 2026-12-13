@@ -1,2 +1,2 @@
-name = "wros-sdk/nvidia-isaac-ros-obs"
+name = "wros-sdk/nvidia-isaac-ros-robot"
 version = "0.1.0"

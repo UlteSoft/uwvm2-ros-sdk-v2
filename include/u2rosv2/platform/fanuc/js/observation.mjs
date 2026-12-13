@@ -1,5 +1,5 @@
 /** Read-only projections of fanuc_msgs/ForceSensor. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["f32", 1, 0], // force_x
@@ -10,6 +10,8 @@ const fields = [
     ["f32", 1, 0], // moment_z
     ["u32", 1, 0], // fs_type
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
 
 /** Read force_x from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_force_x(data) {

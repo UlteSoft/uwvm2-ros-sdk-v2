@@ -17,494 +17,3101 @@ Namespace UwRosV2
         Public Const StatusTimeout As UInteger = 110UI
         Public Const StatusCancelled As UInteger = 125UI
 
-        <DllImport("uwvm_ros_v2", EntryPoint:="abi", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_abi", ExactSpelling:=True)>
         Public Function Abi() As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="action.cancel", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_action_cancel", ExactSpelling:=True)>
         Public Function ActionCancel(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="action.cancel.set", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_action_cancel_set", ExactSpelling:=True)>
         Public Function ActionCancelSet(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="action.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_action_describe", ExactSpelling:=True)>
         Public Function ActionDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="action.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_action_open", ExactSpelling:=True)>
         Public Function ActionOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="action.respond", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_action_respond", ExactSpelling:=True)>
         Public Function ActionRespond(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="action.submit", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_action_submit", ExactSpelling:=True)>
         Public Function ActionSubmit(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="action.take", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_action_take", ExactSpelling:=True)>
         Public Function ActionTake(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="artifact.abort", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_artifact_abort", ExactSpelling:=True)>
         Public Function ArtifactAbort(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="artifact.append", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_artifact_append", ExactSpelling:=True)>
         Public Function ArtifactAppend(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="artifact.begin", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_artifact_begin", ExactSpelling:=True)>
         Public Function ArtifactBegin(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="artifact.commit", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_artifact_commit", ExactSpelling:=True)>
         Public Function ArtifactCommit(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="artifact.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_artifact_describe", ExactSpelling:=True)>
         Public Function ArtifactDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="artifact.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_artifact_open", ExactSpelling:=True)>
         Public Function ArtifactOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="artifact.publish", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_artifact_publish", ExactSpelling:=True)>
         Public Function ArtifactPublish(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="artifact.read", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_artifact_read", ExactSpelling:=True)>
         Public Function ArtifactRead(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="artifact.receipt", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_artifact_receipt", ExactSpelling:=True)>
         Public Function ArtifactReceipt(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="artifact.remove", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_artifact_remove", ExactSpelling:=True)>
         Public Function ArtifactRemove(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="artifact.status", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_artifact_status", ExactSpelling:=True)>
         Public Function ArtifactStatus(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="bridge.create", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_bridge_create", ExactSpelling:=True)>
         Public Function BridgeCreate(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="bridge.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_bridge_describe", ExactSpelling:=True)>
         Public Function BridgeDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="bridge.start", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_bridge_start", ExactSpelling:=True)>
         Public Function BridgeStart(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="bridge.stop", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_bridge_stop", ExactSpelling:=True)>
         Public Function BridgeStop(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="buffer.create", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_buffer_create", ExactSpelling:=True)>
         Public Function BufferCreate(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="buffer.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_buffer_describe", ExactSpelling:=True)>
         Public Function BufferDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="buffer.read", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_buffer_read", ExactSpelling:=True)>
         Public Function BufferRead(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="buffer.seal", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_buffer_seal", ExactSpelling:=True)>
         Public Function BufferSeal(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="buffer.write", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_buffer_write", ExactSpelling:=True)>
         Public Function BufferWrite(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="capability.close", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_capability_close", ExactSpelling:=True)>
         Public Function CapabilityClose(ByVal a0 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="capability.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_capability_open", ExactSpelling:=True)>
         Public Function CapabilityOpen(ByVal a0 As UInteger, ByVal a1 As ULong, ByVal a2 As ULong, ByVal a3 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="capability.revoke", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_capability_revoke", ExactSpelling:=True)>
         Public Function CapabilityRevoke(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="clock.create", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_clock_create", ExactSpelling:=True)>
         Public Function ClockCreate(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="clock.read", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_clock_read", ExactSpelling:=True)>
         Public Function ClockRead(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="clock.update", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_clock_update", ExactSpelling:=True)>
         Public Function ClockUpdate(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="communication.open.cancel", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_communication_open_cancel", ExactSpelling:=True)>
         Public Function CommunicationOpenCancel(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="communication.open.take", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_communication_open_take", ExactSpelling:=True)>
         Public Function CommunicationOpenTake(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="context.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_context_describe", ExactSpelling:=True)>
         Public Function ContextDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="context.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_context_open", ExactSpelling:=True)>
         Public Function ContextOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="context.shutdown", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_context_shutdown", ExactSpelling:=True)>
         Public Function ContextShutdown(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="control.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_control_open", ExactSpelling:=True)>
         Public Function ControlOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="control.result", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_control_result", ExactSpelling:=True)>
         Public Function ControlResult(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="control.sample", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_control_sample", ExactSpelling:=True)>
         Public Function ControlSample(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="control.stop", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_control_stop", ExactSpelling:=True)>
         Public Function ControlStop(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="control.submit", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_control_submit", ExactSpelling:=True)>
         Public Function ControlSubmit(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="device.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_device_describe", ExactSpelling:=True)>
         Public Function DeviceDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="device.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_device_open", ExactSpelling:=True)>
         Public Function DeviceOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="device.result", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_device_result", ExactSpelling:=True)>
         Public Function DeviceResult(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="device.stop", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_device_stop", ExactSpelling:=True)>
         Public Function DeviceStop(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="device.submit", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_device_submit", ExactSpelling:=True)>
         Public Function DeviceSubmit(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="diagnostic.read", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_diagnostic_read", ExactSpelling:=True)>
         Public Function DiagnosticRead(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="driver.connect", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_driver_connect", ExactSpelling:=True)>
         Public Function DriverConnect(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="driver.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_driver_describe", ExactSpelling:=True)>
         Public Function DriverDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="driver.disconnect", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_driver_disconnect", ExactSpelling:=True)>
         Public Function DriverDisconnect(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="driver.result", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_driver_result", ExactSpelling:=True)>
         Public Function DriverResult(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="driver.submit", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_driver_submit", ExactSpelling:=True)>
         Public Function DriverSubmit(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="event.stream.close", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_event_stream_close", ExactSpelling:=True)>
         Public Function EventStreamClose(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="event.stream.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_event_stream_open", ExactSpelling:=True)>
         Public Function EventStreamOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="event.stream.poll", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_event_stream_poll", ExactSpelling:=True)>
         Public Function EventStreamPoll(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="graph.snapshot", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_graph_snapshot", ExactSpelling:=True)>
         Public Function GraphSnapshot(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="graph.watch", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_graph_watch", ExactSpelling:=True)>
         Public Function GraphWatch(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="guard.create", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_guard_create", ExactSpelling:=True)>
         Public Function GuardCreate(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="guard.take", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_guard_take", ExactSpelling:=True)>
         Public Function GuardTake(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="guard.trigger", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_guard_trigger", ExactSpelling:=True)>
         Public Function GuardTrigger(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="lifecycle.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_lifecycle_open", ExactSpelling:=True)>
         Public Function LifecycleOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="lifecycle.respond", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_lifecycle_respond", ExactSpelling:=True)>
         Public Function LifecycleRespond(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="lifecycle.state", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_lifecycle_state", ExactSpelling:=True)>
         Public Function LifecycleState(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="lifecycle.submit", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_lifecycle_submit", ExactSpelling:=True)>
         Public Function LifecycleSubmit(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="lifecycle.take", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_lifecycle_take", ExactSpelling:=True)>
         Public Function LifecycleTake(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="lifecycle.transitions", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_lifecycle_transitions", ExactSpelling:=True)>
         Public Function LifecycleTransitions(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="log.emit", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_log_emit", ExactSpelling:=True)>
         Public Function LogEmit(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="media.close", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_media_close", ExactSpelling:=True)>
         Public Function MediaClose(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="media.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_media_open", ExactSpelling:=True)>
         Public Function MediaOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="media.submit", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_media_submit", ExactSpelling:=True)>
         Public Function MediaSubmit(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="media.take", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_media_take", ExactSpelling:=True)>
         Public Function MediaTake(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="model.cancel", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_model_cancel", ExactSpelling:=True)>
         Public Function ModelCancel(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="model.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_model_describe", ExactSpelling:=True)>
         Public Function ModelDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="model.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_model_open", ExactSpelling:=True)>
         Public Function ModelOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="model.submit", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_model_submit", ExactSpelling:=True)>
         Public Function ModelSubmit(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="model.take", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_model_take", ExactSpelling:=True)>
         Public Function ModelTake(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="module.call.acknowledge", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_module_call_acknowledge", ExactSpelling:=True)>
         Public Function ModuleCallAcknowledge(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="module.call.cancel", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_module_call_cancel", ExactSpelling:=True)>
         Public Function ModuleCallCancel(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="module.call.respond", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_module_call_respond", ExactSpelling:=True)>
         Public Function ModuleCallRespond(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="module.call.result", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_module_call_result", ExactSpelling:=True)>
         Public Function ModuleCallResult(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="module.call.submit", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_module_call_submit", ExactSpelling:=True)>
         Public Function ModuleCallSubmit(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="module.call.take", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_module_call_take", ExactSpelling:=True)>
         Public Function ModuleCallTake(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="module.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_module_describe", ExactSpelling:=True)>
         Public Function ModuleDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="module.exports", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_module_exports", ExactSpelling:=True)>
         Public Function ModuleExports(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="module.group", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_module_group", ExactSpelling:=True)>
         Public Function ModuleGroup(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="module.importers", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_module_importers", ExactSpelling:=True)>
         Public Function ModuleImporters(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="module.imports", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_module_imports", ExactSpelling:=True)>
         Public Function ModuleImports(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="module.permission.report", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_module_permission_report", ExactSpelling:=True)>
         Public Function ModulePermissionReport(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="node.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_node_describe", ExactSpelling:=True)>
         Public Function NodeDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="node.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_node_open", ExactSpelling:=True)>
         Public Function NodeOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="parameter.declare", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_parameter_declare", ExactSpelling:=True)>
         Public Function ParameterDeclare(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="parameter.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_parameter_describe", ExactSpelling:=True)>
         Public Function ParameterDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="parameter.exists", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_parameter_exists", ExactSpelling:=True)>
         Public Function ParameterExists(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="parameter.get", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_parameter_get", ExactSpelling:=True)>
         Public Function ParameterGet(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="parameter.list", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_parameter_list", ExactSpelling:=True)>
         Public Function ParameterList(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="parameter.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_parameter_open", ExactSpelling:=True)>
         Public Function ParameterOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="parameter.respond", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_parameter_respond", ExactSpelling:=True)>
         Public Function ParameterRespond(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="parameter.search", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_parameter_search", ExactSpelling:=True)>
         Public Function ParameterSearch(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="parameter.set", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_parameter_set", ExactSpelling:=True)>
         Public Function ParameterSet(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="parameter.set.atomic", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_parameter_set_atomic", ExactSpelling:=True)>
         Public Function ParameterSetAtomic(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="parameter.take", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_parameter_take", ExactSpelling:=True)>
         Public Function ParameterTake(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="parameter.undeclare", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_parameter_undeclare", ExactSpelling:=True)>
         Public Function ParameterUndeclare(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="permission.report", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_permission_report", ExactSpelling:=True)>
         Public Function PermissionReport(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="proposal.accept", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_proposal_accept", ExactSpelling:=True)>
         Public Function ProposalAccept(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="proposal.capture", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_proposal_capture", ExactSpelling:=True)>
         Public Function ProposalCapture(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="proposal.publish", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_proposal_publish", ExactSpelling:=True)>
         Public Function ProposalPublish(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="proposal.read", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_proposal_read", ExactSpelling:=True)>
         Public Function ProposalRead(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="qos.acknowledgements.wait", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_qos_acknowledgements_wait", ExactSpelling:=True)>
         Public Function QosAcknowledgementsWait(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="qos.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_qos_describe", ExactSpelling:=True)>
         Public Function QosDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="qos.liveliness.assert", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_qos_liveliness_assert", ExactSpelling:=True)>
         Public Function QosLivelinessAssert(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="recording.append", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_recording_append", ExactSpelling:=True)>
         Public Function RecordingAppend(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="recording.checkpoint", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_recording_checkpoint", ExactSpelling:=True)>
         Public Function RecordingCheckpoint(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="recording.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_recording_open", ExactSpelling:=True)>
         Public Function RecordingOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="recording.stop", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_recording_stop", ExactSpelling:=True)>
         Public Function RecordingStop(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="replay.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_replay_open", ExactSpelling:=True)>
         Public Function ReplayOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="replay.read", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_replay_read", ExactSpelling:=True)>
         Public Function ReplayRead(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="replay.seek", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_replay_seek", ExactSpelling:=True)>
         Public Function ReplaySeek(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="request.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_request_describe", ExactSpelling:=True)>
         Public Function RequestDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="request.release", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_request_release", ExactSpelling:=True)>
         Public Function RequestRelease(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="resource.close", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_resource_close", ExactSpelling:=True)>
         Public Function ResourceClose(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="sensor.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_sensor_describe", ExactSpelling:=True)>
         Public Function SensorDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="sensor.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_sensor_open", ExactSpelling:=True)>
         Public Function SensorOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="sensor.take", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_sensor_take", ExactSpelling:=True)>
         Public Function SensorTake(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="service.abandon", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_service_abandon", ExactSpelling:=True)>
         Public Function ServiceAbandon(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="service.acknowledge", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_service_acknowledge", ExactSpelling:=True)>
         Public Function ServiceAcknowledge(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="service.available", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_service_available", ExactSpelling:=True)>
         Public Function ServiceAvailable(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="service.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_service_describe", ExactSpelling:=True)>
         Public Function ServiceDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="service.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_service_open", ExactSpelling:=True)>
         Public Function ServiceOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="service.release", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_service_release", ExactSpelling:=True)>
         Public Function ServiceRelease(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="service.reserve", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_service_reserve", ExactSpelling:=True)>
         Public Function ServiceReserve(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="service.respond", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_service_respond", ExactSpelling:=True)>
         Public Function ServiceRespond(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="service.submit", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_service_submit", ExactSpelling:=True)>
         Public Function ServiceSubmit(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="service.take", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_service_take", ExactSpelling:=True)>
         Public Function ServiceTake(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="timer.cancel", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_timer_cancel", ExactSpelling:=True)>
         Public Function TimerCancel(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="timer.create", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_timer_create", ExactSpelling:=True)>
         Public Function TimerCreate(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="timer.reset", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_timer_reset", ExactSpelling:=True)>
         Public Function TimerReset(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="timer.take", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_timer_take", ExactSpelling:=True)>
         Public Function TimerTake(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="topic.acknowledge", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_topic_acknowledge", ExactSpelling:=True)>
         Public Function TopicAcknowledge(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="topic.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_topic_describe", ExactSpelling:=True)>
         Public Function TopicDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="topic.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_topic_open", ExactSpelling:=True)>
         Public Function TopicOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="topic.publish", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_topic_publish", ExactSpelling:=True)>
         Public Function TopicPublish(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="topic.release", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_topic_release", ExactSpelling:=True)>
         Public Function TopicRelease(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="topic.reserve", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_topic_reserve", ExactSpelling:=True)>
         Public Function TopicReserve(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="topic.take", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_topic_take", ExactSpelling:=True)>
         Public Function TopicTake(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="transform.available", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_transform_available", ExactSpelling:=True)>
         Public Function TransformAvailable(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="transform.cancel", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_transform_cancel", ExactSpelling:=True)>
         Public Function TransformCancel(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="transform.clear", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_transform_clear", ExactSpelling:=True)>
         Public Function TransformClear(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="transform.lookup", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_transform_lookup", ExactSpelling:=True)>
         Public Function TransformLookup(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="transform.open", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_transform_open", ExactSpelling:=True)>
         Public Function TransformOpen(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="transform.publish", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_transform_publish", ExactSpelling:=True)>
         Public Function TransformPublish(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="transform.submit", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_transform_submit", ExactSpelling:=True)>
         Public Function TransformSubmit(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="transform.take", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_transform_take", ExactSpelling:=True)>
         Public Function TransformTake(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="transform.velocity", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_transform_velocity", ExactSpelling:=True)>
         Public Function TransformVelocity(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="type.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_type_describe", ExactSpelling:=True)>
         Public Function TypeDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="vm.describe", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_vm_describe", ExactSpelling:=True)>
         Public Function VmDescribe(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="wait.acknowledge", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_wait_acknowledge", ExactSpelling:=True)>
         Public Function WaitAcknowledge(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="wait.add", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_wait_add", ExactSpelling:=True)>
         Public Function WaitAdd(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="wait.create", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_wait_create", ExactSpelling:=True)>
         Public Function WaitCreate(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="wait.poll", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_wait_poll", ExactSpelling:=True)>
         Public Function WaitPoll(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
-        <DllImport("uwvm_ros_v2", EntryPoint:="wait.remove", ExactSpelling:=True)>
+        <DllImport("uwvm_ros_v2", EntryPoint:="wros_plat_u2r_wait_remove", ExactSpelling:=True)>
         Public Function WaitRemove(ByVal a0 As ULong, ByVal a1 As UInteger, ByVal a2 As ULong, ByVal a3 As ULong, ByVal a4 As ULong, ByVal a5 As ULong, ByVal a6 As ULong) As UInteger
         End Function
     End Module
+
+    Public Module Universal
+        Public Const DomainCount As Integer = 38
+        Public Const OperationCount As Integer = 163
+        Public Const StatusCount As Integer = 12
+        Public Const SchemaCount As Integer = 87
+        Public Function BitsToU64(ByVal v As Long) As ULong
+            Return System.BitConverter.ToUInt64(System.BitConverter.GetBytes(v), 0)
+        End Function
+        Public Function PtrToU64(ByVal p As System.IntPtr) As ULong
+            Return BitsToU64(p.ToInt64())
+        End Function
+        Private Const DomainsCsv As String = ",action,artifact,bridge,buffer,capability,clock,communication,context,control,device,diagnostic,driver,event,graph,guard,lifecycle,log,media,model,module_call,modules,node,parameter,permission,proposal,qos,recording,replay,request,resource,sensor,service,timer,topic,transform,types,vm,wait,"
+        Private Const OperationsCsv As String = ",abi,action.cancel,action.cancel.set,action.describe,action.open,action.respond,action.submit,action.take,artifact.abort,artifact.append,artifact.begin,artifact.commit,artifact.describe,artifact.open,artifact.publish,artifact.read,artifact.receipt,artifact.remove,artifact.status,bridge.create,bridge.describe,bridge.start,bridge.stop,buffer.create,buffer.describe,buffer.read,buffer.seal,buffer.write,capability.close,capability.open,capability.revoke,clock.create,clock.read,clock.update,communication.open.cancel,communication.open.take,context.describe,context.open,context.shutdown,control.open,control.result,control.sample,control.stop,control.submit,device.describe,device.open,device.result,device.stop,device.submit,diagnostic.read,driver.connect,driver.describe,driver.disconnect,driver.result,driver.submit,event.stream.close,event.stream.open,event.stream.poll,graph.snapshot,graph.watch,guard.create,guard.take,guard.trigger,lifecycle.open,lifecycle.respond,lifecycle.state,lifecycle.submit,lifecycle.take,lifecycle.transitions,log.emit,media.close,media.open,media.submit,media.take,model.cancel,model.describe,model.open,model.submit,model.take,module.call.acknowledge,module.call.cancel,module.call.respond,module.call.result,module.call.submit,module.call.take,module.describe,module.exports,module.group,module.importers,module.imports,module.permission.report,node.describe,node.open,parameter.declare,parameter.describe,parameter.exists,parameter.get,parameter.list,parameter.open,parameter.respond,parameter.search,parameter.set,parameter.set.atomic,parameter.take,parameter.undeclare,permission.report,proposal.accept,proposal.capture,proposal.publish,proposal.read,qos.acknowledgements.wait,qos.describe,qos.liveliness.assert,recording.append,recording.checkpoint,recording.open,recording.stop,replay.open,replay.read,replay.seek,request.describe,request.release,resource.close,sensor.describe,sensor.open,sensor.take,service.abandon,service.acknowledge,service.available,service.describe,service.open,service.release,service.reserve,service.respond,service.submit,service.take,timer.cancel,timer.create,timer.reset,timer.take,topic.acknowledge,topic.describe,topic.open,topic.publish,topic.release,topic.reserve,topic.take,transform.available,transform.cancel,transform.clear,transform.lookup,transform.open,transform.publish,transform.submit,transform.take,transform.velocity,type.describe,vm.describe,wait.acknowledge,wait.add,wait.create,wait.poll,wait.remove,"
+        Private Const SchemasCsv As String = ",action_cancel_item,action_cancel_response,action_cancel_selection,action_endpoint_state,action_event,action_goal_info,action_response,artifact_commit,artifact_member,bridge_binding,bridge_description,bridge_request,buffer_layout,buffer_ref,capacity,command,communication_creation_receipt,component_binding,component_description,component_request,control_opening,control_source,controller_ref,cycle_sample,delivery,delivery_reservation,device_description,diagnostic_counter,diagnostic_page,endpoint_info,endpoint_qos_profile,endpoint_request,event_record,execution_evidence,goal,inference,lifecycle_state,log_location,log_receipt,log_stamp,media_delivery,media_frame,media_plane,message,metadata,numeric_range,object_info,object_ref,observation,page,parameter_decision,parameter_descriptor,parameter_event,parameter_item,parameter_transaction,parameter_value,permission_page,permission_row,profile,proposal,proposal_capture_source,proposal_captured_buffer,provider_feature,qos_info,quaternion,ready_record,receipt,recording_buffer_item,recording_item,recording_message,recording_object,recording_receipt,replay_item,request_key,reservation_ref,resource_ref,sensor_state,source_ref,stamp,transform,transform_query,transition,vector,velocity,velocity_query,version_ref,watchdog_description,"
+
+        Public Function HasDomain(ByVal name As String) As Boolean
+            If name Is Nothing Then Return False
+            Select Case name
+                Case "action", "artifact", "bridge", "buffer", "capability", "clock", "communication", "context", "control", "device", "diagnostic", "driver", "event", "graph", "guard", "lifecycle", "log", "media", "model", "module_call", "modules", "node", "parameter", "permission", "proposal", "qos", "recording", "replay", "request", "resource", "sensor", "service", "timer", "topic", "transform", "types", "vm", "wait" : Return True
+                Case Else : Return False
+            End Select
+        End Function
+        Public Function HasOperation(ByVal name As String) As Boolean
+            If name Is Nothing Then Return False
+            Select Case name
+                Case "abi", "action.cancel", "action.cancel.set", "action.describe", "action.open", "action.respond", "action.submit", "action.take", "artifact.abort", "artifact.append", "artifact.begin", "artifact.commit", "artifact.describe", "artifact.open", "artifact.publish", "artifact.read", "artifact.receipt", "artifact.remove", "artifact.status", "bridge.create", "bridge.describe", "bridge.start", "bridge.stop", "buffer.create", "buffer.describe", "buffer.read", "buffer.seal", "buffer.write", "capability.close", "capability.open", "capability.revoke", "clock.create", "clock.read", "clock.update", "communication.open.cancel", "communication.open.take", "context.describe", "context.open", "context.shutdown", "control.open", "control.result", "control.sample", "control.stop", "control.submit", "device.describe", "device.open", "device.result", "device.stop", "device.submit", "diagnostic.read", "driver.connect", "driver.describe", "driver.disconnect", "driver.result", "driver.submit", "event.stream.close", "event.stream.open", "event.stream.poll", "graph.snapshot", "graph.watch", "guard.create", "guard.take", "guard.trigger", "lifecycle.open", "lifecycle.respond", "lifecycle.state", "lifecycle.submit", "lifecycle.take", "lifecycle.transitions", "log.emit", "media.close", "media.open", "media.submit", "media.take", "model.cancel", "model.describe", "model.open", "model.submit", "model.take", "module.call.acknowledge", "module.call.cancel", "module.call.respond", "module.call.result", "module.call.submit", "module.call.take", "module.describe", "module.exports", "module.group", "module.importers", "module.imports", "module.permission.report", "node.describe", "node.open", "parameter.declare", "parameter.describe", "parameter.exists", "parameter.get", "parameter.list", "parameter.open", "parameter.respond", "parameter.search", "parameter.set", "parameter.set.atomic", "parameter.take", "parameter.undeclare", "permission.report", "proposal.accept", "proposal.capture", "proposal.publish", "proposal.read", "qos.acknowledgements.wait", "qos.describe", "qos.liveliness.assert", "recording.append", "recording.checkpoint", "recording.open", "recording.stop", "replay.open", "replay.read", "replay.seek", "request.describe", "request.release", "resource.close", "sensor.describe", "sensor.open", "sensor.take", "service.abandon", "service.acknowledge", "service.available", "service.describe", "service.open", "service.release", "service.reserve", "service.respond", "service.submit", "service.take", "timer.cancel", "timer.create", "timer.reset", "timer.take", "topic.acknowledge", "topic.describe", "topic.open", "topic.publish", "topic.release", "topic.reserve", "topic.take", "transform.available", "transform.cancel", "transform.clear", "transform.lookup", "transform.open", "transform.publish", "transform.submit", "transform.take", "transform.velocity", "type.describe", "vm.describe", "wait.acknowledge", "wait.add", "wait.create", "wait.poll", "wait.remove" : Return True
+                Case Else : Return False
+            End Select
+        End Function
+        Public Function HasSchema(ByVal name As String) As Boolean
+            If name Is Nothing Then Return False
+            Select Case name
+                Case "action_cancel_item", "action_cancel_response", "action_cancel_selection", "action_endpoint_state", "action_event", "action_goal_info", "action_response", "artifact_commit", "artifact_member", "bridge_binding", "bridge_description", "bridge_request", "buffer_layout", "buffer_ref", "capacity", "command", "communication_creation_receipt", "component_binding", "component_description", "component_request", "control_opening", "control_source", "controller_ref", "cycle_sample", "delivery", "delivery_reservation", "device_description", "diagnostic_counter", "diagnostic_page", "endpoint_info", "endpoint_qos_profile", "endpoint_request", "event_record", "execution_evidence", "goal", "inference", "lifecycle_state", "log_location", "log_receipt", "log_stamp", "media_delivery", "media_frame", "media_plane", "message", "metadata", "numeric_range", "object_info", "object_ref", "observation", "page", "parameter_decision", "parameter_descriptor", "parameter_event", "parameter_item", "parameter_transaction", "parameter_value", "permission_page", "permission_row", "profile", "proposal", "proposal_capture_source", "proposal_captured_buffer", "provider_feature", "qos_info", "quaternion", "ready_record", "receipt", "recording_buffer_item", "recording_item", "recording_message", "recording_object", "recording_receipt", "replay_item", "request_key", "reservation_ref", "resource_ref", "sensor_state", "source_ref", "stamp", "transform", "transform_query", "transition", "vector", "velocity", "velocity_query", "version_ref", "watchdog_description" : Return True
+                Case Else : Return False
+            End Select
+        End Function
+        Public Function DomainOpCount(ByVal domain As String) As Integer
+            If domain Is Nothing Then Return 0
+            Select Case domain
+                Case "action" : Return 7
+                Case "artifact" : Return 11
+                Case "bridge" : Return 4
+                Case "buffer" : Return 5
+                Case "capability" : Return 4
+                Case "clock" : Return 3
+                Case "communication" : Return 2
+                Case "context" : Return 3
+                Case "control" : Return 5
+                Case "device" : Return 5
+                Case "diagnostic" : Return 1
+                Case "driver" : Return 5
+                Case "event" : Return 3
+                Case "graph" : Return 2
+                Case "guard" : Return 3
+                Case "lifecycle" : Return 6
+                Case "log" : Return 1
+                Case "media" : Return 4
+                Case "model" : Return 5
+                Case "module_call" : Return 6
+                Case "modules" : Return 6
+                Case "node" : Return 2
+                Case "parameter" : Return 12
+                Case "permission" : Return 1
+                Case "proposal" : Return 4
+                Case "qos" : Return 3
+                Case "recording" : Return 4
+                Case "replay" : Return 3
+                Case "request" : Return 2
+                Case "resource" : Return 1
+                Case "sensor" : Return 3
+                Case "service" : Return 10
+                Case "timer" : Return 4
+                Case "topic" : Return 7
+                Case "transform" : Return 9
+                Case "types" : Return 1
+                Case "vm" : Return 1
+                Case "wait" : Return 5
+                Case Else : Return 0
+            End Select
+        End Function
+        Public Function SchemaFieldCount(ByVal schema As String) As Integer
+            If schema Is Nothing Then Return 0
+            Select Case schema
+                Case "action_cancel_item" : Return 5
+                Case "action_cancel_response" : Return 1
+                Case "action_cancel_selection" : Return 1
+                Case "action_endpoint_state" : Return 9
+                Case "action_event" : Return 4
+                Case "action_goal_info" : Return 9
+                Case "action_response" : Return 5
+                Case "artifact_commit" : Return 5
+                Case "artifact_member" : Return 3
+                Case "bridge_binding" : Return 3
+                Case "bridge_description" : Return 8
+                Case "bridge_request" : Return 2
+                Case "buffer_layout" : Return 7
+                Case "buffer_ref" : Return 2
+                Case "capacity" : Return 3
+                Case "command" : Return 9
+                Case "communication_creation_receipt" : Return 6
+                Case "component_binding" : Return 2
+                Case "component_description" : Return 10
+                Case "component_request" : Return 4
+                Case "control_opening" : Return 4
+                Case "control_source" : Return 3
+                Case "controller_ref" : Return 2
+                Case "cycle_sample" : Return 8
+                Case "delivery" : Return 4
+                Case "delivery_reservation" : Return 6
+                Case "device_description" : Return 13
+                Case "diagnostic_counter" : Return 4
+                Case "diagnostic_page" : Return 3
+                Case "endpoint_info" : Return 7
+                Case "endpoint_qos_profile" : Return 2
+                Case "endpoint_request" : Return 7
+                Case "event_record" : Return 7
+                Case "execution_evidence" : Return 5
+                Case "goal" : Return 2
+                Case "inference" : Return 7
+                Case "lifecycle_state" : Return 3
+                Case "log_location" : Return 3
+                Case "log_receipt" : Return 6
+                Case "log_stamp" : Return 3
+                Case "media_delivery" : Return 5
+                Case "media_frame" : Return 8
+                Case "media_plane" : Return 4
+                Case "message" : Return 3
+                Case "metadata" : Return 7
+                Case "numeric_range" : Return 2
+                Case "object_info" : Return 7
+                Case "object_ref" : Return 3
+                Case "observation" : Return 5
+                Case "page" : Return 3
+                Case "parameter_decision" : Return 3
+                Case "parameter_descriptor" : Return 7
+                Case "parameter_event" : Return 6
+                Case "parameter_item" : Return 2
+                Case "parameter_transaction" : Return 4
+                Case "parameter_value" : Return 13
+                Case "permission_page" : Return 5
+                Case "permission_row" : Return 4
+                Case "profile" : Return 2
+                Case "proposal" : Return 5
+                Case "proposal_capture_source" : Return 4
+                Case "proposal_captured_buffer" : Return 2
+                Case "provider_feature" : Return 3
+                Case "qos_info" : Return 3
+                Case "quaternion" : Return 4
+                Case "ready_record" : Return 4
+                Case "receipt" : Return 5
+                Case "recording_buffer_item" : Return 8
+                Case "recording_item" : Return 4
+                Case "recording_message" : Return 5
+                Case "recording_object" : Return 4
+                Case "recording_receipt" : Return 6
+                Case "replay_item" : Return 4
+                Case "request_key" : Return 2
+                Case "reservation_ref" : Return 4
+                Case "resource_ref" : Return 2
+                Case "sensor_state" : Return 26
+                Case "source_ref" : Return 2
+                Case "stamp" : Return 3
+                Case "transform" : Return 6
+                Case "transform_query" : Return 5
+                Case "transition" : Return 4
+                Case "vector" : Return 3
+                Case "velocity" : Return 4
+                Case "velocity_query" : Return 7
+                Case "version_ref" : Return 3
+                Case "watchdog_description" : Return 7
+                Case Else : Return 0
+            End Select
+        End Function
+
+        Private Sub PutU32(ByVal d As Byte(), ByVal o As Integer, ByVal v As UInteger, ByVal be As Boolean)
+            If be Then
+                d(o) = CByte((v >> 24) And &HFFUI) : d(o + 1) = CByte((v >> 16) And &HFFUI)
+                d(o + 2) = CByte((v >> 8) And &HFFUI) : d(o + 3) = CByte(v And &HFFUI)
+            Else
+                d(o) = CByte(v And &HFFUI) : d(o + 1) = CByte((v >> 8) And &HFFUI)
+                d(o + 2) = CByte((v >> 16) And &HFFUI) : d(o + 3) = CByte((v >> 24) And &HFFUI)
+            End If
+        End Sub
+        Private Sub PutU64(ByVal d As Byte(), ByVal o As Integer, ByVal v As ULong, ByVal be As Boolean)
+            If be Then
+                d(o) = CByte((v >> 56) And &HFFUL) : d(o + 1) = CByte((v >> 48) And &HFFUL) : d(o + 2) = CByte((v >> 40) And &HFFUL) : d(o + 3) = CByte((v >> 32) And &HFFUL)
+                d(o + 4) = CByte((v >> 24) And &HFFUL) : d(o + 5) = CByte((v >> 16) And &HFFUL) : d(o + 6) = CByte((v >> 8) And &HFFUL) : d(o + 7) = CByte(v And &HFFUL)
+            Else
+                d(o) = CByte(v And &HFFUL) : d(o + 1) = CByte((v >> 8) And &HFFUL) : d(o + 2) = CByte((v >> 16) And &HFFUL) : d(o + 3) = CByte((v >> 24) And &HFFUL)
+                d(o + 4) = CByte((v >> 32) And &HFFUL) : d(o + 5) = CByte((v >> 40) And &HFFUL) : d(o + 6) = CByte((v >> 48) And &HFFUL) : d(o + 7) = CByte((v >> 56) And &HFFUL)
+            End If
+        End Sub
+        Private Function GetU64(ByVal s As Byte(), ByVal o As Integer, ByVal be As Boolean) As ULong
+            If be Then
+                Return (CULng(s(o)) << 56) Or (CULng(s(o + 1)) << 48) Or (CULng(s(o + 2)) << 40) Or (CULng(s(o + 3)) << 32) Or
+                       (CULng(s(o + 4)) << 24) Or (CULng(s(o + 5)) << 16) Or (CULng(s(o + 6)) << 8) Or CULng(s(o + 7))
+            End If
+            Return CULng(s(o)) Or (CULng(s(o + 1)) << 8) Or (CULng(s(o + 2)) << 16) Or (CULng(s(o + 3)) << 24) Or
+                   (CULng(s(o + 4)) << 32) Or (CULng(s(o + 5)) << 40) Or (CULng(s(o + 6)) << 48) Or (CULng(s(o + 7)) << 56)
+        End Function
+
+        Private Function ValidUtf16(ByVal s As String, ByVal forbidNul As Boolean) As Boolean
+            If s Is Nothing Then Return False
+            Dim i As Integer = 0
+            Dim n As Integer = s.Length
+            While i < n
+                Dim c As Char = s(i)
+                If forbidNul AndAlso System.Convert.ToInt32(c) = 0 Then Return False
+                If System.Char.IsHighSurrogate(c) Then
+                    If i + 1 >= n OrElse Not System.Char.IsLowSurrogate(s(i + 1)) Then Return False
+                    i += 2
+                ElseIf System.Char.IsLowSurrogate(c) Then
+                    Return False
+                Else
+                    i += 1
+                End If
+            End While
+            Return True
+        End Function
+
+        Public Function Ros1EncodeString(ByVal s As String) As Byte()
+            If Not ValidUtf16(s, False) Then Return System.Array.Empty(Of Byte)()
+            Dim u As Byte() = System.Text.Encoding.UTF8.GetBytes(s)
+            Dim o(3 + u.Length) As Byte
+            PutU32(o, 0, CUInt(u.Length), False)
+            System.Array.Copy(u, 0, o, 4, u.Length)
+            Return o
+        End Function
+        Public Function Cdr1EncodeString(ByVal be As Boolean, ByVal s As String) As Byte()
+            If Not ValidUtf16(s, True) Then Return System.Array.Empty(Of Byte)()
+            Dim u As Byte() = System.Text.Encoding.UTF8.GetBytes(s)
+            Dim o(8 + u.Length) As Byte
+            o(1) = If(be, CByte(0), CByte(1))
+            PutU32(o, 4, CUInt(u.Length + 1), be)
+            System.Array.Copy(u, 0, o, 8, u.Length)
+            Return o
+        End Function
+        Public Function Cdr1EncodeAddTwoIntsReq(ByVal be As Boolean, ByVal a As Long, ByVal b As Long) As Byte()
+            Dim o(19) As Byte
+            o(1) = If(be, CByte(0), CByte(1))
+            PutU64(o, 4, BitsToU64(a), be)
+            PutU64(o, 12, BitsToU64(b), be)
+            Return o
+        End Function
+    End Module
+    Public NotInheritable Class Context
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "context"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ContextOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Describe(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ContextDescribe(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Shutdown(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ContextShutdown(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Node
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "node"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.NodeOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Describe(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.NodeDescribe(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function GraphSnapshot(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.GraphSnapshot(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function PermissionReport(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.PermissionReport(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Publisher
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "topic"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TopicOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Publish(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TopicPublish(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Describe(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TopicDescribe(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function LivelinessAssert(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.QosLivelinessAssert(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Subscriber
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "topic"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TopicOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Take(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TopicTake(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Reserve(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TopicReserve(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Acknowledge(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TopicAcknowledge(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Release(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TopicRelease(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Describe(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TopicDescribe(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Service
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "service"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ServiceOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Submit(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ServiceSubmit(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Take(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ServiceTake(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Respond(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ServiceRespond(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Reserve(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ServiceReserve(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Acknowledge(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ServiceAcknowledge(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Release(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ServiceRelease(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Abandon(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ServiceAbandon(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Available(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ServiceAvailable(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Describe(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ServiceDescribe(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Action
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "action"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ActionOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Submit(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ActionSubmit(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Take(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ActionTake(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Respond(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ActionRespond(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Cancel(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ActionCancel(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function CancelSet(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ActionCancelSet(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Describe(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ActionDescribe(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Parameter
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "parameter"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ParameterOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function [Declare](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ParameterDeclare(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Undeclare(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ParameterUndeclare(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Exists(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ParameterExists(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function [Get](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ParameterGet(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function [Set](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ParameterSet(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function SetAtomic(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ParameterSetAtomic(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function List(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ParameterList(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Search(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ParameterSearch(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Take(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ParameterTake(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Respond(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ParameterRespond(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Describe(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ParameterDescribe(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class TransformBuffer
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "transform"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TransformOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Publish(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TransformPublish(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Lookup(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TransformLookup(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Velocity(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TransformVelocity(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Available(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TransformAvailable(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Submit(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TransformSubmit(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Take(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TransformTake(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Cancel(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TransformCancel(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Clear(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TransformClear(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Lifecycle
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "lifecycle"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.LifecycleOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function State(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.LifecycleState(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Transitions(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.LifecycleTransitions(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Submit(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.LifecycleSubmit(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Take(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.LifecycleTake(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Respond(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.LifecycleRespond(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Clock
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "clock"
+            End Get
+        End Property
+        Public Function Create(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ClockCreate(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function [Read](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ClockRead(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Update(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ClockUpdate(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Timer
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "timer"
+            End Get
+        End Property
+        Public Function Create(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TimerCreate(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Take(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TimerTake(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Reset(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TimerReset(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Cancel(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.TimerCancel(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Rate
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "wait"
+            End Get
+        End Property
+        Public Function Create(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.WaitCreate(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function [Add](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.WaitAdd(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Poll(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.WaitPoll(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Acknowledge(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.WaitAcknowledge(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class WaitSet
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "wait"
+            End Get
+        End Property
+        Public Function Create(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.WaitCreate(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function [Add](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.WaitAdd(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function [Remove](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.WaitRemove(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Poll(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.WaitPoll(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Acknowledge(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.WaitAcknowledge(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class QoS
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "qos"
+            End Get
+        End Property
+        Public Function Describe(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.QosDescribe(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function LivelinessAssert(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.QosLivelinessAssert(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function AcknowledgementsWait(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.QosAcknowledgementsWait(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Logger
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "log"
+            End Get
+        End Property
+        Public Function Emit(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.LogEmit(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function DiagnosticRead(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.DiagnosticRead(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Control
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "control"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ControlOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Submit(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ControlSubmit(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Sample(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ControlSample(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Result(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ControlResult(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function [Stop](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ControlStop(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Sensor
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "sensor"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.SensorOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Describe(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.SensorDescribe(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Take(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.SensorTake(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Device
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "device"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.DeviceOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Describe(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.DeviceDescribe(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Submit(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.DeviceSubmit(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Result(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.DeviceResult(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function [Stop](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.DeviceStop(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Driver
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "driver"
+            End Get
+        End Property
+        Public Function Connect(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.DriverConnect(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Describe(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.DriverDescribe(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Submit(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.DriverSubmit(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Result(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.DriverResult(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Disconnect(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.DriverDisconnect(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Artifact
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "artifact"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ArtifactOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Begin(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ArtifactBegin(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Append(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ArtifactAppend(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Commit(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ArtifactCommit(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Publish(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ArtifactPublish(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function [Read](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ArtifactRead(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Receipt(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ArtifactReceipt(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Status(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ArtifactStatus(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Describe(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ArtifactDescribe(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Abort(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ArtifactAbort(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function [Remove](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ArtifactRemove(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Recording
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "recording"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.RecordingOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Append(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.RecordingAppend(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Checkpoint(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.RecordingCheckpoint(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function [Stop](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.RecordingStop(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class Replay
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "replay"
+            End Get
+        End Property
+        Public Function [Open](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ReplayOpen(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function [Read](ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ReplayRead(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Seek(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ReplaySeek(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
+    Public NotInheritable Class ModuleCall
+        Public Cap As ULong
+        Public Handle As ULong
+        Public Generation As ULong
+        Public Seq As ULong
+        Public Shared ReadOnly Property Domain As String
+            Get
+                Return "module_call"
+            End Get
+        End Property
+        Public Function Submit(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ModuleCallSubmit(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Take(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ModuleCallTake(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Respond(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ModuleCallRespond(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Result(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ModuleCallResult(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Acknowledge(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ModuleCallAcknowledge(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+        Public Function Cancel(ByVal req As Byte(), ByVal dst As Byte()) As UInteger
+            Dim sLen As Integer = If(req Is Nothing, 0, req.Length)
+            Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
+            Dim sPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, sLen))
+            Dim dPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Math.Max(1, dLen))
+            Dim wPtr As System.IntPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
+            Try
+                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
+                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                Dim st As UInteger = Scene.ModuleCallCancel(Cap, 0UI, Universal.PtrToU64(sPtr), CULng(sLen), Universal.PtrToU64(dPtr), CULng(dLen), Universal.PtrToU64(wPtr))
+                Dim written As ULong = Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
+                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
+                Return st
+            Finally
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(sPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(dPtr) : System.Runtime.InteropServices.Marshal.FreeHGlobal(wPtr)
+            End Try
+        End Function
+    End Class
 End Namespace

@@ -1,12 +1,17 @@
-set_project("ros1-observation")
+-- ros1 kotlin robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("ros1-kotlin-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("ros1-observation")
+target("ros1-kotlin-robot")
     set_kind("binary")
-    set_language("kotlin")
-    set_ros_platform("ros1")
+    set_wros_language("kotlin")
+    set_wros_platform("ros1")
     set_wros_main_class("example.MainKt")
     add_files("Main.kt")
-    set_wros_test_queries("realtime-clock", "java-runtime")
+    set_wros_test_queries("platform-extension", "realtime-clock", "java-runtime")
     add_wros_tests("int", "aot")
 target_end()

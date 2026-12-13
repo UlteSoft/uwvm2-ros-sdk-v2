@@ -1,0 +1,216 @@
+#ifndef UWROSV2_OBJCPP_LIMX_ROBOT_HH
+#define UWROSV2_OBJCPP_LIMX_ROBOT_HH
+#include <uwrosv2/objc/Object.h>
+#include <uwrosv2/limx/robot.hpp>
+#include <uwrosv2/limx/Observation.hh>
+
+@interface UWRRobotLimxCpp : UWRObject
++ (uint32_t)defaultVersion;
++ (uint32_t)defaultProfileId;
++ (uint32_t)hostVersion;
++ (uint32_t)hostProfile;
++ (size_t)wireTypeCount;
++ (size_t)officialRecordCount;
++ (size_t)routeCount;
++ (size_t)feedbackRouteCount;
++ (size_t)commandRouteCount;
++ (int)hasOfficialRecord:(const char *)name;
++ (int)hasRoute:(const char *)endpoint;
++ (const char *)routeRole:(const char *)endpoint;
++ (uint64_t)agpPageCount:(uint64_t)totalLen pageCap:(uint32_t)pageCap;
++ (int)verifyAgpPaging;
++ (int)verifyAll;
+@end
+
+@implementation UWRRobotLimxCpp
++ (uint32_t)defaultVersion { return uwrosv2::limx::DEFAULT_VERSION; }
++ (uint32_t)defaultProfileId { return uwrosv2::limx::DEFAULT_PROFILE_ID; }
++ (uint32_t)hostVersion { uwrosv2::limx::RobotClient c; return c.version(); }
++ (uint32_t)hostProfile { uwrosv2::limx::RobotClient c; return c.profile(); }
++ (size_t)wireTypeCount { return uwrosv2::limx::WIRE_TYPE_COUNT; }
++ (size_t)officialRecordCount { return uwrosv2::limx::OFFICIAL_RECORD_COUNT; }
++ (size_t)routeCount { return uwrosv2::limx::ROUTE_COUNT; }
++ (size_t)feedbackRouteCount { return uwrosv2::limx::FEEDBACK_ROUTE_COUNT; }
++ (size_t)commandRouteCount { return uwrosv2::limx::COMMAND_ROUTE_COUNT; }
++ (int)hasOfficialRecord:(const char *)name { return uwrosv2::limx::has_official_record(name) ? 1 : 0; }
++ (int)hasRoute:(const char *)endpoint { return uwrosv2::limx::has_route(endpoint) ? 1 : 0; }
++ (const char *)routeRole:(const char *)endpoint { return uwrosv2::limx::route_role(endpoint); }
++ (uint64_t)agpPageCount:(uint64_t)totalLen pageCap:(uint32_t)pageCap { return uwrosv2::limx::agp_page_count(totalLen, pageCap); }
++ (int)verifyAgpPaging {
+    const uint8_t payload[4] = {0xaaU, 0xbbU, 0xccU, 0xddU}; uint8_t frame[28];
+    if (uwrosv2::limx::AgpPage::encode(1u, UINT64_C(4), 0u, payload, 4u, frame, sizeof frame) != 28u) return 0;
+    uwrosv2::limx::AgpPage dec;
+    if (!uwrosv2::limx::AgpPage::decode(frame, sizeof frame, dec) || dec.flags != 1u || dec.total_len != UINT64_C(4) || memcmp(dec.payload, payload, 4u) != 0) return 0;
+    frame[0] = 0x42u;
+    if (uwrosv2::limx::AgpPage::decode(frame, sizeof frame, dec)) return 0;
+    return 1;
+}
++ (int)verifyAll {
+    static const uint8_t sample[] = {
+        0x0c, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x05, 0x00, 0x00, 0x00, 0x66, 0x72, 0x61, 0x6d, 0x65, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0xe4, 0x3f, 0x05, 0x00, 0x00, 0x00, 0x66, 0x72, 0x61,
+        0x6d, 0x65
+    };
+    uwrosv2::limx::RobotClient client;
+    uwrosv2::limx::ObservationRecord obs;
+    if (!client.decode_observation(sample, sizeof sample, obs)) return 0;
+    uint8_t encoded[sizeof sample];
+    if (client.encode_observation(obs, encoded, sizeof encoded) != sizeof sample) return 0;
+    if (memcmp(encoded, sample, sizeof sample) != 0) return 0;
+    const uint8_t payload[4] = {1u, 2u, 3u, 4u}; uint8_t env[12];
+    size_t elen = uwrosv2::limx::DriverEnvelope::encode_command(UINT64_C(7), payload, 4u, env, sizeof env);
+    uint64_t seq = 0u; const uint8_t *back = NULL; size_t blen = 0u;
+    if (!uwrosv2::limx::DriverEnvelope::decode_feedback(env, elen, seq, &back, &blen)) return 0;
+    if (seq != UINT64_C(7) || blen != 4u || memcmp(back, payload, 4u) != 0) return 0;
+    static const uint8_t guest[] = {
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x03, 0x00, 0x00, 0x00, 0x6d, 0x61, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x6f, 0x6b
+    };
+    static const uint8_t wire[] = {
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x03, 0x00, 0x00, 0x00, 0x6d, 0x61, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x6f, 0x6b
+    };
+    uint8_t gbuf[sizeof guest + 64u]; uint8_t wbuf[sizeof wire + 64u];
+    uint64_t gw = 0u; uint64_t ww = 0u;
+    if (client.decode_wire(UINT32_C(1), false, wire, sizeof wire, gbuf, sizeof gbuf, &gw) != 0u) return 0;
+    if (gw != sizeof guest || memcmp(gbuf, guest, sizeof guest) != 0) return 0;
+    if (client.encode_wire(UINT32_C(1), false, gbuf, static_cast<size_t>(gw), wbuf, sizeof wbuf, &ww) != 0u) return 0;
+    if (ww != sizeof wire || memcmp(wbuf, wire, sizeof wire) != 0) return 0;
+    uint64_t rw = 0u; uint8_t rb[8] = {0};
+    if (client.feedback_submit(guest, sizeof guest, rb, sizeof rb, &rw) == 0u) return 0;
+    return 1;
+}
+@end
+
+@interface UWRLimxStandLifecycleClientCpp : UWRObject
++ (uint32_t)switchLocomotionModeDefault:(uint64_t)capability;
++ (int)validateRoundTrip;
+@end
+
+@interface UWRLimxLowLevelMotorClientCpp : UWRObject
++ (uint32_t)publishRobotCmdDefault:(uint64_t)capability;
++ (int)validateRoundTrip;
+@end
+
+@interface UWRLimxImuCalibrationClientCpp : UWRObject
++ (uint32_t)triggerPerceptionAndCalibDefault:(uint64_t)capability;
++ (int)validateRoundTrip;
+@end
+
+@interface UWRLimxDiagnosticTelemetryClientCpp : UWRObject
++ (uint32_t)decodeHeightAndDiagDefault:(uint64_t)capability;
++ (int)validateRoundTrip;
+@end
+
+@interface UWRMujocoLimxCpp : UWRObject
++ (int)hasNativeMethod:(const char *)name;
++ (int)hasNativeGroup:(const char *)name;
++ (size_t)submitBytes;
++ (int)admitTargetMrad:(int32_t)angleMrad;
++ (int32_t)computePdMilli:(int32_t)targetMrad qposMrad:(int32_t)qposMrad qvelMradS:(int32_t)qvelMradS;
++ (int)verifyProtocol;
+@end
+
+@implementation UWRLimxStandLifecycleClientCpp
++ (uint32_t)switchLocomotionModeDefault:(uint64_t)capability {
+    uwrosv2::limx::RobotClient c(0u, capability);
+    uwrosv2::limx::LimxStandLifecycleClient sub(c);
+    uwrosv2::limx::LimxLocomotionModeCmd cmd = uwrosv2::limx::LimxLocomotionModeCmd::sample();
+    uint8_t rb[32] = {0}; uint64_t rw = 0u;
+    return sub.switch_locomotion_mode(cmd, rb, sizeof rb, &rw);
+}
++ (int)validateRoundTrip {
+    uwrosv2::limx::LimxLocomotionModeCmd s = uwrosv2::limx::LimxLocomotionModeCmd::sample();
+    uwrosv2::limx::LimxLocomotionModeCmd d;
+    uint8_t w[24];
+    if (s.encode(w, sizeof w) != 24u) return 0;
+    if (!uwrosv2::limx::LimxLocomotionModeCmd::decode(w, sizeof w, d)) return 0;
+    w[0] ^= 0xffu;
+    if (uwrosv2::limx::LimxLocomotionModeCmd::decode(w, sizeof w, d)) return 0;
+    return 1;
+}
+@end
+
+@implementation UWRLimxLowLevelMotorClientCpp
++ (uint32_t)publishRobotCmdDefault:(uint64_t)capability {
+    uwrosv2::limx::RobotClient c(0u, capability);
+    uwrosv2::limx::LimxLowLevelMotorClient sub(c);
+    uwrosv2::limx::LimxPointFootMotorCmd cmd = uwrosv2::limx::LimxPointFootMotorCmd::sample();
+    uint8_t rb[32] = {0}; uint64_t rw = 0u;
+    return sub.publish_robot_cmd(cmd, rb, sizeof rb, &rw);
+}
++ (int)validateRoundTrip {
+    uwrosv2::limx::LimxPointFootMotorCmd s = uwrosv2::limx::LimxPointFootMotorCmd::sample();
+    uwrosv2::limx::LimxPointFootMotorCmd d;
+    uint8_t w[24];
+    if (s.encode(w, sizeof w) != 24u) return 0;
+    if (!uwrosv2::limx::LimxPointFootMotorCmd::decode(w, sizeof w, d)) return 0;
+    w[0] ^= 0xffu;
+    if (uwrosv2::limx::LimxPointFootMotorCmd::decode(w, sizeof w, d)) return 0;
+    return 1;
+}
+@end
+
+@implementation UWRLimxImuCalibrationClientCpp
++ (uint32_t)triggerPerceptionAndCalibDefault:(uint64_t)capability {
+    uwrosv2::limx::RobotClient c(0u, capability);
+    uwrosv2::limx::LimxImuCalibrationClient sub(c);
+    uwrosv2::limx::LimxSensorCalibCmd cmd = uwrosv2::limx::LimxSensorCalibCmd::sample();
+    uint8_t rb[32] = {0}; uint64_t rw = 0u;
+    return sub.trigger_perception_and_calib(cmd, rb, sizeof rb, &rw);
+}
++ (int)validateRoundTrip {
+    uwrosv2::limx::LimxSensorCalibCmd s = uwrosv2::limx::LimxSensorCalibCmd::sample();
+    uwrosv2::limx::LimxSensorCalibCmd d;
+    uint8_t w[24];
+    if (s.encode(w, sizeof w) != 24u) return 0;
+    if (!uwrosv2::limx::LimxSensorCalibCmd::decode(w, sizeof w, d)) return 0;
+    w[0] ^= 0xffu;
+    if (uwrosv2::limx::LimxSensorCalibCmd::decode(w, sizeof w, d)) return 0;
+    return 1;
+}
+@end
+
+@implementation UWRLimxDiagnosticTelemetryClientCpp
++ (uint32_t)decodeHeightAndDiagDefault:(uint64_t)capability {
+    uwrosv2::limx::RobotClient c(0u, capability);
+    uwrosv2::limx::LimxDiagnosticTelemetryClient sub(c);
+    uwrosv2::limx::LimxDiagnosticTelemetry cmd = uwrosv2::limx::LimxDiagnosticTelemetry::sample();
+    uint8_t rb[32] = {0}; uint64_t rw = 0u;
+    return sub.decode_height_and_diag(cmd, rb, sizeof rb, &rw);
+}
++ (int)validateRoundTrip {
+    uwrosv2::limx::LimxDiagnosticTelemetry s = uwrosv2::limx::LimxDiagnosticTelemetry::sample();
+    uwrosv2::limx::LimxDiagnosticTelemetry d;
+    uint8_t w[24];
+    if (s.encode(w, sizeof w) != 24u) return 0;
+    if (!uwrosv2::limx::LimxDiagnosticTelemetry::decode(w, sizeof w, d)) return 0;
+    w[0] ^= 0xffu;
+    if (uwrosv2::limx::LimxDiagnosticTelemetry::decode(w, sizeof w, d)) return 0;
+    return 1;
+}
+@end
+
+@implementation UWRMujocoLimxCpp
++ (int)hasNativeMethod:(const char *)name { return uwrosv2::limx::has_native_method(name) ? 1 : 0; }
++ (int)hasNativeGroup:(const char *)name { return uwrosv2::limx::has_native_group(name) ? 1 : 0; }
++ (size_t)submitBytes { return uwrosv2::limx::MUJOCO_SUBMIT_BYTES; }
++ (int)admitTargetMrad:(int32_t)angleMrad { return uwrosv2::limx::mujoco_admit_target_mrad(angleMrad) ? 1 : 0; }
++ (int32_t)computePdMilli:(int32_t)targetMrad qposMrad:(int32_t)qposMrad qvelMradS:(int32_t)qvelMradS {
+    return uwrosv2::limx::mujoco_compute_pd_milli(targetMrad, qposMrad, qvelMradS);
+}
++ (int)verifyProtocol {
+    if (![self hasNativeMethod:"PointFoot::getInstance"] || [self hasNativeMethod:"__wros_nonexistent__"]) return 0;
+    if (![self admitTargetMrad:500] || [self admitTargetMrad:2000] || [self computePdMilli:500 qposMrad:100 qvelMradS:200] != 780) return 0;
+    uint8_t buf[288]; uint64_t st = 1u, bl = 0u, sq = 0u;
+    if (uwrosv2::limx::mujoco_encode_driver_submit(UINT64_C(7), UINT64_C(1000000), 500, buf, 288u) != 288u) return 0;
+    if (buf[262] != 0xe0u || buf[263] != 0x3fu) return 0;
+    uint8_t r40[40] = {0}; r40[8] = 16u; r40[16] = 7u;
+    if (!uwrosv2::limx::mujoco_decode_driver_result(r40, 40u, st, bl, sq)) return 0;
+    return (st == 0u && bl == 16u && sq == 7u) ? 1 : 0;
+}
+@end
+#endif

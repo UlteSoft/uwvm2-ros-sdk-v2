@@ -1,5 +1,5 @@
 /** Read-only projections of motoros2_interfaces/ErrorInfo. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["u32", 1, 0], // number
@@ -8,6 +8,8 @@ const fields = [
     ["i32", 1, 0], // datetime_sec
     ["u32", 1, 0], // datetime_nanosec
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
 
 /** Read number from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_number(data) {

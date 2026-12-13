@@ -1,4 +1,6 @@
-//! ROSv2 capability imports generated from src/abi/contract.json.
+//! ROSv2 capability imports and safe slice wrappers generated from src/abi/contract.json.
+
+pub const RecordResult = struct { status: u32, written: usize, capability: u64 = 0 };
 
 const raw = struct {
     extern "uwvm_ros_v2" fn @"abi"() u32;
@@ -7,11 +9,14 @@ const raw = struct {
     extern "uwvm_ros_v2" fn @"capability.revoke"(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64) u32;
 };
 
-/// abi. Returns major 2 only when explicitly exposed; errors encoded in same i32 result.
+/// abi. ABI discovery returns the constant major version 2 to a bound caller by default. The host may
+/// deny the call (13) or hide the import. Reading the version does not enroll a caller, prepare a
+/// provider or consume a resource grant.
 /// The deployment must expose abi to the immediate caller.
 /// Call from the guest bound to this import. This signature has no guest memory operands.
 /// Result. The major ABI number (2) on success. The same i32 carries a scene status on failure.
 pub const abi = raw.@"abi";
+pub inline fn abiVersion() u32 { return raw.abi(); }
 
 /// capability.close. Close capability handle without resetting budgets or resource lifetime.
 /// The caller must be an enrolled member of the handle's environment with capability.close exposed.
@@ -20,6 +25,7 @@ pub const abi = raw.@"abi";
 /// Result. Zero retires the handle. BAD_HANDLE (9) identifies an unknown or already closed handle in
 /// the authorized environment.
 pub const close = raw.@"capability.close";
+pub inline fn closeRecord(id: u64) u32 { return raw.@"capability.close"(id); }
 
 /// capability.open. Exact existing alias; no grant creation or upgrade; undelivered handle rolled back.
 /// The caller must belong to an environment that exposes capability.open and grants the exact, live
@@ -35,6 +41,13 @@ pub const close = raw.@"capability.close";
 /// return INVALID (22). Failed delivery rolls back the unpublished handle. An absent or revoked alias
 /// returns DENIED (13).
 pub const open = raw.@"capability.open";
+pub fn openSlice(alias_bytes: []const u8, memory: u32) RecordResult {
+    var dummy = [_]u8{0};
+    var handle: u64 = 0;
+    const ap: u64 = @intFromPtr(if (alias_bytes.len == 0) &dummy[0] else &alias_bytes[0]);
+    const st = raw.@"capability.open"(memory, ap, alias_bytes.len, @intFromPtr(&handle));
+    return .{ .status = st, .written = 8, .capability = if (st == 0) handle else 0 };
+}
 
 /// capability.revoke. Permanently revoke exactly the carrier capability grant. The target must equal
 /// the carrier capability, the exact grant must contain capability.revoke and the import must be
@@ -67,3 +80,11 @@ pub const open = raw.@"capability.open";
 /// required capacity or minimum in the length slot. Other limits may return 90 before a useful size is
 /// available.
 pub const revoke = raw.@"capability.revoke";
+pub fn revokeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    var dummy = [_]u8{0};
+    var written: u64 = 0;
+    const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+    const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+    const st = raw.@"capability.revoke"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    return .{ .status = st, .written = @intCast(written), .capability = 0 };
+}

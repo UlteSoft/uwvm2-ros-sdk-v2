@@ -5,4 +5,569 @@ use warnings;
 our $MODULE = "uwvm_ros_v2";
 our %STATUS = (SUCCESS => 0, IO => 5, BAD_HANDLE => 9, AGAIN => 11, NO_MEMORY => 12, DENIED => 13, CONFLICT => 17, INVALID => 22, TOO_LARGE => 90, UNSUPPORTED => 95, TIMEOUT => 110, CANCELLED => 125);
 our @OPERATIONS = ("abi", "action.cancel", "action.cancel.set", "action.describe", "action.open", "action.respond", "action.submit", "action.take", "artifact.abort", "artifact.append", "artifact.begin", "artifact.commit", "artifact.describe", "artifact.open", "artifact.publish", "artifact.read", "artifact.receipt", "artifact.remove", "artifact.status", "bridge.create", "bridge.describe", "bridge.start", "bridge.stop", "buffer.create", "buffer.describe", "buffer.read", "buffer.seal", "buffer.write", "capability.close", "capability.open", "capability.revoke", "clock.create", "clock.read", "clock.update", "communication.open.cancel", "communication.open.take", "context.describe", "context.open", "context.shutdown", "control.open", "control.result", "control.sample", "control.stop", "control.submit", "device.describe", "device.open", "device.result", "device.stop", "device.submit", "diagnostic.read", "driver.connect", "driver.describe", "driver.disconnect", "driver.result", "driver.submit", "event.stream.close", "event.stream.open", "event.stream.poll", "graph.snapshot", "graph.watch", "guard.create", "guard.take", "guard.trigger", "lifecycle.open", "lifecycle.respond", "lifecycle.state", "lifecycle.submit", "lifecycle.take", "lifecycle.transitions", "log.emit", "media.close", "media.open", "media.submit", "media.take", "model.cancel", "model.describe", "model.open", "model.submit", "model.take", "module.call.acknowledge", "module.call.cancel", "module.call.respond", "module.call.result", "module.call.submit", "module.call.take", "module.describe", "module.exports", "module.group", "module.importers", "module.imports", "module.permission.report", "node.describe", "node.open", "parameter.declare", "parameter.describe", "parameter.exists", "parameter.get", "parameter.list", "parameter.open", "parameter.respond", "parameter.search", "parameter.set", "parameter.set.atomic", "parameter.take", "parameter.undeclare", "permission.report", "proposal.accept", "proposal.capture", "proposal.publish", "proposal.read", "qos.acknowledgements.wait", "qos.describe", "qos.liveliness.assert", "recording.append", "recording.checkpoint", "recording.open", "recording.stop", "replay.open", "replay.read", "replay.seek", "request.describe", "request.release", "resource.close", "sensor.describe", "sensor.open", "sensor.take", "service.abandon", "service.acknowledge", "service.available", "service.describe", "service.open", "service.release", "service.reserve", "service.respond", "service.submit", "service.take", "timer.cancel", "timer.create", "timer.reset", "timer.take", "topic.acknowledge", "topic.describe", "topic.open", "topic.publish", "topic.release", "topic.reserve", "topic.take", "transform.available", "transform.cancel", "transform.clear", "transform.lookup", "transform.open", "transform.publish", "transform.submit", "transform.take", "transform.velocity", "type.describe", "vm.describe", "wait.acknowledge", "wait.add", "wait.create", "wait.poll", "wait.remove");
+our $DOMAIN_COUNT = 38;
+our $OPERATION_COUNT = 163;
+our $STATUS_COUNT = 12;
+our $SCHEMA_COUNT = 87;
+our $DOMAINS_CSV = ",action,artifact,bridge,buffer,capability,clock,communication,context,control,device,diagnostic,driver,event,graph,guard,lifecycle,log,media,model,module_call,modules,node,parameter,permission,proposal,qos,recording,replay,request,resource,sensor,service,timer,topic,transform,types,vm,wait,";
+our $OPERATIONS_CSV = ",abi,action.cancel,action.cancel.set,action.describe,action.open,action.respond,action.submit,action.take,artifact.abort,artifact.append,artifact.begin,artifact.commit,artifact.describe,artifact.open,artifact.publish,artifact.read,artifact.receipt,artifact.remove,artifact.status,bridge.create,bridge.describe,bridge.start,bridge.stop,buffer.create,buffer.describe,buffer.read,buffer.seal,buffer.write,capability.close,capability.open,capability.revoke,clock.create,clock.read,clock.update,communication.open.cancel,communication.open.take,context.describe,context.open,context.shutdown,control.open,control.result,control.sample,control.stop,control.submit,device.describe,device.open,device.result,device.stop,device.submit,diagnostic.read,driver.connect,driver.describe,driver.disconnect,driver.result,driver.submit,event.stream.close,event.stream.open,event.stream.poll,graph.snapshot,graph.watch,guard.create,guard.take,guard.trigger,lifecycle.open,lifecycle.respond,lifecycle.state,lifecycle.submit,lifecycle.take,lifecycle.transitions,log.emit,media.close,media.open,media.submit,media.take,model.cancel,model.describe,model.open,model.submit,model.take,module.call.acknowledge,module.call.cancel,module.call.respond,module.call.result,module.call.submit,module.call.take,module.describe,module.exports,module.group,module.importers,module.imports,module.permission.report,node.describe,node.open,parameter.declare,parameter.describe,parameter.exists,parameter.get,parameter.list,parameter.open,parameter.respond,parameter.search,parameter.set,parameter.set.atomic,parameter.take,parameter.undeclare,permission.report,proposal.accept,proposal.capture,proposal.publish,proposal.read,qos.acknowledgements.wait,qos.describe,qos.liveliness.assert,recording.append,recording.checkpoint,recording.open,recording.stop,replay.open,replay.read,replay.seek,request.describe,request.release,resource.close,sensor.describe,sensor.open,sensor.take,service.abandon,service.acknowledge,service.available,service.describe,service.open,service.release,service.reserve,service.respond,service.submit,service.take,timer.cancel,timer.create,timer.reset,timer.take,topic.acknowledge,topic.describe,topic.open,topic.publish,topic.release,topic.reserve,topic.take,transform.available,transform.cancel,transform.clear,transform.lookup,transform.open,transform.publish,transform.submit,transform.take,transform.velocity,type.describe,vm.describe,wait.acknowledge,wait.add,wait.create,wait.poll,wait.remove,";
+our $SCHEMAS_CSV = ",action_cancel_item,action_cancel_response,action_cancel_selection,action_endpoint_state,action_event,action_goal_info,action_response,artifact_commit,artifact_member,bridge_binding,bridge_description,bridge_request,buffer_layout,buffer_ref,capacity,command,communication_creation_receipt,component_binding,component_description,component_request,control_opening,control_source,controller_ref,cycle_sample,delivery,delivery_reservation,device_description,diagnostic_counter,diagnostic_page,endpoint_info,endpoint_qos_profile,endpoint_request,event_record,execution_evidence,goal,inference,lifecycle_state,log_location,log_receipt,log_stamp,media_delivery,media_frame,media_plane,message,metadata,numeric_range,object_info,object_ref,observation,page,parameter_decision,parameter_descriptor,parameter_event,parameter_item,parameter_transaction,parameter_value,permission_page,permission_row,profile,proposal,proposal_capture_source,proposal_captured_buffer,provider_feature,qos_info,quaternion,ready_record,receipt,recording_buffer_item,recording_item,recording_message,recording_object,recording_receipt,replay_item,request_key,reservation_ref,resource_ref,sensor_state,source_ref,stamp,transform,transform_query,transition,vector,velocity,velocity_query,version_ref,watchdog_description,";
+our %DOMAIN_OPS = ('action' => ['action.cancel', 'action.cancel.set', 'action.describe', 'action.open', 'action.respond', 'action.submit', 'action.take'], 'artifact' => ['artifact.abort', 'artifact.append', 'artifact.begin', 'artifact.commit', 'artifact.describe', 'artifact.open', 'artifact.publish', 'artifact.read', 'artifact.receipt', 'artifact.remove', 'artifact.status'], 'bridge' => ['bridge.create', 'bridge.describe', 'bridge.start', 'bridge.stop'], 'buffer' => ['buffer.create', 'buffer.describe', 'buffer.read', 'buffer.seal', 'buffer.write'], 'capability' => ['abi', 'capability.close', 'capability.open', 'capability.revoke'], 'clock' => ['clock.create', 'clock.read', 'clock.update'], 'communication' => ['communication.open.cancel', 'communication.open.take'], 'context' => ['context.describe', 'context.open', 'context.shutdown'], 'control' => ['control.open', 'control.result', 'control.sample', 'control.stop', 'control.submit'], 'device' => ['device.describe', 'device.open', 'device.result', 'device.stop', 'device.submit'], 'diagnostic' => ['diagnostic.read'], 'driver' => ['driver.connect', 'driver.describe', 'driver.disconnect', 'driver.result', 'driver.submit'], 'event' => ['event.stream.close', 'event.stream.open', 'event.stream.poll'], 'graph' => ['graph.snapshot', 'graph.watch'], 'guard' => ['guard.create', 'guard.take', 'guard.trigger'], 'lifecycle' => ['lifecycle.open', 'lifecycle.respond', 'lifecycle.state', 'lifecycle.submit', 'lifecycle.take', 'lifecycle.transitions'], 'log' => ['log.emit'], 'media' => ['media.close', 'media.open', 'media.submit', 'media.take'], 'model' => ['model.cancel', 'model.describe', 'model.open', 'model.submit', 'model.take'], 'module_call' => ['module.call.acknowledge', 'module.call.cancel', 'module.call.respond', 'module.call.result', 'module.call.submit', 'module.call.take'], 'modules' => ['module.describe', 'module.exports', 'module.group', 'module.importers', 'module.imports', 'module.permission.report'], 'node' => ['node.describe', 'node.open'], 'parameter' => ['parameter.declare', 'parameter.describe', 'parameter.exists', 'parameter.get', 'parameter.list', 'parameter.open', 'parameter.respond', 'parameter.search', 'parameter.set', 'parameter.set.atomic', 'parameter.take', 'parameter.undeclare'], 'permission' => ['permission.report'], 'proposal' => ['proposal.accept', 'proposal.capture', 'proposal.publish', 'proposal.read'], 'qos' => ['qos.acknowledgements.wait', 'qos.describe', 'qos.liveliness.assert'], 'recording' => ['recording.append', 'recording.checkpoint', 'recording.open', 'recording.stop'], 'replay' => ['replay.open', 'replay.read', 'replay.seek'], 'request' => ['request.describe', 'request.release'], 'resource' => ['resource.close'], 'sensor' => ['sensor.describe', 'sensor.open', 'sensor.take'], 'service' => ['service.abandon', 'service.acknowledge', 'service.available', 'service.describe', 'service.open', 'service.release', 'service.reserve', 'service.respond', 'service.submit', 'service.take'], 'timer' => ['timer.cancel', 'timer.create', 'timer.reset', 'timer.take'], 'topic' => ['topic.acknowledge', 'topic.describe', 'topic.open', 'topic.publish', 'topic.release', 'topic.reserve', 'topic.take'], 'transform' => ['transform.available', 'transform.cancel', 'transform.clear', 'transform.lookup', 'transform.open', 'transform.publish', 'transform.submit', 'transform.take', 'transform.velocity'], 'types' => ['type.describe'], 'vm' => ['vm.describe'], 'wait' => ['wait.acknowledge', 'wait.add', 'wait.create', 'wait.poll', 'wait.remove']);
+our %SCHEMA_FIELD_COUNTS = ('action_cancel_item' => 5, 'action_cancel_response' => 1, 'action_cancel_selection' => 1, 'action_endpoint_state' => 9, 'action_event' => 4, 'action_goal_info' => 9, 'action_response' => 5, 'artifact_commit' => 5, 'artifact_member' => 3, 'bridge_binding' => 3, 'bridge_description' => 8, 'bridge_request' => 2, 'buffer_layout' => 7, 'buffer_ref' => 2, 'capacity' => 3, 'command' => 9, 'communication_creation_receipt' => 6, 'component_binding' => 2, 'component_description' => 10, 'component_request' => 4, 'control_opening' => 4, 'control_source' => 3, 'controller_ref' => 2, 'cycle_sample' => 8, 'delivery' => 4, 'delivery_reservation' => 6, 'device_description' => 13, 'diagnostic_counter' => 4, 'diagnostic_page' => 3, 'endpoint_info' => 7, 'endpoint_qos_profile' => 2, 'endpoint_request' => 7, 'event_record' => 7, 'execution_evidence' => 5, 'goal' => 2, 'inference' => 7, 'lifecycle_state' => 3, 'log_location' => 3, 'log_receipt' => 6, 'log_stamp' => 3, 'media_delivery' => 5, 'media_frame' => 8, 'media_plane' => 4, 'message' => 3, 'metadata' => 7, 'numeric_range' => 2, 'object_info' => 7, 'object_ref' => 3, 'observation' => 5, 'page' => 3, 'parameter_decision' => 3, 'parameter_descriptor' => 7, 'parameter_event' => 6, 'parameter_item' => 2, 'parameter_transaction' => 4, 'parameter_value' => 13, 'permission_page' => 5, 'permission_row' => 4, 'profile' => 2, 'proposal' => 5, 'proposal_capture_source' => 4, 'proposal_captured_buffer' => 2, 'provider_feature' => 3, 'qos_info' => 3, 'quaternion' => 4, 'ready_record' => 4, 'receipt' => 5, 'recording_buffer_item' => 8, 'recording_item' => 4, 'recording_message' => 5, 'recording_object' => 4, 'recording_receipt' => 6, 'replay_item' => 4, 'request_key' => 2, 'reservation_ref' => 4, 'resource_ref' => 2, 'sensor_state' => 26, 'source_ref' => 2, 'stamp' => 3, 'transform' => 6, 'transform_query' => 5, 'transition' => 4, 'vector' => 3, 'velocity' => 4, 'velocity_query' => 7, 'version_ref' => 3, 'watchdog_description' => 7);
+our $CARRIER;
+sub set_carrier { $CARRIER = shift; }
+sub call_record { my ($op, $cap, $req) = @_; return $CARRIER ? $CARRIER->($op, $cap // 0, $req // '') : (95, ''); }
+sub domain_op_count { my ($d) = @_; return exists($DOMAIN_OPS{$d}) ? scalar(@{$DOMAIN_OPS{$d}}) : 0; }
+sub domain_operations { my ($d) = @_; return exists($DOMAIN_OPS{$d}) ? @{$DOMAIN_OPS{$d}} : (); }
+sub schema_field_count { my ($s) = @_; return $SCHEMA_FIELD_COUNTS{$s} // 0; }
+package UwRosV2::Domain::Action;
+sub cancel { my ($cap, $req) = @_; return UwRosV2::call_record('action.cancel', $cap, $req); }
+sub cancel_set { my ($cap, $req) = @_; return UwRosV2::call_record('action.cancel.set', $cap, $req); }
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('action.describe', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('action.open', $cap, $req); }
+sub respond { my ($cap, $req) = @_; return UwRosV2::call_record('action.respond', $cap, $req); }
+sub submit { my ($cap, $req) = @_; return UwRosV2::call_record('action.submit', $cap, $req); }
+sub take { my ($cap, $req) = @_; return UwRosV2::call_record('action.take', $cap, $req); }
+package UwRosV2::Domain::Artifact;
+sub abort { my ($cap, $req) = @_; return UwRosV2::call_record('artifact.abort', $cap, $req); }
+sub append { my ($cap, $req) = @_; return UwRosV2::call_record('artifact.append', $cap, $req); }
+sub begin { my ($cap, $req) = @_; return UwRosV2::call_record('artifact.begin', $cap, $req); }
+sub commit { my ($cap, $req) = @_; return UwRosV2::call_record('artifact.commit', $cap, $req); }
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('artifact.describe', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('artifact.open', $cap, $req); }
+sub publish { my ($cap, $req) = @_; return UwRosV2::call_record('artifact.publish', $cap, $req); }
+sub read { my ($cap, $req) = @_; return UwRosV2::call_record('artifact.read', $cap, $req); }
+sub receipt { my ($cap, $req) = @_; return UwRosV2::call_record('artifact.receipt', $cap, $req); }
+sub remove { my ($cap, $req) = @_; return UwRosV2::call_record('artifact.remove', $cap, $req); }
+sub status { my ($cap, $req) = @_; return UwRosV2::call_record('artifact.status', $cap, $req); }
+package UwRosV2::Domain::Bridge;
+sub create { my ($cap, $req) = @_; return UwRosV2::call_record('bridge.create', $cap, $req); }
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('bridge.describe', $cap, $req); }
+sub start { my ($cap, $req) = @_; return UwRosV2::call_record('bridge.start', $cap, $req); }
+sub stop { my ($cap, $req) = @_; return UwRosV2::call_record('bridge.stop', $cap, $req); }
+package UwRosV2::Domain::Buffer;
+sub create { my ($cap, $req) = @_; return UwRosV2::call_record('buffer.create', $cap, $req); }
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('buffer.describe', $cap, $req); }
+sub read { my ($cap, $req) = @_; return UwRosV2::call_record('buffer.read', $cap, $req); }
+sub seal { my ($cap, $req) = @_; return UwRosV2::call_record('buffer.seal', $cap, $req); }
+sub write { my ($cap, $req) = @_; return UwRosV2::call_record('buffer.write', $cap, $req); }
+package UwRosV2::Domain::Capability;
+sub abi { my ($cap, $req) = @_; return UwRosV2::call_record('abi', $cap, $req); }
+sub close { my ($cap, $req) = @_; return UwRosV2::call_record('capability.close', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('capability.open', $cap, $req); }
+sub revoke { my ($cap, $req) = @_; return UwRosV2::call_record('capability.revoke', $cap, $req); }
+package UwRosV2::Domain::Clock;
+sub create { my ($cap, $req) = @_; return UwRosV2::call_record('clock.create', $cap, $req); }
+sub read { my ($cap, $req) = @_; return UwRosV2::call_record('clock.read', $cap, $req); }
+sub update { my ($cap, $req) = @_; return UwRosV2::call_record('clock.update', $cap, $req); }
+package UwRosV2::Domain::Communication;
+sub open_cancel { my ($cap, $req) = @_; return UwRosV2::call_record('communication.open.cancel', $cap, $req); }
+sub open_take { my ($cap, $req) = @_; return UwRosV2::call_record('communication.open.take', $cap, $req); }
+package UwRosV2::Domain::Context;
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('context.describe', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('context.open', $cap, $req); }
+sub shutdown { my ($cap, $req) = @_; return UwRosV2::call_record('context.shutdown', $cap, $req); }
+package UwRosV2::Domain::Control;
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('control.open', $cap, $req); }
+sub result { my ($cap, $req) = @_; return UwRosV2::call_record('control.result', $cap, $req); }
+sub sample { my ($cap, $req) = @_; return UwRosV2::call_record('control.sample', $cap, $req); }
+sub stop { my ($cap, $req) = @_; return UwRosV2::call_record('control.stop', $cap, $req); }
+sub submit { my ($cap, $req) = @_; return UwRosV2::call_record('control.submit', $cap, $req); }
+package UwRosV2::Domain::Device;
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('device.describe', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('device.open', $cap, $req); }
+sub result { my ($cap, $req) = @_; return UwRosV2::call_record('device.result', $cap, $req); }
+sub stop { my ($cap, $req) = @_; return UwRosV2::call_record('device.stop', $cap, $req); }
+sub submit { my ($cap, $req) = @_; return UwRosV2::call_record('device.submit', $cap, $req); }
+package UwRosV2::Domain::Diagnostic;
+sub read { my ($cap, $req) = @_; return UwRosV2::call_record('diagnostic.read', $cap, $req); }
+package UwRosV2::Domain::Driver;
+sub connect { my ($cap, $req) = @_; return UwRosV2::call_record('driver.connect', $cap, $req); }
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('driver.describe', $cap, $req); }
+sub disconnect { my ($cap, $req) = @_; return UwRosV2::call_record('driver.disconnect', $cap, $req); }
+sub result { my ($cap, $req) = @_; return UwRosV2::call_record('driver.result', $cap, $req); }
+sub submit { my ($cap, $req) = @_; return UwRosV2::call_record('driver.submit', $cap, $req); }
+package UwRosV2::Domain::Event;
+sub stream_close { my ($cap, $req) = @_; return UwRosV2::call_record('event.stream.close', $cap, $req); }
+sub stream_open { my ($cap, $req) = @_; return UwRosV2::call_record('event.stream.open', $cap, $req); }
+sub stream_poll { my ($cap, $req) = @_; return UwRosV2::call_record('event.stream.poll', $cap, $req); }
+package UwRosV2::Domain::Graph;
+sub snapshot { my ($cap, $req) = @_; return UwRosV2::call_record('graph.snapshot', $cap, $req); }
+sub watch { my ($cap, $req) = @_; return UwRosV2::call_record('graph.watch', $cap, $req); }
+package UwRosV2::Domain::Guard;
+sub create { my ($cap, $req) = @_; return UwRosV2::call_record('guard.create', $cap, $req); }
+sub take { my ($cap, $req) = @_; return UwRosV2::call_record('guard.take', $cap, $req); }
+sub trigger { my ($cap, $req) = @_; return UwRosV2::call_record('guard.trigger', $cap, $req); }
+package UwRosV2::Domain::Lifecycle;
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('lifecycle.open', $cap, $req); }
+sub respond { my ($cap, $req) = @_; return UwRosV2::call_record('lifecycle.respond', $cap, $req); }
+sub state { my ($cap, $req) = @_; return UwRosV2::call_record('lifecycle.state', $cap, $req); }
+sub submit { my ($cap, $req) = @_; return UwRosV2::call_record('lifecycle.submit', $cap, $req); }
+sub take { my ($cap, $req) = @_; return UwRosV2::call_record('lifecycle.take', $cap, $req); }
+sub transitions { my ($cap, $req) = @_; return UwRosV2::call_record('lifecycle.transitions', $cap, $req); }
+package UwRosV2::Domain::Log;
+sub emit { my ($cap, $req) = @_; return UwRosV2::call_record('log.emit', $cap, $req); }
+package UwRosV2::Domain::Media;
+sub close { my ($cap, $req) = @_; return UwRosV2::call_record('media.close', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('media.open', $cap, $req); }
+sub submit { my ($cap, $req) = @_; return UwRosV2::call_record('media.submit', $cap, $req); }
+sub take { my ($cap, $req) = @_; return UwRosV2::call_record('media.take', $cap, $req); }
+package UwRosV2::Domain::Model;
+sub cancel { my ($cap, $req) = @_; return UwRosV2::call_record('model.cancel', $cap, $req); }
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('model.describe', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('model.open', $cap, $req); }
+sub submit { my ($cap, $req) = @_; return UwRosV2::call_record('model.submit', $cap, $req); }
+sub take { my ($cap, $req) = @_; return UwRosV2::call_record('model.take', $cap, $req); }
+package UwRosV2::Domain::ModuleCall;
+sub acknowledge { my ($cap, $req) = @_; return UwRosV2::call_record('module.call.acknowledge', $cap, $req); }
+sub cancel { my ($cap, $req) = @_; return UwRosV2::call_record('module.call.cancel', $cap, $req); }
+sub respond { my ($cap, $req) = @_; return UwRosV2::call_record('module.call.respond', $cap, $req); }
+sub result { my ($cap, $req) = @_; return UwRosV2::call_record('module.call.result', $cap, $req); }
+sub submit { my ($cap, $req) = @_; return UwRosV2::call_record('module.call.submit', $cap, $req); }
+sub take { my ($cap, $req) = @_; return UwRosV2::call_record('module.call.take', $cap, $req); }
+package UwRosV2::Domain::Modules;
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('module.describe', $cap, $req); }
+sub exports { my ($cap, $req) = @_; return UwRosV2::call_record('module.exports', $cap, $req); }
+sub group { my ($cap, $req) = @_; return UwRosV2::call_record('module.group', $cap, $req); }
+sub importers { my ($cap, $req) = @_; return UwRosV2::call_record('module.importers', $cap, $req); }
+sub imports { my ($cap, $req) = @_; return UwRosV2::call_record('module.imports', $cap, $req); }
+sub permission_report { my ($cap, $req) = @_; return UwRosV2::call_record('module.permission.report', $cap, $req); }
+package UwRosV2::Domain::Node;
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('node.describe', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('node.open', $cap, $req); }
+package UwRosV2::Domain::Parameter;
+sub declare { my ($cap, $req) = @_; return UwRosV2::call_record('parameter.declare', $cap, $req); }
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('parameter.describe', $cap, $req); }
+sub exists { my ($cap, $req) = @_; return UwRosV2::call_record('parameter.exists', $cap, $req); }
+sub get { my ($cap, $req) = @_; return UwRosV2::call_record('parameter.get', $cap, $req); }
+sub list { my ($cap, $req) = @_; return UwRosV2::call_record('parameter.list', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('parameter.open', $cap, $req); }
+sub respond { my ($cap, $req) = @_; return UwRosV2::call_record('parameter.respond', $cap, $req); }
+sub search { my ($cap, $req) = @_; return UwRosV2::call_record('parameter.search', $cap, $req); }
+sub set { my ($cap, $req) = @_; return UwRosV2::call_record('parameter.set', $cap, $req); }
+sub set_atomic { my ($cap, $req) = @_; return UwRosV2::call_record('parameter.set.atomic', $cap, $req); }
+sub take { my ($cap, $req) = @_; return UwRosV2::call_record('parameter.take', $cap, $req); }
+sub undeclare { my ($cap, $req) = @_; return UwRosV2::call_record('parameter.undeclare', $cap, $req); }
+package UwRosV2::Domain::Permission;
+sub report { my ($cap, $req) = @_; return UwRosV2::call_record('permission.report', $cap, $req); }
+package UwRosV2::Domain::Proposal;
+sub accept { my ($cap, $req) = @_; return UwRosV2::call_record('proposal.accept', $cap, $req); }
+sub capture { my ($cap, $req) = @_; return UwRosV2::call_record('proposal.capture', $cap, $req); }
+sub publish { my ($cap, $req) = @_; return UwRosV2::call_record('proposal.publish', $cap, $req); }
+sub read { my ($cap, $req) = @_; return UwRosV2::call_record('proposal.read', $cap, $req); }
+package UwRosV2::Domain::Qos;
+sub acknowledgements_wait { my ($cap, $req) = @_; return UwRosV2::call_record('qos.acknowledgements.wait', $cap, $req); }
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('qos.describe', $cap, $req); }
+sub liveliness_assert { my ($cap, $req) = @_; return UwRosV2::call_record('qos.liveliness.assert', $cap, $req); }
+package UwRosV2::Domain::Recording;
+sub append { my ($cap, $req) = @_; return UwRosV2::call_record('recording.append', $cap, $req); }
+sub checkpoint { my ($cap, $req) = @_; return UwRosV2::call_record('recording.checkpoint', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('recording.open', $cap, $req); }
+sub stop { my ($cap, $req) = @_; return UwRosV2::call_record('recording.stop', $cap, $req); }
+package UwRosV2::Domain::Replay;
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('replay.open', $cap, $req); }
+sub read { my ($cap, $req) = @_; return UwRosV2::call_record('replay.read', $cap, $req); }
+sub seek { my ($cap, $req) = @_; return UwRosV2::call_record('replay.seek', $cap, $req); }
+package UwRosV2::Domain::Request;
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('request.describe', $cap, $req); }
+sub release { my ($cap, $req) = @_; return UwRosV2::call_record('request.release', $cap, $req); }
+package UwRosV2::Domain::Resource;
+sub close { my ($cap, $req) = @_; return UwRosV2::call_record('resource.close', $cap, $req); }
+package UwRosV2::Domain::Sensor;
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('sensor.describe', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('sensor.open', $cap, $req); }
+sub take { my ($cap, $req) = @_; return UwRosV2::call_record('sensor.take', $cap, $req); }
+package UwRosV2::Domain::Service;
+sub abandon { my ($cap, $req) = @_; return UwRosV2::call_record('service.abandon', $cap, $req); }
+sub acknowledge { my ($cap, $req) = @_; return UwRosV2::call_record('service.acknowledge', $cap, $req); }
+sub available { my ($cap, $req) = @_; return UwRosV2::call_record('service.available', $cap, $req); }
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('service.describe', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('service.open', $cap, $req); }
+sub release { my ($cap, $req) = @_; return UwRosV2::call_record('service.release', $cap, $req); }
+sub reserve { my ($cap, $req) = @_; return UwRosV2::call_record('service.reserve', $cap, $req); }
+sub respond { my ($cap, $req) = @_; return UwRosV2::call_record('service.respond', $cap, $req); }
+sub submit { my ($cap, $req) = @_; return UwRosV2::call_record('service.submit', $cap, $req); }
+sub take { my ($cap, $req) = @_; return UwRosV2::call_record('service.take', $cap, $req); }
+package UwRosV2::Domain::Timer;
+sub cancel { my ($cap, $req) = @_; return UwRosV2::call_record('timer.cancel', $cap, $req); }
+sub create { my ($cap, $req) = @_; return UwRosV2::call_record('timer.create', $cap, $req); }
+sub reset { my ($cap, $req) = @_; return UwRosV2::call_record('timer.reset', $cap, $req); }
+sub take { my ($cap, $req) = @_; return UwRosV2::call_record('timer.take', $cap, $req); }
+package UwRosV2::Domain::Topic;
+sub acknowledge { my ($cap, $req) = @_; return UwRosV2::call_record('topic.acknowledge', $cap, $req); }
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('topic.describe', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('topic.open', $cap, $req); }
+sub publish { my ($cap, $req) = @_; return UwRosV2::call_record('topic.publish', $cap, $req); }
+sub release { my ($cap, $req) = @_; return UwRosV2::call_record('topic.release', $cap, $req); }
+sub reserve { my ($cap, $req) = @_; return UwRosV2::call_record('topic.reserve', $cap, $req); }
+sub take { my ($cap, $req) = @_; return UwRosV2::call_record('topic.take', $cap, $req); }
+package UwRosV2::Domain::Transform;
+sub available { my ($cap, $req) = @_; return UwRosV2::call_record('transform.available', $cap, $req); }
+sub cancel { my ($cap, $req) = @_; return UwRosV2::call_record('transform.cancel', $cap, $req); }
+sub clear { my ($cap, $req) = @_; return UwRosV2::call_record('transform.clear', $cap, $req); }
+sub lookup { my ($cap, $req) = @_; return UwRosV2::call_record('transform.lookup', $cap, $req); }
+sub open { my ($cap, $req) = @_; return UwRosV2::call_record('transform.open', $cap, $req); }
+sub publish { my ($cap, $req) = @_; return UwRosV2::call_record('transform.publish', $cap, $req); }
+sub submit { my ($cap, $req) = @_; return UwRosV2::call_record('transform.submit', $cap, $req); }
+sub take { my ($cap, $req) = @_; return UwRosV2::call_record('transform.take', $cap, $req); }
+sub velocity { my ($cap, $req) = @_; return UwRosV2::call_record('transform.velocity', $cap, $req); }
+package UwRosV2::Domain::Types;
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('type.describe', $cap, $req); }
+package UwRosV2::Domain::Vm;
+sub describe { my ($cap, $req) = @_; return UwRosV2::call_record('vm.describe', $cap, $req); }
+package UwRosV2::Domain::Wait;
+sub acknowledge { my ($cap, $req) = @_; return UwRosV2::call_record('wait.acknowledge', $cap, $req); }
+sub add { my ($cap, $req) = @_; return UwRosV2::call_record('wait.add', $cap, $req); }
+sub create { my ($cap, $req) = @_; return UwRosV2::call_record('wait.create', $cap, $req); }
+sub poll { my ($cap, $req) = @_; return UwRosV2::call_record('wait.poll', $cap, $req); }
+sub remove { my ($cap, $req) = @_; return UwRosV2::call_record('wait.remove', $cap, $req); }
+package UwRosV2::Context;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'context', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('context.open', $self->{cap}, $req); }
+sub describe { my ($self, $req) = @_; return UwRosV2::call_record('context.describe', $self->{cap}, $req); }
+sub shutdown { my ($self, $req) = @_; return UwRosV2::call_record('context.shutdown', $self->{cap}, $req); }
+package UwRosV2::Node;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'node', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('node.open', $self->{cap}, $req); }
+sub describe { my ($self, $req) = @_; return UwRosV2::call_record('node.describe', $self->{cap}, $req); }
+sub graph_snapshot { my ($self, $req) = @_; return UwRosV2::call_record('graph.snapshot', $self->{cap}, $req); }
+sub permission_report { my ($self, $req) = @_; return UwRosV2::call_record('permission.report', $self->{cap}, $req); }
+package UwRosV2::Publisher;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'topic', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('topic.open', $self->{cap}, $req); }
+sub publish { my ($self, $req) = @_; return UwRosV2::call_record('topic.publish', $self->{cap}, $req); }
+sub describe { my ($self, $req) = @_; return UwRosV2::call_record('topic.describe', $self->{cap}, $req); }
+sub liveliness_assert { my ($self, $req) = @_; return UwRosV2::call_record('qos.liveliness.assert', $self->{cap}, $req); }
+package UwRosV2::Subscriber;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'topic', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('topic.open', $self->{cap}, $req); }
+sub take { my ($self, $req) = @_; return UwRosV2::call_record('topic.take', $self->{cap}, $req); }
+sub reserve { my ($self, $req) = @_; return UwRosV2::call_record('topic.reserve', $self->{cap}, $req); }
+sub acknowledge { my ($self, $req) = @_; return UwRosV2::call_record('topic.acknowledge', $self->{cap}, $req); }
+sub release { my ($self, $req) = @_; return UwRosV2::call_record('topic.release', $self->{cap}, $req); }
+sub describe { my ($self, $req) = @_; return UwRosV2::call_record('topic.describe', $self->{cap}, $req); }
+package UwRosV2::Service;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'service', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('service.open', $self->{cap}, $req); }
+sub submit { my ($self, $req) = @_; return UwRosV2::call_record('service.submit', $self->{cap}, $req); }
+sub take { my ($self, $req) = @_; return UwRosV2::call_record('service.take', $self->{cap}, $req); }
+sub respond { my ($self, $req) = @_; return UwRosV2::call_record('service.respond', $self->{cap}, $req); }
+sub reserve { my ($self, $req) = @_; return UwRosV2::call_record('service.reserve', $self->{cap}, $req); }
+sub acknowledge { my ($self, $req) = @_; return UwRosV2::call_record('service.acknowledge', $self->{cap}, $req); }
+sub release { my ($self, $req) = @_; return UwRosV2::call_record('service.release', $self->{cap}, $req); }
+sub abandon { my ($self, $req) = @_; return UwRosV2::call_record('service.abandon', $self->{cap}, $req); }
+sub available { my ($self, $req) = @_; return UwRosV2::call_record('service.available', $self->{cap}, $req); }
+sub describe { my ($self, $req) = @_; return UwRosV2::call_record('service.describe', $self->{cap}, $req); }
+package UwRosV2::Action;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'action', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('action.open', $self->{cap}, $req); }
+sub submit { my ($self, $req) = @_; return UwRosV2::call_record('action.submit', $self->{cap}, $req); }
+sub take { my ($self, $req) = @_; return UwRosV2::call_record('action.take', $self->{cap}, $req); }
+sub respond { my ($self, $req) = @_; return UwRosV2::call_record('action.respond', $self->{cap}, $req); }
+sub cancel { my ($self, $req) = @_; return UwRosV2::call_record('action.cancel', $self->{cap}, $req); }
+sub cancel_set { my ($self, $req) = @_; return UwRosV2::call_record('action.cancel.set', $self->{cap}, $req); }
+sub describe { my ($self, $req) = @_; return UwRosV2::call_record('action.describe', $self->{cap}, $req); }
+package UwRosV2::Parameter;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'parameter', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('parameter.open', $self->{cap}, $req); }
+sub declare { my ($self, $req) = @_; return UwRosV2::call_record('parameter.declare', $self->{cap}, $req); }
+sub undeclare { my ($self, $req) = @_; return UwRosV2::call_record('parameter.undeclare', $self->{cap}, $req); }
+sub exists { my ($self, $req) = @_; return UwRosV2::call_record('parameter.exists', $self->{cap}, $req); }
+sub get { my ($self, $req) = @_; return UwRosV2::call_record('parameter.get', $self->{cap}, $req); }
+sub set { my ($self, $req) = @_; return UwRosV2::call_record('parameter.set', $self->{cap}, $req); }
+sub set_atomic { my ($self, $req) = @_; return UwRosV2::call_record('parameter.set.atomic', $self->{cap}, $req); }
+sub list { my ($self, $req) = @_; return UwRosV2::call_record('parameter.list', $self->{cap}, $req); }
+sub search { my ($self, $req) = @_; return UwRosV2::call_record('parameter.search', $self->{cap}, $req); }
+sub take { my ($self, $req) = @_; return UwRosV2::call_record('parameter.take', $self->{cap}, $req); }
+sub respond { my ($self, $req) = @_; return UwRosV2::call_record('parameter.respond', $self->{cap}, $req); }
+sub describe { my ($self, $req) = @_; return UwRosV2::call_record('parameter.describe', $self->{cap}, $req); }
+package UwRosV2::TransformBuffer;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'transform', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('transform.open', $self->{cap}, $req); }
+sub publish { my ($self, $req) = @_; return UwRosV2::call_record('transform.publish', $self->{cap}, $req); }
+sub lookup { my ($self, $req) = @_; return UwRosV2::call_record('transform.lookup', $self->{cap}, $req); }
+sub velocity { my ($self, $req) = @_; return UwRosV2::call_record('transform.velocity', $self->{cap}, $req); }
+sub available { my ($self, $req) = @_; return UwRosV2::call_record('transform.available', $self->{cap}, $req); }
+sub submit { my ($self, $req) = @_; return UwRosV2::call_record('transform.submit', $self->{cap}, $req); }
+sub take { my ($self, $req) = @_; return UwRosV2::call_record('transform.take', $self->{cap}, $req); }
+sub cancel { my ($self, $req) = @_; return UwRosV2::call_record('transform.cancel', $self->{cap}, $req); }
+sub clear { my ($self, $req) = @_; return UwRosV2::call_record('transform.clear', $self->{cap}, $req); }
+package UwRosV2::Lifecycle;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'lifecycle', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('lifecycle.open', $self->{cap}, $req); }
+sub state { my ($self, $req) = @_; return UwRosV2::call_record('lifecycle.state', $self->{cap}, $req); }
+sub transitions { my ($self, $req) = @_; return UwRosV2::call_record('lifecycle.transitions', $self->{cap}, $req); }
+sub submit { my ($self, $req) = @_; return UwRosV2::call_record('lifecycle.submit', $self->{cap}, $req); }
+sub take { my ($self, $req) = @_; return UwRosV2::call_record('lifecycle.take', $self->{cap}, $req); }
+sub respond { my ($self, $req) = @_; return UwRosV2::call_record('lifecycle.respond', $self->{cap}, $req); }
+package UwRosV2::Clock;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'clock', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub create { my ($self, $req) = @_; return UwRosV2::call_record('clock.create', $self->{cap}, $req); }
+sub read { my ($self, $req) = @_; return UwRosV2::call_record('clock.read', $self->{cap}, $req); }
+sub update { my ($self, $req) = @_; return UwRosV2::call_record('clock.update', $self->{cap}, $req); }
+package UwRosV2::Timer;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'timer', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub create { my ($self, $req) = @_; return UwRosV2::call_record('timer.create', $self->{cap}, $req); }
+sub take { my ($self, $req) = @_; return UwRosV2::call_record('timer.take', $self->{cap}, $req); }
+sub reset { my ($self, $req) = @_; return UwRosV2::call_record('timer.reset', $self->{cap}, $req); }
+sub cancel { my ($self, $req) = @_; return UwRosV2::call_record('timer.cancel', $self->{cap}, $req); }
+package UwRosV2::Rate;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'wait', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub create { my ($self, $req) = @_; return UwRosV2::call_record('wait.create', $self->{cap}, $req); }
+sub add { my ($self, $req) = @_; return UwRosV2::call_record('wait.add', $self->{cap}, $req); }
+sub poll { my ($self, $req) = @_; return UwRosV2::call_record('wait.poll', $self->{cap}, $req); }
+sub acknowledge { my ($self, $req) = @_; return UwRosV2::call_record('wait.acknowledge', $self->{cap}, $req); }
+package UwRosV2::WaitSet;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'wait', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub create { my ($self, $req) = @_; return UwRosV2::call_record('wait.create', $self->{cap}, $req); }
+sub add { my ($self, $req) = @_; return UwRosV2::call_record('wait.add', $self->{cap}, $req); }
+sub remove { my ($self, $req) = @_; return UwRosV2::call_record('wait.remove', $self->{cap}, $req); }
+sub poll { my ($self, $req) = @_; return UwRosV2::call_record('wait.poll', $self->{cap}, $req); }
+sub acknowledge { my ($self, $req) = @_; return UwRosV2::call_record('wait.acknowledge', $self->{cap}, $req); }
+package UwRosV2::QoS;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'qos', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub describe { my ($self, $req) = @_; return UwRosV2::call_record('qos.describe', $self->{cap}, $req); }
+sub liveliness_assert { my ($self, $req) = @_; return UwRosV2::call_record('qos.liveliness.assert', $self->{cap}, $req); }
+sub acknowledgements_wait { my ($self, $req) = @_; return UwRosV2::call_record('qos.acknowledgements.wait', $self->{cap}, $req); }
+package UwRosV2::Logger;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'log', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub emit { my ($self, $req) = @_; return UwRosV2::call_record('log.emit', $self->{cap}, $req); }
+sub diagnostic_read { my ($self, $req) = @_; return UwRosV2::call_record('diagnostic.read', $self->{cap}, $req); }
+package UwRosV2::Control;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'control', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('control.open', $self->{cap}, $req); }
+sub submit { my ($self, $req) = @_; return UwRosV2::call_record('control.submit', $self->{cap}, $req); }
+sub sample { my ($self, $req) = @_; return UwRosV2::call_record('control.sample', $self->{cap}, $req); }
+sub result { my ($self, $req) = @_; return UwRosV2::call_record('control.result', $self->{cap}, $req); }
+sub stop { my ($self, $req) = @_; return UwRosV2::call_record('control.stop', $self->{cap}, $req); }
+package UwRosV2::Sensor;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'sensor', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('sensor.open', $self->{cap}, $req); }
+sub describe { my ($self, $req) = @_; return UwRosV2::call_record('sensor.describe', $self->{cap}, $req); }
+sub take { my ($self, $req) = @_; return UwRosV2::call_record('sensor.take', $self->{cap}, $req); }
+package UwRosV2::Device;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'device', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('device.open', $self->{cap}, $req); }
+sub describe { my ($self, $req) = @_; return UwRosV2::call_record('device.describe', $self->{cap}, $req); }
+sub submit { my ($self, $req) = @_; return UwRosV2::call_record('device.submit', $self->{cap}, $req); }
+sub result { my ($self, $req) = @_; return UwRosV2::call_record('device.result', $self->{cap}, $req); }
+sub stop { my ($self, $req) = @_; return UwRosV2::call_record('device.stop', $self->{cap}, $req); }
+package UwRosV2::Driver;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'driver', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub connect { my ($self, $req) = @_; return UwRosV2::call_record('driver.connect', $self->{cap}, $req); }
+sub describe { my ($self, $req) = @_; return UwRosV2::call_record('driver.describe', $self->{cap}, $req); }
+sub submit { my ($self, $req) = @_; return UwRosV2::call_record('driver.submit', $self->{cap}, $req); }
+sub result { my ($self, $req) = @_; return UwRosV2::call_record('driver.result', $self->{cap}, $req); }
+sub disconnect { my ($self, $req) = @_; return UwRosV2::call_record('driver.disconnect', $self->{cap}, $req); }
+package UwRosV2::Artifact;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'artifact', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('artifact.open', $self->{cap}, $req); }
+sub begin { my ($self, $req) = @_; return UwRosV2::call_record('artifact.begin', $self->{cap}, $req); }
+sub append { my ($self, $req) = @_; return UwRosV2::call_record('artifact.append', $self->{cap}, $req); }
+sub commit { my ($self, $req) = @_; return UwRosV2::call_record('artifact.commit', $self->{cap}, $req); }
+sub publish { my ($self, $req) = @_; return UwRosV2::call_record('artifact.publish', $self->{cap}, $req); }
+sub read { my ($self, $req) = @_; return UwRosV2::call_record('artifact.read', $self->{cap}, $req); }
+sub receipt { my ($self, $req) = @_; return UwRosV2::call_record('artifact.receipt', $self->{cap}, $req); }
+sub status { my ($self, $req) = @_; return UwRosV2::call_record('artifact.status', $self->{cap}, $req); }
+sub describe { my ($self, $req) = @_; return UwRosV2::call_record('artifact.describe', $self->{cap}, $req); }
+sub abort { my ($self, $req) = @_; return UwRosV2::call_record('artifact.abort', $self->{cap}, $req); }
+sub remove { my ($self, $req) = @_; return UwRosV2::call_record('artifact.remove', $self->{cap}, $req); }
+package UwRosV2::Recording;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'recording', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('recording.open', $self->{cap}, $req); }
+sub append { my ($self, $req) = @_; return UwRosV2::call_record('recording.append', $self->{cap}, $req); }
+sub checkpoint { my ($self, $req) = @_; return UwRosV2::call_record('recording.checkpoint', $self->{cap}, $req); }
+sub stop { my ($self, $req) = @_; return UwRosV2::call_record('recording.stop', $self->{cap}, $req); }
+package UwRosV2::Replay;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'replay', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub open { my ($self, $req) = @_; return UwRosV2::call_record('replay.open', $self->{cap}, $req); }
+sub read { my ($self, $req) = @_; return UwRosV2::call_record('replay.read', $self->{cap}, $req); }
+sub seek { my ($self, $req) = @_; return UwRosV2::call_record('replay.seek', $self->{cap}, $req); }
+package UwRosV2::ModuleCall;
+sub new { my ($pkg, $cap, $h) = @_; return bless { domain => 'module_call', cap => ($cap // 0), handle => ($h // 0), seq => 0 }, $pkg; }
+sub submit { my ($self, $req) = @_; return UwRosV2::call_record('module.call.submit', $self->{cap}, $req); }
+sub take { my ($self, $req) = @_; return UwRosV2::call_record('module.call.take', $self->{cap}, $req); }
+sub respond { my ($self, $req) = @_; return UwRosV2::call_record('module.call.respond', $self->{cap}, $req); }
+sub result { my ($self, $req) = @_; return UwRosV2::call_record('module.call.result', $self->{cap}, $req); }
+sub acknowledge { my ($self, $req) = @_; return UwRosV2::call_record('module.call.acknowledge', $self->{cap}, $req); }
+sub cancel { my ($self, $req) = @_; return UwRosV2::call_record('module.call.cancel', $self->{cap}, $req); }
+package UwRosV2;
+sub has_domain { my ($n) = @_; return defined($n) && length($n)>0 && index($n, ',') < 0 && index($DOMAINS_CSV, ",$n,") >= 0 ? 1 : 0; }
+sub has_operation { my ($n) = @_; return defined($n) && length($n)>0 && index($n, ',') < 0 && index($OPERATIONS_CSV, ",$n,") >= 0 ? 1 : 0; }
+sub has_schema { my ($n) = @_; return defined($n) && length($n)>0 && index($n, ',') < 0 && index($SCHEMAS_CSV, ",$n,") >= 0 ? 1 : 0; }
+sub tf2_compose {
+    my ($ap, $aq, $bp, $bq) = @_;
+    my ($px,$py,$pz) = @$bp; my ($ax,$ay,$az,$aw) = @$aq; my ($bx,$by,$bz,$bw) = @$bq;
+    my $cx = $ay*$pz - $az*$py + $aw*$px;
+    my $cy = $az*$px - $ax*$pz + $aw*$py;
+    my $cz = $ax*$py - $ay*$px + $aw*$pz;
+    return (
+        [$ap->[0]+$px+2.0*($ay*$cz-$az*$cy), $ap->[1]+$py+2.0*($az*$cx-$ax*$cz), $ap->[2]+$pz+2.0*($ax*$cy-$ay*$cx)],
+        [$aw*$bx+$ax*$bw+$ay*$bz-$az*$by, $aw*$by-$ax*$bz+$ay*$bw+$az*$bx, $aw*$bz+$ax*$by-$ay*$bx+$az*$bw, $aw*$bw-$ax*$bx-$ay*$by-$az*$bz]
+    );
+}
+sub _pack_i64_le {
+    my ($v) = @_;
+    my $out = "";
+    for my $i (0..7) {
+        my $q = int($v / 256);
+        my $b = $v - 256 * $q;
+        if ($b < 0) { $b += 256; $q -= 1; }
+        $out .= chr($b);
+        $v = $q;
+    }
+    return $out;
+}
+sub _valid_utf8 {
+    my ($b, $forbid_nul) = @_;
+    return 0 unless defined $b;
+    my $n = length($b);
+    my $i = 0;
+    while ($i < $n) {
+        my $b0 = ord(substr($b, $i, 1));
+        if ($b0 < 0x80) {
+            return 0 if $forbid_nul && $b0 == 0;
+            $i += 1; next;
+        }
+        if ($b0 >= 0xc2 && $b0 <= 0xdf) {
+            return 0 if $i + 2 > $n || (ord(substr($b, $i + 1, 1)) & 0xc0) != 0x80;
+            $i += 2; next;
+        }
+        if ($b0 >= 0xe0 && $b0 <= 0xef) {
+            return 0 if $i + 3 > $n;
+            my $b1 = ord(substr($b, $i + 1, 1));
+            my $b2 = ord(substr($b, $i + 2, 1));
+            return 0 if ($b1 & 0xc0) != 0x80 || ($b2 & 0xc0) != 0x80;
+            return 0 if ($b0 == 0xe0 && $b1 < 0xa0) || ($b0 == 0xed && $b1 > 0x9f);
+            $i += 3; next;
+        }
+        if ($b0 >= 0xf0 && $b0 <= 0xf4) {
+            return 0 if $i + 4 > $n;
+            my $b1 = ord(substr($b, $i + 1, 1));
+            my $b2 = ord(substr($b, $i + 2, 1));
+            my $b3 = ord(substr($b, $i + 3, 1));
+            return 0 if ($b1 & 0xc0) != 0x80 || ($b2 & 0xc0) != 0x80 || ($b3 & 0xc0) != 0x80;
+            return 0 if ($b0 == 0xf0 && $b1 < 0x90) || ($b0 == 0xf4 && $b1 > 0x8f);
+            $i += 4; next;
+        }
+        return 0;
+    }
+    return 1;
+}
+sub _to_utf8_raw {
+    my ($s, $forbid_nul) = @_;
+    return undef unless defined $s;
+    my $raw = "$s";
+    if (utf8::is_utf8($raw)) {
+        return undef unless utf8::valid($raw);
+        utf8::encode($raw);
+    }
+    return undef unless _valid_utf8($raw, $forbid_nul);
+    return $raw;
+}
+sub _cdr_check_tail {
+    my ($tail, $end, $total) = @_;
+    my $left = $total - $end;
+    my $exp_tail = (4 - (($end - 4) & 3)) & 3;
+    return $left <= 3 && $tail == $left && ($tail == 0 || $tail == $exp_tail) ? 1 : 0;
+}
+sub ros1_encode_string { my ($s) = @_; my $raw = _to_utf8_raw($s, 0); return undef unless defined $raw; return pack("V", length($raw)) . $raw; }
+sub ros1_decode_string {
+    my ($b) = @_;
+    return undef if !defined($b) || length($b) < 4;
+    my $n = unpack("V", substr($b, 0, 4));
+    return undef if $n != length($b) - 4;
+    my $s = substr($b, 4);
+    return undef unless _valid_utf8($s, 0);
+    return $s;
+}
+sub ros1_encode_twist { my ($l, $a) = @_; return pack("d<6", @$l, @$a); }
+sub ros1_decode_set_bool_req {
+    my ($b) = @_;
+    return undef if !defined($b) || length($b) != 1;
+    my $v = ord($b);
+    return undef if $v > 1;
+    return $v ? 1 : 0;
+}
+sub ros1_decode_set_bool_resp {
+    my ($b) = @_;
+    return () if !defined($b) || length($b) < 5;
+    my $ok = ord(substr($b, 0, 1));
+    return () if $ok > 1;
+    my $n = unpack("V", substr($b, 1, 4));
+    return () if $n != length($b) - 5;
+    my $s = substr($b, 5);
+    return () unless _valid_utf8($s, 0);
+    return ($ok ? 1 : 0, $s);
+}
+sub cdr1_encode_string {
+    my ($be, $s) = @_;
+    my $raw = _to_utf8_raw($s, 1);
+    return undef unless defined $raw;
+    return ($be?"\x00\x00\x00\x00":"\x00\x01\x00\x00") . pack($be?"N":"V", length($raw)+1) . $raw . "\x00";
+}
+sub cdr1_decode_string {
+    my ($b) = @_;
+    return undef if !defined($b) || length($b) < 9;
+    my ($h0,$h1,$h2,$h3) = unpack("C4", substr($b, 0, 4));
+    return undef if $h0 != 0 || $h1 > 1 || $h2 != 0 || $h3 > 3;
+    my $be = ($h1 == 0);
+    my $n = unpack($be ? "N" : "V", substr($b, 4, 4));
+    my $end = 8 + $n;
+    return undef if $n == 0 || $end > length($b) || ord(substr($b, $end - 1, 1)) != 0 || !_cdr_check_tail($h3, $end, length($b));
+    my $s = substr($b, 8, $n - 1);
+    return undef unless _valid_utf8($s, 1);
+    return $s;
+}
+sub cdr1_encode_twist { my ($be, $l, $a) = @_; return ($be?"\x00\x00\x00\x00":"\x00\x01\x00\x00") . pack($be?"d>6":"d<6", @$l, @$a); }
+sub cdr1_decode_twist {
+    my ($b) = @_;
+    return () if !defined($b) || length($b) != 52;
+    my ($h0,$h1,$h2,$h3) = unpack("C4", substr($b, 0, 4));
+    return () if $h0 != 0 || $h1 > 1 || $h2 != 0 || $h3 != 0;
+    my @v = unpack($h1 == 0 ? "d>6" : "d<6", substr($b, 4, 48));
+    return ([@v[0..2]], [@v[3..5]]);
+}
+sub cdr1_encode_add_two_ints_req {
+    my ($be, $a, $b) = @_;
+    my $ab = _pack_i64_le($a); my $bb = _pack_i64_le($b);
+    return ($be?"\x00\x00\x00\x00":"\x00\x01\x00\x00") . ($be ? reverse($ab).reverse($bb) : $ab.$bb);
+}
+sub _unpack_i64_raw {
+    my ($raw, $be) = @_;
+    my $u = unpack($be ? "Q>" : "Q<", $raw);
+    return $u >= (1 << 63) ? ($u - (1 << 63)) - (1 << 63) : $u;
+}
+sub cdr1_decode_add_two_ints_req {
+    my ($b) = @_;
+    return () if !defined($b) || length($b) != 20;
+    my ($h0,$h1,$h2,$h3) = unpack("C4", substr($b, 0, 4));
+    return () if $h0 != 0 || $h1 > 1 || $h2 != 0 || $h3 != 0;
+    my $be = ($h1 == 0);
+    return (_unpack_i64_raw(substr($b, 4, 8), $be), _unpack_i64_raw(substr($b, 12, 8), $be));
+}
+sub cdr1_decode_set_bool_req {
+    my ($b) = @_;
+    return undef if !defined($b);
+    my $len = length($b);
+    return undef if $len < 5;
+    my ($h0,$h1,$h2,$h3,$v) = unpack("C5", substr($b, 0, 5));
+    return undef if $h0 != 0 || $h1 > 1 || $h2 != 0;
+    my $ok_len = ($len == 5 && $h3 == 0) || ($len == 8 && ($h3 == 0 || $h3 == 3) && substr($b, 5, 3) eq "\x00\x00\x00");
+    return undef if !$ok_len || $v > 1;
+    return $v ? 1 : 0;
+}
+sub cdr1_decode_set_bool_resp {
+    my ($b) = @_;
+    return () if !defined($b) || length($b) < 13;
+    my ($h0,$h1,$h2,$h3,$ok,$p1,$p2,$p3) = unpack("C8", substr($b, 0, 8));
+    return () if $h0 != 0 || $h1 > 1 || $h2 != 0 || $h3 > 3 || $ok > 1 || $p1 != 0 || $p2 != 0 || $p3 != 0;
+    my $be = ($h1 == 0);
+    my $n = unpack($be ? "N" : "V", substr($b, 8, 4));
+    my $end = 12 + $n;
+    return () if $n == 0 || $end > length($b) || ord(substr($b, $end - 1, 1)) != 0 || !_cdr_check_tail($h3, $end, length($b));
+    my $s = substr($b, 12, $n - 1);
+    return () unless _valid_utf8($s, 1);
+    return ($ok ? 1 : 0, $s);
+}
 1;

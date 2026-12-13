@@ -1,5 +1,5 @@
 /** Read-only projections of grab_demo_msgs/GraspCandidate. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["i32", 1, 0], // header_stamp_sec
@@ -19,6 +19,8 @@ const fields = [
     ["f32", 1, 0], // confidence
     ["str", 1, 0], // object_class
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
 
 /** Read confidence from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_confidence(data) {

@@ -1,6 +1,6 @@
 {
   "id": "doosan",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.doosan.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -34,5 +34,178 @@
         "sha256": "e9d3a01151050c3f917427398a025fc73b1f74b0363b2af6624a57c92093b11f"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.doosan.v1",
+    "default_version": 65792,
+    "default_profile_id": 3011065143,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 15,
+    "wire_type_count": 356,
+    "official_record_count": 356,
+    "official_constant_count": 27,
+    "route_count": 3854,
+    "route_sample_count": 16,
+    "feedback_route_count": 302,
+    "command_route_count": 3552,
+    "rt_op_count": 0,
+    "native_method_count": 688,
+    "native_methods": [
+      "c/CheckNewFlange",
+      "c/PrintFParam",
+      "c/PrintUCParam",
+      "c/_CloseConnection",
+      "c/_ConfigCreateModbus",
+      "c/_ConfigCreateTCP",
+      "c/_ConfigCreateTool",
+      "c/_ConfigDeleteModbus",
+      "c/_ConfigDeleteTCP",
+      "c/_ConfigDeleteTool",
+      "c/_CreateRobotControl",
+      "c/_DestroyRobotControl",
+      "c/_GetCtrlBoxAnalogInput",
+      "c/_GetCtrlBoxDigitalInput",
+      "c/_GetCurrentPose",
+      "c/_GetCurrentSolutionSpace",
+      "c/_GetCurrentTCP",
+      "c/_GetCurrentTool",
+      "c/_GetLastAlarm",
+      "c/_GetLibraryVersion",
+      "c/_GetModbusValue",
+      "c/_GetProgramState",
+      "c/_GetRobotMode",
+      "c/_GetRobotSpeedMode",
+      "c/_GetRobotState",
+      "c/_GetRobotSystem",
+      "c/_GetSystemVersion",
+      "c/_GetToolDigitalInput",
+      "c/_Home",
+      "c/_Jog",
+      "c/_ManageAccessControl",
+      "c/_MoveB",
+      "c/_MoveBAsync",
+      "c/_MoveC",
+      "c/_MoveCAsync",
+      "c/_MoveJ",
+      "c/_MoveJAsync",
+      "c/_MoveJAsync_ex",
+      "c/_MoveJX",
+      "c/_MoveJXAsync",
+      "c/_MoveJXAsync_ex",
+      "c/_MoveJX_ex",
+      "c/_MoveJ_ex",
+      "c/_MoveL",
+      "c/_MoveLAsync",
+      "c/_MovePause",
+      "c/_MovePeriodic",
+      "c/_MovePeriodicAsync",
+      "c/_MoveResume",
+      "c/_MoveSJ",
+      "c/_MoveSJAsync",
+      "c/_MoveSJAsync_ex",
+      "c/_MoveSJ_ex",
+      "c/_MoveSX",
+      "c/_MoveSXAsync",
+      "c/_MoveSpiral",
+      "c/_MoveSpiralAsync",
+      "c/_MoveStop",
+      "c/_MoveWait",
+      "c/_MultiJog",
+      "c/_OpenConnection",
+      "c/_PlayDrlPause",
+      "c/_PlayDrlResume",
+      "c/_PlayDrlStart"
+    ],
+    "native_groups": [
+      "drfl"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 356,
+      "catalog_record_count": 356,
+      "cdr_record_count": 0,
+      "total_constants": 27,
+      "total_routes": 3854,
+      "services_count": 150,
+      "actions_count": 4,
+      "native_method_count": 688,
+      "rt_op_count": 0,
+      "native_groups": [
+        "drfl"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "m0609/scene.xml",
+      "joint": "joint_1",
+      "actuator": "",
+      "actuation": "actuator",
+      "nq": 6,
+      "nv": 6,
+      "nu": 6,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 10,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Doosan Robotics DRFL C++ / dsr_msgs ROS SDK",
+      "protocol": "DRFL Real-Time + ROS1/ROS2",
+      "dof": 6,
+      "control_hz": 1000,
+      "enums": [
+        "DR_STATE_INITIALIZING",
+        "DR_STATE_STANDBY",
+        "DR_STATE_MOVING",
+        "DR_STATE_SAFE_STOP",
+        "DR_CTRL_ACCESS_GRANTED",
+        "DR_MOVE_MODE_JOINT",
+        "DR_COMPLIANCE_ON",
+        "DR_TOOL_OUTPUT_ON"
+      ],
+      "records": [
+        "DoosanAccessModeCmd",
+        "DoosanMoveJRtCmd",
+        "DoosanForceControlCmd",
+        "DoosanMonitoringTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "DoosanAccessControlClient",
+          "method": "request_access_and_mode",
+          "record": "DoosanAccessModeCmd",
+          "route_kind": "command",
+          "upstream_api": "DRFL::manage_access_control / set_robot_mode"
+        },
+        {
+          "class": "DoosanRtMotionClient",
+          "method": "send_rt_servo_joint",
+          "record": "DoosanMoveJRtCmd",
+          "route_kind": "command",
+          "upstream_api": "DRFL::servoj_rt / movej"
+        },
+        {
+          "class": "DoosanForceComplianceClient",
+          "method": "configure_task_compliance",
+          "record": "DoosanForceControlCmd",
+          "route_kind": "command",
+          "upstream_api": "DRFL::task_compliance_ctrl / set_desired_force"
+        },
+        {
+          "class": "DoosanMonitoringTelemetryClient",
+          "method": "poll_monitoring_and_alarm",
+          "record": "DoosanMonitoringTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "DRFL::get_robot_state / dsr_msgs::LogAlarm"
+        }
+      ]
+    }
   }
 }

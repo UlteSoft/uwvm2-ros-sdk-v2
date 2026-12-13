@@ -1,30 +1,26 @@
-#include <uwrosv2/kinova/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0xd2, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x96, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x42, 0x00, 0x00, 0x29, 0x42,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { uint32_t v = 0;
-      if (!uwrosv2_kinova_read_feedback_id_identifier(buf, sz, &v) || v != 1234) __builtin_trap();
-      if (uwrosv2_kinova_read_feedback_id_identifier(buf, sz - 1, &v)) __builtin_trap(); }
-    { uint32_t v = 0;
-      if (!uwrosv2_kinova_read_jitter_comm(buf, sz, &v) || v != 150) __builtin_trap();
-      if (uwrosv2_kinova_read_jitter_comm(buf, sz - 1, &v)) __builtin_trap(); }
-    { float v = 0;
-      if (!uwrosv2_kinova_read_voltage(buf, sz, &v) || v != 47.5f) __builtin_trap();
-      if (uwrosv2_kinova_read_voltage(buf, sz - 1, &v)) __builtin_trap(); }
-    { float v = 0;
-      if (!uwrosv2_kinova_read_temperature_motor(buf, sz, &v) || v != 42.25f) __builtin_trap();
-      if (uwrosv2_kinova_read_temperature_motor(buf, sz - 1, &v)) __builtin_trap(); }
-}
+// Complete kinova Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/kinova/Robot.h>
+
 void _start(void) {
-    UWRObsKinova *obj = [UWRObsKinova create];
-    if (!obj || [UWRObsKinova sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsKinova *obsObj = [UWRObsKinova create];
+    if (!obsObj || [UWRObsKinova sampleSize] != 56u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotKinova hostVersion] != [UWRRobotKinova defaultVersion]) __builtin_trap();
+    if ([UWRRobotKinova hostProfile] != [UWRRobotKinova defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotKinova verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotKinova verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotKinova verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotKinova wireTypeCount] != 55u || [UWRRobotKinova officialRecordCount] != 55u || [UWRRobotKinova routeCount] != 11489u) __builtin_trap();
+    if ([UWRRobotKinova hasOfficialRecord:"action_msgs/msg/GoalInfo"] != 1) __builtin_trap();
+    if ([UWRRobotKinova hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoKinova hasNativeMethod:"ethcomm.Ethernet_Communication_BroadcastSendPacket"] != 1 || [UWRMujocoKinova hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotKinova verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoKinova verifyProtocol] != 1 || [UWRMujocoKinova submitBytes] != 288u) __builtin_trap();
+    if ([UWRKortexBaseConfigClient validateSample] != 1 || [UWRKortexBaseConfigClient configureServoingAndFaultsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRKortexBaseCyclicClient validateSample] != 1 || [UWRKortexBaseCyclicClient refreshCyclicActuatorCmdDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRKortexGripperClient validateSample] != 1 || [UWRKortexGripperClient sendGripperCommandDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRKortexFeedbackTelemetryClient validateSample] != 1 || [UWRKortexFeedbackTelemetryClient decodeActuatorCyclicFeedbackDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

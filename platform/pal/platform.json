@@ -1,6 +1,6 @@
 {
   "id": "pal",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.pal.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -28,5 +28,134 @@
         "sha256": "e255c9d5705957dfbcedbdb2c39c3c664c09479adf6bc9c6ea6959b9d1ddb9e2"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.pal.v1",
+    "default_version": 3840,
+    "default_profile_id": 3372065317,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 2,
+    "wire_type_count": 1,
+    "official_record_count": 18,
+    "official_constant_count": 13,
+    "route_count": 6,
+    "route_sample_count": 6,
+    "feedback_route_count": 2,
+    "command_route_count": 4,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "PlayMotionClient::sendGoal",
+      "PlayMotionClient::cancelMotion",
+      "PlayMotionClient::isMotionAvailable",
+      "ControllerManager::switchControllers",
+      "TorsoController::sendPositionGoal",
+      "ArmController::followJointTrajectory",
+      "GripperController::setGapWidth",
+      "HeadController::pointHeadAt",
+      "TtsActionClient::speakText",
+      "BatteryMonitor::getBatteryLevel",
+      "LedManager::setColourEffect",
+      "SafetyMonitor::getEmergencyStop",
+      "PlayMotionClient::listMotions",
+      "HeadController::getHeadPosition",
+      "GripperController::getGapWidth",
+      "BatteryMonitor::getPowerSource"
+    ],
+    "native_groups": [
+      "pal_device_msgs",
+      "play_motion_msgs",
+      "pal_interaction_msgs"
+    ],
+    "official_api": {
+      "source_kind": "official_vendor_and_ros_specs",
+      "total_records": 18,
+      "catalog_record_count": 18,
+      "cdr_record_count": 0,
+      "total_constants": 13,
+      "total_routes": 6,
+      "services_count": 2,
+      "actions_count": 2,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "pal_device_msgs",
+        "play_motion_msgs",
+        "pal_interaction_msgs"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene_motor.xml",
+      "joint": "arm_1_joint",
+      "actuator": "arm_1_joint_motor",
+      "actuation": "actuator",
+      "nq": 29,
+      "nv": 28,
+      "nu": 14,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 2,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "PAL Robotics TIAGo / TALOS SDK (pal_msgs + play_motion)",
+      "protocol": "ROS1 / ROS2 Control + play_motion2",
+      "dof": 14,
+      "control_hz": 200,
+      "enums": [
+        "PAL_CHARGE_FULL",
+        "PAL_CHARGE_HIGH",
+        "PAL_CHARGE_MEDIUM",
+        "PAL_CHARGE_LOW",
+        "PAL_MOTION_STOPPED",
+        "PAL_MOTION_ACTIVE",
+        "PAL_GRIPPER_OPEN",
+        "PAL_TTS_EN"
+      ],
+      "records": [
+        "PalPlayMotionModeCmd",
+        "PalWholeBodyJointCmd",
+        "PalGripperSpeechCmd",
+        "PalControllerTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "PalMotionManagerClient",
+          "method": "execute_play_motion_preset",
+          "record": "PalPlayMotionModeCmd",
+          "route_kind": "command",
+          "upstream_api": "play_motion2_msgs::action::PlayMotion2 / ControllerManager"
+        },
+        {
+          "class": "PalWholeBodyTrajClient",
+          "method": "send_torso_and_arm_goal",
+          "record": "PalWholeBodyJointCmd",
+          "route_kind": "command",
+          "upstream_api": "control_msgs::action::FollowJointTrajectory"
+        },
+        {
+          "class": "PalGripperTtsClient",
+          "method": "command_gripper_and_tts",
+          "record": "PalGripperSpeechCmd",
+          "route_kind": "command",
+          "upstream_api": "pal_interaction_msgs::action::Tts / GripperCommand"
+        },
+        {
+          "class": "PalDiagnosticsClient",
+          "method": "read_battery_and_diagnostics",
+          "record": "PalControllerTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "pal_device_msgs::msg::BatteryState"
+        }
+      ]
+    }
   }
 }

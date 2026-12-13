@@ -1,11 +1,17 @@
-set_project("deep_robotics-observation")
+-- deep_robotics objcpp robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("deep_robotics-objcpp-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("deep_robotics-observation")
+target("deep_robotics-objcpp-robot")
     set_kind("binary")
-    set_language("objcpp")
-    set_ros_platform("deep_robotics")
-    set_wros_profile({std = "c++17"})
+    set_wros_language("objcpp")
+    set_wros_platform("deep_robotics")
+    set_wros_std("c++17")
     add_files("main.mm")
+    set_wros_test_queries("platform-extension")
     add_wros_tests("int", "aot")
 target_end()

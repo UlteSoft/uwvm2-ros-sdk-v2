@@ -1,19 +1,19 @@
-#include <uwrosv2/trossen/Observation.hh>
-static const volatile uint8_t sample_le[] = {
-    0x02, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x6a, 0x6f, 0x69, 0x6e,
-    0x74, 0x30, 0x06, 0x00, 0x00, 0x00, 0x6a, 0x6f, 0x69, 0x6e, 0x74, 0x31,
-    0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x29, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { int32_t v = 0;
-      if (!uwrosv2::trossen::read_temps(buf, sz, 1, v) || v != 41) __builtin_trap();
-      if (uwrosv2::trossen::read_temps(buf, sz - 1, 1, v)) __builtin_trap(); }
-}
+// Complete trossen Objective-C++ example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/trossen/Robot.hh>
+
 extern "C" void _start(void) {
-    UWRObsTrossenCpp *obj = [UWRObsTrossenCpp create];
-    if (!obj || [UWRObsTrossenCpp ready] != 1u) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    UWRObsTrossenCpp *obsObj = [UWRObsTrossenCpp create];
+    if (!obsObj || [UWRObsTrossenCpp ready] != 1u) __builtin_trap();
+    if ([UWRRobotTrossenCpp hostVersion] != [UWRRobotTrossenCpp defaultVersion]) __builtin_trap();
+    if ([UWRRobotTrossenCpp hostProfile] != [UWRRobotTrossenCpp defaultProfileId]) __builtin_trap();
+    if ([UWRRobotTrossenCpp wireTypeCount] != 1u || [UWRRobotTrossenCpp officialRecordCount] != 19u || [UWRRobotTrossenCpp routeCount] != 6u) __builtin_trap();
+    if ([UWRRobotTrossenCpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoTrossenCpp hasNativeMethod:"InterbotixManipulatorXS::start_robot"] != 1 || [UWRMujocoTrossenCpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotTrossenCpp verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRRobotTrossenCpp verifyAll] != 1 || [UWRMujocoTrossenCpp verifyProtocol] != 1 || [UWRMujocoTrossenCpp submitBytes] != 288u) __builtin_trap();
+    if ([UWRInterbotixModeConfigClientCpp validateRoundTrip] != 1 || [UWRInterbotixModeConfigClientCpp setOperatingModeAndTorqueDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRInterbotixJointGroupClientCpp validateRoundTrip] != 1 || [UWRInterbotixJointGroupClientCpp publishJointGroupCommandDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRInterbotixGripperPwmClientCpp validateRoundTrip] != 1 || [UWRInterbotixGripperPwmClientCpp actuateGripperPwmDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRInterbotixArmTelemetryClientCpp validateRoundTrip] != 1 || [UWRInterbotixArmTelemetryClientCpp readJointTempsAndLoadsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

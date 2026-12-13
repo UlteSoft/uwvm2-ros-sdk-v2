@@ -1,29 +1,26 @@
-#include <uwrosv2/leju/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x6e, 0xbe, 0x00, 0x00, 0xcc, 0xf7, 0xff, 0xff, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x41, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0xfd, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { uint32_t v = 0;
-      if (!uwrosv2_leju_read_voltage(buf, sz, &v) || v != 48750) __builtin_trap();
-      if (uwrosv2_leju_read_voltage(buf, sz - 1, &v)) __builtin_trap(); }
-    { int32_t v = 0;
-      if (!uwrosv2_leju_read_current(buf, sz, &v) || v != -2100) __builtin_trap();
-      if (uwrosv2_leju_read_current(buf, sz - 1, &v)) __builtin_trap(); }
-    { uint8_t v = 0;
-      if (!uwrosv2_leju_read_percentage(buf, sz, &v) || v != 65) __builtin_trap();
-      if (uwrosv2_leju_read_percentage(buf, sz - 1, &v)) __builtin_trap(); }
-    { int16_t v = 0;
-      if (!uwrosv2_leju_read_temperatures(buf, sz, 1, &v) || v != -3) __builtin_trap();
-      if (uwrosv2_leju_read_temperatures(buf, sz - 1, 1, &v)) __builtin_trap(); }
-}
+// Complete leju Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/leju/Robot.h>
+
 void _start(void) {
-    UWRObsLeju *obj = [UWRObsLeju create];
-    if (!obj || [UWRObsLeju sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsLeju *obsObj = [UWRObsLeju create];
+    if (!obsObj || [UWRObsLeju sampleSize] != 44u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotLeju hostVersion] != [UWRRobotLeju defaultVersion]) __builtin_trap();
+    if ([UWRRobotLeju hostProfile] != [UWRRobotLeju defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotLeju verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotLeju verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotLeju verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotLeju wireTypeCount] != 1u || [UWRRobotLeju officialRecordCount] != 17u || [UWRRobotLeju routeCount] != 6u) __builtin_trap();
+    if ([UWRRobotLeju hasOfficialRecord:"kuavo_msgs/BatteryInfo"] != 1) __builtin_trap();
+    if ([UWRRobotLeju hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoLeju hasNativeMethod:"KuavoRobot::init"] != 1 || [UWRMujocoLeju hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotLeju verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoLeju verifyProtocol] != 1 || [UWRMujocoLeju submitBytes] != 288u) __builtin_trap();
+    if ([UWRKuavoPhaseLifecycleClient validateSample] != 1 || [UWRKuavoPhaseLifecycleClient changeGaitPhaseAndArmModeDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRKuavoWholeBodyMotionClient validateSample] != 1 || [UWRKuavoWholeBodyMotionClient publishWholeBodyCmdDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRKuavoDexHandHeadClient validateSample] != 1 || [UWRKuavoDexHandHeadClient controlDexHandAndHeadDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRKuavoHumanoidTelemetryClient validateSample] != 1 || [UWRKuavoHumanoidTelemetryClient readBatteryAndSensorsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

@@ -37,3 +37,11 @@ pub fn read_status(data: &[u8]) -> Option<i8> {
     let bits = reader::project(data, 1, LAYOUT, 0, 0)?;
     Some(bits as i8)
 }
+
+#[allow(dead_code)]
+pub(crate) fn project_batch_obs(data: &[u8], reqs: &[(usize, usize)], results: &mut [u64]) -> bool {
+    reader::project_batch(data, 1, LAYOUT, reqs, results)
+}
+
+pub mod robot;
+pub use robot::*;

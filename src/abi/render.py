@@ -140,6 +140,6 @@ def render(contract):
         "//! The slice-based API uses memory zero. The ffi modules take an explicit memory index and 64-bit offsets.\n"
         "//! Exchange operations can retain and erase guest storage. See their individual safety contracts.\n"
         "mod base;\npub use base::{Capability, Error, Resource, Result};\npub use capability::abi;\n"
-        "pub mod status;\npub mod wire;\n" + "\n".join(f"pub mod {domain};" for domain in sorted(domains)))
+        "pub mod status;\npub mod universal;\npub mod wire;\n" + "\n".join(f"pub mod {domain};" for domain in sorted(domains)))
     return {p: f"// {MARKER}. Edit its input or renderer to update this file.\n{body.rstrip()}\n"
             for p, body in outputs.items()}

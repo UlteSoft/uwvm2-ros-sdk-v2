@@ -16,13 +16,14 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from model import Record  # noqa: E402
 from all_languages_platform import UNITREE_BMS_SPEC  # noqa: E402
+from official_domain_specs import PLATFORM_DOMAIN_SPECS  # noqa: E402
 
 SDK_ROOT = HERE.parents[1]
 UWVM_ROS_ROOT = Path("/home/macromodel/Documents/src/uwvm2-ros")
 SCENE_DIR = UWVM_ROS_ROOT / "src/uwvm2/imported/ros/scene"
 DEPLOYER_REMAINING = Path("/home/macromodel/Documents/src/wros-deployer/src/remaining_routes.rs")
 IN_CGROUP = UWVM_ROS_ROOT / "tools/ros_scene/in_existing_cgroup.py"
-SCRATCH_ROOT = UWVM_ROS_ROOT / ".tmp/u2rosv2-wros-audit/scratch_extract"
+SCRATCH_ROOT = SDK_ROOT / ".tmp/wros_verify/scratch_extract"
 
 ALL_NON_GENERIC = (
     "abb",
@@ -585,23 +586,33 @@ def sha256_endpoint(endpoint_name: str, type_name: str, req_type: str, resp_type
 
 def parse_remaining_routes():
     if not DEPLOYER_REMAINING.is_file():
-        return {}
+        return {"by_plat": {}, "by_digest": {}}
     text = DEPLOYER_REMAINING.read_text(encoding="utf-8")
     by_plat = {}
+    by_digest = {}
     pat = re.compile(
-        r'RemainingRoute\s*\{\s*platform:\s*"([^"]+)",\s*endpoint:\s*"([^"]+)",\s*role:\s*(\d+),\s*'
-        r'request_id:\s*([^,]+),\s*response_id:\s*([^,]+),\s*motion:\s*(true|false),\s*method:\s*(-?\d+)'
+        r'Route\s*\{\s*key:\s*"([^"]+)",\s*operation:\s*"([^"]+)",\s*digest:\s*\[([^\]]+)\]\s*\}'
     )
     for m in pat.finditer(text):
-        plat, ep, role, _, _, motion, method = m.groups()
-        # Match digest computed by route digest in remaining_routes.rs: check exact formula below.
-        by_plat.setdefault(plat, []).append({
+        key, op, dig_csv = m.groups()
+        parts = key.split(":", 2)
+        ver_tag = parts[0] if len(parts) > 0 else ""
+        verb = parts[1] if len(parts) > 1 else "call"
+        ep = parts[2] if len(parts) > 2 else key
+        plat = op.split(".", 1)[0]
+        dig_bytes = bytes(int(x.strip()) for x in dig_csv.split(",") if x.strip())
+        dig_hex = dig_bytes.hex()
+        entry = {
+            "key": key,
+            "operation": op,
+            "version_tag": ver_tag,
+            "verb": verb,
             "endpoint": ep,
-            "role": int(role),
-            "motion": motion == "true",
-            "method": int(method),
-        })
-    return by_plat
+            "digest_hex": dig_hex,
+        }
+        by_plat.setdefault(plat, []).append(entry)
+        by_digest[dig_hex] = entry
+    return {"by_plat": by_plat, "by_digest": by_digest}
 
 
 def resolve_catalog_names(plat: str) -> tuple[dict[int, str], dict[str, dict]]:
@@ -617,10 +628,13 @@ def resolve_catalog_names(plat: str) -> tuple[dict[int, str], dict[str, dict]]:
     if cat_file.is_file():
         cat = json.loads(cat_file.read_bytes())
         default_rel = cat.get("default")
-        rel_data = cat.get("releases", {}).get(default_rel, {})
-        for rec_name in rel_data.get("records", {}):
-            for cand in (rec_name, rec_name.replace("/msg/", "/"), rec_name.replace("/srv/", "/")):
-                type_names.setdefault(fnv1a_32(cand), rec_name)
+        releases = cat.get("releases", {})
+        ordered_rels = [default_rel] + [r for r in sorted(releases) if r != default_rel]
+        for rel_name in ordered_rels:
+            rel_data = releases.get(rel_name, {})
+            for rec_name in rel_data.get("records", {}):
+                for cand in (rec_name, rec_name.replace("/msg/", "/"), rec_name.replace("/srv/", "/")):
+                    type_names.setdefault(fnv1a_32(cand), rec_name)
 
     routes_file = pdir / "routes.json"
     if routes_file.is_file():
@@ -645,6 +659,609 @@ def resolve_catalog_names(plat: str) -> tuple[dict[int, str], dict[str, dict]]:
                     for cand in (t, t.replace("/msg/", "/"), t.replace("/srv/", "/")):
                         type_names.setdefault(fnv1a_32(cand), t)
     return type_names, route_meta
+
+
+def parse_franka_rt_operations() -> list[dict]:
+    """Extract all VM-registered Franka RT compute/validate entries from platform_franka_rt.inc."""
+    rt_inc = SCENE_DIR / "platform_franka_rt.inc"
+    entries: list[dict] = []
+    if not rt_inc.is_file():
+        return entries
+    op_names = {
+        1: "lowpass_filter",
+        2: "elbow_sign_validate",
+        3: "homogeneous_pose_validate",
+        4: "gripper_motion_latch",
+        5: "rate_limit_7dof",
+    }
+    cur_tid = None
+    prof_cnt = 0
+    for line in rt_inc.read_text(encoding="utf-8").splitlines():
+        m_tid = re.match(r"case\s+0x([0-9a-fA-F]+)u:\s*switch\(profile\)", line.strip())
+        if m_tid:
+            cur_tid = int(m_tid.group(1), 16)
+            prof_cnt = 0
+            continue
+        if cur_tid is not None:
+            prof_cnt += len(re.findall(r"case\s+0x[0-9a-fA-F]+u:", line))
+            m_ret = re.search(r"return\s*\{(\d+)u,(\d+)u,(\d+)u\};", line)
+            if m_ret:
+                op_id, in_sz, out_sz = int(m_ret.group(1)), int(m_ret.group(2)), int(m_ret.group(3))
+                entries.append({
+                    "type_id": cur_tid,
+                    "type_hex": f"0x{cur_tid:08x}",
+                    "op_kind": op_id,
+                    "op_name": op_names.get(op_id, f"rt_op_{op_id}"),
+                    "input_size": in_sz,
+                    "output_size": out_sz,
+                    "profile_count": prof_cnt,
+                })
+                cur_tid = None
+    return entries
+
+
+def _estimate_catalog_min_bytes(records_map: dict, rec_name: str, ros_mode: int, seen=None) -> int:
+    if seen is None:
+        seen = set()
+    if rec_name in seen or rec_name not in records_map:
+        return 0
+    seen = seen | {rec_name}
+    spec = records_map[rec_name]
+    if not isinstance(spec, dict):
+        return 0
+    fields = spec.get("fields", [])
+    widths = {
+        "bool": 1, "char": 1, "byte": 1, "octet": 1, "int8": 1, "uint8": 1,
+        "i8": 1, "u8": 1, "int16": 2, "uint16": 2, "i16": 2, "u16": 2,
+        "int32": 4, "uint32": 4, "i32": 4, "u32": 4, "float32": 4, "f32": 4,
+        "int64": 8, "uint64": 8, "i64": 8, "u64": 8, "float64": 8, "f64": 8,
+        "time": 8, "duration": 8,
+    }
+    total = 0
+    for f in fields:
+        if not isinstance(f, (list, tuple)) or len(f) < 2:
+            continue
+        if len(f) == 5 and isinstance(f[2], int):
+            # Protobuf descriptor [name, number, wire_kind, label, type_name]
+            continue
+        ftype = str(f[1])
+        repeat = int(f[2]) if len(f) >= 3 and isinstance(f[2], int) else 1
+        if repeat < 0:
+            total += 4
+            continue
+        count = max(1, repeat)
+        if ftype in ("string", "wstring", "str"):
+            total += (5 if ros_mode != 1 else 4) * count
+        elif ftype in widths:
+            total += widths[ftype] * count
+        else:
+            total += _estimate_catalog_min_bytes(records_map, ftype, ros_mode, seen) * count
+    return total
+
+
+def extract_official_api(plat: str, wire_types: list[dict], obs_entry: dict, routes_summary: dict, rt_ops: list[dict]) -> dict:
+    """Extract 100% official record, constant, fingerprint, RT, and native API metadata for `plat`."""
+    pdir = SDK_ROOT / "platform" / plat
+    records: list[dict] = []
+    constants: list[dict] = []
+    native_groups: list[str] = []
+    extracted_native_methods: list[str] = []
+    native_method_count = 0
+    services_count = 0
+    actions_count = 0
+    source_kind = "vm_wire_and_observation"
+    cdr_record_count = 0
+    catalog_record_count = 0
+
+    if plat == "abb":
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("abb_ros1_schema", SDK_ROOT / "src/platform/abb/ros1_schema.py")
+        abb_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(abb_mod)
+        gen_spec = importlib.util.spec_from_file_location("abb_generate_ros1", SDK_ROOT / "src/platform/abb/generate_ros1.py")
+        abb_recs = abb_mod.load()
+        hashes = abb_mod.fingerprints(abb_recs)
+        prim_w = {"bool": 1, "uint8": 1, "uint16": 2, "uint32": 4, "float32": 4, "float64": 8, "time": 8, "string": 4}
+        min_sizes: dict[str, int] = {}
+        for r in abb_recs:
+            sz = 0
+            for f in r.fields:
+                sz += 4 if f.array else prim_w.get(f.type, min_sizes.get(f.type, 0))
+            min_sizes[r.qualified] = sz
+            ident_key = f"{r.package}/{r.service or r.name}"
+            kind = "msg" if not r.service else ("srv_req" if r.name.endswith("Request") else "srv_resp")
+            records.append({
+                "name": r.qualified,
+                "id": fnv1a_32(r.qualified),
+                "fields": len(r.fields),
+                "min_bytes": sz,
+                "kind": kind,
+                "hash": hashes.get(ident_key, ""),
+            })
+            for c in r.constants:
+                constants.append({"record": r.qualified, "name": c.name, "type": c.type, "value": str(c.value)})
+        services_count = sum(1 for r in abb_recs if r.name.endswith("Request"))
+        seen_abb_recs = {r["name"] for r in records}
+        seen_abb_consts = {(c["record"], c["name"]) for c in constants}
+        abb_up = SDK_ROOT / "src/platform/abb/upstream"
+        for pr in sorted(abb_up.rglob("*.proto")):
+            ptxt = re.sub(r"/\*.*?\*/", "", pr.read_text(encoding="utf-8", errors="ignore"), flags=re.S)
+            ptxt = re.sub(r"//[^\n]*", "", ptxt)
+            pkg_m = re.search(r"^\s*package\s+([\w.]+)\s*;", ptxt, re.M)
+            pkg = pkg_m.group(1) if pkg_m else pr.stem
+            stack = []
+            for tm in re.finditer(r"(message|enum)\s+(\w+)\s*\{|\}", ptxt):
+                if tm.group(0) == "}":
+                    if stack:
+                        kind_p, qn, start_pos = stack.pop()
+                        body = ptxt[start_pos:tm.start()]
+                        depth, top_chars = 0, []
+                        for ch in body:
+                            if ch == "{":
+                                depth += 1
+                            elif ch == "}":
+                                depth -= 1
+                            elif depth == 0:
+                                top_chars.append(ch)
+                        top_txt = "".join(top_chars)
+                        rec_name = f"abb_proto/{pkg}.{qn}"
+                        if kind_p == "message" and rec_name not in seen_abb_recs:
+                            fields_p = [
+                                ln.strip() for ln in top_txt.split(";")
+                                if "=" in ln and not ln.strip().startswith(("option ", "reserved "))
+                            ]
+                            seen_abb_recs.add(rec_name)
+                            records.append({
+                                "name": rec_name,
+                                "id": fnv1a_32(rec_name),
+                                "fields": len(fields_p),
+                                "min_bytes": 2,
+                                "kind": "proto",
+                                "hash": f"proto:{pkg}.{qn}",
+                            })
+                        elif kind_p == "enum":
+                            for en, ev in re.findall(r"\b(\w+)\s*=\s*(-?\d+)\s*;", top_txt):
+                                if (rec_name, en) not in seen_abb_consts:
+                                    seen_abb_consts.add((rec_name, en))
+                                    constants.append({"record": rec_name, "name": en, "type": "int32", "value": str(ev)})
+                else:
+                    kind_p, bname = tm.group(1), tm.group(2)
+                    parent = stack[-1][1] if stack else ""
+                    qn = f"{parent}.{bname}" if parent else bname
+                    stack.append((kind_p, qn, tm.end()))
+
+        cpp_methods = set()
+        skip_kw = {
+            "if", "for", "while", "switch", "return", "catch", "sizeof", "alignof",
+            "static_assert", "decltype", "typedef", "using", "operator",
+        }
+        for hdr in sorted(abb_up.rglob("*.h")):
+            htxt = re.sub(r"/\*.*?\*/", "", hdr.read_text(encoding="utf-8", errors="ignore"), flags=re.S)
+            htxt = re.sub(r"//[^\n]*", "", htxt)
+            for cls_m in re.finditer(r"\bclass\s+(?:[A-Z_]+\s+)?(\w+)\s*(?::[^{]*)?\{", htxt):
+                cname = cls_m.group(1)
+                if cname in ("provides", "can", "methods", "for", "assumes", "representing"):
+                    continue
+                depth, idx_h = 1, cls_m.end()
+                while idx_h < len(htxt) and depth > 0:
+                    if htxt[idx_h] == "{":
+                        depth += 1
+                    elif htxt[idx_h] == "}":
+                        depth -= 1
+                    idx_h += 1
+                cbody = htxt[cls_m.end():idx_h - 1]
+                sec_parts = re.split(r"\b(public|protected|private)\s*:", cbody)
+                for si in range(1, len(sec_parts), 2):
+                    if sec_parts[si] != "public":
+                        continue
+                    pub = sec_parts[si + 1]
+                    for fm in re.finditer(
+                        r"(?:^|[;\n}])\s*(?:virtual\s+|inline\s+|static\s+|const\s+|explicit\s+)*"
+                        r"(?:[\w:<>&*\s]+\s+)?(\w+)\s*\([^;{)]*\)\s*(?:const\s*)?(?:noexcept\s*)?"
+                        r"(?:override\s*)?(?:=\s*(?:0|default|delete)\s*)?(?:;|(?:\{))",
+                        pub,
+                    ):
+                        fn = fm.group(1)
+                        if fn not in skip_kw and fn != cname and not fn.startswith(("~", "k_")):
+                            cpp_methods.add(f"{cname}::{fn}")
+        extracted_native_methods.extend(sorted(cpp_methods))
+        native_method_count = len(cpp_methods)
+        native_groups = [
+            "std_msgs", "abb_egm_msgs", "abb_rapid_msgs", "abb_rapid_sm_addin_msgs", "abb_robot_msgs",
+            "abb_libegm", "abb_librws", "abb_egm_rws_managers", "abb_robot_driver",
+        ]
+        source_kind = "ros1_genmsg_70_proto_cpp"
+
+    elif plat == "unitree":
+        unitree_src = SDK_ROOT / "src/platform/unitree/upstream/ros2"
+        prim_w = {"bool": 1, "int8": 1, "uint8": 1, "int16": 2, "uint16": 2, "int32": 4, "uint32": 4,
+                  "float32": 4, "float64": 8, "int64": 8, "uint64": 8, "string": 5}
+        raw_schemas: dict[str, tuple[str, list[tuple[str, int | None, str]]]] = {}
+        for pkg_dir in sorted(unitree_src.glob("unitree_*")):
+            native_groups.append(pkg_dir.name)
+            for msg_path in sorted((pkg_dir / "msg").glob("*.msg")):
+                rows = []
+                for line in msg_path.read_text(encoding="utf-8").splitlines():
+                    clean = line.partition("#")[0].strip()
+                    if not clean:
+                        continue
+                    m = re.fullmatch(r"(\w+(?:\[\d*\])?)\s+(\w+)", clean)
+                    if not m:
+                        m2 = re.fullmatch(r"(\w+)(?:\[(\d*)\])?\s+(\w+)", clean)
+                        if not m2:
+                            continue
+                        kind, cnt, fname = m2.groups()
+                    else:
+                        full_t, fname = m.groups()
+                        m2 = re.fullmatch(r"(\w+)(?:\[(\d*)\])?", full_t)
+                        kind, cnt = m2.groups()
+                    rows.append((kind, int(cnt) if cnt else (0 if cnt == "" else None), fname))
+                qname = f"{pkg_dir.name}/msg/{msg_path.stem}"
+                raw_schemas[qname] = (pkg_dir.name, rows)
+
+        def est_u_size(qn: str, seen=None) -> int:
+            if seen is None:
+                seen = set()
+            if qn in seen or qn not in raw_schemas:
+                return 0
+            seen = seen | {qn}
+            pkg_n, rows = raw_schemas[qn]
+            tot = 0
+            for kind, cnt, _ in rows:
+                if cnt == 0:
+                    tot += 4
+                    continue
+                rep = cnt if cnt is not None else 1
+                if kind in prim_w:
+                    tot += prim_w[kind] * rep
+                else:
+                    sub = est_u_size(f"{pkg_n}/msg/{kind}", seen)
+                    tot += sub * rep
+            return tot
+
+        for qname in sorted(raw_schemas):
+            pkg_n, rows = raw_schemas[qname]
+            records.append({
+                "name": qname,
+                "id": fnv1a_32(qname),
+                "fields": len(rows),
+                "min_bytes": 4 + est_u_size(qname),
+                "kind": "msg",
+                "hash": f"xcdr1_le:{qname}",
+            })
+        constants = [
+            {"record": "unitree_go/msg/LowState", "name": "LOW_STATE_CDR_BYTES", "type": "uint32", "value": str(est_u_size("unitree_go/msg/LowState") + 4 if "unitree_go/msg/LowState" in raw_schemas else 1180)},
+            {"record": "unitree_go/msg/BmsState", "name": "BMS_STATE_BODY_BYTES", "type": "uint32", "value": "44"},
+            {"record": "unitree_go/msg/MotorState", "name": "MOTOR_COUNT", "type": "uint32", "value": "20"},
+            {"record": "unitree_hg/msg/LowState", "name": "HG_LOW_STATE_CDR_BYTES", "type": "uint32", "value": str(est_u_size("unitree_hg/msg/LowState") + 4 if "unitree_hg/msg/LowState" in raw_schemas else 2484)},
+        ]
+        source_kind = "ros2_xcdr1_43"
+
+    elif plat == "universal_robots":
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("ur_gen_cdr", SDK_ROOT / "src/platform/universal_robots/generate_cdr.py")
+        ur_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ur_mod)
+        msgs, _ = ur_mod.read_inputs()
+        w_map = {"int8": 1, "uint8": 1, "uint32": 4, "uint64": 8, "string": 5}
+        for m in msgs:
+            sz = 4 + sum(w_map.get(f[0], 4) for f in m.fields)
+            records.append({
+                "name": m.datatype,
+                "id": fnv1a_32(m.datatype),
+                "fields": len(m.fields),
+                "min_bytes": sz,
+                "kind": "msg",
+                "hash": f"xcdr1:{m.datatype}",
+            })
+            for ck, cf, cv in m.constants:
+                constants.append({"record": m.datatype, "name": cf, "type": ck, "value": str(cv)})
+        cdr_record_count = len(msgs)
+        seen_ur_recs = {r["name"] for r in records}
+        seen_ur_consts = {(c["record"], c["name"]) for c in constants}
+        ur_up = SDK_ROOT / "src/platform/universal_robots/upstream"
+        ur_prim_w = {
+            "bool": 1, "int8": 1, "uint8": 1, "int16": 2, "uint16": 2, "int32": 4, "uint32": 4,
+            "float32": 4, "float64": 8, "int64": 8, "uint64": 8, "string": 5,
+        }
+        ur_srv_files = 0
+        ur_act_files = 0
+        for pkg in ("ur_dashboard_msgs", "ur_msgs"):
+            for sub, kind_u in (("msg", "msg"), ("srv", "srv"), ("action", "action")):
+                subdir = ur_up / pkg / sub
+                if not subdir.is_dir():
+                    continue
+                for ufile in sorted(subdir.glob(f"*.{sub}")):
+                    if kind_u == "srv":
+                        ur_srv_files += 1
+                        sec_specs = [(f"{pkg}/srv/{ufile.stem}_Request", "srv_req"), (f"{pkg}/srv/{ufile.stem}_Response", "srv_resp")]
+                    elif kind_u == "action":
+                        ur_act_files += 1
+                        sec_specs = [
+                            (f"{pkg}/action/{ufile.stem}_Goal", "action_goal"),
+                            (f"{pkg}/action/{ufile.stem}_Result", "action_result"),
+                            (f"{pkg}/action/{ufile.stem}_Feedback", "action_feedback"),
+                        ]
+                    else:
+                        sec_specs = [(f"{pkg}/msg/{ufile.stem}", "msg")]
+                    sections: list[list[str]] = [[]]
+                    for raw_ln in ufile.read_text(encoding="utf-8").splitlines():
+                        clean_ln = raw_ln.partition("#")[0].strip()
+                        if clean_ln == "---":
+                            sections.append([])
+                        elif clean_ln:
+                            sections[-1].append(clean_ln)
+                    for idx_s, (qname, rkind) in enumerate(sec_specs):
+                        sec_lines = sections[idx_s] if idx_s < len(sections) else []
+                        fcount = 0
+                        body_sz = 0
+                        for cl in sec_lines:
+                            mc = re.match(r"^([\w/]+)\s+([A-Z0-9_]+)\s*=\s*(.+)$", cl)
+                            if mc:
+                                ct, cn, cv = mc.groups()
+                                if (qname, cn) not in seen_ur_consts:
+                                    seen_ur_consts.add((qname, cn))
+                                    constants.append({"record": qname, "name": cn, "type": ct, "value": cv.strip().strip('"')})
+                            else:
+                                fcount += 1
+                                base_t = cl.split()[0].split("[")[0]
+                                body_sz += 4 if "[" in cl.split()[0] else ur_prim_w.get(base_t, 4)
+                        if qname not in seen_ur_recs:
+                            seen_ur_recs.add(qname)
+                            records.append({
+                                "name": qname,
+                                "id": fnv1a_32(qname),
+                                "fields": fcount,
+                                "min_bytes": 4 + body_sz,
+                                "kind": rkind,
+                                "hash": f"xcdr1:{qname}",
+                            })
+        services_count = ur_srv_files
+        actions_count = ur_act_files
+        native_groups = ["ur_dashboard_msgs", "ur_msgs"]
+        source_kind = "ros2_xcdrv1_ur_96"
+
+    cat_file = pdir / "catalog.json"
+    if cat_file.is_file():
+        cat = json.loads(cat_file.read_bytes())
+        dr = cat.get("default")
+        rel = cat.get("releases", {}).get(dr, {})
+        cat_recs = rel.get("records", {})
+        catalog_record_count = len(cat_recs)
+        services_count = len(rel.get("services", {}))
+        actions_count = len(rel.get("actions", {}))
+        ros_mode = int(rel.get("ros", 2))
+        seen_names = {r["name"] for r in records}
+        if plat == "franka":
+            import importlib.util
+            fspec = importlib.util.spec_from_file_location("fk_schema", SDK_ROOT / "src/platform/franka/schema.py")
+            fk_mod = importlib.util.module_from_spec(fspec)
+            fspec.loader.exec_module(fk_mod)
+            fk_recs = fk_mod.read_records()
+            fk_min, _ = fk_mod.traits(fk_recs)
+            cdr_record_count = len(fk_recs)
+            for k, r in fk_recs.items():
+                seen_names.add(k)
+                records.append({
+                    "name": k,
+                    "id": fnv1a_32(k),
+                    "fields": len(r.fields),
+                    "min_bytes": 4 + int(fk_min(k)),
+                    "kind": "cdr_derived" if r.derived else ("cdr_action" if "/action/" in k else ("cdr_srv" if "/srv/" in k else "cdr_msg")),
+                    "hash": f"xcdr1:{k}",
+                })
+                for cn, ct, cv, _ in r.constants:
+                    constants.append({"record": k, "name": cn, "type": ct, "value": str(cv)})
+            nt_file = pdir / "native_types.json"
+            if nt_file.is_file():
+                nt = json.loads(nt_file.read_bytes())
+                latest_api = nt[list(nt.keys())[-1]]["api"]
+                native_groups = sorted(latest_api.get("enums", {}).keys()) + ["libfranka::Robot", "libfranka::Gripper", "libfranka::VacuumGripper"]
+                for en, evs in sorted(latest_api.get("enums", {}).items()):
+                    if isinstance(evs, dict):
+                        for ek, ev in evs.items():
+                            constants.append({"record": en, "name": ek, "type": "int32", "value": str(ev)})
+                native_method_count = len(latest_api.get("constants", {})) + len(latest_api.get("enums", {})) + len(latest_api.get("aliases", {}))
+                seen_fk_m: set[str] = set()
+                for _fk_ver in nt.values():
+                    for fm in _fk_ver.get("api", {}).get("methods", []):
+                        mname = str(fm.get("name", ""))
+                        if not mname or mname.startswith("operator"):
+                            continue
+                        owner = str(fm.get("owner", ""))
+                        full_m = f"{owner}::{mname}" if owner else mname
+                        if full_m not in seen_fk_m:
+                            seen_fk_m.add(full_m)
+                            extracted_native_methods.append(full_m)
+
+        for k in sorted(cat_recs):
+            if k in seen_names:
+                continue
+            spec = cat_recs[k]
+            flds = spec.get("fields", []) if isinstance(spec, dict) else []
+            records.append({
+                "name": k,
+                "id": fnv1a_32(k),
+                "fields": len(flds),
+                "min_bytes": _estimate_catalog_min_bytes(cat_recs, k, ros_mode),
+                "kind": "proto" if "." in k and "/" not in k else "catalog",
+                "hash": spec.get("source_sha256", "")[:16] if isinstance(spec, dict) else "",
+            })
+            if isinstance(spec, dict):
+                for cn, ctval in sorted(spec.get("constants", {}).items()):
+                    if isinstance(ctval, (list, tuple)) and len(ctval) >= 2:
+                        constants.append({"record": k, "name": cn, "type": str(ctval[0]), "value": str(ctval[1])})
+
+        # Extract native vendor API inventories across deep platforms
+        for nf, group_tag in (
+            ("drfl_api.json", "drfl"),
+            ("rdk_api.json", "flexiv_rdk"),
+            ("classic_api.json", "kinova_classic"),
+            ("cyclic.json", "kinova_cyclic"),
+            ("native_api.json", "vendor_native"),
+            ("stream_layouts.json", "fanuc_stream"),
+        ):
+            nf_path = pdir / nf
+            if nf_path.is_file():
+                ndata = json.loads(nf_path.read_bytes())
+                native_groups.append(group_tag)
+                if isinstance(ndata, dict) and ndata:
+                    if nf == "native_api.json" and "modules" in ndata and isinstance(ndata["modules"], dict):
+                        stretch_m: set[str] = set()
+                        for _mobj in ndata["modules"].values():
+                            if not isinstance(_mobj, dict):
+                                continue
+                            for _cname, _cval in _mobj.get("classes", {}).items():
+                                if any(tok in _cname for tok in ("Robot", "Arm", "Lift", "Base", "Head", "Gripper", "Stepper", "Pimu", "Wacc")):
+                                    for _fn, _fv in (_cval.get("methods", {}) or {}).items():
+                                        if isinstance(_fv, dict) and _fv.get("kind") in ("method", "function"):
+                                            stretch_m.add(f"{_cname}.{_fn}")
+                        extracted_native_methods.extend(sorted(stretch_m))
+                    last_v = ndata[list(ndata.keys())[-1]]
+                    if isinstance(last_v, dict):
+                        if "methods" in last_v and isinstance(last_v["methods"], dict):
+                            native_method_count += len(last_v["methods"])
+                            extracted_native_methods.extend(sorted(last_v["methods"].keys()))
+                        elif ("comm" in last_v and isinstance(last_v["comm"], dict)) or any(
+                            isinstance(s, dict) and "functions" in s for s in last_v.values()
+                        ):
+                            native_method_count += sum(len(s.get("functions", {})) for s in last_v.values() if isinstance(s, dict))
+                            for _iface, _sval in sorted(last_v.items()):
+                                if isinstance(_sval, dict) and isinstance(_sval.get("functions"), dict):
+                                    for _fn in sorted(_sval["functions"].keys()):
+                                        extracted_native_methods.append(f"{_iface}.{_fn}")
+                        elif "messages" in last_v and isinstance(last_v["messages"], dict):
+                            native_method_count += len(last_v["messages"]) + len(last_v.get("wire", {}))
+                            extracted_native_methods.extend(sorted(last_v["messages"].keys()))
+                            extracted_native_methods.extend(sorted(last_v.get("wire", {}).keys()))
+                        else:
+                            native_method_count += len(last_v)
+                            if nf == "stream_layouts.json":
+                                extracted_native_methods.extend(sorted(last_v.keys()))
+                    elif isinstance(last_v, list):
+                        native_method_count += len(last_v)
+        if plat == "fanuc" and (pdir / "contracts.json").is_file():
+            fc_data = json.loads((pdir / "contracts.json").read_bytes())
+            if isinstance(fc_data, dict):
+                fc_srvs: set[str] = set()
+                for _fv in fc_data.values():
+                    if isinstance(_fv, dict) and isinstance(_fv.get("services"), dict):
+                        fc_srvs.update(str(k) for k in _fv["services"].keys())
+                extracted_native_methods.extend(sorted(fc_srvs))
+        source_kind = "catalog_and_native" if plat != "franka" else "franka_ros2_cdr_137_and_rt"
+
+    if not records:
+        # Remaining platforms: emit every registered wire_type + observation record + platform standard specs
+        seen_names = set()
+        for wt in wire_types:
+            seen_names.add(wt["name"])
+            records.append({
+                "name": wt["name"],
+                "id": wt["id"],
+                "fields": len(obs_entry["fields"]) if wt["name"] == obs_entry["type"] else 1,
+                "min_bytes": len(bytes.fromhex(obs_entry["example_hex"])) if wt["name"] == obs_entry["type"] else 4,
+                "kind": "wire",
+                "hash": wt["hash_hex"],
+            })
+        if obs_entry["type"] not in seen_names:
+            records.append({
+                "name": obs_entry["type"],
+                "id": fnv1a_32(obs_entry["type"]),
+                "fields": len(obs_entry["fields"]),
+                "min_bytes": len(bytes.fromhex(obs_entry["example_hex"])),
+                "kind": "observation",
+                "hash": obs_entry["format"],
+            })
+
+    if plat == "wasi":
+        for cn, cv in (
+            ("FILETYPE_UNKNOWN", 0), ("FILETYPE_BLOCK_DEVICE", 1), ("FILETYPE_CHARACTER_DEVICE", 2),
+            ("FILETYPE_DIRECTORY", 3), ("FILETYPE_REGULAR_FILE", 4), ("FILETYPE_SOCKET_DGRAM", 5),
+            ("FILETYPE_SOCKET_STREAM", 6), ("FILETYPE_SYMBOLIC_LINK", 7),
+            ("FDFLAG_APPEND", 1), ("FDFLAG_DSYNC", 2), ("FDFLAG_NONBLOCK", 4), ("FDFLAG_RSYNC", 8), ("FDFLAG_SYNC", 16),
+        ):
+            constants.append({"record": "__wasi_fdstat_t", "name": cn, "type": "uint16", "value": str(cv)})
+        native_groups = ["wasi_snapshot_preview1"]
+
+    raw_obs_consts = obs_entry.get("raw_constants") or {}
+    if isinstance(raw_obs_consts, dict) and raw_obs_consts:
+        obs_rec = obs_entry.get("type", "")
+        obs_norm = obs_rec.replace("/msg/", "/")
+        seen_const_norm = {
+            (str(c.get("record", "")).replace("/msg/", "/"), str(c.get("name", "")))
+            for c in constants
+        }
+        for cn, cv in raw_obs_consts.items():
+            if (obs_norm, cn) not in seen_const_norm:
+                seen_const_norm.add((obs_norm, cn))
+                constants.append({
+                    "record": obs_rec,
+                    "name": str(cn),
+                    "type": "int32",
+                    "value": str(int(cv)),
+                })
+
+    domain_spec = PLATFORM_DOMAIN_SPECS.get(plat, {})
+    if len(records) < 16 and domain_spec.get("extra_official_records"):
+        seen_rec_names = {r["name"] for r in records}
+        for er in domain_spec["extra_official_records"]:
+            if er["name"] not in seen_rec_names:
+                seen_rec_names.add(er["name"])
+                records.append(dict(er))
+        if source_kind == "vm_wire_and_observation":
+            source_kind = "official_vendor_and_ros_specs"
+    if len(constants) < 12 and domain_spec.get("extra_official_constants"):
+        seen_const_norm = {
+            (str(c.get("record", "")).replace("/msg/", "/"), str(c.get("name", "")))
+            for c in constants
+        }
+        for ec_rec, ec_name, ec_type, ec_val in domain_spec["extra_official_constants"]:
+            key = (ec_rec.replace("/msg/", "/"), ec_name)
+            if key not in seen_const_norm:
+                seen_const_norm.add(key)
+                constants.append({
+                    "record": ec_rec,
+                    "name": ec_name,
+                    "type": ec_type,
+                    "value": str(ec_val),
+                })
+    merged_native_methods: list[str] = []
+    seen_nm_norm: set[str] = set()
+    for raw_nm in [*extracted_native_methods, *list(domain_spec.get("native_methods", []))]:
+        clean_nm = str(raw_nm).strip()
+        if not clean_nm or not re.fullmatch(r"[A-Za-z0-9_:./-]+", clean_nm):
+            continue
+        if clean_nm not in seen_nm_norm:
+            seen_nm_norm.add(clean_nm)
+            merged_native_methods.append(clean_nm)
+            if len(merged_native_methods) >= 64:
+                break
+    assert len(merged_native_methods) >= 16, (plat, len(merged_native_methods), merged_native_methods)
+    native_method_count = max(native_method_count, len(merged_native_methods))
+    if not native_groups and domain_spec.get("native_groups"):
+        native_groups = list(domain_spec["native_groups"])
+    if services_count == 0 and domain_spec.get("services_count"):
+        services_count = int(domain_spec["services_count"])
+    if actions_count == 0 and domain_spec.get("actions_count"):
+        actions_count = int(domain_spec["actions_count"])
+
+    return {
+        "source_kind": source_kind,
+        "total_records": len(records),
+        "catalog_record_count": catalog_record_count or len(records),
+        "cdr_record_count": cdr_record_count,
+        "total_constants": len(constants),
+        "total_routes": int(routes_summary.get("total", 0)),
+        "services_count": services_count,
+        "actions_count": actions_count,
+        "native_method_count": native_method_count,
+        "rt_op_count": len(rt_ops),
+        "native_groups": native_groups[:24],
+        "records": records,
+        "constants": constants,
+        "rt_operations": rt_ops,
+        "native_methods": merged_native_methods,
+    }
 
 
 def main() -> int:
@@ -689,6 +1306,7 @@ def main() -> int:
     observations = json.loads((HERE / "observations.json").read_bytes())
     observations["unitree"] = UNITREE_BMS_SPEC
     rem_routes = parse_remaining_routes()
+    franka_rt_ops = parse_franka_rt_operations()
 
     platforms = {}
     for row in extracted:
@@ -720,8 +1338,6 @@ def main() -> int:
                     "hash_hex": f"0x{tid:08x}",
                     "name": tname,
                 })
-                if len(wire_types) >= 24:
-                    break
 
         sample_tid = row["wire_sample"]["type_id"]
         sample_tname = type_names.get(sample_tid)
@@ -730,15 +1346,23 @@ def main() -> int:
         row["wire_sample"]["type_name"] = sample_tname or f"{ident}/PrimaryWire"
 
         routes = []
-        rem_eps = rem_routes.get(plat, [])
+        rem_by_digest = rem_routes.get("by_digest", {})
+        rem_eps = rem_routes.get("by_plat", {}).get(plat, [])
         for ridx, rsample in enumerate(row["route_samples"]):
             dig = rsample["digest_hex"]
             meta = route_meta.get(dig)
+            rem = rem_by_digest.get(dig)
             ep_name = None
             ep_type = None
+            route_extra = {}
             if meta:
                 ep_name = meta["endpoint"]
                 ep_type = meta["type"]
+            elif rem:
+                ep_name = rem["endpoint"]
+                ep_type = sample_tname or rem["operation"]
+                route_extra["route_key"] = rem["key"]
+                route_extra["operation"] = rem["operation"]
             elif ridx < len(rem_eps):
                 ep_name = rem_eps[ridx]["endpoint"]
                 ep_type = sample_tname
@@ -746,7 +1370,7 @@ def main() -> int:
                 role_tag = "feedback" if rsample["role"] == 0 else ("motion" if rsample["motion"] else "command")
                 ep_name = f"/{ident}/{role_tag}/{dig[:12]}"
                 ep_type = sample_tname
-            routes.append({
+            route_entry = {
                 "index": ridx,
                 "endpoint": ep_name,
                 "type": ep_type or "",
@@ -759,7 +1383,9 @@ def main() -> int:
                 "method": rsample["method"],
                 "digest_hex": dig,
                 "digest_u64": rsample["digest_u64"],
-            })
+            }
+            route_entry.update(route_extra)
+            routes.append(route_entry)
 
         obs = observations[plat]
         rec = Record(plat, obs)
@@ -791,6 +1417,7 @@ def main() -> int:
             "example_be_hex": rec.example(big_cdr=True).hex() if rec.mode in (1, 3) else None,
             "description": obs.get("description", ""),
             "description_zh": obs.get("description_zh", ""),
+            "raw_constants": obs.get("constants", {}),
         }
 
         host_imports = (
@@ -804,6 +1431,12 @@ def main() -> int:
                       "feedback.submit", "feedback.take", "command.submit", "command.result"]
             )
         )
+
+        official_api = extract_official_api(
+            plat, wire_types, observation_entry, row["routes_summary"],
+            franka_rt_ops if plat == "franka" else [],
+        )
+        observation_entry.pop("raw_constants", None)
 
         platforms[plat] = {
             "platform": plat,
@@ -823,6 +1456,8 @@ def main() -> int:
             "routes_summary": row["routes_summary"],
             "routes": routes,
             "observation": observation_entry,
+            "official_api": official_api,
+            "domain_sdk": PLATFORM_DOMAIN_SPECS[plat]["domain_sdk"],
         }
 
     doc = {

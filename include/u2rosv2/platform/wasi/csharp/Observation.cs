@@ -3,9 +3,45 @@ namespace UwRosV2.Platform {
     public static class Observation {
         private static readonly int[][] Layout = new int[][]{new int[]{1, 1, 0}, new int[]{1, 1, 0}, new int[]{2, 1, 0}, new int[]{1, 4, 0}, new int[]{8, 1, 0}, new int[]{8, 1, 0}};
         private static ulong Word(byte[] b, int off, int w, bool big) {
-            ulong res = 0UL;
-            for (int i = 0; i < w; ++i) res |= ((ulong)b[big ? (off + w - 1 - i) : (off + i)]) << (8 * i);
-            return res;
+            switch (w) {
+                case 1: return b[off];
+                case 2: return big ? (((ulong)b[off] << 8) | b[off + 1]) : ((ulong)b[off] | ((ulong)b[off + 1] << 8));
+                case 4: return big
+                    ? (((ulong)b[off] << 24) | ((ulong)b[off + 1] << 16) | ((ulong)b[off + 2] << 8) | b[off + 3])
+                    : ((ulong)b[off] | ((ulong)b[off + 1] << 8) | ((ulong)b[off + 2] << 16) | ((ulong)b[off + 3] << 24));
+                case 8: return big
+                    ? (((ulong)b[off] << 56) | ((ulong)b[off + 1] << 48) | ((ulong)b[off + 2] << 40) | ((ulong)b[off + 3] << 32) |
+                       ((ulong)b[off + 4] << 24) | ((ulong)b[off + 5] << 16) | ((ulong)b[off + 6] << 8) | b[off + 7])
+                    : ((ulong)b[off] | ((ulong)b[off + 1] << 8) | ((ulong)b[off + 2] << 16) | ((ulong)b[off + 3] << 24) |
+                       ((ulong)b[off + 4] << 32) | ((ulong)b[off + 5] << 40) | ((ulong)b[off + 6] << 48) | ((ulong)b[off + 7] << 56));
+                default: return 0UL;
+            }
+        }
+        private static bool ValidUtf8(byte[] d, int off, int slen, bool forbidNul) {
+            int i = 0;
+            while (i < slen) {
+                byte b = d[off + i];
+                if (b < 0x80) {
+                    if (forbidNul && b == 0) return false;
+                    ++i;
+                } else if (b >= 0xc2 && b <= 0xdf) {
+                    if (i + 2 > slen || (d[off + i + 1] & 0xc0) != 0x80) return false;
+                    i += 2;
+                } else if (b >= 0xe0 && b <= 0xef) {
+                    if (i + 3 > slen) return false;
+                    byte b1 = d[off + i + 1];
+                    if ((b1 & 0xc0) != 0x80 || (d[off + i + 2] & 0xc0) != 0x80) return false;
+                    if ((b == 0xe0 && b1 < 0xa0) || (b == 0xed && b1 >= 0xa0)) return false;
+                    i += 3;
+                } else if (b >= 0xf0 && b <= 0xf4) {
+                    if (i + 4 > slen) return false;
+                    byte b1 = d[off + i + 1];
+                    if ((b1 & 0xc0) != 0x80 || (d[off + i + 2] & 0xc0) != 0x80 || (d[off + i + 3] & 0xc0) != 0x80) return false;
+                    if ((b == 0xf0 && b1 < 0x90) || (b == 0xf4 && b1 > 0x8f)) return false;
+                    i += 4;
+                } else return false;
+            }
+            return true;
         }
         public static bool Project(byte[] data, int len, int fmt, int wanted, int index, out ulong resOut) {
             resOut = 0UL;
@@ -22,6 +58,7 @@ namespace UwRosV2.Platform {
             int bodyLen = len - prefix, off = 0, saved = 0; ulong val = 0UL; bool found = false;
             for (int j = 0; j < Layout.Length; ++j) {
                 int fw = Layout[j][0], fr = Layout[j][1], fk = Layout[j][2], count;
+                if (fw != 0 && fw != 1 && fw != 2 && fw != 4 && fw != 8) return false;
                 if (fr > 0) count = fr;
                 else if (fr == 0) {
                     int pad = cdr ? ((4 - (off & 3)) & 3) : 0;
@@ -31,8 +68,9 @@ namespace UwRosV2.Platform {
                     if (c > 0x7fffffffUL) return false; count = (int)c;
                 } else if (fr == -1) count = saved;
                 else {
+                    if (fw == 0 || fr == -32768) return false;
                     int stride = (-1 - fr) * fw;
-                    if ((bodyLen - off) % stride != 0) return false;
+                    if (stride <= 0 || (bodyLen - off) % stride != 0) return false;
                     count = (bodyLen - off) / fw;
                 }
                 if (fw == 0) {
@@ -43,7 +81,10 @@ namespace UwRosV2.Platform {
                         ulong sl = Word(data, prefix + off, 4, big); off += 4;
                         if (sl > (ulong)(bodyLen - off)) return false;
                         int slen = (int)sl;
-                        if (cdr && (slen == 0 || data[prefix + off + slen - 1] != 0)) return false;
+                        if (cdr) {
+                            if (slen == 0 || data[prefix + off + slen - 1] != 0) return false;
+                            if (!ValidUtf8(data, prefix + off, slen - 1, true)) return false;
+                        } else if (!ValidUtf8(data, prefix + off, slen, false)) return false;
                         off += slen;
                     }
                     continue;
@@ -54,6 +95,7 @@ namespace UwRosV2.Platform {
                 if (count > (bodyLen - off) / fw) return false;
                 int baseOff = prefix + off; off += count * fw;
                 if (fk == 2) {
+                    if (fw != 4) return false;
                     ulong sc = Word(data, baseOff, 4, big);
                     if (sc > 0x7fffffffUL) return false; saved = (int)sc;
                 } else if (fk == 1) {
@@ -62,7 +104,7 @@ namespace UwRosV2.Platform {
                 if (j == wanted && index < count) { val = Word(data, baseOff + index * fw, fw, big); found = true; }
             }
             int left = bodyLen - off, expTail = (4 - (off & 3)) & 3;
-            if (!found || (left != 0 && left != tail) || (tail != 0 && tail != expTail)) return false;
+            if (!found || left != tail || (tail != 0 && tail != expTail)) return false;
             resOut = val; return true;
         }
         public static byte[] SampleFrame() => new byte[]{0x04, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00};

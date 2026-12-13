@@ -5,12 +5,17 @@ from model import octets
 def es_module(record, *, declarations=False):
     lines = [f"/** Read-only projections of {record.spec['type']}. */"]
     if not declarations:
-        lines += ['import { project } from "../../shared/reader.mjs";', "", "const fields = ["]
+        lines += ['import { project, projectBatch } from "../../shared/reader.mjs";', "", "const fields = ["]
         for field in record.fields:
             lines.append(f'    ["{field.type}", {field.repeat}, {field.kind}], // {field.name}')
         lines += ["];", ""]
     for name, value in record.spec.get("constants", {}).items():
         lines.append(f"export declare const {name}: {value};" if declarations else f"export const {name} = {value};")
+    if declarations:
+        lines.append("export declare function projectBatchObs(data: Uint8Array, reqs: Array<[number, number]>): Array<number | bigint | boolean> | null;")
+    else:
+        lines.append(f"export function projectBatchObs(data, reqs) {{ return projectBatch(data, {record.mode}, fields, reqs); }}")
+    lines.append("")
     for r in record.readings:
         lines += [f"/** Read {r.field.name} from the complete record. Invalid data or an invalid index returns undefined. */"]
         if declarations:

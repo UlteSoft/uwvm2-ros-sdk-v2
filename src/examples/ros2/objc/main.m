@@ -1,24 +1,26 @@
-#include <uwrosv2/ros2/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0xfe, 0xff, 0xff, 0xff, 0x00, 0xa3, 0xe1, 0x11
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xfe, 0x11, 0xe1, 0xa3, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { int32_t v = 0;
-      if (!uwrosv2_ros2_read_sec(buf, sz, &v) || v != -2) __builtin_trap();
-      if (uwrosv2_ros2_read_sec(buf, sz - 1, &v)) __builtin_trap(); }
-    { uint32_t v = 0;
-      if (!uwrosv2_ros2_read_nanosec(buf, sz, &v) || v != 300000000) __builtin_trap();
-      if (uwrosv2_ros2_read_nanosec(buf, sz - 1, &v)) __builtin_trap(); }
-}
+// Complete ros2 Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/ros2/Robot.h>
+
 void _start(void) {
-    UWRObsRos2 *obj = [UWRObsRos2 create];
-    if (!obj || [UWRObsRos2 sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsRos2 *obsObj = [UWRObsRos2 create];
+    if (!obsObj || [UWRObsRos2 sampleSize] != 12u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotRos2 hostVersion] != [UWRRobotRos2 defaultVersion]) __builtin_trap();
+    if ([UWRRobotRos2 hostProfile] != [UWRRobotRos2 defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotRos2 verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotRos2 verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotRos2 verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotRos2 wireTypeCount] != 1u || [UWRRobotRos2 officialRecordCount] != 16u || [UWRRobotRos2 routeCount] != 6u) __builtin_trap();
+    if ([UWRRobotRos2 hasOfficialRecord:"builtin_interfaces/Duration"] != 1) __builtin_trap();
+    if ([UWRRobotRos2 hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoRos2 hasNativeMethod:"rclcpp::Node::create_publisher"] != 1 || [UWRMujocoRos2 hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotRos2 verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoRos2 verifyProtocol] != 1 || [UWRMujocoRos2 submitBytes] != 288u) __builtin_trap();
+    if ([UWRRos2LifecycleNodeClient validateSample] != 1 || [UWRRos2LifecycleNodeClient triggerLifecycleTransitionDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRRos2QosPublisherClient validateSample] != 1 || [UWRRos2QosPublisherClient publishWithQosProfileDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRRos2ActionServiceClient validateSample] != 1 || [UWRRos2ActionServiceClient sendGoalOrCancelActionDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRRos2ExecutorTelemetryClient validateSample] != 1 || [UWRRos2ExecutorTelemetryClient readDurationAndQosMetricsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

@@ -1,0 +1,591 @@
+# Complete GNU R robot interface, ObservationRecord, DriverEnvelope, and RobotClient for hello_robot.
+if (!exists("wros_project_bytes", inherits = TRUE)) sys.source("uwrosv2/platform/hello_robot/observation.R", envir = environment())
+wros_extension_module <- "uwvm_ros_v2.platform_extension.hello_robot.v1"
+wros_default_version <- 512
+wros_default_profile_id <- 2260725097
+wros_has_profile <- TRUE
+wros_has_rt <- FALSE
+wros_profile_count <- 175L
+wros_wire_type_count <- 120L
+wros_official_record_count <- 120L
+wros_official_constant_count <- 103L
+wros_route_count <- 9280L
+wros_route_sample_count <- 16L
+wros_feedback_route_count <- 416L
+wros_command_route_count <- 8864L
+wros_rt_op_count <- 0L
+wros_native_method_count <- 168L
+wros_operations <- c(
+  "hello_robot.version", "hello_robot.profile", "hello_robot.wire.decode", "hello_robot.wire.encode",
+  "hello_robot.feedback.submit", "hello_robot.feedback.take", "hello_robot.command.submit", "hello_robot.command.result"
+)
+wros_profiles <- list(
+  PROFILE_AI_CLIENT_0_3_3 = 2405034601, PROFILE_BODY4_2026_10_21 = 2835648073, PROFILE_BODY4_2026_10_21_2 = 3616106549, PROFILE_BODY4_2026_11_2 = 3286626025,
+  PROFILE_BODY4_2026_5_12 = 3379923799, PROFILE_BODY4_2026_5_14 = 3346368561, PROFILE_BODY4_2026_5_27 = 3027740895, PROFILE_BODY4_2026_6_25 = 2380396578,
+  PROFILE_BODY4_2026_7_2 = 1167398460, PROFILE_BODY4_2026_7_3 = 1184176079, PROFILE_BODY4_2026_7_31 = 448054490, PROFILE_BODY4_2026_7_31_2 = 3991481450,
+  PROFILE_BODY4_2026_7_6 = 1100287984, PROFILE_BODY4_2026_7_8 = 1335174650, PROFILE_BODY4_2026_8_21 = 3828412948, PROFILE_BODY4_2026_9_11 = 1713631142,
+  PROFILE_BODY4_2026_9_4 = 3448911468, PROFILE_BODY_0_0_10 = 1124504142, PROFILE_BODY_0_0_11 = 1141281761, PROFILE_BODY_0_0_12 = 1090948904,
+  PROFILE_BODY_0_0_13 = 1107726523, PROFILE_BODY_0_0_14 = 1191614618, PROFILE_BODY_0_0_15 = 1208392237, PROFILE_BODY_0_0_16 = 1158059380,
+  PROFILE_BODY_0_0_17 = 1174836999, PROFILE_BODY_0_0_18 = 990283190, PROFILE_BODY_0_0_19 = 1007060809, PROFILE_BODY_0_0_20 = 3171123397,
+  PROFILE_BODY_0_0_21 = 3154345778, PROFILE_BODY_0_0_22 = 3137568159, PROFILE_BODY_0_0_23 = 3120790540, PROFILE_BODY_0_0_24 = 3104012921,
+  PROFILE_BODY_0_0_25 = 3087235302, PROFILE_BODY_0_0_26 = 3070457683, PROFILE_BODY_0_0_4 = 2657044561, PROFILE_BODY_0_0_5 = 2640266942,
+  PROFILE_BODY_0_0_7 = 2606711704, PROFILE_BODY_0_0_8 = 2589934085, PROFILE_BODY_0_0_9 = 2573156466, PROFILE_BODY_0_1_0 = 2598640918,
+  PROFILE_BODY_0_1_1 = 2615418537, PROFILE_BODY_0_1_10 = 18623195, PROFILE_BODY_0_1_11 = 1845576, PROFILE_BODY_0_1_11_DEV0 = 1017200027,
+  PROFILE_BODY_0_1_12 = 52178433, PROFILE_BODY_0_1_12_DEV0 = 357549532, PROFILE_BODY_0_1_12_DEV1 = 374327151, PROFILE_BODY_0_1_12_DEV2 = 391104770,
+  PROFILE_BODY_0_1_12_DEV3 = 407882389, PROFILE_BODY_0_1_12_DEV4 = 290439056, PROFILE_BODY_0_1_12_DEV5 = 307216675, PROFILE_BODY_0_1_12_DEV6 = 323994294,
+  PROFILE_BODY_0_1_13 = 35400814, PROFILE_BODY_0_1_13_DEV0 = 2147842357, PROFILE_BODY_0_1_14 = 85733671, PROFILE_BODY_0_1_15 = 68956052,
+  PROFILE_BODY_0_1_16 = 119288909, PROFILE_BODY_0_1_17 = 102511290, PROFILE_BODY_0_1_18 = 4179369539, PROFILE_BODY_0_1_19 = 4162591920,
+  PROFILE_BODY_0_1_2 = 2565085680, PROFILE_BODY_0_1_20 = 1863616832, PROFILE_BODY_0_1_21 = 1880394451, PROFILE_BODY_0_1_22 = 1897172070,
+  PROFILE_BODY_0_1_3 = 2581863299, PROFILE_BODY_0_1_4 = 2665751394, PROFILE_BODY_0_1_4_DEV0 = 2864685761, PROFILE_BODY_0_1_5_DEV0 = 1204040616,
+  PROFILE_BODY_0_1_5_DEV1 = 1220818235, PROFILE_BODY_0_1_6 = 2632196156, PROFILE_BODY_0_1_7 = 2648973775, PROFILE_BODY_0_1_8 = 2732861870,
+  PROFILE_BODY_0_1_9 = 2749639489, PROFILE_BODY_0_2_0 = 4156572231, PROFILE_BODY_0_2_1 = 4139794612, PROFILE_BODY_0_2_2 = 4190127469,
+  PROFILE_BODY_0_3_0 = 4046623584, PROFILE_BODY_0_3_1 = 4063401203, PROFILE_BODY_0_3_2 = 4080178822, PROFILE_BODY_0_3_3 = 4096956441,
+  PROFILE_BODY_0_3_4 = 4113734060, PROFILE_BODY_0_3_5_DEV0 = 2129521270, PROFILE_BODY_0_3_5_DEV1 = 2146298889, PROFILE_BODY_0_3_5_DEV2 = 2095966032,
+  PROFILE_BODY_0_4_0_DEV0 = 3325210828, PROFILE_BODY_0_4_1_DEV0 = 3591179813, PROFILE_BODY_0_4_10 = 451711434, PROFILE_BODY_0_4_11 = 468489053,
+  PROFILE_BODY_0_4_12 = 418156196, PROFILE_BODY_0_4_13 = 434933815, PROFILE_BODY_0_4_14 = 384600958, PROFILE_BODY_0_4_15 = 401378577,
+  PROFILE_BODY_0_4_16 = 351045720, PROFILE_BODY_0_4_17 = 367823339, PROFILE_BODY_0_4_18 = 317490482, PROFILE_BODY_0_4_19 = 334268101,
+  PROFILE_BODY_0_4_2_DEV0 = 3842198554, PROFILE_BODY_0_4_20 = 350898625, PROFILE_BODY_0_4_21 = 334121006, PROFILE_BODY_0_4_22 = 317343387,
+  PROFILE_BODY_0_4_23 = 300565768, PROFILE_BODY_0_4_24 = 418009101, PROFILE_BODY_0_4_25 = 401231482, PROFILE_BODY_0_4_26 = 384453863,
+  PROFILE_BODY_0_4_27 = 367676244, PROFILE_BODY_0_4_28 = 216677673, PROFILE_BODY_0_4_29 = 199900054, PROFILE_BODY_0_4_3_DEV0 = 4230998091,
+  PROFILE_BODY_0_4_30 = 250085816, PROFILE_BODY_0_4_31 = 266863435, PROFILE_BODY_0_4_32 = 283641054, PROFILE_BODY_0_4_33 = 300418673,
+  PROFILE_BODY_0_4_4_DEV0 = 3353352464, PROFILE_BODY_0_4_5_DEV0 = 3112599145, PROFILE_BODY_0_4_6_DEV0 = 2921933998, PROFILE_BODY_0_4_7_DEV0 = 3576216207,
+  PROFILE_BODY_0_4_8 = 3322798713, PROFILE_BODY_0_4_9 = 3306021094, PROFILE_BODY_0_5_0_DEV0 = 1120732105, PROFILE_BODY_0_5_1 = 1748077501,
+  PROFILE_BODY_0_5_1_DEV0 = 2766586864, PROFILE_BODY_0_5_2 = 1697744644, PROFILE_BODY_0_5_3 = 1714522263, PROFILE_BODY_0_5_4 = 1664189406,
+  PROFILE_BODY_0_5_5 = 1680967025, PROFILE_BODY_0_5_6 = 1630634168, PROFILE_BODY_0_5_7 = 1647411787, PROFILE_BODY_0_6_0 = 589246683,
+  PROFILE_BODY_0_6_1 = 572469064, PROFILE_BODY_0_6_2 = 622801921, PROFILE_BODY_0_6_3 = 606024302, PROFILE_BODY_0_6_4 = 656357159,
+  PROFILE_BODY_0_6_5 = 639579540, PROFILE_BODY_0_6_6 = 689912397, PROFILE_BODY_0_6_7 = 673134778, PROFILE_BODY_0_6_8 = 455025731,
+  PROFILE_BODY_0_7_0 = 3158494196, PROFILE_BODY_0_7_1 = 3175271815, PROFILE_BODY_0_7_10 = 2804537109, PROFILE_BODY_0_7_11 = 2787759490,
+  PROFILE_BODY_0_7_12 = 2770981871, PROFILE_BODY_0_7_13 = 2754204252, PROFILE_BODY_0_7_14 = 2737426633, PROFILE_BODY_0_7_15 = 2720649014,
+  PROFILE_BODY_0_7_16 = 2703871395, PROFILE_BODY_0_7_17 = 2687093776, PROFILE_BODY_0_7_18 = 2938758061, PROFILE_BODY_0_7_19 = 2921980442,
+  PROFILE_BODY_0_7_2 = 3192049434, PROFILE_BODY_0_7_20 = 2905349918, PROFILE_BODY_0_7_21 = 2922127537, PROFILE_BODY_0_7_22 = 2871794680,
+  PROFILE_BODY_0_7_23 = 2888572299, PROFILE_BODY_0_7_24 = 2972460394, PROFILE_BODY_0_7_25 = 2989238013, PROFILE_BODY_0_7_26 = 2938905156,
+  PROFILE_BODY_0_7_27 = 2955682775, PROFILE_BODY_0_7_28 = 2771128966, PROFILE_BODY_0_7_29 = 2787906585, PROFILE_BODY_0_7_3 = 3208827053,
+  PROFILE_BODY_0_7_30 = 3006162727, PROFILE_BODY_0_7_31 = 2989385108, PROFILE_BODY_0_7_4 = 3091383720, PROFILE_BODY_0_7_6 = 3124938958,
+  PROFILE_BODY_0_7_8 = 3024273244, PROFILE_BODY_0_7_9 = 3041050863, PROFILE_GALACTIC_0_2_0 = 505087531, PROFILE_HUMBLE_0_2_0 = 1301925768,
+  PROFILE_JAZZY_0_2_0 = 1300537497, PROFILE_MELODIC_0_2_0 = 3307980152, PROFILE_MUJOCO4_2026_5_7 = 2662064110, PROFILE_MUJOCO_0_5_0 = 974232077,
+  PROFILE_NOETIC_0_2_0 = 1046466333, PROFILE_ROS1_MASTER_0_2_0 = 555792169, PROFILE_STRETCH4_JAZZY_0_2_0 = 2260725097
+)
+wros_wire_types <- list(
+  WIRE_TYPE_GEOMETRY_MSGS_MSG_POLYGONSTAMPED = 27731427, WIRE_TYPE_SENSOR_MSGS_MSG_BATTERYSTATE = 92045115, WIRE_TYPE_ACTION_MSGS_MSG_GOALSTATUS = 120001644, WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT = 190631043,
+  WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_SENDGOAL_RESPONSE = 209019002, WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_SENDGOAL_REQUEST = 216336934, WIRE_TYPE_SENSOR_MSGS_MSG_IMAGE = 232456162, WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_GETRESULT_RESPONSE = 261969784,
+  WIRE_TYPE_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICARRAY = 265191608, WIRE_TYPE_GEOMETRY_MSGS_MSG_VECTOR3 = 330273489, WIRE_TYPE_GEOMETRY_MSGS_MSG_TWISTWITHCOVARIANCESTAMPED = 379056723, WIRE_TYPE_GEOMETRY_MSGS_MSG_TWISTSTAMPED = 400168000,
+  WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_GETRESULT_REQUEST = 410791881, WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_RESULT = 452671656, WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_SENDGOAL_RESPONSE = 497220313, WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_RESULT = 513572668,
+  WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_FEEDBACK = 578427945, WIRE_TYPE_HELLO_ROBOT_SERIAL_MSG_USBFRAME = 602331535, WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_SENDGOAL_RESPONSE = 674125851, WIRE_TYPE_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE = 856739846,
+  WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_GETRESULT_REQUEST = 876846328, WIRE_TYPE_VISUALIZATION_MSGS_MSG_MARKER = 1039484123, WIRE_TYPE_STD_MSGS_MSG_HEADER = 1051438685, WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_SENDGOAL_REQUEST = 1082430533,
+  WIRE_TYPE_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE = 1127843338, WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_GOAL = 1176471202, WIRE_TYPE_STD_MSGS_MSG_STRING = 1195749121, WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_GETRESULT_RESPONSE = 1208276023,
+  WIRE_TYPE_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS = 1229241973, WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_SENDGOAL_REQUEST = 1229721565, WIRE_TYPE_SENSOR_MSGS_MSG_CAMERAINFO = 1264000006, WIRE_TYPE_STD_MSGS_MSG_FLOAT64MULTIARRAY = 1303890382,
+  WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK = 1364176134, WIRE_TYPE_CONTROL_MSGS_MSG_JOINTTOLERANCE = 1385888647, WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_FEEDBACKMESSAGE = 1398552394, WIRE_TYPE_GEOMETRY_MSGS_MSG_POSE = 1403995258,
+  WIRE_TYPE_RCL_INTERFACES_MSG_SETPARAMETERSRESULT = 1460987083, WIRE_TYPE_TRAJECTORY_MSGS_MSG_JOINTTRAJECTORY = 1468727807, WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_FEEDBACK = 1500781242, WIRE_TYPE_SENSOR_MSGS_MSG_POINTCLOUD2 = 1505041768,
+  WIRE_TYPE_VISUALIZATION_MSGS_MSG_MARKERARRAY = 1509570000, WIRE_TYPE_DIAGNOSTIC_MSGS_MSG_KEYVALUE = 1526209352, WIRE_TYPE_VISION_MSGS_MSG_OBJECTHYPOTHESISWITHPOSE = 1529606835, WIRE_TYPE_NAV2_MSGS_SRV_RELOADDOCKDATABASE_REQUEST = 1542098331,
+  WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_GETRESULT_REQUEST = 1546736695, WIRE_TYPE_GEOMETRY_MSGS_MSG_POSEWITHCOVARIANCESTAMPED = 1549077947, WIRE_TYPE_GEOMETRY_MSGS_MSG_POINT = 1571244019, WIRE_TYPE_GEOMETRY_MSGS_MSG_POINT32 = 1666071670,
+  WIRE_TYPE_SENSOR_MSGS_MSG_IMU = 1719955074, WIRE_TYPE_RCL_INTERFACES_MSG_PARAMETERVALUE = 1731710282, WIRE_TYPE_CONTROL_MSGS_MSG_JOINTJOG = 1735752628, WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_GOAL = 1756420151,
+  WIRE_TYPE_TF2_MSGS_MSG_TFMESSAGE = 1872740098, WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_GETRESULT_REQUEST = 1884041620, WIRE_TYPE_NAV_MSGS_MSG_ODOMETRY = 1939916691, WIRE_TYPE_VISUALIZATION_MSGS_MSG_UVCOORDINATE = 1958916600,
+  WIRE_TYPE_RCL_INTERFACES_SRV_GETPARAMETERS_REQUEST = 1969367320, WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACKMESSAGE = 1998823941, WIRE_TYPE_STD_MSGS_MSG_MULTIARRAYDIMENSION = 2007778622, WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_SENDGOAL_REQUEST = 2017688258,
+  WIRE_TYPE_ROSGRAPH_MSGS_MSG_CLOCK = 2032789587, WIRE_TYPE_TRAJECTORY_MSGS_MSG_MULTIDOFJOINTTRAJECTORYPOINT = 2062206021, WIRE_TYPE_BUILTIN_INTERFACES_MSG_DURATION = 2076999440, WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_GETRESULT_REQUEST = 2078656193,
+  WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_GOAL = 2126304205, WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_GETRESULT_RESPONSE = 2162908813, WIRE_TYPE_TRAJECTORY_MSGS_MSG_MULTIDOFJOINTTRAJECTORY = 2170580265, WIRE_TYPE_RCL_INTERFACES_SRV_SETPARAMETERS_RESPONSE = 2224074000,
+  WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_FEEDBACKMESSAGE = 2242827201, WIRE_TYPE_SENSOR_MSGS_MSG_REGIONOFINTEREST = 2356305858, WIRE_TYPE_VISUALIZATION_MSGS_MSG_MESHFILE = 2382950438, WIRE_TYPE_STD_SRVS_SRV_SETBOOL_REQUEST = 2385052046,
+  WIRE_TYPE_GEOMETRY_MSGS_MSG_TWISTWITHCOVARIANCE = 2430634955, WIRE_TYPE_NAV_MSGS_MSG_PATH = 2465935183, WIRE_TYPE_RCL_INTERFACES_SRV_SETPARAMETERS_REQUEST = 2503681276, WIRE_TYPE_NAV2_MSGS_SRV_RELOADDOCKDATABASE_RESPONSE = 2519221657,
+  WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_SENDGOAL_RESPONSE = 2644063790, WIRE_TYPE_VISION_MSGS_MSG_DETECTION3DARRAY = 2649450038, WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_FEEDBACK = 2704869635, WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_GOAL = 2709551861,
+  WIRE_TYPE_GEOMETRY_MSGS_MSG_TWIST = 2728878210, WIRE_TYPE_BUILTIN_INTERFACES_MSG_TIME = 2749373673, WIRE_TYPE_SENSOR_MSGS_MSG_JOINTSTATE = 2818941008, WIRE_TYPE_GEOMETRY_MSGS_MSG_POSESTAMPED = 2848275800,
+  WIRE_TYPE_SENSOR_MSGS_MSG_COMPRESSEDIMAGE = 2849356969, WIRE_TYPE_SENSOR_MSGS_MSG_MAGNETICFIELD = 2879021989, WIRE_TYPE_STD_MSGS_MSG_BOOL = 2889004680, WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_SENDGOAL_RESPONSE = 2973667971,
+  WIRE_TYPE_ACTION_MSGS_SRV_CANCELGOAL_REQUEST = 2975255862, WIRE_TYPE_STD_MSGS_MSG_COLORRGBA = 3005912773, WIRE_TYPE_RCL_INTERFACES_MSG_PARAMETER = 3050940005, WIRE_TYPE_STD_MSGS_MSG_MULTIARRAYLAYOUT = 3073711352,
+  WIRE_TYPE_STD_SRVS_SRV_SETBOOL_RESPONSE = 3082561106, WIRE_TYPE_SENSOR_MSGS_MSG_JOY = 3130898549, WIRE_TYPE_SENSOR_MSGS_MSG_LASERSCAN = 3257335253, WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_SENDGOAL_REQUEST = 3284668379,
+  WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_FEEDBACKMESSAGE = 3386635648, WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT = 3461040661, WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_GOAL = 3482099582, WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_FEEDBACKMESSAGE = 3490289368,
+  WIRE_TYPE_STD_SRVS_SRV_TRIGGER_RESPONSE = 3505427558, WIRE_TYPE_SENSOR_MSGS_MSG_POINTFIELD = 3512663715, WIRE_TYPE_GEOMETRY_MSGS_MSG_POLYGON = 3525738587, WIRE_TYPE_GEOMETRY_MSGS_MSG_QUATERNION = 3542516987,
+  WIRE_TYPE_VISION_MSGS_MSG_DETECTION3D = 3577842101, WIRE_TYPE_ACTION_MSGS_MSG_GOALINFO = 3610239674, WIRE_TYPE_GEOMETRY_MSGS_MSG_POSEWITHCOVARIANCE = 3617021779, WIRE_TYPE_GEOMETRY_MSGS_MSG_TRANSFORM = 3634546013,
+  WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_GETRESULT_RESPONSE = 3637406015, WIRE_TYPE_ACTION_MSGS_MSG_GOALSTATUSARRAY = 3690838273, WIRE_TYPE_RCL_INTERFACES_SRV_GETPARAMETERS_RESPONSE = 3724410228, WIRE_TYPE_TRAJECTORY_MSGS_MSG_JOINTTRAJECTORYPOINT = 3732943991,
+  WIRE_TYPE_VISION_MSGS_MSG_OBJECTHYPOTHESIS = 3740891698, WIRE_TYPE_GEOMETRY_MSGS_MSG_TRANSFORMSTAMPED = 3741478445, WIRE_TYPE_VISION_MSGS_MSG_BOUNDINGBOX3D = 3945943615, WIRE_TYPE_UNIQUE_IDENTIFIER_MSGS_MSG_UUID = 4013926049,
+  WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT = 4056475851, WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_GETRESULT_RESPONSE = 4084602068, WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_FEEDBACK = 4103457345, WIRE_TYPE_STD_SRVS_SRV_TRIGGER_REQUEST = 4123542794
+)
+wros_official_constants <- list(
+  CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ABORTED = 6L, CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ACCEPTED = 1L, CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_CANCELED = 5L, CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_CANCELING = 3L,
+  CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_EXECUTING = 2L, CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_SUCCEEDED = 4L, CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_UNKNOWN = 0L, CONST_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE_ERROR_GOAL_TERMINATED = 3L,
+  CONST_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE_ERROR_NONE = 0L, CONST_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE_ERROR_REJECTED = 1L, CONST_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE_ERROR_UNKNOWN_GOAL_ID = 2L, CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_GOAL_TOLERANCE_VIOLATED = -5L,
+  CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_INVALID_GOAL = -1L, CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_INVALID_JOINTS = -2L, CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_OLD_HEADER_TIMESTAMP = -3L, CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_PATH_TOLERANCE_VIOLATED = -4L,
+  CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_SUCCESSFUL = 0L, CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_ROTATION = 5L, CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_TRANSLATION = 4L, CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_X_AXIS = 1L,
+  CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_Y_AXIS = 2L, CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_Z_AXIS = 3L, CONST_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS_ERROR = 2L, CONST_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS_OK = 0L,
+  CONST_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS_STALE = 3L, CONST_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS_WARN = 1L, CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_GOAL_OCCUPIED = 206L, CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_GOAL_OUTSIDE_MAP = 204L,
+  CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_INVALID_PLANNER = 201L, CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_NONE = 0L, CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_NO_VALID_PATH = 208L, CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_START_OCCUPIED = 205L,
+  CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_START_OUTSIDE_MAP = 203L, CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_TF_ERROR = 202L, CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_TIMEOUT = 207L, CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_UNKNOWN = 200L,
+  CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_CONTROLLING = 3L, CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_INITIAL_PERCEPTION = 2L, CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_NAV_TO_STAGING_POSE = 1L, CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_NONE = 0L,
+  CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_RETRY = 5L, CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_WAIT_FOR_CHARGE = 4L, CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_DOCK_NOT_IN_DB = 901L, CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_DOCK_NOT_VALID = 902L,
+  CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_FAILED_TO_CHARGE = 906L, CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_FAILED_TO_CONTROL = 905L, CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_FAILED_TO_DETECT_DOCK = 904L, CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_FAILED_TO_STAGE = 903L,
+  CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_NONE = 0L, CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_UNKNOWN = 999L, CONST_NAV2_MSGS_ACTION_NAVIGATETOPOSE_RESULT_NONE = 0L, CONST_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT_DOCK_NOT_VALID = 902L,
+  CONST_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT_FAILED_TO_CONTROL = 905L, CONST_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT_NONE = 0L, CONST_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT_UNKNOWN = 999L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_COLD = 6L,
+  CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_DEAD = 3L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_GOOD = 1L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_OVERHEAT = 2L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_OVERVOLTAGE = 4L,
+  CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_SAFETY_TIMER_EXPIRE = 8L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_UNKNOWN = 0L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_UNSPEC_FAILURE = 5L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_WATCHDOG_TIMER_EXPIRE = 7L,
+  CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_CHARGING = 1L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_DISCHARGING = 2L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_FULL = 4L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_NOT_CHARGING = 3L,
+  CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_UNKNOWN = 0L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_LIFE = 4L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_LIMN = 6L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_LION = 2L,
+  CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_LIPO = 3L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_NICD = 5L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_NIMH = 1L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_TERNARY = 7L,
+  CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_UNKNOWN = 0L, CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_VRLA = 8L, CONST_SENSOR_MSGS_MSG_POINTFIELD_FLOAT32 = 7L, CONST_SENSOR_MSGS_MSG_POINTFIELD_FLOAT64 = 8L,
+  CONST_SENSOR_MSGS_MSG_POINTFIELD_INT16 = 3L, CONST_SENSOR_MSGS_MSG_POINTFIELD_INT32 = 5L, CONST_SENSOR_MSGS_MSG_POINTFIELD_INT8 = 1L, CONST_SENSOR_MSGS_MSG_POINTFIELD_UINT16 = 4L,
+  CONST_SENSOR_MSGS_MSG_POINTFIELD_UINT32 = 6L, CONST_SENSOR_MSGS_MSG_POINTFIELD_UINT8 = 2L, CONST_VISUALIZATION_MSGS_MSG_MARKER_ADD = 0L, CONST_VISUALIZATION_MSGS_MSG_MARKER_ARROW = 0L,
+  CONST_VISUALIZATION_MSGS_MSG_MARKER_ARROW_STRIP = 12L, CONST_VISUALIZATION_MSGS_MSG_MARKER_CUBE = 1L, CONST_VISUALIZATION_MSGS_MSG_MARKER_CUBE_LIST = 6L, CONST_VISUALIZATION_MSGS_MSG_MARKER_CYLINDER = 3L,
+  CONST_VISUALIZATION_MSGS_MSG_MARKER_DELETE = 2L, CONST_VISUALIZATION_MSGS_MSG_MARKER_DELETEALL = 3L, CONST_VISUALIZATION_MSGS_MSG_MARKER_LINE_LIST = 5L, CONST_VISUALIZATION_MSGS_MSG_MARKER_LINE_STRIP = 4L,
+  CONST_VISUALIZATION_MSGS_MSG_MARKER_MESH_RESOURCE = 10L, CONST_VISUALIZATION_MSGS_MSG_MARKER_MODIFY = 0L, CONST_VISUALIZATION_MSGS_MSG_MARKER_POINTS = 8L, CONST_VISUALIZATION_MSGS_MSG_MARKER_SPHERE = 2L,
+  CONST_VISUALIZATION_MSGS_MSG_MARKER_SPHERE_LIST = 7L, CONST_VISUALIZATION_MSGS_MSG_MARKER_TEXT_VIEW_FACING = 9L, CONST_VISUALIZATION_MSGS_MSG_MARKER_TRIANGLE_LIST = 11L
+)
+wros_official_records <- c(
+  "action_msgs/msg/GoalInfo", "action_msgs/msg/GoalStatus", "action_msgs/msg/GoalStatusArray", "action_msgs/srv/CancelGoal_Request",
+  "action_msgs/srv/CancelGoal_Response", "builtin_interfaces/msg/Duration", "builtin_interfaces/msg/Time", "control_msgs/action/FollowJointTrajectory_Feedback",
+  "control_msgs/action/FollowJointTrajectory_FeedbackMessage", "control_msgs/action/FollowJointTrajectory_GetResult_Request", "control_msgs/action/FollowJointTrajectory_GetResult_Response", "control_msgs/action/FollowJointTrajectory_Goal",
+  "control_msgs/action/FollowJointTrajectory_Result", "control_msgs/action/FollowJointTrajectory_SendGoal_Request", "control_msgs/action/FollowJointTrajectory_SendGoal_Response", "control_msgs/msg/JointComponentTolerance",
+  "control_msgs/msg/JointJog", "control_msgs/msg/JointTolerance", "diagnostic_msgs/msg/DiagnosticArray", "diagnostic_msgs/msg/DiagnosticStatus",
+  "diagnostic_msgs/msg/KeyValue", "geometry_msgs/msg/Point", "geometry_msgs/msg/Point32", "geometry_msgs/msg/Polygon",
+  "geometry_msgs/msg/PolygonStamped", "geometry_msgs/msg/Pose", "geometry_msgs/msg/PoseStamped", "geometry_msgs/msg/PoseWithCovariance",
+  "geometry_msgs/msg/PoseWithCovarianceStamped", "geometry_msgs/msg/Quaternion", "geometry_msgs/msg/Transform", "geometry_msgs/msg/TransformStamped",
+  "geometry_msgs/msg/Twist", "geometry_msgs/msg/TwistStamped", "geometry_msgs/msg/TwistWithCovariance", "geometry_msgs/msg/TwistWithCovarianceStamped",
+  "geometry_msgs/msg/Vector3", "hello_robot_serial/msg/UsbFrame", "nav2_msgs/action/ComputePathToPose_Feedback", "nav2_msgs/action/ComputePathToPose_FeedbackMessage",
+  "nav2_msgs/action/ComputePathToPose_GetResult_Request", "nav2_msgs/action/ComputePathToPose_GetResult_Response", "nav2_msgs/action/ComputePathToPose_Goal", "nav2_msgs/action/ComputePathToPose_Result",
+  "nav2_msgs/action/ComputePathToPose_SendGoal_Request", "nav2_msgs/action/ComputePathToPose_SendGoal_Response", "nav2_msgs/action/DockRobot_Feedback", "nav2_msgs/action/DockRobot_FeedbackMessage",
+  "nav2_msgs/action/DockRobot_GetResult_Request", "nav2_msgs/action/DockRobot_GetResult_Response", "nav2_msgs/action/DockRobot_Goal", "nav2_msgs/action/DockRobot_Result",
+  "nav2_msgs/action/DockRobot_SendGoal_Request", "nav2_msgs/action/DockRobot_SendGoal_Response", "nav2_msgs/action/NavigateToPose_Feedback", "nav2_msgs/action/NavigateToPose_FeedbackMessage",
+  "nav2_msgs/action/NavigateToPose_GetResult_Request", "nav2_msgs/action/NavigateToPose_GetResult_Response", "nav2_msgs/action/NavigateToPose_Goal", "nav2_msgs/action/NavigateToPose_Result",
+  "nav2_msgs/action/NavigateToPose_SendGoal_Request", "nav2_msgs/action/NavigateToPose_SendGoal_Response", "nav2_msgs/action/UndockRobot_Feedback", "nav2_msgs/action/UndockRobot_FeedbackMessage",
+  "nav2_msgs/action/UndockRobot_GetResult_Request", "nav2_msgs/action/UndockRobot_GetResult_Response", "nav2_msgs/action/UndockRobot_Goal", "nav2_msgs/action/UndockRobot_Result",
+  "nav2_msgs/action/UndockRobot_SendGoal_Request", "nav2_msgs/action/UndockRobot_SendGoal_Response", "nav2_msgs/srv/ReloadDockDatabase_Request", "nav2_msgs/srv/ReloadDockDatabase_Response",
+  "nav_msgs/msg/Odometry", "nav_msgs/msg/Path", "rcl_interfaces/msg/Parameter", "rcl_interfaces/msg/ParameterValue",
+  "rcl_interfaces/msg/SetParametersResult", "rcl_interfaces/srv/GetParameters_Request", "rcl_interfaces/srv/GetParameters_Response", "rcl_interfaces/srv/SetParameters_Request",
+  "rcl_interfaces/srv/SetParameters_Response", "rosgraph_msgs/msg/Clock", "sensor_msgs/msg/BatteryState", "sensor_msgs/msg/CameraInfo",
+  "sensor_msgs/msg/CompressedImage", "sensor_msgs/msg/Image", "sensor_msgs/msg/Imu", "sensor_msgs/msg/JointState",
+  "sensor_msgs/msg/Joy", "sensor_msgs/msg/LaserScan", "sensor_msgs/msg/MagneticField", "sensor_msgs/msg/PointCloud2",
+  "sensor_msgs/msg/PointField", "sensor_msgs/msg/RegionOfInterest", "std_msgs/msg/Bool", "std_msgs/msg/ColorRGBA",
+  "std_msgs/msg/Float64MultiArray", "std_msgs/msg/Header", "std_msgs/msg/MultiArrayDimension", "std_msgs/msg/MultiArrayLayout",
+  "std_msgs/msg/String", "std_srvs/srv/SetBool_Request", "std_srvs/srv/SetBool_Response", "std_srvs/srv/Trigger_Request",
+  "std_srvs/srv/Trigger_Response", "tf2_msgs/msg/TFMessage", "trajectory_msgs/msg/JointTrajectory", "trajectory_msgs/msg/JointTrajectoryPoint",
+  "trajectory_msgs/msg/MultiDOFJointTrajectory", "trajectory_msgs/msg/MultiDOFJointTrajectoryPoint", "unique_identifier_msgs/msg/UUID", "vision_msgs/msg/BoundingBox3D",
+  "vision_msgs/msg/Detection3D", "vision_msgs/msg/Detection3DArray", "vision_msgs/msg/ObjectHypothesis", "vision_msgs/msg/ObjectHypothesisWithPose",
+  "visualization_msgs/msg/Marker", "visualization_msgs/msg/MarkerArray", "visualization_msgs/msg/MeshFile", "visualization_msgs/msg/UVCoordinate"
+)
+wros_routes <- c(
+  "/aruco/axes", "/aruco/marker_array", "/aruco/point_cloud2", "/aruco/wrist_inside",
+  "/aruco/wrist_top", "/backup/_action/feedback", "/body/agent/query", "/body/core/query",
+  "/body/motion/query", "/body/simulation/query", "/body/behavior/query", "/body/agent/execute",
+  "/body/core/execute", "/body/motion/execute", "/body/simulation/execute", "/body/behavior/execute"
+)
+wros_feedback_routes <- c(
+  "/aruco/axes", "/aruco/marker_array", "/aruco/point_cloud2", "/aruco/wrist_inside",
+  "/aruco/wrist_top", "/backup/_action/feedback"
+)
+wros_command_routes <- c(
+  "/body/agent/query", "/body/core/query", "/body/motion/query", "/body/simulation/query",
+  "/body/behavior/query", "/body/agent/execute", "/body/core/execute", "/body/motion/execute",
+  "/body/simulation/execute", "/body/behavior/execute"
+)
+wros_rt_operations <- list(
+)
+.wros_make_set_env <- function(keys) { e <- new.env(hash = TRUE, parent = emptyenv()); for (k in keys) assign(k, TRUE, envir = e); e }
+.wros_official_records_env <- .wros_make_set_env(wros_official_records)
+.wros_routes_env <- .wros_make_set_env(wros_routes)
+.wros_route_roles_env <- new.env(hash = TRUE, parent = emptyenv())
+for (.k in wros_feedback_routes) assign(.k, 'feedback', envir = .wros_route_roles_env)
+for (.k in wros_command_routes) assign(.k, 'command', envir = .wros_route_roles_env)
+.wros_rt_op_env <- new.env(hash = TRUE, parent = emptyenv())
+for (.nm in names(wros_rt_operations)) assign(.nm, wros_rt_operations[[.nm]], envir = .wros_rt_op_env)
+.wros_key_ok <- function(x) is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
+.wros_plat_is_int <- function(v) is.numeric(v) && length(v) == 1L && !is.na(v) && is.finite(v) && v == trunc(v)
+.wros_plat_is_u64 <- function(v) .wros_plat_is_int(v) && v >= 0 && v <= 9007199254740991
+.wros_plat_is_bytes <- function(b, min_len) { if (length(b) < min_len) return(FALSE); if (is.raw(b)) return(TRUE); is.numeric(b) && !is.logical(b) && all(!is.na(b) & is.finite(b) & b == trunc(b) & b >= 0 & b <= 255) }
+wros_has_official_record <- function(name) if (.wros_key_ok(name)) exists(name, envir = .wros_official_records_env, inherits = FALSE) else FALSE
+wros_has_route <- function(endpoint) if (.wros_key_ok(endpoint)) exists(endpoint, envir = .wros_routes_env, inherits = FALSE) else FALSE
+wros_route_role <- function(endpoint) if (.wros_key_ok(endpoint)) get0(endpoint, envir = .wros_route_roles_env, inherits = FALSE, ifnotfound = NULL) else NULL
+wros_agp_page_count <- function(total_len, page_cap) { if (!.wros_plat_is_u64(total_len) || total_len <= 0 || !.wros_plat_is_int(page_cap) || page_cap <= 0 || page_cap > 4294967295) return(0L); q <- trunc((as.numeric(total_len) - 1) / as.numeric(page_cap)) + 1; if (q <= 2147483647) as.integer(q) else q }
+wros_rt_op_name <- function(type_id) { if (!.wros_plat_is_int(type_id)) return(NULL); get0(as.character(type_id), envir = .wros_rt_op_env, inherits = FALSE, ifnotfound = NULL) }
+wros_agp_encode_page <- function(flags, total_len, page_offset, payload) {
+  if (!.wros_plat_is_int(flags) || flags < 0 || flags > 4294967295 || !.wros_plat_is_u64(total_len) || !.wros_plat_is_int(page_offset) || page_offset < 0 || page_offset > 4294967295) return(NULL)
+  if (!is.null(payload) && !.wros_plat_is_bytes(payload, 0L)) return(NULL)
+  plen <- if (is.null(payload)) 0L else length(payload)
+  if (as.numeric(page_offset) + as.numeric(plen) > as.numeric(total_len)) return(NULL)
+  out <- integer(24L + plen)
+  out[1] <- 65L; out[2] <- 71L; out[3] <- 80L; out[4] <- 1L
+  v <- as.numeric(flags); for (i in 1:4) { out[4L + i] <- as.integer(v %% 256); v <- floor(v / 256) }
+  v <- as.numeric(total_len); for (i in 1:8) { out[8L + i] <- as.integer(v %% 256); v <- floor(v / 256) }
+  v <- as.numeric(page_offset); for (i in 1:4) { out[16L + i] <- as.integer(v %% 256); v <- floor(v / 256) }
+  v <- as.numeric(plen); for (i in 1:4) { out[20L + i] <- as.integer(v %% 256); v <- floor(v / 256) }
+  if (plen > 0L) out[25L:(24L + plen)] <- as.integer(payload)
+  out
+}
+wros_agp_decode_page <- function(frame) {
+  if (!.wros_plat_is_bytes(frame, 24L) || as.integer(frame[1]) != 65L || as.integer(frame[2]) != 71L || as.integer(frame[3]) != 80L || as.integer(frame[4]) != 1L) return(NULL)
+  u32 <- function(idx) {
+    s <- 0; m <- 1
+    for (i in 0:3) { s <- s + as.numeric(frame[idx + i]) * m; m <- m * 256 }
+    s
+  }
+  fl <- u32(5L); off <- u32(17L); pl <- u32(21L)
+  tl <- 0; m <- 1; for (i in 0:7) { tl <- tl + as.numeric(frame[9L + i]) * m; m <- m * 256 }
+  if ((24 + pl) != length(frame) || (off + pl) > tl) return(NULL)
+  pay <- if (length(frame) > 24L) as.integer(frame[25L:length(frame)]) else integer(0)
+  list(flags = fl, total_len = tl, page_offset = off, page_len = pl, payload = pay)
+}
+wros_record_fields <- list(
+  list(name = "ax", num = 0L, idx = 0L, off = 1L, w = 4L, big = FALSE, sample = c(0L, 0L, 0L, 63L)),
+  list(name = "az", num = 2L, idx = 0L, off = 9L, w = 4L, big = FALSE, sample = c(0L, 0L, 24L, 65L)),
+  list(name = "a0", num = 3L, idx = 0L, off = 13L, w = 2L, big = FALSE, sample = c(136L, 255L)),
+  list(name = "single_tap_count", num = 8L, idx = 0L, off = 19L, w = 4L, big = FALSE, sample = c(1L, 2L, 0L, 0L)),
+  list(name = "timestamp", num = 10L, idx = 0L, off = 27L, w = 4L, big = FALSE, sample = c(120L, 86L, 52L, 18L))
+)
+
+wros_sample_observation <- function() {
+  rec <- list()
+  for (f in wros_record_fields) rec[[f$name]] <- f$sample
+  rec
+}
+
+wros_decode_observation <- function(data) {
+  if (is.null(data)) return(NULL)
+  n <- length(data)
+  rec <- list()
+  for (f in wros_record_fields) {
+    v <- wros_project_bytes(data, n, 0L, f$num, f$idx)
+    if (is.null(v)) return(NULL)
+    rec[[f$name]] <- v
+  }
+  rec
+}
+
+wros_encode_observation <- function(rec) {
+  if (!is.list(rec)) return(NULL)
+  out <- as.integer(wros_sample_frame)
+  for (f in wros_record_fields) {
+    v <- rec[[f$name]]
+    if (is.null(v) || length(v) != f$w) return(NULL)
+    for (k in seq_len(f$w)) {
+      si <- if (f$big) (f$w - k + 1L) else k
+      out[f$off + k - 1L] <- as.integer(v[si])
+    }
+  }
+  out
+}
+
+wros_encode_command_envelope <- function(seq, payload) {
+  if (!.wros_plat_is_u64(seq) || (!is.null(payload) && !.wros_plat_is_bytes(payload, 0L))) return(NULL)
+  plen <- if (is.null(payload)) 0L else length(payload)
+  out <- integer(8L + plen)
+  s <- as.numeric(seq)
+  for (i in 1:8) {
+    out[i] <- as.integer(s %% 256)
+    s <- floor(s / 256)
+  }
+  if (plen > 0L) out[9:(8L + plen)] <- as.integer(payload)
+  out
+}
+
+wros_decode_feedback_envelope <- function(frame) {
+  if (!.wros_plat_is_bytes(frame, 8L)) return(NULL)
+  seq <- 0
+  mul <- 1
+  for (i in 1:8) {
+    seq <- seq + as.numeric(frame[i]) * mul
+    mul <- mul * 256
+  }
+  payload <- if (length(frame) > 8L) as.integer(frame[9:length(frame)]) else integer(0)
+  list(sequence = seq, payload = payload)
+}
+
+wros_robot_client <- function(memory_index = 0L, capability = 0, transport = NULL) {
+  list(
+    memory_index = memory_index,
+    capability = capability,
+    version = function() {
+      if (!is.null(transport)) transport("hello_robot.version") else wros_default_version
+    },
+    profile = function() {
+      if (!wros_has_profile) 0L
+      else if (!is.null(transport)) transport("hello_robot.profile") else wros_default_profile_id
+    },
+    encode_wire = function(tid, payload, big = FALSE) {
+      if (!is.null(transport)) transport("hello_robot.wire.encode", tid, big, memory_index, payload) else list(status = 0L, bytes = payload)
+    },
+    decode_wire = function(tid, wire, rmw = FALSE) {
+      if (!is.null(transport)) transport("hello_robot.wire.decode", tid, rmw, memory_index, wire) else list(status = 0L, bytes = wire)
+    },
+    feedback_submit = function(req) {
+      if (!is.null(transport)) transport("hello_robot.feedback.submit", capability, memory_index, req) else list(status = 0L, bytes = req)
+    },
+    feedback_take = function(req) {
+      if (!is.null(transport)) transport("hello_robot.feedback.take", capability, memory_index, req) else list(status = 0L, bytes = integer(0))
+    },
+    command_submit = function(req) {
+      if (!is.null(transport)) transport("hello_robot.command.submit", capability, memory_index, req) else list(status = 0L, bytes = req)
+    },
+    command_result = function(req) {
+      if (!is.null(transport)) transport("hello_robot.command.result", capability, memory_index, req) else list(status = 0L, bytes = integer(0))
+    },
+    submit_command_seq = function(seq, payload) {
+      env <- wros_encode_command_envelope(seq, payload)
+      if (is.null(env)) return(list(status = 22L, bytes = integer(0)))
+      if (!is.null(transport)) transport("hello_robot.command.submit", capability, memory_index, env) else list(status = 0L, bytes = env)
+    },
+    submit_feedback_seq = function(seq, payload) {
+      env <- wros_encode_command_envelope(seq, payload)
+      if (is.null(env)) return(list(status = 22L, bytes = integer(0)))
+      if (!is.null(transport)) transport("hello_robot.feedback.submit", capability, memory_index, env) else list(status = 0L, bytes = env)
+    },
+    encode_observation_wire = function(rec, tid = 0L, big = FALSE) {
+      raw <- wros_encode_observation(rec)
+      if (is.null(raw)) return(list(status = 22L, bytes = integer(0)))
+      if (!is.null(transport)) transport("hello_robot.wire.encode", tid, big, memory_index, raw) else list(status = 0L, bytes = raw)
+    }
+  )
+}
+
+wros_domain_dof <- 5L
+wros_domain_control_hz <- 100L
+wros_domain_enums <- list(
+  STRETCH_RUNSTOP_OFF = 0L, STRETCH_RUNSTOP_ON = 1L, STRETCH_MODE_POSITION = 1L, STRETCH_MODE_NAVIGATION = 2L, STRETCH_MODE_TRAJECTORY = 3L, STRETCH_HOMED_TRUE = 1L, STRETCH_GRIPPER_CLOSE = 0L, STRETCH_GRIPPER_OPEN = 1L
+)
+wros_write_i32_le <- function(v) {
+  u <- as.numeric(v); if (u < 0) u <- u + 4294967296
+  c(as.integer(u %% 256), as.integer(floor(u / 256) %% 256), as.integer(floor(u / 65536) %% 256), as.integer(floor(u / 16777216) %% 256))
+}
+wros_read_i32_le <- function(b, off) {
+  u <- as.numeric(b[off]) + as.numeric(b[off + 1L]) * 256 + as.numeric(b[off + 2L]) * 65536 + as.numeric(b[off + 3L]) * 16777216
+  if (u >= 2147483648) u <- u - 4294967296
+  as.integer(u)
+}
+wros_is_int_in <- function(v, lo, hi) is.numeric(v) && length(v) == 1L && !is.na(v) && is.finite(v) && v == trunc(v) && v >= lo && v <= hi
+wros_is_bytes24 <- function(b) (is.raw(b) || (is.numeric(b) && all(!is.na(b) & is.finite(b) & b == trunc(b) & b >= 0 & b <= 255))) && length(b) == 24L
+wros_stretch_runstop_mode_cmd_sample <- function() list(ctrl_mode_code = 1L, runstop_engage_bit = 0L, home_lift_arm_bit = 1L, wacc_safety_flag = 1L, watchdog_ms = 200L)
+wros_stretch_runstop_mode_cmd_validate <- function(r) {
+  if (!is.list(r)) return(FALSE)
+  if (!wros_is_int_in(r$ctrl_mode_code, 0L, 4L)) return(FALSE)
+  if (!wros_is_int_in(r$runstop_engage_bit, 0L, 1L)) return(FALSE)
+  if (!wros_is_int_in(r$home_lift_arm_bit, 0L, 1L)) return(FALSE)
+  if (!wros_is_int_in(r$wacc_safety_flag, 0L, 1L)) return(FALSE)
+  if (!wros_is_int_in(r$watchdog_ms, 20L, 5000L)) return(FALSE)
+  TRUE
+}
+wros_stretch_runstop_mode_cmd_encode <- function(r) {
+  if (!wros_stretch_runstop_mode_cmd_validate(r)) return(NULL)
+  c(wros_write_i32_le(1464995585), wros_write_i32_le(r$ctrl_mode_code), wros_write_i32_le(r$runstop_engage_bit), wros_write_i32_le(r$home_lift_arm_bit), wros_write_i32_le(r$wacc_safety_flag), wros_write_i32_le(r$watchdog_ms))
+}
+wros_stretch_runstop_mode_cmd_decode <- function(b) {
+  if (!wros_is_bytes24(b) || wros_read_i32_le(b, 1L) != 1464995585L) return(NULL)
+  r <- list(ctrl_mode_code = wros_read_i32_le(b, 5L), runstop_engage_bit = wros_read_i32_le(b, 9L), home_lift_arm_bit = wros_read_i32_le(b, 13L), wacc_safety_flag = wros_read_i32_le(b, 17L), watchdog_ms = wros_read_i32_le(b, 21L))
+  if (wros_stretch_runstop_mode_cmd_validate(r)) r else NULL
+}
+StretchRunstopModeCmd <- list(sample = wros_stretch_runstop_mode_cmd_sample, validate = wros_stretch_runstop_mode_cmd_validate, encode = wros_stretch_runstop_mode_cmd_encode, decode = wros_stretch_runstop_mode_cmd_decode)
+wros_stretch_mobile_arm_cmd_sample <- function() list(axis_group_code = 1L, base_vx_mm_s = 220L, lift_pos_mm = 620L, arm_ext_mm = 280L, base_wz_mrad_s = 0L)
+wros_stretch_mobile_arm_cmd_validate <- function(r) {
+  if (!is.list(r)) return(FALSE)
+  if (!wros_is_int_in(r$axis_group_code, 0L, 3L)) return(FALSE)
+  if (!wros_is_int_in(r$base_vx_mm_s, -600L, 600L)) return(FALSE)
+  if (!wros_is_int_in(r$lift_pos_mm, 0L, 1100L)) return(FALSE)
+  if (!wros_is_int_in(r$arm_ext_mm, 0L, 520L)) return(FALSE)
+  if (!wros_is_int_in(r$base_wz_mrad_s, -1500L, 1500L)) return(FALSE)
+  TRUE
+}
+wros_stretch_mobile_arm_cmd_encode <- function(r) {
+  if (!wros_stretch_mobile_arm_cmd_validate(r)) return(NULL)
+  c(wros_write_i32_le(1464995586), wros_write_i32_le(r$axis_group_code), wros_write_i32_le(r$base_vx_mm_s), wros_write_i32_le(r$lift_pos_mm), wros_write_i32_le(r$arm_ext_mm), wros_write_i32_le(r$base_wz_mrad_s))
+}
+wros_stretch_mobile_arm_cmd_decode <- function(b) {
+  if (!wros_is_bytes24(b) || wros_read_i32_le(b, 1L) != 1464995586L) return(NULL)
+  r <- list(axis_group_code = wros_read_i32_le(b, 5L), base_vx_mm_s = wros_read_i32_le(b, 9L), lift_pos_mm = wros_read_i32_le(b, 13L), arm_ext_mm = wros_read_i32_le(b, 17L), base_wz_mrad_s = wros_read_i32_le(b, 21L))
+  if (wros_stretch_mobile_arm_cmd_validate(r)) r else NULL
+}
+StretchMobileArmCmd <- list(sample = wros_stretch_mobile_arm_cmd_sample, validate = wros_stretch_mobile_arm_cmd_validate, encode = wros_stretch_mobile_arm_cmd_encode, decode = wros_stretch_mobile_arm_cmd_decode)
+wros_stretch_dex_wrist_gripper_cmd_sample <- function() list(wrist_yaw_mrad = 120L, wrist_pitch_mrad = -250L, gripper_pct = 50L, head_pan_mrad = 0L, head_tilt_mrad = -400L)
+wros_stretch_dex_wrist_gripper_cmd_validate <- function(r) {
+  if (!is.list(r)) return(FALSE)
+  if (!wros_is_int_in(r$wrist_yaw_mrad, -1750L, 3900L)) return(FALSE)
+  if (!wros_is_int_in(r$wrist_pitch_mrad, -1570L, 560L)) return(FALSE)
+  if (!wros_is_int_in(r$gripper_pct, -100L, 100L)) return(FALSE)
+  if (!wros_is_int_in(r$head_pan_mrad, -3800L, 1600L)) return(FALSE)
+  if (!wros_is_int_in(r$head_tilt_mrad, -1600L, 450L)) return(FALSE)
+  TRUE
+}
+wros_stretch_dex_wrist_gripper_cmd_encode <- function(r) {
+  if (!wros_stretch_dex_wrist_gripper_cmd_validate(r)) return(NULL)
+  c(wros_write_i32_le(1464995587), wros_write_i32_le(r$wrist_yaw_mrad), wros_write_i32_le(r$wrist_pitch_mrad), wros_write_i32_le(r$gripper_pct), wros_write_i32_le(r$head_pan_mrad), wros_write_i32_le(r$head_tilt_mrad))
+}
+wros_stretch_dex_wrist_gripper_cmd_decode <- function(b) {
+  if (!wros_is_bytes24(b) || wros_read_i32_le(b, 1L) != 1464995587L) return(NULL)
+  r <- list(wrist_yaw_mrad = wros_read_i32_le(b, 5L), wrist_pitch_mrad = wros_read_i32_le(b, 9L), gripper_pct = wros_read_i32_le(b, 13L), head_pan_mrad = wros_read_i32_le(b, 17L), head_tilt_mrad = wros_read_i32_le(b, 21L))
+  if (wros_stretch_dex_wrist_gripper_cmd_validate(r)) r else NULL
+}
+StretchDexWristGripperCmd <- list(sample = wros_stretch_dex_wrist_gripper_cmd_sample, validate = wros_stretch_dex_wrist_gripper_cmd_validate, encode = wros_stretch_dex_wrist_gripper_cmd_encode, decode = wros_stretch_dex_wrist_gripper_cmd_decode)
+wros_stretch_robot_telemetry_sample <- function() list(runstop_active_bit = 0L, homed_ready_bit = 1L, pack_voltage_mv = 12800L, lift_meas_mm = 618L, arm_meas_mm = 279L)
+wros_stretch_robot_telemetry_validate <- function(r) {
+  if (!is.list(r)) return(FALSE)
+  if (!wros_is_int_in(r$runstop_active_bit, 0L, 1L)) return(FALSE)
+  if (!wros_is_int_in(r$homed_ready_bit, 0L, 1L)) return(FALSE)
+  if (!wros_is_int_in(r$pack_voltage_mv, 10500L, 14600L)) return(FALSE)
+  if (!wros_is_int_in(r$lift_meas_mm, 0L, 1100L)) return(FALSE)
+  if (!wros_is_int_in(r$arm_meas_mm, 0L, 520L)) return(FALSE)
+  TRUE
+}
+wros_stretch_robot_telemetry_encode <- function(r) {
+  if (!wros_stretch_robot_telemetry_validate(r)) return(NULL)
+  c(wros_write_i32_le(1464995588), wros_write_i32_le(r$runstop_active_bit), wros_write_i32_le(r$homed_ready_bit), wros_write_i32_le(r$pack_voltage_mv), wros_write_i32_le(r$lift_meas_mm), wros_write_i32_le(r$arm_meas_mm))
+}
+wros_stretch_robot_telemetry_decode <- function(b) {
+  if (!wros_is_bytes24(b) || wros_read_i32_le(b, 1L) != 1464995588L) return(NULL)
+  r <- list(runstop_active_bit = wros_read_i32_le(b, 5L), homed_ready_bit = wros_read_i32_le(b, 9L), pack_voltage_mv = wros_read_i32_le(b, 13L), lift_meas_mm = wros_read_i32_le(b, 17L), arm_meas_mm = wros_read_i32_le(b, 21L))
+  if (wros_stretch_robot_telemetry_validate(r)) r else NULL
+}
+StretchRobotTelemetry <- list(sample = wros_stretch_robot_telemetry_sample, validate = wros_stretch_robot_telemetry_validate, encode = wros_stretch_robot_telemetry_encode, decode = wros_stretch_robot_telemetry_decode)
+wros_new_stretch_homing_mode_client <- function(client) {
+  env <- new.env(parent = emptyenv())
+  env$seq <- 1
+  out <- list()
+  out$home_and_set_runstop <- function(cmd) {
+    w <- wros_stretch_runstop_mode_cmd_encode(cmd)
+    if (is.null(w)) return(list(status = 22L, bytes = integer(0)))
+    cur <- env$seq; env$seq <- cur + 1
+    client$submit_command_seq(cur, w)
+  }
+  out
+}
+StretchHomingModeClient <- wros_new_stretch_homing_mode_client
+wros_new_stretch_base_lift_arm_client <- function(client) {
+  env <- new.env(parent = emptyenv())
+  env$seq <- 1
+  out <- list()
+  out$move_base_lift_and_arm <- function(cmd) {
+    w <- wros_stretch_mobile_arm_cmd_encode(cmd)
+    if (is.null(w)) return(list(status = 22L, bytes = integer(0)))
+    cur <- env$seq; env$seq <- cur + 1
+    client$submit_command_seq(cur, w)
+  }
+  out
+}
+StretchBaseLiftArmClient <- wros_new_stretch_base_lift_arm_client
+wros_new_stretch_wrist_gripper_head_client <- function(client) {
+  env <- new.env(parent = emptyenv())
+  env$seq <- 1
+  out <- list()
+  out$set_dex_wrist_and_gripper <- function(cmd) {
+    w <- wros_stretch_dex_wrist_gripper_cmd_encode(cmd)
+    if (is.null(w)) return(list(status = 22L, bytes = integer(0)))
+    cur <- env$seq; env$seq <- cur + 1
+    client$submit_command_seq(cur, w)
+  }
+  out
+}
+StretchWristGripperHeadClient <- wros_new_stretch_wrist_gripper_head_client
+wros_new_stretch_telemetry_client <- function(client) {
+  env <- new.env(parent = emptyenv())
+  env$seq <- 1
+  out <- list()
+  out$unpack_wacc_status <- function(cmd) {
+    w <- wros_stretch_robot_telemetry_encode(cmd)
+    if (is.null(w)) return(list(status = 22L, bytes = integer(0)))
+    cur <- env$seq; env$seq <- cur + 1
+    client$submit_feedback_seq(cur, w)
+  }
+  out
+}
+StretchTelemetryClient <- wros_new_stretch_telemetry_client
+wros_mujoco_submit_bytes <- 288L
+wros_mujoco_result_bytes <- 40L
+wros_mujoco_status_out_of_range <- 13L
+wros_mujoco_nq <- 31L
+wros_mujoco_nv <- 29L
+wros_mujoco_nu <- 8L
+wros_mujoco_direct_steps <- 128L
+wros_native_method_chunks <- c(
+  ',AbstractRobotClient.at_goal,AbstractRobotClient.execute_trajectory,AbstractRobotClient.get_base_pose,AbstractRobotClient.get_pose_graph,AbstractRobotClient.get_robot_model,AbstractRobotClient.in_manipulation_mode,AbstractRobotClient.in_navigation_mode,AbstractRobotClient.last_motion_failed,AbstractRobotClient.move_base_to,AbstractRobotClient.move_to_manip_posture,AbstractRobotClient.move_to_nav_posture,AbstractRobotClient.reset,AbstractRobotClient.start,AbstractRobotClient.switch_to_navigation_mode,Arm.follow_trajectory,Arm.get_soft_motion_limits,Arm.get_trajectory_time_remaining,Arm.get_trajectory_ts,Arm.home,Arm.is_trajectory_active,Arm.motor_current_to_translate_force,Arm.motor_rad_to_translate,Arm.motor_rad_to_translate_m,Arm.move_by,Arm.move_to,Arm.pretty_print,Arm.pull_status,Arm.push_command,Arm.set_soft_motion_limit_max,Arm.set_soft_motion_limit_min,Arm.set_soft_motion_limits,Arm.set_velocity,Arm.startup,Arm.step_sentry,Arm.stop,Arm.stop_trajectory,Arm.translate_force_to_motor_current,Arm.translate_m_to_motor_rad,Arm.translate_to_motor_rad,Arm.update_trajectory,Base.check_deprecated_contact_model,Base.contact_thresh_to_motor_current,Base.enable_freewheel_mode,Base.enable_pos_incr_mode,Base.follow_trajectory,Base.get_trajectory_time_remaining,Base.get_trajectory_ts,Base.is_trajectory_active,Base.motor_current_to_rotation_effort_pct,Base.motor_current_to_rotation_pseudo_N,Base.motor_current_to_rotation_torque,Base.motor_current_to_translate_effort_pct,Base.motor_current_to_translation_force,Base.motor_current_to_translation_pseudo_N,Base.motor_rad_to_rotate,Base.motor_rad_to_translate,Base.pretty_print,Base.pull_status,Base.pull_status_async,Base.push_command,Base.reset_odometry,Base.rotate_by,Base.rotate_to_motor_rad,Base.rotation_effort_pct_to_motor_current,'
+)
+wros_native_group_chunks <- c(
+  ',vendor_native,'
+)
+.wros_native_method_env <- local({ e <- new.env(hash = TRUE, parent = emptyenv()); for (ch in wros_native_method_chunks) { for (k in strsplit(ch, ',', fixed = TRUE)[[1]]) if (nzchar(k)) assign(k, TRUE, envir = e) }; e })
+.wros_native_group_env <- local({ e <- new.env(hash = TRUE, parent = emptyenv()); for (ch in wros_native_group_chunks) { for (k in strsplit(ch, ',', fixed = TRUE)[[1]]) if (nzchar(k)) assign(k, TRUE, envir = e) }; e })
+wros_has_native_method <- function(name) {
+  if (!is.character(name) || length(name) != 1L || is.na(name) || !nzchar(name)) return(FALSE)
+  exists(name, envir = .wros_native_method_env, inherits = FALSE)
+}
+wros_has_native_group <- function(name) {
+  if (!is.character(name) || length(name) != 1L || is.na(name) || !nzchar(name)) return(FALSE)
+  exists(name, envir = .wros_native_group_env, inherits = FALSE)
+}
+wros_mujoco_submit_template_288 <- c(
+  0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L,
+  8L, 1L, 0L, 0L, 0L, 0L, 0L, 0L, 1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L,
+  1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L,
+  1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L,
+  1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 19L, 0L, 0L, 0L, 0L, 0L, 0L, 0L,
+  115L, 105L, 109L, 117L, 108L, 97L, 116L, 105L, 111L, 110L, 46L, 112L, 111L, 115L, 105L, 116L,
+  105L, 111L, 110L, 32L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 36L, 174L, 149L, 136L, 66L,
+  81L, 32L, 232L, 249L, 128L, 106L, 124L, 177L, 103L, 119L, 153L, 177L, 76L, 231L, 217L, 21L,
+  232L, 47L, 195L, 59L, 126L, 246L, 177L, 105L, 126L, 188L, 196L, 25L, 0L, 0L, 0L, 0L,
+  0L, 0L, 0L, 115L, 105L, 109L, 117L, 108L, 97L, 116L, 105L, 111L, 110L, 46L, 114L, 97L,
+  100L, 105L, 97L, 110L, 46L, 108L, 111L, 103L, 105L, 99L, 97L, 108L, 32L, 0L, 0L, 0L,
+  0L, 0L, 0L, 0L, 221L, 100L, 142L, 193L, 224L, 11L, 176L, 172L, 99L, 68L, 14L, 33L,
+  34L, 201L, 227L, 220L, 155L, 233L, 230L, 53L, 255L, 59L, 178L, 247L, 124L, 138L, 69L, 58L,
+  32L, 4L, 170L, 36L, 16L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 115L, 105L, 109L, 117L,
+  108L, 97L, 116L, 105L, 111L, 110L, 46L, 106L, 111L, 105L, 110L, 116L, 4L, 0L, 0L, 0L,
+  0L, 0L, 0L, 0L, 108L, 101L, 54L, 52L, 8L, 0L, 0L, 0L, 0L, 0L, 0L, 0L,
+  0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L,
+  0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L
+)
+wros_write_u64_le_into <- function(out, off1, v) {
+  cur <- as.numeric(v)
+  for (i in 0:7) {
+    b <- cur %% 256
+    out[off1 + i] <- as.integer(b)
+    cur <- floor((cur - b) / 256)
+  }
+  out
+}
+wros_read_u64_le <- function(b, off1) {
+  r <- 0; p <- 1
+  for (i in 0:7) { r <- r + as.numeric(b[off1 + i]) * p; p <- p * 256 }
+  r
+}
+wros_mrad_f64_le_bytes <- function(angle_mrad) {
+  a <- as.numeric(angle_mrad)
+  if (a == 0) return(rep(0L, 8L))
+  sign <- if (a < 0) 1 else 0
+  n <- abs(a); d <- 1000; e <- 0
+  while (n >= d * 2) { d <- d * 2; e <- e + 1 }
+  while (n < d) { n <- n * 2; e <- e - 1 }
+  n <- n - d
+  hi20 <- 0; mid16 <- 0; lo16 <- 0
+  for (b in 1:20) { n <- n * 2; hi20 <- hi20 * 2; if (n >= d) { hi20 <- hi20 + 1; n <- n - d } }
+  for (b in 1:16) { n <- n * 2; mid16 <- mid16 * 2; if (n >= d) { mid16 <- mid16 + 1; n <- n - d } }
+  for (b in 1:16) { n <- n * 2; lo16 <- lo16 * 2; if (n >= d) { lo16 <- lo16 + 1; n <- n - d } }
+  if (n * 2 > d || (n * 2 == d && (lo16 %% 2) == 1)) {
+    lo16 <- lo16 + 1
+    if (lo16 == 65536) { lo16 <- 0; mid16 <- mid16 + 1; if (mid16 == 65536) { mid16 <- 0; hi20 <- hi20 + 1; if (hi20 == 1048576) { hi20 <- 0; e <- e + 1 } } }
+  }
+  hi20_hi4 <- floor(hi20 / 65536)
+  b45 <- hi20 %% 65536
+  b67 <- (sign * 2048 + (e + 1023)) * 16 + hi20_hi4
+  as.integer(c(lo16 %% 256, floor(lo16 / 256) %% 256, mid16 %% 256, floor(mid16 / 256) %% 256, b45 %% 256, floor(b45 / 256) %% 256, b67 %% 256, floor(b67 / 256) %% 256))
+}
+wros_is_int <- function(v) is.numeric(v) && length(v) == 1L && !is.na(v) && is.finite(v) && v == trunc(v)
+wros_is_u64 <- function(v) wros_is_int(v) && v >= 0 && v <= 9007199254740991
+wros_is_bytes_min <- function(b, min_len) {
+  if (length(b) < min_len) return(FALSE)
+  if (is.raw(b)) return(TRUE)
+  if (!is.numeric(b) || is.logical(b)) return(FALSE)
+  xs <- b[seq_len(min_len)]
+  all(!is.na(xs) & is.finite(xs) & xs == trunc(xs) & xs >= 0 & xs <= 255)
+}
+wros_mujoco_admit_target_mrad <- function(angle_mrad) wros_is_int_in(angle_mrad, -1000, 1000)
+wros_mujoco_compute_pd_milli <- function(target_mrad, qpos_mrad, qvel_mrad_s) {
+  if (!wros_is_int(target_mrad) || !wros_is_int(qpos_mrad) || !wros_is_int(qvel_mrad_s)) return(NULL)
+  num <- 2000 * (as.numeric(target_mrad) - as.numeric(qpos_mrad)) - 100 * as.numeric(qvel_mrad_s)
+  q <- trunc(num / 1000)
+  if (q > 1000) return(1000L)
+  if (q < -1000) return(-1000L)
+  as.integer(q)
+}
+wros_mujoco_encode_driver_submit <- function(seq, deadline_ns, angle_mrad) {
+  if (!wros_is_u64(seq) || !wros_is_u64(deadline_ns) || !wros_mujoco_admit_target_mrad(angle_mrad)) return(NULL)
+  out <- wros_mujoco_submit_template_288
+  out <- wros_write_u64_le_into(out, 1L, seq)
+  out <- wros_write_u64_le_into(out, 9L, deadline_ns)
+  out <- wros_write_u64_le_into(out, 33L, seq)
+  fb <- wros_mrad_f64_le_bytes(angle_mrad)
+  out[257L:264L] <- fb
+  out <- wros_write_u64_le_into(out, 281L, deadline_ns)
+  out
+}
+wros_mujoco_decode_driver_result <- function(frame) {
+  if (!wros_is_bytes_min(frame, 24L)) return(NULL)
+  list(remote_status = wros_read_u64_le(frame, 1L), body_len = wros_read_u64_le(frame, 9L), echoed_seq = wros_read_u64_le(frame, 17L))
+}

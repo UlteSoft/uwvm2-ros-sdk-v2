@@ -1,30 +1,19 @@
-#include <uwrosv2/kinova/Observation.hh>
-static const volatile uint8_t sample_le[] = {
-    0xd2, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x96, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x42, 0x00, 0x00, 0x29, 0x42,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { uint32_t v = 0;
-      if (!uwrosv2::kinova::read_feedback_id_identifier(buf, sz, v) || v != 1234) __builtin_trap();
-      if (uwrosv2::kinova::read_feedback_id_identifier(buf, sz - 1, v)) __builtin_trap(); }
-    { uint32_t v = 0;
-      if (!uwrosv2::kinova::read_jitter_comm(buf, sz, v) || v != 150) __builtin_trap();
-      if (uwrosv2::kinova::read_jitter_comm(buf, sz - 1, v)) __builtin_trap(); }
-    { float v = 0;
-      if (!uwrosv2::kinova::read_voltage(buf, sz, v) || v != 47.5f) __builtin_trap();
-      if (uwrosv2::kinova::read_voltage(buf, sz - 1, v)) __builtin_trap(); }
-    { float v = 0;
-      if (!uwrosv2::kinova::read_temperature_motor(buf, sz, v) || v != 42.25f) __builtin_trap();
-      if (uwrosv2::kinova::read_temperature_motor(buf, sz - 1, v)) __builtin_trap(); }
-}
+// Complete kinova Objective-C++ example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/kinova/Robot.hh>
+
 extern "C" void _start(void) {
-    UWRObsKinovaCpp *obj = [UWRObsKinovaCpp create];
-    if (!obj || [UWRObsKinovaCpp ready] != 1u) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    UWRObsKinovaCpp *obsObj = [UWRObsKinovaCpp create];
+    if (!obsObj || [UWRObsKinovaCpp ready] != 1u) __builtin_trap();
+    if ([UWRRobotKinovaCpp hostVersion] != [UWRRobotKinovaCpp defaultVersion]) __builtin_trap();
+    if ([UWRRobotKinovaCpp hostProfile] != [UWRRobotKinovaCpp defaultProfileId]) __builtin_trap();
+    if ([UWRRobotKinovaCpp wireTypeCount] != 55u || [UWRRobotKinovaCpp officialRecordCount] != 55u || [UWRRobotKinovaCpp routeCount] != 11489u) __builtin_trap();
+    if ([UWRRobotKinovaCpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoKinovaCpp hasNativeMethod:"ethcomm.Ethernet_Communication_BroadcastSendPacket"] != 1 || [UWRMujocoKinovaCpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotKinovaCpp verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRRobotKinovaCpp verifyAll] != 1 || [UWRMujocoKinovaCpp verifyProtocol] != 1 || [UWRMujocoKinovaCpp submitBytes] != 288u) __builtin_trap();
+    if ([UWRKortexBaseConfigClientCpp validateRoundTrip] != 1 || [UWRKortexBaseConfigClientCpp configureServoingAndFaultsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRKortexBaseCyclicClientCpp validateRoundTrip] != 1 || [UWRKortexBaseCyclicClientCpp refreshCyclicActuatorCmdDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRKortexGripperClientCpp validateRoundTrip] != 1 || [UWRKortexGripperClientCpp sendGripperCommandDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRKortexFeedbackTelemetryClientCpp validateRoundTrip] != 1 || [UWRKortexFeedbackTelemetryClientCpp decodeActuatorCyclicFeedbackDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

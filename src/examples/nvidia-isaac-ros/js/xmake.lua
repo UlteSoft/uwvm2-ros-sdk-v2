@@ -1,11 +1,17 @@
-set_project("nvidia-isaac-ros-observation")
+-- nvidia-isaac-ros js robot extension & observation example
+-- Built via Xmake (`xmake build && xmake test -j1`) or Python (`python3 build.py test`).
+-- Switch ABI at configure time with `xmake f -a <wasm64_adm16|wasm64|wasm32>`.
+set_xmakever("2.8.0")
+set_project("nvidia-isaac-ros-js-robot")
+set_version("2.0.0")
 includes(path.join(os.getenv("UWVM_ROS_SDK_ROOT"), "tools/xmake/ros.lua"))
 
-target("nvidia-isaac-ros-observation")
+target("nvidia-isaac-ros-js-robot")
     set_kind("binary")
-    set_language("js")
-    set_ros_platform("nvidia-isaac-ros")
-    set_wros_test_queries("realtime-clock", "js-runtime")
+    set_wros_language("js")
+    set_wros_platform("nvidia-isaac-ros")
+    add_wros_operations("nvidia_isaac_ros.version", "nvidia_isaac_ros.profile", "nvidia_isaac_ros.wire.decode", "nvidia_isaac_ros.wire.encode", "nvidia_isaac_ros.feedback.submit", "nvidia_isaac_ros.feedback.take", "nvidia_isaac_ros.command.submit", "nvidia_isaac_ros.command.result")
     add_files("main.mjs")
+    set_wros_test_queries("platform-extension", "realtime-clock", "js-runtime")
     add_wros_tests("int", "aot")
 target_end()

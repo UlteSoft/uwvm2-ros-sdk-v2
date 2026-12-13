@@ -1,6 +1,6 @@
 {
   "id": "leju",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.leju.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -40,5 +40,132 @@
         "sha256": "6241779961ded20266ddc135090967a783991845762add12440fe6b4bd2dfe69"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.leju.v1",
+    "default_version": 65536,
+    "default_profile_id": 1738202912,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 2,
+    "wire_type_count": 1,
+    "official_record_count": 17,
+    "official_constant_count": 13,
+    "route_count": 6,
+    "route_sample_count": 6,
+    "feedback_route_count": 2,
+    "command_route_count": 4,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "KuavoRobot::init",
+      "KuavoRobot::controlArm",
+      "KuavoRobot::controlHand",
+      "KuavoRobot::controlHead",
+      "KuavoRobot::walk",
+      "KuavoRobot::stance",
+      "KuavoRobot::trot",
+      "KuavoRobot::changeArmCtrlMode",
+      "KuavoRobot::changeTorsoCtrlMode",
+      "KuavoRobot::getRobotState",
+      "KuavoRobot::getBatteryInfo",
+      "KuavoRobot::getImuData",
+      "KuavoRobot::solveFK",
+      "KuavoRobot::solveIK",
+      "KuavoRobot::emergencyStop",
+      "KuavoRobot::resetFault"
+    ],
+    "native_groups": [
+      "kuavo_msgs",
+      "kuavo_sdk"
+    ],
+    "official_api": {
+      "source_kind": "official_vendor_and_ros_specs",
+      "total_records": 17,
+      "catalog_record_count": 17,
+      "cdr_record_count": 0,
+      "total_constants": 13,
+      "total_routes": 6,
+      "services_count": 3,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "kuavo_msgs",
+        "kuavo_sdk"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "kuavo_solver/robot-descriptions/waists/biped_waist_7gen/mjcf/biped_waist.xml",
+      "joint": "waist_yaw_joint",
+      "actuator": "waist_yaw_motor",
+      "actuation": "actuator",
+      "nq": 15,
+      "nv": 13,
+      "nu": 3,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 965,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Leju Robotics Kuavo Humanoid SDK (kuavo-ros2 / kuavo)",
+      "protocol": "ROS1/ROS2 DDS XCDR1",
+      "dof": 28,
+      "control_hz": 500,
+      "enums": [
+        "KUAVO_PHASE_PASSIVE",
+        "KUAVO_PHASE_STAND",
+        "KUAVO_PHASE_TROT_WALK",
+        "KUAVO_PHASE_ARM_TRAJ",
+        "KUAVO_ARM_MODE_AUTO",
+        "KUAVO_HAND_SIDE_LEFT",
+        "KUAVO_HAND_SIDE_RIGHT",
+        "KUAVO_BMS_NORMAL"
+      ],
+      "records": [
+        "KuavoPhaseModeCmd",
+        "KuavoWholeBodyJointCmd",
+        "KuavoDexHandHeadCmd",
+        "KuavoHumanoidTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "KuavoPhaseLifecycleClient",
+          "method": "change_gait_phase_and_arm_mode",
+          "record": "KuavoPhaseModeCmd",
+          "route_kind": "command",
+          "upstream_api": "kuavo_msgs::srv::changeArmCtrlMode / GaitPhaseSwitch"
+        },
+        {
+          "class": "KuavoWholeBodyMotionClient",
+          "method": "publish_whole_body_cmd",
+          "record": "KuavoWholeBodyJointCmd",
+          "route_kind": "command",
+          "upstream_api": "kuavo_msgs::msg::jointCmd / sensorsData"
+        },
+        {
+          "class": "KuavoDexHandHeadClient",
+          "method": "control_dex_hand_and_head",
+          "record": "KuavoDexHandHeadCmd",
+          "route_kind": "command",
+          "upstream_api": "kuavo_msgs::msg::robotHandPosition / headMotion"
+        },
+        {
+          "class": "KuavoHumanoidTelemetryClient",
+          "method": "read_battery_and_sensors",
+          "record": "KuavoHumanoidTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "kuavo_msgs::msg::BatteryInfo / sensorsData"
+        }
+      ]
+    }
   }
 }

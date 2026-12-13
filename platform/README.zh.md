@@ -1,12 +1,15 @@
-# 平台接口
+# 平台接口（36 个非通用平台 × 33 种语言 = 1,188 套完整接口）
 
-安装时用下列平台 ID 和语言选择接口。每个平台提供 C、C++98 至 C++26、WAT、Rust、AssemblyScript、JavaScript 和 TypeScript 的 Xmake 工程。
-每页给出读取字段、输入编码和固定版本的上游文件。各厂商示例在 guest 内存中读取离线数据。
+全部 36 个机器人/中间件平台与 `generic` 共 37 个平台均支持全部 33 种 SDK 语言，提供：
+1. 完整的只读/双向观测数据结构（`ObservationRecord`：`decode` / `encode` / `sample`）
+2. 统一的驱动命令与反馈帧封装（`DriverEnvelope`）
+3. Wasm32 / Memory64 / WasmMTE 安全的宿主扩展客户端（`RobotClient`）
+4. 双构建方式：官方 Xmake（规范 `set_wros_*()`）与 PEP 8 Python（`build.py` + `wros_build.py`），并附带分步注释示例与英文文档。
 
-单个平台的开发流程和完整上游验收要求见[平台验收](../document/zh/platform-qualification.md)。
+单个平台的开发流程和完整上游验收要求见[平台验收](../document/zh/platform-qualification.md)，Python 构建说明见[Python 构建指南](../document/zh/python-build.md)。
 
-- 通用场景 ABI。[generic](generic/README.zh.md)
-- Go 支持 43 种 Unitree ROS 2 消息类型，Go2 与 HG LowState 有双端序编解码器。[unitree](unitree/README.zh.md)
+- 通用场景 ABI（54 个通用/子工程目录）。[generic](generic/README.zh.md)
+- Unitree Go2 / BmsState + Go 43 种 ROS 2 类型 + 33 语言全封装。[unitree](unitree/README.zh.md)
 - C、C++ 和 Rust 可编解码 25 种 ABB ROS 1 消息、22 对服务请求与响应，以及公共的 Header。 [abb](abb/README.zh.md)
 - aimdk_msgs/JointState. [agibot](agibot/README.zh.md)
 - scout_msgs/ScoutBmsStatus. [agilex](agilex/README.zh.md)

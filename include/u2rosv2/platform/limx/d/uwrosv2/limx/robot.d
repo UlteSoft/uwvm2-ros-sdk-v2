@@ -1,0 +1,591 @@
+module uwrosv2.limx.robot;
+public import uwrosv2.limx.observation;
+
+enum string EXTENSION_MODULE = "uwvm_ros_v2.platform_extension.limx.v1";
+enum uint DEFAULT_VERSION = 65536u;
+enum uint DEFAULT_PROFILE_ID = 1313700722u;
+enum bool HAS_PROFILE = true;
+enum bool HAS_RT = false;
+enum ulong BIG_ENDIAN_CDR_FLAG = 1UL << 32;
+enum ulong RMW_BUFFER_FLAG = 1UL << 33;
+enum size_t WIRE_TYPE_COUNT = 1;
+enum size_t PROFILE_COUNT = 2;
+enum size_t OFFICIAL_RECORD_COUNT = 18;
+enum size_t OFFICIAL_CONSTANT_COUNT = 13;
+enum size_t ROUTE_COUNT = 6;
+enum size_t ROUTE_SAMPLE_COUNT = 6;
+enum size_t FEEDBACK_ROUTE_COUNT = 2;
+enum size_t COMMAND_ROUTE_COUNT = 4;
+enum size_t RT_OP_COUNT = 0;
+enum size_t NATIVE_METHOD_COUNT = 16;
+enum uint PROFILE_LIMXSDK_ROS2_1_0_0 = 3293243281u;
+enum uint PROFILE_LIMXSDK_1_0_0 = 1313700722u;
+enum uint WIRE_TYPE_LIMXSDK_MSG_PERCEPTION_MSGS_HEIGHTESTIMATERESULT = 1u;
+enum int CONST_LIMXSDK_MSG_ROBOTCMD_MODE_SET_ZERO = 0;
+enum int CONST_LIMXSDK_MSG_ROBOTCMD_MODE_STAND = 1;
+enum int CONST_LIMXSDK_MSG_ROBOTCMD_MODE_WALK = 2;
+enum int CONST_LIMXSDK_MSG_ROBOTCMD_MODE_DAMPING = 3;
+enum int CONST_LIMXSDK_MSG_DIAGNOSTICVALUE_DIAG_OK = 0;
+enum int CONST_LIMXSDK_MSG_DIAGNOSTICVALUE_DIAG_WARN = 1;
+enum int CONST_LIMXSDK_MSG_DIAGNOSTICVALUE_DIAG_ERROR = 2;
+enum int CONST_LIMXSDK_MSG_ROBOTSTATE_POINTFOOT_DOF = 6;
+enum int CONST_LIMXSDK_MSG_ROBOTCMD_MODE_CALIBRATION = 4;
+enum int CONST_LIMXSDK_MSG_DIAGNOSTICVALUE_DIAG_FATAL = 3;
+enum int CONST_LIMXSDK_MSG_ROBOTSTATE_HUMANOID_DOF = 31;
+enum int CONST_LIMXSDK_MSG_ROBOTSTATE_WHEELEDBIPED_DOF = 8;
+enum int CONST_LIMXSDK_MSG_SAFETYLIMIT_DEFAULT_CONTROL_HZ = 500;
+
+@nogc nothrow bool wrosChunkContains(scope const(string)[] chunks, scope const(char)[] name) {
+    if (name.length == 0) return false;
+    foreach (k; 0 .. name.length) if (name[k] == ',') return false;
+    foreach (c; 0 .. chunks.length) {
+        auto ch = chunks[c];
+        if (ch.length < name.length + 2) continue;
+        foreach (pos; 0 .. ch.length - name.length - 1) {
+            if (ch[pos] == ',' && ch[pos + 1 + name.length] == ',' && ch[pos + 1 .. pos + 1 + name.length] == name) return true;
+        }
+    }
+    return false;
+}
+@nogc nothrow bool hasOfficialRecord(scope const(char)[] name) {
+    static immutable string[1] chunks = [
+        ",limxsdk::msg::perception_msgs::HeightEstimateResult,limxsdk::msg::RobotCmd,limxsdk::msg::RobotState,limxsdk::msg::ImuData,limxsdk::msg::SensorJoy,limxsdk::msg::DiagnosticValue,limxsdk::msg::TwistCmd,limxsdk::msg::WheelState,limxsdk::msg::MotorControlParam,limxsdk::msg::SafetyLimit,limxsdk::msg::CalibrationRequest,limxsdk::msg::CalibrationResponse,limxsdk::srv::SetModeRequest,limxsdk::srv::SetModeResponse,limxsdk::srv::CalibrateImuRequest,limxsdk::srv::CalibrateImuResponse,limxsdk::msg::FootContactState,limxsdk::msg::PowerMetrics,"
+    ];
+    return wrosChunkContains(chunks[], name);
+}
+@nogc nothrow bool hasRoute(scope const(char)[] endpoint) {
+    static immutable string[1] chunks = [
+        ",/limx/read,/limx/read,/limx/call,/limx/publish,/limx/publish,/limx/call,"
+    ];
+    return wrosChunkContains(chunks[], endpoint);
+}
+@nogc nothrow string routeRole(scope const(char)[] endpoint) {
+    static immutable string[1] fb = [
+        ",/limx/read,"
+    ];
+    static immutable string[1] cmd = [
+        ",/limx/call,/limx/publish,"
+    ];
+    if (wrosChunkContains(fb[], endpoint)) return "feedback";
+    if (wrosChunkContains(cmd[], endpoint)) return "command";
+    return "";
+}
+@nogc nothrow ulong agpPageCount(ulong totalLen, uint pageCap) {
+    if (totalLen == 0 || pageCap == 0) return 0;
+    ulong c = cast(ulong)pageCap;
+    return (totalLen - 1) / c + 1;
+}
+@nogc nothrow string rtOpName(uint typeId) {
+    return "";
+}
+
+struct AgpPage {
+    uint flags;
+    ulong totalLen;
+    uint pageOffset;
+    uint pageLen;
+    const(ubyte)[] payload;
+    @nogc nothrow static size_t encode(uint flags, ulong totalLen, uint pageOffset, scope const(ubyte)[] payload, scope ubyte[] outBuf) {
+        if (cast(ulong)payload.length > 0xffffffffUL) return 0;
+        if (cast(ulong)pageOffset + cast(ulong)payload.length > totalLen) return 0;
+        if (cast(ulong)outBuf.length < 24UL + cast(ulong)payload.length) return 0;
+        size_t need = 24 + payload.length;
+        outBuf[0] = 0x41; outBuf[1] = 0x47; outBuf[2] = 0x50; outBuf[3] = 0x01;
+        foreach (i; 0 .. 4) outBuf[4 + i] = cast(ubyte)((flags >> (8 * i)) & 0xffu);
+        foreach (i; 0 .. 8) outBuf[8 + i] = cast(ubyte)((totalLen >> (8 * i)) & 0xffUL);
+        foreach (i; 0 .. 4) outBuf[16 + i] = cast(ubyte)((pageOffset >> (8 * i)) & 0xffu);
+        uint plen = cast(uint)payload.length;
+        foreach (i; 0 .. 4) outBuf[20 + i] = cast(ubyte)((plen >> (8 * i)) & 0xffu);
+        if (payload.length) outBuf[24 .. need] = payload[];
+        return need;
+    }
+    @nogc nothrow static bool decode(scope const(ubyte)[] frame, out AgpPage res) {
+        res = AgpPage.init;
+        if (frame.length < 24 || frame[0] != 0x41 || frame[1] != 0x47 || frame[2] != 0x50 || frame[3] != 0x01) return false;
+        uint flags = 0, off = 0, plen = 0; ulong tlen = 0;
+        foreach (i; 0 .. 4) flags |= cast(uint)frame[4 + i] << (8 * i);
+        foreach (i; 0 .. 8) tlen |= cast(ulong)frame[8 + i] << (8 * i);
+        foreach (i; 0 .. 4) off |= cast(uint)frame[16 + i] << (8 * i);
+        foreach (i; 0 .. 4) plen |= cast(uint)frame[20 + i] << (8 * i);
+        if (24UL + cast(ulong)plen != cast(ulong)frame.length) return false;
+        if (cast(ulong)off + cast(ulong)plen > tlen) return false;
+        res.flags = flags; res.totalLen = tlen; res.pageOffset = off; res.pageLen = plen; res.payload = frame[24 .. $];
+        return true;
+    }
+}
+
+extern(C) @nogc nothrow {
+    uint uwrosv2_d_plat_limx_version();
+    uint uwrosv2_d_plat_limx_profile();
+    uint uwrosv2_d_plat_limx_encode(ulong sel, uint mem, ulong src, ulong sz, ulong dst, ulong cap, ulong wr);
+    uint uwrosv2_d_plat_limx_decode(ulong sel, uint mem, ulong src, ulong sz, ulong dst, ulong cap, ulong wr);
+    uint uwrosv2_d_plat_limx_feedback_submit(ulong cap, uint mem, ulong req, ulong sz, ulong dst, ulong capOut, ulong wr);
+    uint uwrosv2_d_plat_limx_feedback_take(ulong cap, uint mem, ulong req, ulong sz, ulong dst, ulong capOut, ulong wr);
+    uint uwrosv2_d_plat_limx_command_submit(ulong cap, uint mem, ulong req, ulong sz, ulong dst, ulong capOut, ulong wr);
+    uint uwrosv2_d_plat_limx_command_result(ulong cap, uint mem, ulong req, ulong sz, ulong dst, ulong capOut, ulong wr);
+}
+
+struct ObservationRecord {
+    double estimate_height;
+    uint header_seq;
+    @nogc nothrow static ObservationRecord sample() {
+        ObservationRecord rec;
+        rec.estimate_height = 0.625;
+        rec.header_seq = 524;
+        return rec;
+    }
+    @nogc nothrow static bool decode(scope const(ubyte)[] data, out ObservationRecord rec) {
+        rec = ObservationRecord.init;
+        if (!read_estimate_height(data, rec.estimate_height)) return false;
+        if (!read_header_seq(data, rec.header_seq)) return false;
+        return true;
+    }
+    @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
+        if (outBuf.length < SAMPLE_FRAME.length) return 0;
+        outBuf[0 .. SAMPLE_FRAME.length] = SAMPLE_FRAME[];
+        {
+            union U64D { double d; ulong u; } U64D cv; cv.d = estimate_height; ulong rawB = cv.u;
+            outBuf[21] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[22] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[23] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[24] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[25] = cast(ubyte)((rawB >> 32) & 0xffUL);
+            outBuf[26] = cast(ubyte)((rawB >> 40) & 0xffUL);
+            outBuf[27] = cast(ubyte)((rawB >> 48) & 0xffUL);
+            outBuf[28] = cast(ubyte)((rawB >> 56) & 0xffUL);
+        }
+        {
+            ulong rawB = cast(ulong)header_seq;
+            outBuf[0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[3] = cast(ubyte)((rawB >> 24) & 0xffUL);
+        }
+        return SAMPLE_FRAME.length;
+    }
+}
+
+struct DriverEnvelope {
+    @nogc nothrow static size_t encodeCommand(ulong sequence, scope const(ubyte)[] payload, scope ubyte[] outBuf) {
+        if (outBuf.length < 8 || payload.length > outBuf.length - 8) return 0;
+        foreach (i; 0 .. 8) outBuf[i] = cast(ubyte)((sequence >> (8 * i)) & 0xffUL);
+        if (payload.length) outBuf[8 .. 8 + payload.length] = payload[];
+        return 8 + payload.length;
+    }
+    @nogc nothrow static bool decodeFeedback(scope const(ubyte)[] frame, out ulong sequence, out const(ubyte)[] payload) {
+        sequence = 0; payload = frame[0 .. 0];
+        if (frame.length < 8) return false;
+        foreach (i; 0 .. 8) sequence |= cast(ulong)frame[i] << (8 * i);
+        payload = frame[8 .. $];
+        return true;
+    }
+}
+
+struct RobotClient {
+    uint memoryIndex = 0;
+    ulong capability = 0;
+    @nogc nothrow uint hostVersion() const { return uwrosv2_d_plat_limx_version(); }
+    @nogc nothrow uint hostProfile() const { return uwrosv2_d_plat_limx_profile(); }
+    @nogc nothrow uint encodeWire(uint typeId, bool bigEndian, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {
+        ubyte[1] dummy = [0]; written = 0;
+        const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
+        ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        ulong sel = cast(ulong)typeId | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0UL);
+        return uwrosv2_d_plat_limx_encode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
+    }
+    @nogc nothrow uint decodeWire(uint typeId, bool rmwBuffer, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {
+        ubyte[1] dummy = [0]; written = 0;
+        const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
+        ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        ulong sel = cast(ulong)typeId | (rmwBuffer ? RMW_BUFFER_FLAG : 0UL);
+        return uwrosv2_d_plat_limx_decode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
+    }
+    @nogc nothrow uint feedbackSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
+        ubyte[1] dummy = [0]; written = 0;
+        const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        return uwrosv2_d_plat_limx_feedback_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
+    }
+    @nogc nothrow uint feedbackTake(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
+        ubyte[1] dummy = [0]; written = 0;
+        const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        return uwrosv2_d_plat_limx_feedback_take(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
+    }
+    @nogc nothrow uint commandSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
+        ubyte[1] dummy = [0]; written = 0;
+        const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        return uwrosv2_d_plat_limx_command_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
+    }
+    @nogc nothrow uint commandResult(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
+        ubyte[1] dummy = [0]; written = 0;
+        const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        return uwrosv2_d_plat_limx_command_result(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
+    }
+    @nogc nothrow uint submitCommandSeq(ulong seq, scope const(ubyte)[] payload, scope ubyte[] dst, out ulong written) const {
+        written = 0;
+        if (payload.length > 512) return 22u;
+        ubyte[520] env;
+        size_t n = DriverEnvelope.encodeCommand(seq, payload, env[]);
+        if (n == 0) return 22u;
+        return commandSubmit(env[0 .. n], dst, written);
+    }
+    @nogc nothrow uint submitFeedbackSeq(ulong seq, scope const(ubyte)[] payload, scope ubyte[] dst, out ulong written) const {
+        written = 0;
+        if (payload.length > 512) return 22u;
+        ubyte[520] env;
+        size_t n = DriverEnvelope.encodeCommand(seq, payload, env[]);
+        if (n == 0) return 22u;
+        return feedbackSubmit(env[0 .. n], dst, written);
+    }
+    @nogc nothrow uint encodeObservationWire(ref const ObservationRecord rec, uint typeId, bool bigEndian, scope ubyte[] dst, out ulong written) const {
+        written = 0;
+        ubyte[SAMPLE_FRAME.length] raw;
+        size_t n = rec.encode(raw[]);
+        if (n == 0) return 22u;
+        return encodeWire(typeId, bigEndian, raw[0 .. n], dst, written);
+    }
+}
+
+enum size_t DOMAIN_DOF = 12;
+enum uint DOMAIN_CONTROL_HZ = 1000u;
+enum int LIMX_MODE_IDLE = 0;
+enum int LIMX_MODE_STAND = 1;
+enum int LIMX_MODE_WALK = 2;
+enum int LIMX_MODE_DAMPING = 3;
+enum int LIMX_MOTOR_KP_ACTIVE = 1;
+enum int LIMX_PERCEPT_FLAT = 0;
+enum int LIMX_PERCEPT_STAIRS = 1;
+enum int LIMX_IMU_CALIB_OK = 1;
+
+@nogc nothrow int wrosReadI32Le(scope const(ubyte)[] b, size_t off) {
+    uint u = cast(uint)b[off] | (cast(uint)b[off + 1] << 8) | (cast(uint)b[off + 2] << 16) | (cast(uint)b[off + 3] << 24);
+    return cast(int)u;
+}
+@nogc nothrow void wrosWriteI32Le(scope ubyte[] b, size_t off, int v) {
+    uint u = cast(uint)v;
+    b[off] = cast(ubyte)(u & 0xffu); b[off + 1] = cast(ubyte)((u >> 8) & 0xffu);
+    b[off + 2] = cast(ubyte)((u >> 16) & 0xffu); b[off + 3] = cast(ubyte)((u >> 24) & 0xffu);
+}
+
+struct LimxLocomotionModeCmd {
+    enum int MAGIC = 1464996609;
+    int locoModeCode;
+    int perceptModeCode;
+    int motorEnableBit;
+    int standHeightMm;
+    int watchdogMs;
+    @nogc nothrow static LimxLocomotionModeCmd sample() {
+        LimxLocomotionModeCmd r;
+        r.locoModeCode = 2;
+        r.perceptModeCode = 1;
+        r.motorEnableBit = 1;
+        r.standHeightMm = 620;
+        r.watchdogMs = 50;
+        return r;
+    }
+    @nogc nothrow bool validate() const {
+        if (locoModeCode < 0 || locoModeCode > 5) return false;
+        if (perceptModeCode < 0 || perceptModeCode > 3) return false;
+        if (motorEnableBit < 0 || motorEnableBit > 1) return false;
+        if (standHeightMm < 350 || standHeightMm > 850) return false;
+        if (watchdogMs < 5 || watchdogMs > 2000) return false;
+        return true;
+    }
+    @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
+        if (outBuf.length < 24 || !validate()) return 0;
+        wrosWriteI32Le(outBuf, 0, MAGIC);
+        wrosWriteI32Le(outBuf, 4, locoModeCode);
+        wrosWriteI32Le(outBuf, 8, perceptModeCode);
+        wrosWriteI32Le(outBuf, 12, motorEnableBit);
+        wrosWriteI32Le(outBuf, 16, standHeightMm);
+        wrosWriteI32Le(outBuf, 20, watchdogMs);
+        return 24;
+    }
+    @nogc nothrow static bool decode(scope const(ubyte)[] data, out LimxLocomotionModeCmd outRec) {
+        if (data.length != 24 || wrosReadI32Le(data, 0) != MAGIC) return false;
+        outRec.locoModeCode = wrosReadI32Le(data, 4);
+        outRec.perceptModeCode = wrosReadI32Le(data, 8);
+        outRec.motorEnableBit = wrosReadI32Le(data, 12);
+        outRec.standHeightMm = wrosReadI32Le(data, 16);
+        outRec.watchdogMs = wrosReadI32Le(data, 20);
+        return outRec.validate();
+    }
+}
+
+struct LimxPointFootMotorCmd {
+    enum int MAGIC = 1464996610;
+    int legSlotIdx;
+    int motorIdx;
+    int qDesMrad;
+    int dqDesMradS;
+    int tauFfMnm;
+    @nogc nothrow static LimxPointFootMotorCmd sample() {
+        LimxPointFootMotorCmd r;
+        r.legSlotIdx = 0;
+        r.motorIdx = 2;
+        r.qDesMrad = -450;
+        r.dqDesMradS = 800;
+        r.tauFfMnm = 9500;
+        return r;
+    }
+    @nogc nothrow bool validate() const {
+        if (legSlotIdx < 0 || legSlotIdx > 1) return false;
+        if (motorIdx < 0 || motorIdx > 11) return false;
+        if (qDesMrad < -3142 || qDesMrad > 3142) return false;
+        if (dqDesMradS < -12000 || dqDesMradS > 12000) return false;
+        if (tauFfMnm < -80000 || tauFfMnm > 80000) return false;
+        return true;
+    }
+    @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
+        if (outBuf.length < 24 || !validate()) return 0;
+        wrosWriteI32Le(outBuf, 0, MAGIC);
+        wrosWriteI32Le(outBuf, 4, legSlotIdx);
+        wrosWriteI32Le(outBuf, 8, motorIdx);
+        wrosWriteI32Le(outBuf, 12, qDesMrad);
+        wrosWriteI32Le(outBuf, 16, dqDesMradS);
+        wrosWriteI32Le(outBuf, 20, tauFfMnm);
+        return 24;
+    }
+    @nogc nothrow static bool decode(scope const(ubyte)[] data, out LimxPointFootMotorCmd outRec) {
+        if (data.length != 24 || wrosReadI32Le(data, 0) != MAGIC) return false;
+        outRec.legSlotIdx = wrosReadI32Le(data, 4);
+        outRec.motorIdx = wrosReadI32Le(data, 8);
+        outRec.qDesMrad = wrosReadI32Le(data, 12);
+        outRec.dqDesMradS = wrosReadI32Le(data, 16);
+        outRec.tauFfMnm = wrosReadI32Le(data, 20);
+        return outRec.validate();
+    }
+}
+
+struct LimxSensorCalibCmd {
+    enum int MAGIC = 1464996611;
+    int calibActionCode;
+    int heightGridHz;
+    int imuRateHz;
+    int frameWidthCells;
+    int diagVerboseBit;
+    @nogc nothrow static LimxSensorCalibCmd sample() {
+        LimxSensorCalibCmd r;
+        r.calibActionCode = 1;
+        r.heightGridHz = 30;
+        r.imuRateHz = 500;
+        r.frameWidthCells = 64;
+        r.diagVerboseBit = 1;
+        return r;
+    }
+    @nogc nothrow bool validate() const {
+        if (calibActionCode < 0 || calibActionCode > 3) return false;
+        if (heightGridHz < 5 || heightGridHz > 100) return false;
+        if (imuRateHz < 100 || imuRateHz > 1000) return false;
+        if (frameWidthCells < 8 || frameWidthCells > 256) return false;
+        if (diagVerboseBit < 0 || diagVerboseBit > 1) return false;
+        return true;
+    }
+    @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
+        if (outBuf.length < 24 || !validate()) return 0;
+        wrosWriteI32Le(outBuf, 0, MAGIC);
+        wrosWriteI32Le(outBuf, 4, calibActionCode);
+        wrosWriteI32Le(outBuf, 8, heightGridHz);
+        wrosWriteI32Le(outBuf, 12, imuRateHz);
+        wrosWriteI32Le(outBuf, 16, frameWidthCells);
+        wrosWriteI32Le(outBuf, 20, diagVerboseBit);
+        return 24;
+    }
+    @nogc nothrow static bool decode(scope const(ubyte)[] data, out LimxSensorCalibCmd outRec) {
+        if (data.length != 24 || wrosReadI32Le(data, 0) != MAGIC) return false;
+        outRec.calibActionCode = wrosReadI32Le(data, 4);
+        outRec.heightGridHz = wrosReadI32Le(data, 8);
+        outRec.imuRateHz = wrosReadI32Le(data, 12);
+        outRec.frameWidthCells = wrosReadI32Le(data, 16);
+        outRec.diagVerboseBit = wrosReadI32Le(data, 20);
+        return outRec.validate();
+    }
+}
+
+struct LimxDiagnosticTelemetry {
+    enum int MAGIC = 1464996612;
+    int locoModeCode;
+    int estHeightMm;
+    int imuPitchMrad;
+    int battVoltageMv;
+    int diagFaultMask;
+    @nogc nothrow static LimxDiagnosticTelemetry sample() {
+        LimxDiagnosticTelemetry r;
+        r.locoModeCode = 2;
+        r.estHeightMm = 615;
+        r.imuPitchMrad = 10;
+        r.battVoltageMv = 50400;
+        r.diagFaultMask = 0;
+        return r;
+    }
+    @nogc nothrow bool validate() const {
+        if (locoModeCode < 0 || locoModeCode > 5) return false;
+        if (estHeightMm < 0 || estHeightMm > 1200) return false;
+        if (imuPitchMrad < -1570 || imuPitchMrad > 1570) return false;
+        if (battVoltageMv < 36000 || battVoltageMv > 58800) return false;
+        if (diagFaultMask < 0 || diagFaultMask > 255) return false;
+        return true;
+    }
+    @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
+        if (outBuf.length < 24 || !validate()) return 0;
+        wrosWriteI32Le(outBuf, 0, MAGIC);
+        wrosWriteI32Le(outBuf, 4, locoModeCode);
+        wrosWriteI32Le(outBuf, 8, estHeightMm);
+        wrosWriteI32Le(outBuf, 12, imuPitchMrad);
+        wrosWriteI32Le(outBuf, 16, battVoltageMv);
+        wrosWriteI32Le(outBuf, 20, diagFaultMask);
+        return 24;
+    }
+    @nogc nothrow static bool decode(scope const(ubyte)[] data, out LimxDiagnosticTelemetry outRec) {
+        if (data.length != 24 || wrosReadI32Le(data, 0) != MAGIC) return false;
+        outRec.locoModeCode = wrosReadI32Le(data, 4);
+        outRec.estHeightMm = wrosReadI32Le(data, 8);
+        outRec.imuPitchMrad = wrosReadI32Le(data, 12);
+        outRec.battVoltageMv = wrosReadI32Le(data, 16);
+        outRec.diagFaultMask = wrosReadI32Le(data, 20);
+        return outRec.validate();
+    }
+}
+
+struct LimxStandLifecycleClient {
+    RobotClient client;
+    ulong nextSeq = 1UL;
+    @nogc nothrow this(RobotClient c) { client = c; nextSeq = 1UL; }
+    @nogc nothrow uint switchLocomotionMode(ref const LimxLocomotionModeCmd cmd, scope ubyte[] dst, out ulong written) {
+        written = 0UL;
+        ubyte[24] wire;
+        if (cmd.encode(wire[]) != 24) return 22u;
+        ulong seq = nextSeq;
+        nextSeq += 1UL;
+        return client.submitCommandSeq(seq, wire[], dst, written);
+    }
+}
+
+struct LimxLowLevelMotorClient {
+    RobotClient client;
+    ulong nextSeq = 1UL;
+    @nogc nothrow this(RobotClient c) { client = c; nextSeq = 1UL; }
+    @nogc nothrow uint publishRobotCmd(ref const LimxPointFootMotorCmd cmd, scope ubyte[] dst, out ulong written) {
+        written = 0UL;
+        ubyte[24] wire;
+        if (cmd.encode(wire[]) != 24) return 22u;
+        ulong seq = nextSeq;
+        nextSeq += 1UL;
+        return client.submitCommandSeq(seq, wire[], dst, written);
+    }
+}
+
+struct LimxImuCalibrationClient {
+    RobotClient client;
+    ulong nextSeq = 1UL;
+    @nogc nothrow this(RobotClient c) { client = c; nextSeq = 1UL; }
+    @nogc nothrow uint triggerPerceptionAndCalib(ref const LimxSensorCalibCmd cmd, scope ubyte[] dst, out ulong written) {
+        written = 0UL;
+        ubyte[24] wire;
+        if (cmd.encode(wire[]) != 24) return 22u;
+        ulong seq = nextSeq;
+        nextSeq += 1UL;
+        return client.submitCommandSeq(seq, wire[], dst, written);
+    }
+}
+
+struct LimxDiagnosticTelemetryClient {
+    RobotClient client;
+    ulong nextSeq = 1UL;
+    @nogc nothrow this(RobotClient c) { client = c; nextSeq = 1UL; }
+    @nogc nothrow uint decodeHeightAndDiag(ref const LimxDiagnosticTelemetry cmd, scope ubyte[] dst, out ulong written) {
+        written = 0UL;
+        ubyte[24] wire;
+        if (cmd.encode(wire[]) != 24) return 22u;
+        ulong seq = nextSeq;
+        nextSeq += 1UL;
+        return client.submitFeedbackSeq(seq, wire[], dst, written);
+    }
+}
+
+enum size_t MUJOCO_SUBMIT_BYTES = 288;
+enum size_t MUJOCO_RESULT_BYTES = 40;
+enum ulong MUJOCO_STATUS_OUT_OF_RANGE = 13UL;
+enum string MUJOCO_MODEL = "xml/robot.xml";
+enum string MUJOCO_JOINT = "hip_L_Joint";
+enum string MUJOCO_ACTUATOR = "hip_L_Joint";
+enum string MUJOCO_ACTUATION = "actuator";
+enum size_t MUJOCO_NQ = 13;
+enum size_t MUJOCO_NV = 12;
+enum size_t MUJOCO_NU = 6;
+enum uint MUJOCO_DIRECT_STEPS = 128u;
+
+@nogc nothrow bool hasNativeMethod(scope const(char)[] name) {
+    static immutable string[1] chunks = [
+        ",PointFoot::getInstance,PointFoot::init,PointFoot::subscribeRobotState,PointFoot::publishRobotCmd,PointFoot::subscribeImuData,PointFoot::subscribeSensorJoy,PointFoot::subscribeDiagnosticValue,PointFoot::getMotorNumber,WheeledBiped::init,WheeledBiped::publishRobotCmd,WheeledBiped::subscribeRobotState,Humanoid::init,Humanoid::publishRobotCmd,Humanoid::subscribeRobotState,HeightEstimate::Subscribe,SafetyGuard::CheckLimits,"
+    ];
+    return wrosChunkContains(chunks[], name);
+}
+@nogc nothrow bool hasNativeGroup(scope const(char)[] name) {
+    static immutable string[1] chunks = [
+        ",limxsdk,limxsdk::msg::perception_msgs,"
+    ];
+    return wrosChunkContains(chunks[], name);
+}
+@nogc nothrow void wrosWriteU64Le(scope ubyte[] b, size_t off, ulong v) {
+    foreach (i; 0 .. 8) b[off + i] = cast(ubyte)((v >> (8 * i)) & 0xffUL);
+}
+@nogc nothrow ulong wrosReadU64Le(scope const(ubyte)[] b, size_t off) {
+    ulong r = 0UL;
+    foreach (i; 0 .. 8) r |= (cast(ulong)b[off + i]) << (8 * i);
+    return r;
+}
+@nogc nothrow bool mujocoAdmitTargetMrad(int angleMrad) {
+    return angleMrad >= -1000 && angleMrad <= 1000;
+}
+@nogc nothrow int mujocoComputePdMilli(int targetMrad, int qposMrad, int qvelMradS) {
+    long diff = cast(long)targetMrad - cast(long)qposMrad;
+    long num = 2000L * diff - 100L * cast(long)qvelMradS;
+    long q = num / 1000L;
+    if (q > 1000L) return 1000;
+    if (q < -1000L) return -1000;
+    return cast(int)q;
+}
+@nogc nothrow size_t mujocoEncodeDriverSubmit(ulong seq, ulong deadlineNs, int angleMrad, scope ubyte[] outBuf) {
+    static immutable ubyte[288] tmpl = [
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x08, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x13, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x73, 0x69, 0x6d, 0x75, 0x6c, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x2e, 0x70, 0x6f, 0x73, 0x69, 0x74,
+        0x69, 0x6f, 0x6e, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x24, 0xae, 0x95, 0x88, 0x42,
+        0x51, 0x20, 0xe8, 0xf9, 0x80, 0x6a, 0x7c, 0xb1, 0x67, 0x77, 0x99, 0xb1, 0x4c, 0xe7, 0xd9, 0x15,
+        0xe8, 0x2f, 0xc3, 0x3b, 0x7e, 0xf6, 0xb1, 0x69, 0x7e, 0xbc, 0xc4, 0x19, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x73, 0x69, 0x6d, 0x75, 0x6c, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x2e, 0x72, 0x61,
+        0x64, 0x69, 0x61, 0x6e, 0x2e, 0x6c, 0x6f, 0x67, 0x69, 0x63, 0x61, 0x6c, 0x20, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0xdd, 0x64, 0x8e, 0xc1, 0xe0, 0x0b, 0xb0, 0xac, 0x63, 0x44, 0x0e, 0x21,
+        0x22, 0xc9, 0xe3, 0xdc, 0x9b, 0xe9, 0xe6, 0x35, 0xff, 0x3b, 0xb2, 0xf7, 0x7c, 0x8a, 0x45, 0x3a,
+        0x20, 0x04, 0xaa, 0x24, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x73, 0x69, 0x6d, 0x75,
+        0x6c, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x2e, 0x6a, 0x6f, 0x69, 0x6e, 0x74, 0x04, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x6c, 0x65, 0x36, 0x34, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    ];
+    if (outBuf.length < 288 || !mujocoAdmitTargetMrad(angleMrad)) return 0;
+    foreach (i; 0 .. 288) outBuf[i] = tmpl[i];
+    wrosWriteU64Le(outBuf, 0, seq);
+    wrosWriteU64Le(outBuf, 8, deadlineNs);
+    wrosWriteU64Le(outBuf, 32, seq);
+    union Bits { double d; ulong u; }
+    Bits bs; bs.d = cast(double)angleMrad / 1000.0;
+    wrosWriteU64Le(outBuf, 256, bs.u);
+    wrosWriteU64Le(outBuf, 280, deadlineNs);
+    return 288;
+}
+struct MujocoDriverResult {
+    ulong remoteStatus;
+    ulong bodyLen;
+    ulong echoedSeq;
+}
+@nogc nothrow bool mujocoDecodeDriverResult(scope const(ubyte)[] data, out MujocoDriverResult outRes) {
+    if (data.length < 24) return false;
+    outRes.remoteStatus = wrosReadU64Le(data, 0);
+    outRes.bodyLen = wrosReadU64Le(data, 8);
+    outRes.echoedSeq = wrosReadU64Le(data, 16);
+    return true;
+}

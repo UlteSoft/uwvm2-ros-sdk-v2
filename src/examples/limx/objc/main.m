@@ -1,23 +1,26 @@
-#include <uwrosv2/limx/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x0c, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x05, 0x00, 0x00, 0x00, 0x66, 0x72, 0x61, 0x6d, 0x65, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0xe4, 0x3f, 0x05, 0x00, 0x00, 0x00, 0x66, 0x72, 0x61,
-    0x6d, 0x65
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { double v = 0;
-      if (!uwrosv2_limx_read_estimate_height(buf, sz, &v) || v != 0.625) __builtin_trap();
-      if (uwrosv2_limx_read_estimate_height(buf, sz - 1, &v)) __builtin_trap(); }
-    { uint32_t v = 0;
-      if (!uwrosv2_limx_read_header_seq(buf, sz, &v) || v != 524) __builtin_trap();
-      if (uwrosv2_limx_read_header_seq(buf, sz - 1, &v)) __builtin_trap(); }
-}
+// Complete limx Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/limx/Robot.h>
+
 void _start(void) {
-    UWRObsLimx *obj = [UWRObsLimx create];
-    if (!obj || [UWRObsLimx sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsLimx *obsObj = [UWRObsLimx create];
+    if (!obsObj || [UWRObsLimx sampleSize] != 38u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotLimx hostVersion] != [UWRRobotLimx defaultVersion]) __builtin_trap();
+    if ([UWRRobotLimx hostProfile] != [UWRRobotLimx defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotLimx verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotLimx verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotLimx verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotLimx wireTypeCount] != 1u || [UWRRobotLimx officialRecordCount] != 18u || [UWRRobotLimx routeCount] != 6u) __builtin_trap();
+    if ([UWRRobotLimx hasOfficialRecord:"limxsdk::msg::perception_msgs::HeightEstimateResult"] != 1) __builtin_trap();
+    if ([UWRRobotLimx hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoLimx hasNativeMethod:"PointFoot::getInstance"] != 1 || [UWRMujocoLimx hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotLimx verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoLimx verifyProtocol] != 1 || [UWRMujocoLimx submitBytes] != 288u) __builtin_trap();
+    if ([UWRLimxStandLifecycleClient validateSample] != 1 || [UWRLimxStandLifecycleClient switchLocomotionModeDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRLimxLowLevelMotorClient validateSample] != 1 || [UWRLimxLowLevelMotorClient publishRobotCmdDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRLimxImuCalibrationClient validateSample] != 1 || [UWRLimxImuCalibrationClient triggerPerceptionAndCalibDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRLimxDiagnosticTelemetryClient validateSample] != 1 || [UWRLimxDiagnosticTelemetryClient decodeHeightAndDiagDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

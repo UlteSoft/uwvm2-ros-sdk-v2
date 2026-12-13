@@ -1,5 +1,6 @@
-"""Raw parameter imports from uwvm_ros_v2."""
+"""Raw and Buffer-safe parameter bindings for uwvm_ros_v2."""
 from _uwros_runtime import raw
+from .memory import Buffer
 
 
 def wr_parameter_declare(cap, memory, request, size, output, capacity, length_output):
@@ -43,6 +44,17 @@ def wr_parameter_declare(cap, memory, request, size, output, capacity, length_ou
     return raw('parameter.declare', cap, memory, request, size, output, capacity, length_output)
 
 
+def declare_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('parameter.declare', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_parameter_describe(cap, memory, request, size, output, capacity, length_output):
     """Only granted descriptor metadata.
 
@@ -80,6 +92,17 @@ def wr_parameter_describe(cap, memory, request, size, output, capacity, length_o
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('parameter.describe', cap, memory, request, size, output, capacity, length_output)
+
+
+def describe_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('parameter.describe', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_parameter_exists(cap, memory, request, size, output, capacity, length_output):
@@ -123,6 +146,17 @@ def wr_parameter_exists(cap, memory, request, size, output, capacity, length_out
     return raw('parameter.exists', cap, memory, request, size, output, capacity, length_output)
 
 
+def exists_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('parameter.exists', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_parameter_get(cap, memory, request, size, output, capacity, length_output):
     """Bounded batch; missing/uninitialized/denied are not silently conflated.
 
@@ -160,6 +194,17 @@ def wr_parameter_get(cap, memory, request, size, output, capacity, length_output
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('parameter.get', cap, memory, request, size, output, capacity, length_output)
+
+
+def get_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('parameter.get', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_parameter_list(cap, memory, request, size, output, capacity, length_output):
@@ -204,6 +249,17 @@ def wr_parameter_list(cap, memory, request, size, output, capacity, length_outpu
     return raw('parameter.list', cap, memory, request, size, output, capacity, length_output)
 
 
+def list_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('parameter.list', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_parameter_open(cap, memory, request, size, output, capacity, length_output):
     """Bind exact parameter keys, value algebra, descriptors and role.
 
@@ -241,6 +297,17 @@ def wr_parameter_open(cap, memory, request, size, output, capacity, length_outpu
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('parameter.open', cap, memory, request, size, output, capacity, length_output)
+
+
+def open_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('parameter.open', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_parameter_respond(cap, memory, request, size, output, capacity, length_output):
@@ -283,6 +350,17 @@ def wr_parameter_respond(cap, memory, request, size, output, capacity, length_ou
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('parameter.respond', cap, memory, request, size, output, capacity, length_output)
+
+
+def respond_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('parameter.respond', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_parameter_search(cap, memory, request, size, output, capacity, length_output):
@@ -330,6 +408,17 @@ def wr_parameter_search(cap, memory, request, size, output, capacity, length_out
     return raw('parameter.search', cap, memory, request, size, output, capacity, length_output)
 
 
+def search_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('parameter.search', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_parameter_set(cap, memory, request, size, output, capacity, length_output):
     """Per-item writes; report every committed/rejected/unknown decision.
 
@@ -368,6 +457,17 @@ def wr_parameter_set(cap, memory, request, size, output, capacity, length_output
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('parameter.set', cap, memory, request, size, output, capacity, length_output)
+
+
+def set_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('parameter.set', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_parameter_set_atomic(cap, memory, request, size, output, capacity, length_output):
@@ -413,6 +513,17 @@ def wr_parameter_set_atomic(cap, memory, request, size, output, capacity, length
     return raw('parameter.set.atomic', cap, memory, request, size, output, capacity, length_output)
 
 
+def set_atomic_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('parameter.set.atomic', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_parameter_take(cap, memory, request, size, output, capacity, length_output):
     """Deliver validation or committed event; no native callback into guest.
 
@@ -449,6 +560,17 @@ def wr_parameter_take(cap, memory, request, size, output, capacity, length_outpu
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('parameter.take', cap, memory, request, size, output, capacity, length_output)
+
+
+def take_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('parameter.take', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_parameter_undeclare(cap, memory, request, size, output, capacity, length_output):
@@ -490,3 +612,14 @@ def wr_parameter_undeclare(cap, memory, request, size, output, capacity, length_
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('parameter.undeclare', cap, memory, request, size, output, capacity, length_output)
+
+
+def undeclare_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('parameter.undeclare', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got

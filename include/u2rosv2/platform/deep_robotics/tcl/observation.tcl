@@ -6,6 +6,33 @@ namespace eval ::uwrosv2_obs {
         if {$big} { return [expr {wide($b0)*16777216 + wide($b1)*65536 + wide($b2)*256 + wide($b3)}] }
         return [expr {wide($b0) + wide($b1)*256 + wide($b2)*65536 + wide($b3)*16777216}]
     }
+    proc valid_utf8 {b start slen forbid_nul} {
+        set i 0
+        while {$i < $slen} {
+            set c [lindex $b [expr {$start + $i}]]
+            if {![string is integer -strict $c] || $c < 0 || $c > 255} { return 0 }
+            if {$c < 0x80} {
+                if {$forbid_nul && $c == 0} { return 0 }
+                incr i
+            } elseif {$c >= 0xc2 && $c <= 0xdf} {
+                if {$i + 2 > $slen || ([lindex $b [expr {$start + $i + 1}]] & 0xc0) != 0x80} { return 0 }
+                incr i 2
+            } elseif {$c >= 0xe0 && $c <= 0xef} {
+                if {$i + 3 > $slen} { return 0 }
+                set b1 [lindex $b [expr {$start + $i + 1}]]
+                if {($b1 & 0xc0) != 0x80 || ([lindex $b [expr {$start + $i + 2}]] & 0xc0) != 0x80} { return 0 }
+                if {($c == 0xe0 && $b1 < 0xa0) || ($c == 0xed && $b1 >= 0xa0)} { return 0 }
+                incr i 3
+            } elseif {$c >= 0xf0 && $c <= 0xf4} {
+                if {$i + 4 > $slen} { return 0 }
+                set b1 [lindex $b [expr {$start + $i + 1}]]
+                if {($b1 & 0xc0) != 0x80 || ([lindex $b [expr {$start + $i + 2}]] & 0xc0) != 0x80 || ([lindex $b [expr {$start + $i + 3}]] & 0xc0) != 0x80} { return 0 }
+                if {($c == 0xf0 && $b1 < 0x90) || ($c == 0xf4 && $b1 > 0x8f)} { return 0 }
+                incr i 4
+            } else { return 0 }
+        }
+        return 1
+    }
     proc project_bytes {data len fmt wanted index} {
         variable layout; variable lcm
         if {$index < 0 || $len < 0 || $len > [llength $data]} { return {} }
@@ -21,13 +48,16 @@ namespace eval ::uwrosv2_obs {
         set blen [expr {$len - $prefix}]; set off 0; set saved 0; set found {}; set has_found 0; set j 0
         foreach f $layout {
             lassign $f fw fr fk; set count 0
+            if {$fw ni {0 1 2 4 8}} { return {} }
             if {$fr > 0} { set count $fr } elseif {$fr == 0} {
                 set pad [expr {$cdr ? ((4 - ($off % 4)) % 4) : 0}]
                 if {$pad + 4 > $blen - $off} { return {} }
                 incr off $pad; set count [u32 $data [expr {$prefix + $off}] $big]; incr off 4
+                if {$count > 0x7fffffff} { return {} }
             } elseif {$fr == -1} { set count $saved } else {
+                if {$fw == 0 || $fr < -32767} { return {} }
                 set stride [expr {(-1 - $fr) * $fw}]
-                if {($blen - $off) % $stride != 0} { return {} }
+                if {$stride <= 0 || ($blen - $off) % $stride != 0} { return {} }
                 set count [expr {($blen - $off) / $fw}]
             }
             if {$fw == 0} {
@@ -35,7 +65,10 @@ namespace eval ::uwrosv2_obs {
                     set pad [expr {$cdr ? ((4 - ($off % 4)) % 4) : 0}]
                     if {$pad + 4 > $blen - $off} { return {} }
                     incr off $pad; set slen [u32 $data [expr {$prefix + $off}] $big]; incr off 4
-                    if {$slen > $blen - $off || ($cdr && ($slen == 0 || [lindex $data [expr {$prefix + $off + $slen - 1}]] != 0))} { return {} }
+                    if {$slen > $blen - $off} { return {} }
+                    if {$cdr} {
+                        if {$slen == 0 || [lindex $data [expr {$prefix + $off + $slen - 1}]] != 0 || ![valid_utf8 $data [expr {$prefix + $off}] [expr {$slen - 1}] 1]} { return {} }
+                    } elseif {![valid_utf8 $data [expr {$prefix + $off}] $slen 0]} { return {} }
                     incr off $slen
                 }
                 incr j; continue
@@ -44,7 +77,7 @@ namespace eval ::uwrosv2_obs {
                 set pad [expr {$cdr ? (($fw - ($off % $fw)) % $fw) : 0}]
                 if {$pad > $blen - $off || $count > ($blen - $off - $pad) / $fw} { return {} }
                 incr off $pad; set base [expr {$prefix + $off}]; incr off [expr {$count * $fw}]
-                if {$fk == 2} { set saved [u32 $data $base $big] } elseif {$fk == 1} {
+                if {$fk == 2} { if {$fw != 4} { return {} }; set saved [u32 $data $base $big]; if {$saved > 0x7fffffff} { return {} } } elseif {$fk == 1} {
                     for {set k 0} {$k < $count * $fw} {incr k} { if {[lindex $data [expr {$base + $k}]] > 1} { return {} } }
                 }
                 if {$j == $wanted && $index < $count} {
@@ -55,7 +88,7 @@ namespace eval ::uwrosv2_obs {
             incr j
         }
         set left [expr {$blen - $off}]; set exp [expr {(4 - ($off % 4)) % 4}]
-        if {!$has_found || ($left != 0 && $left != $tail) || ($tail != 0 && $tail != $exp)} { return {} }
+        if {!$has_found || $left != $tail || ($tail != 0 && $tail != $exp)} { return {} }
         return $found
     }
     variable sample [list 0 1 0 0 0 0 128 62 0 0 0 0 0 0 64 191 0 0 0 0 0 0 0 0 0 0 192 63 0 0 0 0 0 0 0 0 0 0 24 65]

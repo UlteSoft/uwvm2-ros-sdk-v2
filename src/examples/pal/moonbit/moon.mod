@@ -1,2 +1,2 @@
-name = "wros-sdk/pal-obs"
+name = "wros-sdk/pal-robot"
 version = "0.1.0"

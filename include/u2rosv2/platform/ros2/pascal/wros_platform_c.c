@@ -1,4 +1,4 @@
-#include <uwrosv2/ros2/observation.h>
+#include <uwrosv2/ros2/robot.h>
 static const uint8_t wros_plat_sample[] = {
     0x00, 0x01, 0x00, 0x00, 0xfe, 0xff, 0xff, 0xff, 0x00, 0xa3, 0xe1, 0x11
 };
@@ -14,11 +14,390 @@ int32_t wros_plat_read_nanosec(const uint8_t *data, size_t size, uint32_t *out) 
     return uwrosv2_ros2_read_nanosec(data, size, out);
 }
 
-int wros_pas_verify_sample(int truncate_one) {
+int32_t wros_pas_verify_sample(int32_t truncate_one) {
     size_t sz = sizeof wros_plat_sample - (truncate_one ? 1u : 0u);
     { int32_t v = 0; int ok = wros_plat_read_sec(wros_plat_sample, sz, &v);
       if (truncate_one ? (ok != 0) : (!ok || v != -2)) return 0; }
     { uint32_t v = 0; int ok = wros_plat_read_nanosec(wros_plat_sample, sz, &v);
-      if (truncate_one ? (ok != 0) : (!ok || v != 300000000)) return 0; }
+      if (truncate_one ? (ok != 0) : (!ok || v != 300000000u)) return 0; }
+    return 1;
+}
+
+uint32_t wros_plat_default_version(void) { return UWROSV2_ROS2_DEFAULT_VERSION; }
+uint32_t wros_plat_default_profile(void) { return UWROSV2_ROS2_DEFAULT_PROFILE_ID; }
+uint32_t wros_plat_wire_type_count(void) { return (uint32_t)UWROSV2_ROS2_WIRE_TYPE_COUNT; }
+uint32_t wros_plat_profile_count(void) { return (uint32_t)UWROSV2_ROS2_PROFILE_COUNT; }
+uint32_t wros_plat_official_record_count(void) { return (uint32_t)UWROSV2_ROS2_OFFICIAL_RECORD_COUNT; }
+uint32_t wros_plat_official_constant_count(void) { return (uint32_t)UWROSV2_ROS2_OFFICIAL_CONSTANT_COUNT; }
+uint32_t wros_plat_route_count(void) { return (uint32_t)UWROSV2_ROS2_ROUTE_COUNT; }
+uint32_t wros_plat_route_sample_count(void) { return (uint32_t)UWROSV2_ROS2_ROUTE_SAMPLE_COUNT; }
+uint32_t wros_plat_feedback_route_count(void) { return (uint32_t)UWROSV2_ROS2_FEEDBACK_ROUTE_COUNT; }
+uint32_t wros_plat_command_route_count(void) { return (uint32_t)UWROSV2_ROS2_COMMAND_ROUTE_COUNT; }
+uint32_t wros_plat_rt_op_count(void) { return (uint32_t)UWROSV2_ROS2_RT_OP_COUNT; }
+uint32_t wros_plat_native_method_count(void) { return (uint32_t)UWROSV2_ROS2_NATIVE_METHOD_COUNT; }
+int32_t wros_plat_has_official_record(const char *name) {
+    return uwrosv2_ros2_has_official_record(name);
+}
+int32_t wros_plat_has_official_record_n(const char *name, size_t n) {
+    if (!name || n == 0u || n >= 256u) return 0;
+    char buf[256]; memcpy(buf, name, n); buf[n] = '\0';
+    return uwrosv2_ros2_has_official_record(buf);
+}
+int32_t wros_plat_has_route(const char *ep) {
+    return uwrosv2_ros2_has_route(ep);
+}
+int32_t wros_plat_has_route_n(const char *ep, size_t n) {
+    if (!ep || n == 0u || n >= 256u) return 0;
+    char buf[256]; memcpy(buf, ep, n); buf[n] = '\0';
+    return uwrosv2_ros2_has_route(buf);
+}
+const char *wros_plat_route_role(const char *ep) {
+    return uwrosv2_ros2_route_role(ep);
+}
+uint64_t wros_plat_agp_page_count(uint64_t total_len, uint32_t page_cap) {
+    return uwrosv2_ros2_agp_page_count(total_len, page_cap);
+}
+size_t wros_plat_agp_encode_page(uint32_t flags, uint64_t total_len, uint32_t off, const uint8_t *pay, uint32_t plen, uint8_t *out, size_t cap) {
+    return uwrosv2_ros2_agp_encode_page(flags, total_len, off, pay, plen, out, cap);
+}
+int32_t wros_plat_agp_decode_page(const uint8_t *frame, size_t flen, uint32_t *flags_out, uint64_t *total_out, uint32_t *off_out, uint32_t *plen_out) {
+    uwrosv2_ros2_agp_page_t page;
+    if (!uwrosv2_ros2_agp_decode_page(frame, flen, &page)) return 0;
+    if (flags_out) *flags_out = page.flags;
+    if (total_out) *total_out = page.total_len;
+    if (off_out) *off_out = page.page_offset;
+    if (plen_out) *plen_out = page.page_len;
+    return 1;
+}
+int32_t wros_plat_verify_agp(void) {
+    const uint8_t pay[4] = {0xaaU, 0xbbU, 0xccU, 0xddU}; uint8_t fr[28];
+    if (wros_plat_agp_encode_page(1u, UINT64_C(4), 0u, pay, 4u, fr, sizeof fr) != 28u) return 0;
+    uint32_t fl = 0u, off = 0u, pl = 0u; uint64_t tl = 0u;
+    if (!wros_plat_agp_decode_page(fr, 28u, &fl, &tl, &off, &pl) || fl != 1u || tl != UINT64_C(4) || pl != 4u) return 0;
+    fr[0] = 0x42u;
+    if (wros_plat_agp_decode_page(fr, 28u, &fl, &tl, &off, &pl)) return 0;
+    if (wros_plat_agp_decode_page(fr, 23u, &fl, &tl, &off, &pl)) return 0;
+    return 1;
+}
+int32_t wros_plat_verify_parity(void) {
+    if (!wros_plat_verify_agp()) return 0;
+    if (wros_plat_wire_type_count() != 1u) return 0;
+    if (wros_plat_official_record_count() != 16u) return 0;
+    if (wros_plat_has_official_record("__wros_nonexistent__")) return 0;
+    if (wros_plat_has_route("/__wros_nonexistent__")) return 0;
+    if (!wros_plat_has_official_record("builtin_interfaces/Duration")) return 0;
+    if (!wros_plat_has_route("/ros2/read")) return 0;
+    return 1;
+}
+uint32_t wros_plat_version(void) { return uwrosv2_ros2_client_version(); }
+uint32_t wros_plat_profile(void) { return uwrosv2_ros2_client_profile(); }
+uint32_t wros_plat_encode_wire(uint32_t type_id, uint32_t big_endian, const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_cap, uint64_t *written) {
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, UINT64_C(0));
+    return uwrosv2_ros2_client_encode_wire(&c, type_id, (int)big_endian, src, src_len, dst, dst_cap, written);
+}
+uint32_t wros_plat_decode_wire(uint32_t type_id, uint32_t rmw_buffer, const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_cap, uint64_t *written) {
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, UINT64_C(0));
+    return uwrosv2_ros2_client_decode_wire(&c, type_id, (int)rmw_buffer, src, src_len, dst, dst_cap, written);
+}
+uint32_t wros_plat_feedback_submit(uint64_t cap, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written) {
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, cap);
+    return uwrosv2_ros2_client_feedback_submit(&c, req, req_len, dst, dst_cap, written);
+}
+uint32_t wros_plat_submit_command_seq(uint64_t cap, uint64_t seq, const uint8_t *payload, size_t plen, uint8_t *dst, size_t dst_cap, uint64_t *written) {
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, cap);
+    return uwrosv2_ros2_client_submit_command_seq(&c, seq, payload, plen, dst, dst_cap, written);
+}
+uint32_t wros_plat_submit_feedback_seq(uint64_t cap, uint64_t seq, const uint8_t *payload, size_t plen, uint8_t *dst, size_t dst_cap, uint64_t *written) {
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, cap);
+    return uwrosv2_ros2_client_submit_feedback_seq(&c, seq, payload, plen, dst, dst_cap, written);
+}
+uint32_t wros_plat_encode_observation_wire(uint32_t type_id, uint32_t big_endian, const uint8_t *obs_raw, uint8_t *dst, size_t dst_cap, uint64_t *written) {
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, UINT64_C(0));
+    const uint8_t *src = obs_raw ? obs_raw : wros_plat_sample;
+    return uwrosv2_ros2_client_encode_wire(&c, type_id, (int)big_endian, src, sizeof wros_plat_sample, dst, dst_cap, written);
+}
+size_t wros_plat_driver_encode_cmd(uint64_t seq, const uint8_t *payload, size_t plen, uint8_t *out, size_t cap) {
+    return uwrosv2_ros2_driver_encode_command(seq, payload, plen, out, cap);
+}
+int32_t wros_plat_driver_decode_fb(const uint8_t *frame, size_t flen, uint64_t *seq_out) {
+    return uwrosv2_ros2_driver_decode_feedback(frame, flen, seq_out, NULL, NULL);
+}
+int32_t wros_plat_verify_robot(void) {
+    uwrosv2_ros2_observation_t obs;
+    if (!uwrosv2_ros2_observation_decode(wros_plat_sample, sizeof wros_plat_sample, &obs)) return 0;
+    uint8_t obuf[sizeof wros_plat_sample];
+    if (uwrosv2_ros2_observation_encode(&obs, obuf, sizeof obuf) != sizeof wros_plat_sample) return 0;
+    if (memcmp(obuf, wros_plat_sample, sizeof wros_plat_sample) != 0) return 0;
+    static const uint8_t sample_be[] = {
+        0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xfe, 0x11, 0xe1, 0xa3, 0x00
+    };
+    if (!uwrosv2_ros2_observation_decode(sample_be, sizeof sample_be, &obs)) return 0;
+    const uint8_t cmd_payload[4] = {1u, 2u, 3u, 4u}; uint8_t env[12];
+    size_t elen = uwrosv2_ros2_driver_encode_command(UINT64_C(7), cmd_payload, 4u, env, sizeof env);
+    uint64_t seq = 0u; const uint8_t *back = NULL; size_t blen = 0u;
+    if (!uwrosv2_ros2_driver_decode_feedback(env, elen, &seq, &back, &blen) || seq != UINT64_C(7) || blen != 4u || memcmp(back, cmd_payload, 4u) != 0) return 0;
+    uwrosv2_ros2_client_t client = uwrosv2_ros2_client_init(0u, UINT64_C(0));
+    if (uwrosv2_ros2_client_version() != UWROSV2_ROS2_DEFAULT_VERSION) return 0;
+    if (uwrosv2_ros2_client_profile() != UWROSV2_ROS2_DEFAULT_PROFILE_ID) return 0;
+    static const uint8_t ws_guest[] = {
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    static const uint8_t ws_wire[] = {
+        0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    static const uint8_t ws_bad[] = {
+        0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    uint8_t gbuf[sizeof ws_guest + 64u]; uint8_t wbuf[sizeof ws_wire + 64u];
+    uint64_t gw = 0u; uint64_t ww = 0u;
+    if (uwrosv2_ros2_client_decode_wire(&client, UINT32_C(1), 0, ws_wire, sizeof ws_wire, gbuf, sizeof gbuf, &gw) != 0u) return 0;
+    if (gw != sizeof ws_guest || memcmp(gbuf, ws_guest, sizeof ws_guest) != 0) return 0;
+    if (uwrosv2_ros2_client_encode_wire(&client, UINT32_C(1), 0, gbuf, (size_t)gw, wbuf, sizeof wbuf, &ww) != 0u) return 0;
+    if (ww != sizeof ws_wire || memcmp(wbuf, ws_wire, sizeof ws_wire) != 0) return 0;
+    if (uwrosv2_ros2_client_decode_wire(&client, UINT32_C(1), 0, ws_bad, sizeof ws_bad, gbuf, sizeof gbuf, &gw) == 0u) return 0;
+    uint64_t rw = 0u; uint8_t rb[8] = {0};
+    if (uwrosv2_ros2_client_feedback_submit(&client, ws_guest, sizeof ws_guest, rb, sizeof rb, &rw) == 0u) return 0;
+    return 1;
+}
+
+int32_t wros_plat_has_native_method(const char *name) { return uwrosv2_ros2_has_native_method(name); }
+int32_t wros_plat_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n >= 256u) return 0;
+    char buf[256]; memcpy(buf, name, n); buf[n] = '\0';
+    return uwrosv2_ros2_has_native_method(buf);
+}
+int32_t wros_plat_has_native_group(const char *name) { return uwrosv2_ros2_has_native_group(name); }
+int32_t wros_plat_has_native_group_n(const char *name, size_t n) {
+    if (!name || n == 0u || n >= 256u) return 0;
+    char buf[256]; memcpy(buf, name, n); buf[n] = '\0';
+    return uwrosv2_ros2_has_native_group(buf);
+}
+int32_t wros_plat_has_first_native_method(void) {
+    return (uwrosv2_ros2_has_native_method("rclcpp::Node::create_publisher") != 0 &&
+            uwrosv2_ros2_has_native_method("__wros_nonexistent__") == 0 &&
+            uwrosv2_ros2_has_native_group("rclcpp") != 0) ? 1 : 0;
+}
+int32_t wros_plat_mujoco_admit_target_mrad(int32_t angle_mrad) {
+    return uwrosv2_ros2_mujoco_admit_target_mrad(angle_mrad);
+}
+int32_t wros_plat_mujoco_compute_pd_milli(int32_t target_mrad, int32_t qpos_mrad, int32_t qvel_mrad_s) {
+    return uwrosv2_ros2_mujoco_compute_pd_milli(target_mrad, qpos_mrad, qvel_mrad_s);
+}
+size_t wros_plat_mujoco_encode_driver_submit(uint64_t seq, uint64_t deadline_ns, int32_t angle_mrad, uint8_t *out, size_t cap) {
+    return uwrosv2_ros2_mujoco_encode_driver_submit(seq, deadline_ns, angle_mrad, out, cap);
+}
+int32_t wros_plat_mujoco_decode_driver_result(const uint8_t *frame, size_t len, uint64_t *status_out, uint64_t *body_len_out, uint64_t *seq_out) {
+    return uwrosv2_ros2_mujoco_decode_driver_result(frame, len, status_out, body_len_out, seq_out);
+}
+int32_t wros_plat_mujoco_encode_driver_submit_32(uint32_t seq_lo, uint32_t dl_lo, uint32_t dl_hi, int32_t angle_mrad, uint8_t *out, int32_t cap) {
+    if (cap < 288) return 0;
+    uint64_t dl = ((uint64_t)dl_hi << 32) | (uint64_t)dl_lo;
+    return (int32_t)uwrosv2_ros2_mujoco_encode_driver_submit((uint64_t)seq_lo, dl, angle_mrad, out, (size_t)cap);
+}
+int32_t wros_plat_mujoco_decode_driver_result_32(const uint8_t *frame, int32_t len, uint32_t *status_lo, uint32_t *body_len_lo, uint32_t *seq_lo) {
+    if (len < 24) return 0;
+    uint64_t st = 0u, bl = 0u, sq = 0u;
+    if (!uwrosv2_ros2_mujoco_decode_driver_result(frame, (size_t)len, &st, &bl, &sq)) return 0;
+    if (status_lo) *status_lo = (uint32_t)st;
+    if (body_len_lo) *body_len_lo = (uint32_t)bl;
+    if (seq_lo) *seq_lo = (uint32_t)sq;
+    return 1;
+}
+int32_t wros_plat_verify_mujoco_protocol(void) {
+    if (!wros_plat_has_first_native_method()) return 0;
+    if (!wros_plat_mujoco_admit_target_mrad(500) || !wros_plat_mujoco_admit_target_mrad(-1000)) return 0;
+    if (wros_plat_mujoco_admit_target_mrad(2000) || wros_plat_mujoco_admit_target_mrad(-1001)) return 0;
+    if (wros_plat_mujoco_compute_pd_milli(500, 100, 200) != 780) return 0;
+    if (wros_plat_mujoco_compute_pd_milli(-500, 100, 200) != -1000) return 0;
+    uint8_t f288[288];
+    if (wros_plat_mujoco_encode_driver_submit(UINT64_C(7), UINT64_C(1000000), 2000, f288, sizeof f288) != 0u) return 0;
+    if (wros_plat_mujoco_encode_driver_submit(UINT64_C(7), UINT64_C(1000000), 500, f288, sizeof f288) != 288u) return 0;
+    if (f288[262] != 0xe0u || f288[263] != 0x3fu) return 0;
+    uint8_t r40[40] = {0}; r40[8] = 16u; r40[16] = 7u;
+    uint64_t st = 1u, bl = 0u, sq = 0u;
+    if (!wros_plat_mujoco_decode_driver_result(r40, sizeof r40, &st, &bl, &sq)) return 0;
+    if (st != 0u || bl != 16u || sq != 7u) return 0;
+    return 1;
+}
+
+uint32_t wros_plat_dom_dof(void) { return (uint32_t)UWROSV2_ROS2_DOMAIN_DOF; }
+uint32_t wros_plat_dom_control_hz(void) { return (uint32_t)UWROSV2_ROS2_DOMAIN_CONTROL_HZ; }
+uint32_t wros_plat_ros2_lifecycle_node_client_trigger_lifecycle_transition(uint64_t cap, uint64_t seq, const int32_t *fields5, uint8_t *dst, size_t dcap, uint64_t *written) {
+    if (!fields5) return 22u;
+    uwrosv2_ros2_ros2_lifecycle_transition_cmd_t rec;
+    rec.transition_id = fields5[0];
+    rec.target_state_id = fields5[1];
+    rec.intra_process_bit = fields5[2];
+    rec.executor_threads = fields5[3];
+    rec.liveliness_ms = fields5[4];
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, cap);
+    uwrosv2_ros2_ros2_lifecycle_node_client_t sub = uwrosv2_ros2_ros2_lifecycle_node_client_init(&c);
+    sub.next_seq = seq;
+    return uwrosv2_ros2_ros2_lifecycle_node_client_trigger_lifecycle_transition(&sub, &rec, dst, dcap, written);
+}
+uint32_t wros_plat_ros2_qos_publisher_client_publish_with_qos_profile(uint64_t cap, uint64_t seq, const int32_t *fields5, uint8_t *dst, size_t dcap, uint64_t *written) {
+    if (!fields5) return 22u;
+    uwrosv2_ros2_ros2_qos_publish_cmd_t rec;
+    rec.reliability_code = fields5[0];
+    rec.durability_code = fields5[1];
+    rec.history_depth = fields5[2];
+    rec.deadline_ms = fields5[3];
+    rec.duration_sec = fields5[4];
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, cap);
+    uwrosv2_ros2_ros2_qos_publisher_client_t sub = uwrosv2_ros2_ros2_qos_publisher_client_init(&c);
+    sub.next_seq = seq;
+    return uwrosv2_ros2_ros2_qos_publisher_client_publish_with_qos_profile(&sub, &rec, dst, dcap, written);
+}
+uint32_t wros_plat_ros2_action_service_client_send_goal_or_cancel_action(uint64_t cap, uint64_t seq, const int32_t *fields5, uint8_t *dst, size_t dcap, uint64_t *written) {
+    if (!fields5) return 22u;
+    uwrosv2_ros2_ros2_action_goal_cmd_t rec;
+    rec.goal_op_code = fields5[0];
+    rec.uuid_tag_hi = fields5[1];
+    rec.feedback_rate_hz = fields5[2];
+    rec.timeout_ms = fields5[3];
+    rec.cancel_all_bit = fields5[4];
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, cap);
+    uwrosv2_ros2_ros2_action_service_client_t sub = uwrosv2_ros2_ros2_action_service_client_init(&c);
+    sub.next_seq = seq;
+    return uwrosv2_ros2_ros2_action_service_client_send_goal_or_cancel_action(&sub, &rec, dst, dcap, written);
+}
+uint32_t wros_plat_ros2_executor_telemetry_client_read_duration_and_qos_metrics(uint64_t cap, uint64_t seq, const int32_t *fields5, uint8_t *dst, size_t dcap, uint64_t *written) {
+    if (!fields5) return 22u;
+    uwrosv2_ros2_ros2_executor_telemetry_t rec;
+    rec.lifecycle_state_id = fields5[0];
+    rec.dur_sec = fields5[1];
+    rec.dur_subsec_us = fields5[2];
+    rec.qos_deadline_missed = fields5[3];
+    rec.executor_jitter_us = fields5[4];
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, cap);
+    uwrosv2_ros2_ros2_executor_telemetry_client_t sub = uwrosv2_ros2_ros2_executor_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    return uwrosv2_ros2_ros2_executor_telemetry_client_read_duration_and_qos_metrics(&sub, &rec, dst, dcap, written);
+}
+int32_t wros_plat_verify_domain_workflow(void) {
+    uwrosv2_ros2_client_t client = uwrosv2_ros2_client_init(0u, UINT64_C(0));
+    uint8_t batch48[48];
+    uint8_t rb[32] = {0}; uint64_t rw = 0u;
+    {
+        uwrosv2_ros2_ros2_lifecycle_transition_cmd_t s = uwrosv2_ros2_ros2_lifecycle_transition_cmd_sample();
+        uwrosv2_ros2_ros2_lifecycle_transition_cmd_t bad = s;
+        bad.transition_id = INT32_C(99);
+        uint8_t w24[24];
+        if (!uwrosv2_ros2_ros2_lifecycle_transition_cmd_validate(&s) || uwrosv2_ros2_ros2_lifecycle_transition_cmd_validate(&bad)) return 0;
+        if (uwrosv2_ros2_ros2_lifecycle_transition_cmd_encode(&bad, w24, sizeof w24) != 0u) return 0;
+        if (uwrosv2_ros2_ros2_lifecycle_transition_cmd_encode(&s, w24, sizeof w24) != 24u) return 0;
+        uwrosv2_ros2_ros2_lifecycle_transition_cmd_t d;
+        if (!uwrosv2_ros2_ros2_lifecycle_transition_cmd_decode(w24, 24u, &d)) return 0;
+        if (d.transition_id != s.transition_id) return 0;
+        if (d.target_state_id != s.target_state_id) return 0;
+        if (d.intra_process_bit != s.intra_process_bit) return 0;
+        if (d.executor_threads != s.executor_threads) return 0;
+        if (d.liveliness_ms != s.liveliness_ms) return 0;
+        if (uwrosv2_ros2_ros2_lifecycle_transition_cmd_decode(w24, 23u, &d)) return 0;
+        w24[0] ^= 0xffu;
+        if (uwrosv2_ros2_ros2_lifecycle_transition_cmd_decode(w24, 24u, &d)) return 0;
+    }
+    {
+        uwrosv2_ros2_ros2_qos_publish_cmd_t s = uwrosv2_ros2_ros2_qos_publish_cmd_sample();
+        uwrosv2_ros2_ros2_qos_publish_cmd_t bad = s;
+        bad.reliability_code = INT32_C(19);
+        uint8_t w24[24];
+        if (!uwrosv2_ros2_ros2_qos_publish_cmd_validate(&s) || uwrosv2_ros2_ros2_qos_publish_cmd_validate(&bad)) return 0;
+        if (uwrosv2_ros2_ros2_qos_publish_cmd_encode(&bad, w24, sizeof w24) != 0u) return 0;
+        if (uwrosv2_ros2_ros2_qos_publish_cmd_encode(&s, w24, sizeof w24) != 24u) return 0;
+        uwrosv2_ros2_ros2_qos_publish_cmd_t d;
+        if (!uwrosv2_ros2_ros2_qos_publish_cmd_decode(w24, 24u, &d)) return 0;
+        if (d.reliability_code != s.reliability_code) return 0;
+        if (d.durability_code != s.durability_code) return 0;
+        if (d.history_depth != s.history_depth) return 0;
+        if (d.deadline_ms != s.deadline_ms) return 0;
+        if (d.duration_sec != s.duration_sec) return 0;
+        if (uwrosv2_ros2_ros2_qos_publish_cmd_decode(w24, 23u, &d)) return 0;
+        w24[0] ^= 0xffu;
+        if (uwrosv2_ros2_ros2_qos_publish_cmd_decode(w24, 24u, &d)) return 0;
+        if (uwrosv2_ros2_ros2_qos_publish_cmd_encode(&s, batch48, 24u) != 24u) return 0;
+    }
+    {
+        uwrosv2_ros2_ros2_action_goal_cmd_t s = uwrosv2_ros2_ros2_action_goal_cmd_sample();
+        uwrosv2_ros2_ros2_action_goal_cmd_t bad = s;
+        bad.goal_op_code = INT32_C(28);
+        uint8_t w24[24];
+        if (!uwrosv2_ros2_ros2_action_goal_cmd_validate(&s) || uwrosv2_ros2_ros2_action_goal_cmd_validate(&bad)) return 0;
+        if (uwrosv2_ros2_ros2_action_goal_cmd_encode(&bad, w24, sizeof w24) != 0u) return 0;
+        if (uwrosv2_ros2_ros2_action_goal_cmd_encode(&s, w24, sizeof w24) != 24u) return 0;
+        uwrosv2_ros2_ros2_action_goal_cmd_t d;
+        if (!uwrosv2_ros2_ros2_action_goal_cmd_decode(w24, 24u, &d)) return 0;
+        if (d.goal_op_code != s.goal_op_code) return 0;
+        if (d.uuid_tag_hi != s.uuid_tag_hi) return 0;
+        if (d.feedback_rate_hz != s.feedback_rate_hz) return 0;
+        if (d.timeout_ms != s.timeout_ms) return 0;
+        if (d.cancel_all_bit != s.cancel_all_bit) return 0;
+        if (uwrosv2_ros2_ros2_action_goal_cmd_decode(w24, 23u, &d)) return 0;
+        w24[0] ^= 0xffu;
+        if (uwrosv2_ros2_ros2_action_goal_cmd_decode(w24, 24u, &d)) return 0;
+    }
+    {
+        uwrosv2_ros2_ros2_executor_telemetry_t s = uwrosv2_ros2_ros2_executor_telemetry_sample();
+        uwrosv2_ros2_ros2_executor_telemetry_t bad = s;
+        bad.lifecycle_state_id = INT32_C(77);
+        uint8_t w24[24];
+        if (!uwrosv2_ros2_ros2_executor_telemetry_validate(&s) || uwrosv2_ros2_ros2_executor_telemetry_validate(&bad)) return 0;
+        if (uwrosv2_ros2_ros2_executor_telemetry_encode(&bad, w24, sizeof w24) != 0u) return 0;
+        if (uwrosv2_ros2_ros2_executor_telemetry_encode(&s, w24, sizeof w24) != 24u) return 0;
+        uwrosv2_ros2_ros2_executor_telemetry_t d;
+        if (!uwrosv2_ros2_ros2_executor_telemetry_decode(w24, 24u, &d)) return 0;
+        if (d.lifecycle_state_id != s.lifecycle_state_id) return 0;
+        if (d.dur_sec != s.dur_sec) return 0;
+        if (d.dur_subsec_us != s.dur_subsec_us) return 0;
+        if (d.qos_deadline_missed != s.qos_deadline_missed) return 0;
+        if (d.executor_jitter_us != s.executor_jitter_us) return 0;
+        if (uwrosv2_ros2_ros2_executor_telemetry_decode(w24, 23u, &d)) return 0;
+        w24[0] ^= 0xffu;
+        if (uwrosv2_ros2_ros2_executor_telemetry_decode(w24, 24u, &d)) return 0;
+        if (uwrosv2_ros2_ros2_executor_telemetry_encode(&s, batch48 + 24u, 24u) != 24u) return 0;
+    }
+    {
+        uwrosv2_ros2_ros2_lifecycle_node_client_t sub = uwrosv2_ros2_ros2_lifecycle_node_client_init(&client);
+        uwrosv2_ros2_ros2_lifecycle_transition_cmd_t cmd = uwrosv2_ros2_ros2_lifecycle_transition_cmd_sample();
+        cmd.transition_id = INT32_C(99);
+        if (uwrosv2_ros2_ros2_lifecycle_node_client_trigger_lifecycle_transition(&sub, &cmd, rb, sizeof rb, &rw) != 22u) return 0;
+        cmd = uwrosv2_ros2_ros2_lifecycle_transition_cmd_sample();
+        if (uwrosv2_ros2_ros2_lifecycle_node_client_trigger_lifecycle_transition(&sub, &cmd, rb, sizeof rb, &rw) == 0u) return 0;
+    }
+    {
+        uwrosv2_ros2_ros2_qos_publisher_client_t sub = uwrosv2_ros2_ros2_qos_publisher_client_init(&client);
+        uwrosv2_ros2_ros2_qos_publish_cmd_t cmd = uwrosv2_ros2_ros2_qos_publish_cmd_sample();
+        cmd.reliability_code = INT32_C(19);
+        if (uwrosv2_ros2_ros2_qos_publisher_client_publish_with_qos_profile(&sub, &cmd, rb, sizeof rb, &rw) != 22u) return 0;
+        cmd = uwrosv2_ros2_ros2_qos_publish_cmd_sample();
+        if (uwrosv2_ros2_ros2_qos_publisher_client_publish_with_qos_profile(&sub, &cmd, rb, sizeof rb, &rw) == 0u) return 0;
+    }
+    {
+        uwrosv2_ros2_ros2_action_service_client_t sub = uwrosv2_ros2_ros2_action_service_client_init(&client);
+        uwrosv2_ros2_ros2_action_goal_cmd_t cmd = uwrosv2_ros2_ros2_action_goal_cmd_sample();
+        cmd.goal_op_code = INT32_C(28);
+        if (uwrosv2_ros2_ros2_action_service_client_send_goal_or_cancel_action(&sub, &cmd, rb, sizeof rb, &rw) != 22u) return 0;
+        cmd = uwrosv2_ros2_ros2_action_goal_cmd_sample();
+        if (uwrosv2_ros2_ros2_action_service_client_send_goal_or_cancel_action(&sub, &cmd, rb, sizeof rb, &rw) == 0u) return 0;
+    }
+    {
+        uwrosv2_ros2_ros2_executor_telemetry_client_t sub = uwrosv2_ros2_ros2_executor_telemetry_client_init(&client);
+        uwrosv2_ros2_ros2_executor_telemetry_t cmd = uwrosv2_ros2_ros2_executor_telemetry_sample();
+        cmd.lifecycle_state_id = INT32_C(77);
+        if (uwrosv2_ros2_ros2_executor_telemetry_client_read_duration_and_qos_metrics(&sub, &cmd, rb, sizeof rb, &rw) != 22u) return 0;
+        cmd = uwrosv2_ros2_ros2_executor_telemetry_sample();
+        if (uwrosv2_ros2_ros2_executor_telemetry_client_read_duration_and_qos_metrics(&sub, &cmd, rb, sizeof rb, &rw) == 0u) return 0;
+    }
+    if (wros_plat_agp_page_count(UINT64_C(48), 24u) != UINT64_C(2)) return 0;
+    uint8_t p0[48], p1[48], reasm[48];
+    if (wros_plat_agp_encode_page(1u, UINT64_C(48), 0u, batch48, 24u, p0, sizeof p0) != 48u) return 0;
+    if (wros_plat_agp_encode_page(1u, UINT64_C(48), 24u, batch48 + 24u, 24u, p1, sizeof p1) != 48u) return 0;
+    uwrosv2_ros2_agp_page_t dp0, dp1;
+    if (!uwrosv2_ros2_agp_decode_page(p0, 48u, &dp0) || !uwrosv2_ros2_agp_decode_page(p1, 48u, &dp1)) return 0;
+    memcpy(reasm, dp0.payload, 24u); memcpy(reasm + 24u, dp1.payload, 24u);
+    uwrosv2_ros2_ros2_qos_publish_cmd_t dec_m; uwrosv2_ros2_ros2_executor_telemetry_t dec_t;
+    if (!uwrosv2_ros2_ros2_qos_publish_cmd_decode(reasm, 24u, &dec_m)) return 0;
+    if (!uwrosv2_ros2_ros2_executor_telemetry_decode(reasm + 24u, 24u, &dec_t)) return 0;
+    if (!wros_plat_verify_mujoco_protocol()) return 0;
     return 1;
 }

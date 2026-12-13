@@ -1,5 +1,5 @@
 /** Read-only projections of kuka_driver_interfaces/KssStatus. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["u8", 1, 0], // control_mode
@@ -22,6 +22,8 @@ export const T1 = 1;
 export const T2 = 2;
 export const AUT = 3;
 export const EXT = 4;
+export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+
 /** Read cycle_time from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_cycle_time(data) {
     return project(data, 1, fields, 1, 0);

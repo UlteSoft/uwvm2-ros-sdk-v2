@@ -2,26 +2,34 @@
 
 C, C++, Rust and Go (standard Go and TinyGo) encode and decode 137 ROS 2 XCDRv1 records for the Franka arm, gripper, spine and their standard dependencies. [CDR message and service records](cdr.md)
 
-## Read-only observation API
+## Platform API & All-33-Language Wrappers
 
 `franka_msgs/Elbow`. Read either component of all five elbow arrays and validate the complete record.
 
-Supply an encapsulated ROS 2 CDR1 message, with big- or little-endian representation. The accessors are `read_position`, `read_desired_position`, `read_commanded_position`, `read_commanded_velocity`, `read_commanded_acceleration`.
+Supply an encapsulated ROS 2 CDR1 message, with big- or little-endian representation. Field accessors are `read_position`, `read_desired_position`, `read_commanded_position`, `read_commanded_velocity`, `read_commanded_acceleration`; all 33 SDK languages also provide bidirectional `ObservationRecord`, `DriverEnvelope`, 48-byte 2-page `AGP\1` attachment paging, WasmMTE-safe `RobotClient` host bindings, and vendor-authentic multi-subsystem wrappers.
 
-C applications include `<uwrosv2/franka/observation.h>` and use the `uwrosv2_franka_` function prefix.
-C++98 and later include `<uwrosv2/franka/observation.hpp>` and use namespace `uwrosv2::franka`.
-C takes an output pointer and C++ takes an output reference. Both write the value on success. The Rust crate `wros_observation` returns `Option<T>`.
-JS and TypeScript import the accessors from `uwrosv2/platform/franka/observation` and pass a Uint8Array. Invalid records return undefined. The 64-bit integer fields return bigint.
-In the AssemblyScript bounded-driver profile, pass a staged request length or set the final argument to true to read the last successful driver reply. Each successful accessor returns true and sets the exported field value.
-The standalone WAT library at `include/u2rosv2/platform/franka/wat/observation.wat` exports its memory and the named functions. Supply the input address, length, optional array index and output address. A return value of 1 stores the field at its original width in little-endian order.
+- **Host Extension Module**: `uwvm_ros_v2.platform_extension.franka.v1` (default version `v198145`, default profile `2696821091`)
+- **Vendor Domain SDK Spec**: `Franka Robotics libfranka + franka_ros2` / `FCI UDP 1kHz + ROS2 XCDR1 + RT Host Validation` (`7` DOF @ `1000` Hz)
+- **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (joint `joint1`, actuator `actuator1`, `actuator`, `nq=9 nv=9 nu=8`, `288B` submit / `40B` result / reject status `13`)
+- **4 Typed 24-Byte LE Domain Records**: `FrankaModeCmd`, `FrankaJointMotionCmd`, `FrankaGripperGraspCmd`, `FrankaModelTelemetry`
+- **4 Vendor Subsystem Clients**: `FrankaModeRecoveryClient.recover_and_set_collision`, `FrankaArmMotionClient.send_rt_joint_command`, `FrankaGripperClient.execute_grasp_action`, `FrankaModelTelemetryClient.decode_robot_state_and_elbow`
+- **100% Official API Parity**: `172` wire types, `121` profiles, `200` official records, `89` official constants, `13431` routes (`2039` feedback / `11392` command), `14` RT ops, `64` native methods (e.g. `franka::Torques::Torques`, `franka::JointPositions::JointPositions`, `franka::JointVelocities::JointVelocities`, `franka::CartesianPose::CartesianPose`)
+- **Wire Codec Operations**: `wire.encode` / `wire.decode` with 24-byte `AGP\1` attachment paging plus `rt.compute` / `rt.validate`
+- **C / C++**: `<uwrosv2/franka/robot.h>` (`uwrosv2_franka_*`) and `<uwrosv2/franka/robot.hpp>` (`uwrosv2::franka`)
+- **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.
+- **JS / TypeScript**: `uwrosv2/platform/franka/observation` and `uwrosv2/platform/franka/robot` (`Uint8Array`, `bigint`, `wros.addressOf`).
+- **AssemblyScript / WAT**: `uwrosv2/platform/franka/robot` (Memory64 WasmMTE) and `include/u2rosv2/platform/franka/wat/robot.wat` alongside `observation.ts` / `observation.wat`.
+- **All 33 Languages**: C, C++, ObjC, ObjC++, Rust, Zig, Odin, D, Nim, Fortran, Pascal, Ada, MoonBit, Swift, Go, TinyGo, Java, Kotlin, C#, F#, Visual Basic, AssemblyScript, JavaScript, TypeScript, Python, WAT, Common Lisp, Lua, Perl, PHP, GNU R, Ruby, and Tcl.
 
-## Run the example
+## Build and Run (Xmake & Python)
 
-Install `--platform franka` and the selected language. Copy `examples/franka/<language>` into a user project and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`.
-Run `xmake build` and `xmake test -j1`. The guest reads constructed offline samples and checks field values and truncated input.
+Install `--platform franka` and the desired language, copy `examples/franka/<language>` to a working directory, and set `UWVM_ROS_SDK_ROOT` and `WROS_VM`:
 
-## Upstream definitions
+- **Official Xmake**: `xmake f -y && xmake build && xmake test -j1` (uses canonical `set_wros_*()` controls in `tools/xmake/ros.lua`)
+- **Normative Python**: `python3 build.py configure && python3 build.py build && python3 build.py test` (delegates to `$UWVM_ROS_SDK_ROOT/tools/xmake/wros_build.py`)
+
+## Upstream Definitions
 
 - [franka_msgs/msg/Elbow.msg](https://github.com/frankarobotics/franka_ros2/blob/4acc05c01ebfcdf916ee6b3df966df0ad7b2f9ec/franka_msgs/msg/Elbow.msg)
 
-The platform.json manifest records each source revision and file SHA-256.
+The `platform.json` manifest records each source revision, SHA-256, and platform extension contract metadata.

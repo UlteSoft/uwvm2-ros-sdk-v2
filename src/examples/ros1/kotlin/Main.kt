@@ -1,11 +1,135 @@
+// Complete ros1 Kotlin (TeaVM) guest example exercising ObservationRecord, DriverEnvelope, and RobotClient.
 package example
-import u2rosv2.platform.ros1.Observation
-private fun check(data: ByteArray) {
-    if (Observation.readBits_data_sec(data, data.size) != 301L) error("data_sec")
-    if (Observation.readBits_data_sec(data, data.size - 1) != null) error("trunc")
-    if (Observation.readBits_data_nsec(data, data.size) != 750000000L) error("data_nsec")
-    if (Observation.readBits_data_nsec(data, data.size - 1) != null) error("trunc")
+
+import u2rosv2.platform.ros1.*
+
+private val wsGuest = byteArrayOf(0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte())
+private val wsWire = byteArrayOf(0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte())
+private val wsBad = byteArrayOf(0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte())
+
+private fun checkObs(frame: ByteArray) {
+    val expected = Robot.ObservationRecord.sample()
+    val actual = Robot.ObservationRecord.decode(frame) ?: error("decode")
+    if (Robot.ObservationRecord.decode(frame.copyOf(frame.size - 1)) != null) error("trunc")
+    if (actual.data_sec != expected.data_sec) error("data_sec")
+    if (actual.data_nsec != expected.data_nsec) error("data_nsec")
 }
+
 fun main() {
-    check(Observation.sampleFrame())
+    val sf = Robot.sampleFrame()
+    checkObs(sf)
+    val reenc = ByteArray(8)
+    val rn = Robot.ObservationRecord.sample().encode(reenc)
+    if (rn != sf.size || !reenc.contentEquals(sf)) error("encode")
+
+    val payload = byteArrayOf(0x11.toByte(), 0x22.toByte(), 0x33.toByte(), 0x44.toByte())
+    val env = ByteArray(12)
+    if (Robot.DriverEnvelope.encodeCommand(42L, payload, env) != 12) error("env enc")
+    val seq = Robot.DriverEnvelope.decodeFeedbackSeq(env)
+    val back = Robot.DriverEnvelope.decodeFeedbackPayload(env) ?: error("env dec")
+    if (seq != 42L || !back.contentEquals(payload)) error("env cmp")
+    if (Robot.DriverEnvelope.decodeFeedbackPayload(ByteArray(7)) != null) error("short")
+
+    val client = KotlinRobotClient(0, 0L)
+    if (client.version() != Robot.DEFAULT_VERSION) error("version")
+    if (client.profile() != Robot.DEFAULT_PROFILE_ID) error("profile")
+    val gbuf = ByteArray(72)
+    val wbuf = ByteArray(72)
+    val gw = client.decodeWire(1, false, wsWire, gbuf)
+    if (gw != wsGuest.size || !gbuf.copyOf(gw).contentEquals(wsGuest)) error("decodeWire")
+    val ww = client.encodeWire(1, false, gbuf.copyOf(gw), wbuf)
+    if (ww != wsWire.size || !wbuf.copyOf(ww).contentEquals(wsWire)) error("encodeWire")
+    if (client.decodeWire(1, false, wsBad, gbuf) >= 0) error("badWire")
+    if (KotlinDomainSpec.dof != 8 || KotlinDomainSpec.controlHz != 200 || Robot.ROS1_NODE_STOPPED != 0) error("dom_meta")
+    if (client.wireTypeCount != 1 || client.officialRecordCount != 20 || client.routeCount != 3) error("parity")
+    if (client.hasOfficialRecord("__wros_nonexistent__") || client.hasRoute("/__wros_nonexistent__")) error("neg")
+    if (!client.hasOfficialRecord("std_msgs/Time")) error("rec")
+    if (!client.hasRoute("/ros1/read")) error("route")
+    if (!client.hasNativeMethod("ros::init") || client.hasNativeMethod("__wros_nonexistent__")) error("nm")
+    if (!client.hasNativeGroup("roscpp")) error("ng")
+    run {
+        val sub = KotlinRos1NodeHandleClient(client)
+        val cmd = Robot.Ros1NodeLifecycleCmd.sample()
+        val bad = Robot.Ros1NodeLifecycleCmd.sample(); bad.spinModeCode = 18
+        val w24 = ByteArray(24); val rb = ByteArray(32)
+        if (bad.validate() || bad.encode(w24) >= 0) error("bad_val")
+        if (sub.initNodeHandleAndRate(bad, rb) != -22 || sub.nextSeq != 1L) error("sub_bad")
+        if (!cmd.validate() || cmd.encode(w24) != 24) error("cmd_enc")
+        val dec = Robot.Ros1NodeLifecycleCmd.decode(w24) ?: error("cmd_dec")
+        if (dec.spinModeCode != cmd.spinModeCode) error("cmp")
+        if (Robot.Ros1NodeLifecycleCmd.decode(w24.copyOf(23)) != null) error("trunc24")
+        w24[0] = (w24[0].toInt() xor 0xff).toByte()
+        if (Robot.Ros1NodeLifecycleCmd.decode(w24) != null) error("magic24")
+        if (sub.initNodeHandleAndRate(cmd, rb) >= 0 || sub.nextSeq != 2L) error("sub_ok")
+    }
+    run {
+        val sub = KotlinRos1TopicPublisherClient(client)
+        val cmd = Robot.Ros1TopicPublishCmd.sample()
+        val bad = Robot.Ros1TopicPublishCmd.sample(); bad.queueSizeMsgs = 20000
+        val w24 = ByteArray(24); val rb = ByteArray(32)
+        if (bad.validate() || bad.encode(w24) >= 0) error("bad_val")
+        if (sub.publishRos1Message(bad, rb) != -22 || sub.nextSeq != 1L) error("sub_bad")
+        if (!cmd.validate() || cmd.encode(w24) != 24) error("cmd_enc")
+        val dec = Robot.Ros1TopicPublishCmd.decode(w24) ?: error("cmd_dec")
+        if (dec.queueSizeMsgs != cmd.queueSizeMsgs) error("cmp")
+        if (Robot.Ros1TopicPublishCmd.decode(w24.copyOf(23)) != null) error("trunc24")
+        w24[0] = (w24[0].toInt() xor 0xff).toByte()
+        if (Robot.Ros1TopicPublishCmd.decode(w24) != null) error("magic24")
+        if (sub.publishRos1Message(cmd, rb) >= 0 || sub.nextSeq != 2L) error("sub_ok")
+    }
+    run {
+        val sub = KotlinRos1ServiceActionClient(client)
+        val cmd = Robot.Ros1ServiceGoalCmd.sample()
+        val bad = Robot.Ros1ServiceGoalCmd.sample(); bad.rpcKindCode = 25
+        val w24 = ByteArray(24); val rb = ByteArray(32)
+        if (bad.validate() || bad.encode(w24) >= 0) error("bad_val")
+        if (sub.callServiceOrActionGoal(bad, rb) != -22 || sub.nextSeq != 1L) error("sub_bad")
+        if (!cmd.validate() || cmd.encode(w24) != 24) error("cmd_enc")
+        val dec = Robot.Ros1ServiceGoalCmd.decode(w24) ?: error("cmd_dec")
+        if (dec.rpcKindCode != cmd.rpcKindCode) error("cmp")
+        if (Robot.Ros1ServiceGoalCmd.decode(w24.copyOf(23)) != null) error("trunc24")
+        w24[0] = (w24[0].toInt() xor 0xff).toByte()
+        if (Robot.Ros1ServiceGoalCmd.decode(w24) != null) error("magic24")
+        if (sub.callServiceOrActionGoal(cmd, rb) >= 0 || sub.nextSeq != 2L) error("sub_ok")
+    }
+    run {
+        val sub = KotlinRos1GraphTelemetryClient(client)
+        val cmd = Robot.Ros1MasterGraphTelemetry.sample()
+        val bad = Robot.Ros1MasterGraphTelemetry.sample(); bad.nodeStateCode = 77
+        val w24 = ByteArray(24); val rb = ByteArray(32)
+        if (bad.validate() || bad.encode(w24) >= 0) error("bad_val")
+        if (sub.decodeRos1TimeAndStats(bad, rb) != -22 || sub.nextSeq != 1L) error("sub_bad")
+        if (!cmd.validate() || cmd.encode(w24) != 24) error("cmd_enc")
+        val dec = Robot.Ros1MasterGraphTelemetry.decode(w24) ?: error("cmd_dec")
+        if (dec.nodeStateCode != cmd.nodeStateCode) error("cmp")
+        if (Robot.Ros1MasterGraphTelemetry.decode(w24.copyOf(23)) != null) error("trunc24")
+        w24[0] = (w24[0].toInt() xor 0xff).toByte()
+        if (Robot.Ros1MasterGraphTelemetry.decode(w24) != null) error("magic24")
+        if (sub.decodeRos1TimeAndStats(cmd, rb) >= 0 || sub.nextSeq != 2L) error("sub_ok")
+    }
+    val bw1 = ByteArray(24); val bw3 = ByteArray(24)
+    val b1 = Robot.Ros1TopicPublishCmd.sample(); val b3 = Robot.Ros1MasterGraphTelemetry.sample()
+    if (b1.encode(bw1) != 24 || b3.encode(bw3) != 24) error("batch48")
+    if (client.agpPageCount(48L, 24) != 2L) error("agp_cnt")
+    val ap0 = ByteArray(48); val ap1 = ByteArray(48)
+    if (client.encodeAgpPage(1, 48L, 0, bw1, ap0) != 48 || client.encodeAgpPage(1, 48L, 24, bw3, ap1) != 48) error("ap_enc")
+    if (client.encodeAgpPage(1, 48L, 25, bw1, ap0) >= 0) error("ap_ovf")
+    val dp0 = client.decodeAgpPage(ap0) ?: error("ap_dec0")
+    val dp1 = client.decodeAgpPage(ap1) ?: error("ap_dec1")
+    if (dp0.flags != 1 || dp0.totalLen != 48L || dp0.payload.size != 24 || dp1.pageOffset != 24) error("ap_hdr")
+    val d1 = Robot.Ros1TopicPublishCmd.decode(dp0.payload) ?: error("d1")
+    val d3 = Robot.Ros1MasterGraphTelemetry.decode(dp1.payload) ?: error("d3")
+    if (d1.queueSizeMsgs != b1.queueSizeMsgs || d3.nodeStateCode != b3.nodeStateCode) error("reasm")
+    if (client.decodeAgpPage(ap0.copyOf(23)) != null) error("agp short")
+    ap0[0] = 0x42.toByte()
+    if (client.decodeAgpPage(ap0) != null) error("agp magic")
+    if (client.mujocoSubmitBytes != 288 || !client.mujocoAdmitTargetMrad(500) || client.mujocoAdmitTargetMrad(2000)) error("mj_meta")
+    if (client.mujocoComputePdMilli(500, 100, 200) != 780 || client.mujocoComputePdMilli(-500, 100, 200) != -1000) error("mj_pd")
+    val mjBuf = ByteArray(288)
+    if (client.mujocoEncodeDriverSubmit(7L, 1000000L, 2000, mjBuf) >= 0) error("mj_rej")
+    if (client.mujocoEncodeDriverSubmit(7L, 1000000L, 500, mjBuf) != 288 || (mjBuf[262].toInt() and 0xff) != 0xe0 || (mjBuf[263].toInt() and 0xff) != 0x3f) error("mj_enc")
+    val mjR40 = ByteArray(40); mjR40[8] = 16.toByte(); mjR40[16] = 7.toByte()
+    val mjDec = client.mujocoDecodeDriverResult(mjR40) ?: error("mj_dec")
+    if (mjDec.remoteStatus != 0L || mjDec.bodyLen != 16L || mjDec.echoedSeq != 7L) error("mj_dec_v")
+    if (client.mujocoDecodeDriverResult(mjR40.copyOf(23)) != null) error("mj_short")
 }

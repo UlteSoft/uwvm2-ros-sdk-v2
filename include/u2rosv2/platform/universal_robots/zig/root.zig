@@ -374,3 +374,10 @@ pub const VersionInformation = struct {
         return cdr.encode(self, order, out);
     }
 };
+
+// --- WROS PLATFORM EXTENSION & CLIENT RE-EXPORT ---
+pub const robot = @import("robot.zig");
+pub const ext = robot.ext;
+pub const ObservationRecord = robot.ObservationRecord;
+pub const DriverEnvelope = robot.DriverEnvelope;
+pub const RobotClient = robot.RobotClient;

@@ -1,6 +1,6 @@
 {
   "id": "agilex",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.agilex.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -40,5 +40,134 @@
         "sha256": "a6c5a324919b3d94502164c70c1be34304ca7c6f2107c9b0d29459bb8f77909d"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.agilex.v1",
+    "default_version": 771,
+    "default_profile_id": 3566125322,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 14,
+    "wire_type_count": 20,
+    "official_record_count": 20,
+    "official_constant_count": 14,
+    "route_count": 89,
+    "route_sample_count": 16,
+    "feedback_route_count": 66,
+    "command_route_count": 23,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "ScoutBase::Connect",
+      "ScoutBase::EnableCommandedMode",
+      "ScoutBase::SetMotionCommand",
+      "ScoutBase::SetLightCommand",
+      "ScoutBase::GetRobotState",
+      "ScoutBase::GetActuatorState",
+      "ScoutBase::GetBmsStatus",
+      "ScoutBase::ResetErrorStatus",
+      "PiperInterface::EnableArm",
+      "PiperInterface::DisableArm",
+      "PiperInterface::JointCtrl",
+      "PiperInterface::EndPoseCtrl",
+      "PiperInterface::GripperCtrl",
+      "PiperInterface::EmergencyStop",
+      "PiperInterface::GetArmStatus",
+      "PiperInterface::GetJointFeedback"
+    ],
+    "native_groups": [
+      "scout_msgs",
+      "piper_msgs",
+      "ugv_sdk"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 20,
+      "catalog_record_count": 20,
+      "cdr_record_count": 0,
+      "total_constants": 14,
+      "total_routes": 89,
+      "services_count": 0,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "scout_msgs",
+        "piper_msgs",
+        "ugv_sdk"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "joint1",
+      "actuator": "joint1",
+      "actuation": "actuator",
+      "nq": 8,
+      "nv": 8,
+      "nu": 7,
+      "direct_steps": 128,
+      "direct_final_pos_urad": -1698,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "AgileX Scout/Hunter Chassis + Piper 6-DOF Arm SDK",
+      "protocol": "SocketCAN + ROS1/ROS2 Bridge",
+      "dof": 6,
+      "control_hz": 200,
+      "enums": [
+        "AGILEX_CTRL_IDLE",
+        "AGILEX_CTRL_CAN",
+        "AGILEX_CTRL_RC",
+        "AGILEX_LIGHT_CONST_ON",
+        "AGILEX_LIGHT_BREATH",
+        "AGILEX_PARK_OFF",
+        "AGILEX_PARK_ON",
+        "AGILEX_GRIPPER_ENABLE"
+      ],
+      "records": [
+        "AgilexChassisModeCmd",
+        "AgilexTwistArmCmd",
+        "AgilexPiperGripperCmd",
+        "AgilexPlatformTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "AgilexChassisModeClient",
+          "method": "enable_can_control_mode",
+          "record": "AgilexChassisModeCmd",
+          "route_kind": "command",
+          "upstream_api": "scout_msgs::ScoutControlMode / PiperEnable"
+        },
+        {
+          "class": "AgilexMobilityArmClient",
+          "method": "send_motion_twist_or_joint",
+          "record": "AgilexTwistArmCmd",
+          "route_kind": "command",
+          "upstream_api": "scout_msgs::ScoutMotion / PiperJointCtrl"
+        },
+        {
+          "class": "AgilexPiperGripperClient",
+          "method": "set_gripper_and_lights",
+          "record": "AgilexPiperGripperCmd",
+          "route_kind": "command",
+          "upstream_api": "scout_msgs::ScoutLightCmd / PiperGripperCtrl"
+        },
+        {
+          "class": "AgilexPlatformTelemetryClient",
+          "method": "decode_bms_and_motion",
+          "record": "AgilexPlatformTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "scout_msgs::ScoutBmsStatus"
+        }
+      ]
+    }
   }
 }

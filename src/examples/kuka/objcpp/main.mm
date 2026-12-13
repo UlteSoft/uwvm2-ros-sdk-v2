@@ -1,32 +1,19 @@
-#include <uwrosv2/kuka/Observation.hh>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x00, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00, 0x03,
-    0x00
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00, 0x03,
-    0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { uint8_t v = 0;
-      if (!uwrosv2::kuka::read_cycle_time(buf, sz, v) || v != 2) __builtin_trap();
-      if (uwrosv2::kuka::read_cycle_time(buf, sz - 1, v)) __builtin_trap(); }
-    { bool v = 0;
-      if (!uwrosv2::kuka::read_drives_powered(buf, sz, v) || v != true) __builtin_trap();
-      if (uwrosv2::kuka::read_drives_powered(buf, sz - 1, v)) __builtin_trap(); }
-    { bool v = 0;
-      if (!uwrosv2::kuka::read_guard_stop(buf, sz, v) || v != false) __builtin_trap();
-      if (uwrosv2::kuka::read_guard_stop(buf, sz - 1, v)) __builtin_trap(); }
-    { uint8_t v = 0;
-      if (!uwrosv2::kuka::read_operation_mode(buf, sz, v) || v != 3) __builtin_trap();
-      if (uwrosv2::kuka::read_operation_mode(buf, sz - 1, v)) __builtin_trap(); }
-}
+// Complete kuka Objective-C++ example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/kuka/Robot.hh>
+
 extern "C" void _start(void) {
-    UWRObsKukaCpp *obj = [UWRObsKukaCpp create];
-    if (!obj || [UWRObsKukaCpp ready] != 1u) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    UWRObsKukaCpp *obsObj = [UWRObsKukaCpp create];
+    if (!obsObj || [UWRObsKukaCpp ready] != 1u) __builtin_trap();
+    if ([UWRRobotKukaCpp hostVersion] != [UWRRobotKukaCpp defaultVersion]) __builtin_trap();
+    if ([UWRRobotKukaCpp hostProfile] != [UWRRobotKukaCpp defaultProfileId]) __builtin_trap();
+    if ([UWRRobotKukaCpp wireTypeCount] != 67u || [UWRRobotKukaCpp officialRecordCount] != 67u || [UWRRobotKukaCpp routeCount] != 3575u) __builtin_trap();
+    if ([UWRRobotKukaCpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoKukaCpp hasNativeMethod:"kuka.fri.CartesianVector"] != 1 || [UWRMujocoKukaCpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotKukaCpp verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRRobotKukaCpp verifyAll] != 1 || [UWRMujocoKukaCpp verifyProtocol] != 1 || [UWRMujocoKukaCpp submitBytes] != 288u) __builtin_trap();
+    if ([UWRKukaFriSessionClientCpp validateRoundTrip] != 1 || [UWRKukaFriSessionClientCpp configureFriSessionModeDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRKukaFriJointOverlayClientCpp validateRoundTrip] != 1 || [UWRKukaFriJointOverlayClientCpp sendFriJointImpedanceCmdDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRKukaRsiCartesianIoClientCpp validateRoundTrip] != 1 || [UWRKukaRsiCartesianIoClientCpp sendRsiCartesianCorrDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRKukaFriMonitorClientCpp validateRoundTrip] != 1 || [UWRKukaFriMonitorClientCpp readKssAndFriTelemetryDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

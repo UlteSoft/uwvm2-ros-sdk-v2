@@ -33,8 +33,44 @@ static inline void uwrosv2_write_blob(uwrosv2_writer *w, uwrosv2_input bytes) UW
     if (!uwrosv2_writer_room(w, 8 + bytes.size)) return;
     uwrosv2_write_word(w, bytes.size); uwrosv2_write_raw(w, bytes);
 }
-/** Supply UTF-8 without a terminating NUL. The selected VM decoder checks the text. */
+/** Validate RFC 3629 UTF-8 bytes (NUL bytes are permitted for canonical Wire text). */
+static inline int uwrosv2_wire_valid_utf8(const char *s, size_t len) UWROSV2_C_NOEXCEPT {
+    if (len && !s) return 0;
+    const uint8_t *p = (const uint8_t *)s;
+    size_t i = 0;
+    while (i + 8u <= len) {
+        if (uwrosv2_read_le64(p + i) & 0x8080808080808080ULL) break;
+        i += 8u;
+    }
+    while (i < len) {
+        uint8_t b0 = p[i];
+        if (b0 < 0x80u) { i += 1u; continue; }
+        if (b0 >= 0xc2u && b0 <= 0xdfu) {
+            if (i + 2u > len || (p[i + 1u] & 0xc0u) != 0x80u) return 0;
+            i += 2u; continue;
+        }
+        if (b0 >= 0xe0u && b0 <= 0xefu) {
+            if (i + 3u > len) return 0;
+            uint8_t b1 = p[i + 1u], b2 = p[i + 2u];
+            if ((b1 & 0xc0u) != 0x80u || (b2 & 0xc0u) != 0x80u) return 0;
+            if ((b0 == 0xe0u && b1 < 0xa0u) || (b0 == 0xedu && b1 > 0x9fu)) return 0;
+            i += 3u; continue;
+        }
+        if (b0 >= 0xf0u && b0 <= 0xf4u) {
+            if (i + 4u > len) return 0;
+            uint8_t b1 = p[i + 1u], b2 = p[i + 2u], b3 = p[i + 3u];
+            if ((b1 & 0xc0u) != 0x80u || (b2 & 0xc0u) != 0x80u || (b3 & 0xc0u) != 0x80u) return 0;
+            if ((b0 == 0xf0u && b1 < 0x90u) || (b0 == 0xf4u && b1 > 0x8fu)) return 0;
+            i += 4u; continue;
+        }
+        return 0;
+    }
+    return 1;
+}
+/** Supply valid UTF-8 without a terminating NUL. The selected VM decoder checks domain constraints. */
 static inline void uwrosv2_write_text(uwrosv2_writer *w, uwrosv2_text text) UWROSV2_C_NOEXCEPT {
+    if (!w || w->status) return;
+    if ((text.size && !text.data) || !uwrosv2_wire_valid_utf8(text.data, text.size)) { w->status = 22; return; }
     uwrosv2_write_blob(w, uwrosv2_bytes(text.data, text.size));
 }
 static inline uwrosv2_input uwrosv2_written(const uwrosv2_writer *w) UWROSV2_C_NOEXCEPT {
@@ -53,8 +89,9 @@ static inline int uwrosv2_read_word(uwrosv2_reader *r, uint64_t *out) UWROSV2_C_
 static inline int uwrosv2_read_blob(uwrosv2_reader *r, uwrosv2_input *out) UWROSV2_C_NOEXCEPT {
     uint64_t size;
     if (!r || r->status) return 0;
+    size_t saved = r->used;
     if (!out || !uwrosv2_read_word(r, &size) || size > r->storage.size - r->used) {
-        r->status = 22; return 0;
+        r->used = saved; r->status = 22; return 0;
     }
     *out = uwrosv2_bytes(r->storage.data + r->used, (size_t)size); r->used += (size_t)size; return 1;
 }

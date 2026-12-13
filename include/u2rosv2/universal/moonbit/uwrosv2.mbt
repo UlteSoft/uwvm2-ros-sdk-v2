@@ -175,3 +175,1900 @@ pub extern "C" fn wr_wait_add(a0 : UInt64, a1 : UInt, a2 : UInt64, a3 : UInt64, 
 pub extern "C" fn wr_wait_create(a0 : UInt64, a1 : UInt, a2 : UInt64, a3 : UInt64, a4 : UInt64, a5 : UInt64, a6 : UInt64) -> UInt = "uwrosv2_c_wait_create"
 pub extern "C" fn wr_wait_poll(a0 : UInt64, a1 : UInt, a2 : UInt64, a3 : UInt64, a4 : UInt64, a5 : UInt64, a6 : UInt64) -> UInt = "uwrosv2_c_wait_poll"
 pub extern "C" fn wr_wait_remove(a0 : UInt64, a1 : UInt, a2 : UInt64, a3 : UInt64, a4 : UInt64, a5 : UInt64, a6 : UInt64) -> UInt = "uwrosv2_c_wait_remove"
+
+pub let domain_count : Int = 38
+pub let operation_count : Int = 163
+pub let status_count : Int = 12
+pub let schema_count : Int = 87
+
+pub let domains : Array[String] = ["action", "artifact", "bridge", "buffer", "capability", "clock", "communication", "context", "control", "device", "diagnostic", "driver", "event", "graph", "guard", "lifecycle", "log", "media", "model", "module_call", "modules", "node", "parameter", "permission", "proposal", "qos", "recording", "replay", "request", "resource", "sensor", "service", "timer", "topic", "transform", "types", "vm", "wait"]
+pub let operations : Array[String] = ["abi", "action.cancel", "action.cancel.set", "action.describe", "action.open", "action.respond", "action.submit", "action.take", "artifact.abort", "artifact.append", "artifact.begin", "artifact.commit", "artifact.describe", "artifact.open", "artifact.publish", "artifact.read", "artifact.receipt", "artifact.remove", "artifact.status", "bridge.create", "bridge.describe", "bridge.start", "bridge.stop", "buffer.create", "buffer.describe", "buffer.read", "buffer.seal", "buffer.write", "capability.close", "capability.open", "capability.revoke", "clock.create", "clock.read", "clock.update", "communication.open.cancel", "communication.open.take", "context.describe", "context.open", "context.shutdown", "control.open", "control.result", "control.sample", "control.stop", "control.submit", "device.describe", "device.open", "device.result", "device.stop", "device.submit", "diagnostic.read", "driver.connect", "driver.describe", "driver.disconnect", "driver.result", "driver.submit", "event.stream.close", "event.stream.open", "event.stream.poll", "graph.snapshot", "graph.watch", "guard.create", "guard.take", "guard.trigger", "lifecycle.open", "lifecycle.respond", "lifecycle.state", "lifecycle.submit", "lifecycle.take", "lifecycle.transitions", "log.emit", "media.close", "media.open", "media.submit", "media.take", "model.cancel", "model.describe", "model.open", "model.submit", "model.take", "module.call.acknowledge", "module.call.cancel", "module.call.respond", "module.call.result", "module.call.submit", "module.call.take", "module.describe", "module.exports", "module.group", "module.importers", "module.imports", "module.permission.report", "node.describe", "node.open", "parameter.declare", "parameter.describe", "parameter.exists", "parameter.get", "parameter.list", "parameter.open", "parameter.respond", "parameter.search", "parameter.set", "parameter.set.atomic", "parameter.take", "parameter.undeclare", "permission.report", "proposal.accept", "proposal.capture", "proposal.publish", "proposal.read", "qos.acknowledgements.wait", "qos.describe", "qos.liveliness.assert", "recording.append", "recording.checkpoint", "recording.open", "recording.stop", "replay.open", "replay.read", "replay.seek", "request.describe", "request.release", "resource.close", "sensor.describe", "sensor.open", "sensor.take", "service.abandon", "service.acknowledge", "service.available", "service.describe", "service.open", "service.release", "service.reserve", "service.respond", "service.submit", "service.take", "timer.cancel", "timer.create", "timer.reset", "timer.take", "topic.acknowledge", "topic.describe", "topic.open", "topic.publish", "topic.release", "topic.reserve", "topic.take", "transform.available", "transform.cancel", "transform.clear", "transform.lookup", "transform.open", "transform.publish", "transform.submit", "transform.take", "transform.velocity", "type.describe", "vm.describe", "wait.acknowledge", "wait.add", "wait.create", "wait.poll", "wait.remove"]
+pub let schemas : Array[String] = ["action_cancel_item", "action_cancel_response", "action_cancel_selection", "action_endpoint_state", "action_event", "action_goal_info", "action_response", "artifact_commit", "artifact_member", "bridge_binding", "bridge_description", "bridge_request", "buffer_layout", "buffer_ref", "capacity", "command", "communication_creation_receipt", "component_binding", "component_description", "component_request", "control_opening", "control_source", "controller_ref", "cycle_sample", "delivery", "delivery_reservation", "device_description", "diagnostic_counter", "diagnostic_page", "endpoint_info", "endpoint_qos_profile", "endpoint_request", "event_record", "execution_evidence", "goal", "inference", "lifecycle_state", "log_location", "log_receipt", "log_stamp", "media_delivery", "media_frame", "media_plane", "message", "metadata", "numeric_range", "object_info", "object_ref", "observation", "page", "parameter_decision", "parameter_descriptor", "parameter_event", "parameter_item", "parameter_transaction", "parameter_value", "permission_page", "permission_row", "profile", "proposal", "proposal_capture_source", "proposal_captured_buffer", "provider_feature", "qos_info", "quaternion", "ready_record", "receipt", "recording_buffer_item", "recording_item", "recording_message", "recording_object", "recording_receipt", "replay_item", "request_key", "reservation_ref", "resource_ref", "sensor_state", "source_ref", "stamp", "transform", "transform_query", "transition", "vector", "velocity", "velocity_query", "version_ref", "watchdog_description"]
+
+extern "c" fn u2r_mbt_f64_lo(v : Double) -> Int = "u2r_mbt_f64_lo"
+extern "c" fn u2r_mbt_f64_hi(v : Double) -> Int = "u2r_mbt_f64_hi"
+extern "c" fn u2r_mbt_f64_from(lo : Int, hi : Int) -> Double = "u2r_mbt_f64_from"
+extern "c" fn u2r_mbt_req_reset() -> Unit = "u2r_mbt_req_reset"
+extern "c" fn u2r_mbt_req_push(b : Int) -> Unit = "u2r_mbt_req_push"
+extern "c" fn u2r_mbt_res_len() -> Int = "u2r_mbt_res_len"
+extern "c" fn u2r_mbt_res_byte(idx : Int) -> Int = "u2r_mbt_res_byte"
+extern "c" fn u2r_mbt_call_action_cancel(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_action_cancel"
+extern "c" fn u2r_mbt_call_action_cancel_set(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_action_cancel_set"
+extern "c" fn u2r_mbt_call_action_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_action_describe"
+extern "c" fn u2r_mbt_call_action_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_action_open"
+extern "c" fn u2r_mbt_call_action_respond(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_action_respond"
+extern "c" fn u2r_mbt_call_action_submit(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_action_submit"
+extern "c" fn u2r_mbt_call_action_take(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_action_take"
+extern "c" fn u2r_mbt_call_artifact_abort(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_artifact_abort"
+extern "c" fn u2r_mbt_call_artifact_append(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_artifact_append"
+extern "c" fn u2r_mbt_call_artifact_begin(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_artifact_begin"
+extern "c" fn u2r_mbt_call_artifact_commit(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_artifact_commit"
+extern "c" fn u2r_mbt_call_artifact_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_artifact_describe"
+extern "c" fn u2r_mbt_call_artifact_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_artifact_open"
+extern "c" fn u2r_mbt_call_artifact_publish(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_artifact_publish"
+extern "c" fn u2r_mbt_call_artifact_read(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_artifact_read"
+extern "c" fn u2r_mbt_call_artifact_receipt(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_artifact_receipt"
+extern "c" fn u2r_mbt_call_artifact_remove(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_artifact_remove"
+extern "c" fn u2r_mbt_call_artifact_status(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_artifact_status"
+extern "c" fn u2r_mbt_call_bridge_create(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_bridge_create"
+extern "c" fn u2r_mbt_call_bridge_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_bridge_describe"
+extern "c" fn u2r_mbt_call_bridge_start(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_bridge_start"
+extern "c" fn u2r_mbt_call_bridge_stop(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_bridge_stop"
+extern "c" fn u2r_mbt_call_buffer_create(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_buffer_create"
+extern "c" fn u2r_mbt_call_buffer_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_buffer_describe"
+extern "c" fn u2r_mbt_call_buffer_read(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_buffer_read"
+extern "c" fn u2r_mbt_call_buffer_seal(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_buffer_seal"
+extern "c" fn u2r_mbt_call_buffer_write(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_buffer_write"
+extern "c" fn u2r_mbt_call_cap_open(mem : UInt) -> UInt = "u2r_mbt_call_cap_open"
+extern "c" fn u2r_mbt_call_capability_revoke(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_capability_revoke"
+extern "c" fn u2r_mbt_call_clock_create(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_clock_create"
+extern "c" fn u2r_mbt_call_clock_read(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_clock_read"
+extern "c" fn u2r_mbt_call_clock_update(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_clock_update"
+extern "c" fn u2r_mbt_call_communication_open_cancel(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_communication_open_cancel"
+extern "c" fn u2r_mbt_call_communication_open_take(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_communication_open_take"
+extern "c" fn u2r_mbt_call_context_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_context_describe"
+extern "c" fn u2r_mbt_call_context_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_context_open"
+extern "c" fn u2r_mbt_call_context_shutdown(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_context_shutdown"
+extern "c" fn u2r_mbt_call_control_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_control_open"
+extern "c" fn u2r_mbt_call_control_result(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_control_result"
+extern "c" fn u2r_mbt_call_control_sample(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_control_sample"
+extern "c" fn u2r_mbt_call_control_stop(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_control_stop"
+extern "c" fn u2r_mbt_call_control_submit(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_control_submit"
+extern "c" fn u2r_mbt_call_device_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_device_describe"
+extern "c" fn u2r_mbt_call_device_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_device_open"
+extern "c" fn u2r_mbt_call_device_result(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_device_result"
+extern "c" fn u2r_mbt_call_device_stop(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_device_stop"
+extern "c" fn u2r_mbt_call_device_submit(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_device_submit"
+extern "c" fn u2r_mbt_call_diagnostic_read(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_diagnostic_read"
+extern "c" fn u2r_mbt_call_driver_connect(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_driver_connect"
+extern "c" fn u2r_mbt_call_driver_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_driver_describe"
+extern "c" fn u2r_mbt_call_driver_disconnect(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_driver_disconnect"
+extern "c" fn u2r_mbt_call_driver_result(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_driver_result"
+extern "c" fn u2r_mbt_call_driver_submit(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_driver_submit"
+extern "c" fn u2r_mbt_call_event_stream_close(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_event_stream_close"
+extern "c" fn u2r_mbt_call_event_stream_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_event_stream_open"
+extern "c" fn u2r_mbt_call_event_stream_poll(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_event_stream_poll"
+extern "c" fn u2r_mbt_call_graph_snapshot(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_graph_snapshot"
+extern "c" fn u2r_mbt_call_graph_watch(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_graph_watch"
+extern "c" fn u2r_mbt_call_guard_create(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_guard_create"
+extern "c" fn u2r_mbt_call_guard_take(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_guard_take"
+extern "c" fn u2r_mbt_call_guard_trigger(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_guard_trigger"
+extern "c" fn u2r_mbt_call_lifecycle_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_lifecycle_open"
+extern "c" fn u2r_mbt_call_lifecycle_respond(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_lifecycle_respond"
+extern "c" fn u2r_mbt_call_lifecycle_state(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_lifecycle_state"
+extern "c" fn u2r_mbt_call_lifecycle_submit(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_lifecycle_submit"
+extern "c" fn u2r_mbt_call_lifecycle_take(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_lifecycle_take"
+extern "c" fn u2r_mbt_call_lifecycle_transitions(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_lifecycle_transitions"
+extern "c" fn u2r_mbt_call_log_emit(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_log_emit"
+extern "c" fn u2r_mbt_call_media_close(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_media_close"
+extern "c" fn u2r_mbt_call_media_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_media_open"
+extern "c" fn u2r_mbt_call_media_submit(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_media_submit"
+extern "c" fn u2r_mbt_call_media_take(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_media_take"
+extern "c" fn u2r_mbt_call_model_cancel(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_model_cancel"
+extern "c" fn u2r_mbt_call_model_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_model_describe"
+extern "c" fn u2r_mbt_call_model_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_model_open"
+extern "c" fn u2r_mbt_call_model_submit(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_model_submit"
+extern "c" fn u2r_mbt_call_model_take(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_model_take"
+extern "c" fn u2r_mbt_call_module_call_acknowledge(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_module_call_acknowledge"
+extern "c" fn u2r_mbt_call_module_call_cancel(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_module_call_cancel"
+extern "c" fn u2r_mbt_call_module_call_respond(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_module_call_respond"
+extern "c" fn u2r_mbt_call_module_call_result(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_module_call_result"
+extern "c" fn u2r_mbt_call_module_call_submit(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_module_call_submit"
+extern "c" fn u2r_mbt_call_module_call_take(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_module_call_take"
+extern "c" fn u2r_mbt_call_module_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_module_describe"
+extern "c" fn u2r_mbt_call_module_exports(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_module_exports"
+extern "c" fn u2r_mbt_call_module_group(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_module_group"
+extern "c" fn u2r_mbt_call_module_importers(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_module_importers"
+extern "c" fn u2r_mbt_call_module_imports(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_module_imports"
+extern "c" fn u2r_mbt_call_module_permission_report(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_module_permission_report"
+extern "c" fn u2r_mbt_call_node_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_node_describe"
+extern "c" fn u2r_mbt_call_node_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_node_open"
+extern "c" fn u2r_mbt_call_parameter_declare(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_parameter_declare"
+extern "c" fn u2r_mbt_call_parameter_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_parameter_describe"
+extern "c" fn u2r_mbt_call_parameter_exists(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_parameter_exists"
+extern "c" fn u2r_mbt_call_parameter_get(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_parameter_get"
+extern "c" fn u2r_mbt_call_parameter_list(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_parameter_list"
+extern "c" fn u2r_mbt_call_parameter_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_parameter_open"
+extern "c" fn u2r_mbt_call_parameter_respond(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_parameter_respond"
+extern "c" fn u2r_mbt_call_parameter_search(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_parameter_search"
+extern "c" fn u2r_mbt_call_parameter_set(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_parameter_set"
+extern "c" fn u2r_mbt_call_parameter_set_atomic(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_parameter_set_atomic"
+extern "c" fn u2r_mbt_call_parameter_take(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_parameter_take"
+extern "c" fn u2r_mbt_call_parameter_undeclare(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_parameter_undeclare"
+extern "c" fn u2r_mbt_call_permission_report(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_permission_report"
+extern "c" fn u2r_mbt_call_proposal_accept(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_proposal_accept"
+extern "c" fn u2r_mbt_call_proposal_capture(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_proposal_capture"
+extern "c" fn u2r_mbt_call_proposal_publish(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_proposal_publish"
+extern "c" fn u2r_mbt_call_proposal_read(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_proposal_read"
+extern "c" fn u2r_mbt_call_qos_acknowledgements_wait(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_qos_acknowledgements_wait"
+extern "c" fn u2r_mbt_call_qos_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_qos_describe"
+extern "c" fn u2r_mbt_call_qos_liveliness_assert(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_qos_liveliness_assert"
+extern "c" fn u2r_mbt_call_recording_append(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_recording_append"
+extern "c" fn u2r_mbt_call_recording_checkpoint(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_recording_checkpoint"
+extern "c" fn u2r_mbt_call_recording_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_recording_open"
+extern "c" fn u2r_mbt_call_recording_stop(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_recording_stop"
+extern "c" fn u2r_mbt_call_replay_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_replay_open"
+extern "c" fn u2r_mbt_call_replay_read(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_replay_read"
+extern "c" fn u2r_mbt_call_replay_seek(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_replay_seek"
+extern "c" fn u2r_mbt_call_request_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_request_describe"
+extern "c" fn u2r_mbt_call_request_release(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_request_release"
+extern "c" fn u2r_mbt_call_resource_close(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_resource_close"
+extern "c" fn u2r_mbt_call_sensor_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_sensor_describe"
+extern "c" fn u2r_mbt_call_sensor_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_sensor_open"
+extern "c" fn u2r_mbt_call_sensor_take(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_sensor_take"
+extern "c" fn u2r_mbt_call_service_abandon(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_service_abandon"
+extern "c" fn u2r_mbt_call_service_acknowledge(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_service_acknowledge"
+extern "c" fn u2r_mbt_call_service_available(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_service_available"
+extern "c" fn u2r_mbt_call_service_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_service_describe"
+extern "c" fn u2r_mbt_call_service_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_service_open"
+extern "c" fn u2r_mbt_call_service_release(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_service_release"
+extern "c" fn u2r_mbt_call_service_reserve(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_service_reserve"
+extern "c" fn u2r_mbt_call_service_respond(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_service_respond"
+extern "c" fn u2r_mbt_call_service_submit(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_service_submit"
+extern "c" fn u2r_mbt_call_service_take(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_service_take"
+extern "c" fn u2r_mbt_call_timer_cancel(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_timer_cancel"
+extern "c" fn u2r_mbt_call_timer_create(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_timer_create"
+extern "c" fn u2r_mbt_call_timer_reset(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_timer_reset"
+extern "c" fn u2r_mbt_call_timer_take(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_timer_take"
+extern "c" fn u2r_mbt_call_topic_acknowledge(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_topic_acknowledge"
+extern "c" fn u2r_mbt_call_topic_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_topic_describe"
+extern "c" fn u2r_mbt_call_topic_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_topic_open"
+extern "c" fn u2r_mbt_call_topic_publish(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_topic_publish"
+extern "c" fn u2r_mbt_call_topic_release(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_topic_release"
+extern "c" fn u2r_mbt_call_topic_reserve(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_topic_reserve"
+extern "c" fn u2r_mbt_call_topic_take(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_topic_take"
+extern "c" fn u2r_mbt_call_transform_available(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_transform_available"
+extern "c" fn u2r_mbt_call_transform_cancel(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_transform_cancel"
+extern "c" fn u2r_mbt_call_transform_clear(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_transform_clear"
+extern "c" fn u2r_mbt_call_transform_lookup(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_transform_lookup"
+extern "c" fn u2r_mbt_call_transform_open(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_transform_open"
+extern "c" fn u2r_mbt_call_transform_publish(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_transform_publish"
+extern "c" fn u2r_mbt_call_transform_submit(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_transform_submit"
+extern "c" fn u2r_mbt_call_transform_take(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_transform_take"
+extern "c" fn u2r_mbt_call_transform_velocity(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_transform_velocity"
+extern "c" fn u2r_mbt_call_type_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_type_describe"
+extern "c" fn u2r_mbt_call_vm_describe(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_vm_describe"
+extern "c" fn u2r_mbt_call_wait_acknowledge(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_wait_acknowledge"
+extern "c" fn u2r_mbt_call_wait_add(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_wait_add"
+extern "c" fn u2r_mbt_call_wait_create(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_wait_create"
+extern "c" fn u2r_mbt_call_wait_poll(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_wait_poll"
+extern "c" fn u2r_mbt_call_wait_remove(cap : UInt64, mem : UInt) -> UInt = "u2r_mbt_call_wait_remove"
+
+fn mbt_stage(req : Array[Int]) -> Unit {
+  u2r_mbt_req_reset()
+  for i = 0; i < req.length(); i = i + 1 { u2r_mbt_req_push(req[i]) }
+}
+fn mbt_drain() -> Array[Int] {
+  let n = u2r_mbt_res_len()
+  let out : Array[Int] = []
+  for i = 0; i < n; i = i + 1 { out.push(u2r_mbt_res_byte(i)) }
+  out
+}
+
+pub fn has_domain(name : String) -> Bool {
+  for i = 0; i < domains.length(); i = i + 1 { if domains[i] == name { return true } }; false
+}
+pub fn has_operation(name : String) -> Bool {
+  for i = 0; i < operations.length(); i = i + 1 { if operations[i] == name { return true } }; false
+}
+pub fn has_schema(name : String) -> Bool {
+  for i = 0; i < schemas.length(); i = i + 1 { if schemas[i] == name { return true } }; false
+}
+pub fn domain_op_count(name : String) -> Int {
+  if name == "action" { return 7 }
+  if name == "artifact" { return 11 }
+  if name == "bridge" { return 4 }
+  if name == "buffer" { return 5 }
+  if name == "capability" { return 4 }
+  if name == "clock" { return 3 }
+  if name == "communication" { return 2 }
+  if name == "context" { return 3 }
+  if name == "control" { return 5 }
+  if name == "device" { return 5 }
+  if name == "diagnostic" { return 1 }
+  if name == "driver" { return 5 }
+  if name == "event" { return 3 }
+  if name == "graph" { return 2 }
+  if name == "guard" { return 3 }
+  if name == "lifecycle" { return 6 }
+  if name == "log" { return 1 }
+  if name == "media" { return 4 }
+  if name == "model" { return 5 }
+  if name == "module_call" { return 6 }
+  if name == "modules" { return 6 }
+  if name == "node" { return 2 }
+  if name == "parameter" { return 12 }
+  if name == "permission" { return 1 }
+  if name == "proposal" { return 4 }
+  if name == "qos" { return 3 }
+  if name == "recording" { return 4 }
+  if name == "replay" { return 3 }
+  if name == "request" { return 2 }
+  if name == "resource" { return 1 }
+  if name == "sensor" { return 3 }
+  if name == "service" { return 10 }
+  if name == "timer" { return 4 }
+  if name == "topic" { return 7 }
+  if name == "transform" { return 9 }
+  if name == "types" { return 1 }
+  if name == "vm" { return 1 }
+  if name == "wait" { return 5 }
+  0
+}
+pub fn schema_field_count(name : String) -> Int {
+  if name == "action_cancel_item" { return 5 }
+  if name == "action_cancel_response" { return 1 }
+  if name == "action_cancel_selection" { return 1 }
+  if name == "action_endpoint_state" { return 9 }
+  if name == "action_event" { return 4 }
+  if name == "action_goal_info" { return 9 }
+  if name == "action_response" { return 5 }
+  if name == "artifact_commit" { return 5 }
+  if name == "artifact_member" { return 3 }
+  if name == "bridge_binding" { return 3 }
+  if name == "bridge_description" { return 8 }
+  if name == "bridge_request" { return 2 }
+  if name == "buffer_layout" { return 7 }
+  if name == "buffer_ref" { return 2 }
+  if name == "capacity" { return 3 }
+  if name == "command" { return 9 }
+  if name == "communication_creation_receipt" { return 6 }
+  if name == "component_binding" { return 2 }
+  if name == "component_description" { return 10 }
+  if name == "component_request" { return 4 }
+  if name == "control_opening" { return 4 }
+  if name == "control_source" { return 3 }
+  if name == "controller_ref" { return 2 }
+  if name == "cycle_sample" { return 8 }
+  if name == "delivery" { return 4 }
+  if name == "delivery_reservation" { return 6 }
+  if name == "device_description" { return 13 }
+  if name == "diagnostic_counter" { return 4 }
+  if name == "diagnostic_page" { return 3 }
+  if name == "endpoint_info" { return 7 }
+  if name == "endpoint_qos_profile" { return 2 }
+  if name == "endpoint_request" { return 7 }
+  if name == "event_record" { return 7 }
+  if name == "execution_evidence" { return 5 }
+  if name == "goal" { return 2 }
+  if name == "inference" { return 7 }
+  if name == "lifecycle_state" { return 3 }
+  if name == "log_location" { return 3 }
+  if name == "log_receipt" { return 6 }
+  if name == "log_stamp" { return 3 }
+  if name == "media_delivery" { return 5 }
+  if name == "media_frame" { return 8 }
+  if name == "media_plane" { return 4 }
+  if name == "message" { return 3 }
+  if name == "metadata" { return 7 }
+  if name == "numeric_range" { return 2 }
+  if name == "object_info" { return 7 }
+  if name == "object_ref" { return 3 }
+  if name == "observation" { return 5 }
+  if name == "page" { return 3 }
+  if name == "parameter_decision" { return 3 }
+  if name == "parameter_descriptor" { return 7 }
+  if name == "parameter_event" { return 6 }
+  if name == "parameter_item" { return 2 }
+  if name == "parameter_transaction" { return 4 }
+  if name == "parameter_value" { return 13 }
+  if name == "permission_page" { return 5 }
+  if name == "permission_row" { return 4 }
+  if name == "profile" { return 2 }
+  if name == "proposal" { return 5 }
+  if name == "proposal_capture_source" { return 4 }
+  if name == "proposal_captured_buffer" { return 2 }
+  if name == "provider_feature" { return 3 }
+  if name == "qos_info" { return 3 }
+  if name == "quaternion" { return 4 }
+  if name == "ready_record" { return 4 }
+  if name == "receipt" { return 5 }
+  if name == "recording_buffer_item" { return 8 }
+  if name == "recording_item" { return 4 }
+  if name == "recording_message" { return 5 }
+  if name == "recording_object" { return 4 }
+  if name == "recording_receipt" { return 6 }
+  if name == "replay_item" { return 4 }
+  if name == "request_key" { return 2 }
+  if name == "reservation_ref" { return 4 }
+  if name == "resource_ref" { return 2 }
+  if name == "sensor_state" { return 26 }
+  if name == "source_ref" { return 2 }
+  if name == "stamp" { return 3 }
+  if name == "transform" { return 6 }
+  if name == "transform_query" { return 5 }
+  if name == "transition" { return 4 }
+  if name == "vector" { return 3 }
+  if name == "velocity" { return 4 }
+  if name == "velocity_query" { return 7 }
+  if name == "version_ref" { return 3 }
+  if name == "watchdog_description" { return 7 }
+  0
+}
+
+pub struct Vec3 { x : Double; y : Double; z : Double }
+pub struct Quaternion { x : Double; y : Double; z : Double; w : Double }
+pub struct Pose { position : Vec3; orientation : Quaternion }
+pub struct Twist { linear : Vec3; angular : Vec3 }
+pub struct RequestKey { session : UInt64; sequence : UInt64 }
+pub struct Stamp { clock : UInt64; epoch : UInt64; nanoseconds : Int64 }
+pub struct CreationReceipt { key : UInt64; request : UInt64; state : UInt64; status : UInt64; effect : UInt64; cleanup_debt : Bool }
+pub struct ReservationRef { endpoint : UInt64; provider_generation : UInt64; sequence : UInt64; nonce : UInt64 }
+pub struct CapabilityOwner { mut cap : UInt64 }
+pub fn CapabilityOwner::close(self : CapabilityOwner) -> UInt {
+  if self.cap == 0UL { return 0U }
+  let st = wr_capability_close(self.cap)
+  self.cap = 0UL
+  st
+}
+pub struct Context { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Context::open(self : Context, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_context_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Context::describe(self : Context, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_context_describe(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Context::shutdown(self : Context, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_context_shutdown(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Node { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Node::open(self : Node, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_node_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Node::describe(self : Node, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_node_describe(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Node::graph_snapshot(self : Node, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_graph_snapshot(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Node::permission_report(self : Node, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_permission_report(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Publisher { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Publisher::open(self : Publisher, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Publisher::publish(self : Publisher, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_publish(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Publisher::describe(self : Publisher, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_describe(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Publisher::liveliness_assert(self : Publisher, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_qos_liveliness_assert(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Subscriber { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Subscriber::open(self : Subscriber, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Subscriber::take(self : Subscriber, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_take(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Subscriber::reserve(self : Subscriber, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_reserve(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Subscriber::acknowledge(self : Subscriber, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_acknowledge(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Subscriber::release(self : Subscriber, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_release(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Subscriber::describe(self : Subscriber, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_describe(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Service { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Service::open(self : Service, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Service::submit(self : Service, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_submit(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Service::take(self : Service, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_take(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Service::respond(self : Service, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_respond(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Service::reserve(self : Service, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_reserve(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Service::acknowledge(self : Service, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_acknowledge(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Service::release(self : Service, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_release(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Service::abandon(self : Service, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_abandon(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Service::available(self : Service, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_available(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Service::describe(self : Service, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_describe(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Action { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Action::open(self : Action, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Action::submit(self : Action, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_submit(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Action::take(self : Action, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_take(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Action::respond(self : Action, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_respond(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Action::cancel(self : Action, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_cancel(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Action::cancel_set(self : Action, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_cancel_set(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Action::describe(self : Action, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_describe(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Parameter { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Parameter::open(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Parameter::declare(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_declare(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Parameter::undeclare(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_undeclare(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Parameter::exists(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_exists(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Parameter::get(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_get(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Parameter::set(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_set(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Parameter::set_atomic(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_set_atomic(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Parameter::list(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_list(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Parameter::search(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_search(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Parameter::take(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_take(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Parameter::respond(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_respond(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Parameter::describe(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_describe(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct TransformBuffer { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn TransformBuffer::open(self : TransformBuffer, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn TransformBuffer::publish(self : TransformBuffer, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_publish(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn TransformBuffer::lookup(self : TransformBuffer, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_lookup(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn TransformBuffer::velocity(self : TransformBuffer, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_velocity(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn TransformBuffer::available(self : TransformBuffer, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_available(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn TransformBuffer::submit(self : TransformBuffer, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_submit(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn TransformBuffer::take(self : TransformBuffer, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_take(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn TransformBuffer::cancel(self : TransformBuffer, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_cancel(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn TransformBuffer::clear(self : TransformBuffer, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_clear(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Lifecycle { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Lifecycle::open(self : Lifecycle, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_lifecycle_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Lifecycle::state(self : Lifecycle, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_lifecycle_state(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Lifecycle::transitions(self : Lifecycle, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_lifecycle_transitions(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Lifecycle::submit(self : Lifecycle, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_lifecycle_submit(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Lifecycle::take(self : Lifecycle, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_lifecycle_take(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Lifecycle::respond(self : Lifecycle, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_lifecycle_respond(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Clock { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Clock::create(self : Clock, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_clock_create(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Clock::read(self : Clock, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_clock_read(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Clock::update(self : Clock, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_clock_update(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Timer { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Timer::create(self : Timer, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_timer_create(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Timer::take(self : Timer, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_timer_take(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Timer::reset(self : Timer, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_timer_reset(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Timer::cancel(self : Timer, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_timer_cancel(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Rate { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Rate::create(self : Rate, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_create(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Rate::add(self : Rate, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_add(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Rate::poll(self : Rate, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_poll(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Rate::acknowledge(self : Rate, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_acknowledge(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct WaitSet { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn WaitSet::create(self : WaitSet, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_create(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn WaitSet::add(self : WaitSet, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_add(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn WaitSet::remove(self : WaitSet, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_remove(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn WaitSet::poll(self : WaitSet, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_poll(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn WaitSet::acknowledge(self : WaitSet, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_acknowledge(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct QoS { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn QoS::describe(self : QoS, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_qos_describe(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn QoS::liveliness_assert(self : QoS, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_qos_liveliness_assert(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn QoS::acknowledgements_wait(self : QoS, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_qos_acknowledgements_wait(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Logger { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Logger::emit(self : Logger, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_log_emit(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Logger::diagnostic_read(self : Logger, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_diagnostic_read(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Control { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Control::open(self : Control, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_control_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Control::submit(self : Control, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_control_submit(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Control::sample(self : Control, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_control_sample(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Control::result(self : Control, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_control_result(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Control::stop(self : Control, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_control_stop(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Sensor { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Sensor::open(self : Sensor, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_sensor_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Sensor::describe(self : Sensor, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_sensor_describe(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Sensor::take(self : Sensor, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_sensor_take(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Device { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Device::open(self : Device, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_device_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Device::describe(self : Device, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_device_describe(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Device::submit(self : Device, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_device_submit(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Device::result(self : Device, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_device_result(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Device::stop(self : Device, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_device_stop(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Driver { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Driver::connect(self : Driver, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_driver_connect(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Driver::describe(self : Driver, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_driver_describe(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Driver::submit(self : Driver, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_driver_submit(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Driver::result(self : Driver, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_driver_result(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Driver::disconnect(self : Driver, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_driver_disconnect(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Artifact { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Artifact::open(self : Artifact, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Artifact::begin(self : Artifact, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_begin(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Artifact::append(self : Artifact, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_append(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Artifact::commit(self : Artifact, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_commit(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Artifact::publish(self : Artifact, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_publish(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Artifact::read(self : Artifact, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_read(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Artifact::receipt(self : Artifact, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_receipt(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Artifact::status(self : Artifact, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_status(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Artifact::describe(self : Artifact, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_describe(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Artifact::abort(self : Artifact, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_abort(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Artifact::remove(self : Artifact, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_remove(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Recording { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Recording::open(self : Recording, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_recording_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Recording::append(self : Recording, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_recording_append(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Recording::checkpoint(self : Recording, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_recording_checkpoint(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Recording::stop(self : Recording, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_recording_stop(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct Replay { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn Replay::open(self : Replay, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_replay_open(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Replay::read(self : Replay, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_replay_read(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn Replay::seek(self : Replay, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_replay_seek(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct ModuleCall { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub fn ModuleCall::submit(self : ModuleCall, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_call_submit(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn ModuleCall::take(self : ModuleCall, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_call_take(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn ModuleCall::respond(self : ModuleCall, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_call_respond(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn ModuleCall::result(self : ModuleCall, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_call_result(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn ModuleCall::acknowledge(self : ModuleCall, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_call_acknowledge(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub fn ModuleCall::cancel(self : ModuleCall, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_call_cancel(self.cap, 0U)
+  (st, mbt_drain())
+}
+pub struct DomAction { cap : UInt64 }
+pub fn dom_action_cancel(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_cancel(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_action_cancel_set(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_cancel_set(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_action_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_action_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_action_respond(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_respond(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_action_submit(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_submit(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_action_take(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_action_take(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomArtifact { cap : UInt64 }
+pub fn dom_artifact_abort(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_abort(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_artifact_append(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_append(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_artifact_begin(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_begin(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_artifact_commit(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_commit(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_artifact_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_artifact_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_artifact_publish(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_publish(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_artifact_read(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_read(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_artifact_receipt(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_receipt(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_artifact_remove(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_remove(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_artifact_status(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_artifact_status(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomBridge { cap : UInt64 }
+pub fn dom_bridge_create(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_bridge_create(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_bridge_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_bridge_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_bridge_start(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_bridge_start(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_bridge_stop(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_bridge_stop(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomBuffer { cap : UInt64 }
+pub fn dom_buffer_create(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_buffer_create(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_buffer_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_buffer_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_buffer_read(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_buffer_read(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_buffer_seal(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_buffer_seal(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_buffer_write(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_buffer_write(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomCapability { cap : UInt64 }
+pub fn DomCapability::abi(_self : DomCapability) -> UInt { wr_abi() }
+pub fn DomCapability::close(_self : DomCapability, id : UInt64) -> UInt { wr_capability_close(id) }
+pub fn DomCapability::open(_self : DomCapability, mem : UInt, alias_bytes : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(alias_bytes)
+  let st = u2r_mbt_call_cap_open(mem)
+  (st, mbt_drain())
+}
+pub fn dom_capability_revoke(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_capability_revoke(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomClock { cap : UInt64 }
+pub fn dom_clock_create(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_clock_create(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_clock_read(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_clock_read(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_clock_update(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_clock_update(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomCommunication { cap : UInt64 }
+pub fn dom_communication_open_cancel(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_communication_open_cancel(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_communication_open_take(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_communication_open_take(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomContext { cap : UInt64 }
+pub fn dom_context_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_context_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_context_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_context_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_context_shutdown(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_context_shutdown(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomControl { cap : UInt64 }
+pub fn dom_control_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_control_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_control_result(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_control_result(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_control_sample(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_control_sample(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_control_stop(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_control_stop(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_control_submit(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_control_submit(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomDevice { cap : UInt64 }
+pub fn dom_device_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_device_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_device_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_device_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_device_result(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_device_result(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_device_stop(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_device_stop(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_device_submit(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_device_submit(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomDiagnostic { cap : UInt64 }
+pub fn dom_diagnostic_read(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_diagnostic_read(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomDriver { cap : UInt64 }
+pub fn dom_driver_connect(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_driver_connect(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_driver_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_driver_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_driver_disconnect(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_driver_disconnect(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_driver_result(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_driver_result(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_driver_submit(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_driver_submit(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomEvent { cap : UInt64 }
+pub fn dom_event_stream_close(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_event_stream_close(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_event_stream_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_event_stream_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_event_stream_poll(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_event_stream_poll(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomGraph { cap : UInt64 }
+pub fn dom_graph_snapshot(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_graph_snapshot(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_graph_watch(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_graph_watch(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomGuard { cap : UInt64 }
+pub fn dom_guard_create(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_guard_create(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_guard_take(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_guard_take(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_guard_trigger(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_guard_trigger(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomLifecycle { cap : UInt64 }
+pub fn dom_lifecycle_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_lifecycle_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_lifecycle_respond(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_lifecycle_respond(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_lifecycle_state(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_lifecycle_state(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_lifecycle_submit(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_lifecycle_submit(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_lifecycle_take(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_lifecycle_take(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_lifecycle_transitions(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_lifecycle_transitions(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomLog { cap : UInt64 }
+pub fn dom_log_emit(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_log_emit(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomMedia { cap : UInt64 }
+pub fn dom_media_close(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_media_close(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_media_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_media_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_media_submit(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_media_submit(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_media_take(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_media_take(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomModel { cap : UInt64 }
+pub fn dom_model_cancel(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_model_cancel(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_model_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_model_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_model_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_model_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_model_submit(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_model_submit(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_model_take(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_model_take(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomModuleCall { cap : UInt64 }
+pub fn dom_module_call_acknowledge(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_call_acknowledge(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_module_call_cancel(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_call_cancel(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_module_call_respond(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_call_respond(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_module_call_result(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_call_result(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_module_call_submit(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_call_submit(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_module_call_take(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_call_take(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomModules { cap : UInt64 }
+pub fn dom_modules_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_modules_exports(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_exports(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_modules_group(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_group(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_modules_importers(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_importers(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_modules_imports(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_imports(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_modules_permission_report(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_module_permission_report(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomNode { cap : UInt64 }
+pub fn dom_node_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_node_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_node_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_node_open(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomParameter { cap : UInt64 }
+pub fn dom_parameter_declare(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_declare(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_parameter_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_parameter_exists(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_exists(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_parameter_get(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_get(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_parameter_list(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_list(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_parameter_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_parameter_respond(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_respond(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_parameter_search(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_search(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_parameter_set(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_set(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_parameter_set_atomic(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_set_atomic(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_parameter_take(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_take(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_parameter_undeclare(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_parameter_undeclare(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomPermission { cap : UInt64 }
+pub fn dom_permission_report(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_permission_report(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomProposal { cap : UInt64 }
+pub fn dom_proposal_accept(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_proposal_accept(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_proposal_capture(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_proposal_capture(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_proposal_publish(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_proposal_publish(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_proposal_read(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_proposal_read(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomQos { cap : UInt64 }
+pub fn dom_qos_acknowledgements_wait(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_qos_acknowledgements_wait(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_qos_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_qos_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_qos_liveliness_assert(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_qos_liveliness_assert(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomRecording { cap : UInt64 }
+pub fn dom_recording_append(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_recording_append(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_recording_checkpoint(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_recording_checkpoint(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_recording_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_recording_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_recording_stop(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_recording_stop(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomReplay { cap : UInt64 }
+pub fn dom_replay_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_replay_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_replay_read(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_replay_read(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_replay_seek(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_replay_seek(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomRequest { cap : UInt64 }
+pub fn dom_request_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_request_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_request_release(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_request_release(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomResource { cap : UInt64 }
+pub fn dom_resource_close(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_resource_close(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomSensor { cap : UInt64 }
+pub fn dom_sensor_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_sensor_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_sensor_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_sensor_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_sensor_take(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_sensor_take(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomService { cap : UInt64 }
+pub fn dom_service_abandon(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_abandon(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_service_acknowledge(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_acknowledge(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_service_available(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_available(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_service_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_service_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_service_release(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_release(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_service_reserve(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_reserve(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_service_respond(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_respond(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_service_submit(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_submit(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_service_take(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_service_take(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomTimer { cap : UInt64 }
+pub fn dom_timer_cancel(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_timer_cancel(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_timer_create(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_timer_create(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_timer_reset(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_timer_reset(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_timer_take(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_timer_take(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomTopic { cap : UInt64 }
+pub fn dom_topic_acknowledge(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_acknowledge(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_topic_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_topic_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_topic_publish(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_publish(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_topic_release(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_release(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_topic_reserve(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_reserve(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_topic_take(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_topic_take(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomTransform { cap : UInt64 }
+pub fn dom_transform_available(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_available(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_transform_cancel(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_cancel(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_transform_clear(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_clear(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_transform_lookup(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_lookup(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_transform_open(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_open(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_transform_publish(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_publish(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_transform_submit(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_submit(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_transform_take(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_take(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_transform_velocity(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_transform_velocity(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomTypes { cap : UInt64 }
+pub fn dom_types_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_type_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomVm { cap : UInt64 }
+pub fn dom_vm_describe(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_vm_describe(cap, mem)
+  (st, mbt_drain())
+}
+pub struct DomWait { cap : UInt64 }
+pub fn dom_wait_acknowledge(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_acknowledge(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_wait_add(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_add(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_wait_create(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_create(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_wait_poll(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_poll(cap, mem)
+  (st, mbt_drain())
+}
+pub fn dom_wait_remove(cap : UInt64, mem : UInt, req : Array[Int]) -> (UInt, Array[Int]) {
+  mbt_stage(req)
+  let st = u2r_mbt_call_wait_remove(cap, mem)
+  (st, mbt_drain())
+}
+
+pub fn tf2_compose(a : Pose, b : Pose) -> Pose {
+  let px = b.position.x; let py = b.position.y; let pz = b.position.z
+  let ax = a.orientation.x; let ay = a.orientation.y; let az = a.orientation.z; let aw = a.orientation.w
+  let cx = ay * pz - az * py + aw * px
+  let cy = az * px - ax * pz + aw * py
+  let cz = ax * py - ay * px + aw * pz
+  let bx = b.orientation.x; let by = b.orientation.y; let bz = b.orientation.z; let bw = b.orientation.w
+  {
+    position: {
+      x: a.position.x + px + 2.0 * (ay * cz - az * cy),
+      y: a.position.y + py + 2.0 * (az * cx - ax * cz),
+      z: a.position.z + pz + 2.0 * (ax * cy - ay * cx),
+    },
+    orientation: {
+      x: aw * bx + ax * bw + ay * bz - az * by,
+      y: aw * by - ax * bz + ay * bw + az * bx,
+      z: aw * bz + ax * by - ay * bx + az * bw,
+      w: aw * bw - ax * bx - ay * by - az * bz,
+    },
+  }
+}
+
+fn mbt_put_u32(out : Array[Int], v : Int, be : Bool) -> Unit {
+  if be {
+    out.push((v >> 24) & 0xff); out.push((v >> 16) & 0xff)
+    out.push((v >> 8) & 0xff); out.push(v & 0xff)
+  } else {
+    out.push(v & 0xff); out.push((v >> 8) & 0xff)
+    out.push((v >> 16) & 0xff); out.push((v >> 24) & 0xff)
+  }
+}
+fn mbt_put_u64(out : Array[Int], v : UInt64) -> Unit {
+  for i = 0; i < 8; i = i + 1 { out.push(((v >> (8 * i)) & 0xffUL).to_int()) }
+}
+fn mbt_put_f64(out : Array[Int], v : Double, be : Bool) -> Unit {
+  let lo = u2r_mbt_f64_lo(v); let hi = u2r_mbt_f64_hi(v)
+  if be { mbt_put_u32(out, hi, true); mbt_put_u32(out, lo, true) } else { mbt_put_u32(out, lo, false); mbt_put_u32(out, hi, false) }
+}
+pub fn encode_creation_receipt(r : CreationReceipt) -> Array[Int] {
+  let out : Array[Int] = []
+  mbt_put_u64(out, r.key); mbt_put_u64(out, r.request); mbt_put_u64(out, r.state)
+  mbt_put_u64(out, r.status); mbt_put_u64(out, r.effect); mbt_put_u64(out, if r.cleanup_debt { 1UL } else { 0UL })
+  out
+}
+pub fn encode_reservation_ref(r : ReservationRef) -> Array[Int] {
+  let out : Array[Int] = []
+  mbt_put_u64(out, r.endpoint); mbt_put_u64(out, r.provider_generation); mbt_put_u64(out, r.sequence); mbt_put_u64(out, r.nonce)
+  out
+}
+pub fn ros1_encode_pose(p : Pose) -> Array[Int] {
+  let out : Array[Int] = []
+  mbt_put_f64(out, p.position.x, false); mbt_put_f64(out, p.position.y, false); mbt_put_f64(out, p.position.z, false)
+  mbt_put_f64(out, p.orientation.x, false); mbt_put_f64(out, p.orientation.y, false)
+  mbt_put_f64(out, p.orientation.z, false); mbt_put_f64(out, p.orientation.w, false)
+  out
+}
+pub fn cdr1_encode_twist(be : Bool, t : Twist) -> Array[Int] {
+  let out : Array[Int] = [0, if be { 0 } else { 1 }, 0, 0]
+  mbt_put_f64(out, t.linear.x, be); mbt_put_f64(out, t.linear.y, be); mbt_put_f64(out, t.linear.z, be)
+  mbt_put_f64(out, t.angular.x, be); mbt_put_f64(out, t.angular.y, be); mbt_put_f64(out, t.angular.z, be)
+  out
+}

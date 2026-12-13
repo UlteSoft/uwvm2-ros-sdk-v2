@@ -1,7 +1,11 @@
-#include <uwrosv2/fourier/observation.hpp>
+/*
+ * Complete fourier C++ guest example exercising ObservationRecord, DriverEnvelope,
+ * and live WasmMTE-safe RobotClient host imports.
+ */
+#include <uwrosv2/fourier/robot.hpp>
+#include <string.h>
 
-/* Constructed from the pinned interface definition. */
-static const volatile uint8_t example[] = {
+static const uint8_t sample_frame[196] = {
     0x4a, 0xbe, 0xc5, 0x2f, 0x17, 0xed, 0xd1, 0x1f, 0x00, 0x00, 0x00, 0x01,
     0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0xbf, 0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -20,39 +24,219 @@ static const volatile uint8_t example[] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00
 };
+static const uint8_t ws_guest[244] = {
+    0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x6f, 0x6b, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x6f,
+    0x6b, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00
+};
+static const uint8_t ws_wire[254] = {
+    0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00,
+    0x6f, 0x6b, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x6f, 0x6b, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00
+};
+static const uint8_t ws_bad[253] = {
+    0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00,
+    0x6f, 0x6b, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x6f, 0x6b, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00
+};
 
-static void check_frame(const volatile uint8_t *source, size_t size) UWROSV2_OBS_NOEXCEPT {
-    uint8_t data[sizeof example];
-    for (size_t i = 0; i < size; ++i) data[i] = source[i];
-    {
-        int64_t actual = 0;
-        if (!uwrosv2::fourier::read_timestamp(data, size, actual) || actual != static_cast<int64_t>(((static_cast<uint64_t>(1u) << 32) | 6u))) __builtin_trap();
-        if (uwrosv2::fourier::read_timestamp(data, size - 1, actual) || actual != static_cast<int64_t>(((static_cast<uint64_t>(1u) << 32) | 6u))) __builtin_trap();
-    }
-    {
-        double actual = 0;
-        if (!uwrosv2::fourier::read_q(data, size, 1, actual) || actual != -0.125) __builtin_trap();
-        if (uwrosv2::fourier::read_q(data, size - 1, 1, actual) || actual != -0.125) __builtin_trap();
-        if (uwrosv2::fourier::read_q(data, size, SIZE_MAX, actual)) __builtin_trap();
-    }
-    {
-        double actual = 0;
-        if (!uwrosv2::fourier::read_q_dot(data, size, 1, actual) || actual != 0.5) __builtin_trap();
-        if (uwrosv2::fourier::read_q_dot(data, size - 1, 1, actual) || actual != 0.5) __builtin_trap();
-        if (uwrosv2::fourier::read_q_dot(data, size, SIZE_MAX, actual)) __builtin_trap();
-    }
-    {
-        double actual = 0;
-        if (!uwrosv2::fourier::read_lf_touch(data, size, actual) || actual != 0.25) __builtin_trap();
-        if (uwrosv2::fourier::read_lf_touch(data, size - 1, actual) || actual != 0.25) __builtin_trap();
-    }
-    {
-        double actual = 0;
-        if (!uwrosv2::fourier::read_rf_touch(data, size, actual) || actual != 0.75) __builtin_trap();
-        if (uwrosv2::fourier::read_rf_touch(data, size - 1, actual) || actual != 0.75) __builtin_trap();
-    }
+using uwrosv2::fourier::ObservationRecord;
+using uwrosv2::fourier::DriverEnvelope;
+using uwrosv2::fourier::RobotClient;
+
+static void check_obs(const uint8_t *frame, size_t n) UWROSV2_OBS_NOEXCEPT {
+    ObservationRecord expected = ObservationRecord::sample();
+    ObservationRecord actual;
+    if (!ObservationRecord::decode(frame, n, actual)) __builtin_trap();
+    if (ObservationRecord::decode(frame, n - 1u, actual)) __builtin_trap();
+    if (actual.raw.timestamp != expected.raw.timestamp) __builtin_trap();
+    if (actual.raw.q != expected.raw.q) __builtin_trap();
+    if (actual.raw.q_dot != expected.raw.q_dot) __builtin_trap();
+    if (actual.raw.lf_touch != expected.raw.lf_touch) __builtin_trap();
+    if (actual.raw.rf_touch != expected.raw.rf_touch) __builtin_trap();
 }
 
 extern "C" void _start(void) UWROSV2_OBS_NOEXCEPT {
-    check_frame(example, sizeof example);
+    check_obs(sample_frame, sizeof sample_frame);
+    ObservationRecord sample = ObservationRecord::sample();
+    uint8_t reencoded[sizeof sample_frame];
+    if (sample.encode(reencoded, sizeof reencoded) != sizeof sample_frame) __builtin_trap();
+    if (memcmp(reencoded, sample_frame, sizeof sample_frame) != 0) __builtin_trap();
+
+    const uint8_t cmd_payload[4] = {0x11u, 0x22u, 0x33u, 0x44u};
+    uint8_t env[12];
+    size_t elen = DriverEnvelope::encode_command(UINT64_C(42), cmd_payload, sizeof cmd_payload, env, sizeof env);
+    if (elen != sizeof env) __builtin_trap();
+    uint64_t seq = 0u; const uint8_t *back = NULL; size_t blen = 0u;
+    if (!DriverEnvelope::decode_feedback(env, elen, seq, &back, &blen)) __builtin_trap();
+    if (seq != UINT64_C(42) || blen != sizeof cmd_payload || memcmp(back, cmd_payload, sizeof cmd_payload) != 0) __builtin_trap();
+    if (DriverEnvelope::decode_feedback(env, 7u, seq, &back, &blen)) __builtin_trap();
+
+    RobotClient client;
+    if (client.version() != uwrosv2::fourier::DEFAULT_VERSION) __builtin_trap();
+    if (client.profile() != uwrosv2::fourier::DEFAULT_PROFILE_ID) __builtin_trap();
+    uint8_t gbuf[308];
+    uint8_t wbuf[318];
+    uint64_t gw = 0u, ww = 0u;
+    if (client.decode_wire(UINT32_C(55612778), false, ws_wire, 254, gbuf, sizeof gbuf, &gw) != 0u) __builtin_trap();
+    if (gw != 244u || memcmp(gbuf, ws_guest, 244) != 0) __builtin_trap();
+    if (client.encode_wire(UINT32_C(55612778), false, gbuf, static_cast<size_t>(gw), wbuf, sizeof wbuf, &ww) != 0u) __builtin_trap();
+    if (ww != 254u || memcmp(wbuf, ws_wire, 254) != 0) __builtin_trap();
+    if (client.decode_wire(UINT32_C(55612778), false, ws_bad, 253, gbuf, sizeof gbuf, &gw) == 0u) __builtin_trap();
+    if (uwrosv2::fourier::DOMAIN_DOF != 32u || uwrosv2::fourier::DOMAIN_CONTROL_HZ != 500u) __builtin_trap();
+    if (uwrosv2::fourier::FOURIER_FSM_PASSIVE != INT32_C(0)) __builtin_trap();
+    if (uwrosv2::fourier::WIRE_TYPE_COUNT != 45u || uwrosv2::fourier::OFFICIAL_RECORD_COUNT != 45u || uwrosv2::fourier::ROUTE_COUNT != 7172u) __builtin_trap();
+    if (uwrosv2::fourier::has_official_record("__wros_nonexistent__") || uwrosv2::fourier::has_route("/__wros_nonexistent__")) __builtin_trap();
+    if (!uwrosv2::fourier::has_official_record("fourier_aurora/msg/AuroraState")) __builtin_trap();
+    if (!uwrosv2::fourier::has_route("/aurora_state")) __builtin_trap();
+    if (!uwrosv2::fourier::has_native_method("AuroraClient::Init") || uwrosv2::fourier::has_native_method("__wros_nonexistent__")) __builtin_trap();
+    if (!uwrosv2::fourier::has_native_group("fourier_aurora")) __builtin_trap();
+    {
+        uwrosv2::fourier::FourierFsmLifecycleClient sub(client);
+        uwrosv2::fourier::FourierFsmStateCmd cmd = uwrosv2::fourier::FourierFsmStateCmd::sample();
+        uwrosv2::fourier::FourierFsmStateCmd bad = cmd; bad.fsm_state_code = INT32_C(99);
+        uwrosv2::fourier::FourierFsmStateCmd dec;
+        uint8_t w24[24]; uint8_t rb[32] = {0}; uint64_t rw = 0u;
+        if (bad.validate() || bad.encode(w24, sizeof w24) != 0u) __builtin_trap();
+        if (sub.set_aurora_fsm_state(bad, rb, sizeof rb, &rw) != 22u || sub.next_sequence() != UINT64_C(1)) __builtin_trap();
+        if (!cmd.validate() || cmd.encode(w24, sizeof w24) != 24u) __builtin_trap();
+        if (!uwrosv2::fourier::FourierFsmStateCmd::decode(w24, sizeof w24, dec) || (dec.fsm_state_code != cmd.fsm_state_code || dec.upper_mode_code != cmd.upper_mode_code || dec.vx_cmd_mm_s != cmd.vx_cmd_mm_s || dec.vyaw_mrad_s != cmd.vyaw_mrad_s || dec.safety_stand_bit != cmd.safety_stand_bit)) __builtin_trap();
+        if (uwrosv2::fourier::FourierFsmStateCmd::decode(w24, 23u, dec)) __builtin_trap();
+        w24[0] ^= 0xffu;
+        if (uwrosv2::fourier::FourierFsmStateCmd::decode(w24, sizeof w24, dec)) __builtin_trap();
+        if (sub.set_aurora_fsm_state(cmd, rb, sizeof rb, &rw) == 0u || sub.next_sequence() != UINT64_C(2)) __builtin_trap();
+    }
+    {
+        uwrosv2::fourier::FourierWholeBodyPdClient sub(client);
+        uwrosv2::fourier::FourierWholeBodyPdCmd cmd = uwrosv2::fourier::FourierWholeBodyPdCmd::sample();
+        uwrosv2::fourier::FourierWholeBodyPdCmd bad = cmd; bad.body_segment_code = INT32_C(18);
+        uwrosv2::fourier::FourierWholeBodyPdCmd dec;
+        uint8_t w24[24]; uint8_t rb[32] = {0}; uint64_t rw = 0u;
+        if (bad.validate() || bad.encode(w24, sizeof w24) != 0u) __builtin_trap();
+        if (sub.set_joint_pd_command(bad, rb, sizeof rb, &rw) != 22u || sub.next_sequence() != UINT64_C(1)) __builtin_trap();
+        if (!cmd.validate() || cmd.encode(w24, sizeof w24) != 24u) __builtin_trap();
+        if (!uwrosv2::fourier::FourierWholeBodyPdCmd::decode(w24, sizeof w24, dec) || (dec.body_segment_code != cmd.body_segment_code || dec.joint_index != cmd.joint_index || dec.q_des_mrad != cmd.q_des_mrad || dec.dq_des_mrad_s != cmd.dq_des_mrad_s || dec.kp_gain_milli != cmd.kp_gain_milli)) __builtin_trap();
+        if (uwrosv2::fourier::FourierWholeBodyPdCmd::decode(w24, 23u, dec)) __builtin_trap();
+        w24[0] ^= 0xffu;
+        if (uwrosv2::fourier::FourierWholeBodyPdCmd::decode(w24, sizeof w24, dec)) __builtin_trap();
+        if (sub.set_joint_pd_command(cmd, rb, sizeof rb, &rw) == 0u || sub.next_sequence() != UINT64_C(2)) __builtin_trap();
+    }
+    {
+        uwrosv2::fourier::FourierDexHandClient sub(client);
+        uwrosv2::fourier::FourierDexHandCmd cmd = uwrosv2::fourier::FourierDexHandCmd::sample();
+        uwrosv2::fourier::FourierDexHandCmd bad = cmd; bad.hand_side_code = INT32_C(6);
+        uwrosv2::fourier::FourierDexHandCmd dec;
+        uint8_t w24[24]; uint8_t rb[32] = {0}; uint64_t rw = 0u;
+        if (bad.validate() || bad.encode(w24, sizeof w24) != 0u) __builtin_trap();
+        if (sub.set_dex_hand_fingers(bad, rb, sizeof rb, &rw) != 22u || sub.next_sequence() != UINT64_C(1)) __builtin_trap();
+        if (!cmd.validate() || cmd.encode(w24, sizeof w24) != 24u) __builtin_trap();
+        if (!uwrosv2::fourier::FourierDexHandCmd::decode(w24, sizeof w24, dec) || (dec.hand_side_code != cmd.hand_side_code || dec.finger_idx != cmd.finger_idx || dec.angle_permille != cmd.angle_permille || dec.force_cap_mn != cmd.force_cap_mn || dec.speed_permille != cmd.speed_permille)) __builtin_trap();
+        if (uwrosv2::fourier::FourierDexHandCmd::decode(w24, 23u, dec)) __builtin_trap();
+        w24[0] ^= 0xffu;
+        if (uwrosv2::fourier::FourierDexHandCmd::decode(w24, sizeof w24, dec)) __builtin_trap();
+        if (sub.set_dex_hand_fingers(cmd, rb, sizeof rb, &rw) == 0u || sub.next_sequence() != UINT64_C(2)) __builtin_trap();
+    }
+    {
+        uwrosv2::fourier::FourierAuroraTelemetryClient sub(client);
+        uwrosv2::fourier::FourierAuroraTelemetry cmd = uwrosv2::fourier::FourierAuroraTelemetry::sample();
+        uwrosv2::fourier::FourierAuroraTelemetry bad = cmd; bad.fsm_state_code = INT32_C(88);
+        uwrosv2::fourier::FourierAuroraTelemetry dec;
+        uint8_t w24[24]; uint8_t rb[32] = {0}; uint64_t rw = 0u;
+        if (bad.validate() || bad.encode(w24, sizeof w24) != 0u) __builtin_trap();
+        if (sub.decode_aurora_state(bad, rb, sizeof rb, &rw) != 22u || sub.next_sequence() != UINT64_C(1)) __builtin_trap();
+        if (!cmd.validate() || cmd.encode(w24, sizeof w24) != 24u) __builtin_trap();
+        if (!uwrosv2::fourier::FourierAuroraTelemetry::decode(w24, sizeof w24, dec) || (dec.fsm_state_code != cmd.fsm_state_code || dec.base_vx_mm_s != cmd.base_vx_mm_s || dec.joint_q_mrad != cmd.joint_q_mrad || dec.imu_pitch_mrad != cmd.imu_pitch_mrad || dec.batt_soc_pct != cmd.batt_soc_pct)) __builtin_trap();
+        if (uwrosv2::fourier::FourierAuroraTelemetry::decode(w24, 23u, dec)) __builtin_trap();
+        w24[0] ^= 0xffu;
+        if (uwrosv2::fourier::FourierAuroraTelemetry::decode(w24, sizeof w24, dec)) __builtin_trap();
+        if (sub.decode_aurora_state(cmd, rb, sizeof rb, &rw) == 0u || sub.next_sequence() != UINT64_C(2)) __builtin_trap();
+    }
+    {
+        uint8_t batch48[48]; uint8_t ap0[48]; uint8_t ap1[48]; uint8_t reasm[48];
+        uwrosv2::fourier::FourierWholeBodyPdCmd b1 = uwrosv2::fourier::FourierWholeBodyPdCmd::sample();
+        uwrosv2::fourier::FourierAuroraTelemetry b3 = uwrosv2::fourier::FourierAuroraTelemetry::sample();
+        if (b1.encode(batch48, 24u) != 24u || b3.encode(batch48 + 24u, 24u) != 24u) __builtin_trap();
+        if (uwrosv2::fourier::agp_page_count(UINT64_C(48), 24u) != UINT64_C(2)) __builtin_trap();
+        if (uwrosv2::fourier::AgpPage::encode(1u, UINT64_C(48), 0u, batch48, 24u, ap0, sizeof ap0) != 48u) __builtin_trap();
+        if (uwrosv2::fourier::AgpPage::encode(1u, UINT64_C(48), 24u, batch48 + 24u, 24u, ap1, sizeof ap1) != 48u) __builtin_trap();
+        if (uwrosv2::fourier::AgpPage::encode(1u, UINT64_C(48), 25u, batch48, 24u, ap0, sizeof ap0) != 0u) __builtin_trap();
+        uwrosv2::fourier::AgpPage dp0, dp1;
+        if (!uwrosv2::fourier::AgpPage::decode(ap0, sizeof ap0, dp0) || !uwrosv2::fourier::AgpPage::decode(ap1, sizeof ap1, dp1)) __builtin_trap();
+        if (dp0.flags != 1u || dp0.total_len != UINT64_C(48) || dp0.page_len != 24u || dp1.page_offset != 24u || dp1.page_len != 24u) __builtin_trap();
+        memcpy(reasm, dp0.payload, 24u); memcpy(reasm + 24u, dp1.payload, 24u);
+        uwrosv2::fourier::FourierWholeBodyPdCmd d1; uwrosv2::fourier::FourierAuroraTelemetry d3;
+        if (!uwrosv2::fourier::FourierWholeBodyPdCmd::decode(reasm, 24u, d1) || !uwrosv2::fourier::FourierAuroraTelemetry::decode(reasm + 24u, 24u, d3)) __builtin_trap();
+        if (d1.body_segment_code != b1.body_segment_code || d3.fsm_state_code != b3.fsm_state_code) __builtin_trap();
+        if (uwrosv2::fourier::AgpPage::decode(ap0, 23u, dp0)) __builtin_trap();
+        ap0[0] = 0x42u;
+        if (uwrosv2::fourier::AgpPage::decode(ap0, sizeof ap0, dp0)) __builtin_trap();
+    }
+    {
+        uint8_t mj_buf[288]; uint8_t mj_r40[40] = {0}; uint64_t mj_st = 1u, mj_bl = 0u, mj_sq = 0u;
+        if (uwrosv2::fourier::MUJOCO_SUBMIT_BYTES != 288u || uwrosv2::fourier::MUJOCO_RESULT_BYTES != 40u) __builtin_trap();
+        if (!uwrosv2::fourier::mujoco_admit_target_mrad(500) || uwrosv2::fourier::mujoco_admit_target_mrad(2000)) __builtin_trap();
+        if (uwrosv2::fourier::mujoco_compute_pd_milli(500, 100, 200) != 780) __builtin_trap();
+        if (uwrosv2::fourier::mujoco_encode_driver_submit(UINT64_C(7), UINT64_C(1000000), 2000, mj_buf, sizeof mj_buf) != 0u) __builtin_trap();
+        if (uwrosv2::fourier::mujoco_encode_driver_submit(UINT64_C(7), UINT64_C(1000000), 500, mj_buf, sizeof mj_buf) != 288u) __builtin_trap();
+        if (mj_buf[262] != 0xe0u || mj_buf[263] != 0x3fu) __builtin_trap();
+        mj_r40[8] = 16u; mj_r40[16] = 7u;
+        if (!uwrosv2::fourier::mujoco_decode_driver_result(mj_r40, sizeof mj_r40, mj_st, mj_bl, mj_sq) || mj_st != 0u || mj_bl != 16u || mj_sq != 7u) __builtin_trap();
+        if (uwrosv2::fourier::mujoco_decode_driver_result(mj_r40, 23u, mj_st, mj_bl, mj_sq)) __builtin_trap();
+    }
 }

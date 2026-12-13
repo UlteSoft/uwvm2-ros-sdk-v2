@@ -1,6 +1,6 @@
 {
   "id": "ufactory",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.ufactory.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -40,5 +40,134 @@
         "sha256": "c3d02e687885003c4a9bbab24d5a256f1eb6ee05bd0ff777230cdb90dd568106"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.ufactory.v1",
+    "default_version": 65536,
+    "default_profile_id": 740312003,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 2,
+    "wire_type_count": 1,
+    "official_record_count": 20,
+    "official_constant_count": 13,
+    "route_count": 6,
+    "route_sample_count": 6,
+    "feedback_route_count": 2,
+    "command_route_count": 4,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "XArmAPI::motion_enable",
+      "XArmAPI::set_mode",
+      "XArmAPI::set_state",
+      "XArmAPI::clean_error",
+      "XArmAPI::clean_warn",
+      "XArmAPI::set_servo_angle",
+      "XArmAPI::set_servo_angle_j",
+      "XArmAPI::set_position",
+      "XArmAPI::set_servo_cartesian",
+      "XArmAPI::set_gripper_enable",
+      "XArmAPI::set_gripper_position",
+      "XArmAPI::set_tgpio_digital",
+      "XArmAPI::set_cgpio_digital",
+      "XArmAPI::get_state",
+      "XArmAPI::get_err_warn_code",
+      "XArmAPI::emergency_stop"
+    ],
+    "native_groups": [
+      "xarm_msgs",
+      "xarm_api",
+      "XArmAPI"
+    ],
+    "official_api": {
+      "source_kind": "official_vendor_and_ros_specs",
+      "total_records": 20,
+      "catalog_record_count": 20,
+      "cdr_record_count": 0,
+      "total_constants": 13,
+      "total_routes": 6,
+      "services_count": 5,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "xarm_msgs",
+        "xarm_api",
+        "XArmAPI"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "joint1",
+      "actuator": "",
+      "actuation": "actuator",
+      "nq": 6,
+      "nv": 6,
+      "nu": 6,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 41989,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "UFactory xArm / Lite6 C++ & ROS 2 SDK (xarm_msgs)",
+      "protocol": "xArm TCP Socket + ROS1/ROS2",
+      "dof": 7,
+      "control_hz": 250,
+      "enums": [
+        "XARM_MODE_POS_TRAJ",
+        "XARM_MODE_SERVO_J",
+        "XARM_MODE_JOINT_TEACH",
+        "XARM_MODE_CART_VEL",
+        "XARM_STATE_SPORT",
+        "XARM_STATE_READY",
+        "XARM_STATE_STOP",
+        "XARM_ERR_NONE"
+      ],
+      "records": [
+        "XArmAxisStateModeCmd",
+        "XArmServoJointCmd",
+        "XArmGripperIoCmd",
+        "XArmRealtimeTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "XArmMotionStateClient",
+          "method": "enable_and_configure_mode",
+          "record": "XArmAxisStateModeCmd",
+          "route_kind": "command",
+          "upstream_api": "xarm_msgs::srv::SetInt16 / Call"
+        },
+        {
+          "class": "XArmServoMotionClient",
+          "method": "send_servo_joint_setpoint",
+          "record": "XArmServoJointCmd",
+          "route_kind": "command",
+          "upstream_api": "xarm_msgs::srv::MoveJoint"
+        },
+        {
+          "class": "XArmGripperCioClient",
+          "method": "control_gripper_and_gpio",
+          "record": "XArmGripperIoCmd",
+          "route_kind": "command",
+          "upstream_api": "xarm_msgs::srv::GripperMove / SetDigitalIO"
+        },
+        {
+          "class": "XArmRealtimeTelemetryClient",
+          "method": "decode_io_and_error_state",
+          "record": "XArmRealtimeTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "xarm_msgs::msg::IOState / RobotMsg"
+        }
+      ]
+    }
   }
 }

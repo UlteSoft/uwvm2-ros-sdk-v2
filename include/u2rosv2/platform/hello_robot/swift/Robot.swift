@@ -1,0 +1,651 @@
+// Complete hello_robot RobotClient, ObservationRecord, Official Parity, and DriverEnvelope Swift bindings.
+@_silgen_name("wros_plat_version")
+public func wrosPlatformVersion() -> UInt32
+@_silgen_name("wros_plat_profile")
+public func wrosPlatformProfile() -> UInt32
+@_silgen_name("wros_plat_agp_page_count")
+public func wrosAgpPageCount(_ totalLen: UInt64, _ pageCap: UInt32) -> UInt64
+@_silgen_name("wros_plat_verify_robot")
+public func wrosVerifyRobotClient() -> Int32
+@_silgen_name("wros_plat_verify_agp")
+public func wrosVerifyAgp() -> Int32
+@_silgen_name("wros_plat_verify_parity")
+public func wrosVerifyParity() -> Int32
+
+public let wrosExtensionModule: StaticString = "uwvm_ros_v2.platform_extension.hello_robot.v1"
+public let wrosDefaultVersion: UInt32 = 512
+public let wrosDefaultProfileId: UInt32 = 2260725097
+public let wrosProfileCount: UInt32 = 175
+public let wrosWireTypeCount: UInt32 = 120
+public let wrosOfficialRecordCount: UInt32 = 120
+public let wrosOfficialConstantCount: UInt32 = 103
+public let wrosRouteCount: UInt32 = 9280
+public let wrosFeedbackRouteCount: UInt32 = 416
+public let wrosCommandRouteCount: UInt32 = 8864
+public let wrosRtOpCount: UInt32 = 0
+public let wrosNativeMethodCount: UInt32 = 168
+public let WROS_PROFILE_AI_CLIENT_0_3_3: UInt32 = 2405034601
+public let WROS_PROFILE_BODY4_2026_10_21: UInt32 = 2835648073
+public let WROS_PROFILE_BODY4_2026_10_21_2: UInt32 = 3616106549
+public let WROS_PROFILE_BODY4_2026_11_2: UInt32 = 3286626025
+public let WROS_PROFILE_BODY4_2026_5_12: UInt32 = 3379923799
+public let WROS_PROFILE_BODY4_2026_5_14: UInt32 = 3346368561
+public let WROS_PROFILE_BODY4_2026_5_27: UInt32 = 3027740895
+public let WROS_PROFILE_BODY4_2026_6_25: UInt32 = 2380396578
+public let WROS_PROFILE_BODY4_2026_7_2: UInt32 = 1167398460
+public let WROS_PROFILE_BODY4_2026_7_3: UInt32 = 1184176079
+public let WROS_PROFILE_BODY4_2026_7_31: UInt32 = 448054490
+public let WROS_PROFILE_BODY4_2026_7_31_2: UInt32 = 3991481450
+public let WROS_PROFILE_BODY4_2026_7_6: UInt32 = 1100287984
+public let WROS_PROFILE_BODY4_2026_7_8: UInt32 = 1335174650
+public let WROS_PROFILE_BODY4_2026_8_21: UInt32 = 3828412948
+public let WROS_PROFILE_BODY4_2026_9_11: UInt32 = 1713631142
+public let WROS_PROFILE_BODY4_2026_9_4: UInt32 = 3448911468
+public let WROS_PROFILE_BODY_0_0_10: UInt32 = 1124504142
+public let WROS_PROFILE_BODY_0_0_11: UInt32 = 1141281761
+public let WROS_PROFILE_BODY_0_0_12: UInt32 = 1090948904
+public let WROS_PROFILE_BODY_0_0_13: UInt32 = 1107726523
+public let WROS_PROFILE_BODY_0_0_14: UInt32 = 1191614618
+public let WROS_PROFILE_BODY_0_0_15: UInt32 = 1208392237
+public let WROS_PROFILE_BODY_0_0_16: UInt32 = 1158059380
+public let WROS_PROFILE_BODY_0_0_17: UInt32 = 1174836999
+public let WROS_PROFILE_BODY_0_0_18: UInt32 = 990283190
+public let WROS_PROFILE_BODY_0_0_19: UInt32 = 1007060809
+public let WROS_PROFILE_BODY_0_0_20: UInt32 = 3171123397
+public let WROS_PROFILE_BODY_0_0_21: UInt32 = 3154345778
+public let WROS_PROFILE_BODY_0_0_22: UInt32 = 3137568159
+public let WROS_PROFILE_BODY_0_0_23: UInt32 = 3120790540
+public let WROS_PROFILE_BODY_0_0_24: UInt32 = 3104012921
+public let WROS_PROFILE_BODY_0_0_25: UInt32 = 3087235302
+public let WROS_PROFILE_BODY_0_0_26: UInt32 = 3070457683
+public let WROS_PROFILE_BODY_0_0_4: UInt32 = 2657044561
+public let WROS_PROFILE_BODY_0_0_5: UInt32 = 2640266942
+public let WROS_PROFILE_BODY_0_0_7: UInt32 = 2606711704
+public let WROS_PROFILE_BODY_0_0_8: UInt32 = 2589934085
+public let WROS_PROFILE_BODY_0_0_9: UInt32 = 2573156466
+public let WROS_PROFILE_BODY_0_1_0: UInt32 = 2598640918
+public let WROS_PROFILE_BODY_0_1_1: UInt32 = 2615418537
+public let WROS_PROFILE_BODY_0_1_10: UInt32 = 18623195
+public let WROS_PROFILE_BODY_0_1_11: UInt32 = 1845576
+public let WROS_PROFILE_BODY_0_1_11_DEV0: UInt32 = 1017200027
+public let WROS_PROFILE_BODY_0_1_12: UInt32 = 52178433
+public let WROS_PROFILE_BODY_0_1_12_DEV0: UInt32 = 357549532
+public let WROS_PROFILE_BODY_0_1_12_DEV1: UInt32 = 374327151
+public let WROS_PROFILE_BODY_0_1_12_DEV2: UInt32 = 391104770
+public let WROS_PROFILE_BODY_0_1_12_DEV3: UInt32 = 407882389
+public let WROS_PROFILE_BODY_0_1_12_DEV4: UInt32 = 290439056
+public let WROS_PROFILE_BODY_0_1_12_DEV5: UInt32 = 307216675
+public let WROS_PROFILE_BODY_0_1_12_DEV6: UInt32 = 323994294
+public let WROS_PROFILE_BODY_0_1_13: UInt32 = 35400814
+public let WROS_PROFILE_BODY_0_1_13_DEV0: UInt32 = 2147842357
+public let WROS_PROFILE_BODY_0_1_14: UInt32 = 85733671
+public let WROS_PROFILE_BODY_0_1_15: UInt32 = 68956052
+public let WROS_PROFILE_BODY_0_1_16: UInt32 = 119288909
+public let WROS_PROFILE_BODY_0_1_17: UInt32 = 102511290
+public let WROS_PROFILE_BODY_0_1_18: UInt32 = 4179369539
+public let WROS_PROFILE_BODY_0_1_19: UInt32 = 4162591920
+public let WROS_PROFILE_BODY_0_1_2: UInt32 = 2565085680
+public let WROS_PROFILE_BODY_0_1_20: UInt32 = 1863616832
+public let WROS_PROFILE_BODY_0_1_21: UInt32 = 1880394451
+public let WROS_PROFILE_BODY_0_1_22: UInt32 = 1897172070
+public let WROS_PROFILE_BODY_0_1_3: UInt32 = 2581863299
+public let WROS_PROFILE_BODY_0_1_4: UInt32 = 2665751394
+public let WROS_PROFILE_BODY_0_1_4_DEV0: UInt32 = 2864685761
+public let WROS_PROFILE_BODY_0_1_5_DEV0: UInt32 = 1204040616
+public let WROS_PROFILE_BODY_0_1_5_DEV1: UInt32 = 1220818235
+public let WROS_PROFILE_BODY_0_1_6: UInt32 = 2632196156
+public let WROS_PROFILE_BODY_0_1_7: UInt32 = 2648973775
+public let WROS_PROFILE_BODY_0_1_8: UInt32 = 2732861870
+public let WROS_PROFILE_BODY_0_1_9: UInt32 = 2749639489
+public let WROS_PROFILE_BODY_0_2_0: UInt32 = 4156572231
+public let WROS_PROFILE_BODY_0_2_1: UInt32 = 4139794612
+public let WROS_PROFILE_BODY_0_2_2: UInt32 = 4190127469
+public let WROS_PROFILE_BODY_0_3_0: UInt32 = 4046623584
+public let WROS_PROFILE_BODY_0_3_1: UInt32 = 4063401203
+public let WROS_PROFILE_BODY_0_3_2: UInt32 = 4080178822
+public let WROS_PROFILE_BODY_0_3_3: UInt32 = 4096956441
+public let WROS_PROFILE_BODY_0_3_4: UInt32 = 4113734060
+public let WROS_PROFILE_BODY_0_3_5_DEV0: UInt32 = 2129521270
+public let WROS_PROFILE_BODY_0_3_5_DEV1: UInt32 = 2146298889
+public let WROS_PROFILE_BODY_0_3_5_DEV2: UInt32 = 2095966032
+public let WROS_PROFILE_BODY_0_4_0_DEV0: UInt32 = 3325210828
+public let WROS_PROFILE_BODY_0_4_1_DEV0: UInt32 = 3591179813
+public let WROS_PROFILE_BODY_0_4_10: UInt32 = 451711434
+public let WROS_PROFILE_BODY_0_4_11: UInt32 = 468489053
+public let WROS_PROFILE_BODY_0_4_12: UInt32 = 418156196
+public let WROS_PROFILE_BODY_0_4_13: UInt32 = 434933815
+public let WROS_PROFILE_BODY_0_4_14: UInt32 = 384600958
+public let WROS_PROFILE_BODY_0_4_15: UInt32 = 401378577
+public let WROS_PROFILE_BODY_0_4_16: UInt32 = 351045720
+public let WROS_PROFILE_BODY_0_4_17: UInt32 = 367823339
+public let WROS_PROFILE_BODY_0_4_18: UInt32 = 317490482
+public let WROS_PROFILE_BODY_0_4_19: UInt32 = 334268101
+public let WROS_PROFILE_BODY_0_4_2_DEV0: UInt32 = 3842198554
+public let WROS_PROFILE_BODY_0_4_20: UInt32 = 350898625
+public let WROS_PROFILE_BODY_0_4_21: UInt32 = 334121006
+public let WROS_PROFILE_BODY_0_4_22: UInt32 = 317343387
+public let WROS_PROFILE_BODY_0_4_23: UInt32 = 300565768
+public let WROS_PROFILE_BODY_0_4_24: UInt32 = 418009101
+public let WROS_PROFILE_BODY_0_4_25: UInt32 = 401231482
+public let WROS_PROFILE_BODY_0_4_26: UInt32 = 384453863
+public let WROS_PROFILE_BODY_0_4_27: UInt32 = 367676244
+public let WROS_PROFILE_BODY_0_4_28: UInt32 = 216677673
+public let WROS_PROFILE_BODY_0_4_29: UInt32 = 199900054
+public let WROS_PROFILE_BODY_0_4_3_DEV0: UInt32 = 4230998091
+public let WROS_PROFILE_BODY_0_4_30: UInt32 = 250085816
+public let WROS_PROFILE_BODY_0_4_31: UInt32 = 266863435
+public let WROS_PROFILE_BODY_0_4_32: UInt32 = 283641054
+public let WROS_PROFILE_BODY_0_4_33: UInt32 = 300418673
+public let WROS_PROFILE_BODY_0_4_4_DEV0: UInt32 = 3353352464
+public let WROS_PROFILE_BODY_0_4_5_DEV0: UInt32 = 3112599145
+public let WROS_PROFILE_BODY_0_4_6_DEV0: UInt32 = 2921933998
+public let WROS_PROFILE_BODY_0_4_7_DEV0: UInt32 = 3576216207
+public let WROS_PROFILE_BODY_0_4_8: UInt32 = 3322798713
+public let WROS_PROFILE_BODY_0_4_9: UInt32 = 3306021094
+public let WROS_PROFILE_BODY_0_5_0_DEV0: UInt32 = 1120732105
+public let WROS_PROFILE_BODY_0_5_1: UInt32 = 1748077501
+public let WROS_PROFILE_BODY_0_5_1_DEV0: UInt32 = 2766586864
+public let WROS_PROFILE_BODY_0_5_2: UInt32 = 1697744644
+public let WROS_PROFILE_BODY_0_5_3: UInt32 = 1714522263
+public let WROS_PROFILE_BODY_0_5_4: UInt32 = 1664189406
+public let WROS_PROFILE_BODY_0_5_5: UInt32 = 1680967025
+public let WROS_PROFILE_BODY_0_5_6: UInt32 = 1630634168
+public let WROS_PROFILE_BODY_0_5_7: UInt32 = 1647411787
+public let WROS_PROFILE_BODY_0_6_0: UInt32 = 589246683
+public let WROS_PROFILE_BODY_0_6_1: UInt32 = 572469064
+public let WROS_PROFILE_BODY_0_6_2: UInt32 = 622801921
+public let WROS_PROFILE_BODY_0_6_3: UInt32 = 606024302
+public let WROS_PROFILE_BODY_0_6_4: UInt32 = 656357159
+public let WROS_PROFILE_BODY_0_6_5: UInt32 = 639579540
+public let WROS_PROFILE_BODY_0_6_6: UInt32 = 689912397
+public let WROS_PROFILE_BODY_0_6_7: UInt32 = 673134778
+public let WROS_PROFILE_BODY_0_6_8: UInt32 = 455025731
+public let WROS_PROFILE_BODY_0_7_0: UInt32 = 3158494196
+public let WROS_PROFILE_BODY_0_7_1: UInt32 = 3175271815
+public let WROS_PROFILE_BODY_0_7_10: UInt32 = 2804537109
+public let WROS_PROFILE_BODY_0_7_11: UInt32 = 2787759490
+public let WROS_PROFILE_BODY_0_7_12: UInt32 = 2770981871
+public let WROS_PROFILE_BODY_0_7_13: UInt32 = 2754204252
+public let WROS_PROFILE_BODY_0_7_14: UInt32 = 2737426633
+public let WROS_PROFILE_BODY_0_7_15: UInt32 = 2720649014
+public let WROS_PROFILE_BODY_0_7_16: UInt32 = 2703871395
+public let WROS_PROFILE_BODY_0_7_17: UInt32 = 2687093776
+public let WROS_PROFILE_BODY_0_7_18: UInt32 = 2938758061
+public let WROS_PROFILE_BODY_0_7_19: UInt32 = 2921980442
+public let WROS_PROFILE_BODY_0_7_2: UInt32 = 3192049434
+public let WROS_PROFILE_BODY_0_7_20: UInt32 = 2905349918
+public let WROS_PROFILE_BODY_0_7_21: UInt32 = 2922127537
+public let WROS_PROFILE_BODY_0_7_22: UInt32 = 2871794680
+public let WROS_PROFILE_BODY_0_7_23: UInt32 = 2888572299
+public let WROS_PROFILE_BODY_0_7_24: UInt32 = 2972460394
+public let WROS_PROFILE_BODY_0_7_25: UInt32 = 2989238013
+public let WROS_PROFILE_BODY_0_7_26: UInt32 = 2938905156
+public let WROS_PROFILE_BODY_0_7_27: UInt32 = 2955682775
+public let WROS_PROFILE_BODY_0_7_28: UInt32 = 2771128966
+public let WROS_PROFILE_BODY_0_7_29: UInt32 = 2787906585
+public let WROS_PROFILE_BODY_0_7_3: UInt32 = 3208827053
+public let WROS_PROFILE_BODY_0_7_30: UInt32 = 3006162727
+public let WROS_PROFILE_BODY_0_7_31: UInt32 = 2989385108
+public let WROS_PROFILE_BODY_0_7_4: UInt32 = 3091383720
+public let WROS_PROFILE_BODY_0_7_6: UInt32 = 3124938958
+public let WROS_PROFILE_BODY_0_7_8: UInt32 = 3024273244
+public let WROS_PROFILE_BODY_0_7_9: UInt32 = 3041050863
+public let WROS_PROFILE_GALACTIC_0_2_0: UInt32 = 505087531
+public let WROS_PROFILE_HUMBLE_0_2_0: UInt32 = 1301925768
+public let WROS_PROFILE_JAZZY_0_2_0: UInt32 = 1300537497
+public let WROS_PROFILE_MELODIC_0_2_0: UInt32 = 3307980152
+public let WROS_PROFILE_MUJOCO4_2026_5_7: UInt32 = 2662064110
+public let WROS_PROFILE_MUJOCO_0_5_0: UInt32 = 974232077
+public let WROS_PROFILE_NOETIC_0_2_0: UInt32 = 1046466333
+public let WROS_PROFILE_ROS1_MASTER_0_2_0: UInt32 = 555792169
+public let WROS_PROFILE_STRETCH4_JAZZY_0_2_0: UInt32 = 2260725097
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_POLYGONSTAMPED: UInt32 = 27731427
+public let WROS_WIRE_TYPE_SENSOR_MSGS_MSG_BATTERYSTATE: UInt32 = 92045115
+public let WROS_WIRE_TYPE_ACTION_MSGS_MSG_GOALSTATUS: UInt32 = 120001644
+public let WROS_WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT: UInt32 = 190631043
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_SENDGOAL_RESPONSE: UInt32 = 209019002
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_SENDGOAL_REQUEST: UInt32 = 216336934
+public let WROS_WIRE_TYPE_SENSOR_MSGS_MSG_IMAGE: UInt32 = 232456162
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_GETRESULT_RESPONSE: UInt32 = 261969784
+public let WROS_WIRE_TYPE_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICARRAY: UInt32 = 265191608
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_VECTOR3: UInt32 = 330273489
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_TWISTWITHCOVARIANCESTAMPED: UInt32 = 379056723
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_TWISTSTAMPED: UInt32 = 400168000
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_GETRESULT_REQUEST: UInt32 = 410791881
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_RESULT: UInt32 = 452671656
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_SENDGOAL_RESPONSE: UInt32 = 497220313
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_RESULT: UInt32 = 513572668
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_FEEDBACK: UInt32 = 578427945
+public let WROS_WIRE_TYPE_HELLO_ROBOT_SERIAL_MSG_USBFRAME: UInt32 = 602331535
+public let WROS_WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_SENDGOAL_RESPONSE: UInt32 = 674125851
+public let WROS_WIRE_TYPE_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE: UInt32 = 856739846
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_GETRESULT_REQUEST: UInt32 = 876846328
+public let WROS_WIRE_TYPE_VISUALIZATION_MSGS_MSG_MARKER: UInt32 = 1039484123
+public let WROS_WIRE_TYPE_STD_MSGS_MSG_HEADER: UInt32 = 1051438685
+public let WROS_WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_SENDGOAL_REQUEST: UInt32 = 1082430533
+public let WROS_WIRE_TYPE_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE: UInt32 = 1127843338
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_GOAL: UInt32 = 1176471202
+public let WROS_WIRE_TYPE_STD_MSGS_MSG_STRING: UInt32 = 1195749121
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_GETRESULT_RESPONSE: UInt32 = 1208276023
+public let WROS_WIRE_TYPE_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS: UInt32 = 1229241973
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_SENDGOAL_REQUEST: UInt32 = 1229721565
+public let WROS_WIRE_TYPE_SENSOR_MSGS_MSG_CAMERAINFO: UInt32 = 1264000006
+public let WROS_WIRE_TYPE_STD_MSGS_MSG_FLOAT64MULTIARRAY: UInt32 = 1303890382
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK: UInt32 = 1364176134
+public let WROS_WIRE_TYPE_CONTROL_MSGS_MSG_JOINTTOLERANCE: UInt32 = 1385888647
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_FEEDBACKMESSAGE: UInt32 = 1398552394
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_POSE: UInt32 = 1403995258
+public let WROS_WIRE_TYPE_RCL_INTERFACES_MSG_SETPARAMETERSRESULT: UInt32 = 1460987083
+public let WROS_WIRE_TYPE_TRAJECTORY_MSGS_MSG_JOINTTRAJECTORY: UInt32 = 1468727807
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_FEEDBACK: UInt32 = 1500781242
+public let WROS_WIRE_TYPE_SENSOR_MSGS_MSG_POINTCLOUD2: UInt32 = 1505041768
+public let WROS_WIRE_TYPE_VISUALIZATION_MSGS_MSG_MARKERARRAY: UInt32 = 1509570000
+public let WROS_WIRE_TYPE_DIAGNOSTIC_MSGS_MSG_KEYVALUE: UInt32 = 1526209352
+public let WROS_WIRE_TYPE_VISION_MSGS_MSG_OBJECTHYPOTHESISWITHPOSE: UInt32 = 1529606835
+public let WROS_WIRE_TYPE_NAV2_MSGS_SRV_RELOADDOCKDATABASE_REQUEST: UInt32 = 1542098331
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_GETRESULT_REQUEST: UInt32 = 1546736695
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_POSEWITHCOVARIANCESTAMPED: UInt32 = 1549077947
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_POINT: UInt32 = 1571244019
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_POINT32: UInt32 = 1666071670
+public let WROS_WIRE_TYPE_SENSOR_MSGS_MSG_IMU: UInt32 = 1719955074
+public let WROS_WIRE_TYPE_RCL_INTERFACES_MSG_PARAMETERVALUE: UInt32 = 1731710282
+public let WROS_WIRE_TYPE_CONTROL_MSGS_MSG_JOINTJOG: UInt32 = 1735752628
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_GOAL: UInt32 = 1756420151
+public let WROS_WIRE_TYPE_TF2_MSGS_MSG_TFMESSAGE: UInt32 = 1872740098
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_GETRESULT_REQUEST: UInt32 = 1884041620
+public let WROS_WIRE_TYPE_NAV_MSGS_MSG_ODOMETRY: UInt32 = 1939916691
+public let WROS_WIRE_TYPE_VISUALIZATION_MSGS_MSG_UVCOORDINATE: UInt32 = 1958916600
+public let WROS_WIRE_TYPE_RCL_INTERFACES_SRV_GETPARAMETERS_REQUEST: UInt32 = 1969367320
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACKMESSAGE: UInt32 = 1998823941
+public let WROS_WIRE_TYPE_STD_MSGS_MSG_MULTIARRAYDIMENSION: UInt32 = 2007778622
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_SENDGOAL_REQUEST: UInt32 = 2017688258
+public let WROS_WIRE_TYPE_ROSGRAPH_MSGS_MSG_CLOCK: UInt32 = 2032789587
+public let WROS_WIRE_TYPE_TRAJECTORY_MSGS_MSG_MULTIDOFJOINTTRAJECTORYPOINT: UInt32 = 2062206021
+public let WROS_WIRE_TYPE_BUILTIN_INTERFACES_MSG_DURATION: UInt32 = 2076999440
+public let WROS_WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_GETRESULT_REQUEST: UInt32 = 2078656193
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_GOAL: UInt32 = 2126304205
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_GETRESULT_RESPONSE: UInt32 = 2162908813
+public let WROS_WIRE_TYPE_TRAJECTORY_MSGS_MSG_MULTIDOFJOINTTRAJECTORY: UInt32 = 2170580265
+public let WROS_WIRE_TYPE_RCL_INTERFACES_SRV_SETPARAMETERS_RESPONSE: UInt32 = 2224074000
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_FEEDBACKMESSAGE: UInt32 = 2242827201
+public let WROS_WIRE_TYPE_SENSOR_MSGS_MSG_REGIONOFINTEREST: UInt32 = 2356305858
+public let WROS_WIRE_TYPE_VISUALIZATION_MSGS_MSG_MESHFILE: UInt32 = 2382950438
+public let WROS_WIRE_TYPE_STD_SRVS_SRV_SETBOOL_REQUEST: UInt32 = 2385052046
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_TWISTWITHCOVARIANCE: UInt32 = 2430634955
+public let WROS_WIRE_TYPE_NAV_MSGS_MSG_PATH: UInt32 = 2465935183
+public let WROS_WIRE_TYPE_RCL_INTERFACES_SRV_SETPARAMETERS_REQUEST: UInt32 = 2503681276
+public let WROS_WIRE_TYPE_NAV2_MSGS_SRV_RELOADDOCKDATABASE_RESPONSE: UInt32 = 2519221657
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_SENDGOAL_RESPONSE: UInt32 = 2644063790
+public let WROS_WIRE_TYPE_VISION_MSGS_MSG_DETECTION3DARRAY: UInt32 = 2649450038
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_FEEDBACK: UInt32 = 2704869635
+public let WROS_WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_GOAL: UInt32 = 2709551861
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_TWIST: UInt32 = 2728878210
+public let WROS_WIRE_TYPE_BUILTIN_INTERFACES_MSG_TIME: UInt32 = 2749373673
+public let WROS_WIRE_TYPE_SENSOR_MSGS_MSG_JOINTSTATE: UInt32 = 2818941008
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_POSESTAMPED: UInt32 = 2848275800
+public let WROS_WIRE_TYPE_SENSOR_MSGS_MSG_COMPRESSEDIMAGE: UInt32 = 2849356969
+public let WROS_WIRE_TYPE_SENSOR_MSGS_MSG_MAGNETICFIELD: UInt32 = 2879021989
+public let WROS_WIRE_TYPE_STD_MSGS_MSG_BOOL: UInt32 = 2889004680
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_SENDGOAL_RESPONSE: UInt32 = 2973667971
+public let WROS_WIRE_TYPE_ACTION_MSGS_SRV_CANCELGOAL_REQUEST: UInt32 = 2975255862
+public let WROS_WIRE_TYPE_STD_MSGS_MSG_COLORRGBA: UInt32 = 3005912773
+public let WROS_WIRE_TYPE_RCL_INTERFACES_MSG_PARAMETER: UInt32 = 3050940005
+public let WROS_WIRE_TYPE_STD_MSGS_MSG_MULTIARRAYLAYOUT: UInt32 = 3073711352
+public let WROS_WIRE_TYPE_STD_SRVS_SRV_SETBOOL_RESPONSE: UInt32 = 3082561106
+public let WROS_WIRE_TYPE_SENSOR_MSGS_MSG_JOY: UInt32 = 3130898549
+public let WROS_WIRE_TYPE_SENSOR_MSGS_MSG_LASERSCAN: UInt32 = 3257335253
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_SENDGOAL_REQUEST: UInt32 = 3284668379
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_FEEDBACKMESSAGE: UInt32 = 3386635648
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT: UInt32 = 3461040661
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_GOAL: UInt32 = 3482099582
+public let WROS_WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_FEEDBACKMESSAGE: UInt32 = 3490289368
+public let WROS_WIRE_TYPE_STD_SRVS_SRV_TRIGGER_RESPONSE: UInt32 = 3505427558
+public let WROS_WIRE_TYPE_SENSOR_MSGS_MSG_POINTFIELD: UInt32 = 3512663715
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_POLYGON: UInt32 = 3525738587
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_QUATERNION: UInt32 = 3542516987
+public let WROS_WIRE_TYPE_VISION_MSGS_MSG_DETECTION3D: UInt32 = 3577842101
+public let WROS_WIRE_TYPE_ACTION_MSGS_MSG_GOALINFO: UInt32 = 3610239674
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_POSEWITHCOVARIANCE: UInt32 = 3617021779
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_TRANSFORM: UInt32 = 3634546013
+public let WROS_WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_GETRESULT_RESPONSE: UInt32 = 3637406015
+public let WROS_WIRE_TYPE_ACTION_MSGS_MSG_GOALSTATUSARRAY: UInt32 = 3690838273
+public let WROS_WIRE_TYPE_RCL_INTERFACES_SRV_GETPARAMETERS_RESPONSE: UInt32 = 3724410228
+public let WROS_WIRE_TYPE_TRAJECTORY_MSGS_MSG_JOINTTRAJECTORYPOINT: UInt32 = 3732943991
+public let WROS_WIRE_TYPE_VISION_MSGS_MSG_OBJECTHYPOTHESIS: UInt32 = 3740891698
+public let WROS_WIRE_TYPE_GEOMETRY_MSGS_MSG_TRANSFORMSTAMPED: UInt32 = 3741478445
+public let WROS_WIRE_TYPE_VISION_MSGS_MSG_BOUNDINGBOX3D: UInt32 = 3945943615
+public let WROS_WIRE_TYPE_UNIQUE_IDENTIFIER_MSGS_MSG_UUID: UInt32 = 4013926049
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT: UInt32 = 4056475851
+public let WROS_WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_GETRESULT_RESPONSE: UInt32 = 4084602068
+public let WROS_WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_FEEDBACK: UInt32 = 4103457345
+public let WROS_WIRE_TYPE_STD_SRVS_SRV_TRIGGER_REQUEST: UInt32 = 4123542794
+public let WROS_CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ABORTED: Int32 = 6
+public let WROS_CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ACCEPTED: Int32 = 1
+public let WROS_CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_CANCELED: Int32 = 5
+public let WROS_CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_CANCELING: Int32 = 3
+public let WROS_CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_EXECUTING: Int32 = 2
+public let WROS_CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_SUCCEEDED: Int32 = 4
+public let WROS_CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_UNKNOWN: Int32 = 0
+public let WROS_CONST_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE_ERROR_GOAL_TERMINATED: Int32 = 3
+public let WROS_CONST_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE_ERROR_NONE: Int32 = 0
+public let WROS_CONST_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE_ERROR_REJECTED: Int32 = 1
+public let WROS_CONST_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE_ERROR_UNKNOWN_GOAL_ID: Int32 = 2
+public let WROS_CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_GOAL_TOLERANCE_VIOLATED: Int32 = -5
+public let WROS_CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_INVALID_GOAL: Int32 = -1
+public let WROS_CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_INVALID_JOINTS: Int32 = -2
+public let WROS_CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_OLD_HEADER_TIMESTAMP: Int32 = -3
+public let WROS_CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_PATH_TOLERANCE_VIOLATED: Int32 = -4
+public let WROS_CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_SUCCESSFUL: Int32 = 0
+public let WROS_CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_ROTATION: Int32 = 5
+public let WROS_CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_TRANSLATION: Int32 = 4
+public let WROS_CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_X_AXIS: Int32 = 1
+public let WROS_CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_Y_AXIS: Int32 = 2
+public let WROS_CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_Z_AXIS: Int32 = 3
+public let WROS_CONST_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS_ERROR: Int32 = 2
+public let WROS_CONST_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS_OK: Int32 = 0
+public let WROS_CONST_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS_STALE: Int32 = 3
+public let WROS_CONST_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS_WARN: Int32 = 1
+public let WROS_CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_GOAL_OCCUPIED: Int32 = 206
+public let WROS_CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_GOAL_OUTSIDE_MAP: Int32 = 204
+public let WROS_CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_INVALID_PLANNER: Int32 = 201
+public let WROS_CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_NONE: Int32 = 0
+public let WROS_CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_NO_VALID_PATH: Int32 = 208
+public let WROS_CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_START_OCCUPIED: Int32 = 205
+public let WROS_CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_START_OUTSIDE_MAP: Int32 = 203
+public let WROS_CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_TF_ERROR: Int32 = 202
+public let WROS_CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_TIMEOUT: Int32 = 207
+public let WROS_CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_UNKNOWN: Int32 = 200
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_CONTROLLING: Int32 = 3
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_INITIAL_PERCEPTION: Int32 = 2
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_NAV_TO_STAGING_POSE: Int32 = 1
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_NONE: Int32 = 0
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_RETRY: Int32 = 5
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_WAIT_FOR_CHARGE: Int32 = 4
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_DOCK_NOT_IN_DB: Int32 = 901
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_DOCK_NOT_VALID: Int32 = 902
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_FAILED_TO_CHARGE: Int32 = 906
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_FAILED_TO_CONTROL: Int32 = 905
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_FAILED_TO_DETECT_DOCK: Int32 = 904
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_FAILED_TO_STAGE: Int32 = 903
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_NONE: Int32 = 0
+public let WROS_CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_UNKNOWN: Int32 = 999
+public let WROS_CONST_NAV2_MSGS_ACTION_NAVIGATETOPOSE_RESULT_NONE: Int32 = 0
+public let WROS_CONST_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT_DOCK_NOT_VALID: Int32 = 902
+public let WROS_CONST_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT_FAILED_TO_CONTROL: Int32 = 905
+public let WROS_CONST_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT_NONE: Int32 = 0
+public let WROS_CONST_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT_UNKNOWN: Int32 = 999
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_COLD: Int32 = 6
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_DEAD: Int32 = 3
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_GOOD: Int32 = 1
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_OVERHEAT: Int32 = 2
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_OVERVOLTAGE: Int32 = 4
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_SAFETY_TIMER_EXPIRE: Int32 = 8
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_UNKNOWN: Int32 = 0
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_UNSPEC_FAILURE: Int32 = 5
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_WATCHDOG_TIMER_EXPIRE: Int32 = 7
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_CHARGING: Int32 = 1
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_DISCHARGING: Int32 = 2
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_FULL: Int32 = 4
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_NOT_CHARGING: Int32 = 3
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_UNKNOWN: Int32 = 0
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_LIFE: Int32 = 4
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_LIMN: Int32 = 6
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_LION: Int32 = 2
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_LIPO: Int32 = 3
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_NICD: Int32 = 5
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_NIMH: Int32 = 1
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_TERNARY: Int32 = 7
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_UNKNOWN: Int32 = 0
+public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_VRLA: Int32 = 8
+public let WROS_CONST_SENSOR_MSGS_MSG_POINTFIELD_FLOAT32: Int32 = 7
+public let WROS_CONST_SENSOR_MSGS_MSG_POINTFIELD_FLOAT64: Int32 = 8
+public let WROS_CONST_SENSOR_MSGS_MSG_POINTFIELD_INT16: Int32 = 3
+public let WROS_CONST_SENSOR_MSGS_MSG_POINTFIELD_INT32: Int32 = 5
+public let WROS_CONST_SENSOR_MSGS_MSG_POINTFIELD_INT8: Int32 = 1
+public let WROS_CONST_SENSOR_MSGS_MSG_POINTFIELD_UINT16: Int32 = 4
+public let WROS_CONST_SENSOR_MSGS_MSG_POINTFIELD_UINT32: Int32 = 6
+public let WROS_CONST_SENSOR_MSGS_MSG_POINTFIELD_UINT8: Int32 = 2
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_ADD: Int32 = 0
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_ARROW: Int32 = 0
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_ARROW_STRIP: Int32 = 12
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_CUBE: Int32 = 1
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_CUBE_LIST: Int32 = 6
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_CYLINDER: Int32 = 3
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_DELETE: Int32 = 2
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_DELETEALL: Int32 = 3
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_LINE_LIST: Int32 = 5
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_LINE_STRIP: Int32 = 4
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_MESH_RESOURCE: Int32 = 10
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_MODIFY: Int32 = 0
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_POINTS: Int32 = 8
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_SPHERE: Int32 = 2
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_SPHERE_LIST: Int32 = 7
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_TEXT_VIEW_FACING: Int32 = 9
+public let WROS_CONST_VISUALIZATION_MSGS_MSG_MARKER_TRIANGLE_LIST: Int32 = 11
+
+@_silgen_name("wros_plat_dom_dof")
+public func wrosDomainDofQuery() -> UInt32
+@_silgen_name("wros_plat_dom_control_hz")
+public func wrosDomainControlHzQuery() -> UInt32
+@_silgen_name("wros_plat_verify_domain_workflow")
+public func wrosVerifyDomainWorkflow() -> Int32
+@_silgen_name("wros_plat_has_first_native_method")
+public func wrosHasFirstNativeMethod() -> Int32
+@_silgen_name("wros_plat_has_native_method_n")
+private func raw_wros_has_native_method_n(_ name: UnsafePointer<UInt8>, _ n: Int) -> Int32
+@_silgen_name("wros_plat_has_native_group_n")
+private func raw_wros_has_native_group_n(_ name: UnsafePointer<UInt8>, _ n: Int) -> Int32
+@_silgen_name("wros_plat_mujoco_admit_target_mrad")
+public func wrosMujocoAdmitTargetMrad(_ angleMrad: Int32) -> Int32
+@_silgen_name("wros_plat_mujoco_compute_pd_milli")
+public func wrosMujocoComputePdMilli(_ targetMrad: Int32, _ qposMrad: Int32, _ qvelMradS: Int32) -> Int32
+@_silgen_name("wros_plat_mujoco_encode_driver_submit")
+public func wrosMujocoEncodeDriverSubmit(_ seq: UInt64, _ deadlineNs: UInt64, _ angleMrad: Int32, _ out: UnsafeMutablePointer<UInt8>, _ cap: Int) -> Int
+@_silgen_name("wros_plat_mujoco_decode_driver_result")
+public func wrosMujocoDecodeDriverResult(_ frame: UnsafePointer<UInt8>, _ len: Int, _ statusOut: UnsafeMutablePointer<UInt64>, _ bodyLenOut: UnsafeMutablePointer<UInt64>, _ seqOut: UnsafeMutablePointer<UInt64>) -> Int32
+@_silgen_name("wros_plat_verify_mujoco_protocol")
+public func wrosVerifyMujocoProtocol() -> Int32
+public func wrosHasNativeMethod(_ name: StaticString) -> Bool { raw_wros_has_native_method_n(name.utf8Start, name.utf8CodeUnitCount) != 0 }
+public func wrosHasNativeGroup(_ name: StaticString) -> Bool { raw_wros_has_native_group_n(name.utf8Start, name.utf8CodeUnitCount) != 0 }
+public let wrosDomainDof: UInt32 = 5
+public let wrosDomainControlHz: UInt32 = 100
+public let wrosMujocoSubmitBytes: Int = 288
+public let wrosMujocoResultBytes: Int = 40
+public let wrosMujocoStatusOutOfRange: UInt64 = 13
+public let wrosMujocoNq: Int32 = 31
+public let wrosMujocoNv: Int32 = 29
+public let wrosMujocoNu: Int32 = 8
+public let wrosMujocoDirectSteps: Int32 = 128
+public let wrosFirstNativeMethod: StaticString = "AbstractRobotClient.at_goal"
+public let STRETCH_RUNSTOP_OFF: Int32 = 0
+public let STRETCH_RUNSTOP_ON: Int32 = 1
+public let STRETCH_MODE_POSITION: Int32 = 1
+public let STRETCH_MODE_NAVIGATION: Int32 = 2
+public let STRETCH_MODE_TRAJECTORY: Int32 = 3
+public let STRETCH_HOMED_TRUE: Int32 = 1
+public let STRETCH_GRIPPER_CLOSE: Int32 = 0
+public let STRETCH_GRIPPER_OPEN: Int32 = 1
+
+@frozen public struct StretchRunstopModeCmd {
+    public static let magic: Int32 = 1464995585
+    public var ctrlModeCode: Int32
+    public var runstopEngageBit: Int32
+    public var homeLiftArmBit: Int32
+    public var waccSafetyFlag: Int32
+    public var watchdogMs: Int32
+    public init(ctrlModeCode: Int32, runstopEngageBit: Int32, homeLiftArmBit: Int32, waccSafetyFlag: Int32, watchdogMs: Int32) {
+        self.ctrlModeCode = ctrlModeCode
+        self.runstopEngageBit = runstopEngageBit
+        self.homeLiftArmBit = homeLiftArmBit
+        self.waccSafetyFlag = waccSafetyFlag
+        self.watchdogMs = watchdogMs
+    }
+    public static func sample() -> StretchRunstopModeCmd {
+        return StretchRunstopModeCmd(ctrlModeCode: 1, runstopEngageBit: 0, homeLiftArmBit: 1, waccSafetyFlag: 1, watchdogMs: 200)
+    }
+    public func validate() -> Bool {
+        if ctrlModeCode < 0 || ctrlModeCode > 4 { return false }
+        if runstopEngageBit < 0 || runstopEngageBit > 1 { return false }
+        if homeLiftArmBit < 0 || homeLiftArmBit > 1 { return false }
+        if waccSafetyFlag < 0 || waccSafetyFlag > 1 { return false }
+        if watchdogMs < 20 || watchdogMs > 5000 { return false }
+        return true
+    }
+}
+
+@frozen public struct StretchMobileArmCmd {
+    public static let magic: Int32 = 1464995586
+    public var axisGroupCode: Int32
+    public var baseVxMmS: Int32
+    public var liftPosMm: Int32
+    public var armExtMm: Int32
+    public var baseWzMradS: Int32
+    public init(axisGroupCode: Int32, baseVxMmS: Int32, liftPosMm: Int32, armExtMm: Int32, baseWzMradS: Int32) {
+        self.axisGroupCode = axisGroupCode
+        self.baseVxMmS = baseVxMmS
+        self.liftPosMm = liftPosMm
+        self.armExtMm = armExtMm
+        self.baseWzMradS = baseWzMradS
+    }
+    public static func sample() -> StretchMobileArmCmd {
+        return StretchMobileArmCmd(axisGroupCode: 1, baseVxMmS: 220, liftPosMm: 620, armExtMm: 280, baseWzMradS: 0)
+    }
+    public func validate() -> Bool {
+        if axisGroupCode < 0 || axisGroupCode > 3 { return false }
+        if baseVxMmS < -600 || baseVxMmS > 600 { return false }
+        if liftPosMm < 0 || liftPosMm > 1100 { return false }
+        if armExtMm < 0 || armExtMm > 520 { return false }
+        if baseWzMradS < -1500 || baseWzMradS > 1500 { return false }
+        return true
+    }
+}
+
+@frozen public struct StretchDexWristGripperCmd {
+    public static let magic: Int32 = 1464995587
+    public var wristYawMrad: Int32
+    public var wristPitchMrad: Int32
+    public var gripperPct: Int32
+    public var headPanMrad: Int32
+    public var headTiltMrad: Int32
+    public init(wristYawMrad: Int32, wristPitchMrad: Int32, gripperPct: Int32, headPanMrad: Int32, headTiltMrad: Int32) {
+        self.wristYawMrad = wristYawMrad
+        self.wristPitchMrad = wristPitchMrad
+        self.gripperPct = gripperPct
+        self.headPanMrad = headPanMrad
+        self.headTiltMrad = headTiltMrad
+    }
+    public static func sample() -> StretchDexWristGripperCmd {
+        return StretchDexWristGripperCmd(wristYawMrad: 120, wristPitchMrad: -250, gripperPct: 50, headPanMrad: 0, headTiltMrad: -400)
+    }
+    public func validate() -> Bool {
+        if wristYawMrad < -1750 || wristYawMrad > 3900 { return false }
+        if wristPitchMrad < -1570 || wristPitchMrad > 560 { return false }
+        if gripperPct < -100 || gripperPct > 100 { return false }
+        if headPanMrad < -3800 || headPanMrad > 1600 { return false }
+        if headTiltMrad < -1600 || headTiltMrad > 450 { return false }
+        return true
+    }
+}
+
+@frozen public struct StretchRobotTelemetry {
+    public static let magic: Int32 = 1464995588
+    public var runstopActiveBit: Int32
+    public var homedReadyBit: Int32
+    public var packVoltageMv: Int32
+    public var liftMeasMm: Int32
+    public var armMeasMm: Int32
+    public init(runstopActiveBit: Int32, homedReadyBit: Int32, packVoltageMv: Int32, liftMeasMm: Int32, armMeasMm: Int32) {
+        self.runstopActiveBit = runstopActiveBit
+        self.homedReadyBit = homedReadyBit
+        self.packVoltageMv = packVoltageMv
+        self.liftMeasMm = liftMeasMm
+        self.armMeasMm = armMeasMm
+    }
+    public static func sample() -> StretchRobotTelemetry {
+        return StretchRobotTelemetry(runstopActiveBit: 0, homedReadyBit: 1, packVoltageMv: 12800, liftMeasMm: 618, armMeasMm: 279)
+    }
+    public func validate() -> Bool {
+        if runstopActiveBit < 0 || runstopActiveBit > 1 { return false }
+        if homedReadyBit < 0 || homedReadyBit > 1 { return false }
+        if packVoltageMv < 10500 || packVoltageMv > 14600 { return false }
+        if liftMeasMm < 0 || liftMeasMm > 1100 { return false }
+        if armMeasMm < 0 || armMeasMm > 520 { return false }
+        return true
+    }
+}
+
+@_silgen_name("wros_plat_stretch_homing_mode_client_home_and_set_runstop")
+private func raw_wros_plat_stretch_homing_mode_client_home_and_set_runstop(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
+public struct StretchHomingModeClient {
+    public var capability: UInt64
+    public var nextSeq: UInt64
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
+    public mutating func homeAndSetRunstop(_ cmd: StretchRunstopModeCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        if !cmd.validate() || dst.baseAddress == nil { return 22 }
+        var seq = nextSeq; nextSeq += 1
+        var wr: UInt64 = 0
+        var arr = (cmd.ctrlModeCode, cmd.runstopEngageBit, cmd.homeLiftArmBit, cmd.waccSafetyFlag, cmd.watchdogMs)
+        return withUnsafePointer(to: &arr) { p in
+            p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
+                raw_wros_plat_stretch_homing_mode_client_home_and_set_runstop(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
+            }
+        }
+    }
+}
+
+@_silgen_name("wros_plat_stretch_base_lift_arm_client_move_base_lift_and_arm")
+private func raw_wros_plat_stretch_base_lift_arm_client_move_base_lift_and_arm(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
+public struct StretchBaseLiftArmClient {
+    public var capability: UInt64
+    public var nextSeq: UInt64
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
+    public mutating func moveBaseLiftAndArm(_ cmd: StretchMobileArmCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        if !cmd.validate() || dst.baseAddress == nil { return 22 }
+        var seq = nextSeq; nextSeq += 1
+        var wr: UInt64 = 0
+        var arr = (cmd.axisGroupCode, cmd.baseVxMmS, cmd.liftPosMm, cmd.armExtMm, cmd.baseWzMradS)
+        return withUnsafePointer(to: &arr) { p in
+            p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
+                raw_wros_plat_stretch_base_lift_arm_client_move_base_lift_and_arm(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
+            }
+        }
+    }
+}
+
+@_silgen_name("wros_plat_stretch_wrist_gripper_head_client_set_dex_wrist_and_gripper")
+private func raw_wros_plat_stretch_wrist_gripper_head_client_set_dex_wrist_and_gripper(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
+public struct StretchWristGripperHeadClient {
+    public var capability: UInt64
+    public var nextSeq: UInt64
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
+    public mutating func setDexWristAndGripper(_ cmd: StretchDexWristGripperCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        if !cmd.validate() || dst.baseAddress == nil { return 22 }
+        var seq = nextSeq; nextSeq += 1
+        var wr: UInt64 = 0
+        var arr = (cmd.wristYawMrad, cmd.wristPitchMrad, cmd.gripperPct, cmd.headPanMrad, cmd.headTiltMrad)
+        return withUnsafePointer(to: &arr) { p in
+            p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
+                raw_wros_plat_stretch_wrist_gripper_head_client_set_dex_wrist_and_gripper(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
+            }
+        }
+    }
+}
+
+@_silgen_name("wros_plat_stretch_telemetry_client_unpack_wacc_status")
+private func raw_wros_plat_stretch_telemetry_client_unpack_wacc_status(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
+public struct StretchTelemetryClient {
+    public var capability: UInt64
+    public var nextSeq: UInt64
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
+    public mutating func unpackWaccStatus(_ cmd: StretchRobotTelemetry, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        if !cmd.validate() || dst.baseAddress == nil { return 22 }
+        var seq = nextSeq; nextSeq += 1
+        var wr: UInt64 = 0
+        var arr = (cmd.runstopActiveBit, cmd.homedReadyBit, cmd.packVoltageMv, cmd.liftMeasMm, cmd.armMeasMm)
+        return withUnsafePointer(to: &arr) { p in
+            p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
+                raw_wros_plat_stretch_telemetry_client_unpack_wacc_status(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
+            }
+        }
+    }
+}

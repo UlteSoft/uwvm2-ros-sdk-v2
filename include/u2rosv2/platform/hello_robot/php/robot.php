@@ -1,0 +1,684 @@
+<?php
+declare(strict_types=1);
+namespace UwRosV2\Platform;
+require_once __DIR__ . '/observation.php';
+
+final class Robot {
+    public const EXTENSION_MODULE = "uwvm_ros_v2.platform_extension.hello_robot.v1";
+    public const DEFAULT_VERSION = 512;
+    public const DEFAULT_PROFILE_ID = 2260725097;
+    public const HAS_PROFILE = true;
+    public const HAS_RT = false;
+    public const PROFILE_COUNT = 175;
+    public const WIRE_TYPE_COUNT = 120;
+    public const OFFICIAL_RECORD_COUNT = 120;
+    public const OFFICIAL_CONSTANT_COUNT = 103;
+    public const ROUTE_COUNT = 9280;
+    public const ROUTE_SAMPLE_COUNT = 16;
+    public const FEEDBACK_ROUTE_COUNT = 416;
+    public const COMMAND_ROUTE_COUNT = 8864;
+    public const RT_OP_COUNT = 0;
+    public const NATIVE_METHOD_COUNT = 168;
+    public const OPERATIONS = [
+        "hello_robot.version", "hello_robot.profile", "hello_robot.wire.decode", "hello_robot.wire.encode",
+        "hello_robot.feedback.submit", "hello_robot.feedback.take", "hello_robot.command.submit", "hello_robot.command.result"
+    ];
+    public const PROFILES = [
+        "PROFILE_AI_CLIENT_0_3_3" => 2405034601, "PROFILE_BODY4_2026_10_21" => 2835648073, "PROFILE_BODY4_2026_10_21_2" => 3616106549, "PROFILE_BODY4_2026_11_2" => 3286626025,
+        "PROFILE_BODY4_2026_5_12" => 3379923799, "PROFILE_BODY4_2026_5_14" => 3346368561, "PROFILE_BODY4_2026_5_27" => 3027740895, "PROFILE_BODY4_2026_6_25" => 2380396578,
+        "PROFILE_BODY4_2026_7_2" => 1167398460, "PROFILE_BODY4_2026_7_3" => 1184176079, "PROFILE_BODY4_2026_7_31" => 448054490, "PROFILE_BODY4_2026_7_31_2" => 3991481450,
+        "PROFILE_BODY4_2026_7_6" => 1100287984, "PROFILE_BODY4_2026_7_8" => 1335174650, "PROFILE_BODY4_2026_8_21" => 3828412948, "PROFILE_BODY4_2026_9_11" => 1713631142,
+        "PROFILE_BODY4_2026_9_4" => 3448911468, "PROFILE_BODY_0_0_10" => 1124504142, "PROFILE_BODY_0_0_11" => 1141281761, "PROFILE_BODY_0_0_12" => 1090948904,
+        "PROFILE_BODY_0_0_13" => 1107726523, "PROFILE_BODY_0_0_14" => 1191614618, "PROFILE_BODY_0_0_15" => 1208392237, "PROFILE_BODY_0_0_16" => 1158059380,
+        "PROFILE_BODY_0_0_17" => 1174836999, "PROFILE_BODY_0_0_18" => 990283190, "PROFILE_BODY_0_0_19" => 1007060809, "PROFILE_BODY_0_0_20" => 3171123397,
+        "PROFILE_BODY_0_0_21" => 3154345778, "PROFILE_BODY_0_0_22" => 3137568159, "PROFILE_BODY_0_0_23" => 3120790540, "PROFILE_BODY_0_0_24" => 3104012921,
+        "PROFILE_BODY_0_0_25" => 3087235302, "PROFILE_BODY_0_0_26" => 3070457683, "PROFILE_BODY_0_0_4" => 2657044561, "PROFILE_BODY_0_0_5" => 2640266942,
+        "PROFILE_BODY_0_0_7" => 2606711704, "PROFILE_BODY_0_0_8" => 2589934085, "PROFILE_BODY_0_0_9" => 2573156466, "PROFILE_BODY_0_1_0" => 2598640918,
+        "PROFILE_BODY_0_1_1" => 2615418537, "PROFILE_BODY_0_1_10" => 18623195, "PROFILE_BODY_0_1_11" => 1845576, "PROFILE_BODY_0_1_11_DEV0" => 1017200027,
+        "PROFILE_BODY_0_1_12" => 52178433, "PROFILE_BODY_0_1_12_DEV0" => 357549532, "PROFILE_BODY_0_1_12_DEV1" => 374327151, "PROFILE_BODY_0_1_12_DEV2" => 391104770,
+        "PROFILE_BODY_0_1_12_DEV3" => 407882389, "PROFILE_BODY_0_1_12_DEV4" => 290439056, "PROFILE_BODY_0_1_12_DEV5" => 307216675, "PROFILE_BODY_0_1_12_DEV6" => 323994294,
+        "PROFILE_BODY_0_1_13" => 35400814, "PROFILE_BODY_0_1_13_DEV0" => 2147842357, "PROFILE_BODY_0_1_14" => 85733671, "PROFILE_BODY_0_1_15" => 68956052,
+        "PROFILE_BODY_0_1_16" => 119288909, "PROFILE_BODY_0_1_17" => 102511290, "PROFILE_BODY_0_1_18" => 4179369539, "PROFILE_BODY_0_1_19" => 4162591920,
+        "PROFILE_BODY_0_1_2" => 2565085680, "PROFILE_BODY_0_1_20" => 1863616832, "PROFILE_BODY_0_1_21" => 1880394451, "PROFILE_BODY_0_1_22" => 1897172070,
+        "PROFILE_BODY_0_1_3" => 2581863299, "PROFILE_BODY_0_1_4" => 2665751394, "PROFILE_BODY_0_1_4_DEV0" => 2864685761, "PROFILE_BODY_0_1_5_DEV0" => 1204040616,
+        "PROFILE_BODY_0_1_5_DEV1" => 1220818235, "PROFILE_BODY_0_1_6" => 2632196156, "PROFILE_BODY_0_1_7" => 2648973775, "PROFILE_BODY_0_1_8" => 2732861870,
+        "PROFILE_BODY_0_1_9" => 2749639489, "PROFILE_BODY_0_2_0" => 4156572231, "PROFILE_BODY_0_2_1" => 4139794612, "PROFILE_BODY_0_2_2" => 4190127469,
+        "PROFILE_BODY_0_3_0" => 4046623584, "PROFILE_BODY_0_3_1" => 4063401203, "PROFILE_BODY_0_3_2" => 4080178822, "PROFILE_BODY_0_3_3" => 4096956441,
+        "PROFILE_BODY_0_3_4" => 4113734060, "PROFILE_BODY_0_3_5_DEV0" => 2129521270, "PROFILE_BODY_0_3_5_DEV1" => 2146298889, "PROFILE_BODY_0_3_5_DEV2" => 2095966032,
+        "PROFILE_BODY_0_4_0_DEV0" => 3325210828, "PROFILE_BODY_0_4_1_DEV0" => 3591179813, "PROFILE_BODY_0_4_10" => 451711434, "PROFILE_BODY_0_4_11" => 468489053,
+        "PROFILE_BODY_0_4_12" => 418156196, "PROFILE_BODY_0_4_13" => 434933815, "PROFILE_BODY_0_4_14" => 384600958, "PROFILE_BODY_0_4_15" => 401378577,
+        "PROFILE_BODY_0_4_16" => 351045720, "PROFILE_BODY_0_4_17" => 367823339, "PROFILE_BODY_0_4_18" => 317490482, "PROFILE_BODY_0_4_19" => 334268101,
+        "PROFILE_BODY_0_4_2_DEV0" => 3842198554, "PROFILE_BODY_0_4_20" => 350898625, "PROFILE_BODY_0_4_21" => 334121006, "PROFILE_BODY_0_4_22" => 317343387,
+        "PROFILE_BODY_0_4_23" => 300565768, "PROFILE_BODY_0_4_24" => 418009101, "PROFILE_BODY_0_4_25" => 401231482, "PROFILE_BODY_0_4_26" => 384453863,
+        "PROFILE_BODY_0_4_27" => 367676244, "PROFILE_BODY_0_4_28" => 216677673, "PROFILE_BODY_0_4_29" => 199900054, "PROFILE_BODY_0_4_3_DEV0" => 4230998091,
+        "PROFILE_BODY_0_4_30" => 250085816, "PROFILE_BODY_0_4_31" => 266863435, "PROFILE_BODY_0_4_32" => 283641054, "PROFILE_BODY_0_4_33" => 300418673,
+        "PROFILE_BODY_0_4_4_DEV0" => 3353352464, "PROFILE_BODY_0_4_5_DEV0" => 3112599145, "PROFILE_BODY_0_4_6_DEV0" => 2921933998, "PROFILE_BODY_0_4_7_DEV0" => 3576216207,
+        "PROFILE_BODY_0_4_8" => 3322798713, "PROFILE_BODY_0_4_9" => 3306021094, "PROFILE_BODY_0_5_0_DEV0" => 1120732105, "PROFILE_BODY_0_5_1" => 1748077501,
+        "PROFILE_BODY_0_5_1_DEV0" => 2766586864, "PROFILE_BODY_0_5_2" => 1697744644, "PROFILE_BODY_0_5_3" => 1714522263, "PROFILE_BODY_0_5_4" => 1664189406,
+        "PROFILE_BODY_0_5_5" => 1680967025, "PROFILE_BODY_0_5_6" => 1630634168, "PROFILE_BODY_0_5_7" => 1647411787, "PROFILE_BODY_0_6_0" => 589246683,
+        "PROFILE_BODY_0_6_1" => 572469064, "PROFILE_BODY_0_6_2" => 622801921, "PROFILE_BODY_0_6_3" => 606024302, "PROFILE_BODY_0_6_4" => 656357159,
+        "PROFILE_BODY_0_6_5" => 639579540, "PROFILE_BODY_0_6_6" => 689912397, "PROFILE_BODY_0_6_7" => 673134778, "PROFILE_BODY_0_6_8" => 455025731,
+        "PROFILE_BODY_0_7_0" => 3158494196, "PROFILE_BODY_0_7_1" => 3175271815, "PROFILE_BODY_0_7_10" => 2804537109, "PROFILE_BODY_0_7_11" => 2787759490,
+        "PROFILE_BODY_0_7_12" => 2770981871, "PROFILE_BODY_0_7_13" => 2754204252, "PROFILE_BODY_0_7_14" => 2737426633, "PROFILE_BODY_0_7_15" => 2720649014,
+        "PROFILE_BODY_0_7_16" => 2703871395, "PROFILE_BODY_0_7_17" => 2687093776, "PROFILE_BODY_0_7_18" => 2938758061, "PROFILE_BODY_0_7_19" => 2921980442,
+        "PROFILE_BODY_0_7_2" => 3192049434, "PROFILE_BODY_0_7_20" => 2905349918, "PROFILE_BODY_0_7_21" => 2922127537, "PROFILE_BODY_0_7_22" => 2871794680,
+        "PROFILE_BODY_0_7_23" => 2888572299, "PROFILE_BODY_0_7_24" => 2972460394, "PROFILE_BODY_0_7_25" => 2989238013, "PROFILE_BODY_0_7_26" => 2938905156,
+        "PROFILE_BODY_0_7_27" => 2955682775, "PROFILE_BODY_0_7_28" => 2771128966, "PROFILE_BODY_0_7_29" => 2787906585, "PROFILE_BODY_0_7_3" => 3208827053,
+        "PROFILE_BODY_0_7_30" => 3006162727, "PROFILE_BODY_0_7_31" => 2989385108, "PROFILE_BODY_0_7_4" => 3091383720, "PROFILE_BODY_0_7_6" => 3124938958,
+        "PROFILE_BODY_0_7_8" => 3024273244, "PROFILE_BODY_0_7_9" => 3041050863, "PROFILE_GALACTIC_0_2_0" => 505087531, "PROFILE_HUMBLE_0_2_0" => 1301925768,
+        "PROFILE_JAZZY_0_2_0" => 1300537497, "PROFILE_MELODIC_0_2_0" => 3307980152, "PROFILE_MUJOCO4_2026_5_7" => 2662064110, "PROFILE_MUJOCO_0_5_0" => 974232077,
+        "PROFILE_NOETIC_0_2_0" => 1046466333, "PROFILE_ROS1_MASTER_0_2_0" => 555792169, "PROFILE_STRETCH4_JAZZY_0_2_0" => 2260725097
+    ];
+    public const WIRE_TYPES = [
+        "WIRE_TYPE_GEOMETRY_MSGS_MSG_POLYGONSTAMPED" => 27731427, "WIRE_TYPE_SENSOR_MSGS_MSG_BATTERYSTATE" => 92045115, "WIRE_TYPE_ACTION_MSGS_MSG_GOALSTATUS" => 120001644, "WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT" => 190631043,
+        "WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_SENDGOAL_RESPONSE" => 209019002, "WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_SENDGOAL_REQUEST" => 216336934, "WIRE_TYPE_SENSOR_MSGS_MSG_IMAGE" => 232456162, "WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_GETRESULT_RESPONSE" => 261969784,
+        "WIRE_TYPE_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICARRAY" => 265191608, "WIRE_TYPE_GEOMETRY_MSGS_MSG_VECTOR3" => 330273489, "WIRE_TYPE_GEOMETRY_MSGS_MSG_TWISTWITHCOVARIANCESTAMPED" => 379056723, "WIRE_TYPE_GEOMETRY_MSGS_MSG_TWISTSTAMPED" => 400168000,
+        "WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_GETRESULT_REQUEST" => 410791881, "WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_RESULT" => 452671656, "WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_SENDGOAL_RESPONSE" => 497220313, "WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_RESULT" => 513572668,
+        "WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_FEEDBACK" => 578427945, "WIRE_TYPE_HELLO_ROBOT_SERIAL_MSG_USBFRAME" => 602331535, "WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_SENDGOAL_RESPONSE" => 674125851, "WIRE_TYPE_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE" => 856739846,
+        "WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_GETRESULT_REQUEST" => 876846328, "WIRE_TYPE_VISUALIZATION_MSGS_MSG_MARKER" => 1039484123, "WIRE_TYPE_STD_MSGS_MSG_HEADER" => 1051438685, "WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_SENDGOAL_REQUEST" => 1082430533,
+        "WIRE_TYPE_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE" => 1127843338, "WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_GOAL" => 1176471202, "WIRE_TYPE_STD_MSGS_MSG_STRING" => 1195749121, "WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_GETRESULT_RESPONSE" => 1208276023,
+        "WIRE_TYPE_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS" => 1229241973, "WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_SENDGOAL_REQUEST" => 1229721565, "WIRE_TYPE_SENSOR_MSGS_MSG_CAMERAINFO" => 1264000006, "WIRE_TYPE_STD_MSGS_MSG_FLOAT64MULTIARRAY" => 1303890382,
+        "WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK" => 1364176134, "WIRE_TYPE_CONTROL_MSGS_MSG_JOINTTOLERANCE" => 1385888647, "WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_FEEDBACKMESSAGE" => 1398552394, "WIRE_TYPE_GEOMETRY_MSGS_MSG_POSE" => 1403995258,
+        "WIRE_TYPE_RCL_INTERFACES_MSG_SETPARAMETERSRESULT" => 1460987083, "WIRE_TYPE_TRAJECTORY_MSGS_MSG_JOINTTRAJECTORY" => 1468727807, "WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_FEEDBACK" => 1500781242, "WIRE_TYPE_SENSOR_MSGS_MSG_POINTCLOUD2" => 1505041768,
+        "WIRE_TYPE_VISUALIZATION_MSGS_MSG_MARKERARRAY" => 1509570000, "WIRE_TYPE_DIAGNOSTIC_MSGS_MSG_KEYVALUE" => 1526209352, "WIRE_TYPE_VISION_MSGS_MSG_OBJECTHYPOTHESISWITHPOSE" => 1529606835, "WIRE_TYPE_NAV2_MSGS_SRV_RELOADDOCKDATABASE_REQUEST" => 1542098331,
+        "WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_GETRESULT_REQUEST" => 1546736695, "WIRE_TYPE_GEOMETRY_MSGS_MSG_POSEWITHCOVARIANCESTAMPED" => 1549077947, "WIRE_TYPE_GEOMETRY_MSGS_MSG_POINT" => 1571244019, "WIRE_TYPE_GEOMETRY_MSGS_MSG_POINT32" => 1666071670,
+        "WIRE_TYPE_SENSOR_MSGS_MSG_IMU" => 1719955074, "WIRE_TYPE_RCL_INTERFACES_MSG_PARAMETERVALUE" => 1731710282, "WIRE_TYPE_CONTROL_MSGS_MSG_JOINTJOG" => 1735752628, "WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_GOAL" => 1756420151,
+        "WIRE_TYPE_TF2_MSGS_MSG_TFMESSAGE" => 1872740098, "WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_GETRESULT_REQUEST" => 1884041620, "WIRE_TYPE_NAV_MSGS_MSG_ODOMETRY" => 1939916691, "WIRE_TYPE_VISUALIZATION_MSGS_MSG_UVCOORDINATE" => 1958916600,
+        "WIRE_TYPE_RCL_INTERFACES_SRV_GETPARAMETERS_REQUEST" => 1969367320, "WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACKMESSAGE" => 1998823941, "WIRE_TYPE_STD_MSGS_MSG_MULTIARRAYDIMENSION" => 2007778622, "WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_SENDGOAL_REQUEST" => 2017688258,
+        "WIRE_TYPE_ROSGRAPH_MSGS_MSG_CLOCK" => 2032789587, "WIRE_TYPE_TRAJECTORY_MSGS_MSG_MULTIDOFJOINTTRAJECTORYPOINT" => 2062206021, "WIRE_TYPE_BUILTIN_INTERFACES_MSG_DURATION" => 2076999440, "WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_GETRESULT_REQUEST" => 2078656193,
+        "WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_GOAL" => 2126304205, "WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_GETRESULT_RESPONSE" => 2162908813, "WIRE_TYPE_TRAJECTORY_MSGS_MSG_MULTIDOFJOINTTRAJECTORY" => 2170580265, "WIRE_TYPE_RCL_INTERFACES_SRV_SETPARAMETERS_RESPONSE" => 2224074000,
+        "WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_FEEDBACKMESSAGE" => 2242827201, "WIRE_TYPE_SENSOR_MSGS_MSG_REGIONOFINTEREST" => 2356305858, "WIRE_TYPE_VISUALIZATION_MSGS_MSG_MESHFILE" => 2382950438, "WIRE_TYPE_STD_SRVS_SRV_SETBOOL_REQUEST" => 2385052046,
+        "WIRE_TYPE_GEOMETRY_MSGS_MSG_TWISTWITHCOVARIANCE" => 2430634955, "WIRE_TYPE_NAV_MSGS_MSG_PATH" => 2465935183, "WIRE_TYPE_RCL_INTERFACES_SRV_SETPARAMETERS_REQUEST" => 2503681276, "WIRE_TYPE_NAV2_MSGS_SRV_RELOADDOCKDATABASE_RESPONSE" => 2519221657,
+        "WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_SENDGOAL_RESPONSE" => 2644063790, "WIRE_TYPE_VISION_MSGS_MSG_DETECTION3DARRAY" => 2649450038, "WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_FEEDBACK" => 2704869635, "WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_GOAL" => 2709551861,
+        "WIRE_TYPE_GEOMETRY_MSGS_MSG_TWIST" => 2728878210, "WIRE_TYPE_BUILTIN_INTERFACES_MSG_TIME" => 2749373673, "WIRE_TYPE_SENSOR_MSGS_MSG_JOINTSTATE" => 2818941008, "WIRE_TYPE_GEOMETRY_MSGS_MSG_POSESTAMPED" => 2848275800,
+        "WIRE_TYPE_SENSOR_MSGS_MSG_COMPRESSEDIMAGE" => 2849356969, "WIRE_TYPE_SENSOR_MSGS_MSG_MAGNETICFIELD" => 2879021989, "WIRE_TYPE_STD_MSGS_MSG_BOOL" => 2889004680, "WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_SENDGOAL_RESPONSE" => 2973667971,
+        "WIRE_TYPE_ACTION_MSGS_SRV_CANCELGOAL_REQUEST" => 2975255862, "WIRE_TYPE_STD_MSGS_MSG_COLORRGBA" => 3005912773, "WIRE_TYPE_RCL_INTERFACES_MSG_PARAMETER" => 3050940005, "WIRE_TYPE_STD_MSGS_MSG_MULTIARRAYLAYOUT" => 3073711352,
+        "WIRE_TYPE_STD_SRVS_SRV_SETBOOL_RESPONSE" => 3082561106, "WIRE_TYPE_SENSOR_MSGS_MSG_JOY" => 3130898549, "WIRE_TYPE_SENSOR_MSGS_MSG_LASERSCAN" => 3257335253, "WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_SENDGOAL_REQUEST" => 3284668379,
+        "WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_FEEDBACKMESSAGE" => 3386635648, "WIRE_TYPE_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT" => 3461040661, "WIRE_TYPE_NAV2_MSGS_ACTION_NAVIGATETOPOSE_GOAL" => 3482099582, "WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_FEEDBACKMESSAGE" => 3490289368,
+        "WIRE_TYPE_STD_SRVS_SRV_TRIGGER_RESPONSE" => 3505427558, "WIRE_TYPE_SENSOR_MSGS_MSG_POINTFIELD" => 3512663715, "WIRE_TYPE_GEOMETRY_MSGS_MSG_POLYGON" => 3525738587, "WIRE_TYPE_GEOMETRY_MSGS_MSG_QUATERNION" => 3542516987,
+        "WIRE_TYPE_VISION_MSGS_MSG_DETECTION3D" => 3577842101, "WIRE_TYPE_ACTION_MSGS_MSG_GOALINFO" => 3610239674, "WIRE_TYPE_GEOMETRY_MSGS_MSG_POSEWITHCOVARIANCE" => 3617021779, "WIRE_TYPE_GEOMETRY_MSGS_MSG_TRANSFORM" => 3634546013,
+        "WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_GETRESULT_RESPONSE" => 3637406015, "WIRE_TYPE_ACTION_MSGS_MSG_GOALSTATUSARRAY" => 3690838273, "WIRE_TYPE_RCL_INTERFACES_SRV_GETPARAMETERS_RESPONSE" => 3724410228, "WIRE_TYPE_TRAJECTORY_MSGS_MSG_JOINTTRAJECTORYPOINT" => 3732943991,
+        "WIRE_TYPE_VISION_MSGS_MSG_OBJECTHYPOTHESIS" => 3740891698, "WIRE_TYPE_GEOMETRY_MSGS_MSG_TRANSFORMSTAMPED" => 3741478445, "WIRE_TYPE_VISION_MSGS_MSG_BOUNDINGBOX3D" => 3945943615, "WIRE_TYPE_UNIQUE_IDENTIFIER_MSGS_MSG_UUID" => 4013926049,
+        "WIRE_TYPE_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT" => 4056475851, "WIRE_TYPE_NAV2_MSGS_ACTION_DOCKROBOT_GETRESULT_RESPONSE" => 4084602068, "WIRE_TYPE_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_FEEDBACK" => 4103457345, "WIRE_TYPE_STD_SRVS_SRV_TRIGGER_REQUEST" => 4123542794
+    ];
+    public const OFFICIAL_CONSTANTS = [
+        "CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ABORTED" => 6, "CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ACCEPTED" => 1, "CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_CANCELED" => 5, "CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_CANCELING" => 3,
+        "CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_EXECUTING" => 2, "CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_SUCCEEDED" => 4, "CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_UNKNOWN" => 0, "CONST_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE_ERROR_GOAL_TERMINATED" => 3,
+        "CONST_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE_ERROR_NONE" => 0, "CONST_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE_ERROR_REJECTED" => 1, "CONST_ACTION_MSGS_SRV_CANCELGOAL_RESPONSE_ERROR_UNKNOWN_GOAL_ID" => 2, "CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_GOAL_TOLERANCE_VIOLATED" => -5,
+        "CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_INVALID_GOAL" => -1, "CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_INVALID_JOINTS" => -2, "CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_OLD_HEADER_TIMESTAMP" => -3, "CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_PATH_TOLERANCE_VIOLATED" => -4,
+        "CONST_CONTROL_MSGS_ACTION_FOLLOWJOINTTRAJECTORY_RESULT_SUCCESSFUL" => 0, "CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_ROTATION" => 5, "CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_TRANSLATION" => 4, "CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_X_AXIS" => 1,
+        "CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_Y_AXIS" => 2, "CONST_CONTROL_MSGS_MSG_JOINTCOMPONENTTOLERANCE_Z_AXIS" => 3, "CONST_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS_ERROR" => 2, "CONST_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS_OK" => 0,
+        "CONST_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS_STALE" => 3, "CONST_DIAGNOSTIC_MSGS_MSG_DIAGNOSTICSTATUS_WARN" => 1, "CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_GOAL_OCCUPIED" => 206, "CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_GOAL_OUTSIDE_MAP" => 204,
+        "CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_INVALID_PLANNER" => 201, "CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_NONE" => 0, "CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_NO_VALID_PATH" => 208, "CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_START_OCCUPIED" => 205,
+        "CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_START_OUTSIDE_MAP" => 203, "CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_TF_ERROR" => 202, "CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_TIMEOUT" => 207, "CONST_NAV2_MSGS_ACTION_COMPUTEPATHTOPOSE_RESULT_UNKNOWN" => 200,
+        "CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_CONTROLLING" => 3, "CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_INITIAL_PERCEPTION" => 2, "CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_NAV_TO_STAGING_POSE" => 1, "CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_NONE" => 0,
+        "CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_RETRY" => 5, "CONST_NAV2_MSGS_ACTION_DOCKROBOT_FEEDBACK_WAIT_FOR_CHARGE" => 4, "CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_DOCK_NOT_IN_DB" => 901, "CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_DOCK_NOT_VALID" => 902,
+        "CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_FAILED_TO_CHARGE" => 906, "CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_FAILED_TO_CONTROL" => 905, "CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_FAILED_TO_DETECT_DOCK" => 904, "CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_FAILED_TO_STAGE" => 903,
+        "CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_NONE" => 0, "CONST_NAV2_MSGS_ACTION_DOCKROBOT_RESULT_UNKNOWN" => 999, "CONST_NAV2_MSGS_ACTION_NAVIGATETOPOSE_RESULT_NONE" => 0, "CONST_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT_DOCK_NOT_VALID" => 902,
+        "CONST_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT_FAILED_TO_CONTROL" => 905, "CONST_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT_NONE" => 0, "CONST_NAV2_MSGS_ACTION_UNDOCKROBOT_RESULT_UNKNOWN" => 999, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_COLD" => 6,
+        "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_DEAD" => 3, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_GOOD" => 1, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_OVERHEAT" => 2, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_OVERVOLTAGE" => 4,
+        "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_SAFETY_TIMER_EXPIRE" => 8, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_UNKNOWN" => 0, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_UNSPEC_FAILURE" => 5, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_HEALTH_WATCHDOG_TIMER_EXPIRE" => 7,
+        "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_CHARGING" => 1, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_DISCHARGING" => 2, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_FULL" => 4, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_NOT_CHARGING" => 3,
+        "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_STATUS_UNKNOWN" => 0, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_LIFE" => 4, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_LIMN" => 6, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_LION" => 2,
+        "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_LIPO" => 3, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_NICD" => 5, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_NIMH" => 1, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_TERNARY" => 7,
+        "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_UNKNOWN" => 0, "CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_VRLA" => 8, "CONST_SENSOR_MSGS_MSG_POINTFIELD_FLOAT32" => 7, "CONST_SENSOR_MSGS_MSG_POINTFIELD_FLOAT64" => 8,
+        "CONST_SENSOR_MSGS_MSG_POINTFIELD_INT16" => 3, "CONST_SENSOR_MSGS_MSG_POINTFIELD_INT32" => 5, "CONST_SENSOR_MSGS_MSG_POINTFIELD_INT8" => 1, "CONST_SENSOR_MSGS_MSG_POINTFIELD_UINT16" => 4,
+        "CONST_SENSOR_MSGS_MSG_POINTFIELD_UINT32" => 6, "CONST_SENSOR_MSGS_MSG_POINTFIELD_UINT8" => 2, "CONST_VISUALIZATION_MSGS_MSG_MARKER_ADD" => 0, "CONST_VISUALIZATION_MSGS_MSG_MARKER_ARROW" => 0,
+        "CONST_VISUALIZATION_MSGS_MSG_MARKER_ARROW_STRIP" => 12, "CONST_VISUALIZATION_MSGS_MSG_MARKER_CUBE" => 1, "CONST_VISUALIZATION_MSGS_MSG_MARKER_CUBE_LIST" => 6, "CONST_VISUALIZATION_MSGS_MSG_MARKER_CYLINDER" => 3,
+        "CONST_VISUALIZATION_MSGS_MSG_MARKER_DELETE" => 2, "CONST_VISUALIZATION_MSGS_MSG_MARKER_DELETEALL" => 3, "CONST_VISUALIZATION_MSGS_MSG_MARKER_LINE_LIST" => 5, "CONST_VISUALIZATION_MSGS_MSG_MARKER_LINE_STRIP" => 4,
+        "CONST_VISUALIZATION_MSGS_MSG_MARKER_MESH_RESOURCE" => 10, "CONST_VISUALIZATION_MSGS_MSG_MARKER_MODIFY" => 0, "CONST_VISUALIZATION_MSGS_MSG_MARKER_POINTS" => 8, "CONST_VISUALIZATION_MSGS_MSG_MARKER_SPHERE" => 2,
+        "CONST_VISUALIZATION_MSGS_MSG_MARKER_SPHERE_LIST" => 7, "CONST_VISUALIZATION_MSGS_MSG_MARKER_TEXT_VIEW_FACING" => 9, "CONST_VISUALIZATION_MSGS_MSG_MARKER_TRIANGLE_LIST" => 11
+    ];
+    public const OFFICIAL_RECORDS = [
+        "action_msgs/msg/GoalInfo", "action_msgs/msg/GoalStatus", "action_msgs/msg/GoalStatusArray", "action_msgs/srv/CancelGoal_Request",
+        "action_msgs/srv/CancelGoal_Response", "builtin_interfaces/msg/Duration", "builtin_interfaces/msg/Time", "control_msgs/action/FollowJointTrajectory_Feedback",
+        "control_msgs/action/FollowJointTrajectory_FeedbackMessage", "control_msgs/action/FollowJointTrajectory_GetResult_Request", "control_msgs/action/FollowJointTrajectory_GetResult_Response", "control_msgs/action/FollowJointTrajectory_Goal",
+        "control_msgs/action/FollowJointTrajectory_Result", "control_msgs/action/FollowJointTrajectory_SendGoal_Request", "control_msgs/action/FollowJointTrajectory_SendGoal_Response", "control_msgs/msg/JointComponentTolerance",
+        "control_msgs/msg/JointJog", "control_msgs/msg/JointTolerance", "diagnostic_msgs/msg/DiagnosticArray", "diagnostic_msgs/msg/DiagnosticStatus",
+        "diagnostic_msgs/msg/KeyValue", "geometry_msgs/msg/Point", "geometry_msgs/msg/Point32", "geometry_msgs/msg/Polygon",
+        "geometry_msgs/msg/PolygonStamped", "geometry_msgs/msg/Pose", "geometry_msgs/msg/PoseStamped", "geometry_msgs/msg/PoseWithCovariance",
+        "geometry_msgs/msg/PoseWithCovarianceStamped", "geometry_msgs/msg/Quaternion", "geometry_msgs/msg/Transform", "geometry_msgs/msg/TransformStamped",
+        "geometry_msgs/msg/Twist", "geometry_msgs/msg/TwistStamped", "geometry_msgs/msg/TwistWithCovariance", "geometry_msgs/msg/TwistWithCovarianceStamped",
+        "geometry_msgs/msg/Vector3", "hello_robot_serial/msg/UsbFrame", "nav2_msgs/action/ComputePathToPose_Feedback", "nav2_msgs/action/ComputePathToPose_FeedbackMessage",
+        "nav2_msgs/action/ComputePathToPose_GetResult_Request", "nav2_msgs/action/ComputePathToPose_GetResult_Response", "nav2_msgs/action/ComputePathToPose_Goal", "nav2_msgs/action/ComputePathToPose_Result",
+        "nav2_msgs/action/ComputePathToPose_SendGoal_Request", "nav2_msgs/action/ComputePathToPose_SendGoal_Response", "nav2_msgs/action/DockRobot_Feedback", "nav2_msgs/action/DockRobot_FeedbackMessage",
+        "nav2_msgs/action/DockRobot_GetResult_Request", "nav2_msgs/action/DockRobot_GetResult_Response", "nav2_msgs/action/DockRobot_Goal", "nav2_msgs/action/DockRobot_Result",
+        "nav2_msgs/action/DockRobot_SendGoal_Request", "nav2_msgs/action/DockRobot_SendGoal_Response", "nav2_msgs/action/NavigateToPose_Feedback", "nav2_msgs/action/NavigateToPose_FeedbackMessage",
+        "nav2_msgs/action/NavigateToPose_GetResult_Request", "nav2_msgs/action/NavigateToPose_GetResult_Response", "nav2_msgs/action/NavigateToPose_Goal", "nav2_msgs/action/NavigateToPose_Result",
+        "nav2_msgs/action/NavigateToPose_SendGoal_Request", "nav2_msgs/action/NavigateToPose_SendGoal_Response", "nav2_msgs/action/UndockRobot_Feedback", "nav2_msgs/action/UndockRobot_FeedbackMessage",
+        "nav2_msgs/action/UndockRobot_GetResult_Request", "nav2_msgs/action/UndockRobot_GetResult_Response", "nav2_msgs/action/UndockRobot_Goal", "nav2_msgs/action/UndockRobot_Result",
+        "nav2_msgs/action/UndockRobot_SendGoal_Request", "nav2_msgs/action/UndockRobot_SendGoal_Response", "nav2_msgs/srv/ReloadDockDatabase_Request", "nav2_msgs/srv/ReloadDockDatabase_Response",
+        "nav_msgs/msg/Odometry", "nav_msgs/msg/Path", "rcl_interfaces/msg/Parameter", "rcl_interfaces/msg/ParameterValue",
+        "rcl_interfaces/msg/SetParametersResult", "rcl_interfaces/srv/GetParameters_Request", "rcl_interfaces/srv/GetParameters_Response", "rcl_interfaces/srv/SetParameters_Request",
+        "rcl_interfaces/srv/SetParameters_Response", "rosgraph_msgs/msg/Clock", "sensor_msgs/msg/BatteryState", "sensor_msgs/msg/CameraInfo",
+        "sensor_msgs/msg/CompressedImage", "sensor_msgs/msg/Image", "sensor_msgs/msg/Imu", "sensor_msgs/msg/JointState",
+        "sensor_msgs/msg/Joy", "sensor_msgs/msg/LaserScan", "sensor_msgs/msg/MagneticField", "sensor_msgs/msg/PointCloud2",
+        "sensor_msgs/msg/PointField", "sensor_msgs/msg/RegionOfInterest", "std_msgs/msg/Bool", "std_msgs/msg/ColorRGBA",
+        "std_msgs/msg/Float64MultiArray", "std_msgs/msg/Header", "std_msgs/msg/MultiArrayDimension", "std_msgs/msg/MultiArrayLayout",
+        "std_msgs/msg/String", "std_srvs/srv/SetBool_Request", "std_srvs/srv/SetBool_Response", "std_srvs/srv/Trigger_Request",
+        "std_srvs/srv/Trigger_Response", "tf2_msgs/msg/TFMessage", "trajectory_msgs/msg/JointTrajectory", "trajectory_msgs/msg/JointTrajectoryPoint",
+        "trajectory_msgs/msg/MultiDOFJointTrajectory", "trajectory_msgs/msg/MultiDOFJointTrajectoryPoint", "unique_identifier_msgs/msg/UUID", "vision_msgs/msg/BoundingBox3D",
+        "vision_msgs/msg/Detection3D", "vision_msgs/msg/Detection3DArray", "vision_msgs/msg/ObjectHypothesis", "vision_msgs/msg/ObjectHypothesisWithPose",
+        "visualization_msgs/msg/Marker", "visualization_msgs/msg/MarkerArray", "visualization_msgs/msg/MeshFile", "visualization_msgs/msg/UVCoordinate"
+    ];
+    public const ROUTES = [
+        "/aruco/axes", "/aruco/marker_array", "/aruco/point_cloud2", "/aruco/wrist_inside",
+        "/aruco/wrist_top", "/backup/_action/feedback", "/body/agent/query", "/body/core/query",
+        "/body/motion/query", "/body/simulation/query", "/body/behavior/query", "/body/agent/execute",
+        "/body/core/execute", "/body/motion/execute", "/body/simulation/execute", "/body/behavior/execute"
+    ];
+    public const RT_OPERATIONS = [
+    ];
+    public const ROUTE_ROLES = [
+        "/aruco/axes" => 'feedback',
+        "/aruco/marker_array" => 'feedback',
+        "/aruco/point_cloud2" => 'feedback',
+        "/aruco/wrist_inside" => 'feedback',
+        "/aruco/wrist_top" => 'feedback',
+        "/backup/_action/feedback" => 'feedback',
+        "/body/agent/query" => 'command',
+        "/body/core/query" => 'command',
+        "/body/motion/query" => 'command',
+        "/body/simulation/query" => 'command',
+        "/body/behavior/query" => 'command',
+        "/body/agent/execute" => 'command',
+        "/body/core/execute" => 'command',
+        "/body/motion/execute" => 'command',
+        "/body/simulation/execute" => 'command',
+        "/body/behavior/execute" => 'command',
+    ];
+    private const OFFICIAL_RECORD_SET = [
+        "action_msgs/msg/GoalInfo" => true, "action_msgs/msg/GoalStatus" => true, "action_msgs/msg/GoalStatusArray" => true, "action_msgs/srv/CancelGoal_Request" => true,
+        "action_msgs/srv/CancelGoal_Response" => true, "builtin_interfaces/msg/Duration" => true, "builtin_interfaces/msg/Time" => true, "control_msgs/action/FollowJointTrajectory_Feedback" => true,
+        "control_msgs/action/FollowJointTrajectory_FeedbackMessage" => true, "control_msgs/action/FollowJointTrajectory_GetResult_Request" => true, "control_msgs/action/FollowJointTrajectory_GetResult_Response" => true, "control_msgs/action/FollowJointTrajectory_Goal" => true,
+        "control_msgs/action/FollowJointTrajectory_Result" => true, "control_msgs/action/FollowJointTrajectory_SendGoal_Request" => true, "control_msgs/action/FollowJointTrajectory_SendGoal_Response" => true, "control_msgs/msg/JointComponentTolerance" => true,
+        "control_msgs/msg/JointJog" => true, "control_msgs/msg/JointTolerance" => true, "diagnostic_msgs/msg/DiagnosticArray" => true, "diagnostic_msgs/msg/DiagnosticStatus" => true,
+        "diagnostic_msgs/msg/KeyValue" => true, "geometry_msgs/msg/Point" => true, "geometry_msgs/msg/Point32" => true, "geometry_msgs/msg/Polygon" => true,
+        "geometry_msgs/msg/PolygonStamped" => true, "geometry_msgs/msg/Pose" => true, "geometry_msgs/msg/PoseStamped" => true, "geometry_msgs/msg/PoseWithCovariance" => true,
+        "geometry_msgs/msg/PoseWithCovarianceStamped" => true, "geometry_msgs/msg/Quaternion" => true, "geometry_msgs/msg/Transform" => true, "geometry_msgs/msg/TransformStamped" => true,
+        "geometry_msgs/msg/Twist" => true, "geometry_msgs/msg/TwistStamped" => true, "geometry_msgs/msg/TwistWithCovariance" => true, "geometry_msgs/msg/TwistWithCovarianceStamped" => true,
+        "geometry_msgs/msg/Vector3" => true, "hello_robot_serial/msg/UsbFrame" => true, "nav2_msgs/action/ComputePathToPose_Feedback" => true, "nav2_msgs/action/ComputePathToPose_FeedbackMessage" => true,
+        "nav2_msgs/action/ComputePathToPose_GetResult_Request" => true, "nav2_msgs/action/ComputePathToPose_GetResult_Response" => true, "nav2_msgs/action/ComputePathToPose_Goal" => true, "nav2_msgs/action/ComputePathToPose_Result" => true,
+        "nav2_msgs/action/ComputePathToPose_SendGoal_Request" => true, "nav2_msgs/action/ComputePathToPose_SendGoal_Response" => true, "nav2_msgs/action/DockRobot_Feedback" => true, "nav2_msgs/action/DockRobot_FeedbackMessage" => true,
+        "nav2_msgs/action/DockRobot_GetResult_Request" => true, "nav2_msgs/action/DockRobot_GetResult_Response" => true, "nav2_msgs/action/DockRobot_Goal" => true, "nav2_msgs/action/DockRobot_Result" => true,
+        "nav2_msgs/action/DockRobot_SendGoal_Request" => true, "nav2_msgs/action/DockRobot_SendGoal_Response" => true, "nav2_msgs/action/NavigateToPose_Feedback" => true, "nav2_msgs/action/NavigateToPose_FeedbackMessage" => true,
+        "nav2_msgs/action/NavigateToPose_GetResult_Request" => true, "nav2_msgs/action/NavigateToPose_GetResult_Response" => true, "nav2_msgs/action/NavigateToPose_Goal" => true, "nav2_msgs/action/NavigateToPose_Result" => true,
+        "nav2_msgs/action/NavigateToPose_SendGoal_Request" => true, "nav2_msgs/action/NavigateToPose_SendGoal_Response" => true, "nav2_msgs/action/UndockRobot_Feedback" => true, "nav2_msgs/action/UndockRobot_FeedbackMessage" => true,
+        "nav2_msgs/action/UndockRobot_GetResult_Request" => true, "nav2_msgs/action/UndockRobot_GetResult_Response" => true, "nav2_msgs/action/UndockRobot_Goal" => true, "nav2_msgs/action/UndockRobot_Result" => true,
+        "nav2_msgs/action/UndockRobot_SendGoal_Request" => true, "nav2_msgs/action/UndockRobot_SendGoal_Response" => true, "nav2_msgs/srv/ReloadDockDatabase_Request" => true, "nav2_msgs/srv/ReloadDockDatabase_Response" => true,
+        "nav_msgs/msg/Odometry" => true, "nav_msgs/msg/Path" => true, "rcl_interfaces/msg/Parameter" => true, "rcl_interfaces/msg/ParameterValue" => true,
+        "rcl_interfaces/msg/SetParametersResult" => true, "rcl_interfaces/srv/GetParameters_Request" => true, "rcl_interfaces/srv/GetParameters_Response" => true, "rcl_interfaces/srv/SetParameters_Request" => true,
+        "rcl_interfaces/srv/SetParameters_Response" => true, "rosgraph_msgs/msg/Clock" => true, "sensor_msgs/msg/BatteryState" => true, "sensor_msgs/msg/CameraInfo" => true,
+        "sensor_msgs/msg/CompressedImage" => true, "sensor_msgs/msg/Image" => true, "sensor_msgs/msg/Imu" => true, "sensor_msgs/msg/JointState" => true,
+        "sensor_msgs/msg/Joy" => true, "sensor_msgs/msg/LaserScan" => true, "sensor_msgs/msg/MagneticField" => true, "sensor_msgs/msg/PointCloud2" => true,
+        "sensor_msgs/msg/PointField" => true, "sensor_msgs/msg/RegionOfInterest" => true, "std_msgs/msg/Bool" => true, "std_msgs/msg/ColorRGBA" => true,
+        "std_msgs/msg/Float64MultiArray" => true, "std_msgs/msg/Header" => true, "std_msgs/msg/MultiArrayDimension" => true, "std_msgs/msg/MultiArrayLayout" => true,
+        "std_msgs/msg/String" => true, "std_srvs/srv/SetBool_Request" => true, "std_srvs/srv/SetBool_Response" => true, "std_srvs/srv/Trigger_Request" => true,
+        "std_srvs/srv/Trigger_Response" => true, "tf2_msgs/msg/TFMessage" => true, "trajectory_msgs/msg/JointTrajectory" => true, "trajectory_msgs/msg/JointTrajectoryPoint" => true,
+        "trajectory_msgs/msg/MultiDOFJointTrajectory" => true, "trajectory_msgs/msg/MultiDOFJointTrajectoryPoint" => true, "unique_identifier_msgs/msg/UUID" => true, "vision_msgs/msg/BoundingBox3D" => true,
+        "vision_msgs/msg/Detection3D" => true, "vision_msgs/msg/Detection3DArray" => true, "vision_msgs/msg/ObjectHypothesis" => true, "vision_msgs/msg/ObjectHypothesisWithPose" => true,
+        "visualization_msgs/msg/Marker" => true, "visualization_msgs/msg/MarkerArray" => true, "visualization_msgs/msg/MeshFile" => true, "visualization_msgs/msg/UVCoordinate" => true
+    ];
+    private const ROUTE_SET = [
+        "/aruco/axes" => true, "/aruco/marker_array" => true, "/aruco/point_cloud2" => true, "/aruco/wrist_inside" => true,
+        "/aruco/wrist_top" => true, "/backup/_action/feedback" => true, "/body/agent/query" => true, "/body/core/query" => true,
+        "/body/motion/query" => true, "/body/simulation/query" => true, "/body/behavior/query" => true, "/body/agent/execute" => true,
+        "/body/core/execute" => true, "/body/motion/execute" => true, "/body/simulation/execute" => true, "/body/behavior/execute" => true
+    ];
+    public static function hasOfficialRecord(string $name): bool { return isset(self::OFFICIAL_RECORD_SET[$name]); }
+    public static function hasRoute(string $endpoint): bool { return isset(self::ROUTE_SET[$endpoint]); }
+    public static function routeRole(string $endpoint): ?string { return self::ROUTE_ROLES[$endpoint] ?? null; }
+    public static function agpPageCount(int $totalLen, int $pageCap): int { return ($totalLen <= 0 || $pageCap <= 0) ? 0 : intdiv($totalLen - 1, $pageCap) + 1; }
+    public static function rtOpName(int $typeId): ?string { return self::RT_OPERATIONS[$typeId] ?? null; }
+    private static function isByteList(array $arr, int $min): bool {
+        $n = count($arr);
+        if ($n < $min) return false;
+        for ($i = 0; $i < $n; ++$i) { if (!array_key_exists($i, $arr) || !is_int($arr[$i]) || $arr[$i] < 0 || $arr[$i] > 255) return false; }
+        return true;
+    }
+    public static function encodeAgpPage(int $flags, int $totalLen, int $pageOffset, array $payload): ?array {
+        if ($flags < 0 || $flags > 0xffffffff || $totalLen < 0 || $pageOffset < 0 || $pageOffset > 0xffffffff) return null;
+        if (!self::isByteList($payload, 0)) return null;
+        $plen = count($payload);
+        if ($plen > 0xffffffff || $plen > $totalLen - $pageOffset) return null;
+        $out = [0x41, 0x47, 0x50, 0x01];
+        $f = $flags; for ($i = 0; $i < 4; ++$i) { $out[] = $f & 0xff; $f >>= 8; }
+        $lo = $totalLen % 4294967296; $hi = intdiv($totalLen, 4294967296);
+        for ($i = 0; $i < 4; ++$i) { $out[] = $lo & 0xff; $lo = intdiv($lo, 256); }
+        for ($i = 0; $i < 4; ++$i) { $out[] = $hi & 0xff; $hi = intdiv($hi, 256); }
+        $o = $pageOffset; for ($i = 0; $i < 4; ++$i) { $out[] = $o & 0xff; $o >>= 8; }
+        $pl = $plen; for ($i = 0; $i < 4; ++$i) { $out[] = $pl & 0xff; $pl >>= 8; }
+        foreach ($payload as $b) $out[] = $b;
+        return $out;
+    }
+    public static function decodeAgpPage(array $frame): ?array {
+        if (!self::isByteList($frame, 24) || $frame[0] !== 0x41 || $frame[1] !== 0x47 || $frame[2] !== 0x50 || $frame[3] !== 0x01) return null;
+        $fl = $frame[4] + $frame[5] * 256 + $frame[6] * 65536 + $frame[7] * 16777216;
+        $lo = $frame[8] + $frame[9] * 256 + $frame[10] * 65536 + $frame[11] * 16777216;
+        $hi = $frame[12] + $frame[13] * 256 + $frame[14] * 65536 + $frame[15] * 16777216;
+        $tl = $lo + $hi * 4294967296;
+        $off = $frame[16] + $frame[17] * 256 + $frame[18] * 65536 + $frame[19] * 16777216;
+        $pl = $frame[20] + $frame[21] * 256 + $frame[22] * 65536 + $frame[23] * 16777216;
+        if (24 + $pl !== count($frame) || $off + $pl > $tl) return null;
+        return ["flags" => $fl, "totalLen" => $tl, "pageOffset" => $off, "pageLen" => $pl, "payload" => array_slice($frame, 24)];
+    }
+    public const SAMPLE_FRAME = [0, 0, 0, 63, 0, 0, 0, 0, 0, 0, 24, 65, 136, 255, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 120, 86, 52, 18, 0, 0, 0, 0];
+    private const RECORD_FIELDS = [
+        ["name" => "ax", "num" => 0, "idx" => 0, "off" => 0, "w" => 4, "big" => false, "sample" => [0, 0, 0, 63]],
+        ["name" => "az", "num" => 2, "idx" => 0, "off" => 8, "w" => 4, "big" => false, "sample" => [0, 0, 24, 65]],
+        ["name" => "a0", "num" => 3, "idx" => 0, "off" => 12, "w" => 2, "big" => false, "sample" => [136, 255]],
+        ["name" => "single_tap_count", "num" => 8, "idx" => 0, "off" => 18, "w" => 4, "big" => false, "sample" => [1, 2, 0, 0]],
+        ["name" => "timestamp", "num" => 10, "idx" => 0, "off" => 26, "w" => 4, "big" => false, "sample" => [120, 86, 52, 18]],
+    ];
+
+    public static function sampleObservation(): array {
+        $rec = [];
+        foreach (self::RECORD_FIELDS as $f) $rec[$f["name"]] = $f["sample"];
+        return $rec;
+    }
+
+    public static function decodeObservation(array $data): ?array {
+        $n = count($data);
+        $rec = [];
+        foreach (self::RECORD_FIELDS as $f) {
+            $b = Observation::projectBytes($data, $n, 0, $f["num"], $f["idx"]);
+            if ($b === null) return null;
+            $rec[$f["name"]] = $b;
+        }
+        return $rec;
+    }
+
+    public static function encodeObservation(array $rec): ?array {
+        $out = self::SAMPLE_FRAME;
+        foreach (self::RECORD_FIELDS as $f) {
+            $n = $f["name"];
+            if (!isset($rec[$n]) || !is_array($rec[$n]) || count($rec[$n]) !== $f["w"]) return null;
+            for ($k = 0; $k < $f["w"]; ++$k) {
+                $si = $f["big"] ? ($f["w"] - 1 - $k) : $k;
+                $out[$f["off"] + $k] = ((int)$rec[$n][$si]) & 0xff;
+            }
+        }
+        return $out;
+    }
+
+    public static function encodeCommandEnvelope(int $seq, array $payload): ?array {
+        if ($seq < 0 || !self::isByteList($payload, 0)) return null;
+        $out = [];
+        $lo = $seq % 4294967296;
+        $hi = intdiv($seq, 4294967296);
+        for ($i = 0; $i < 4; ++$i) { $out[] = $lo & 0xff; $lo = intdiv($lo, 256); }
+        for ($i = 0; $i < 4; ++$i) { $out[] = $hi & 0xff; $hi = intdiv($hi, 256); }
+        foreach ($payload as $b) $out[] = $b;
+        return $out;
+    }
+
+    public static function decodeFeedbackEnvelope(array $frame): ?array {
+        if (!self::isByteList($frame, 8)) return null;
+        $lo = $frame[0] + $frame[1] * 256 + $frame[2] * 65536 + $frame[3] * 16777216;
+        $hi = $frame[4] + $frame[5] * 256 + $frame[6] * 65536 + $frame[7] * 16777216;
+        $seq = $lo + $hi * 4294967296;
+        return ["sequence" => $seq, "payload" => array_slice($frame, 8)];
+    }
+
+    public int $memoryIndex;
+    public int $capability;
+    private $transport;
+
+    public function __construct(int $memoryIndex = 0, int $capability = 0, $transport = null) {
+        $this->memoryIndex = $memoryIndex;
+        $this->capability = $capability;
+        $this->transport = $transport;
+    }
+    public function version(): int { return $this->transport ? ($this->transport)("hello_robot.version") : self::DEFAULT_VERSION; }
+    public function profile(): int { return !self::HAS_PROFILE ? 0 : ($this->transport ? ($this->transport)("hello_robot.profile") : self::DEFAULT_PROFILE_ID); }
+    public function encodeWire(int $tid, array $payload, bool $big = false): array { return $this->transport ? ($this->transport)("hello_robot.wire.encode", $tid, $big, $this->memoryIndex, $payload) : [0, $payload]; }
+    public function decodeWire(int $tid, array $wire, bool $rmw = false): array { return $this->transport ? ($this->transport)("hello_robot.wire.decode", $tid, $rmw, $this->memoryIndex, $wire) : [0, $wire]; }
+    public function feedbackSubmit(array $req): array { return $this->transport ? ($this->transport)("hello_robot.feedback.submit", $this->capability, $this->memoryIndex, $req) : [0, $req]; }
+    public function feedbackTake(array $req): array { return $this->transport ? ($this->transport)("hello_robot.feedback.take", $this->capability, $this->memoryIndex, $req) : [0, []]; }
+    public function commandSubmit(array $req): array { return $this->transport ? ($this->transport)("hello_robot.command.submit", $this->capability, $this->memoryIndex, $req) : [0, $req]; }
+    public function commandResult(array $req): array { return $this->transport ? ($this->transport)("hello_robot.command.result", $this->capability, $this->memoryIndex, $req) : [0, []]; }
+    public function submitCommandSeq(int $seq, array $payload): array { $env = self::encodeCommandEnvelope($seq, $payload); return $env === null ? [22, []] : $this->commandSubmit($env); }
+    public function submitFeedbackSeq(int $seq, array $payload): array { $env = self::encodeCommandEnvelope($seq, $payload); return $env === null ? [22, []] : $this->feedbackSubmit($env); }
+    public function encodeObservationWire(array $rec, int $tid = 0, bool $big = false): array { $raw = self::encodeObservation($rec); return $raw === null ? [22, []] : $this->encodeWire($tid, $raw, $big); }
+    public const DOMAIN_DOF = 5;
+    public const DOMAIN_CONTROL_HZ = 100;
+    public const STRETCH_RUNSTOP_OFF = 0;
+    public const STRETCH_RUNSTOP_ON = 1;
+    public const STRETCH_MODE_POSITION = 1;
+    public const STRETCH_MODE_NAVIGATION = 2;
+    public const STRETCH_MODE_TRAJECTORY = 3;
+    public const STRETCH_HOMED_TRUE = 1;
+    public const STRETCH_GRIPPER_CLOSE = 0;
+    public const STRETCH_GRIPPER_OPEN = 1;
+    public const MUJOCO_SUBMIT_BYTES = 288;
+    public const MUJOCO_RESULT_BYTES = 40;
+    public const MUJOCO_STATUS_OUT_OF_RANGE = 13;
+    public const MUJOCO_NQ = 31;
+    public const MUJOCO_NV = 29;
+    public const MUJOCO_NU = 8;
+    public const MUJOCO_DIRECT_STEPS = 128;
+    public static function writeI32Le(int $v): array { $u = $v & 0xffffffff; return [$u & 0xff, ($u >> 8) & 0xff, ($u >> 16) & 0xff, ($u >> 24) & 0xff]; }
+    public static function readI32Le(array $b, int $o): int { $u = ($b[$o] & 0xff) | (($b[$o+1] & 0xff) << 8) | (($b[$o+2] & 0xff) << 16) | (($b[$o+3] & 0xff) << 24); return ($u >= 2147483648) ? ($u - 4294967296) : $u; }
+    private const NATIVE_METHOD_SET = [
+        "AbstractRobotClient.at_goal" => true,
+        "AbstractRobotClient.execute_trajectory" => true,
+        "AbstractRobotClient.get_base_pose" => true,
+        "AbstractRobotClient.get_pose_graph" => true,
+        "AbstractRobotClient.get_robot_model" => true,
+        "AbstractRobotClient.in_manipulation_mode" => true,
+        "AbstractRobotClient.in_navigation_mode" => true,
+        "AbstractRobotClient.last_motion_failed" => true,
+        "AbstractRobotClient.move_base_to" => true,
+        "AbstractRobotClient.move_to_manip_posture" => true,
+        "AbstractRobotClient.move_to_nav_posture" => true,
+        "AbstractRobotClient.reset" => true,
+        "AbstractRobotClient.start" => true,
+        "AbstractRobotClient.switch_to_navigation_mode" => true,
+        "Arm.follow_trajectory" => true,
+        "Arm.get_soft_motion_limits" => true,
+        "Arm.get_trajectory_time_remaining" => true,
+        "Arm.get_trajectory_ts" => true,
+        "Arm.home" => true,
+        "Arm.is_trajectory_active" => true,
+        "Arm.motor_current_to_translate_force" => true,
+        "Arm.motor_rad_to_translate" => true,
+        "Arm.motor_rad_to_translate_m" => true,
+        "Arm.move_by" => true,
+        "Arm.move_to" => true,
+        "Arm.pretty_print" => true,
+        "Arm.pull_status" => true,
+        "Arm.push_command" => true,
+        "Arm.set_soft_motion_limit_max" => true,
+        "Arm.set_soft_motion_limit_min" => true,
+        "Arm.set_soft_motion_limits" => true,
+        "Arm.set_velocity" => true,
+        "Arm.startup" => true,
+        "Arm.step_sentry" => true,
+        "Arm.stop" => true,
+        "Arm.stop_trajectory" => true,
+        "Arm.translate_force_to_motor_current" => true,
+        "Arm.translate_m_to_motor_rad" => true,
+        "Arm.translate_to_motor_rad" => true,
+        "Arm.update_trajectory" => true,
+        "Base.check_deprecated_contact_model" => true,
+        "Base.contact_thresh_to_motor_current" => true,
+        "Base.enable_freewheel_mode" => true,
+        "Base.enable_pos_incr_mode" => true,
+        "Base.follow_trajectory" => true,
+        "Base.get_trajectory_time_remaining" => true,
+        "Base.get_trajectory_ts" => true,
+        "Base.is_trajectory_active" => true,
+        "Base.motor_current_to_rotation_effort_pct" => true,
+        "Base.motor_current_to_rotation_pseudo_N" => true,
+        "Base.motor_current_to_rotation_torque" => true,
+        "Base.motor_current_to_translate_effort_pct" => true,
+        "Base.motor_current_to_translation_force" => true,
+        "Base.motor_current_to_translation_pseudo_N" => true,
+        "Base.motor_rad_to_rotate" => true,
+        "Base.motor_rad_to_translate" => true,
+        "Base.pretty_print" => true,
+        "Base.pull_status" => true,
+        "Base.pull_status_async" => true,
+        "Base.push_command" => true,
+        "Base.reset_odometry" => true,
+        "Base.rotate_by" => true,
+        "Base.rotate_to_motor_rad" => true,
+        "Base.rotation_effort_pct_to_motor_current" => true,
+    ];
+    private const NATIVE_GROUP_SET = [
+        "vendor_native" => true,
+    ];
+    public static function hasNativeMethod(string $name): bool {
+        return isset(self::NATIVE_METHOD_SET[$name]);
+    }
+    public static function hasNativeGroup(string $name): bool {
+        return isset(self::NATIVE_GROUP_SET[$name]);
+    }
+    private static function mujocoSubmitTemplate288(): array {
+        return [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            8, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+            1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+            1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+            1, 0, 0, 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 0, 0, 0,
+            115, 105, 109, 117, 108, 97, 116, 105, 111, 110, 46, 112, 111, 115, 105, 116,
+            105, 111, 110, 32, 0, 0, 0, 0, 0, 0, 0, 36, 174, 149, 136, 66,
+            81, 32, 232, 249, 128, 106, 124, 177, 103, 119, 153, 177, 76, 231, 217, 21,
+            232, 47, 195, 59, 126, 246, 177, 105, 126, 188, 196, 25, 0, 0, 0, 0,
+            0, 0, 0, 115, 105, 109, 117, 108, 97, 116, 105, 111, 110, 46, 114, 97,
+            100, 105, 97, 110, 46, 108, 111, 103, 105, 99, 97, 108, 32, 0, 0, 0,
+            0, 0, 0, 0, 221, 100, 142, 193, 224, 11, 176, 172, 99, 68, 14, 33,
+            34, 201, 227, 220, 155, 233, 230, 53, 255, 59, 178, 247, 124, 138, 69, 58,
+            32, 4, 170, 36, 16, 0, 0, 0, 0, 0, 0, 0, 115, 105, 109, 117,
+            108, 97, 116, 105, 111, 110, 46, 106, 111, 105, 110, 116, 4, 0, 0, 0,
+            0, 0, 0, 0, 108, 101, 54, 52, 8, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        ];
+    }
+    private static function writeU64Le(array &$out, int $off, $v): void {
+        if (PHP_INT_SIZE >= 8 && is_int($v) && $v >= 0) {
+            $cur = $v;
+            for ($i = 0; $i < 8; $i++) { $out[$off + $i] = $cur & 0xff; $cur >>= 8; }
+            return;
+        }
+        $s = (string)$v; $l = [0, 0, 0, 0]; $pos = 0; $len = strlen($s);
+        while ($pos < $len) {
+            $chunk = ($pos === 0 && ($len % 9) !== 0) ? ($len % 9) : 9;
+            $mul = 10 ** $chunk; $carry = (int)substr($s, $pos, $chunk); $pos += $chunk;
+            for ($i = 0; $i < 4; $i++) { $acc = (float)$l[$i] * (float)$mul + (float)$carry; $q = floor($acc / 65536.0); $l[$i] = (int)($acc - $q * 65536.0); $carry = (int)$q; }
+        }
+        for ($i = 0; $i < 4; $i++) { $out[$off + $i * 2] = $l[$i] & 0xff; $out[$off + $i * 2 + 1] = ($l[$i] >> 8) & 0xff; }
+    }
+    private static function readU64Le(array $b, int $off) {
+        $r = 0; $p = 1;
+        for ($i = 0; $i < 8; $i++) { $r += ($b[$off + $i] & 0xff) * $p; $p *= 256; }
+        return $r;
+    }
+    private static function mradF64LeBytes(int $angleMrad): array {
+        if ($angleMrad === 0) return [0, 0, 0, 0, 0, 0, 0, 0];
+        $sign = ($angleMrad < 0) ? 1 : 0;
+        $n = ($angleMrad < 0) ? -$angleMrad : $angleMrad;
+        $d = 1000; $e = 0;
+        while ($n >= $d * 2) { $d *= 2; $e++; }
+        while ($n < $d) { $n *= 2; $e--; }
+        $n -= $d;
+        $hi20 = 0; $mid16 = 0; $lo16 = 0;
+        for ($i = 0; $i < 20; $i++) { $n *= 2; $hi20 *= 2; if ($n >= $d) { $hi20++; $n -= $d; } }
+        for ($i = 0; $i < 16; $i++) { $n *= 2; $mid16 *= 2; if ($n >= $d) { $mid16++; $n -= $d; } }
+        for ($i = 0; $i < 16; $i++) { $n *= 2; $lo16 *= 2; if ($n >= $d) { $lo16++; $n -= $d; } }
+        if ($n * 2 > $d || ($n * 2 === $d && ($lo16 % 2) === 1)) {
+            $lo16++;
+            if ($lo16 === 65536) { $lo16 = 0; $mid16++; if ($mid16 === 65536) { $mid16 = 0; $hi20++; if ($hi20 === 1048576) { $hi20 = 0; $e++; } } }
+        }
+        $hi20Hi4 = intdiv($hi20, 65536);
+        $b45 = $hi20 % 65536;
+        $b67 = ($sign * 2048 + ($e + 1023)) * 16 + $hi20Hi4;
+        return [$lo16 % 256, intdiv($lo16, 256) % 256, $mid16 % 256, intdiv($mid16, 256) % 256, $b45 % 256, intdiv($b45, 256) % 256, $b67 % 256, intdiv($b67, 256) % 256];
+    }
+    public static function isByteSlice(array $b, int $need): bool {
+        if (count($b) < $need) return false;
+        for ($i = 0; $i < $need; $i++) { if (!array_key_exists($i, $b) || !is_int($b[$i]) || $b[$i] < 0 || $b[$i] > 255) return false; }
+        return true;
+    }
+    private static function isU64Arg($v): bool {
+        if (is_int($v)) return $v >= 0;
+        if (is_string($v) && preg_match('/^(?:0|[1-9][0-9]*)$/', $v) === 1) {
+            $l = strlen($v); return $l < 20 || ($l === 20 && strcmp($v, '18446744073709551615') <= 0);
+        }
+        return false;
+    }
+    public static function mujocoAdmitTargetMrad($angleMrad): bool { return is_int($angleMrad) && $angleMrad >= -1000 && $angleMrad <= 1000; }
+    public static function mujocoComputePdMilli($targetMrad, $qposMrad, $qvelMradS): ?int {
+        if (!is_int($targetMrad) || !is_int($qposMrad) || !is_int($qvelMradS)) return null;
+        $num = 2000.0 * ((float)$targetMrad - (float)$qposMrad) - 100.0 * (float)$qvelMradS;
+        $mag = (int)floor(($num < 0.0 ? -$num : $num) / 1000.0);
+        $q = ($num < 0.0) ? -$mag : $mag;
+        if ($q > 1000) return 1000;
+        if ($q < -1000) return -1000;
+        return $q;
+    }
+    public static function mujocoEncodeDriverSubmit($seq, $deadlineNs, $angleMrad): ?array {
+        if (!self::isU64Arg($seq) || !self::isU64Arg($deadlineNs) || !self::mujocoAdmitTargetMrad($angleMrad)) return null;
+        $out = self::mujocoSubmitTemplate288();
+        self::writeU64Le($out, 0, $seq);
+        self::writeU64Le($out, 8, $deadlineNs);
+        self::writeU64Le($out, 32, $seq);
+        $fb = self::mradF64LeBytes($angleMrad);
+        for ($i = 0; $i < 8; $i++) $out[256 + $i] = $fb[$i];
+        self::writeU64Le($out, 280, $deadlineNs);
+        return $out;
+    }
+    public static function mujocoDecodeDriverResult(array $frame): ?array {
+        if (!self::isByteSlice($frame, 24)) return null;
+        return ['remote_status' => self::readU64Le($frame, 0), 'body_len' => self::readU64Le($frame, 8), 'echoed_seq' => self::readU64Le($frame, 16)];
+    }
+}
+
+final class StretchRunstopModeCmd {
+    public const MAGIC = 1464995585;
+    public int $ctrlModeCode;
+    public int $runstopEngageBit;
+    public int $homeLiftArmBit;
+    public int $waccSafetyFlag;
+    public int $watchdogMs;
+    public function __construct(int $ctrlModeCode = 1, int $runstopEngageBit = 0, int $homeLiftArmBit = 1, int $waccSafetyFlag = 1, int $watchdogMs = 200) {
+        $this->ctrlModeCode = $ctrlModeCode; $this->runstopEngageBit = $runstopEngageBit; $this->homeLiftArmBit = $homeLiftArmBit; $this->waccSafetyFlag = $waccSafetyFlag; $this->watchdogMs = $watchdogMs;
+    }
+    public static function sample(): self { return new self(); }
+    public function validate(): bool {
+        return $this->ctrlModeCode >= 0 && $this->ctrlModeCode <= 4 && $this->runstopEngageBit >= 0 && $this->runstopEngageBit <= 1 && $this->homeLiftArmBit >= 0 && $this->homeLiftArmBit <= 1 && $this->waccSafetyFlag >= 0 && $this->waccSafetyFlag <= 1 && $this->watchdogMs >= 20 && $this->watchdogMs <= 5000;
+    }
+    public function encode(): ?array {
+        if (!$this->validate()) return null;
+        return array_merge(Robot::writeI32Le(self::MAGIC), Robot::writeI32Le($this->ctrlModeCode), Robot::writeI32Le($this->runstopEngageBit), Robot::writeI32Le($this->homeLiftArmBit), Robot::writeI32Le($this->waccSafetyFlag), Robot::writeI32Le($this->watchdogMs));
+    }
+    public static function decode(array $b): ?self {
+        if (count($b) !== 24 || !Robot::isByteSlice($b, 24) || Robot::readI32Le($b, 0) !== self::MAGIC) return null;
+        $r = new self(Robot::readI32Le($b, 4), Robot::readI32Le($b, 8), Robot::readI32Le($b, 12), Robot::readI32Le($b, 16), Robot::readI32Le($b, 20));
+        return $r->validate() ? $r : null;
+    }
+}
+
+final class StretchMobileArmCmd {
+    public const MAGIC = 1464995586;
+    public int $axisGroupCode;
+    public int $baseVxMmS;
+    public int $liftPosMm;
+    public int $armExtMm;
+    public int $baseWzMradS;
+    public function __construct(int $axisGroupCode = 1, int $baseVxMmS = 220, int $liftPosMm = 620, int $armExtMm = 280, int $baseWzMradS = 0) {
+        $this->axisGroupCode = $axisGroupCode; $this->baseVxMmS = $baseVxMmS; $this->liftPosMm = $liftPosMm; $this->armExtMm = $armExtMm; $this->baseWzMradS = $baseWzMradS;
+    }
+    public static function sample(): self { return new self(); }
+    public function validate(): bool {
+        return $this->axisGroupCode >= 0 && $this->axisGroupCode <= 3 && $this->baseVxMmS >= -600 && $this->baseVxMmS <= 600 && $this->liftPosMm >= 0 && $this->liftPosMm <= 1100 && $this->armExtMm >= 0 && $this->armExtMm <= 520 && $this->baseWzMradS >= -1500 && $this->baseWzMradS <= 1500;
+    }
+    public function encode(): ?array {
+        if (!$this->validate()) return null;
+        return array_merge(Robot::writeI32Le(self::MAGIC), Robot::writeI32Le($this->axisGroupCode), Robot::writeI32Le($this->baseVxMmS), Robot::writeI32Le($this->liftPosMm), Robot::writeI32Le($this->armExtMm), Robot::writeI32Le($this->baseWzMradS));
+    }
+    public static function decode(array $b): ?self {
+        if (count($b) !== 24 || !Robot::isByteSlice($b, 24) || Robot::readI32Le($b, 0) !== self::MAGIC) return null;
+        $r = new self(Robot::readI32Le($b, 4), Robot::readI32Le($b, 8), Robot::readI32Le($b, 12), Robot::readI32Le($b, 16), Robot::readI32Le($b, 20));
+        return $r->validate() ? $r : null;
+    }
+}
+
+final class StretchDexWristGripperCmd {
+    public const MAGIC = 1464995587;
+    public int $wristYawMrad;
+    public int $wristPitchMrad;
+    public int $gripperPct;
+    public int $headPanMrad;
+    public int $headTiltMrad;
+    public function __construct(int $wristYawMrad = 120, int $wristPitchMrad = -250, int $gripperPct = 50, int $headPanMrad = 0, int $headTiltMrad = -400) {
+        $this->wristYawMrad = $wristYawMrad; $this->wristPitchMrad = $wristPitchMrad; $this->gripperPct = $gripperPct; $this->headPanMrad = $headPanMrad; $this->headTiltMrad = $headTiltMrad;
+    }
+    public static function sample(): self { return new self(); }
+    public function validate(): bool {
+        return $this->wristYawMrad >= -1750 && $this->wristYawMrad <= 3900 && $this->wristPitchMrad >= -1570 && $this->wristPitchMrad <= 560 && $this->gripperPct >= -100 && $this->gripperPct <= 100 && $this->headPanMrad >= -3800 && $this->headPanMrad <= 1600 && $this->headTiltMrad >= -1600 && $this->headTiltMrad <= 450;
+    }
+    public function encode(): ?array {
+        if (!$this->validate()) return null;
+        return array_merge(Robot::writeI32Le(self::MAGIC), Robot::writeI32Le($this->wristYawMrad), Robot::writeI32Le($this->wristPitchMrad), Robot::writeI32Le($this->gripperPct), Robot::writeI32Le($this->headPanMrad), Robot::writeI32Le($this->headTiltMrad));
+    }
+    public static function decode(array $b): ?self {
+        if (count($b) !== 24 || !Robot::isByteSlice($b, 24) || Robot::readI32Le($b, 0) !== self::MAGIC) return null;
+        $r = new self(Robot::readI32Le($b, 4), Robot::readI32Le($b, 8), Robot::readI32Le($b, 12), Robot::readI32Le($b, 16), Robot::readI32Le($b, 20));
+        return $r->validate() ? $r : null;
+    }
+}
+
+final class StretchRobotTelemetry {
+    public const MAGIC = 1464995588;
+    public int $runstopActiveBit;
+    public int $homedReadyBit;
+    public int $packVoltageMv;
+    public int $liftMeasMm;
+    public int $armMeasMm;
+    public function __construct(int $runstopActiveBit = 0, int $homedReadyBit = 1, int $packVoltageMv = 12800, int $liftMeasMm = 618, int $armMeasMm = 279) {
+        $this->runstopActiveBit = $runstopActiveBit; $this->homedReadyBit = $homedReadyBit; $this->packVoltageMv = $packVoltageMv; $this->liftMeasMm = $liftMeasMm; $this->armMeasMm = $armMeasMm;
+    }
+    public static function sample(): self { return new self(); }
+    public function validate(): bool {
+        return $this->runstopActiveBit >= 0 && $this->runstopActiveBit <= 1 && $this->homedReadyBit >= 0 && $this->homedReadyBit <= 1 && $this->packVoltageMv >= 10500 && $this->packVoltageMv <= 14600 && $this->liftMeasMm >= 0 && $this->liftMeasMm <= 1100 && $this->armMeasMm >= 0 && $this->armMeasMm <= 520;
+    }
+    public function encode(): ?array {
+        if (!$this->validate()) return null;
+        return array_merge(Robot::writeI32Le(self::MAGIC), Robot::writeI32Le($this->runstopActiveBit), Robot::writeI32Le($this->homedReadyBit), Robot::writeI32Le($this->packVoltageMv), Robot::writeI32Le($this->liftMeasMm), Robot::writeI32Le($this->armMeasMm));
+    }
+    public static function decode(array $b): ?self {
+        if (count($b) !== 24 || !Robot::isByteSlice($b, 24) || Robot::readI32Le($b, 0) !== self::MAGIC) return null;
+        $r = new self(Robot::readI32Le($b, 4), Robot::readI32Le($b, 8), Robot::readI32Le($b, 12), Robot::readI32Le($b, 16), Robot::readI32Le($b, 20));
+        return $r->validate() ? $r : null;
+    }
+}
+
+final class StretchHomingModeClient {
+    public Robot $client;
+    public int $nextSeq = 1;
+    public function __construct(Robot $client) { $this->client = $client; }
+    public function homeAndSetRunstop(StretchRunstopModeCmd $cmd): array {
+        $wire = $cmd->encode();
+        if ($wire === null) return [22, []];
+        $seq = $this->nextSeq++;
+        return $this->client->submitCommandSeq($seq, $wire);
+    }
+}
+
+final class StretchBaseLiftArmClient {
+    public Robot $client;
+    public int $nextSeq = 1;
+    public function __construct(Robot $client) { $this->client = $client; }
+    public function moveBaseLiftAndArm(StretchMobileArmCmd $cmd): array {
+        $wire = $cmd->encode();
+        if ($wire === null) return [22, []];
+        $seq = $this->nextSeq++;
+        return $this->client->submitCommandSeq($seq, $wire);
+    }
+}
+
+final class StretchWristGripperHeadClient {
+    public Robot $client;
+    public int $nextSeq = 1;
+    public function __construct(Robot $client) { $this->client = $client; }
+    public function setDexWristAndGripper(StretchDexWristGripperCmd $cmd): array {
+        $wire = $cmd->encode();
+        if ($wire === null) return [22, []];
+        $seq = $this->nextSeq++;
+        return $this->client->submitCommandSeq($seq, $wire);
+    }
+}
+
+final class StretchTelemetryClient {
+    public Robot $client;
+    public int $nextSeq = 1;
+    public function __construct(Robot $client) { $this->client = $client; }
+    public function unpackWaccStatus(StretchRobotTelemetry $cmd): array {
+        $wire = $cmd->encode();
+        if ($wire === null) return [22, []];
+        $seq = $this->nextSeq++;
+        return $this->client->submitFeedbackSeq($seq, $wire);
+    }
+}

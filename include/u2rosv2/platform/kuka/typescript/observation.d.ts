@@ -8,6 +8,8 @@ export declare const T1: 1;
 export declare const T2: 2;
 export declare const AUT: 3;
 export declare const EXT: 4;
+export declare function projectBatchObs(data: Uint8Array, reqs: Array<[number, number]>): Array<number | bigint | boolean> | null;
+
 /** Read cycle_time from the complete record. Invalid data or an invalid index returns undefined. */
 export declare function read_cycle_time(data: Uint8Array): number | undefined;
 

@@ -105,13 +105,18 @@ def source_modules(entry, entry_name, specs, platform):
     include = include_root("js")
     public = include / "universal/js/uwrosv2"
     entries = {"uwrosv2": public.with_suffix(".mjs"),
-               **{"uwrosv2/" + path.stem: path for path in sorted(public.glob("*.mjs"))}}
+               "uwrosv2.mjs": public.with_suffix(".mjs"),
+               **{"uwrosv2/" + path.stem: path for path in sorted(public.glob("*.mjs"))},
+               **{"uwrosv2/" + path.name: path for path in sorted(public.glob("*.mjs"))}}
     if platform != "generic":
         adapter = include / "platform" / platform / "js"
         for path in sorted(adapter.rglob("*.mjs")):
+            rel = path.relative_to(adapter).as_posix()
             name = path.relative_to(adapter).with_suffix("").as_posix()
             entries[f"uwrosv2/platform/{platform}/{name}"] = path
+            entries[f"uwrosv2/platform/{platform}/{rel}"] = path
         entries["uwrosv2/shared/reader.mjs"] = include / "platform/shared/reader.mjs"
+        entries["uwrosv2/shared/reader"] = include / "platform/shared/reader.mjs"
     public_count = len(entries)
     for spec in specs:
         name, separator, path = spec.partition("=")

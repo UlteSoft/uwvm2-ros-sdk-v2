@@ -1,24 +1,26 @@
-#include <uwrosv2/dobot/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x00, 0x01
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x01
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { uint8_t v = 0;
-      if (!uwrosv2_dobot_read_is_enable(buf, sz, &v) || v != 0) __builtin_trap();
-      if (uwrosv2_dobot_read_is_enable(buf, sz - 1, &v)) __builtin_trap(); }
-    { uint8_t v = 0;
-      if (!uwrosv2_dobot_read_is_connected(buf, sz, &v) || v != 1) __builtin_trap();
-      if (uwrosv2_dobot_read_is_connected(buf, sz - 1, &v)) __builtin_trap(); }
-}
+// Complete dobot Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/dobot/Robot.h>
+
 void _start(void) {
-    UWRObsDobot *obj = [UWRObsDobot create];
-    if (!obj || [UWRObsDobot sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsDobot *obsObj = [UWRObsDobot create];
+    if (!obsObj || [UWRObsDobot sampleSize] != 6u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotDobot hostVersion] != [UWRRobotDobot defaultVersion]) __builtin_trap();
+    if ([UWRRobotDobot hostProfile] != [UWRRobotDobot defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotDobot verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotDobot verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotDobot verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotDobot wireTypeCount] != 294u || [UWRRobotDobot officialRecordCount] != 294u || [UWRRobotDobot routeCount] != 1206u) __builtin_trap();
+    if ([UWRRobotDobot hasOfficialRecord:"action_msgs/msg/GoalInfo"] != 1) __builtin_trap();
+    if ([UWRRobotDobot hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoDobot hasNativeMethod:"DobotDashboard::EnableRobot"] != 1 || [UWRMujocoDobot hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotDobot verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoDobot verifyProtocol] != 1 || [UWRMujocoDobot submitBytes] != 288u) __builtin_trap();
+    if ([UWRDobotDashboardClient validateSample] != 1 || [UWRDobotDashboardClient enableAndClearErrorDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRDobotMotionMoveClient validateSample] != 1 || [UWRDobotMotionMoveClient sendMovJOrServoJDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRDobotToolIoGripperClient validateSample] != 1 || [UWRDobotToolIoGripperClient setToolDigitalOutputDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRDobotRealtimeTelemetryClient validateSample] != 1 || [UWRDobotRealtimeTelemetryClient readRobotStatusPacketDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

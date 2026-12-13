@@ -1,5 +1,6 @@
-"""Raw topic imports from uwvm_ros_v2."""
+"""Raw and Buffer-safe topic bindings for uwvm_ros_v2."""
 from _uwros_runtime import raw
+from .memory import Buffer
 
 
 def wr_topic_acknowledge(cap, memory, request, size, output, capacity, length_output):
@@ -45,6 +46,17 @@ def wr_topic_acknowledge(cap, memory, request, size, output, capacity, length_ou
     return raw('topic.acknowledge', cap, memory, request, size, output, capacity, length_output)
 
 
+def acknowledge_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('topic.acknowledge', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_topic_describe(cap, memory, request, size, output, capacity, length_output):
     """Owned node, resolved endpoint/type/direction and profile, with optional cached actual
     provider incarnation and native identity. Metadata is copied from the same retained
@@ -84,6 +96,17 @@ def wr_topic_describe(cap, memory, request, size, output, capacity, length_outpu
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('topic.describe', cap, memory, request, size, output, capacity, length_output)
+
+
+def describe_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('topic.describe', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_topic_open(cap, memory, request, size, output, capacity, length_output):
@@ -129,6 +152,17 @@ def wr_topic_open(cap, memory, request, size, output, capacity, length_output):
     return raw('topic.open', cap, memory, request, size, output, capacity, length_output)
 
 
+def open_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('topic.open', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_topic_publish(cap, memory, request, size, output, capacity, length_output):
     """Reserve and validate complete message before acceptance; acceptance is not remote delivery.
 
@@ -167,6 +201,17 @@ def wr_topic_publish(cap, memory, request, size, output, capacity, length_output
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('topic.publish', cap, memory, request, size, output, capacity, length_output)
+
+
+def publish_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('topic.publish', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_topic_release(cap, memory, request, size, output, capacity, length_output):
@@ -212,6 +257,17 @@ def wr_topic_release(cap, memory, request, size, output, capacity, length_output
     return raw('topic.release', cap, memory, request, size, output, capacity, length_output)
 
 
+def release_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('topic.release', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_topic_reserve(cap, memory, request, size, output, capacity, length_output):
     """Explicit two-phase receive: independently authorize the exact consumer endpoint, retain the
     original native record and deliver a bounded detached copy without acknowledgement.
@@ -254,6 +310,17 @@ def wr_topic_reserve(cap, memory, request, size, output, capacity, length_output
     return raw('topic.reserve', cap, memory, request, size, output, capacity, length_output)
 
 
+def reserve_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('topic.reserve', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_topic_take(cap, memory, request, size, output, capacity, length_output):
     """Receive one source record without consuming on invalid/short output.
 
@@ -289,3 +356,14 @@ def wr_topic_take(cap, memory, request, size, output, capacity, length_output):
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('topic.take', cap, memory, request, size, output, capacity, length_output)
+
+
+def take_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('topic.take', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got

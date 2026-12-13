@@ -1,5 +1,6 @@
-"""Raw event imports from uwvm_ros_v2."""
+"""Raw and Buffer-safe event bindings for uwvm_ros_v2."""
 from _uwros_runtime import raw
+from .memory import Buffer
 
 
 def wr_event_stream_close(cap, memory, request, size, output, capacity, length_output):
@@ -38,6 +39,17 @@ def wr_event_stream_close(cap, memory, request, size, output, capacity, length_o
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('event.stream.close', cap, memory, request, size, output, capacity, length_output)
+
+
+def stream_close_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('event.stream.close', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_event_stream_open(cap, memory, request, size, output, capacity, length_output):
@@ -81,6 +93,17 @@ def wr_event_stream_open(cap, memory, request, size, output, capacity, length_ou
     return raw('event.stream.open', cap, memory, request, size, output, capacity, length_output)
 
 
+def stream_open_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('event.stream.open', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_event_stream_poll(cap, memory, request, size, output, capacity, length_output):
     """Copy complete records before consumption; explicit loss and generation; bounded steady
     deadline.
@@ -119,3 +142,14 @@ def wr_event_stream_poll(cap, memory, request, size, output, capacity, length_ou
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('event.stream.poll', cap, memory, request, size, output, capacity, length_output)
+
+
+def stream_poll_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('event.stream.poll', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got

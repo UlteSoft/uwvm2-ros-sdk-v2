@@ -1,5 +1,6 @@
-"""Raw node imports from uwvm_ros_v2."""
+"""Raw and Buffer-safe node bindings for uwvm_ros_v2."""
 from _uwros_runtime import raw
+from .memory import Buffer
 
 
 def wr_node_describe(cap, memory, request, size, output, capacity, length_output):
@@ -38,6 +39,17 @@ def wr_node_describe(cap, memory, request, size, output, capacity, length_output
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('node.describe', cap, memory, request, size, output, capacity, length_output)
+
+
+def describe_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('node.describe', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_node_open(cap, memory, request, size, output, capacity, length_output):
@@ -82,3 +94,14 @@ def wr_node_open(cap, memory, request, size, output, capacity, length_output):
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('node.open', cap, memory, request, size, output, capacity, length_output)
+
+
+def open_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('node.open', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got

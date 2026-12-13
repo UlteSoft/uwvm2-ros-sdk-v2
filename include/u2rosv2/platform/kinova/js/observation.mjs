@@ -1,5 +1,5 @@
 /** Read-only projections of kortex_driver/ActuatorCyclic_Feedback. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["u32", 1, 0], // feedback_id_identifier
@@ -17,6 +17,8 @@ const fields = [
     ["u32", 1, 0], // warning_bank_a
     ["u32", 1, 0], // warning_bank_b
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
 
 /** Read feedback_id_identifier from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_feedback_id_identifier(data) {

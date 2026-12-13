@@ -1,5 +1,5 @@
 /** Read-only projections of __wasi_fdstat_t. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["u8", 1, 0], // fs_filetype
@@ -9,6 +9,8 @@ const fields = [
     ["u64", 1, 0], // fs_rights_base
     ["u64", 1, 0], // fs_rights_inheriting
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
 
 /** Read fs_filetype from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_fs_filetype(data) {

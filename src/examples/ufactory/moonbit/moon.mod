@@ -1,2 +1,2 @@
-name = "wros-sdk/ufactory-obs"
+name = "wros-sdk/ufactory-robot"
 version = "0.1.0"

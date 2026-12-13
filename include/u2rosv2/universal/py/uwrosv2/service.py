@@ -1,5 +1,6 @@
-"""Raw service imports from uwvm_ros_v2."""
+"""Raw and Buffer-safe service bindings for uwvm_ros_v2."""
 from _uwros_runtime import raw
+from .memory import Buffer
 
 
 def wr_service_abandon(cap, memory, request, size, output, capacity, length_output):
@@ -39,6 +40,17 @@ def wr_service_abandon(cap, memory, request, size, output, capacity, length_outp
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('service.abandon', cap, memory, request, size, output, capacity, length_output)
+
+
+def abandon_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('service.abandon', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_service_acknowledge(cap, memory, request, size, output, capacity, length_output):
@@ -84,6 +96,17 @@ def wr_service_acknowledge(cap, memory, request, size, output, capacity, length_
     return raw('service.acknowledge', cap, memory, request, size, output, capacity, length_output)
 
 
+def acknowledge_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('service.acknowledge', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_service_available(cap, memory, request, size, output, capacity, length_output):
     """Observe native readiness on the exact live client. Direct client grants supply
     source_capability zero. A service-observer grant requires its separately authorized
@@ -125,6 +148,17 @@ def wr_service_available(cap, memory, request, size, output, capacity, length_ou
     return raw('service.available', cap, memory, request, size, output, capacity, length_output)
 
 
+def available_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('service.available', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_service_describe(cap, memory, request, size, output, capacity, length_output):
     """Inspect the exact retained native client/server endpoint and each request/response QoS leg.
     Support/absence is explicit; profile configuration never stands in for actual getter
@@ -163,6 +197,17 @@ def wr_service_describe(cap, memory, request, size, output, capacity, length_out
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('service.describe', cap, memory, request, size, output, capacity, length_output)
+
+
+def describe_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('service.describe', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_service_open(cap, memory, request, size, output, capacity, length_output):
@@ -209,6 +254,17 @@ def wr_service_open(cap, memory, request, size, output, capacity, length_output)
     return raw('service.open', cap, memory, request, size, output, capacity, length_output)
 
 
+def open_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('service.open', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_service_release(cap, memory, request, size, output, capacity, length_output):
     """Cancel exactly the owned borrow while retaining the original record. This is not
     service-request cancellation or endpoint close. Cleanup uses pre-reserved capacity and is
@@ -250,6 +306,17 @@ def wr_service_release(cap, memory, request, size, output, capacity, length_outp
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('service.release', cap, memory, request, size, output, capacity, length_output)
+
+
+def release_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('service.release', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_service_reserve(cap, memory, request, size, output, capacity, length_output):
@@ -294,6 +361,17 @@ def wr_service_reserve(cap, memory, request, size, output, capacity, length_outp
     return raw('service.reserve', cap, memory, request, size, output, capacity, length_output)
 
 
+def reserve_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('service.reserve', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_service_respond(cap, memory, request, size, output, capacity, length_output):
     """Respond once to an exact live owned received request.
 
@@ -333,6 +411,17 @@ def wr_service_respond(cap, memory, request, size, output, capacity, length_outp
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('service.respond', cap, memory, request, size, output, capacity, length_output)
+
+
+def respond_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('service.respond', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_service_submit(cap, memory, request, size, output, capacity, length_output):
@@ -375,6 +464,17 @@ def wr_service_submit(cap, memory, request, size, output, capacity, length_outpu
     return raw('service.submit', cap, memory, request, size, output, capacity, length_output)
 
 
+def submit_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('service.submit', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_service_take(cap, memory, request, size, output, capacity, length_output):
     """Role-specific request/response atomically delivered with correlation.
 
@@ -411,3 +511,14 @@ def wr_service_take(cap, memory, request, size, output, capacity, length_output)
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('service.take', cap, memory, request, size, output, capacity, length_output)
+
+
+def take_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('service.take', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got

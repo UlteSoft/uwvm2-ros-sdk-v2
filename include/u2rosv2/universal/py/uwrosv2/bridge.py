@@ -1,5 +1,6 @@
-"""Raw bridge imports from uwvm_ros_v2."""
+"""Raw and Buffer-safe bridge bindings for uwvm_ros_v2."""
 from _uwros_runtime import raw
+from .memory import Buffer
 
 
 def wr_bridge_create(cap, memory, request, size, output, capacity, length_output):
@@ -42,6 +43,17 @@ def wr_bridge_create(cap, memory, request, size, output, capacity, length_output
     return raw('bridge.create', cap, memory, request, size, output, capacity, length_output)
 
 
+def create_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('bridge.create', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_bridge_describe(cap, memory, request, size, output, capacity, length_output):
     """Conversion/loss/QoS degradation/loop/correlation state only within scope.
 
@@ -78,6 +90,17 @@ def wr_bridge_describe(cap, memory, request, size, output, capacity, length_outp
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('bridge.describe', cap, memory, request, size, output, capacity, length_output)
+
+
+def describe_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('bridge.describe', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_bridge_start(cap, memory, request, size, output, capacity, length_output):
@@ -121,6 +144,17 @@ def wr_bridge_start(cap, memory, request, size, output, capacity, length_output)
     return raw('bridge.start', cap, memory, request, size, output, capacity, length_output)
 
 
+def start_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('bridge.start', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_bridge_stop(cap, memory, request, size, output, capacity, length_output):
     """Stop admitted direction, drain/cancel declared in profile.
 
@@ -159,3 +193,14 @@ def wr_bridge_stop(cap, memory, request, size, output, capacity, length_output):
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('bridge.stop', cap, memory, request, size, output, capacity, length_output)
+
+
+def stop_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('bridge.stop', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got

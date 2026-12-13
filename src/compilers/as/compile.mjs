@@ -49,7 +49,7 @@ if (options.debug) {
 
 const output = new Map();
 const result = await asc.main(args, {
-  readFile: name => sources.get(name) ?? null,
+  readFile: name => sources.get(name.replace(/^(?:~lib|node_modules)\/(?=uwrosv2\/)/, "")) ?? null,
   listFiles: () => [],
   writeFile: (name, data) => output.set(name, data),
 });

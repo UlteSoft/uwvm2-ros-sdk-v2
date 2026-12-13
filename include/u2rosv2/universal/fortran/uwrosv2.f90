@@ -16,3 +16,4126 @@ module uwrosv2
   integer(c_int32_t), parameter :: status_timeout = 110_c_int32_t
   integer(c_int32_t), parameter :: status_cancelled = 125_c_int32_t
 end module uwrosv2
+
+module uwrosv2_universal
+  use, intrinsic :: iso_c_binding
+  implicit none
+  integer(c_int32_t), parameter :: UWROSV2_DOMAIN_COUNT = 38_c_int32_t
+  integer(c_int32_t), parameter :: UWROSV2_OPERATION_COUNT = 163_c_int32_t
+  integer(c_int32_t), parameter :: UWROSV2_STATUS_COUNT = 12_c_int32_t
+  integer(c_int32_t), parameter :: UWROSV2_SCHEMA_COUNT = 87_c_int32_t
+  type, bind(c) :: wros_pose_t
+    real(c_double) :: pos(3), quat(4)
+  end type wros_pose_t
+  type, bind(c) :: wros_twist_t
+    real(c_double) :: linear(3), angular(3)
+  end type wros_twist_t
+  interface
+    function u2r_hl_domain_count() result(n) bind(c)
+      import c_int32_t
+      integer(c_int32_t) :: n
+    end function
+    function u2r_hl_operation_count() result(n) bind(c)
+      import c_int32_t
+      integer(c_int32_t) :: n
+    end function
+    function u2r_hl_schema_count() result(n) bind(c)
+      import c_int32_t
+      integer(c_int32_t) :: n
+    end function
+    function u2r_hl_ros1_encode_pose(pos, quat, out_b, cap) result(n) bind(c)
+      import c_double, c_int8_t, c_size_t
+      real(c_double), intent(in) :: pos(3), quat(4)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_size_t), value :: cap
+      integer(c_size_t) :: n
+    end function
+    function u2r_hl_ros1_decode_pose(buf, blen, pos, quat) result(ok) bind(c)
+      import c_double, c_int8_t, c_size_t, c_int32_t
+      integer(c_int8_t), intent(in) :: buf(*)
+      integer(c_size_t), value :: blen
+      real(c_double), intent(out) :: pos(3), quat(4)
+      integer(c_int32_t) :: ok
+    end function
+    function u2r_hl_cdr1_encode_pose(be, pos, quat, out_b, cap) result(n) bind(c)
+      import c_double, c_int8_t, c_size_t, c_int32_t
+      integer(c_int32_t), value :: be
+      real(c_double), intent(in) :: pos(3), quat(4)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_size_t), value :: cap
+      integer(c_size_t) :: n
+    end function
+    function u2r_hl_cdr1_decode_pose(buf, blen, pos, quat) result(ok) bind(c)
+      import c_double, c_int8_t, c_size_t, c_int32_t
+      integer(c_int8_t), intent(in) :: buf(*)
+      integer(c_size_t), value :: blen
+      real(c_double), intent(out) :: pos(3), quat(4)
+      integer(c_int32_t) :: ok
+    end function
+    function u2r_hl_cdr1_encode_twist(be, lin, ang, out_b, cap) result(n) bind(c)
+      import c_double, c_int8_t, c_size_t, c_int32_t
+      integer(c_int32_t), value :: be
+      real(c_double), intent(in) :: lin(3), ang(3)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_size_t), value :: cap
+      integer(c_size_t) :: n
+    end function
+    function u2r_hl_cdr1_decode_twist(buf, blen, lin, ang) result(ok) bind(c)
+      import c_double, c_int8_t, c_size_t, c_int32_t
+      integer(c_int8_t), intent(in) :: buf(*)
+      integer(c_size_t), value :: blen
+      real(c_double), intent(out) :: lin(3), ang(3)
+      integer(c_int32_t) :: ok
+    end function
+    function u2r_hl_cdr1_encode_add_two_ints_req(be, a, b, out_b, cap) result(n) bind(c)
+      import c_int64_t, c_int8_t, c_size_t, c_int32_t
+      integer(c_int32_t), value :: be
+      integer(c_int64_t), value :: a, b
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_size_t), value :: cap
+      integer(c_size_t) :: n
+    end function
+    function u2r_hl_cdr1_decode_add_two_ints_req(buf, blen, a, b) result(ok) bind(c)
+      import c_int64_t, c_int8_t, c_size_t, c_int32_t
+      integer(c_int8_t), intent(in) :: buf(*)
+      integer(c_size_t), value :: blen
+      integer(c_int64_t), intent(out) :: a, b
+      integer(c_int32_t) :: ok
+    end function
+    subroutine u2r_hl_tf2_compose(ap, aq, bp, bq, op, oq) bind(c)
+      import c_double
+      real(c_double), intent(in) :: ap(3), aq(4), bp(3), bq(4)
+      real(c_double), intent(out) :: op(3), oq(4)
+    end subroutine
+    function u2r_hl_encode_request_key(sess, seq, out_b, cap) result(n) bind(c)
+      import c_int8_t, c_int64_t, c_size_t
+      integer(c_int64_t), value :: sess, seq
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_size_t), value :: cap
+      integer(c_size_t) :: n
+    end function
+    function u2r_hl_encode_creation_receipt(k, r, s, st, ef, cd, ob, cp, wr) result(rc) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t, c_size_t
+      integer(c_int64_t), value :: k, r, s, st, ef, cd
+      integer(c_int8_t), intent(out) :: ob(*)
+      integer(c_size_t), value :: cp
+      integer(c_size_t), intent(out) :: wr
+      integer(c_int32_t) :: rc
+    end function
+    function u2r_hl_domain_op_count(name) result(cnt) bind(c)
+      import c_char, c_int32_t
+      character(kind=c_char), intent(in) :: name(*)
+      integer(c_int32_t) :: cnt
+    end function
+    function u2r_hl_schema_field_count(name) result(cnt) bind(c)
+      import c_char, c_int32_t
+      character(kind=c_char), intent(in) :: name(*)
+      integer(c_int32_t) :: cnt
+    end function
+    function uwrosv2_rec_action_cancel(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_action_cancel_set(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_action_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_action_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_action_respond(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_action_submit(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_action_take(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_artifact_abort(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_artifact_append(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_artifact_begin(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_artifact_commit(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_artifact_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_artifact_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_artifact_publish(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_artifact_read(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_artifact_receipt(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_artifact_remove(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_artifact_status(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_bridge_create(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_bridge_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_bridge_start(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_bridge_stop(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_buffer_create(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_buffer_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_buffer_read(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_buffer_seal(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_buffer_write(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_abi() result(st) bind(c)
+      import c_int32_t
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_capability_close(cap_id) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: cap_id
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_capability_open(mem, alias_b, alen, out_cap) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: alias_b(*)
+      integer(c_int64_t), value :: alen
+      integer(c_int64_t), intent(out) :: out_cap
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_capability_revoke(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_clock_create(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_clock_read(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_clock_update(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_communication_open_cancel(cap, mem, req, rlen, out_b, ocap, &
+        wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_communication_open_take(cap, mem, req, rlen, out_b, ocap, &
+        wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_context_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_context_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_context_shutdown(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_control_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_control_result(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_control_sample(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_control_stop(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_control_submit(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_device_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_device_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_device_result(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_device_stop(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_device_submit(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_diagnostic_read(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_driver_connect(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_driver_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_driver_disconnect(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_driver_result(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_driver_submit(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_event_stream_close(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_event_stream_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_event_stream_poll(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_graph_snapshot(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_graph_watch(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_guard_create(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_guard_take(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_guard_trigger(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_lifecycle_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_lifecycle_respond(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_lifecycle_state(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_lifecycle_submit(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_lifecycle_take(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_lifecycle_transitions(cap, mem, req, rlen, out_b, ocap, &
+        wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_log_emit(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_media_close(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_media_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_media_submit(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_media_take(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_model_cancel(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_model_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_model_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_model_submit(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_model_take(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_module_call_acknowledge(cap, mem, req, rlen, out_b, ocap, &
+        wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_module_call_cancel(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_module_call_respond(cap, mem, req, rlen, out_b, ocap, &
+        wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_module_call_result(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_module_call_submit(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_module_call_take(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_module_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_module_exports(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_module_group(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_module_importers(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_module_imports(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_module_permission_report(cap, mem, req, rlen, out_b, ocap, &
+        wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_node_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_node_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_parameter_declare(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_parameter_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_parameter_exists(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_parameter_get(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_parameter_list(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_parameter_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_parameter_respond(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_parameter_search(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_parameter_set(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_parameter_set_atomic(cap, mem, req, rlen, out_b, ocap, &
+        wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_parameter_take(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_parameter_undeclare(cap, mem, req, rlen, out_b, ocap, &
+        wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_permission_report(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_proposal_accept(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_proposal_capture(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_proposal_publish(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_proposal_read(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_qos_acknowledgements_wait(cap, mem, req, rlen, out_b, ocap, &
+        wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_qos_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_qos_liveliness_assert(cap, mem, req, rlen, out_b, ocap, &
+        wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_recording_append(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_recording_checkpoint(cap, mem, req, rlen, out_b, ocap, &
+        wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_recording_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_recording_stop(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_replay_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_replay_read(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_replay_seek(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_request_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_request_release(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_resource_close(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_sensor_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_sensor_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_sensor_take(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_service_abandon(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_service_acknowledge(cap, mem, req, rlen, out_b, ocap, &
+        wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_service_available(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_service_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_service_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_service_release(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_service_reserve(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_service_respond(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_service_submit(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_service_take(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_timer_cancel(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_timer_create(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_timer_reset(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_timer_take(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_topic_acknowledge(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_topic_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_topic_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_topic_publish(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_topic_release(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_topic_reserve(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_topic_take(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_transform_available(cap, mem, req, rlen, out_b, ocap, &
+        wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_transform_cancel(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_transform_clear(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_transform_lookup(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_transform_open(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_transform_publish(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_transform_submit(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_transform_take(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_transform_velocity(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_type_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_vm_describe(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_wait_acknowledge(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_wait_add(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_wait_create(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_wait_poll(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function uwrosv2_rec_wait_remove(cap, mem, req, rlen, out_b, ocap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t, c_int8_t
+      integer(c_int64_t), value :: cap, rlen, ocap
+      integer(c_int32_t), value :: mem
+      integer(c_int8_t), intent(in) :: req(*)
+      integer(c_int8_t), intent(out) :: out_b(*)
+      integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+  end interface
+  type :: wros_context_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_context_t
+  type :: wros_node_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_node_t
+  type :: wros_publisher_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_publisher_t
+  type :: wros_subscriber_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_subscriber_t
+  type :: wros_service_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_service_t
+  type :: wros_action_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_action_t
+  type :: wros_parameter_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_parameter_t
+  type :: wros_transformbuffer_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_transformbuffer_t
+  type :: wros_lifecycle_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_lifecycle_t
+  type :: wros_clock_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_clock_t
+  type :: wros_timer_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_timer_t
+  type :: wros_rate_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_rate_t
+  type :: wros_waitset_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_waitset_t
+  type :: wros_qos_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_qos_t
+  type :: wros_logger_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_logger_t
+  type :: wros_control_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_control_t
+  type :: wros_sensor_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_sensor_t
+  type :: wros_device_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_device_t
+  type :: wros_driver_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_driver_t
+  type :: wros_artifact_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_artifact_t
+  type :: wros_recording_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_recording_t
+  type :: wros_replay_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_replay_t
+  type :: wros_modulecall_t
+    integer(c_int64_t) :: cap = 0_c_int64_t
+    integer(c_int64_t) :: handle = 0_c_int64_t
+    integer(c_int64_t) :: generation = 0_c_int64_t
+    integer(c_int64_t) :: seq = 0_c_int64_t
+  end type wros_modulecall_t
+contains
+  function u2r_dom_action_cancel(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_cancel(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_action_cancel_set(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_cancel_set(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_action_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_action_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_action_respond(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_respond(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_action_submit(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_submit(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_action_take(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_take(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_artifact_abort(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_abort(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_artifact_append(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_append(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_artifact_begin(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_begin(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_artifact_commit(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_commit(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_artifact_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_artifact_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_artifact_publish(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_publish(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_artifact_read(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_read(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_artifact_receipt(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_receipt(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_artifact_remove(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_remove(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_artifact_status(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_status(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_bridge_create(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_bridge_create(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_bridge_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_bridge_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_bridge_start(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_bridge_start(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_bridge_stop(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_bridge_stop(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_buffer_create(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_buffer_create(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_buffer_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_buffer_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_buffer_read(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_buffer_read(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_buffer_seal(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_buffer_seal(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_buffer_write(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_buffer_write(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_capability_revoke(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_capability_revoke(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_clock_create(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_clock_create(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_clock_read(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_clock_read(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_clock_update(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_clock_update(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_communication_open_cancel(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_communication_open_cancel(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_communication_open_take(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_communication_open_take(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_context_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_context_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_context_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_context_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_context_shutdown(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_context_shutdown(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_control_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_control_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_control_result(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_control_result(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_control_sample(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_control_sample(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_control_stop(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_control_stop(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_control_submit(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_control_submit(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_device_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_device_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_device_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_device_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_device_result(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_device_result(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_device_stop(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_device_stop(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_device_submit(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_device_submit(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_diagnostic_read(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_diagnostic_read(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_driver_connect(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_driver_connect(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_driver_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_driver_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_driver_disconnect(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_driver_disconnect(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_driver_result(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_driver_result(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_driver_submit(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_driver_submit(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_event_stream_close(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_event_stream_close(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_event_stream_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_event_stream_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_event_stream_poll(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_event_stream_poll(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_graph_snapshot(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_graph_snapshot(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_graph_watch(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_graph_watch(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_guard_create(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_guard_create(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_guard_take(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_guard_take(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_guard_trigger(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_guard_trigger(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_lifecycle_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_lifecycle_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_lifecycle_respond(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_lifecycle_respond(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_lifecycle_state(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_lifecycle_state(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_lifecycle_submit(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_lifecycle_submit(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_lifecycle_take(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_lifecycle_take(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_lifecycle_transitions(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_lifecycle_transitions(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_log_emit(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_log_emit(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_media_close(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_media_close(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_media_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_media_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_media_submit(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_media_submit(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_media_take(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_media_take(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_model_cancel(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_model_cancel(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_model_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_model_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_model_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_model_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_model_submit(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_model_submit(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_model_take(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_model_take(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_module_call_acknowledge(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_call_acknowledge(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_module_call_cancel(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_call_cancel(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_module_call_respond(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_call_respond(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_module_call_result(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_call_result(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_module_call_submit(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_call_submit(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_module_call_take(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_call_take(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_modules_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_modules_exports(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_exports(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_modules_group(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_group(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_modules_importers(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_importers(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_modules_imports(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_imports(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_modules_permission_report(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_permission_report(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_node_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_node_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_node_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_node_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_parameter_declare(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_declare(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_parameter_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_parameter_exists(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_exists(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_parameter_get(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_get(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_parameter_list(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_list(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_parameter_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_parameter_respond(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_respond(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_parameter_search(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_search(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_parameter_set(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_set(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_parameter_set_atomic(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_set_atomic(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_parameter_take(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_take(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_parameter_undeclare(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_undeclare(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_permission_report(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_permission_report(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_proposal_accept(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_proposal_accept(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_proposal_capture(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_proposal_capture(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_proposal_publish(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_proposal_publish(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_proposal_read(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_proposal_read(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_qos_acknowledgements_wait(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_qos_acknowledgements_wait(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_qos_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_qos_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_qos_liveliness_assert(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_qos_liveliness_assert(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_recording_append(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_recording_append(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_recording_checkpoint(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_recording_checkpoint(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_recording_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_recording_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_recording_stop(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_recording_stop(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_replay_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_replay_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_replay_read(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_replay_read(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_replay_seek(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_replay_seek(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_request_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_request_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_request_release(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_request_release(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_resource_close(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_resource_close(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_sensor_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_sensor_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_sensor_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_sensor_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_sensor_take(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_sensor_take(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_service_abandon(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_abandon(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_service_acknowledge(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_acknowledge(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_service_available(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_available(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_service_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_service_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_service_release(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_release(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_service_reserve(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_reserve(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_service_respond(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_respond(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_service_submit(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_submit(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_service_take(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_take(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_timer_cancel(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_timer_cancel(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_timer_create(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_timer_create(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_timer_reset(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_timer_reset(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_timer_take(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_timer_take(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_topic_acknowledge(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_acknowledge(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_topic_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_topic_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_topic_publish(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_publish(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_topic_release(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_release(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_topic_reserve(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_reserve(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_topic_take(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_take(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_transform_available(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_available(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_transform_cancel(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_cancel(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_transform_clear(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_clear(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_transform_lookup(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_lookup(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_transform_open(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_open(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_transform_publish(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_publish(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_transform_submit(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_submit(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_transform_take(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_take(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_transform_velocity(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_velocity(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_types_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_type_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_vm_describe(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_vm_describe(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_wait_acknowledge(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_acknowledge(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_wait_add(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_add(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_wait_create(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_create(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_wait_poll(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_poll(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function u2r_dom_wait_remove(cap, req, rlen, out_b, ocap, wr) result(st)
+    integer(c_int64_t), intent(in) :: cap, rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_remove(cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_context_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_context_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_context_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_context_describe(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_context_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_context_describe(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_context_shutdown(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_context_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_context_shutdown(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_node_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_node_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_node_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_node_describe(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_node_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_node_describe(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_node_graph_snapshot(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_node_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_graph_snapshot(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_node_permission_report(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_node_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_permission_report(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_publisher_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_publisher_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_publisher_publish(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_publisher_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_publish(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_publisher_describe(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_publisher_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_describe(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_publisher_liveliness_assert(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_publisher_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_qos_liveliness_assert(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_subscriber_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_subscriber_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_subscriber_take(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_subscriber_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_take(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_subscriber_reserve(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_subscriber_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_reserve(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_subscriber_acknowledge(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_subscriber_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_acknowledge(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_subscriber_release(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_subscriber_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_release(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_subscriber_describe(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_subscriber_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_topic_describe(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_service_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_service_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_service_submit(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_service_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_submit(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_service_take(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_service_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_take(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_service_respond(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_service_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_respond(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_service_reserve(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_service_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_reserve(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_service_acknowledge(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_service_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_acknowledge(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_service_release(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_service_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_release(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_service_abandon(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_service_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_abandon(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_service_available(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_service_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_available(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_service_describe(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_service_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_service_describe(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_action_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_action_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_action_submit(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_action_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_submit(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_action_take(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_action_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_take(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_action_respond(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_action_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_respond(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_action_cancel(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_action_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_cancel(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_action_cancel_set(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_action_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_cancel_set(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_action_describe(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_action_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_action_describe(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_parameter_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_parameter_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_parameter_declare(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_parameter_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_declare(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_parameter_undeclare(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_parameter_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_undeclare(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_parameter_exists(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_parameter_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_exists(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_parameter_get(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_parameter_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_get(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_parameter_set(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_parameter_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_set(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_parameter_set_atomic(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_parameter_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_set_atomic(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_parameter_list(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_parameter_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_list(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_parameter_search(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_parameter_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_search(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_parameter_take(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_parameter_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_take(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_parameter_respond(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_parameter_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_respond(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_parameter_describe(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_parameter_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_parameter_describe(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_transformbuffer_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_transformbuffer_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_transformbuffer_publish(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_transformbuffer_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_publish(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_transformbuffer_lookup(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_transformbuffer_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_lookup(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_transformbuffer_velocity(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_transformbuffer_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_velocity(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_transformbuffer_available(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_transformbuffer_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_available(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_transformbuffer_submit(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_transformbuffer_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_submit(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_transformbuffer_take(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_transformbuffer_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_take(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_transformbuffer_cancel(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_transformbuffer_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_cancel(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_transformbuffer_clear(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_transformbuffer_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_transform_clear(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_lifecycle_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_lifecycle_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_lifecycle_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_lifecycle_state(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_lifecycle_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_lifecycle_state(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_lifecycle_transitions(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_lifecycle_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_lifecycle_transitions(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_lifecycle_submit(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_lifecycle_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_lifecycle_submit(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_lifecycle_take(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_lifecycle_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_lifecycle_take(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_lifecycle_respond(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_lifecycle_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_lifecycle_respond(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_clock_create(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_clock_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_clock_create(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_clock_read(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_clock_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_clock_read(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_clock_update(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_clock_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_clock_update(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_timer_create(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_timer_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_timer_create(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_timer_take(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_timer_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_timer_take(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_timer_reset(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_timer_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_timer_reset(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_timer_cancel(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_timer_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_timer_cancel(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_rate_create(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_rate_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_create(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_rate_add(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_rate_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_add(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_rate_poll(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_rate_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_poll(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_rate_acknowledge(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_rate_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_acknowledge(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_waitset_create(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_waitset_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_create(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_waitset_add(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_waitset_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_add(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_waitset_remove(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_waitset_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_remove(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_waitset_poll(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_waitset_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_poll(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_waitset_acknowledge(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_waitset_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_wait_acknowledge(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_qos_describe(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_qos_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_qos_describe(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_qos_liveliness_assert(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_qos_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_qos_liveliness_assert(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_qos_acknowledgements_wait(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_qos_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_qos_acknowledgements_wait(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_logger_emit(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_logger_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_log_emit(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_logger_diagnostic_read(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_logger_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_diagnostic_read(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_control_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_control_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_control_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_control_submit(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_control_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_control_submit(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_control_sample(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_control_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_control_sample(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_control_result(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_control_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_control_result(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_control_stop(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_control_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_control_stop(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_sensor_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_sensor_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_sensor_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_sensor_describe(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_sensor_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_sensor_describe(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_sensor_take(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_sensor_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_sensor_take(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_device_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_device_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_device_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_device_describe(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_device_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_device_describe(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_device_submit(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_device_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_device_submit(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_device_result(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_device_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_device_result(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_device_stop(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_device_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_device_stop(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_driver_connect(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_driver_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_driver_connect(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_driver_describe(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_driver_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_driver_describe(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_driver_submit(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_driver_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_driver_submit(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_driver_result(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_driver_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_driver_result(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_driver_disconnect(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_driver_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_driver_disconnect(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_artifact_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_artifact_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_artifact_begin(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_artifact_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_begin(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_artifact_append(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_artifact_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_append(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_artifact_commit(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_artifact_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_commit(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_artifact_publish(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_artifact_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_publish(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_artifact_read(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_artifact_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_read(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_artifact_receipt(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_artifact_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_receipt(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_artifact_status(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_artifact_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_status(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_artifact_describe(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_artifact_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_describe(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_artifact_abort(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_artifact_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_abort(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_artifact_remove(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_artifact_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_artifact_remove(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_recording_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_recording_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_recording_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_recording_append(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_recording_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_recording_append(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_recording_checkpoint(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_recording_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_recording_checkpoint(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_recording_stop(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_recording_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_recording_stop(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_replay_open(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_replay_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_replay_open(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_replay_read(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_replay_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_replay_read(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_replay_seek(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_replay_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_replay_seek(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_modulecall_submit(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_modulecall_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_call_submit(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_modulecall_take(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_modulecall_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_call_take(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_modulecall_respond(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_modulecall_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_call_respond(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_modulecall_result(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_modulecall_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_call_result(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_modulecall_acknowledge(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_modulecall_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_call_acknowledge(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+  function wros_modulecall_cancel(self, req, rlen, out_b, ocap, wr) result(st)
+    type(wros_modulecall_t), intent(in) :: self
+    integer(c_int64_t), intent(in) :: rlen, ocap
+    integer(c_int8_t), intent(in) :: req(*)
+    integer(c_int8_t), intent(out) :: out_b(*)
+    integer(c_int64_t), intent(out) :: wr
+    integer(c_int32_t) :: st
+    st = uwrosv2_rec_module_call_cancel(self%cap, 0_c_int32_t, req, rlen, out_b, ocap, wr)
+  end function
+end module uwrosv2_universal

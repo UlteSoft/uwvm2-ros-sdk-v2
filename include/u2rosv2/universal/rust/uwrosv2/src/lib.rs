@@ -7,6 +7,7 @@ mod base;
 pub use base::{Capability, Error, Resource, Result};
 pub use capability::abi;
 pub mod status;
+pub mod universal;
 pub mod wire;
 pub mod action;
 pub mod artifact;

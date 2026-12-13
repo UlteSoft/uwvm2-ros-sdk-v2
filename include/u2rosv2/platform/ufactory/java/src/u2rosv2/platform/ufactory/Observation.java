@@ -1,78 +1,141 @@
 package u2rosv2.platform.ufactory;
 public final class Observation {
     private Observation() {}
-    private static final int[][] LAYOUT = new int[][]{{4, 1, 0}, {4, 1, 0}, {4, 1, 0}, {4, 1, 0}};
-    private static long word(byte[] b, int off, int len, int w, boolean big) {
-        long res = 0L;
-        for (int i = 0; i < w; ++i) {
-            int idx = big ? (off + w - 1 - i) : (off + i);
-            res |= ((long)(b[idx] & 0xff)) << (8 * i);
+    private static final int[] LAYOUT_FLAT = new int[]{4, 1, 0, 4, 1, 0, 4, 1, 0, 4, 1, 0};
+    private static final int FIELD_COUNT = 4;
+    private static long word(byte[] b, int off, int w, boolean big) {
+        switch (w) {
+            case 1: return b[off] & 0xffL;
+            case 2: return big ? (((long)(b[off] & 0xff) << 8) | (b[off + 1] & 0xffL)) : ((b[off] & 0xffL) | ((long)(b[off + 1] & 0xff) << 8));
+            case 4: return big
+                ? (((long)(b[off] & 0xff) << 24) | ((long)(b[off + 1] & 0xff) << 16) | ((long)(b[off + 2] & 0xff) << 8) | (b[off + 3] & 0xffL))
+                : ((b[off] & 0xffL) | ((long)(b[off + 1] & 0xff) << 8) | ((long)(b[off + 2] & 0xff) << 16) | ((long)(b[off + 3] & 0xff) << 24));
+            case 8: return big
+                ? (((long)(b[off] & 0xff) << 56) | ((long)(b[off + 1] & 0xff) << 48) | ((long)(b[off + 2] & 0xff) << 40) | ((long)(b[off + 3] & 0xff) << 32) |
+                   ((long)(b[off + 4] & 0xff) << 24) | ((long)(b[off + 5] & 0xff) << 16) | ((long)(b[off + 6] & 0xff) << 8) | (b[off + 7] & 0xffL))
+                : ((b[off] & 0xffL) | ((long)(b[off + 1] & 0xff) << 8) | ((long)(b[off + 2] & 0xff) << 16) | ((long)(b[off + 3] & 0xff) << 24) |
+                   ((long)(b[off + 4] & 0xff) << 32) | ((long)(b[off + 5] & 0xff) << 40) | ((long)(b[off + 6] & 0xff) << 48) | ((long)(b[off + 7] & 0xff) << 56));
+            default: return 0L;
         }
-        return res;
     }
-    public static Long project(byte[] data, int len, int fmt, int wanted, int index) {
-        if (data == null || len < 0 || len > data.length || index < 0) return null;
+    private static boolean validUtf8(byte[] d, int off, int slen, boolean forbidNul) {
+        int i = 0;
+        while (i < slen) {
+            int b = d[off + i] & 0xff;
+            if (b < 0x80) {
+                if (forbidNul && b == 0) return false;
+                ++i;
+            } else if (b >= 0xc2 && b <= 0xdf) {
+                if (i + 2 > slen || (d[off + i + 1] & 0xc0) != 0x80) return false;
+                i += 2;
+            } else if (b >= 0xe0 && b <= 0xef) {
+                if (i + 3 > slen) return false;
+                int b1 = d[off + i + 1] & 0xff;
+                if ((b1 & 0xc0) != 0x80 || (d[off + i + 2] & 0xc0) != 0x80) return false;
+                if ((b == 0xe0 && b1 < 0xa0) || (b == 0xed && b1 >= 0xa0)) return false;
+                i += 3;
+            } else if (b >= 0xf0 && b <= 0xf4) {
+                if (i + 4 > slen) return false;
+                int b1 = d[off + i + 1] & 0xff;
+                if ((b1 & 0xc0) != 0x80 || (d[off + i + 2] & 0xc0) != 0x80 || (d[off + i + 3] & 0xc0) != 0x80) return false;
+                if ((b == 0xf0 && b1 < 0x90) || (b == 0xf4 && b1 > 0x8f)) return false;
+                i += 4;
+            } else return false;
+        }
+        return true;
+    }
+    public static boolean projectBatch(byte[] data, int len, int fmt, int[] reqsFlat, long[] results) {
+        if (data == null || reqsFlat == null || results == null || len < 0 || len > data.length) return false;
+        if ((reqsFlat.length & 1) != 0 || reqsFlat.length == 0) return false;
+        int nReqs = reqsFlat.length >>> 1;
+        if (results.length < nReqs) return false;
+        for (int q = 0; q < nReqs; ++q) {
+            if (reqsFlat[(q << 1) + 1] < 0) return false;
+        }
         boolean cdr = (fmt == 1) || (fmt == 3 && len != 32);
         boolean big = (fmt == 2);
         int prefix = 0, tail = 0;
         if (cdr) {
-            if (len < 4 || data[0] != 0 || (data[1] & 0xff) > 1 || data[2] != 0 || (data[3] & 0xff) > 3) return null;
+            if (len < 4 || data[0] != 0 || (data[1] & 0xff) > 1 || data[2] != 0 || (data[3] & 0xff) > 3) return false;
             big = (data[1] == 0); prefix = 4; tail = data[3] & 0xff;
         } else if (fmt == 2) {
-            if (len < 8 || word(data, 0, len, 8, true) != 0x4abec52f17edd11fL) return null;
+            if (len < 8 || word(data, 0, 8, true) != 0x4abec52f17edd11fL) return false;
             prefix = 8;
         }
         int bodyLen = len - prefix, off = 0, saved = 0;
-        long val = 0L; boolean found = false;
-        for (int j = 0; j < LAYOUT.length; ++j) {
-            int fw = LAYOUT[j][0], fr = LAYOUT[j][1], fk = LAYOUT[j][2], count;
+        long seenMask = 0L;
+        boolean[] seenArr = nReqs > 64 ? new boolean[nReqs] : null;
+        int matched = 0;
+        for (int j = 0; j < FIELD_COUNT; ++j) {
+            int lo = j * 3;
+            int fw = LAYOUT_FLAT[lo], fr = LAYOUT_FLAT[lo + 1], fk = LAYOUT_FLAT[lo + 2], count;
+            if (fw != 0 && fw != 1 && fw != 2 && fw != 4 && fw != 8) return false;
             if (fr > 0) count = fr;
             else if (fr == 0) {
                 int pad = cdr ? ((4 - (off & 3)) & 3) : 0;
-                if (pad > bodyLen - off) return null; off += pad;
-                if (4 > bodyLen - off) return null;
-                long c = word(data, prefix + off, len, 4, big); off += 4;
-                if (c < 0 || c > 0x7fffffffL) return null; count = (int)c;
+                if (pad > bodyLen - off) return false; off += pad;
+                if (4 > bodyLen - off) return false;
+                long c = word(data, prefix + off, 4, big); off += 4;
+                if (c < 0 || c > 0x7fffffffL) return false; count = (int)c;
             } else if (fr == -1) count = saved;
             else {
+                if (fw == 0 || fr == -32768) return false;
                 int stride = (-1 - fr) * fw;
-                if ((bodyLen - off) % stride != 0) return null;
+                if (stride <= 0 || (bodyLen - off) % stride != 0) return false;
                 count = (bodyLen - off) / fw;
             }
             if (fw == 0) {
                 for (int s = 0; s < count; ++s) {
                     int pad = cdr ? ((4 - (off & 3)) & 3) : 0;
-                    if (pad > bodyLen - off) return null; off += pad;
-                    if (4 > bodyLen - off) return null;
-                    long sl = word(data, prefix + off, len, 4, big); off += 4;
-                    if (sl < 0 || sl > bodyLen - off) return null;
+                    if (pad > bodyLen - off) return false; off += pad;
+                    if (4 > bodyLen - off) return false;
+                    long sl = word(data, prefix + off, 4, big); off += 4;
+                    if (sl < 0 || sl > bodyLen - off) return false;
                     int slen = (int)sl;
-                    if (cdr && (slen == 0 || data[prefix + off + slen - 1] != 0)) return null;
+                    if (cdr) {
+                        if (slen == 0 || data[prefix + off + slen - 1] != 0 || !validUtf8(data, prefix + off, slen - 1, true)) return false;
+                    } else if (!validUtf8(data, prefix + off, slen, false)) return false;
                     off += slen;
                 }
                 continue;
             }
             if (count == 0) continue;
             int pad = cdr ? ((fw - (off & (fw - 1))) & (fw - 1)) : 0;
-            if (pad > bodyLen - off) return null; off += pad;
-            if (count > (bodyLen - off) / fw) return null;
+            if (pad > bodyLen - off) return false; off += pad;
+            if (count > (bodyLen - off) / fw) return false;
             int baseOff = prefix + off; off += count * fw;
             if (fk == 2) {
-                long sc = word(data, baseOff, len, 4, big);
-                if (sc < 0 || sc > 0x7fffffffL) return null; saved = (int)sc;
+                if (fw != 4) return false;
+                long sc = word(data, baseOff, 4, big);
+                if (sc < 0 || sc > 0x7fffffffL) return false; saved = (int)sc;
             } else if (fk == 1) {
-                for (int k = 0; k < count * fw; ++k) if ((data[baseOff + k] & 0xff) > 1) return null;
+                for (int k = 0; k < count * fw; ++k) if ((data[baseOff + k] & 0xff) > 1) return false;
             }
-            if (j == wanted && index < count) {
-                val = word(data, baseOff + index * fw, len, fw, big); found = true;
+            for (int q = 0; q < nReqs; ++q) {
+                if (reqsFlat[q << 1] == j) {
+                    int idx = reqsFlat[(q << 1) + 1];
+                    if (idx < count) {
+                        results[q] = word(data, baseOff + idx * fw, fw, big);
+                        if (seenArr == null) {
+                            long bit = 1L << q;
+                            if ((seenMask & bit) == 0L) { seenMask |= bit; ++matched; }
+                        } else if (!seenArr[q]) { seenArr[q] = true; ++matched; }
+                    }
+                }
             }
         }
         int left = bodyLen - off, expTail = (4 - (off & 3)) & 3;
-        if (!found || (left != 0 && left != tail) || (tail != 0 && tail != expTail)) return null;
-        return Long.valueOf(val);
+        if (matched != nReqs || left != tail || (tail != 0 && tail != expTail)) return false;
+        return true;
     }
+    public static Long project(byte[] data, int len, int fmt, int wanted, int index) {
+        int[] rq = new int[]{wanted, index};
+        long[] out = new long[1];
+        return projectBatch(data, len, fmt, rq, out) ? Long.valueOf(out[0]) : null;
+    }
+    private static final byte[] SAMPLE_BYTES = new byte[]{(byte)0x01, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0xa0, (byte)0x3f, (byte)0x00, (byte)0x00, (byte)0x60, (byte)0x40};
     public static byte[] sampleFrame() {
-        return new byte[]{(byte)0x01, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x00, (byte)0xa0, (byte)0x3f, (byte)0x00, (byte)0x00, (byte)0x60, (byte)0x40};
+        return SAMPLE_BYTES.clone();
     }
     public static Long readBits_digital_1(byte[] data, int len) {
         return project(data, len, 0, 0, 0);

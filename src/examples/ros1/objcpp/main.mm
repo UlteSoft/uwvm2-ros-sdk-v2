@@ -1,20 +1,19 @@
-#include <uwrosv2/ros1/Observation.hh>
-static const volatile uint8_t sample_le[] = {
-    0x2d, 0x01, 0x00, 0x00, 0x80, 0x17, 0xb4, 0x2c
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { uint32_t v = 0;
-      if (!uwrosv2::ros1::read_data_sec(buf, sz, v) || v != 301) __builtin_trap();
-      if (uwrosv2::ros1::read_data_sec(buf, sz - 1, v)) __builtin_trap(); }
-    { uint32_t v = 0;
-      if (!uwrosv2::ros1::read_data_nsec(buf, sz, v) || v != 750000000) __builtin_trap();
-      if (uwrosv2::ros1::read_data_nsec(buf, sz - 1, v)) __builtin_trap(); }
-}
+// Complete ros1 Objective-C++ example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/ros1/Robot.hh>
+
 extern "C" void _start(void) {
-    UWRObsRos1Cpp *obj = [UWRObsRos1Cpp create];
-    if (!obj || [UWRObsRos1Cpp ready] != 1u) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    UWRObsRos1Cpp *obsObj = [UWRObsRos1Cpp create];
+    if (!obsObj || [UWRObsRos1Cpp ready] != 1u) __builtin_trap();
+    if ([UWRRobotRos1Cpp hostVersion] != [UWRRobotRos1Cpp defaultVersion]) __builtin_trap();
+    if ([UWRRobotRos1Cpp hostProfile] != [UWRRobotRos1Cpp defaultProfileId]) __builtin_trap();
+    if ([UWRRobotRos1Cpp wireTypeCount] != 1u || [UWRRobotRos1Cpp officialRecordCount] != 20u || [UWRRobotRos1Cpp routeCount] != 3u) __builtin_trap();
+    if ([UWRRobotRos1Cpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoRos1Cpp hasNativeMethod:"ros::init"] != 1 || [UWRMujocoRos1Cpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotRos1Cpp verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRRobotRos1Cpp verifyAll] != 1 || [UWRMujocoRos1Cpp verifyProtocol] != 1 || [UWRMujocoRos1Cpp submitBytes] != 288u) __builtin_trap();
+    if ([UWRRos1NodeHandleClientCpp validateRoundTrip] != 1 || [UWRRos1NodeHandleClientCpp initNodeHandleAndRateDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRRos1TopicPublisherClientCpp validateRoundTrip] != 1 || [UWRRos1TopicPublisherClientCpp publishRos1MessageDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRRos1ServiceActionClientCpp validateRoundTrip] != 1 || [UWRRos1ServiceActionClientCpp callServiceOrActionGoalDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRRos1GraphTelemetryClientCpp validateRoundTrip] != 1 || [UWRRos1GraphTelemetryClientCpp decodeRos1TimeAndStatsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

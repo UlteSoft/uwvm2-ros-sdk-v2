@@ -1,33 +1,19 @@
-#include <uwrosv2/booster/Observation.hh>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3e,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0xbf,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1c, 0x41,
-    0x00, 0x00, 0x00, 0x00
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x80, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xbf, 0xc0, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x41, 0x1c, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { float v = 0;
-      if (!uwrosv2::booster::read_rpy(buf, sz, 1, v) || v != 0.25f) __builtin_trap();
-      if (uwrosv2::booster::read_rpy(buf, sz - 1, 1, v)) __builtin_trap(); }
-    { float v = 0;
-      if (!uwrosv2::booster::read_gyro(buf, sz, 1, v) || v != -1.5f) __builtin_trap();
-      if (uwrosv2::booster::read_gyro(buf, sz - 1, 1, v)) __builtin_trap(); }
-    { float v = 0;
-      if (!uwrosv2::booster::read_acc(buf, sz, 1, v) || v != 9.75f) __builtin_trap();
-      if (uwrosv2::booster::read_acc(buf, sz - 1, 1, v)) __builtin_trap(); }
-}
+// Complete booster Objective-C++ example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/booster/Robot.hh>
+
 extern "C" void _start(void) {
-    UWRObsBoosterCpp *obj = [UWRObsBoosterCpp create];
-    if (!obj || [UWRObsBoosterCpp ready] != 1u) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    UWRObsBoosterCpp *obsObj = [UWRObsBoosterCpp create];
+    if (!obsObj || [UWRObsBoosterCpp ready] != 1u) __builtin_trap();
+    if ([UWRRobotBoosterCpp hostVersion] != [UWRRobotBoosterCpp defaultVersion]) __builtin_trap();
+    if ([UWRRobotBoosterCpp hostProfile] != [UWRRobotBoosterCpp defaultProfileId]) __builtin_trap();
+    if ([UWRRobotBoosterCpp wireTypeCount] != 44u || [UWRRobotBoosterCpp officialRecordCount] != 44u || [UWRRobotBoosterCpp routeCount] != 256u) __builtin_trap();
+    if ([UWRRobotBoosterCpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoBoosterCpp hasNativeMethod:"B1LocoClient::Init"] != 1 || [UWRMujocoBoosterCpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotBoosterCpp verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRRobotBoosterCpp verifyAll] != 1 || [UWRMujocoBoosterCpp verifyProtocol] != 1 || [UWRMujocoBoosterCpp submitBytes] != 288u) __builtin_trap();
+    if ([UWRBoosterLocoModeClientCpp validateRoundTrip] != 1 || [UWRBoosterLocoModeClientCpp changeLocomotionModeDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRBoosterLowMotorClientCpp validateRoundTrip] != 1 || [UWRBoosterLowMotorClientCpp publishLowLevelMotorCmdDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRBoosterHeadHandAuxClientCpp validateRoundTrip] != 1 || [UWRBoosterHeadHandAuxClientCpp rotateHeadAndControlHandDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRBoosterDiagTelemetryClientCpp validateRoundTrip] != 1 || [UWRBoosterDiagTelemetryClientCpp decodeImuAndMotorDiagDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

@@ -269,3 +269,7 @@ bin/packages/linux-aarch64/wrdotnet/mono-aot-cross-a56d5514db87f599cc39.tar.xz f
 /bin/packages/linux-x86_64/wrjava/java/wrjava-8e9e28d5026966782d93.tar.xz filter=lfs diff=lfs merge=lfs -text
 /bin/packages/linux-x86_64/wrpascal/p2c-8997c02fe4a58bebf504.tar.xz filter=lfs diff=lfs merge=lfs -text
 /bin/packages/wasm32-wasip1/wrlua/wrlua-5.4.9-751e8a746dbc8560f59e.tar.xz filter=lfs diff=lfs merge=lfs -text
+
+/bin/packages/wasm32-wasip1/wrruby/wrruby-4.0.0-fc1544a3dcddd504b6a7.tar.xz filter=lfs diff=lfs merge=lfs -text
+/bin/packages/wasm64-wasip1/wrruby/wrruby-4.0.0-f905a63bfaf89e5bdf23.tar.xz filter=lfs diff=lfs merge=lfs -text
+/bin/packages/wasm64_adm16-wasip1/wrruby/wrruby-4.0.0-123a7c3c266e757f2031.tar.xz filter=lfs diff=lfs merge=lfs -text

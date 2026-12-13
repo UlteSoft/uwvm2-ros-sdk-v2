@@ -26,6 +26,7 @@ Public Module UwRosV2VbObs
         Dim val As ULong = 0UL, found As Boolean = False
         For j As Integer = 0 To Layout.Length - 1
             Dim fw As Integer = Layout(j)(0), fr As Integer = Layout(j)(1), fk As Integer = Layout(j)(2), count As Integer = 0
+            If fw <> 0 AndAlso fw <> 1 AndAlso fw <> 2 AndAlso fw <> 4 AndAlso fw <> 8 Then Return False
             If fr > 0 Then
                 count = fr
             ElseIf fr = 0 Then
@@ -39,8 +40,9 @@ Public Module UwRosV2VbObs
             ElseIf fr = -1 Then
                 count = saved
             Else
+                If fw = 0 OrElse fr = -32768 Then Return False
                 Dim stride As Integer = (-1 - fr) * fw
-                If (bodyLen - off) Mod stride <> 0 Then Return False
+                If stride <= 0 OrElse (bodyLen - off) Mod stride <> 0 Then Return False
                 count = (bodyLen - off) \ fw
             End If
             If fw = 0 Then
@@ -64,6 +66,7 @@ Public Module UwRosV2VbObs
             If count > (bodyLen - off) \ fw Then Return False
             Dim baseOff As Integer = prefix + off : off += count * fw
             If fk = 2 Then
+                If fw <> 4 Then Return False
                 Dim sc As ULong = Word(data, baseOff, 4, big)
                 If sc > &H7FFFFFFFUL Then Return False
                 saved = CInt(sc)

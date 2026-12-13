@@ -27,3 +27,11 @@ pub fn read_joint_position(data: &[u8], index: usize) -> Option<f32> {
     let bits = reader::project(data, 0, LAYOUT, 2, index)?;
     Some(f32::from_bits(bits as u32))
 }
+
+#[allow(dead_code)]
+pub(crate) fn project_batch_obs(data: &[u8], reqs: &[(usize, usize)], results: &mut [u64]) -> bool {
+    reader::project_batch(data, 0, LAYOUT, reqs, results)
+}
+
+pub mod robot;
+pub use robot::*;

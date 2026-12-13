@@ -1,6 +1,6 @@
 {
   "id": "kinova",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.kinova.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -46,5 +46,182 @@
         "sha256": "d4189f71113bf8c3574df21fa1120a7d0740a3527ce017114004ac6913dd949d"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.kinova.v1",
+    "default_version": 518,
+    "default_profile_id": 1530776326,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 55,
+    "wire_type_count": 55,
+    "official_record_count": 55,
+    "official_constant_count": 22,
+    "route_count": 11489,
+    "route_sample_count": 16,
+    "feedback_route_count": 1921,
+    "command_route_count": 9568,
+    "rt_op_count": 0,
+    "native_method_count": 622,
+    "native_methods": [
+      "ethcomm.Ethernet_Communication_BroadcastSendPacket",
+      "ethcomm.Ethernet_Communication_CloseCommunication",
+      "ethcomm.Ethernet_Communication_GetActiveDevice",
+      "ethcomm.Ethernet_Communication_GetDeviceCount",
+      "ethcomm.Ethernet_Communication_GetDevices",
+      "ethcomm.Ethernet_Communication_InitCommunication",
+      "ethcomm.Ethernet_Communication_InitCommunicationEthernet",
+      "ethcomm.Ethernet_Communication_InitDataStructures",
+      "ethcomm.Ethernet_Communication_OpenRS485_Activate",
+      "ethcomm.Ethernet_Communication_OpenRS485_Read",
+      "ethcomm.Ethernet_Communication_OpenRS485_Write",
+      "ethcomm.Ethernet_Communication_ScanForNewDevice",
+      "ethcomm.Ethernet_Communication_SendPacket",
+      "ethcomm.Ethernet_Communication_SendPacketList",
+      "ethcomm.Ethernet_Communication_SetActiveDevice",
+      "ethcommand.Ethernet_ActivateCollisionAutomaticAvoidance",
+      "ethcommand.Ethernet_ActivateExtraProtectionPinchingWrist",
+      "ethcommand.Ethernet_ActivateSingularityAutomaticAvoidance",
+      "ethcommand.Ethernet_ClearErrorLog",
+      "ethcommand.Ethernet_CloseAPI",
+      "ethcommand.Ethernet_EraseAllProtectionZones",
+      "ethcommand.Ethernet_EraseAllTrajectories",
+      "ethcommand.Ethernet_GetAPIVersion",
+      "ethcommand.Ethernet_GetActualTrajectoryInfo",
+      "ethcommand.Ethernet_GetActuatorAcceleration",
+      "ethcommand.Ethernet_GetActuatorsPosition",
+      "ethcommand.Ethernet_GetAllRobotIdentity",
+      "ethcommand.Ethernet_GetAngularCommand",
+      "ethcommand.Ethernet_GetAngularCurrent",
+      "ethcommand.Ethernet_GetAngularCurrentMotor",
+      "ethcommand.Ethernet_GetAngularForce",
+      "ethcommand.Ethernet_GetAngularForceGravityFree",
+      "ethcommand.Ethernet_GetAngularPosition",
+      "ethcommand.Ethernet_GetAngularTorqueCommand",
+      "ethcommand.Ethernet_GetAngularTorqueGravityEstimation",
+      "ethcommand.Ethernet_GetAngularVelocity",
+      "ethcommand.Ethernet_GetCartesianCommand",
+      "ethcommand.Ethernet_GetCartesianForce",
+      "ethcommand.Ethernet_GetCartesianPosition",
+      "ethcommand.Ethernet_GetClientConfigurations",
+      "ethcommand.Ethernet_GetCodeVersion",
+      "ethcommand.Ethernet_GetCommandVelocity",
+      "ethcommand.Ethernet_GetControlMapping",
+      "ethcommand.Ethernet_GetControlType",
+      "ethcommand.Ethernet_GetDevValue",
+      "ethcommand.Ethernet_GetDevices",
+      "ethcommand.Ethernet_GetEndEffectorOffset",
+      "ethcommand.Ethernet_GetEthernetConfiguration",
+      "ethcommand.Ethernet_GetForcesInfo",
+      "ethcommand.Ethernet_GetGeneralInformations",
+      "ethcommand.Ethernet_GetGlobalTrajectoryInfo",
+      "ethcommand.Ethernet_GetGripperStatus",
+      "ethcommand.Ethernet_GetJoystickValue",
+      "ethcommand.Ethernet_GetPeripheralInventory",
+      "ethcommand.Ethernet_GetPositionCurrentActuators",
+      "ethcommand.Ethernet_GetProtectionZone",
+      "ethcommand.Ethernet_GetQuickStatus",
+      "ethcommand.Ethernet_GetRobotIdentity",
+      "ethcommand.Ethernet_GetSensorsInfo",
+      "ethcommand.Ethernet_GetSingularityVector",
+      "ethcommand.Ethernet_GetSpasmFilterValues",
+      "ethcommand.Ethernet_GetSystemError",
+      "ethcommand.Ethernet_GetSystemErrorCount",
+      "ethcommand.Ethernet_GetTrajectoryTorqueMode"
+    ],
+    "native_groups": [
+      "kinova_classic",
+      "kinova_cyclic",
+      "vendor_native"
+    ],
+    "official_api": {
+      "source_kind": "catalog_and_native",
+      "total_records": 55,
+      "catalog_record_count": 55,
+      "cdr_record_count": 0,
+      "total_constants": 22,
+      "total_routes": 11489,
+      "services_count": 9,
+      "actions_count": 3,
+      "native_method_count": 622,
+      "rt_op_count": 0,
+      "native_groups": [
+        "kinova_classic",
+        "kinova_cyclic",
+        "vendor_native"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "scene.xml",
+      "joint": "joint_1",
+      "actuator": "joint_1",
+      "actuation": "actuator",
+      "nq": 7,
+      "nv": 7,
+      "nu": 7,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 4,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "Kinova Kortex Gen3 / Gen3 Lite API",
+      "protocol": "Kortex UDP Cyclic + TCP Router + ROS1",
+      "dof": 7,
+      "control_hz": 1000,
+      "enums": [
+        "KORTEX_SERVO_SINGLE_LEVEL",
+        "KORTEX_SERVO_LOW_LEVEL",
+        "KORTEX_ARM_READY",
+        "KORTEX_FAULT_CLEAR",
+        "KORTEX_CTRL_POSITION",
+        "KORTEX_CTRL_TORQUE",
+        "KORTEX_GRIPPER_POSITION",
+        "KORTEX_TOOL_TWIST"
+      ],
+      "records": [
+        "KortexServoingModeCmd",
+        "KortexCyclicActuatorCmd",
+        "KortexGripperFingerCmd",
+        "KortexCyclicTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "KortexBaseConfigClient",
+          "method": "configure_servoing_and_faults",
+          "record": "KortexServoingModeCmd",
+          "route_kind": "command",
+          "upstream_api": "Kinova::Api::Base::BaseClient / ActuatorConfigClient"
+        },
+        {
+          "class": "KortexBaseCyclicClient",
+          "method": "refresh_cyclic_actuator_cmd",
+          "record": "KortexCyclicActuatorCmd",
+          "route_kind": "command",
+          "upstream_api": "Kinova::Api::BaseCyclic::BaseCyclicClient::Refresh"
+        },
+        {
+          "class": "KortexGripperClient",
+          "method": "send_gripper_command",
+          "record": "KortexGripperFingerCmd",
+          "route_kind": "command",
+          "upstream_api": "Kinova::Api::Base::SendGripperCommand"
+        },
+        {
+          "class": "KortexFeedbackTelemetryClient",
+          "method": "decode_actuator_cyclic_feedback",
+          "record": "KortexCyclicTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "kortex_driver::ActuatorCyclic_Feedback"
+        }
+      ]
+    }
   }
 }

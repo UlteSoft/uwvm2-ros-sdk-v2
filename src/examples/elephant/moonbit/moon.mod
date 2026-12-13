@@ -1,2 +1,2 @@
-name = "wros-sdk/elephant-obs"
+name = "wros-sdk/elephant-robot"
 version = "0.1.0"

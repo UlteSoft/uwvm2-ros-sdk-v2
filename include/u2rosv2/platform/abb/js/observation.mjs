@@ -1,11 +1,13 @@
 /** Read-only projections of abb_rapid_msgs/Pos. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["f32", 1, 0], // x
     ["f32", 1, 0], // y
     ["f32", 1, 0], // z
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
 
 /** Read x from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_x(data) {

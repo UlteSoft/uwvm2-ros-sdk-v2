@@ -22,16 +22,42 @@ def render_c_import_bridge(contract) -> str:
     module = contract["module"]
     lines = ["/* " + MARKER + " */", "#include <stdint.h>", ""]
     for row in contract["operations"]:
-        s = sym(row["name"])
+        name = row["name"]
+        s = sym(name)
         params = row["parameters"]
         decl = ", ".join(f"uint{p['type'][1:]}_t {p['name']}" for p in params) or "void"
         args = ", ".join(p["name"] for p in params)
         lines += [
-            f'__attribute__((import_module("{module}"), import_name("{row["name"]}")))',
+            f'__attribute__((import_module("{module}"), import_name("{name}")))',
             f"extern uint32_t uwrosv2_host_{s}({decl});",
             f"uint32_t uwrosv2_c_{s}({decl}) {{ return uwrosv2_host_{s}({args}); }}",
-            "",
         ]
+        if name == "abi":
+            lines.append("uint32_t uwrosv2_rec_abi(void) { return uwrosv2_host_abi(); }")
+        elif name == "capability.close":
+            lines.append("uint32_t uwrosv2_rec_capability_close(uint64_t id) { return uwrosv2_host_capability_close(id); }")
+        elif name == "capability.open":
+            lines += [
+                "uint32_t uwrosv2_rec_capability_open(uint32_t memory, const void *alias_ptr, uint64_t alias_len, uint64_t *out_cap) {",
+                "    uint8_t d1 = 0u;",
+                "    uint64_t cap_out = 0u;",
+                "    const void *ap = (alias_ptr && alias_len > 0u) ? alias_ptr : (alias_ptr ? alias_ptr : (const void *)&d1);",
+                "    uint64_t *cp = out_cap ? out_cap : &cap_out;",
+                "    return uwrosv2_host_capability_open(memory, (uint64_t)(uintptr_t)ap, alias_len, (uint64_t)(uintptr_t)cp);",
+                "}",
+            ]
+        elif len(params) == 7:
+            lines += [
+                f"uint32_t uwrosv2_rec_{s}(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {{",
+                "    uint8_t d1 = 0u, d2 = 0u;",
+                "    uint64_t w = 0u;",
+                "    const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);",
+                "    void *op = (out && out_cap > 0u) ? out : (out ? out : (void *)&d2);",
+                "    uint64_t *wp = written ? written : &w;",
+                f"    return uwrosv2_host_{s}(cap, memory, (uint64_t)(uintptr_t)rp, req_len, (uint64_t)(uintptr_t)op, out_cap, (uint64_t)(uintptr_t)wp);",
+                "}",
+            ]
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -55,7 +81,20 @@ def render_java_and_kotlin(contract):
     ]
     for k, v in statuses.items():
         j_lines.append(f"    public static final int STATUS_{k.upper()} = {v};")
-    j_lines.append("")
+    j_lines += [
+        "",
+        '    @Import(name = "wros_java_addr")',
+        "    public static native long addrOf(Address p);",
+        "",
+        "    public static long byteArrayAddr(byte[] buf) {",
+        "        return addrOf(Address.ofData(buf));",
+        "    }",
+        "",
+        "    public static long longArrayAddr(long[] buf) {",
+        "        return addrOf(Address.ofData(buf));",
+        "    }",
+        "",
+    ]
 
     c_bridge = [
         "/* " + MARKER + " */",
@@ -85,7 +124,7 @@ def render_java_and_kotlin(contract):
         "// " + MARKER,
         "package u2rosv2",
         "",
-        "object Universal {",
+        "object KotlinUniversal {",
     ]
     for k, v in statuses.items():
         kt_lines.append(f"    const val STATUS_{k.upper()}: Int = {v}")
@@ -196,9 +235,10 @@ def render_dotnet(contract):
     cs.append("")
     for row in ops:
         m = camel(row["name"], True)
+        s = sym(row["name"])
         ps = ", ".join(f"{'uint' if p['type'] == 'i32' else 'ulong'} a{i}" for i, p in enumerate(row["parameters"]))
         cs += [
-            f'        [DllImport("{mod}", EntryPoint = "{row["name"]}", ExactSpelling = true)]',
+            f'        [DllImport("{mod}", EntryPoint = "wros_plat_u2r_{s}", ExactSpelling = true)]',
             f"        public static extern uint {m}({ps});",
         ]
     cs += ["    }", "}", ""]
@@ -218,11 +258,12 @@ def render_dotnet(contract):
     fs.append("")
     for row in ops:
         m = camel(row["name"], False)
+        s = sym(row["name"])
         if m in ("open", "type", "module", "begin", "end", "to", "val", "let", "in", "do", "new", "lazy"):
             m += "Op"
         ps = ", ".join(f"{'uint32' if p['type'] == 'i32' else 'uint64'} a{i}" for i, p in enumerate(row["parameters"]))
         fs += [
-            f'    [<DllImport("{mod}", EntryPoint = "{row["name"]}")>]',
+            f'    [<DllImport("{mod}", EntryPoint = "wros_plat_u2r_{s}")>]',
             f"    extern uint32 {m}({ps})",
         ]
     fs.append("")
@@ -242,11 +283,12 @@ def render_dotnet(contract):
     vb.append("")
     for row in ops:
         m = camel(row["name"], True)
+        s = sym(row["name"])
         if m.lower() in ("stop", "end", "open", "close", "error", "event", "module", "property", "resume", "select", "step"):
             m += "Op"
         ps = ", ".join(f"ByVal a{i} As {'UInteger' if p['type'] == 'i32' else 'ULong'}" for i, p in enumerate(row["parameters"]))
         vb += [
-            f'        <DllImport("{mod}", EntryPoint:="{row["name"]}", ExactSpelling:=True)>',
+            f'        <DllImport("{mod}", EntryPoint:="wros_plat_u2r_{s}", ExactSpelling:=True)>',
             f"        Public Function {m}({ps}) As UInteger",
             "        End Function",
         ]
@@ -262,11 +304,58 @@ def render_native_frontends(contract):
     ops = contract["operations"]
     c_shim = render_c_import_bridge(contract)
 
-    # Objective-C++
+    # Objective-C++ (categorized 38 domain headers + Wire/Owner wrappers + Scene umbrella)
+    grouped_ops: dict[str, list[dict]] = {}
+    for row in ops:
+        grouped_ops.setdefault(row["domain"], []).append(row)
+    dom_includes = []
+    for dom in sorted(grouped_ops):
+        dcls = camel(dom, True)
+        dom_includes.append(f'#include "{dcls}.hh"')
+        hh = [
+            "// " + MARKER,
+            "#pragma once",
+            f"#include <uwrosv2/{dom}.h>",
+            f"#include <uwrosv2/{dom}.hpp>",
+            "#include <cstddef>",
+            "#include <cstdint>",
+            "",
+            f"namespace uwrosv2_objcpp {{ namespace {dom} {{",
+            f"using namespace ::uwrosv2::{dom};",
+            f"}} }} // namespace uwrosv2_objcpp::{dom}",
+            "",
+        ]
+        files[Path(f"include/u2rosv2/universal/objcpp/uwrosv2/objcpp/{dcls}.hh")] = "\n".join(hh)
+    files[Path("include/u2rosv2/universal/objcpp/uwrosv2/objcpp/Wire.hh")] = "\n".join([
+        "// " + MARKER,
+        "#pragma once",
+        "#include <uwrosv2/wire.h>",
+        "#include <uwrosv2/wire.hpp>",
+        "namespace uwrosv2_objcpp { namespace wire {",
+        "using namespace ::uwrosv2::wire;",
+        "} } // namespace uwrosv2_objcpp::wire",
+        "",
+    ])
+    files[Path("include/u2rosv2/universal/objcpp/uwrosv2/objcpp/Owner.hh")] = "\n".join([
+        "// " + MARKER,
+        "#pragma once",
+        "#include <uwrosv2/owner.hpp>",
+        "namespace uwrosv2_objcpp {",
+        "using ::uwrosv2::capability_owner;",
+        "using ::uwrosv2::resource_owner;",
+        "using CapabilityOwner = ::uwrosv2::capability_owner;",
+        "using ResourceOwner = ::uwrosv2::resource_owner;",
+        "} // namespace uwrosv2_objcpp",
+        "",
+    ])
     objcpp = [
         "// " + MARKER,
         "#pragma once",
         "#include <uwrosv2/scene.h>",
+        "#include <uwrosv2/scene.hpp>",
+        '#include "Wire.hh"',
+        '#include "Owner.hh"',
+        *dom_includes,
         "#ifdef __OBJC__",
         "#include <uwrosv2/objc/Scene.h>",
         "#endif",
@@ -277,8 +366,8 @@ def render_native_frontends(contract):
     ]
     files[Path("include/u2rosv2/universal/objcpp/uwrosv2/objcpp/Scene.hh")] = "\n".join(objcpp)
 
-    # Nim (uses Nim's {.emit.} for zero-overhead direct Wasm imports)
-    nim = ["# " + MARKER]
+    # Nim (wraps {.importc.} inside exported Nim procs so cross-module callers retain Wasm import_module attributes)
+    nim = ["# " + MARKER, '{.emit: "#include <stdint.h>".}']
     for k, v in statuses.items():
         nim.append(f"const Status{camel(k, True)}* = {v}'u32")
     nim.append("")
@@ -286,9 +375,11 @@ def render_native_frontends(contract):
         s = sym(row["name"])
         c_decl = ", ".join(f"uint{p['type'][1:]}_t a{i}" for i, p in enumerate(row["parameters"])) or "void"
         n_params = ", ".join(f"a{i}: uint{p['type'][1:]}" for i, p in enumerate(row["parameters"]))
+        c_args = ", ".join(f"a{i}" for i in range(len(row["parameters"])))
         nim += [
-            f'{{.emit: """__attribute__((import_module("{mod}"), import_name("{row["name"]}"))) uint32_t uwrosv2_nim_{s}({c_decl});""".}}',
-            f'proc wr_{s}*({n_params}): uint32 {{.importc: "uwrosv2_nim_{s}", cdecl.}}',
+            f'{{.emit: """__attribute__((import_module("{mod}"), import_name("{row["name"]}"))) extern uint32_t uwrosv2_nim_{s}({c_decl});""".}}',
+            f'proc uwrosv2_nim_raw_{s}({n_params}): uint32 {{.importc: "uwrosv2_nim_{s}", cdecl.}}',
+            f'proc wr_{s}*({n_params}): uint32 {{.cdecl.}} = uwrosv2_nim_raw_{s}({c_args})',
         ]
     nim.append("")
     files[Path("include/u2rosv2/universal/nim/uwrosv2.nim")] = "\n".join(nim)
@@ -318,6 +409,7 @@ def render_native_frontends(contract):
         f90.append(f"  integer(c_int32_t), parameter :: status_{k} = {v}_c_int32_t")
     f90 += ["end module uwrosv2", ""]
     files[Path("include/u2rosv2/universal/fortran/uwrosv2.f90")] = "\n".join(f90)
+    files[Path("include/u2rosv2/universal/fortran/uwrosv2_imports.c")] = c_shim
 
     # Odin
     odin = ["// " + MARKER, "package ros", "", f'foreign import host "{mod}"', ""]

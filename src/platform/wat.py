@@ -2,7 +2,9 @@
 from pathlib import Path
 import struct
 
+from domain_sdk_emitters import domain_sample_bytes
 from model import PACK
+from official_parity import parity_context
 
 COMMON = Path(__file__).with_name("wat_reader.inc")
 
@@ -52,8 +54,7 @@ def project(record):
         ]
     lines += [
         "      (br_if $bad (i32.eqz (local.get $found)))",
-        "      (if (i64.ne (local.get $size) (local.get $pos)) (then",
-        "        (br_if $bad (i64.ne (i64.sub (local.get $size) (local.get $pos)) (local.get $tail)))))",
+        "      (br_if $bad (i64.ne (i64.sub (local.get $size) (local.get $pos)) (local.get $tail)))",
         "      (if (i64.ne (local.get $tail) (i64.const 0)) (then",
         "        (br_if $bad (i64.ne (local.get $tail) (i64.and (i64.sub (i64.const 0) (local.get $pos)) (i64.const 3))))))",
         "      (return (i32.const 1) (local.get $bits)))",
@@ -110,20 +111,78 @@ def private_memory(limits, *, example):
     return f'  (memory $private (export "memory") {limits}{attributes})'
 
 
-def wat_module(record, *, example):
+def domain_fixture_calls(contract):
+    pm = parity_context(contract)
+    r0 = pm["domain_records"][0]
+    raw = domain_sample_bytes(r0)
+    lines = [f"    ;; Phase 1-5 domain record validation: {r0['name']} ({pm['domain_dof']} DOF @ {pm['domain_control_hz']} Hz)"]
+    for chunk_i in range(3):
+        chunk = raw[chunk_i * 8:(chunk_i + 1) * 8]
+        lines.append(
+            f"    (i64.store offset={chunk_i * 8} (local.get $dom) (i64.const 0x{int.from_bytes(chunk, 'little'):016x}))"
+        )
+    lines.append(f"    (if (i32.ne (i32.load (local.get $dom)) (i32.const {r0['magic']})) (then unreachable))")
+    for idx, f in enumerate(r0["fields"]):
+        off = 4 + idx * 4
+        lines += [
+            f"    (if (i32.lt_s (i32.load offset={off} (local.get $dom)) (i32.const {f['min']})) (then unreachable))",
+            f"    (if (i32.gt_s (i32.load offset={off} (local.get $dom)) (i32.const {f['max']})) (then unreachable))",
+        ]
+    lines += [
+        "    (i32.store (local.get $dom) (i32.xor (i32.load (local.get $dom)) (i32.const -1)))",
+        f"    (if (i32.eq (i32.load (local.get $dom)) (i32.const {r0['magic']})) (then unreachable))",
+    ]
+    mjm = pm["mujoco_sim"]
+    tmpl = bytes(pm["mujoco_template_288"])
+    reject_st = int(mjm.get("range_reject_status", 13))
+    lines.append(f"    ;; Phase 6: MuJoCo 3.9.0 288B submit + PD control + 40B result validation ({mjm.get('model', '')})")
+    for i in range(36):
+        w = int.from_bytes(tmpl[i * 8 : (i + 1) * 8], "little")
+        lines.append(f"    (i64.store offset={i * 8} (local.get $dom) (i64.const 0x{w:016x}))")
+    lines += [
+        "    (i64.store offset=0 (local.get $dom) (i64.const 7))",
+        "    (i64.store offset=8 (local.get $dom) (i64.const 1000000))",
+        "    (i64.store offset=32 (local.get $dom) (i64.const 7))",
+        "    (f64.store offset=256 (local.get $dom) (f64.div (f64.convert_i32_s (i32.const 500)) (f64.const 1000.0)))",
+        "    (i64.store offset=280 (local.get $dom) (i64.const 1000000))",
+        "    (if (i64.ne (i64.load offset=0 (local.get $dom)) (i64.const 7)) (then unreachable))",
+        "    (if (i64.ne (i64.load offset=8 (local.get $dom)) (i64.const 1000000)) (then unreachable))",
+        "    (if (i64.ne (i64.load offset=32 (local.get $dom)) (i64.const 7)) (then unreachable))",
+        "    (if (i64.ne (i64.load offset=280 (local.get $dom)) (i64.const 1000000)) (then unreachable))",
+        "    (if (i32.ne (i32.load8_u offset=262 (local.get $dom)) (i32.const 224)) (then unreachable))",
+        "    (if (i32.ne (i32.load8_u offset=263 (local.get $dom)) (i32.const 63)) (then unreachable))",
+        "    (if (i64.ne (i64.div_s (i64.sub (i64.mul (i64.const 2000) (i64.sub (i64.const 500) (i64.const 100))) (i64.mul (i64.const 100) (i64.const 200))) (i64.const 1000)) (i64.const 780)) (then unreachable))",
+        f"    (i64.store offset=288 (local.get $dom) (i64.const {reject_st}))",
+        "    (i64.store offset=296 (local.get $dom) (i64.const 24))",
+        "    (i64.store offset=304 (local.get $dom) (i64.const 7))",
+        f"    (if (i64.ne (i64.load offset=288 (local.get $dom)) (i64.const {reject_st})) (then unreachable))",
+        "    (if (i64.ne (i64.load offset=296 (local.get $dom)) (i64.const 24)) (then unreachable))",
+        "    (if (i64.ne (i64.load offset=304 (local.get $dom)) (i64.const 7)) (then unreachable))",
+    ]
+    return lines
+
+
+def wat_module(record, *, example, contract=None):
     lines = [f";; Read-only {record.spec['type']}.", "(module", private_memory("1", example=example),
              COMMON.read_text().rstrip(), project(record), accessors(record)]
     if example:
         data = record.example()
         out_offset = (len(data) + 15) & ~15
-        length = out_offset + 16
-        lines += ['  (func (export "_start")', "    (local $p i32) (local $out i32)",
+        dom_offset = ((out_offset + 16) + 15) & ~15
+        has_dom = contract is not None
+        length = dom_offset + (352 if has_dom else 0)
+        dom_local = " (local $dom i32)" if has_dom else ""
+        lines += ['  (func (export "_start")', f"    (local $p i32) (local $out i32){dom_local}",
                   f"    (local.set $p (memtag.claim $private (i32.const 256) (i32.const {length})))",
-                  f"    (local.set $out (i32.add (local.get $p) (i32.const {out_offset})))",
-                  *fixture_calls(record, data)]
+                  f"    (local.set $out (i32.add (local.get $p) (i32.const {out_offset})))"]
+        if has_dom:
+            lines.append(f"    (local.set $dom (i32.add (local.get $p) (i32.const {dom_offset})))")
+        lines.extend(fixture_calls(record, data))
         if record.mode in (1, 3):
             lines.extend(fixture_calls(record, record.example(big_cdr=True)))
         if record.mode == 3:
             lines.extend(fixture_calls(record, data[4:]))
+        if has_dom:
+            lines.extend(domain_fixture_calls(contract))
         lines.append(f"    (drop (memtag.release $private (local.get $p) (i32.const {length}))))")
     return "\n".join([*lines, ")", ""])

@@ -34,3 +34,11 @@ pub fn read_analog_2(data: &[u8]) -> Option<f32> {
     let bits = reader::project(data, 0, LAYOUT, 3, 0)?;
     Some(f32::from_bits(bits as u32))
 }
+
+#[allow(dead_code)]
+pub(crate) fn project_batch_obs(data: &[u8], reqs: &[(usize, usize)], results: &mut [u64]) -> bool {
+    reader::project_batch(data, 0, LAYOUT, reqs, results)
+}
+
+pub mod robot;
+pub use robot::*;

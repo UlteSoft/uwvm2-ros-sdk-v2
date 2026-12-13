@@ -1,5 +1,5 @@
 /** Read-only projections of aimdk_msgs/JointState. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["str", 1, 0], // name
@@ -8,6 +8,8 @@ const fields = [
     ["f64", 1, 0], // effort
     ["u16", 1, 0], // error_code
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
 
 /** Read position from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_position(data) {

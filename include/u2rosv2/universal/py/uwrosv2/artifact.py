@@ -1,5 +1,6 @@
-"""Raw artifact imports from uwvm_ros_v2."""
+"""Raw and Buffer-safe artifact bindings for uwvm_ros_v2."""
 from _uwros_runtime import raw
+from .memory import Buffer
 
 
 def wr_artifact_abort(cap, memory, request, size, output, capacity, length_output):
@@ -44,6 +45,17 @@ def wr_artifact_abort(cap, memory, request, size, output, capacity, length_outpu
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('artifact.abort', cap, memory, request, size, output, capacity, length_output)
+
+
+def abort_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('artifact.abort', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_artifact_append(cap, memory, request, size, output, capacity, length_output):
@@ -91,6 +103,17 @@ def wr_artifact_append(cap, memory, request, size, output, capacity, length_outp
     return raw('artifact.append', cap, memory, request, size, output, capacity, length_output)
 
 
+def append_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('artifact.append', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_artifact_begin(cap, memory, request, size, output, capacity, length_output):
     """Explicit cache/volatile-output only. Per-alias next-key ACK and exact last-request replay;
     full begin allocation remains charged until abort/remove. Publication is immutable session
@@ -133,6 +156,17 @@ def wr_artifact_begin(cap, memory, request, size, output, capacity, length_outpu
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('artifact.begin', cap, memory, request, size, output, capacity, length_output)
+
+
+def begin_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('artifact.begin', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_artifact_commit(cap, memory, request, size, output, capacity, length_output):
@@ -179,6 +213,17 @@ def wr_artifact_commit(cap, memory, request, size, output, capacity, length_outp
     return raw('artifact.commit', cap, memory, request, size, output, capacity, length_output)
 
 
+def commit_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('artifact.commit', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_artifact_describe(cap, memory, request, size, output, capacity, length_output):
     """64-byte approved metadata: four LE words then raw32 SHA256. Purpose codes1 package,2
     configuration,3 calibration,4 map,5 model-weights. No source path or FD.
@@ -219,6 +264,17 @@ def wr_artifact_describe(cap, memory, request, size, output, capacity, length_ou
     return raw('artifact.describe', cap, memory, request, size, output, capacity, length_output)
 
 
+def describe_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('artifact.describe', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_artifact_open(cap, memory, request, size, output, capacity, length_output):
     """Exact positive deployment generation and 32 raw SHA256 bytes; sealed-input binding only.
     Roll back unpublished handles on failed delivery. No output-store read binding.
@@ -257,6 +313,17 @@ def wr_artifact_open(cap, memory, request, size, output, capacity, length_output
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('artifact.open', cap, memory, request, size, output, capacity, length_output)
+
+
+def open_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('artifact.open', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_artifact_publish(cap, memory, request, size, output, capacity, length_output):
@@ -305,6 +372,17 @@ def wr_artifact_publish(cap, memory, request, size, output, capacity, length_out
     return raw('artifact.publish', cap, memory, request, size, output, capacity, length_output)
 
 
+def publish_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('artifact.publish', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_artifact_read(cap, memory, request, size, output, capacity, length_output):
     """Bounded requested bytes from immutable handle and offset; raw output, EOF short read, no
     cursor. Exact read action; requested bytes cannot exceed configured transfer or output
@@ -344,6 +422,17 @@ def wr_artifact_read(cap, memory, request, size, output, capacity, length_output
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
     return raw('artifact.read', cap, memory, request, size, output, capacity, length_output)
+
+
+def read_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('artifact.read', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
 
 
 def wr_artifact_receipt(cap, memory, request, size, output, capacity, length_output):
@@ -390,6 +479,17 @@ def wr_artifact_receipt(cap, memory, request, size, output, capacity, length_out
     return raw('artifact.receipt', cap, memory, request, size, output, capacity, length_output)
 
 
+def receipt_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('artifact.receipt', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_artifact_remove(cap, memory, request, size, output, capacity, length_output):
     """Explicit cache/volatile-output only. Per-alias next-key ACK and exact last-request replay;
     full begin allocation remains charged until abort/remove. Publication is immutable session
@@ -434,6 +534,17 @@ def wr_artifact_remove(cap, memory, request, size, output, capacity, length_outp
     return raw('artifact.remove', cap, memory, request, size, output, capacity, length_output)
 
 
+def remove_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('artifact.remove', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got
+
+
 def wr_artifact_status(cap, memory, request, size, output, capacity, length_output):
     """Explicit cache/volatile-output only. Per-alias next-key ACK and exact last-request replay;
     full begin allocation remains charged until abort/remove. Publication is immutable session
@@ -476,3 +587,14 @@ def wr_artifact_status(cap, memory, request, size, output, capacity, length_outp
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
     return raw('artifact.status', cap, memory, request, size, output, capacity, length_output)
+
+
+def status_record(cap, req=b'', *, capacity=512, memory=0):
+    s_bytes = bytes(req) if req is not None else b''
+    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
+    d_cap = max(0, int(capacity))
+    d_buf = Buffer(d_cap if d_cap > 0 else 1)
+    w_buf = Buffer(8)
+    st = raw('artifact.status', int(cap), int(memory), s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+    got = w_buf.word(0)
+    return st, (bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''), got

@@ -1,20 +1,19 @@
-#include <uwrosv2/pal/Observation.hh>
-static const volatile uint8_t sample_le[] = {
-    0x03, 0x00, 0x00, 0x87, 0x42
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { int8_t v = 0;
-      if (!uwrosv2::pal::read_charge_state(buf, sz, v) || v != 3) __builtin_trap();
-      if (uwrosv2::pal::read_charge_state(buf, sz - 1, v)) __builtin_trap(); }
-    { float v = 0;
-      if (!uwrosv2::pal::read_battery_percentage(buf, sz, v) || v != 67.5f) __builtin_trap();
-      if (uwrosv2::pal::read_battery_percentage(buf, sz - 1, v)) __builtin_trap(); }
-}
+// Complete pal Objective-C++ example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/pal/Robot.hh>
+
 extern "C" void _start(void) {
-    UWRObsPalCpp *obj = [UWRObsPalCpp create];
-    if (!obj || [UWRObsPalCpp ready] != 1u) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    UWRObsPalCpp *obsObj = [UWRObsPalCpp create];
+    if (!obsObj || [UWRObsPalCpp ready] != 1u) __builtin_trap();
+    if ([UWRRobotPalCpp hostVersion] != [UWRRobotPalCpp defaultVersion]) __builtin_trap();
+    if ([UWRRobotPalCpp hostProfile] != [UWRRobotPalCpp defaultProfileId]) __builtin_trap();
+    if ([UWRRobotPalCpp wireTypeCount] != 1u || [UWRRobotPalCpp officialRecordCount] != 18u || [UWRRobotPalCpp routeCount] != 6u) __builtin_trap();
+    if ([UWRRobotPalCpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoPalCpp hasNativeMethod:"PlayMotionClient::sendGoal"] != 1 || [UWRMujocoPalCpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotPalCpp verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRRobotPalCpp verifyAll] != 1 || [UWRMujocoPalCpp verifyProtocol] != 1 || [UWRMujocoPalCpp submitBytes] != 288u) __builtin_trap();
+    if ([UWRPalMotionManagerClientCpp validateRoundTrip] != 1 || [UWRPalMotionManagerClientCpp executePlayMotionPresetDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRPalWholeBodyTrajClientCpp validateRoundTrip] != 1 || [UWRPalWholeBodyTrajClientCpp sendTorsoAndArmGoalDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRPalGripperTtsClientCpp validateRoundTrip] != 1 || [UWRPalGripperTtsClientCpp commandGripperAndTtsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRPalDiagnosticsClientCpp validateRoundTrip] != 1 || [UWRPalDiagnosticsClientCpp readBatteryAndDiagnosticsDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

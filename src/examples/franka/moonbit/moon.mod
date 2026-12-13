@@ -1,2 +1,2 @@
-name = "wros-sdk/franka-obs"
+name = "wros-sdk/franka-robot"
 version = "0.1.0"

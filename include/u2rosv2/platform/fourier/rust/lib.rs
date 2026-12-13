@@ -47,3 +47,11 @@ pub fn read_rf_touch(data: &[u8]) -> Option<f64> {
     let bits = reader::project(data, 2, LAYOUT, 8, 0)?;
     Some(f64::from_bits(bits))
 }
+
+#[allow(dead_code)]
+pub(crate) fn project_batch_obs(data: &[u8], reqs: &[(usize, usize)], results: &mut [u64]) -> bool {
+    reader::project_batch(data, 2, LAYOUT, reqs, results)
+}
+
+pub mod robot;
+pub use robot::*;

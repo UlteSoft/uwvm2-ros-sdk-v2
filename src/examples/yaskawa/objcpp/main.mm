@@ -1,34 +1,19 @@
-#include <uwrosv2/yaskawa/Observation.hh>
-static const volatile uint8_t sample_le[] = {
-    0x00, 0x01, 0x00, 0x00, 0x03, 0x04, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00,
-    0x66, 0x72, 0x61, 0x6d, 0x65, 0x00, 0x00, 0x00, 0xfe, 0xff, 0xff, 0xff,
-    0xff, 0xff, 0xff, 0xff, 0xe8, 0x03, 0x00, 0x00
-};
-static const volatile uint8_t sample_be[] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x03, 0x00, 0x00, 0x00, 0x06,
-    0x66, 0x72, 0x61, 0x6d, 0x65, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xfe,
-    0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x03, 0xe8
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { uint32_t v = 0;
-      if (!uwrosv2::yaskawa::read_number(buf, sz, v) || v != 1027) __builtin_trap();
-      if (uwrosv2::yaskawa::read_number(buf, sz - 1, v)) __builtin_trap(); }
-    { int32_t v = 0;
-      if (!uwrosv2::yaskawa::read_sub_code(buf, sz, v) || v != -2) __builtin_trap();
-      if (uwrosv2::yaskawa::read_sub_code(buf, sz - 1, v)) __builtin_trap(); }
-    { int32_t v = 0;
-      if (!uwrosv2::yaskawa::read_datetime_sec(buf, sz, v) || v != -1) __builtin_trap();
-      if (uwrosv2::yaskawa::read_datetime_sec(buf, sz - 1, v)) __builtin_trap(); }
-    { uint32_t v = 0;
-      if (!uwrosv2::yaskawa::read_datetime_nanosec(buf, sz, v) || v != 1000) __builtin_trap();
-      if (uwrosv2::yaskawa::read_datetime_nanosec(buf, sz - 1, v)) __builtin_trap(); }
-}
+// Complete yaskawa Objective-C++ example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/yaskawa/Robot.hh>
+
 extern "C" void _start(void) {
-    UWRObsYaskawaCpp *obj = [UWRObsYaskawaCpp create];
-    if (!obj || [UWRObsYaskawaCpp ready] != 1u) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    check_buf(sample_be, sizeof sample_be);
-    [obj dispose];
+    UWRObsYaskawaCpp *obsObj = [UWRObsYaskawaCpp create];
+    if (!obsObj || [UWRObsYaskawaCpp ready] != 1u) __builtin_trap();
+    if ([UWRRobotYaskawaCpp hostVersion] != [UWRRobotYaskawaCpp defaultVersion]) __builtin_trap();
+    if ([UWRRobotYaskawaCpp hostProfile] != [UWRRobotYaskawaCpp defaultProfileId]) __builtin_trap();
+    if ([UWRRobotYaskawaCpp wireTypeCount] != 1u || [UWRRobotYaskawaCpp officialRecordCount] != 19u || [UWRRobotYaskawaCpp routeCount] != 3u) __builtin_trap();
+    if ([UWRRobotYaskawaCpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoYaskawaCpp hasNativeMethod:"MotoRos2::Init"] != 1 || [UWRMujocoYaskawaCpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotYaskawaCpp verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRRobotYaskawaCpp verifyAll] != 1 || [UWRMujocoYaskawaCpp verifyProtocol] != 1 || [UWRMujocoYaskawaCpp submitBytes] != 288u) __builtin_trap();
+    if ([UWRMotoRos2ServoModeClientCpp validateRoundTrip] != 1 || [UWRMotoRos2ServoModeClientCpp startTrajectoryModeDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRMotoRos2TrajQueueClientCpp validateRoundTrip] != 1 || [UWRMotoRos2TrajQueueClientCpp sendJointTrajectoryPointDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRMotoRos2IoRegisterClientCpp validateRoundTrip] != 1 || [UWRMotoRos2IoRegisterClientCpp writeSingleIoAddressDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRMotoRos2StatusTelemetryClientCpp validateRoundTrip] != 1 || [UWRMotoRos2StatusTelemetryClientCpp decodeErrorInfoAndStatusDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }

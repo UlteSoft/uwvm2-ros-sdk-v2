@@ -1,6 +1,6 @@
 {
   "id": "nvidia",
-  "module": "uwvm_ros_v2",
+  "module": "uwvm_ros_v2.platform_extension.nvidia.v1",
   "abi_major": 2,
   "capabilities": [],
   "observation": {
@@ -46,5 +46,134 @@
         "sha256": "dc5a01ddde3aecffee21eb24974fe77cc969f873218a2b1811aa0ac8a456b8bd"
       }
     ]
+  },
+  "extension": {
+    "module": "uwvm_ros_v2.platform_extension.nvidia.v1",
+    "default_version": 196864,
+    "default_profile_id": 4155559655,
+    "has_profile": true,
+    "has_rt": false,
+    "encode_fn": "wire.encode",
+    "decode_fn": "wire.decode",
+    "profile_count": 1,
+    "wire_type_count": 1,
+    "official_record_count": 19,
+    "official_constant_count": 13,
+    "route_count": 3,
+    "route_sample_count": 3,
+    "feedback_route_count": 1,
+    "command_route_count": 2,
+    "rt_op_count": 0,
+    "native_method_count": 16,
+    "native_methods": [
+      "NovaNode::OnConfigure",
+      "NovaNode::OnActivate",
+      "CorrelatedTimestampDriver::Publish",
+      "EncoderTicksNode::PublishTicks",
+      "HawkDriverNode::StartStream",
+      "LidarDriverNode::StartScan",
+      "SegwayRmpNode::SendCmdVel",
+      "SegwayRmpNode::GetOdometry",
+      "SegwayRmpNode::GetBatteryState",
+      "NovaPreflightChecker::RunAll",
+      "NovaDiagAggregator::Collect",
+      "PtpClockSync::CheckOffset",
+      "NovaNode::OnDeactivate",
+      "SegwayRmpNode::ResetOdometry",
+      "CorrelatedTimestampDriver::Sync",
+      "PtpClockSync::GetClockState"
+    ],
+    "native_groups": [
+      "isaac_ros_nova_interfaces",
+      "isaac_ros_nova",
+      "isaac_ros_segway_rmp"
+    ],
+    "official_api": {
+      "source_kind": "official_vendor_and_ros_specs",
+      "total_records": 19,
+      "catalog_record_count": 19,
+      "cdr_record_count": 0,
+      "total_constants": 13,
+      "total_routes": 3,
+      "services_count": 2,
+      "actions_count": 0,
+      "native_method_count": 16,
+      "rt_op_count": 0,
+      "native_groups": [
+        "isaac_ros_nova_interfaces",
+        "isaac_ros_nova",
+        "isaac_ros_segway_rmp"
+      ]
+    },
+    "agp_paging": {
+      "magic": "AGP\\1",
+      "header_bytes": 24
+    },
+    "mujoco_sim": {
+      "model": "nv_ant.xml",
+      "joint": "hip_4",
+      "actuator": "",
+      "actuation": "actuator",
+      "nq": 15,
+      "nv": 14,
+      "nu": 8,
+      "direct_steps": 128,
+      "direct_final_pos_urad": 264915,
+      "submit_bytes": 288,
+      "result_bytes": 40,
+      "range_reject_status": 13
+    },
+    "domain_sdk": {
+      "vendor_sdk": "NVIDIA Nova Isaac Platform SDK (Carter / Nova Orin)",
+      "protocol": "ROS2 DDS XCDR1 + NITROS",
+      "dof": 4,
+      "control_hz": 100,
+      "enums": [
+        "NOVA_STATE_UNCONFIGURED",
+        "NOVA_STATE_ACTIVE",
+        "NOVA_NAV_TELEOP",
+        "NOVA_NAV_AUTONOMOUS",
+        "NOVA_HAWK_SYNC_ON",
+        "NOVA_LIDAR_XT32",
+        "NOVA_CORRELATE_OK",
+        "NOVA_FAULT_NONE"
+      ],
+      "records": [
+        "NovaLifecycleModeCmd",
+        "NovaChassisNavCmd",
+        "NovaSensorSyncCmd",
+        "NovaHealthTelemetry"
+      ],
+      "subsystems": [
+        {
+          "class": "NovaSystemLifecycleClient",
+          "method": "activate_nova_manager",
+          "record": "NovaLifecycleModeCmd",
+          "route_kind": "command",
+          "upstream_api": "nova_preflight_checker / isaac_ros_nova"
+        },
+        {
+          "class": "NovaOdometryNavClient",
+          "method": "send_carter_twist_command",
+          "record": "NovaChassisNavCmd",
+          "route_kind": "command",
+          "upstream_api": "isaac_ros_segway_rmp / nav2_controller"
+        },
+        {
+          "class": "NovaHawkSensorSyncClient",
+          "method": "configure_hawk_ptp_sync",
+          "record": "NovaSensorSyncCmd",
+          "route_kind": "command",
+          "upstream_api": "isaac_ros_nova::CorrelatedTimestampDriver"
+        },
+        {
+          "class": "NovaHealthTelemetryClient",
+          "method": "decode_encoder_ticks",
+          "record": "NovaHealthTelemetry",
+          "route_kind": "feedback",
+          "upstream_api": "isaac_ros_nova_interfaces::msg::EncoderTicks"
+        }
+      ]
+    }
   }
 }

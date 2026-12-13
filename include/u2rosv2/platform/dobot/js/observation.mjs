@@ -1,10 +1,12 @@
 /** Read-only projections of dobot_msgs_v4/RobotStatus. */
-import { project } from "../../shared/reader.mjs";
+import { project, projectBatch } from "../../shared/reader.mjs";
 
 const fields = [
     ["bool", 1, 1], // is_enable
     ["bool", 1, 1], // is_connected
 ];
+
+export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
 
 /** Read is_enable from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_is_enable(data) {

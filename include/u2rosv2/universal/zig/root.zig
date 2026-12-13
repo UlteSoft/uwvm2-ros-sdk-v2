@@ -22,6 +22,9 @@ pub const Status = struct {
     pub const cancelled: u32 = 125;
 };
 
+/// Universal high-level u2rosv2 facades, LE wire codecs, ROS 1 / XCDRv1 codecs, and TF2 SE(3) composition.
+pub const universal = @import("universal.zig");
+
 /// Registered operations in the `action` domain.
 pub const action = @import("domains/action.zig");
 /// Registered operations in the `artifact` domain.

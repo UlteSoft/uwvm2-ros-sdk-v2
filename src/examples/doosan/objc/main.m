@@ -1,26 +1,26 @@
-#include <uwrosv2/doosan/Observation.h>
-static const volatile uint8_t sample_le[] = {
-    0x02, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0xf9, 0xff, 0xff, 0xff,
-    0x06, 0x00, 0x00, 0x00, 0x6a, 0x6f, 0x69, 0x6e, 0x74, 0x30, 0x06, 0x00,
-    0x00, 0x00, 0x6a, 0x6f, 0x69, 0x6e, 0x74, 0x31, 0x06, 0x00, 0x00, 0x00,
-    0x6a, 0x6f, 0x69, 0x6e, 0x74, 0x32
-};
-static void check_buf(const volatile uint8_t *src, size_t sz) {
-    uint8_t buf[sizeof sample_le];
-    for (size_t i = 0; i < sz; ++i) buf[i] = src[i];
-    { int32_t v = 0;
-      if (!uwrosv2_doosan_read_level(buf, sz, &v) || v != 2) __builtin_trap();
-      if (uwrosv2_doosan_read_level(buf, sz - 1, &v)) __builtin_trap(); }
-    { int32_t v = 0;
-      if (!uwrosv2_doosan_read_group(buf, sz, &v) || v != 3) __builtin_trap();
-      if (uwrosv2_doosan_read_group(buf, sz - 1, &v)) __builtin_trap(); }
-    { int32_t v = 0;
-      if (!uwrosv2_doosan_read_index(buf, sz, &v) || v != -7) __builtin_trap();
-      if (uwrosv2_doosan_read_index(buf, sz - 1, &v)) __builtin_trap(); }
-}
+// Complete doosan Objective-C example testing ObservationRecord, DriverEnvelope, and RobotClient.
+#include <uwrosv2/doosan/Robot.h>
+
 void _start(void) {
-    UWRObsDoosan *obj = [UWRObsDoosan create];
-    if (!obj || [UWRObsDoosan sampleSize] != sizeof sample_le) __builtin_trap();
-    check_buf(sample_le, sizeof sample_le);
-    [obj dispose];
+    // Step 1: Allocate runtime-managed observation instance.
+    UWRObsDoosan *obsObj = [UWRObsDoosan create];
+    if (!obsObj || [UWRObsDoosan sampleSize] != 42u) __builtin_trap();
+    // Step 2: Check host extension version and active profile.
+    if ([UWRRobotDoosan hostVersion] != [UWRRobotDoosan defaultVersion]) __builtin_trap();
+    if ([UWRRobotDoosan hostProfile] != [UWRRobotDoosan defaultProfileId]) __builtin_trap();
+    // Step 3: Verify observation decode/encode round-trip, DriverEnvelope, wire transcoding, parity & AGP\1.
+    if ([UWRRobotDoosan verifyObservationRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotDoosan verifyDriverEnvelope] != 1) __builtin_trap();
+    if ([UWRRobotDoosan verifyWireRoundTrip] != 1) __builtin_trap();
+    if ([UWRRobotDoosan wireTypeCount] != 356u || [UWRRobotDoosan officialRecordCount] != 356u || [UWRRobotDoosan routeCount] != 3854u) __builtin_trap();
+    if ([UWRRobotDoosan hasOfficialRecord:"action_msgs/msg/GoalInfo"] != 1) __builtin_trap();
+    if ([UWRRobotDoosan hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRMujocoDoosan hasNativeMethod:"c/CheckNewFlange"] != 1 || [UWRMujocoDoosan hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
+    if ([UWRRobotDoosan verifyAgpPaging] != 1) __builtin_trap();
+    if ([UWRMujocoDoosan verifyProtocol] != 1 || [UWRMujocoDoosan submitBytes] != 288u) __builtin_trap();
+    if ([UWRDoosanAccessControlClient validateSample] != 1 || [UWRDoosanAccessControlClient requestAccessAndModeDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRDoosanRtMotionClient validateSample] != 1 || [UWRDoosanRtMotionClient sendRtServoJointDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRDoosanForceComplianceClient validateSample] != 1 || [UWRDoosanForceComplianceClient configureTaskComplianceDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    if ([UWRDoosanMonitoringTelemetryClient validateSample] != 1 || [UWRDoosanMonitoringTelemetryClient pollMonitoringAndAlarmDefault:UINT64_C(0)] == 0u) __builtin_trap();
+    [obsObj dispose];
 }
