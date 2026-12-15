@@ -169,7 +169,15 @@ def link(sdk, output, platform, *, project=None, entry=None, sources=(), names=(
         unwind = ["-lunwind"] if profile.exceptions == "eh" else []
         flags += ["-I" + str(config), "-I" + str(runtime / "upstream/Include"), "-I" + str(work)]
         flags += ["-g"] if debug else ["-Wl,--strip-debug"]
-        subprocess.run([*command, *flags, HERE / "entry.c", "permissions.c", "sources.S", library,
+        units = []
+        session = RECIPE_ROOT / "platform/robot_state"
+        if platform == "robot_state":
+            if shared or names:
+                raise ValueError("robot_state requires a static application without extra ROS operations")
+            flags += ["-DWROS_ROBOT_STATE", "-ffp-contract=off"]
+            units = [session / "session.c", session / "projection.c",
+                     RECIPE_ROOT / "include/u2rosv2/platform/robot_state/py/guest.c"]
+        subprocess.run([*command, *flags, HERE / "entry.c", "permissions.c", "sources.S", *units, library,
                         *wrappers, *LIBS, *unwind, *memory, "-Wl,-z,stack-size=8388608",
                         "-Wl,--threads=1", "-o", artifact], cwd=work, env=env, check=True)
         data = artifact.read_bytes()
@@ -180,10 +188,16 @@ def link(sdk, output, platform, *, project=None, entry=None, sources=(), names=(
         suffix = "_wasm64" if profile.address_bits == 64 else ""
         types = wasip1.signatures(profile.address_bits)
         fields = {name + suffix: name for name in wasip1.allowed(shared, profile.threads)}
+        session_api = set()
+        if units:
+            import runpy
+            session_api = runpy.run_path(str(session / "runtime_imports.py"))["session_imports"](imports)
         actual, wasi = set(), set()
         for row in imports:
             module, name = row["module"], row["name"]
             if profile.threads and (module, name) == ("env", "memory") and row["kind"] == 2:
+                continue
+            if (module, name) in session_api:
                 continue
             if (module, name) in addresses:
                 selection = addresses[module, name]

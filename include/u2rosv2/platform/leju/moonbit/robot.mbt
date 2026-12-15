@@ -284,6 +284,13 @@ pub fn KuavoPhaseLifecycleClient::change_gait_phase_and_arm_mode(self : KuavoPha
     }
   }
 }
+pub fn KuavoPhaseLifecycleClient::change_gait_phase_and_arm_mode_submit(self : KuavoPhaseLifecycleClient, cmd : KuavoPhaseModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.change_gait_phase_and_arm_mode(cmd) {
+    None => (22, [])
+    Some(req) => transport("leju.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct KuavoWholeBodyMotionClient {
   mut next_seq : UInt64
@@ -297,6 +304,13 @@ pub fn KuavoWholeBodyMotionClient::publish_whole_body_cmd(self : KuavoWholeBodyM
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn KuavoWholeBodyMotionClient::publish_whole_body_cmd_submit(self : KuavoWholeBodyMotionClient, cmd : KuavoWholeBodyJointCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.publish_whole_body_cmd(cmd) {
+    None => (22, [])
+    Some(req) => transport("leju.command.submit", capability, memory_index, req)
   }
 }
 
@@ -314,6 +328,13 @@ pub fn KuavoDexHandHeadClient::control_dex_hand_and_head(self : KuavoDexHandHead
     }
   }
 }
+pub fn KuavoDexHandHeadClient::control_dex_hand_and_head_submit(self : KuavoDexHandHeadClient, cmd : KuavoDexHandHeadCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.control_dex_hand_and_head(cmd) {
+    None => (22, [])
+    Some(req) => transport("leju.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct KuavoHumanoidTelemetryClient {
   mut next_seq : UInt64
@@ -327,6 +348,13 @@ pub fn KuavoHumanoidTelemetryClient::read_battery_and_sensors(self : KuavoHumano
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn KuavoHumanoidTelemetryClient::read_battery_and_sensors_submit(self : KuavoHumanoidTelemetryClient, cmd : KuavoHumanoidTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.read_battery_and_sensors(cmd) {
+    None => (22, [])
+    Some(req) => transport("leju.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -449,3 +477,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

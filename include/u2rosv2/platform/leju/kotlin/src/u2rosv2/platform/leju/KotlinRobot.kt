@@ -3,6 +3,7 @@ package u2rosv2.platform.leju
 class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     private val inner = Robot.RobotClient(memoryIndex, capability)
     val lastStatus: Int get() = inner.lastStatus
+    val lastWritten: Int get() = inner.lastWritten
     val wireTypeCount: Int get() = Robot.WIRE_TYPE_COUNT
     val profileCount: Int get() = Robot.PROFILE_COUNT
     val officialRecordCount: Int get() = Robot.OFFICIAL_RECORD_COUNT
@@ -31,6 +32,22 @@ class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     fun profile(): Int = inner.profile()
     fun encodeWire(typeId: Int, bigEndian: Boolean, src: ByteArray, dst: ByteArray): Int = inner.encodeWire(typeId, bigEndian, src, dst)
     fun decodeWire(typeId: Int, rmwBuffer: Boolean, src: ByteArray, dst: ByteArray): Int = inner.decodeWire(typeId, rmwBuffer, src, dst)
+    fun encodeWireAt(selector: Long, request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawEncode(selector, memoryIndex, request, size, output, capacity, written)
+    fun decodeWireAt(selector: Long, request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawDecode(selector, memoryIndex, request, size, output, capacity, written)
+    fun feedbackSubmitAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawFeedbackSubmit(capability, memoryIndex, request, size, output, capacity, written)
+    fun feedbackTakeAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawFeedbackTake(capability, memoryIndex, request, size, output, capacity, written)
+    fun commandSubmitAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawCommandSubmit(capability, memoryIndex, request, size, output, capacity, written)
+    fun commandResultAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawCommandResult(capability, memoryIndex, request, size, output, capacity, written)
+    fun feedbackSubmitIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.feedbackSubmitIo(req, dst)
+    fun feedbackTakeIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.feedbackTakeIo(req, dst)
+    fun commandSubmitIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.commandSubmitIo(req, dst)
+    fun commandResultIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.commandResultIo(req, dst)
     fun feedbackSubmit(req: ByteArray, dst: ByteArray): Int = inner.feedbackSubmit(req, dst)
     fun feedbackTake(req: ByteArray, dst: ByteArray): Int = inner.feedbackTake(req, dst)
     fun commandSubmit(req: ByteArray, dst: ByteArray): Int = inner.commandSubmit(req, dst)
@@ -38,6 +55,8 @@ class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     fun sampleObservation(): Robot.ObservationRecord = Robot.ObservationRecord.sample()
     fun decodeObservation(data: ByteArray): Robot.ObservationRecord? = Robot.ObservationRecord.decode(data)
     fun encodeObservation(rec: Robot.ObservationRecord, out: ByteArray): Int = rec.encode(out)
+    fun submitCommandSeqIo(seq: Long, payload: ByteArray, dst: ByteArray): Robot.IoResult = inner.submitCommandSeqIo(seq, payload, dst)
+    fun submitFeedbackSeqIo(seq: Long, payload: ByteArray, dst: ByteArray): Robot.IoResult = inner.submitFeedbackSeqIo(seq, payload, dst)
     fun submitCommandSeq(seq: Long, payload: ByteArray, dst: ByteArray): Int = inner.submitCommandSeq(seq, payload, dst)
     fun submitFeedbackSeq(seq: Long, payload: ByteArray, dst: ByteArray): Int = inner.submitFeedbackSeq(seq, payload, dst)
     fun encodeObservationWire(rec: Robot.ObservationRecord, typeId: Int, bigEndian: Boolean, dst: ByteArray): Int = inner.encodeObservationWire(rec, typeId, bigEndian, dst)
@@ -58,23 +77,27 @@ class KotlinKuavoPhaseLifecycleClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.KuavoPhaseLifecycleClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun changeGaitPhaseAndArmModeIo(cmd: Robot.KuavoPhaseModeCmd, dst: ByteArray): Robot.IoResult = inner.changeGaitPhaseAndArmModeIo(cmd, dst)
     fun changeGaitPhaseAndArmMode(cmd: Robot.KuavoPhaseModeCmd, dst: ByteArray): Int = inner.changeGaitPhaseAndArmMode(cmd, dst)
 }
 class KotlinKuavoWholeBodyMotionClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.KuavoWholeBodyMotionClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun publishWholeBodyCmdIo(cmd: Robot.KuavoWholeBodyJointCmd, dst: ByteArray): Robot.IoResult = inner.publishWholeBodyCmdIo(cmd, dst)
     fun publishWholeBodyCmd(cmd: Robot.KuavoWholeBodyJointCmd, dst: ByteArray): Int = inner.publishWholeBodyCmd(cmd, dst)
 }
 class KotlinKuavoDexHandHeadClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.KuavoDexHandHeadClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun controlDexHandAndHeadIo(cmd: Robot.KuavoDexHandHeadCmd, dst: ByteArray): Robot.IoResult = inner.controlDexHandAndHeadIo(cmd, dst)
     fun controlDexHandAndHead(cmd: Robot.KuavoDexHandHeadCmd, dst: ByteArray): Int = inner.controlDexHandAndHead(cmd, dst)
 }
 class KotlinKuavoHumanoidTelemetryClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.KuavoHumanoidTelemetryClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun readBatteryAndSensorsIo(cmd: Robot.KuavoHumanoidTelemetry, dst: ByteArray): Robot.IoResult = inner.readBatteryAndSensorsIo(cmd, dst)
     fun readBatteryAndSensors(cmd: Robot.KuavoHumanoidTelemetry, dst: ByteArray): Int = inner.readBatteryAndSensors(cmd, dst)
 }

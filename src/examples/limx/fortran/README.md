@@ -1,15 +1,17 @@
 # `limx` / `fortran` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `limx` (`limx`)
 - **Vendor Domain SDK / Protocol**: `LimX Dynamics Tron1 / PointFoot C++ & ROS2 SDK` (`UDP LowLevel + ROS1/ROS2`, `12` DOF @ `1000` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.limx.v1` (`v65536` / profile `1313700722`)
 - **Profiles**: `limxsdk-ros2@1.0.0` (`3293243281`), `limxsdk@1.0.0` (`1313700722`)
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`1` registered wire types)
-- **Official API 100% Parity**: `18` official records, `13` official constants, `6` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `18` official records, `13` official constants, `6` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `xml/robot.xml` (`actuator`, `nq=13 nv=12 nu=6`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `limxsdk::msg::perception_msgs::HeightEstimateResult` (fields: `estimate_height` (`f64`), `header_seq` (`u32`))

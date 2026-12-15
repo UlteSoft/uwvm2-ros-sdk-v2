@@ -45,6 +45,11 @@ public final class Observation {
         return true;
     }
     public static boolean projectBatch(byte[] data, int len, int fmt, int[] reqsFlat, long[] results) {
+        return projectBatch(data, len, fmt, reqsFlat, results, null);
+    }
+
+    static boolean projectBatch(byte[] data, int len, int fmt, int[] reqsFlat, long[] results, int[] positions) {
+        if (positions != null && (reqsFlat == null || positions.length < reqsFlat.length / 2)) return false;
         if (data == null || reqsFlat == null || results == null || len < 0 || len > data.length) return false;
         if ((reqsFlat.length & 1) != 0 || reqsFlat.length == 0) return false;
         int nReqs = reqsFlat.length >>> 1;
@@ -116,6 +121,7 @@ public final class Observation {
                     int idx = reqsFlat[(q << 1) + 1];
                     if (idx < count) {
                         results[q] = word(data, baseOff + idx * fw, fw, big);
+                        if (positions != null) positions[q] = baseOff + idx * fw;
                         if (seenArr == null) {
                             long bit = 1L << q;
                             if ((seenMask & bit) == 0L) { seenMask |= bit; ++matched; }

@@ -9,7 +9,7 @@ const fields = [
     ["f64", 2, 0], // commanded_acceleration
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 1, fields, reqs, positions); }
 
 /** Read position from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_position(data, index) {

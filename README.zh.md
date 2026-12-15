@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-WROS SDK v2 把用户工程编译为在 uwvm2-ros 中运行的 Core Wasm。安装器按固定的 SDK 提交、Linux 用户态 ABI、语言和平台选择所需文件。[语言进度](document/zh/language-coverage.md) · [平台进度](platform/README.zh.md)
+WROS SDK v2 把用户工程编译为在 uwvm2-ros 中运行的 Core Wasm。安装器按固定的 SDK 提交、Linux 用户态 ABI、语言和平台选择所需文件。[语言进度](document/zh/language-coverage.md) · [平台进度](platform/README.zh.md) · [ROS 多内存调用](document/zh/ros-memory.md)
 
 ## 从当前 main 安装
 

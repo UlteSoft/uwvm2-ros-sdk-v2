@@ -14,6 +14,11 @@
 #include <stdlib.h>
 #include "ruby_library.inc"
 
+#ifdef WROS_ROBOT_STATE
+#include "../../../platform/robot_state/projection.c"
+#include "../../../platform/robot_state/session.c"
+#include "../../../include/u2rosv2/platform/robot_state/ruby/guest.c"
+#endif
 extern void wrruby_project_read(void *, uint32_t offset, uint32_t count);
 
 static uint32_t read_word(uint32_t *offset)
@@ -122,6 +127,9 @@ int main(int argc, char **argv)
     fputs("mruby: failed to allocate interpreter\n", stderr);
     return EXIT_FAILURE;
   }
+#ifdef WROS_ROBOT_STATE
+  if (!mrb->exc) wros_guest_init(mrb);
+#endif
   if (!mrb->exc) {
     struct arguments command = {argc, argv};
     mrb_bool failed = FALSE;

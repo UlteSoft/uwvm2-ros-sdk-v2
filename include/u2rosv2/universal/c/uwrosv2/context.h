@@ -102,6 +102,10 @@ uint32_t uwrosv2_raw_context_open(uint64_t cap, uint32_t memory, uint64_t reques
 UWROSV2_C_LINK UWROSV2_C_IMPORT("context.shutdown")
 uint32_t uwrosv2_raw_context_shutdown(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) UWROSV2_C_NOEXCEPT;
 
+static inline uint32_t uwrosv2_context_describe_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_context_describe(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke context.describe with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_context_describe_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -113,6 +117,10 @@ static inline uwrosv2_transfer uwrosv2_context_describe_record(
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
 }
 
+static inline uint32_t uwrosv2_context_open_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_context_open(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke context.open with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_context_open_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -122,6 +130,10 @@ static inline uwrosv2_transfer uwrosv2_context_open_record(
     uint32_t code = uwrosv2_raw_context_open(cap.id, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_context_shutdown_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_context_shutdown(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke context.shutdown with an encoded request and caller-owned result storage in guest memory zero. */

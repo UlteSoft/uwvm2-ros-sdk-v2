@@ -80,21 +80,25 @@
 
 @interface UWRPalMotionManagerClientCpp : UWRObject
 + (uint32_t)executePlayMotionPresetDefault:(uint64_t)capability;
++ (uint32_t)executePlayMotionPreset:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRPalWholeBodyTrajClientCpp : UWRObject
 + (uint32_t)sendTorsoAndArmGoalDefault:(uint64_t)capability;
++ (uint32_t)sendTorsoAndArmGoal:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRPalGripperTtsClientCpp : UWRObject
 + (uint32_t)commandGripperAndTtsDefault:(uint64_t)capability;
++ (uint32_t)commandGripperAndTts:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRPalDiagnosticsClientCpp : UWRObject
 + (uint32_t)readBatteryAndDiagnosticsDefault:(uint64_t)capability;
++ (uint32_t)readBatteryAndDiagnostics:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -114,6 +118,20 @@
     uwrosv2::pal::PalPlayMotionModeCmd cmd = uwrosv2::pal::PalPlayMotionModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.execute_play_motion_preset(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)executePlayMotionPreset:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::pal::RobotClient c(0u, capability);
+    uwrosv2::pal::PalPlayMotionModeCmd cmd = uwrosv2::pal::PalPlayMotionModeCmd::sample();
+    cmd.motion_preset_code = f5[0];
+    cmd.skip_planning_bit = f5[1];
+    cmd.controller_slot_idx = f5[2];
+    cmd.activate_ctrl_bit = f5[3];
+    cmd.watchdog_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::pal::PalPlayMotionModeCmd s = uwrosv2::pal::PalPlayMotionModeCmd::sample();
@@ -135,6 +153,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_torso_and_arm_goal(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendTorsoAndArmGoal:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::pal::RobotClient c(0u, capability);
+    uwrosv2::pal::PalWholeBodyJointCmd cmd = uwrosv2::pal::PalWholeBodyJointCmd::sample();
+    cmd.group_idx = f5[0];
+    cmd.joint_idx = f5[1];
+    cmd.torso_lift_mm = f5[2];
+    cmd.arm_q_mrad = f5[3];
+    cmd.base_vx_mm_s = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::pal::PalWholeBodyJointCmd s = uwrosv2::pal::PalWholeBodyJointCmd::sample();
     uwrosv2::pal::PalWholeBodyJointCmd d;
@@ -155,6 +187,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.command_gripper_and_tts(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)commandGripperAndTts:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::pal::RobotClient c(0u, capability);
+    uwrosv2::pal::PalGripperSpeechCmd cmd = uwrosv2::pal::PalGripperSpeechCmd::sample();
+    cmd.gripper_op_code = f5[0];
+    cmd.finger_gap_um = f5[1];
+    cmd.effort_mn = f5[2];
+    cmd.tts_phrase_id = f5[3];
+    cmd.head_tilt_mrad = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::pal::PalGripperSpeechCmd s = uwrosv2::pal::PalGripperSpeechCmd::sample();
     uwrosv2::pal::PalGripperSpeechCmd d;
@@ -174,6 +220,20 @@
     uwrosv2::pal::PalControllerTelemetry cmd = uwrosv2::pal::PalControllerTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.read_battery_and_diagnostics(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)readBatteryAndDiagnostics:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::pal::RobotClient c(0u, capability);
+    uwrosv2::pal::PalControllerTelemetry cmd = uwrosv2::pal::PalControllerTelemetry::sample();
+    cmd.charge_level_code = f5[0];
+    cmd.batt_voltage_mv = f5[1];
+    cmd.torso_meas_mm = f5[2];
+    cmd.arm_meas_mrad = f5[3];
+    cmd.estop_active_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::pal::PalControllerTelemetry s = uwrosv2::pal::PalControllerTelemetry::sample();

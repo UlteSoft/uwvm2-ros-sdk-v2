@@ -335,4 +335,28 @@ uint32_t uwrosv2_raw_module_call_take(uint64_t cap, uint32_t memory, uint64_t re
 
 } // namespace raw
 
+UWROSV2_CPP_NODISCARD inline uint32_t acknowledge_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_module_call_acknowledge(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t cancel_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_module_call_cancel(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t respond_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_module_call_respond(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t result_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_module_call_result(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t submit_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_module_call_submit(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t take_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_module_call_take(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 } } // namespace uwrosv2::module_call

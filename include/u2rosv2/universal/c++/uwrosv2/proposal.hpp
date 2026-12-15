@@ -145,6 +145,10 @@ uint32_t uwrosv2_raw_proposal_read(uint64_t cap, uint32_t memory, uint64_t reque
 
 } // namespace raw
 
+UWROSV2_CPP_NODISCARD inline uint32_t accept_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_proposal_accept(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke proposal.accept with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer accept_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -152,6 +156,10 @@ UWROSV2_CPP_NODISCARD inline transfer accept_record(capability_handle cap, input
     const uint32_t code = raw::uwrosv2_raw_proposal_accept(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t capture_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_proposal_capture(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke proposal.capture with an encoded request and caller-owned result storage in guest memory zero. */
@@ -163,6 +171,10 @@ UWROSV2_CPP_NODISCARD inline transfer capture_record(capability_handle cap, inpu
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t publish_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_proposal_publish(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke proposal.publish with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer publish_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -170,6 +182,10 @@ UWROSV2_CPP_NODISCARD inline transfer publish_record(capability_handle cap, inpu
     const uint32_t code = raw::uwrosv2_raw_proposal_publish(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t read_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_proposal_read(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke proposal.read with an encoded request and caller-owned result storage in guest memory zero. */

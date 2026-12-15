@@ -45,6 +45,7 @@ const _outBuf8 = new Uint8Array(8);
 export declare function wr_artifact_abort(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function abortRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_artifact_abort(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -92,6 +93,7 @@ export function abortRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Ar
 export declare function wr_artifact_append(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function appendRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_artifact_append(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -138,6 +140,7 @@ export function appendRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8A
 export declare function wr_artifact_begin(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function beginRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_artifact_begin(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -184,6 +187,7 @@ export function beginRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Ar
 export declare function wr_artifact_commit(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function commitRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_artifact_commit(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -227,6 +231,7 @@ export function commitRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8A
 export declare function wr_artifact_describe(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function describeRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_artifact_describe(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -269,6 +274,7 @@ export function describeRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint
 export declare function wr_artifact_open(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function openRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_artifact_open(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -316,6 +322,7 @@ export function openRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Arr
 export declare function wr_artifact_publish(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function publishRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_artifact_publish(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -360,6 +367,7 @@ export function publishRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8
 export declare function wr_artifact_read(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function readRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_artifact_read(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -405,6 +413,7 @@ export function readRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Arr
 export declare function wr_artifact_receipt(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function receiptRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_artifact_receipt(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -451,6 +460,7 @@ export function receiptRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8
 export declare function wr_artifact_remove(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function removeRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_artifact_remove(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -496,6 +506,7 @@ export function removeRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8A
 export declare function wr_artifact_status(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function statusRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_artifact_status(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));

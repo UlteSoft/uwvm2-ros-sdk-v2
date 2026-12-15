@@ -248,7 +248,7 @@ module wros_platform_robot
       integer(c_int32_t) :: ok
     end function
     ! Subsystem MyCobotPowerServoClient: MyCobot::power_on / set_fresh_mode
-    function wros_plat_my_cobot_power_servo_client_power_on_and_enable_fresh_mode(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_my_cobot_power_servo_client_power_on_and_e_05ee07ae6d(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_my_cobot_power_servo_client_power_on_and_enable_fresh_mode")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -281,7 +281,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem MyCobotStatusTelemetryClient: myarm_communication::MyArmPumpStatus
-    function wros_plat_my_cobot_status_telemetry_client_decode_pump_and_servo_state(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_my_cobot_status_telemetry_client_decode_pu_72df87520d(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_my_cobot_status_telemetry_client_decode_pump_and_servo_state")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -289,6 +289,42 @@ module wros_platform_robot
       integer(c_int8_t), intent(out) :: dst(*)
       integer(c_size_t), value :: dcap
       integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_encode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_decode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_take_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_result_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
       integer(c_int32_t) :: st
     end function
   end interface

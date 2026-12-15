@@ -4,6 +4,10 @@ import socket
 import threading
 import time
 def remaining(deadline):
+    if deadline == (1 << 63) - 1:
+        return None
+    if deadline > (1 << 63) - 1:
+        raise ValueError("deadline outside the signed clock domain")
     seconds=(deadline-time.monotonic_ns())/1e9
     if seconds<=0:raise TimeoutError('KUKA endpoint deadline')
     return seconds

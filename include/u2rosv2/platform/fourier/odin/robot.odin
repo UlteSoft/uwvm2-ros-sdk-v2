@@ -294,6 +294,9 @@ foreign plat_ext {
 }
 
 ObservationRecord :: struct {
+    wire: [2048]u8,
+    positions: [5]int,
+    wire_len: int,
     timestamp: i64,
     q: f64,
     q_dot: f64,
@@ -313,72 +316,85 @@ observation_sample :: proc() -> ObservationRecord {
 
 observation_decode :: proc(data: []u8) -> (ObservationRecord, bool) {
     rec: ObservationRecord
-    v_timestamp, ok_timestamp := read_timestamp(data)
+    if len(data) > len(rec.wire) do return rec, false
+    rec.wire_len = copy(rec.wire[:], data)
+    v_timestamp, ok_timestamp := read_timestamp(data, &rec.positions[0])
     if !ok_timestamp do return rec, false
     rec.timestamp = v_timestamp
-    v_q, ok_q := read_q(data, 1)
+    v_q, ok_q := read_q(data, 1, &rec.positions[1])
     if !ok_q do return rec, false
     rec.q = v_q
-    v_q_dot, ok_q_dot := read_q_dot(data, 1)
+    v_q_dot, ok_q_dot := read_q_dot(data, 1, &rec.positions[2])
     if !ok_q_dot do return rec, false
     rec.q_dot = v_q_dot
-    v_lf_touch, ok_lf_touch := read_lf_touch(data)
+    v_lf_touch, ok_lf_touch := read_lf_touch(data, &rec.positions[3])
     if !ok_lf_touch do return rec, false
     rec.lf_touch = v_lf_touch
-    v_rf_touch, ok_rf_touch := read_rf_touch(data)
+    v_rf_touch, ok_rf_touch := read_rf_touch(data, &rec.positions[4])
     if !ok_rf_touch do return rec, false
     rec.rf_touch = v_rf_touch
     return rec, true
 }
 
 observation_encode :: proc(rec: ObservationRecord, out: []u8) -> (int, bool) {
-    if len(out) < len(SAMPLE_FRAME) do return 0, false
-    for i := 0; i < len(SAMPLE_FRAME); i += 1 do out[i] = SAMPLE_FRAME[i]
-    out[8] = u8((u64(rec.timestamp) >> uint(56)) & 0xff)
-    out[9] = u8((u64(rec.timestamp) >> uint(48)) & 0xff)
-    out[10] = u8((u64(rec.timestamp) >> uint(40)) & 0xff)
-    out[11] = u8((u64(rec.timestamp) >> uint(32)) & 0xff)
-    out[12] = u8((u64(rec.timestamp) >> uint(24)) & 0xff)
-    out[13] = u8((u64(rec.timestamp) >> uint(16)) & 0xff)
-    out[14] = u8((u64(rec.timestamp) >> uint(8)) & 0xff)
-    out[15] = u8((u64(rec.timestamp) >> uint(0)) & 0xff)
+    size := rec.wire_len if rec.wire_len != 0 else len(SAMPLE_FRAME)
+    if size < 0 || size > len(rec.wire) || len(out) < size do return 0, false
+    for i in 0..<size do out[i] = rec.wire[i] if rec.wire_len != 0 else SAMPLE_FRAME[i]
+    at0 := rec.positions[0] if rec.wire_len != 0 else 8
+    if at0 < 0 || at0 > size - 8 do return 0, false
+    out[at0 + 0] = u8((u64(rec.timestamp) >> uint(56)) & 0xff)
+    out[at0 + 1] = u8((u64(rec.timestamp) >> uint(48)) & 0xff)
+    out[at0 + 2] = u8((u64(rec.timestamp) >> uint(40)) & 0xff)
+    out[at0 + 3] = u8((u64(rec.timestamp) >> uint(32)) & 0xff)
+    out[at0 + 4] = u8((u64(rec.timestamp) >> uint(24)) & 0xff)
+    out[at0 + 5] = u8((u64(rec.timestamp) >> uint(16)) & 0xff)
+    out[at0 + 6] = u8((u64(rec.timestamp) >> uint(8)) & 0xff)
+    out[at0 + 7] = u8((u64(rec.timestamp) >> uint(0)) & 0xff)
+    at1 := rec.positions[1] if rec.wire_len != 0 else 28
+    if at1 < 0 || at1 > size - 8 do return 0, false
     b_q := transmute(u64)rec.q
-    out[28] = u8((b_q >> uint(56)) & 0xff)
-    out[29] = u8((b_q >> uint(48)) & 0xff)
-    out[30] = u8((b_q >> uint(40)) & 0xff)
-    out[31] = u8((b_q >> uint(32)) & 0xff)
-    out[32] = u8((b_q >> uint(24)) & 0xff)
-    out[33] = u8((b_q >> uint(16)) & 0xff)
-    out[34] = u8((b_q >> uint(8)) & 0xff)
-    out[35] = u8((b_q >> uint(0)) & 0xff)
+    out[at1 + 0] = u8((b_q >> uint(56)) & 0xff)
+    out[at1 + 1] = u8((b_q >> uint(48)) & 0xff)
+    out[at1 + 2] = u8((b_q >> uint(40)) & 0xff)
+    out[at1 + 3] = u8((b_q >> uint(32)) & 0xff)
+    out[at1 + 4] = u8((b_q >> uint(24)) & 0xff)
+    out[at1 + 5] = u8((b_q >> uint(16)) & 0xff)
+    out[at1 + 6] = u8((b_q >> uint(8)) & 0xff)
+    out[at1 + 7] = u8((b_q >> uint(0)) & 0xff)
+    at2 := rec.positions[2] if rec.wire_len != 0 else 44
+    if at2 < 0 || at2 > size - 8 do return 0, false
     b_q_dot := transmute(u64)rec.q_dot
-    out[44] = u8((b_q_dot >> uint(56)) & 0xff)
-    out[45] = u8((b_q_dot >> uint(48)) & 0xff)
-    out[46] = u8((b_q_dot >> uint(40)) & 0xff)
-    out[47] = u8((b_q_dot >> uint(32)) & 0xff)
-    out[48] = u8((b_q_dot >> uint(24)) & 0xff)
-    out[49] = u8((b_q_dot >> uint(16)) & 0xff)
-    out[50] = u8((b_q_dot >> uint(8)) & 0xff)
-    out[51] = u8((b_q_dot >> uint(0)) & 0xff)
+    out[at2 + 0] = u8((b_q_dot >> uint(56)) & 0xff)
+    out[at2 + 1] = u8((b_q_dot >> uint(48)) & 0xff)
+    out[at2 + 2] = u8((b_q_dot >> uint(40)) & 0xff)
+    out[at2 + 3] = u8((b_q_dot >> uint(32)) & 0xff)
+    out[at2 + 4] = u8((b_q_dot >> uint(24)) & 0xff)
+    out[at2 + 5] = u8((b_q_dot >> uint(16)) & 0xff)
+    out[at2 + 6] = u8((b_q_dot >> uint(8)) & 0xff)
+    out[at2 + 7] = u8((b_q_dot >> uint(0)) & 0xff)
+    at3 := rec.positions[3] if rec.wire_len != 0 else 132
+    if at3 < 0 || at3 > size - 8 do return 0, false
     b_lf_touch := transmute(u64)rec.lf_touch
-    out[132] = u8((b_lf_touch >> uint(56)) & 0xff)
-    out[133] = u8((b_lf_touch >> uint(48)) & 0xff)
-    out[134] = u8((b_lf_touch >> uint(40)) & 0xff)
-    out[135] = u8((b_lf_touch >> uint(32)) & 0xff)
-    out[136] = u8((b_lf_touch >> uint(24)) & 0xff)
-    out[137] = u8((b_lf_touch >> uint(16)) & 0xff)
-    out[138] = u8((b_lf_touch >> uint(8)) & 0xff)
-    out[139] = u8((b_lf_touch >> uint(0)) & 0xff)
+    out[at3 + 0] = u8((b_lf_touch >> uint(56)) & 0xff)
+    out[at3 + 1] = u8((b_lf_touch >> uint(48)) & 0xff)
+    out[at3 + 2] = u8((b_lf_touch >> uint(40)) & 0xff)
+    out[at3 + 3] = u8((b_lf_touch >> uint(32)) & 0xff)
+    out[at3 + 4] = u8((b_lf_touch >> uint(24)) & 0xff)
+    out[at3 + 5] = u8((b_lf_touch >> uint(16)) & 0xff)
+    out[at3 + 6] = u8((b_lf_touch >> uint(8)) & 0xff)
+    out[at3 + 7] = u8((b_lf_touch >> uint(0)) & 0xff)
+    at4 := rec.positions[4] if rec.wire_len != 0 else 140
+    if at4 < 0 || at4 > size - 8 do return 0, false
     b_rf_touch := transmute(u64)rec.rf_touch
-    out[140] = u8((b_rf_touch >> uint(56)) & 0xff)
-    out[141] = u8((b_rf_touch >> uint(48)) & 0xff)
-    out[142] = u8((b_rf_touch >> uint(40)) & 0xff)
-    out[143] = u8((b_rf_touch >> uint(32)) & 0xff)
-    out[144] = u8((b_rf_touch >> uint(24)) & 0xff)
-    out[145] = u8((b_rf_touch >> uint(16)) & 0xff)
-    out[146] = u8((b_rf_touch >> uint(8)) & 0xff)
-    out[147] = u8((b_rf_touch >> uint(0)) & 0xff)
-    return len(SAMPLE_FRAME), true
+    out[at4 + 0] = u8((b_rf_touch >> uint(56)) & 0xff)
+    out[at4 + 1] = u8((b_rf_touch >> uint(48)) & 0xff)
+    out[at4 + 2] = u8((b_rf_touch >> uint(40)) & 0xff)
+    out[at4 + 3] = u8((b_rf_touch >> uint(32)) & 0xff)
+    out[at4 + 4] = u8((b_rf_touch >> uint(24)) & 0xff)
+    out[at4 + 5] = u8((b_rf_touch >> uint(16)) & 0xff)
+    out[at4 + 6] = u8((b_rf_touch >> uint(8)) & 0xff)
+    out[at4 + 7] = u8((b_rf_touch >> uint(0)) & 0xff)
+    return size, true
 }
 
 driver_encode_command :: proc(sequence: u64, payload: []u8, out: []u8) -> (int, bool) {
@@ -418,6 +434,7 @@ client_encode_wire :: proc(c: RobotClient, type_id: u32, big_endian: bool, src: 
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
     sel := u64(type_id) | (BIG_ENDIAN_CDR_FLAG if big_endian else u64(0))
+    if c.memory_index != 0 do return 0, 22
     st := host_encode(sel, c.memory_index, sp, u64(len(src)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -428,6 +445,7 @@ client_decode_wire :: proc(c: RobotClient, type_id: u32, rmw_buffer: bool, src: 
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
     sel := u64(type_id) | (RMW_BUFFER_FLAG if rmw_buffer else u64(0))
+    if c.memory_index != 0 do return 0, 22
     st := host_decode(sel, c.memory_index, sp, u64(len(src)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -437,6 +455,7 @@ client_feedback_submit :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u3
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_feedback_submit(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -446,6 +465,7 @@ client_feedback_take :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u32)
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_feedback_take(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -455,6 +475,7 @@ client_command_submit :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u32
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_command_submit(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -464,6 +485,7 @@ client_command_result :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u32
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_command_result(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -483,7 +505,7 @@ client_submit_feedback_seq :: proc(c: RobotClient, seq: u64, payload: []u8, dst:
 }
 
 client_encode_observation_wire :: proc(c: RobotClient, rec: ObservationRecord, type_id: u32, big_endian: bool, dst: []u8) -> (int, u32) {
-    raw: [len(SAMPLE_FRAME)]u8
+    raw: [2048]u8
     n, ok := observation_encode(rec, raw[:])
     if !ok do return 0, 22
     return client_encode_wire(c, type_id, big_endian, raw[:n], dst)

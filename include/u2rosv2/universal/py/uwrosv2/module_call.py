@@ -60,10 +60,18 @@ def wr_module_call_acknowledge(cap, memory, request, size, output, capacity, len
     registered delivery. The same token can be acknowledged again while its freed slot still
     carries that token. UNSUPPORTED (95) can indicate failure to capture an eligible tagged
     exchange span."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('module.call.acknowledge', cap, memory, request, size, output, capacity, length_output)
 
 
 def acknowledge_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -129,10 +137,18 @@ def wr_module_call_cancel(cap, memory, request, size, output, capacity, length_o
     Returns an i32 as a Python int. Zero writes zero to the length slot after erasing the
     exchange for this token. Failed erasure returns IO (5) and quarantines the slot. UNSUPPORTED
     (95) can indicate failure to capture an eligible tagged exchange span."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('module.call.cancel', cap, memory, request, size, output, capacity, length_output)
 
 
 def cancel_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -200,10 +216,18 @@ def wr_module_call_respond(cap, memory, request, size, output, capacity, length_
     an empty payload. Exceeding the route's response limit returns TOO_LARGE (90) without a
     required length. A failed receipt copy after commit leaves the response available to the
     client. UNSUPPORTED (95) can indicate failure to capture an eligible tagged exchange span."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('module.call.respond', cap, memory, request, size, output, capacity, length_output)
 
 
 def respond_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -273,10 +297,18 @@ def wr_module_call_result(cap, memory, request, size, output, capacity, length_o
     response returns AGAIN (11). If the frame exceeds capacity, TOO_LARGE (90) preserves the
     response and supplies no required length. Repeating a completed delivery returns CONFLICT
     (17). UNSUPPORTED (95) can indicate failure to capture an eligible tagged exchange span."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('module.call.result', cap, memory, request, size, output, capacity, length_output)
 
 
 def result_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -343,10 +375,18 @@ def wr_module_call_submit(cap, memory, request, size, output, capacity, length_o
     Returns an i32 as a Python int. Zero delivers a 16-byte receipt with a new nonzero token and
     an empty payload. AGAIN (11) can mean the server has not registered or the route has no free
     slot. UNSUPPORTED (95) can indicate failure to capture an eligible tagged exchange span."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('module.call.submit', cap, memory, request, size, output, capacity, length_output)
 
 
 def submit_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -416,10 +456,18 @@ def wr_module_call_take(cap, memory, request, size, output, capacity, length_out
     returns AGAIN (11). If the frame exceeds capacity, TOO_LARGE (90) leaves the request queued
     and supplies no required length. UNSUPPORTED (95) can indicate failure to capture an
     eligible tagged exchange span."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('module.call.take', cap, memory, request, size, output, capacity, length_output)
 
 
 def take_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))

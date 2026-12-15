@@ -438,6 +438,9 @@ proc rawCommandResult*(a0: uint64, a1: uint32, a2: uint64, a3: uint64, a4: uint6
 
 type
   ObservationRecord* = object
+    wire: array[2048, byte]
+    positions: array[4, int]
+    wireSize: int
     position*: float64
     velocity*: float64
     effort*: float64
@@ -453,54 +456,70 @@ proc sampleObservation*(): ObservationRecord =
   result.error_code = uint16(257)
 
 proc decodeObservation*(data: openArray[byte], recOut: var ObservationRecord): bool =
+  if data.len > recOut.wire.len: return false
+  recOut.wireSize = data.len
+  for i in 0 ..< data.len: recOut.wire[i] = data[i]
   var v_position: float64
-  if not read_position(data, v_position): return false
+  if not read_position(data, v_position, addr recOut.positions[0]): return false
   recOut.position = v_position
   var v_velocity: float64
-  if not read_velocity(data, v_velocity): return false
+  if not read_velocity(data, v_velocity, addr recOut.positions[1]): return false
   recOut.velocity = v_velocity
   var v_effort: float64
-  if not read_effort(data, v_effort): return false
+  if not read_effort(data, v_effort, addr recOut.positions[2]): return false
   recOut.effort = v_effort
   var v_error_code: uint16
-  if not read_error_code(data, v_error_code): return false
+  if not read_error_code(data, v_error_code, addr recOut.positions[3]): return false
   recOut.error_code = v_error_code
   return true
 
 proc encodeObservation*(rec: ObservationRecord, outBuf: var openArray[byte]): int =
-  if outBuf.len < sampleFrame.len: return 0
-  for i in 0 ..< sampleFrame.len: outBuf[i] = sampleFrame[i]
+  let size = if rec.wireSize == 0: sampleFrame.len else: rec.wireSize
+  if outBuf.len < size: return 0
+  for i in 0 ..< size: outBuf[i] = if rec.wireSize == 0: sampleFrame[i] else: rec.wire[i]
+  let at0 = if rec.wireSize == 0: 20 else: rec.positions[0]
   let u_position = cast[uint64](rec.position)
-  outBuf[20] = uint8((u_position shr 0) and 0xff'u64)
-  outBuf[21] = uint8((u_position shr 8) and 0xff'u64)
-  outBuf[22] = uint8((u_position shr 16) and 0xff'u64)
-  outBuf[23] = uint8((u_position shr 24) and 0xff'u64)
-  outBuf[24] = uint8((u_position shr 32) and 0xff'u64)
-  outBuf[25] = uint8((u_position shr 40) and 0xff'u64)
-  outBuf[26] = uint8((u_position shr 48) and 0xff'u64)
-  outBuf[27] = uint8((u_position shr 56) and 0xff'u64)
+  outBuf[at0 + 0] = uint8((u_position shr 0) and 0xff'u64)
+  outBuf[at0 + 1] = uint8((u_position shr 8) and 0xff'u64)
+  outBuf[at0 + 2] = uint8((u_position shr 16) and 0xff'u64)
+  outBuf[at0 + 3] = uint8((u_position shr 24) and 0xff'u64)
+  outBuf[at0 + 4] = uint8((u_position shr 32) and 0xff'u64)
+  outBuf[at0 + 5] = uint8((u_position shr 40) and 0xff'u64)
+  outBuf[at0 + 6] = uint8((u_position shr 48) and 0xff'u64)
+  outBuf[at0 + 7] = uint8((u_position shr 56) and 0xff'u64)
+  if outBuf[1] == 0:
+    for k in 0 ..< 4: swap(outBuf[at0+k], outBuf[at0+7-k])
+  let at1 = if rec.wireSize == 0: 28 else: rec.positions[1]
   let u_velocity = cast[uint64](rec.velocity)
-  outBuf[28] = uint8((u_velocity shr 0) and 0xff'u64)
-  outBuf[29] = uint8((u_velocity shr 8) and 0xff'u64)
-  outBuf[30] = uint8((u_velocity shr 16) and 0xff'u64)
-  outBuf[31] = uint8((u_velocity shr 24) and 0xff'u64)
-  outBuf[32] = uint8((u_velocity shr 32) and 0xff'u64)
-  outBuf[33] = uint8((u_velocity shr 40) and 0xff'u64)
-  outBuf[34] = uint8((u_velocity shr 48) and 0xff'u64)
-  outBuf[35] = uint8((u_velocity shr 56) and 0xff'u64)
+  outBuf[at1 + 0] = uint8((u_velocity shr 0) and 0xff'u64)
+  outBuf[at1 + 1] = uint8((u_velocity shr 8) and 0xff'u64)
+  outBuf[at1 + 2] = uint8((u_velocity shr 16) and 0xff'u64)
+  outBuf[at1 + 3] = uint8((u_velocity shr 24) and 0xff'u64)
+  outBuf[at1 + 4] = uint8((u_velocity shr 32) and 0xff'u64)
+  outBuf[at1 + 5] = uint8((u_velocity shr 40) and 0xff'u64)
+  outBuf[at1 + 6] = uint8((u_velocity shr 48) and 0xff'u64)
+  outBuf[at1 + 7] = uint8((u_velocity shr 56) and 0xff'u64)
+  if outBuf[1] == 0:
+    for k in 0 ..< 4: swap(outBuf[at1+k], outBuf[at1+7-k])
+  let at2 = if rec.wireSize == 0: 36 else: rec.positions[2]
   let u_effort = cast[uint64](rec.effort)
-  outBuf[36] = uint8((u_effort shr 0) and 0xff'u64)
-  outBuf[37] = uint8((u_effort shr 8) and 0xff'u64)
-  outBuf[38] = uint8((u_effort shr 16) and 0xff'u64)
-  outBuf[39] = uint8((u_effort shr 24) and 0xff'u64)
-  outBuf[40] = uint8((u_effort shr 32) and 0xff'u64)
-  outBuf[41] = uint8((u_effort shr 40) and 0xff'u64)
-  outBuf[42] = uint8((u_effort shr 48) and 0xff'u64)
-  outBuf[43] = uint8((u_effort shr 56) and 0xff'u64)
+  outBuf[at2 + 0] = uint8((u_effort shr 0) and 0xff'u64)
+  outBuf[at2 + 1] = uint8((u_effort shr 8) and 0xff'u64)
+  outBuf[at2 + 2] = uint8((u_effort shr 16) and 0xff'u64)
+  outBuf[at2 + 3] = uint8((u_effort shr 24) and 0xff'u64)
+  outBuf[at2 + 4] = uint8((u_effort shr 32) and 0xff'u64)
+  outBuf[at2 + 5] = uint8((u_effort shr 40) and 0xff'u64)
+  outBuf[at2 + 6] = uint8((u_effort shr 48) and 0xff'u64)
+  outBuf[at2 + 7] = uint8((u_effort shr 56) and 0xff'u64)
+  if outBuf[1] == 0:
+    for k in 0 ..< 4: swap(outBuf[at2+k], outBuf[at2+7-k])
+  let at3 = if rec.wireSize == 0: 44 else: rec.positions[3]
   let u_error_code = uint64(rec.error_code)
-  outBuf[44] = uint8((u_error_code shr 0) and 0xff'u64)
-  outBuf[45] = uint8((u_error_code shr 8) and 0xff'u64)
-  return sampleFrame.len
+  outBuf[at3 + 0] = uint8((u_error_code shr 0) and 0xff'u64)
+  outBuf[at3 + 1] = uint8((u_error_code shr 8) and 0xff'u64)
+  if outBuf[1] == 0:
+    for k in 0 ..< 1: swap(outBuf[at3+k], outBuf[at3+1-k])
+  return size
 
 proc driverEncodeCommand*(sequence: uint64, payload: openArray[byte], outBuf: var openArray[byte]): int =
   if outBuf.len < 8 or payload.len > outBuf.len - 8: return 0
@@ -529,6 +548,7 @@ proc encodeWire*(c: RobotClient, typeId: uint32, bigEndian: bool, src: openArray
   let sp = if src.len > 0: cast[uint64](unsafeAddr src[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
   let sel = uint64(typeId) or (if bigEndian: BigEndianCdrFlag else: 0'u64)
+  if c.memoryIndex != 0: return 22
   rawEncode(sel, c.memoryIndex, sp, uint64(src.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc decodeWire*(c: RobotClient, typeId: uint32, rmwBuffer: bool, src: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -537,6 +557,7 @@ proc decodeWire*(c: RobotClient, typeId: uint32, rmwBuffer: bool, src: openArray
   let sp = if src.len > 0: cast[uint64](unsafeAddr src[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
   let sel = uint64(typeId) or (if rmwBuffer: RmwBufferFlag else: 0'u64)
+  if c.memoryIndex != 0: return 22
   rawDecode(sel, c.memoryIndex, sp, uint64(src.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc feedbackSubmit*(c: RobotClient, req: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -544,6 +565,7 @@ proc feedbackSubmit*(c: RobotClient, req: openArray[byte], dst: var openArray[by
   writtenOut = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if c.memoryIndex != 0: return 22
   rawFeedbackSubmit(c.capability, c.memoryIndex, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc feedbackTake*(c: RobotClient, req: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -551,6 +573,7 @@ proc feedbackTake*(c: RobotClient, req: openArray[byte], dst: var openArray[byte
   writtenOut = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if c.memoryIndex != 0: return 22
   rawFeedbackTake(c.capability, c.memoryIndex, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc commandSubmit*(c: RobotClient, req: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -558,6 +581,7 @@ proc commandSubmit*(c: RobotClient, req: openArray[byte], dst: var openArray[byt
   writtenOut = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if c.memoryIndex != 0: return 22
   rawCommandSubmit(c.capability, c.memoryIndex, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc commandResult*(c: RobotClient, req: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -565,6 +589,7 @@ proc commandResult*(c: RobotClient, req: openArray[byte], dst: var openArray[byt
   writtenOut = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if c.memoryIndex != 0: return 22
   rawCommandResult(c.capability, c.memoryIndex, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc submitCommandSeq*(c: RobotClient, seq: uint64, payload: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -585,7 +610,7 @@ proc submitFeedbackSeq*(c: RobotClient, seq: uint64, payload: openArray[byte], d
 
 proc encodeObservationWire*(c: RobotClient, rec: ObservationRecord, typeId: uint32, bigEndian: bool, dst: var openArray[byte], writtenOut: var uint64): uint32 =
   writtenOut = 0'u64
-  var raw: array[sampleFrame.len, byte]
+  var raw: array[2048, byte]
   let n = encodeObservation(rec, raw)
   if n <= 0: return 22'u32
   c.encodeWire(typeId, bigEndian, raw[0 ..< n], dst, writtenOut)

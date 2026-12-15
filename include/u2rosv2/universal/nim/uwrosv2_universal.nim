@@ -169,6 +169,7 @@ proc callNimRecord(fn: proc(a0: uint64, a1: uint32, a2, a3, a4, a5, a6: uint64):
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = fn(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 

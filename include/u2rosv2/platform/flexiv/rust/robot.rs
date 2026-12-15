@@ -303,6 +303,9 @@ pub const SAMPLE_FRAME: [u8; 6] = [
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub struct ObservationRecord {
+    wire: [u8; 9],
+    positions: [usize; 2],
+    wire_len: usize,
     pub pin: u8,
     pub state: bool,
 }
@@ -312,6 +315,7 @@ impl ObservationRecord {
 
     pub const fn sample() -> Self {
         Self {
+            wire: [0; 9], wire_len: 0, positions: [0; 2],
             pin: 6u8,
             state: true,
         }
@@ -323,19 +327,25 @@ impl ObservationRecord {
             (1, 0),
         ];
         let mut bits = [0u64; 2];
-        if !super::project_batch_obs(data, &REQS, &mut bits) { return None; }
+        let mut positions = [0usize; 2];
+        let mut wire = [0u8; 9];
+        wire.get_mut(..data.len())?.copy_from_slice(data);
+        if !super::project_batch_obs(data, &REQS, &mut bits, &mut positions) { return None; }
         Some(Self {
+            wire, positions, wire_len: data.len(),
             pin: bits[0] as u8,
             state: bits[1] != 0,
         })
     }
 
     pub fn encode(&self, out: &mut [u8]) -> Option<usize> {
-        if out.len() < SAMPLE_FRAME.len() { return None; }
-        out[..SAMPLE_FRAME.len()].copy_from_slice(&SAMPLE_FRAME);
-        out[4..5].copy_from_slice(&self.pin.to_le_bytes());
-        out[5] = if self.state { 1 } else { 0 };
-        Some(SAMPLE_FRAME.len())
+        let frame = if self.wire_len == 0 { &SAMPLE_FRAME[..] } else { &self.wire[..self.wire_len] };
+        out.get_mut(..frame.len())?.copy_from_slice(frame);
+        let at0 = if self.wire_len == 0 { 4 } else { self.positions[0] };
+        out[at0..at0 + 1].copy_from_slice(&self.pin.to_le_bytes());
+        let at1 = if self.wire_len == 0 { 5 } else { self.positions[1] };
+        out[at1] = if self.state { 1 } else { 0 };
+        Some(frame.len())
     }
 }
 
@@ -357,6 +367,12 @@ impl DriverEnvelope {
     }
 }
 
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub struct IoResult {
+    pub status: u32,
+    pub written: usize,
+}
+
 #[derive(Debug, Copy, Clone)]
 pub struct RobotClient {
     pub memory_index: u32,
@@ -376,6 +392,54 @@ impl RobotClient {
         unsafe { raw::profile() }
     }
 
+    /// Use full addresses in this client's selected module memory.
+    ///
+    /// # Safety
+    /// Keep the ranges live, non-overlapping and synchronized for the call.
+    pub unsafe fn encode_wire_at(&self, selector: u64, src: u64, size: u64, dst: u64, capacity: u64, written: u64) -> u32 {
+        unsafe { raw::encode(selector, self.memory_index, src, size, dst, capacity, written) }
+    }
+
+    /// Use full addresses in this client's selected module memory.
+    ///
+    /// # Safety
+    /// Keep the ranges live, non-overlapping and synchronized for the call.
+    pub unsafe fn decode_wire_at(&self, selector: u64, src: u64, size: u64, dst: u64, capacity: u64, written: u64) -> u32 {
+        unsafe { raw::decode(selector, self.memory_index, src, size, dst, capacity, written) }
+    }
+
+    /// Use full addresses in this client's selected module memory.
+    ///
+    /// # Safety
+    /// Keep the ranges live, non-overlapping and synchronized for the call.
+    pub unsafe fn feedback_submit_at(&self, src: u64, size: u64, dst: u64, capacity: u64, written: u64) -> u32 {
+        unsafe { raw::feedback_submit(self.capability, self.memory_index, src, size, dst, capacity, written) }
+    }
+
+    /// Use full addresses in this client's selected module memory.
+    ///
+    /// # Safety
+    /// Keep the ranges live, non-overlapping and synchronized for the call.
+    pub unsafe fn feedback_take_at(&self, src: u64, size: u64, dst: u64, capacity: u64, written: u64) -> u32 {
+        unsafe { raw::feedback_take(self.capability, self.memory_index, src, size, dst, capacity, written) }
+    }
+
+    /// Use full addresses in this client's selected module memory.
+    ///
+    /// # Safety
+    /// Keep the ranges live, non-overlapping and synchronized for the call.
+    pub unsafe fn command_submit_at(&self, src: u64, size: u64, dst: u64, capacity: u64, written: u64) -> u32 {
+        unsafe { raw::command_submit(self.capability, self.memory_index, src, size, dst, capacity, written) }
+    }
+
+    /// Use full addresses in this client's selected module memory.
+    ///
+    /// # Safety
+    /// Keep the ranges live, non-overlapping and synchronized for the call.
+    pub unsafe fn command_result_at(&self, src: u64, size: u64, dst: u64, capacity: u64, written: u64) -> u32 {
+        unsafe { raw::command_result(self.capability, self.memory_index, src, size, dst, capacity, written) }
+    }
+
     #[inline(always)]
     fn io_addrs(src: &[u8], dst: &mut [u8], dummy: &mut [u8; 1]) -> (u64, u64, u64, u64) {
         let s_ptr = if src.is_empty() { dummy.as_ptr() } else { src.as_ptr() };
@@ -388,6 +452,7 @@ impl RobotClient {
         let mut written: u64 = 0;
         let (sp, sl, dp, dl) = Self::io_addrs(src, dst, &mut dummy);
         let sel = (type_id as u64) | if big_endian { BIG_ENDIAN_CDR_FLAG } else { 0 };
+        if self.memory_index != 0 { return Err(22); }
         let st = unsafe { raw::encode(sel, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
         if st == 0 { Ok(written as usize) } else { Err(st) }
     }
@@ -397,56 +462,91 @@ impl RobotClient {
         let mut written: u64 = 0;
         let (sp, sl, dp, dl) = Self::io_addrs(src, dst, &mut dummy);
         let sel = (type_id as u64) | if rmw_buffer { RMW_BUFFER_FLAG } else { 0 };
+        if self.memory_index != 0 { return Err(22); }
         let st = unsafe { raw::decode(sel, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
         if st == 0 { Ok(written as usize) } else { Err(st) }
     }
 
-    pub fn feedback_submit(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+    pub fn feedback_submit_io(&self, req: &[u8], dst: &mut [u8]) -> IoResult {
         let mut dummy = [0u8; 1];
         let mut written: u64 = 0;
         let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
+        if self.memory_index != 0 { return IoResult { status: 22, written: 0 }; }
         let st = unsafe { raw::feedback_submit(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
-        if st == 0 { Ok(written as usize) } else { Err(st) }
+        IoResult { status: st, written: written as usize }
+    }
+
+    pub fn feedback_submit(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.feedback_submit_io(req, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
+    }
+
+    pub fn feedback_take_io(&self, req: &[u8], dst: &mut [u8]) -> IoResult {
+        let mut dummy = [0u8; 1];
+        let mut written: u64 = 0;
+        let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
+        if self.memory_index != 0 { return IoResult { status: 22, written: 0 }; }
+        let st = unsafe { raw::feedback_take(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
+        IoResult { status: st, written: written as usize }
     }
 
     pub fn feedback_take(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.feedback_take_io(req, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
+    }
+
+    pub fn command_submit_io(&self, req: &[u8], dst: &mut [u8]) -> IoResult {
         let mut dummy = [0u8; 1];
         let mut written: u64 = 0;
         let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
-        let st = unsafe { raw::feedback_take(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
-        if st == 0 { Ok(written as usize) } else { Err(st) }
+        if self.memory_index != 0 { return IoResult { status: 22, written: 0 }; }
+        let st = unsafe { raw::command_submit(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
+        IoResult { status: st, written: written as usize }
     }
 
     pub fn command_submit(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.command_submit_io(req, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
+    }
+
+    pub fn command_result_io(&self, req: &[u8], dst: &mut [u8]) -> IoResult {
         let mut dummy = [0u8; 1];
         let mut written: u64 = 0;
         let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
-        let st = unsafe { raw::command_submit(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
-        if st == 0 { Ok(written as usize) } else { Err(st) }
+        if self.memory_index != 0 { return IoResult { status: 22, written: 0 }; }
+        let st = unsafe { raw::command_result(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
+        IoResult { status: st, written: written as usize }
     }
 
     pub fn command_result(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
-        let mut dummy = [0u8; 1];
-        let mut written: u64 = 0;
-        let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
-        let st = unsafe { raw::command_result(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
-        if st == 0 { Ok(written as usize) } else { Err(st) }
+        let r = self.command_result_io(req, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
+    }
+
+    pub fn submit_command_seq_io(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> IoResult {
+        let mut env = [0u8; 520];
+        let Some(n) = DriverEnvelope::encode_command(seq, payload, &mut env) else { return IoResult { status: 22, written: 0 }; };
+        self.command_submit_io(&env[..n], dst)
+    }
+
+    pub fn submit_feedback_seq_io(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> IoResult {
+        let mut env = [0u8; 520];
+        let Some(n) = DriverEnvelope::encode_command(seq, payload, &mut env) else { return IoResult { status: 22, written: 0 }; };
+        self.feedback_submit_io(&env[..n], dst)
     }
 
     pub fn submit_command_seq(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
-        let mut env = [0u8; 520];
-        let n = DriverEnvelope::encode_command(seq, payload, &mut env).ok_or(22u32)?;
-        self.command_submit(&env[..n], dst)
+        let r = self.submit_command_seq_io(seq, payload, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
     }
 
     pub fn submit_feedback_seq(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
-        let mut env = [0u8; 520];
-        let n = DriverEnvelope::encode_command(seq, payload, &mut env).ok_or(22u32)?;
-        self.feedback_submit(&env[..n], dst)
+        let r = self.submit_feedback_seq_io(seq, payload, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
     }
 
     pub fn encode_observation_wire(&self, rec: &ObservationRecord, type_id: u32, big_endian: bool, dst: &mut [u8]) -> Result<usize, u32> {
-        let mut raw = [0u8; SAMPLE_FRAME.len()];
+        let mut raw = [0u8; 9];
         let n = rec.encode(&mut raw).ok_or(22u32)?;
         self.encode_wire(type_id, big_endian, &raw[..n], dst)
     }
@@ -729,12 +829,16 @@ impl FlexivModeLifecycleClient {
     pub const fn new(client: RobotClient) -> Self {
         Self { client, next_seq: 1 }
     }
-    pub fn enable_and_set_rdk_mode(&mut self, cmd: &FlexivOperationalModeCmd, dst: &mut [u8]) -> Result<usize, u32> {
+    pub fn enable_and_set_rdk_mode_io(&mut self, cmd: &FlexivOperationalModeCmd, dst: &mut [u8]) -> IoResult {
         let mut wire = [0u8; 24];
-        let _ = cmd.encode(&mut wire).ok_or(22u32)?;
+        if cmd.encode(&mut wire) != Some(24) { return IoResult { status: 22, written: 0 }; }
         let seq = self.next_seq;
         self.next_seq += 1;
-        self.client.submit_command_seq(seq, &wire, dst)
+        self.client.submit_command_seq_io(seq, &wire, dst)
+    }
+    pub fn enable_and_set_rdk_mode(&mut self, cmd: &FlexivOperationalModeCmd, dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.enable_and_set_rdk_mode_io(cmd, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
     }
 }
 
@@ -747,12 +851,16 @@ impl FlexivRtTorqueMotionClient {
     pub const fn new(client: RobotClient) -> Self {
         Self { client, next_seq: 1 }
     }
-    pub fn stream_joint_torque_command(&mut self, cmd: &FlexivRtJointTorqueCmd, dst: &mut [u8]) -> Result<usize, u32> {
+    pub fn stream_joint_torque_command_io(&mut self, cmd: &FlexivRtJointTorqueCmd, dst: &mut [u8]) -> IoResult {
         let mut wire = [0u8; 24];
-        let _ = cmd.encode(&mut wire).ok_or(22u32)?;
+        if cmd.encode(&mut wire) != Some(24) { return IoResult { status: 22, written: 0 }; }
         let seq = self.next_seq;
         self.next_seq += 1;
-        self.client.submit_command_seq(seq, &wire, dst)
+        self.client.submit_command_seq_io(seq, &wire, dst)
+    }
+    pub fn stream_joint_torque_command(&mut self, cmd: &FlexivRtJointTorqueCmd, dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.stream_joint_torque_command_io(cmd, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
     }
 }
 
@@ -765,12 +873,16 @@ impl FlexivCartesianGripperClient {
     pub const fn new(client: RobotClient) -> Self {
         Self { client, next_seq: 1 }
     }
-    pub fn set_cartesian_stiffness_and_gripper(&mut self, cmd: &FlexivCartesianImpedanceCmd, dst: &mut [u8]) -> Result<usize, u32> {
+    pub fn set_cartesian_stiffness_and_gripper_io(&mut self, cmd: &FlexivCartesianImpedanceCmd, dst: &mut [u8]) -> IoResult {
         let mut wire = [0u8; 24];
-        let _ = cmd.encode(&mut wire).ok_or(22u32)?;
+        if cmd.encode(&mut wire) != Some(24) { return IoResult { status: 22, written: 0 }; }
         let seq = self.next_seq;
         self.next_seq += 1;
-        self.client.submit_command_seq(seq, &wire, dst)
+        self.client.submit_command_seq_io(seq, &wire, dst)
+    }
+    pub fn set_cartesian_stiffness_and_gripper(&mut self, cmd: &FlexivCartesianImpedanceCmd, dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.set_cartesian_stiffness_and_gripper_io(cmd, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
     }
 }
 
@@ -783,12 +895,16 @@ impl FlexivRobotStatesClient {
     pub const fn new(client: RobotClient) -> Self {
         Self { client, next_seq: 1 }
     }
-    pub fn decode_robot_states_and_digital_io(&mut self, cmd: &FlexivRobotStatesTelemetry, dst: &mut [u8]) -> Result<usize, u32> {
+    pub fn decode_robot_states_and_digital_io_io(&mut self, cmd: &FlexivRobotStatesTelemetry, dst: &mut [u8]) -> IoResult {
         let mut wire = [0u8; 24];
-        let _ = cmd.encode(&mut wire).ok_or(22u32)?;
+        if cmd.encode(&mut wire) != Some(24) { return IoResult { status: 22, written: 0 }; }
         let seq = self.next_seq;
         self.next_seq += 1;
-        self.client.submit_feedback_seq(seq, &wire, dst)
+        self.client.submit_feedback_seq_io(seq, &wire, dst)
+    }
+    pub fn decode_robot_states_and_digital_io(&mut self, cmd: &FlexivRobotStatesTelemetry, dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.decode_robot_states_and_digital_io_io(cmd, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
     }
 }
 

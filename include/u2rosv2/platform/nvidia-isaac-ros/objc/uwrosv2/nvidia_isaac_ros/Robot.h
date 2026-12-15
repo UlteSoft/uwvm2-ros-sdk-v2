@@ -96,21 +96,25 @@
 
 @interface UWRNitrosGraphLifecycleClient : UWRObject
 + (uint32_t)activateNitrosPipelineDefault:(uint64_t)capability;
++ (uint32_t)activateNitrosPipeline:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRVisualSlamTrackingClient : UWRObject
 + (uint32_t)runVisualSlamResetDefault:(uint64_t)capability;
++ (uint32_t)runVisualSlamReset:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRNvbloxReconstructionClient : UWRObject
 + (uint32_t)updateNvbloxEsdfSliceDefault:(uint64_t)capability;
++ (uint32_t)updateNvbloxEsdfSlice:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRNitrosPerfTelemetryClient : UWRObject
 + (uint32_t)decodeTensorAndSlamMetricsDefault:(uint64_t)capability;
++ (uint32_t)decodeTensorAndSlamMetrics:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -134,6 +138,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_isaac_ros_nitros_graph_lifecycle_client_activate_nitros_pipeline(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)activateNitrosPipeline:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_isaac_ros_client_t c = uwrosv2_nvidia_isaac_ros_client_init(0u, capability);
+    uwrosv2_nvidia_isaac_ros_nitros_graph_lifecycle_client_t sub = uwrosv2_nvidia_isaac_ros_nitros_graph_lifecycle_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_isaac_ros_nitros_graph_config_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_isaac_ros_nitros_graph_lifecycle_client_activate_nitros_pipeline(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_nvidia_isaac_ros_nitros_graph_config_cmd_t s = uwrosv2_nvidia_isaac_ros_nitros_graph_config_cmd_sample(); uwrosv2_nvidia_isaac_ros_nitros_graph_config_cmd_t d;
     uint8_t w[24];
@@ -152,6 +165,15 @@
     uwrosv2_nvidia_isaac_ros_visual_slam_pose_query_cmd_t rec = uwrosv2_nvidia_isaac_ros_visual_slam_pose_query_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_isaac_ros_visual_slam_tracking_client_run_visual_slam_reset(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)runVisualSlamReset:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_isaac_ros_client_t c = uwrosv2_nvidia_isaac_ros_client_init(0u, capability);
+    uwrosv2_nvidia_isaac_ros_visual_slam_tracking_client_t sub = uwrosv2_nvidia_isaac_ros_visual_slam_tracking_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_isaac_ros_visual_slam_pose_query_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_isaac_ros_visual_slam_tracking_client_run_visual_slam_reset(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_nvidia_isaac_ros_visual_slam_pose_query_cmd_t s = uwrosv2_nvidia_isaac_ros_visual_slam_pose_query_cmd_sample(); uwrosv2_nvidia_isaac_ros_visual_slam_pose_query_cmd_t d;
@@ -172,6 +194,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_isaac_ros_nvblox_reconstruction_client_update_nvblox_esdf_slice(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)updateNvbloxEsdfSlice:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_isaac_ros_client_t c = uwrosv2_nvidia_isaac_ros_client_init(0u, capability);
+    uwrosv2_nvidia_isaac_ros_nvblox_reconstruction_client_t sub = uwrosv2_nvidia_isaac_ros_nvblox_reconstruction_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_isaac_ros_nvblox_mesh_slice_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_isaac_ros_nvblox_reconstruction_client_update_nvblox_esdf_slice(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_nvidia_isaac_ros_nvblox_mesh_slice_cmd_t s = uwrosv2_nvidia_isaac_ros_nvblox_mesh_slice_cmd_sample(); uwrosv2_nvidia_isaac_ros_nvblox_mesh_slice_cmd_t d;
     uint8_t w[24];
@@ -190,6 +221,15 @@
     uwrosv2_nvidia_isaac_ros_nitros_perf_telemetry_t rec = uwrosv2_nvidia_isaac_ros_nitros_perf_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_isaac_ros_nitros_perf_telemetry_client_decode_tensor_and_slam_metrics(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeTensorAndSlamMetrics:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_isaac_ros_client_t c = uwrosv2_nvidia_isaac_ros_client_init(0u, capability);
+    uwrosv2_nvidia_isaac_ros_nitros_perf_telemetry_client_t sub = uwrosv2_nvidia_isaac_ros_nitros_perf_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_isaac_ros_nitros_perf_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_isaac_ros_nitros_perf_telemetry_client_decode_tensor_and_slam_metrics(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_nvidia_isaac_ros_nitros_perf_telemetry_t s = uwrosv2_nvidia_isaac_ros_nitros_perf_telemetry_sample(); uwrosv2_nvidia_isaac_ros_nitros_perf_telemetry_t d;

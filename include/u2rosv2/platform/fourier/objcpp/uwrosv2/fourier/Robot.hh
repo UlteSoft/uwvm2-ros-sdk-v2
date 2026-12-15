@@ -137,21 +137,25 @@
 
 @interface UWRFourierFsmLifecycleClientCpp : UWRObject
 + (uint32_t)setAuroraFsmStateDefault:(uint64_t)capability;
++ (uint32_t)setAuroraFsmState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRFourierWholeBodyPdClientCpp : UWRObject
 + (uint32_t)setJointPdCommandDefault:(uint64_t)capability;
++ (uint32_t)setJointPdCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRFourierDexHandClientCpp : UWRObject
 + (uint32_t)setDexHandFingersDefault:(uint64_t)capability;
++ (uint32_t)setDexHandFingers:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRFourierAuroraTelemetryClientCpp : UWRObject
 + (uint32_t)decodeAuroraStateDefault:(uint64_t)capability;
++ (uint32_t)decodeAuroraState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -171,6 +175,20 @@
     uwrosv2::fourier::FourierFsmStateCmd cmd = uwrosv2::fourier::FourierFsmStateCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_aurora_fsm_state(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)setAuroraFsmState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::fourier::RobotClient c(0u, capability);
+    uwrosv2::fourier::FourierFsmStateCmd cmd = uwrosv2::fourier::FourierFsmStateCmd::sample();
+    cmd.fsm_state_code = f5[0];
+    cmd.upper_mode_code = f5[1];
+    cmd.vx_cmd_mm_s = f5[2];
+    cmd.vyaw_mrad_s = f5[3];
+    cmd.safety_stand_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::fourier::FourierFsmStateCmd s = uwrosv2::fourier::FourierFsmStateCmd::sample();
@@ -192,6 +210,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_joint_pd_command(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)setJointPdCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::fourier::RobotClient c(0u, capability);
+    uwrosv2::fourier::FourierWholeBodyPdCmd cmd = uwrosv2::fourier::FourierWholeBodyPdCmd::sample();
+    cmd.body_segment_code = f5[0];
+    cmd.joint_index = f5[1];
+    cmd.q_des_mrad = f5[2];
+    cmd.dq_des_mrad_s = f5[3];
+    cmd.kp_gain_milli = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::fourier::FourierWholeBodyPdCmd s = uwrosv2::fourier::FourierWholeBodyPdCmd::sample();
     uwrosv2::fourier::FourierWholeBodyPdCmd d;
@@ -212,6 +244,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_dex_hand_fingers(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)setDexHandFingers:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::fourier::RobotClient c(0u, capability);
+    uwrosv2::fourier::FourierDexHandCmd cmd = uwrosv2::fourier::FourierDexHandCmd::sample();
+    cmd.hand_side_code = f5[0];
+    cmd.finger_idx = f5[1];
+    cmd.angle_permille = f5[2];
+    cmd.force_cap_mn = f5[3];
+    cmd.speed_permille = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::fourier::FourierDexHandCmd s = uwrosv2::fourier::FourierDexHandCmd::sample();
     uwrosv2::fourier::FourierDexHandCmd d;
@@ -231,6 +277,20 @@
     uwrosv2::fourier::FourierAuroraTelemetry cmd = uwrosv2::fourier::FourierAuroraTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_aurora_state(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeAuroraState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::fourier::RobotClient c(0u, capability);
+    uwrosv2::fourier::FourierAuroraTelemetry cmd = uwrosv2::fourier::FourierAuroraTelemetry::sample();
+    cmd.fsm_state_code = f5[0];
+    cmd.base_vx_mm_s = f5[1];
+    cmd.joint_q_mrad = f5[2];
+    cmd.imu_pitch_mrad = f5[3];
+    cmd.batt_soc_pct = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::fourier::FourierAuroraTelemetry s = uwrosv2::fourier::FourierAuroraTelemetry::sample();

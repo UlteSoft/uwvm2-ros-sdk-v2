@@ -1,3 +1,42 @@
+/// All addresses belong to the same memory of the immediate caller.
+#[derive(Clone, Copy, Debug)]
+pub struct MemoryRecord {
+    pub memory: u32,
+    pub request: u64,
+    pub size: u64,
+    pub output: u64,
+    pub capacity: u64,
+    pub length_output: u64,
+}
+
+/// Exchange bytes with module-local memories declared by repeated
+/// `wrrs --secondary-memory WIDTH ADM FLAGS SHIFT MIN MAX` options.
+/// Indices start at one. The primary Rust heap remains memory zero.
+/// Out-of-range indices and byte ranges return 22. An MTE mismatch traps.
+pub mod secondary {
+    extern "C" {
+        fn __wros_secondary_copy(memory: u32, raw: u64, local: *mut u8, size: usize, write: u32) -> u32;
+    }
+
+    /// Copy from the selected memory into a Rust slice.
+    ///
+    /// # Safety
+    /// Keep the source allocated and readable. Synchronize access to the
+    /// entire record. Shared memories use relaxed atomics for each byte.
+    pub unsafe fn read(memory: u32, address: u64, data: &mut [u8]) -> u32 {
+        unsafe { __wros_secondary_copy(memory, address, data.as_mut_ptr(), data.len(), 0) }
+    }
+
+    /// Copy from a Rust slice into the selected memory.
+    ///
+    /// # Safety
+    /// Keep the destination allocated and exclusively writable for this
+    /// transfer. The caller owns record publication and tag lifetimes.
+    pub unsafe fn write(memory: u32, address: u64, data: &[u8]) -> u32 {
+        unsafe { __wros_secondary_copy(memory, address, data.as_ptr().cast_mut(), data.len(), 1) }
+    }
+}
+
 /// An execution capability bound to the current module instance and its grant.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Capability(u64);

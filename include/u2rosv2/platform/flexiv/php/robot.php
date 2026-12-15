@@ -191,23 +191,25 @@ final class Robot {
 
     public static function decodeObservation(array $data): ?array {
         $n = count($data);
-        $rec = [];
+        $rec = ["_wire" => $data];
         foreach (self::RECORD_FIELDS as $f) {
-            $b = Observation::projectBytes($data, $n, 1, $f["num"], $f["idx"]);
+            $b = Observation::projectBytes($data, $n, 1, $f["num"], $f["idx"], $loc);
             if ($b === null) return null;
             $rec[$f["name"]] = $b;
+            $rec["_positions"][$f["name"]] = $loc;
         }
         return $rec;
     }
 
     public static function encodeObservation(array $rec): ?array {
-        $out = self::SAMPLE_FRAME;
+        $out = $rec["_wire"] ?? self::SAMPLE_FRAME;
         foreach (self::RECORD_FIELDS as $f) {
             $n = $f["name"];
             if (!isset($rec[$n]) || !is_array($rec[$n]) || count($rec[$n]) !== $f["w"]) return null;
+            [$off, $big] = $rec["_positions"][$n] ?? [$f["off"], $f["big"]];
             for ($k = 0; $k < $f["w"]; ++$k) {
-                $si = $f["big"] ? ($f["w"] - 1 - $k) : $k;
-                $out[$f["off"] + $k] = ((int)$rec[$n][$si]) & 0xff;
+                $si = $big ? ($f["w"] - 1 - $k) : $k;
+                $out[$off + $k] = ((int)$rec[$n][$si]) & 0xff;
             }
         }
         return $out;

@@ -88,21 +88,25 @@
 
 @interface UWRNovaSystemLifecycleClientCpp : UWRObject
 + (uint32_t)activateNovaManagerDefault:(uint64_t)capability;
++ (uint32_t)activateNovaManager:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRNovaOdometryNavClientCpp : UWRObject
 + (uint32_t)sendCarterTwistCommandDefault:(uint64_t)capability;
++ (uint32_t)sendCarterTwistCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRNovaHawkSensorSyncClientCpp : UWRObject
 + (uint32_t)configureHawkPtpSyncDefault:(uint64_t)capability;
++ (uint32_t)configureHawkPtpSync:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRNovaHealthTelemetryClientCpp : UWRObject
 + (uint32_t)decodeEncoderTicksDefault:(uint64_t)capability;
++ (uint32_t)decodeEncoderTicks:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -122,6 +126,20 @@
     uwrosv2::nvidia::NovaLifecycleModeCmd cmd = uwrosv2::nvidia::NovaLifecycleModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.activate_nova_manager(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)activateNovaManager:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia::RobotClient c(0u, capability);
+    uwrosv2::nvidia::NovaLifecycleModeCmd cmd = uwrosv2::nvidia::NovaLifecycleModeCmd::sample();
+    cmd.lifecycle_req_code = f5[0];
+    cmd.nav_mode_code = f5[1];
+    cmd.rmp_drive_enable = f5[2];
+    cmd.sensor_rig_mask = f5[3];
+    cmd.watchdog_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::nvidia::NovaLifecycleModeCmd s = uwrosv2::nvidia::NovaLifecycleModeCmd::sample();
@@ -143,6 +161,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_carter_twist_command(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendCarterTwistCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia::RobotClient c(0u, capability);
+    uwrosv2::nvidia::NovaChassisNavCmd cmd = uwrosv2::nvidia::NovaChassisNavCmd::sample();
+    cmd.cmd_priority_code = f5[0];
+    cmd.vx_mm_s = f5[1];
+    cmd.vy_mm_s = f5[2];
+    cmd.wz_mrad_s = f5[3];
+    cmd.wheel_limit_rpm = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::nvidia::NovaChassisNavCmd s = uwrosv2::nvidia::NovaChassisNavCmd::sample();
     uwrosv2::nvidia::NovaChassisNavCmd d;
@@ -163,6 +195,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.configure_hawk_ptp_sync(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)configureHawkPtpSync:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia::RobotClient c(0u, capability);
+    uwrosv2::nvidia::NovaSensorSyncCmd cmd = uwrosv2::nvidia::NovaSensorSyncCmd::sample();
+    cmd.sync_enable_bit = f5[0];
+    cmd.hawk_fps_hz = f5[1];
+    cmd.lidar_hz = f5[2];
+    cmd.ptp_offset_us = f5[3];
+    cmd.exposure_us = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::nvidia::NovaSensorSyncCmd s = uwrosv2::nvidia::NovaSensorSyncCmd::sample();
     uwrosv2::nvidia::NovaSensorSyncCmd d;
@@ -182,6 +228,20 @@
     uwrosv2::nvidia::NovaHealthTelemetry cmd = uwrosv2::nvidia::NovaHealthTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_encoder_ticks(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeEncoderTicks:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia::RobotClient c(0u, capability);
+    uwrosv2::nvidia::NovaHealthTelemetry cmd = uwrosv2::nvidia::NovaHealthTelemetry::sample();
+    cmd.platform_state_code = f5[0];
+    cmd.left_ticks_delta = f5[1];
+    cmd.right_ticks_delta = f5[2];
+    cmd.correlate_err_us = f5[3];
+    cmd.orin_temp_mc = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::nvidia::NovaHealthTelemetry s = uwrosv2::nvidia::NovaHealthTelemetry::sample();

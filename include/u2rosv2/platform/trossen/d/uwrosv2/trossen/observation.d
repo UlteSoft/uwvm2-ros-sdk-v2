@@ -42,7 +42,7 @@ private immutable Field[2] LAYOUT = [Field(0, 0, 0), Field(4, 0, 0)];
     }
     return true;
 }
-@nogc nothrow pure bool project(scope const(ubyte)[] data, uint fmt, size_t wanted, size_t index, ref ulong res_out) {
+@nogc nothrow pure bool project(scope const(ubyte)[] data, uint fmt, size_t wanted, size_t index, ref ulong res_out, scope size_t* position = null) {
     immutable bool cdr = (fmt == 1) || (fmt == 3 && data.length != 32);
     bool big = (fmt == 2);
     size_t prefix = 0, tail = 0;
@@ -96,7 +96,7 @@ private immutable Field[2] LAYOUT = [Field(0, 0, 0), Field(4, 0, 0)];
         auto elems = body[off .. off + count * f.w]; off += count * f.w;
         if (f.k == 2) { if (f.w != 4) return false; ulong sc = word(elems[0 .. 4], 4, big); if (sc > 0x7fffffffUL) return false; saved = cast(size_t)sc; }
         else if (f.k == 1) { foreach (b; elems) if (b > 1) return false; }
-        if (j == wanted && index < count) { val = word(elems[index * f.w .. (index + 1) * f.w], f.w, big); found = true; }
+        if (j == wanted && index < count) { val = word(elems[index * f.w .. (index + 1) * f.w], f.w, big); found = true; if (position !is null) *position = prefix + off - elems.length + index * f.w; }
     }
     size_t left = body.length - off;
     if (!found || left != tail || (tail != 0 && tail != ((0 - off) & 3))) return false;
@@ -107,9 +107,9 @@ immutable ubyte[36] SAMPLE_FRAME = [
     0x74, 0x30, 0x06, 0x00, 0x00, 0x00, 0x6a, 0x6f, 0x69, 0x6e, 0x74, 0x31,
     0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x29, 0x00, 0x00, 0x00
 ];
-@nogc nothrow pure bool read_temps(scope const(ubyte)[] data, size_t index, ref int out_val) {
+@nogc nothrow pure bool read_temps(scope const(ubyte)[] data, size_t index, ref int out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 0, 1, index, bits)) return false;
+    if (!project(data, 0, 1, index, bits, position)) return false;
     out_val = cast(int)bits;
     return true;
 }

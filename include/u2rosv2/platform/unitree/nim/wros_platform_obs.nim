@@ -34,7 +34,7 @@ proc validUtf8(b: openArray[byte], start, slen: int, forbidNul: bool): bool =
       i += 4
     else: return false
   return true
-proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64): bool =
+proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64, position: ptr int = nil): bool =
   if index < 0: return false
   let cdr = (fmt == 1) or (fmt == 3 and data.len != 32)
   var big = (fmt == 2)
@@ -102,32 +102,33 @@ proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64
         if data[baseOff + k] > 1: return false
     if j == wanted and index < count:
       val = word(data, baseOff + index * fw, fw, big); found = true
+      if position != nil: position[] = baseOff + index * fw
   let left = bodyLen - off
   let expTail = (4 - (off and 3)) and 3
   if not found or left != tail or (tail != 0 and tail != expTail): return false
   resOut = val; return true
 const sampleFrame* = [0x00'u8, 0x01'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x55'u8, 0x1e'u8, 0xfb'u8, 0xff'u8, 0xff'u8, 0x2a'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x8c'u8, 0x0f'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8]
-proc read_soc*(data: openArray[byte], outVal: var uint8): bool =
+proc read_soc*(data: openArray[byte], outVal: var uint8, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 1, 3, 0, bits): return false
+  if not project(data, 1, 3, 0, bits, position): return false
   outVal = cast[uint8](bits)
   return true
-proc read_current*(data: openArray[byte], outVal: var int32): bool =
+proc read_current*(data: openArray[byte], outVal: var int32, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 1, 4, 0, bits): return false
+  if not project(data, 1, 4, 0, bits, position): return false
   outVal = cast[int32](bits)
   return true
-proc read_cycle*(data: openArray[byte], outVal: var uint16): bool =
+proc read_cycle*(data: openArray[byte], outVal: var uint16, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 1, 5, 0, bits): return false
+  if not project(data, 1, 5, 0, bits, position): return false
   outVal = cast[uint16](bits)
   return true
-proc read_cell_vol*(data: openArray[byte], index: int, outVal: var uint16): bool =
+proc read_cell_vol*(data: openArray[byte], index: int, outVal: var uint16, position: ptr int = nil): bool =
   if index < 0 or index > 0x0fffffff: return false
   var bits = 0'u64
-  if not project(data, 1, 8, index, bits): return false
+  if not project(data, 1, 8, index, bits, position): return false
   outVal = cast[uint16](bits)
   return true

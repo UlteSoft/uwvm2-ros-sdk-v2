@@ -51,7 +51,7 @@ pub extern "C" fn _start() {
     if client.decode_wire(4709267, false, WS_BAD, &mut gbuf).is_ok() { unreachable(); }
     // Phase 1-5: Domain kinematics, 4 subsystem clients, and 48-byte 2-page AGP\1 batch.
     if DOMAIN_DOF != 12 || DOMAIN_CONTROL_HZ != 100 || SPOT_LEASE_BODY != 1 { unreachable(); }
-    if WIRE_TYPE_COUNT != 1319 || OFFICIAL_RECORD_COUNT != 1319 || ROUTE_COUNT != 599 { unreachable(); }
+    if WIRE_TYPE_COUNT != 1371 || OFFICIAL_RECORD_COUNT != 1319 || ROUTE_COUNT != 866 { unreachable(); }
     if has_official_record("__wros_nonexistent__") || has_route("/__wros_nonexistent__") { unreachable(); }
     if !has_official_record("bosdyn.api.AcquireDataRequest") { unreachable(); }
     if !has_route("/body_pose/feedback") { unreachable(); }

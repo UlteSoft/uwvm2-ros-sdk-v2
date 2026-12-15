@@ -167,6 +167,10 @@ uint32_t uwrosv2_raw_control_stop(uint64_t cap, uint32_t memory, uint64_t reques
 UWROSV2_C_LINK UWROSV2_C_IMPORT("control.submit")
 uint32_t uwrosv2_raw_control_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) UWROSV2_C_NOEXCEPT;
 
+static inline uint32_t uwrosv2_control_open_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_control_open(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke control.open with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_control_open_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -176,6 +180,10 @@ static inline uwrosv2_transfer uwrosv2_control_open_record(
     uint32_t code = uwrosv2_raw_control_open(cap.id, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_control_result_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_control_result(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke control.result with an encoded request and caller-owned result storage in guest memory zero. */
@@ -189,6 +197,10 @@ static inline uwrosv2_transfer uwrosv2_control_result_record(
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
 }
 
+static inline uint32_t uwrosv2_control_sample_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_control_sample(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke control.sample with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_control_sample_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -200,6 +212,10 @@ static inline uwrosv2_transfer uwrosv2_control_sample_record(
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
 }
 
+static inline uint32_t uwrosv2_control_stop_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_control_stop(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke control.stop with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_control_stop_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -209,6 +225,10 @@ static inline uwrosv2_transfer uwrosv2_control_stop_record(
     uint32_t code = uwrosv2_raw_control_stop(cap.id, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_control_submit_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_control_submit(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke control.submit with an encoded request and caller-owned result storage in guest memory zero. */

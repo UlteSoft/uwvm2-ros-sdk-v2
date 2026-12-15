@@ -90,21 +90,25 @@
 
 @interface UWRDynamixelTorqueModeClientCpp : UWRObject
 + (uint32_t)setOperatingModeAndTorqueDefault:(uint64_t)capability;
++ (uint32_t)setOperatingModeAndTorque:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRDynamixelSyncWriteClientCpp : UWRObject
 + (uint32_t)groupSyncWriteGoalPositionsDefault:(uint64_t)capability;
++ (uint32_t)groupSyncWriteGoalPositions:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRDynamixelControlTableClientCpp : UWRObject
 + (uint32_t)writeControlTableRegisterDefault:(uint64_t)capability;
++ (uint32_t)writeControlTableRegister:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRDynamixelBusTelemetryClientCpp : UWRObject
 + (uint32_t)decodeTurtleBot3SensorStateDefault:(uint64_t)capability;
++ (uint32_t)decodeTurtleBot3SensorState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -124,6 +128,20 @@
     uwrosv2::robotis::DynamixelOperatingModeCmd cmd = uwrosv2::robotis::DynamixelOperatingModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_operating_mode_and_torque(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)setOperatingModeAndTorque:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::robotis::RobotClient c(0u, capability);
+    uwrosv2::robotis::DynamixelOperatingModeCmd cmd = uwrosv2::robotis::DynamixelOperatingModeCmd::sample();
+    cmd.dxl_motor_id = f5[0];
+    cmd.operating_mode = f5[1];
+    cmd.torque_enable_bit = f5[2];
+    cmd.protocol_ver = f5[3];
+    cmd.baudrate_code = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::robotis::DynamixelOperatingModeCmd s = uwrosv2::robotis::DynamixelOperatingModeCmd::sample();
@@ -145,6 +163,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.group_sync_write_goal_positions(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)groupSyncWriteGoalPositions:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::robotis::RobotClient c(0u, capability);
+    uwrosv2::robotis::DynamixelSyncGoalCmd cmd = uwrosv2::robotis::DynamixelSyncGoalCmd::sample();
+    cmd.servo_count = f5[0];
+    cmd.target_motor_id = f5[1];
+    cmd.goal_tick_pos = f5[2];
+    cmd.profile_vel_ticks = f5[3];
+    cmd.goal_current_ma = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::robotis::DynamixelSyncGoalCmd s = uwrosv2::robotis::DynamixelSyncGoalCmd::sample();
     uwrosv2::robotis::DynamixelSyncGoalCmd d;
@@ -165,6 +197,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.write_control_table_register(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)writeControlTableRegister:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::robotis::RobotClient c(0u, capability);
+    uwrosv2::robotis::DynamixelRegisterIoCmd cmd = uwrosv2::robotis::DynamixelRegisterIoCmd::sample();
+    cmd.reg_addr = f5[0];
+    cmd.reg_width_bytes = f5[1];
+    cmd.reg_val = f5[2];
+    cmd.tb3_sound_id = f5[3];
+    cmd.led_status_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::robotis::DynamixelRegisterIoCmd s = uwrosv2::robotis::DynamixelRegisterIoCmd::sample();
     uwrosv2::robotis::DynamixelRegisterIoCmd d;
@@ -184,6 +230,20 @@
     uwrosv2::robotis::DynamixelBusTelemetry cmd = uwrosv2::robotis::DynamixelBusTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_turtle_bot3_sensor_state(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeTurtleBot3SensorState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::robotis::RobotClient c(0u, capability);
+    uwrosv2::robotis::DynamixelBusTelemetry cmd = uwrosv2::robotis::DynamixelBusTelemetry::sample();
+    cmd.bumper_state_mask = f5[0];
+    cmd.batt_voltage_mv = f5[1];
+    cmd.left_enc_ticks = f5[2];
+    cmd.right_enc_ticks = f5[3];
+    cmd.hw_err_status = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::robotis::DynamixelBusTelemetry s = uwrosv2::robotis::DynamixelBusTelemetry::sample();

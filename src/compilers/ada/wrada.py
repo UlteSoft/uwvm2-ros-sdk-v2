@@ -111,6 +111,11 @@ def build(args):
                 p_c_inc = root_cand / "include/u2rosv2/platform" / args.platform / "c"
                 if p_ada.is_dir():
                     includes.append(p_ada)
+                    if args.platform == "robot_state":
+                        state = root_cand / "platform/robot_state"
+                        extra_ada_specs.append(p_ada / "wros_guest.ads")
+                        extra_c_units.extend([str(state / "session.c"), str(state / "projection.c")])
+                        break
                     for ads_file in sorted(p_ada.glob("*.ads"), key=lambda q: (0 if q.stem == "wros_platform" else 1 if q.stem == "wros_robot" else 2, str(q))):
                         extra_ada_specs.append(ads_file)
                     if (p_ada / "wros_platform_c.c").is_file():
@@ -163,7 +168,8 @@ def build(args):
             prepared = work / (stem + ".bc")
             obj = work / (stem + ".o")
             subprocess.run([toolchain / "bin/llvm-gcc", "-c", "-S", "-emit-llvm", "-gnat2022", optimization,
-                            *debug, "-gnateT=" + str(table), "--RTS=" + str(rts),
+                            *debug, *(["-gnatpg", "-gnatws"] if source.name == "i-c.ads" else []),
+                            "-gnateT=" + str(table), "--RTS=" + str(rts),
                             f"--target=wasm{profile.address_bits}-unknown-wasi",
                             *["-I" + str(path) for path in source_dirs], source.name if generated else source, "-o", raw.name],
                            cwd=work, env=gnat_env, check=True)
@@ -190,6 +196,10 @@ def build(args):
             # The IR preparer has already selected the functions and globals to instrument.
             subprocess.run([flag for flag in flags if flag != "-fsanitize=memtag"], env=env, check=True)
             objects.append(obj)
+        # Compile the pure C scalar spec against this target's address width.
+        # Existing GNAT runtime bundles do not contain its binder information.
+        if not args.compile_only and not (binding / "i-c.ali").is_file():
+            compile_unit(args.ada_include.resolve(strict=True) / "i-c.ads")
         bodies = {p.with_suffix(".ads") for p in sources if p.suffix.lower() == ".adb"}
         for spec in extra_ada_specs:
             if spec.stem.lower() not in {s.stem.lower() for s in sources}:

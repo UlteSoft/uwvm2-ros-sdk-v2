@@ -319,6 +319,13 @@ pub mod ffi {
 
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::describe`].
+pub unsafe fn describe_record_at(r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::describe(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke module.describe with an encoded request and caller-owned result storage in guest memory zero.
 pub fn describe_record(request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -329,6 +336,13 @@ pub fn describe_record(request: &[u8], output: &mut [u8]) -> crate::Result<usize
             address(output.as_mut_ptr()), output.len() as u64, address(length.as_mut_ptr()))
     };
     finish(code, length, output.len())
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::exports`].
+pub unsafe fn exports_record_at(r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::exports(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
 }
 
 /// Invoke module.exports with an encoded request and caller-owned result storage in guest memory zero.
@@ -343,6 +357,13 @@ pub fn exports_record(request: &[u8], output: &mut [u8]) -> crate::Result<usize>
     finish(code, length, output.len())
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::group`].
+pub unsafe fn group_record_at(r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::group(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke module.group with an encoded request and caller-owned result storage in guest memory zero.
 pub fn group_record(request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -353,6 +374,13 @@ pub fn group_record(request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
             address(output.as_mut_ptr()), output.len() as u64, address(length.as_mut_ptr()))
     };
     finish(code, length, output.len())
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::importers`].
+pub unsafe fn importers_record_at(r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::importers(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
 }
 
 /// Invoke module.importers with an encoded request and caller-owned result storage in guest memory zero.
@@ -367,6 +395,13 @@ pub fn importers_record(request: &[u8], output: &mut [u8]) -> crate::Result<usiz
     finish(code, length, output.len())
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::imports`].
+pub unsafe fn imports_record_at(r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::imports(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke module.imports with an encoded request and caller-owned result storage in guest memory zero.
 pub fn imports_record(request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -377,6 +412,13 @@ pub fn imports_record(request: &[u8], output: &mut [u8]) -> crate::Result<usize>
             address(output.as_mut_ptr()), output.len() as u64, address(length.as_mut_ptr()))
     };
     finish(code, length, output.len())
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::permission_report`].
+pub unsafe fn permission_report_record_at(r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::permission_report(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
 }
 
 /// Invoke module.permission.report with an encoded request and caller-owned result storage in guest memory zero.

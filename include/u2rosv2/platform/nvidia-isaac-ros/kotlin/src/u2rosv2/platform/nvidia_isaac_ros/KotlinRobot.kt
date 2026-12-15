@@ -3,6 +3,7 @@ package u2rosv2.platform.nvidia_isaac_ros
 class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     private val inner = Robot.RobotClient(memoryIndex, capability)
     val lastStatus: Int get() = inner.lastStatus
+    val lastWritten: Int get() = inner.lastWritten
     val wireTypeCount: Int get() = Robot.WIRE_TYPE_COUNT
     val profileCount: Int get() = Robot.PROFILE_COUNT
     val officialRecordCount: Int get() = Robot.OFFICIAL_RECORD_COUNT
@@ -31,6 +32,22 @@ class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     fun profile(): Int = inner.profile()
     fun encodeWire(typeId: Int, bigEndian: Boolean, src: ByteArray, dst: ByteArray): Int = inner.encodeWire(typeId, bigEndian, src, dst)
     fun decodeWire(typeId: Int, rmwBuffer: Boolean, src: ByteArray, dst: ByteArray): Int = inner.decodeWire(typeId, rmwBuffer, src, dst)
+    fun encodeWireAt(selector: Long, request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawEncode(selector, memoryIndex, request, size, output, capacity, written)
+    fun decodeWireAt(selector: Long, request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawDecode(selector, memoryIndex, request, size, output, capacity, written)
+    fun feedbackSubmitAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawFeedbackSubmit(capability, memoryIndex, request, size, output, capacity, written)
+    fun feedbackTakeAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawFeedbackTake(capability, memoryIndex, request, size, output, capacity, written)
+    fun commandSubmitAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawCommandSubmit(capability, memoryIndex, request, size, output, capacity, written)
+    fun commandResultAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawCommandResult(capability, memoryIndex, request, size, output, capacity, written)
+    fun feedbackSubmitIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.feedbackSubmitIo(req, dst)
+    fun feedbackTakeIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.feedbackTakeIo(req, dst)
+    fun commandSubmitIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.commandSubmitIo(req, dst)
+    fun commandResultIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.commandResultIo(req, dst)
     fun feedbackSubmit(req: ByteArray, dst: ByteArray): Int = inner.feedbackSubmit(req, dst)
     fun feedbackTake(req: ByteArray, dst: ByteArray): Int = inner.feedbackTake(req, dst)
     fun commandSubmit(req: ByteArray, dst: ByteArray): Int = inner.commandSubmit(req, dst)
@@ -38,6 +55,8 @@ class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     fun sampleObservation(): Robot.ObservationRecord = Robot.ObservationRecord.sample()
     fun decodeObservation(data: ByteArray): Robot.ObservationRecord? = Robot.ObservationRecord.decode(data)
     fun encodeObservation(rec: Robot.ObservationRecord, out: ByteArray): Int = rec.encode(out)
+    fun submitCommandSeqIo(seq: Long, payload: ByteArray, dst: ByteArray): Robot.IoResult = inner.submitCommandSeqIo(seq, payload, dst)
+    fun submitFeedbackSeqIo(seq: Long, payload: ByteArray, dst: ByteArray): Robot.IoResult = inner.submitFeedbackSeqIo(seq, payload, dst)
     fun submitCommandSeq(seq: Long, payload: ByteArray, dst: ByteArray): Int = inner.submitCommandSeq(seq, payload, dst)
     fun submitFeedbackSeq(seq: Long, payload: ByteArray, dst: ByteArray): Int = inner.submitFeedbackSeq(seq, payload, dst)
     fun encodeObservationWire(rec: Robot.ObservationRecord, typeId: Int, bigEndian: Boolean, dst: ByteArray): Int = inner.encodeObservationWire(rec, typeId, bigEndian, dst)
@@ -58,23 +77,27 @@ class KotlinNitrosGraphLifecycleClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.NitrosGraphLifecycleClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun activateNitrosPipelineIo(cmd: Robot.NitrosGraphConfigCmd, dst: ByteArray): Robot.IoResult = inner.activateNitrosPipelineIo(cmd, dst)
     fun activateNitrosPipeline(cmd: Robot.NitrosGraphConfigCmd, dst: ByteArray): Int = inner.activateNitrosPipeline(cmd, dst)
 }
 class KotlinVisualSlamTrackingClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.VisualSlamTrackingClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun runVisualSlamResetIo(cmd: Robot.VisualSlamPoseQueryCmd, dst: ByteArray): Robot.IoResult = inner.runVisualSlamResetIo(cmd, dst)
     fun runVisualSlamReset(cmd: Robot.VisualSlamPoseQueryCmd, dst: ByteArray): Int = inner.runVisualSlamReset(cmd, dst)
 }
 class KotlinNvbloxReconstructionClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.NvbloxReconstructionClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun updateNvbloxEsdfSliceIo(cmd: Robot.NvbloxMeshSliceCmd, dst: ByteArray): Robot.IoResult = inner.updateNvbloxEsdfSliceIo(cmd, dst)
     fun updateNvbloxEsdfSlice(cmd: Robot.NvbloxMeshSliceCmd, dst: ByteArray): Int = inner.updateNvbloxEsdfSlice(cmd, dst)
 }
 class KotlinNitrosPerfTelemetryClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.NitrosPerfTelemetryClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun decodeTensorAndSlamMetricsIo(cmd: Robot.NitrosPerfTelemetry, dst: ByteArray): Robot.IoResult = inner.decodeTensorAndSlamMetricsIo(cmd, dst)
     fun decodeTensorAndSlamMetrics(cmd: Robot.NitrosPerfTelemetry, dst: ByteArray): Int = inner.decodeTensorAndSlamMetrics(cmd, dst)
 }

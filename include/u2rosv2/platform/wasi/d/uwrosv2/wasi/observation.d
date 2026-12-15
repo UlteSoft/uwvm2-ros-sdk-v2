@@ -42,7 +42,7 @@ private immutable Field[6] LAYOUT = [Field(1, 1, 0), Field(1, 1, 0), Field(2, 1,
     }
     return true;
 }
-@nogc nothrow pure bool project(scope const(ubyte)[] data, uint fmt, size_t wanted, size_t index, ref ulong res_out) {
+@nogc nothrow pure bool project(scope const(ubyte)[] data, uint fmt, size_t wanted, size_t index, ref ulong res_out, scope size_t* position = null) {
     immutable bool cdr = (fmt == 1) || (fmt == 3 && data.length != 32);
     bool big = (fmt == 2);
     size_t prefix = 0, tail = 0;
@@ -96,7 +96,7 @@ private immutable Field[6] LAYOUT = [Field(1, 1, 0), Field(1, 1, 0), Field(2, 1,
         auto elems = body[off .. off + count * f.w]; off += count * f.w;
         if (f.k == 2) { if (f.w != 4) return false; ulong sc = word(elems[0 .. 4], 4, big); if (sc > 0x7fffffffUL) return false; saved = cast(size_t)sc; }
         else if (f.k == 1) { foreach (b; elems) if (b > 1) return false; }
-        if (j == wanted && index < count) { val = word(elems[index * f.w .. (index + 1) * f.w], f.w, big); found = true; }
+        if (j == wanted && index < count) { val = word(elems[index * f.w .. (index + 1) * f.w], f.w, big); found = true; if (position !is null) *position = prefix + off - elems.length + index * f.w; }
     }
     size_t left = body.length - off;
     if (!found || left != tail || (tail != 0 && tail != ((0 - off) & 3))) return false;
@@ -106,27 +106,27 @@ immutable ubyte[24] SAMPLE_FRAME = [
     0x04, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x42, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00
 ];
-@nogc nothrow pure bool read_fs_filetype(scope const(ubyte)[] data, ref ubyte out_val) {
+@nogc nothrow pure bool read_fs_filetype(scope const(ubyte)[] data, ref ubyte out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 0, 0, 0, bits)) return false;
+    if (!project(data, 0, 0, 0, bits, position)) return false;
     out_val = cast(ubyte)bits;
     return true;
 }
-@nogc nothrow pure bool read_fs_flags(scope const(ubyte)[] data, ref ushort out_val) {
+@nogc nothrow pure bool read_fs_flags(scope const(ubyte)[] data, ref ushort out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 0, 2, 0, bits)) return false;
+    if (!project(data, 0, 2, 0, bits, position)) return false;
     out_val = cast(ushort)bits;
     return true;
 }
-@nogc nothrow pure bool read_fs_rights_base(scope const(ubyte)[] data, ref ulong out_val) {
+@nogc nothrow pure bool read_fs_rights_base(scope const(ubyte)[] data, ref ulong out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 0, 4, 0, bits)) return false;
+    if (!project(data, 0, 4, 0, bits, position)) return false;
     out_val = cast(ulong)bits;
     return true;
 }
-@nogc nothrow pure bool read_fs_rights_inheriting(scope const(ubyte)[] data, ref ulong out_val) {
+@nogc nothrow pure bool read_fs_rights_inheriting(scope const(ubyte)[] data, ref ulong out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 0, 5, 0, bits)) return false;
+    if (!project(data, 0, 5, 0, bits, position)) return false;
     out_val = cast(ulong)bits;
     return true;
 }

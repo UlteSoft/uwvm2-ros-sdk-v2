@@ -1,15 +1,18 @@
 // Complete franka RobotClient, ObservationRecord, Official Parity, and DriverEnvelope Swift bindings.
-@_silgen_name("wros_plat_version")
+@_extern(c, "wros_plat_version")
 public func wrosPlatformVersion() -> UInt32
-@_silgen_name("wros_plat_profile")
+@_extern(c, "wros_plat_profile")
 public func wrosPlatformProfile() -> UInt32
-@_silgen_name("wros_plat_agp_page_count")
+@_extern(c, "wros_plat_agp_page_count")
 public func wrosAgpPageCount(_ totalLen: UInt64, _ pageCap: UInt32) -> UInt64
-@_silgen_name("wros_plat_verify_robot")
+@_extern(c, "wros_plat_recode_observation")
+public func wrosRecodeObservation(_ src: UnsafeRawPointer, _ size: UInt,
+    _ dst: UnsafeMutableRawPointer, _ capacity: UInt, _ reading: Int32, _ bits: UInt64) -> UInt
+@_extern(c, "wros_plat_verify_robot")
 public func wrosVerifyRobotClient() -> Int32
-@_silgen_name("wros_plat_verify_agp")
+@_extern(c, "wros_plat_verify_agp")
 public func wrosVerifyAgp() -> Int32
-@_silgen_name("wros_plat_verify_parity")
+@_extern(c, "wros_plat_verify_parity")
 public func wrosVerifyParity() -> Int32
 
 public let wrosExtensionModule: StaticString = "uwvm_ros_v2.platform_extension.franka.v1"
@@ -407,27 +410,27 @@ public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_TERNA
 public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_UNKNOWN: Int32 = 0
 public let WROS_CONST_SENSOR_MSGS_MSG_BATTERYSTATE_POWER_SUPPLY_TECHNOLOGY_VRLA: Int32 = 8
 
-@_silgen_name("wros_plat_dom_dof")
+@_extern(c, "wros_plat_dom_dof")
 public func wrosDomainDofQuery() -> UInt32
-@_silgen_name("wros_plat_dom_control_hz")
+@_extern(c, "wros_plat_dom_control_hz")
 public func wrosDomainControlHzQuery() -> UInt32
-@_silgen_name("wros_plat_verify_domain_workflow")
+@_extern(c, "wros_plat_verify_domain_workflow")
 public func wrosVerifyDomainWorkflow() -> Int32
-@_silgen_name("wros_plat_has_first_native_method")
+@_extern(c, "wros_plat_has_first_native_method")
 public func wrosHasFirstNativeMethod() -> Int32
-@_silgen_name("wros_plat_has_native_method_n")
+@_extern(c, "wros_plat_has_native_method_n")
 private func raw_wros_has_native_method_n(_ name: UnsafePointer<UInt8>, _ n: Int) -> Int32
-@_silgen_name("wros_plat_has_native_group_n")
+@_extern(c, "wros_plat_has_native_group_n")
 private func raw_wros_has_native_group_n(_ name: UnsafePointer<UInt8>, _ n: Int) -> Int32
-@_silgen_name("wros_plat_mujoco_admit_target_mrad")
+@_extern(c, "wros_plat_mujoco_admit_target_mrad")
 public func wrosMujocoAdmitTargetMrad(_ angleMrad: Int32) -> Int32
-@_silgen_name("wros_plat_mujoco_compute_pd_milli")
+@_extern(c, "wros_plat_mujoco_compute_pd_milli")
 public func wrosMujocoComputePdMilli(_ targetMrad: Int32, _ qposMrad: Int32, _ qvelMradS: Int32) -> Int32
-@_silgen_name("wros_plat_mujoco_encode_driver_submit")
+@_extern(c, "wros_plat_mujoco_encode_driver_submit")
 public func wrosMujocoEncodeDriverSubmit(_ seq: UInt64, _ deadlineNs: UInt64, _ angleMrad: Int32, _ out: UnsafeMutablePointer<UInt8>, _ cap: Int) -> Int
-@_silgen_name("wros_plat_mujoco_decode_driver_result")
+@_extern(c, "wros_plat_mujoco_decode_driver_result")
 public func wrosMujocoDecodeDriverResult(_ frame: UnsafePointer<UInt8>, _ len: Int, _ statusOut: UnsafeMutablePointer<UInt64>, _ bodyLenOut: UnsafeMutablePointer<UInt64>, _ seqOut: UnsafeMutablePointer<UInt64>) -> Int32
-@_silgen_name("wros_plat_verify_mujoco_protocol")
+@_extern(c, "wros_plat_verify_mujoco_protocol")
 public func wrosVerifyMujocoProtocol() -> Int32
 public func wrosHasNativeMethod(_ name: StaticString) -> Bool { raw_wros_has_native_method_n(name.utf8Start, name.utf8CodeUnitCount) != 0 }
 public func wrosHasNativeGroup(_ name: StaticString) -> Bool { raw_wros_has_native_group_n(name.utf8Start, name.utf8CodeUnitCount) != 0 }
@@ -558,78 +561,135 @@ public let FRANKA_CTRL_CARTESIAN_IMPEDANCE: Int32 = 1
     }
 }
 
-@_silgen_name("wros_plat_franka_mode_recovery_client_recover_and_set_collision")
+@_extern(c, "wros_plat_franka_mode_recovery_client_recover_and_set_collision")
 private func raw_wros_plat_franka_mode_recovery_client_recover_and_set_collision(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct FrankaModeRecoveryClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func recoverAndSetCollision(_ cmd: FrankaModeCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func recoverAndSetCollision(_ cmd: FrankaModeCmd, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.robotModeReq, cmd.controllerMode, cmd.errorRecoveryFlag, cmd.rtEnforceFlag, cmd.collisionTorqueMnm)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_franka_mode_recovery_client_recover_and_set_collision(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func recoverAndSetCollision(_ cmd: FrankaModeCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return recoverAndSetCollision(cmd, dst: dst, written: &wr)
     }
 }
 
-@_silgen_name("wros_plat_franka_arm_motion_client_send_rt_joint_command")
+@_extern(c, "wros_plat_franka_arm_motion_client_send_rt_joint_command")
 private func raw_wros_plat_franka_arm_motion_client_send_rt_joint_command(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct FrankaArmMotionClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func sendRtJointCommand(_ cmd: FrankaJointMotionCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func sendRtJointCommand(_ cmd: FrankaJointMotionCmd, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.motionTypeCode, cmd.jointIndex, cmd.posQMrad, cmd.velDqMradS, cmd.torqueTauMnm)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_franka_arm_motion_client_send_rt_joint_command(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func sendRtJointCommand(_ cmd: FrankaJointMotionCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return sendRtJointCommand(cmd, dst: dst, written: &wr)
     }
 }
 
-@_silgen_name("wros_plat_franka_gripper_client_execute_grasp_action")
+@_extern(c, "wros_plat_franka_gripper_client_execute_grasp_action")
 private func raw_wros_plat_franka_gripper_client_execute_grasp_action(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct FrankaGripperClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func executeGraspAction(_ cmd: FrankaGripperGraspCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func executeGraspAction(_ cmd: FrankaGripperGraspCmd, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.gripperOpCode, cmd.targetWidthUm, cmd.speedUmS, cmd.graspForceMn, cmd.epsOuterUm)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_franka_gripper_client_execute_grasp_action(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func executeGraspAction(_ cmd: FrankaGripperGraspCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return executeGraspAction(cmd, dst: dst, written: &wr)
     }
 }
 
-@_silgen_name("wros_plat_franka_model_telemetry_client_decode_robot_state_and_elbow")
+@_extern(c, "wros_plat_franka_model_telemetry_client_decode_robot_state_and_elbow")
 private func raw_wros_plat_franka_model_telemetry_client_decode_robot_state_and_elbow(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct FrankaModelTelemetryClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func decodeRobotStateAndElbow(_ cmd: FrankaModelTelemetry, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func decodeRobotStateAndElbow(_ cmd: FrankaModelTelemetry, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.robotModeState, cmd.controlRatePct, cmd.measQMrad, cmd.extTauMnm, cmd.contactFlagMask)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_franka_model_telemetry_client_decode_robot_state_and_elbow(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func decodeRobotStateAndElbow(_ cmd: FrankaModelTelemetry, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return decodeRobotStateAndElbow(cmd, dst: dst, written: &wr)
     }
 }
+
+@_extern(c, "wros_plat_rt_compute_at")
+public func wros_plat_rt_compute_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_rt_validate_at")
+public func wros_plat_rt_validate_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_encode_at")
+public func wros_plat_encode_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_decode_at")
+public func wros_plat_decode_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_feedback_submit_at")
+public func wros_plat_feedback_submit_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_feedback_take_at")
+public func wros_plat_feedback_take_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_command_submit_at")
+public func wros_plat_command_submit_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_command_result_at")
+public func wros_plat_command_result_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32

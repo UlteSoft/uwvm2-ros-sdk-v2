@@ -96,21 +96,25 @@
 
 @interface UWRInterbotixModeConfigClient : UWRObject
 + (uint32_t)setOperatingModeAndTorqueDefault:(uint64_t)capability;
++ (uint32_t)setOperatingModeAndTorque:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRInterbotixJointGroupClient : UWRObject
 + (uint32_t)publishJointGroupCommandDefault:(uint64_t)capability;
++ (uint32_t)publishJointGroupCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRInterbotixGripperPwmClient : UWRObject
 + (uint32_t)actuateGripperPwmDefault:(uint64_t)capability;
++ (uint32_t)actuateGripperPwm:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRInterbotixArmTelemetryClient : UWRObject
 + (uint32_t)readJointTempsAndLoadsDefault:(uint64_t)capability;
++ (uint32_t)readJointTempsAndLoads:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -134,6 +138,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_trossen_interbotix_mode_config_client_set_operating_mode_and_torque(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)setOperatingModeAndTorque:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_trossen_client_t c = uwrosv2_trossen_client_init(0u, capability);
+    uwrosv2_trossen_interbotix_mode_config_client_t sub = uwrosv2_trossen_interbotix_mode_config_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_trossen_interbotix_operating_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_trossen_interbotix_mode_config_client_set_operating_mode_and_torque(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_trossen_interbotix_operating_mode_cmd_t s = uwrosv2_trossen_interbotix_operating_mode_cmd_sample(); uwrosv2_trossen_interbotix_operating_mode_cmd_t d;
     uint8_t w[24];
@@ -152,6 +165,15 @@
     uwrosv2_trossen_interbotix_joint_group_cmd_t rec = uwrosv2_trossen_interbotix_joint_group_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_trossen_interbotix_joint_group_client_publish_joint_group_command(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)publishJointGroupCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_trossen_client_t c = uwrosv2_trossen_client_init(0u, capability);
+    uwrosv2_trossen_interbotix_joint_group_client_t sub = uwrosv2_trossen_interbotix_joint_group_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_trossen_interbotix_joint_group_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_trossen_interbotix_joint_group_client_publish_joint_group_command(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_trossen_interbotix_joint_group_cmd_t s = uwrosv2_trossen_interbotix_joint_group_cmd_sample(); uwrosv2_trossen_interbotix_joint_group_cmd_t d;
@@ -172,6 +194,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_trossen_interbotix_gripper_pwm_client_actuate_gripper_pwm(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)actuateGripperPwm:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_trossen_client_t c = uwrosv2_trossen_client_init(0u, capability);
+    uwrosv2_trossen_interbotix_gripper_pwm_client_t sub = uwrosv2_trossen_interbotix_gripper_pwm_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_trossen_interbotix_gripper_pwm_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_trossen_interbotix_gripper_pwm_client_actuate_gripper_pwm(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_trossen_interbotix_gripper_pwm_cmd_t s = uwrosv2_trossen_interbotix_gripper_pwm_cmd_sample(); uwrosv2_trossen_interbotix_gripper_pwm_cmd_t d;
     uint8_t w[24];
@@ -190,6 +221,15 @@
     uwrosv2_trossen_interbotix_arm_telemetry_t rec = uwrosv2_trossen_interbotix_arm_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_trossen_interbotix_arm_telemetry_client_read_joint_temps_and_loads(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)readJointTempsAndLoads:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_trossen_client_t c = uwrosv2_trossen_client_init(0u, capability);
+    uwrosv2_trossen_interbotix_arm_telemetry_client_t sub = uwrosv2_trossen_interbotix_arm_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_trossen_interbotix_arm_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_trossen_interbotix_arm_telemetry_client_read_joint_temps_and_loads(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_trossen_interbotix_arm_telemetry_t s = uwrosv2_trossen_interbotix_arm_telemetry_sample(); uwrosv2_trossen_interbotix_arm_telemetry_t d;

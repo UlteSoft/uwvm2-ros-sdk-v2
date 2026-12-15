@@ -94,21 +94,25 @@
 
 @interface UWRRos1NodeHandleClient : UWRObject
 + (uint32_t)initNodeHandleAndRateDefault:(uint64_t)capability;
++ (uint32_t)initNodeHandleAndRate:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRRos1TopicPublisherClient : UWRObject
 + (uint32_t)publishRos1MessageDefault:(uint64_t)capability;
++ (uint32_t)publishRos1Message:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRRos1ServiceActionClient : UWRObject
 + (uint32_t)callServiceOrActionGoalDefault:(uint64_t)capability;
++ (uint32_t)callServiceOrActionGoal:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRRos1GraphTelemetryClient : UWRObject
 + (uint32_t)decodeRos1TimeAndStatsDefault:(uint64_t)capability;
++ (uint32_t)decodeRos1TimeAndStats:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -132,6 +136,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ros1_ros1_node_handle_client_init_node_handle_and_rate(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)initNodeHandleAndRate:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ros1_client_t c = uwrosv2_ros1_client_init(0u, capability);
+    uwrosv2_ros1_ros1_node_handle_client_t sub = uwrosv2_ros1_ros1_node_handle_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ros1_ros1_node_lifecycle_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ros1_ros1_node_handle_client_init_node_handle_and_rate(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_ros1_ros1_node_lifecycle_cmd_t s = uwrosv2_ros1_ros1_node_lifecycle_cmd_sample(); uwrosv2_ros1_ros1_node_lifecycle_cmd_t d;
     uint8_t w[24];
@@ -150,6 +163,15 @@
     uwrosv2_ros1_ros1_topic_publish_cmd_t rec = uwrosv2_ros1_ros1_topic_publish_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ros1_ros1_topic_publisher_client_publish_ros1_message(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)publishRos1Message:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ros1_client_t c = uwrosv2_ros1_client_init(0u, capability);
+    uwrosv2_ros1_ros1_topic_publisher_client_t sub = uwrosv2_ros1_ros1_topic_publisher_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ros1_ros1_topic_publish_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ros1_ros1_topic_publisher_client_publish_ros1_message(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_ros1_ros1_topic_publish_cmd_t s = uwrosv2_ros1_ros1_topic_publish_cmd_sample(); uwrosv2_ros1_ros1_topic_publish_cmd_t d;
@@ -170,6 +192,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ros1_ros1_service_action_client_call_service_or_action_goal(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)callServiceOrActionGoal:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ros1_client_t c = uwrosv2_ros1_client_init(0u, capability);
+    uwrosv2_ros1_ros1_service_action_client_t sub = uwrosv2_ros1_ros1_service_action_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ros1_ros1_service_goal_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ros1_ros1_service_action_client_call_service_or_action_goal(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_ros1_ros1_service_goal_cmd_t s = uwrosv2_ros1_ros1_service_goal_cmd_sample(); uwrosv2_ros1_ros1_service_goal_cmd_t d;
     uint8_t w[24];
@@ -188,6 +219,15 @@
     uwrosv2_ros1_ros1_master_graph_telemetry_t rec = uwrosv2_ros1_ros1_master_graph_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ros1_ros1_graph_telemetry_client_decode_ros1_time_and_stats(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeRos1TimeAndStats:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ros1_client_t c = uwrosv2_ros1_client_init(0u, capability);
+    uwrosv2_ros1_ros1_graph_telemetry_client_t sub = uwrosv2_ros1_ros1_graph_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ros1_ros1_master_graph_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ros1_ros1_graph_telemetry_client_decode_ros1_time_and_stats(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_ros1_ros1_master_graph_telemetry_t s = uwrosv2_ros1_ros1_master_graph_telemetry_sample(); uwrosv2_ros1_ros1_master_graph_telemetry_t d;

@@ -3,11 +3,11 @@ module wros_platform_robot
   use, intrinsic :: iso_c_binding
   use wros_platform_obs
   implicit none
-  integer(c_int32_t), parameter :: WROS_PROFILE_CNT = 2_c_int32_t
-  integer(c_int32_t), parameter :: WROS_WIRE_TYPE_CNT = 1_c_int32_t
-  integer(c_int32_t), parameter :: WROS_RECORD_CNT = 16_c_int32_t
+  integer(c_int32_t), parameter :: WROS_PROFILE_CNT = 4_c_int32_t
+  integer(c_int32_t), parameter :: WROS_WIRE_TYPE_CNT = 6_c_int32_t
+  integer(c_int32_t), parameter :: WROS_RECORD_CNT = 21_c_int32_t
   integer(c_int32_t), parameter :: WROS_CONST_CNT = 13_c_int32_t
-  integer(c_int32_t), parameter :: WROS_ROUTE_CNT = 6_c_int32_t
+  integer(c_int32_t), parameter :: WROS_ROUTE_CNT = 17_c_int32_t
   integer(c_int32_t), parameter :: WROS_RT_OP_CNT = 0_c_int32_t
   integer(c_int32_t), parameter :: WROS_NATIVE_CNT = 16_c_int32_t
   integer(c_int32_t), parameter :: WROS_DOMAIN_DOF = 8_c_int32_t
@@ -248,7 +248,7 @@ module wros_platform_robot
       integer(c_int32_t) :: ok
     end function
     ! Subsystem Ros2LifecycleNodeClient: rclcpp_lifecycle::LifecycleNode::trigger_transition
-    function wros_plat_ros2_lifecycle_node_client_trigger_lifecycle_transition(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_ros2_lifecycle_node_client_trigger_lifecyc_9cecf741c7(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_ros2_lifecycle_node_client_trigger_lifecycle_transition")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -281,7 +281,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem Ros2ExecutorTelemetryClient: builtin_interfaces::msg::Duration / rclcpp::Executor
-    function wros_plat_ros2_executor_telemetry_client_read_duration_and_qos_metrics(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_ros2_executor_telemetry_client_read_durati_247934708d(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_ros2_executor_telemetry_client_read_duration_and_qos_metrics")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -289,6 +289,42 @@ module wros_platform_robot
       integer(c_int8_t), intent(out) :: dst(*)
       integer(c_size_t), value :: dcap
       integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_encode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_decode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_take_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_result_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
       integer(c_int32_t) :: st
     end function
   end interface

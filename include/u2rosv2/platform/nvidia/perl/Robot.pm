@@ -141,11 +141,13 @@ sub decode_observation {
     my ($data) = @_;
     return undef unless defined($data) && ref($data) eq 'ARRAY';
     my $n = scalar(@$data);
-    my %rec;
+    my %rec = (_wire => [@$data]);
     for my $f (@RECORD_FIELDS) {
-        my $b = UwRosV2::PlatformObs::project_bytes($data, $n, 1, $f->{num}, $f->{idx});
+        my $loc = [];
+        my $b = UwRosV2::PlatformObs::project_bytes($data, $n, 1, $f->{num}, $f->{idx}, $loc);
         return undef unless defined($b);
         $rec{$f->{name}} = $b;
+        $rec{_positions}{$f->{name}} = $loc;
     }
     return \%rec;
 }
@@ -153,13 +155,14 @@ sub decode_observation {
 sub encode_observation {
     my ($rec) = @_;
     return undef unless defined($rec) && ref($rec) eq 'HASH';
-    my @out = @SAMPLE_FRAME;
+    my @out = $rec->{_wire} ? @{$rec->{_wire}} : @SAMPLE_FRAME;
     for my $f (@RECORD_FIELDS) {
         my $v = $rec->{$f->{name}};
         return undef unless defined($v) && ref($v) eq 'ARRAY' && scalar(@$v) == $f->{w};
+        my ($off, $big) = $rec->{_positions} ? @{$rec->{_positions}{$f->{name}}} : ($f->{off}, $f->{big});
         for my $k (0 .. $f->{w} - 1) {
-            my $si = $f->{big} ? ($f->{w} - 1 - $k) : $k;
-            $out[$f->{off} + $k] = $v->[$si] & 0xff;
+            my $si = $big ? ($f->{w} - 1 - $k) : $k;
+            $out[$off + $k] = $v->[$si] & 0xff;
         }
     }
     return \@out;

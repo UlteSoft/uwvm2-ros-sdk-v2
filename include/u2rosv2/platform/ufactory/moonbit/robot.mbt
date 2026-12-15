@@ -284,6 +284,13 @@ pub fn XArmMotionStateClient::enable_and_configure_mode(self : XArmMotionStateCl
     }
   }
 }
+pub fn XArmMotionStateClient::enable_and_configure_mode_submit(self : XArmMotionStateClient, cmd : XArmAxisStateModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.enable_and_configure_mode(cmd) {
+    None => (22, [])
+    Some(req) => transport("ufactory.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct XArmServoMotionClient {
   mut next_seq : UInt64
@@ -297,6 +304,13 @@ pub fn XArmServoMotionClient::send_servo_joint_setpoint(self : XArmServoMotionCl
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn XArmServoMotionClient::send_servo_joint_setpoint_submit(self : XArmServoMotionClient, cmd : XArmServoJointCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_servo_joint_setpoint(cmd) {
+    None => (22, [])
+    Some(req) => transport("ufactory.command.submit", capability, memory_index, req)
   }
 }
 
@@ -314,6 +328,13 @@ pub fn XArmGripperCioClient::control_gripper_and_gpio(self : XArmGripperCioClien
     }
   }
 }
+pub fn XArmGripperCioClient::control_gripper_and_gpio_submit(self : XArmGripperCioClient, cmd : XArmGripperIoCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.control_gripper_and_gpio(cmd) {
+    None => (22, [])
+    Some(req) => transport("ufactory.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct XArmRealtimeTelemetryClient {
   mut next_seq : UInt64
@@ -327,6 +348,13 @@ pub fn XArmRealtimeTelemetryClient::decode_io_and_error_state(self : XArmRealtim
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn XArmRealtimeTelemetryClient::decode_io_and_error_state_submit(self : XArmRealtimeTelemetryClient, cmd : XArmRealtimeTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_io_and_error_state(cmd) {
+    None => (22, [])
+    Some(req) => transport("ufactory.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -449,3 +477,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

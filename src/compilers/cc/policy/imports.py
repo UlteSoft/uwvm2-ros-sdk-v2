@@ -12,6 +12,26 @@ VALUES={0x7f:'i32',0x7e:'i64',0x7d:'f32',0x7c:'f64',0x7b:'v128',0x70:'funcref',0
 MAX_FUNCTION_DEFINITIONS = 1 << 18
 
 
+def memory_page_limit(bits, ignored, tagged, shift):
+    """Largest representable page count for a Wasm memory declaration."""
+    if bits not in (32, 64) or not 0 <= ignored < bits or (tagged and ignored < 4):
+        raise ValueError("invalid WasmADM or WasmMTE memory declaration")
+    if shift not in (0, 16):
+        raise ValueError("invalid Wasm page size")
+    domain = min(bits - ignored, 48) if tagged and bits == 64 else bits - ignored
+    return min((1 << domain) >> shift, (1 << bits) - 1)
+
+
+def secondary_memory(width, adm, flags, shift, minimum, maximum):
+    """One explicitly bounded local memory after the existing memories."""
+    tagged = bool(flags & 1)
+    limit = memory_page_limit(width, adm, tagged, shift)
+    if flags & ~3 or not 0 <= minimum <= maximum <= limit:
+        raise ValueError("invalid secondary memory flags or page limits")
+    return dict(width=width, adm_bits=adm, tagged=tagged, page_shift=shift,
+                shared=bool(flags & 2), minimum=minimum, maximum=maximum)
+
+
 class Reader:
     """Consume a bounded section; reject truncated fields before advancing."""
     def __init__(self,data):
@@ -138,8 +158,7 @@ class Reader:
         shift = self.uint() if flags & 8 else 16
         if shift not in (0, 16) or (flags & 2 and maximum is None):
             raise ValueError("invalid Wasm page size or shared memory limits")
-        domain = min(bits - ignored, 48) if tagged and bits == 64 else bits - ignored
-        limit = min((1 << domain) >> shift, (1 << bits) - 1) if memory else (1 << bits) - 1
+        limit = memory_page_limit(bits, ignored, tagged, shift) if memory else (1 << bits) - 1
         if minimum > limit or maximum is not None and not minimum <= maximum <= limit:
             raise ValueError("Wasm limits exceed the declared address domain")
         if memory and layouts is not None:
@@ -173,7 +192,8 @@ def reject_component_name(name):
 
 
 def inspect(data, *, memory_limits=False, memory_types=None, memory_layouts=None, defined_function_exports=None,
-            defined_memory_exports=None, memory_details=False, owned_memories=None):
+            defined_memory_exports=None, memory_details=False, owned_memories=None,
+            all_memories=None, memory_export_indices=None):
     """Return imports and optionally collect signatures of locally defined function exports."""
     source=Reader(data)
     require_core(source)
@@ -193,6 +213,8 @@ def inspect(data, *, memory_limits=False, memory_types=None, memory_layouts=None
         detail = dict(width=width, adm_bits=adm, tagged=tagged, page_shift=shift,
                       shared=bool(flags & 2), minimum=minimum, maximum=maximum)
         memories.append(detail)
+        if all_memories is not None:
+            all_memories.append(detail)
         return (flags, minimum, maximum), detail
 
     while source.position<len(source.data):
@@ -216,13 +238,15 @@ def inspect(data, *, memory_limits=False, memory_types=None, memory_layouts=None
                 name=body.name()
                 reject_component_name(name)
                 kind,index=body.byte(),body.uint()
-                if defined_function_exports is not None or defined_memory_exports is not None:
+                if defined_function_exports is not None or defined_memory_exports is not None or memory_export_indices is not None:
                     if name in export_names:raise ValueError("duplicate Wasm export name")
                     export_names.add(name)
-                if defined_memory_exports is not None and kind == 2:
+                if kind == 2 and (defined_memory_exports is not None or memory_export_indices is not None):
                     if index >= len(memories):
                         raise ValueError("invalid memory export index")
-                    if index >= imported_memories:
+                    if memory_export_indices is not None:
+                        memory_export_indices[name] = index
+                    if defined_memory_exports is not None and index >= imported_memories:
                         defined_memory_exports[name] = memories[index]
                 if defined_function_exports is not None:
                     if kind==0 and index>=imported_functions:

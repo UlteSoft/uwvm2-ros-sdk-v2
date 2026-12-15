@@ -45,7 +45,7 @@ valid_utf8 :: proc(s: []u8, forbid_nul: bool) -> bool {
     return true
 }
 
-project :: proc(data: []u8, fmt: int, wanted: int, index: int) -> (u64, bool) {
+project :: proc(data: []u8, fmt: int, wanted: int, index: int, position: ^int = nil) -> (u64, bool) {
     if index < 0 do return 0, false
     cdr := (fmt == 1) || (fmt == 3 && len(data) != 32)
     big_e := (fmt == 2)
@@ -120,6 +120,7 @@ project :: proc(data: []u8, fmt: int, wanted: int, index: int) -> (u64, bool) {
         }
         if j == wanted && index < count {
             val = word(elems[index * f.w : (index + 1) * f.w], f.w, big_e)
+            if position != nil do position^ = prefix + off - len(elems) + index * f.w
             found = true
         }
     }
@@ -133,21 +134,21 @@ SAMPLE_FRAME := [?]u8{
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0xbf, 0x00, 0x00, 0xa0, 0x3f, 0x00, 0x00, 0x40, 0x3f
 }
-read_x :: proc(data: []u8, index: int) -> (f32, bool) {
+read_x :: proc(data: []u8, index: int, position: ^int = nil) -> (f32, bool) {
     if index < 0 || index > 0x0fffffff do return {}, false
-    bits, ok := project(data, 0, 0, index * 3 + 0)
+    bits, ok := project(data, 0, 0, index * 3 + 0, position)
     if !ok do return {}, false
     return transmute(f32)u32(bits), true
 }
-read_y :: proc(data: []u8, index: int) -> (f32, bool) {
+read_y :: proc(data: []u8, index: int, position: ^int = nil) -> (f32, bool) {
     if index < 0 || index > 0x0fffffff do return {}, false
-    bits, ok := project(data, 0, 0, index * 3 + 1)
+    bits, ok := project(data, 0, 0, index * 3 + 1, position)
     if !ok do return {}, false
     return transmute(f32)u32(bits), true
 }
-read_z :: proc(data: []u8, index: int) -> (f32, bool) {
+read_z :: proc(data: []u8, index: int, position: ^int = nil) -> (f32, bool) {
     if index < 0 || index > 0x0fffffff do return {}, false
-    bits, ok := project(data, 0, 0, index * 3 + 2)
+    bits, ok := project(data, 0, 0, index * 3 + 2, position)
     if !ok do return {}, false
     return transmute(f32)u32(bits), true
 }

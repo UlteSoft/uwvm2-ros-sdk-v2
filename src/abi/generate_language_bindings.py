@@ -66,6 +66,7 @@ def assemblyscript(contract):
             elif row["name"] == "capability.open":
                 body.append(
                     "export function openRecord(aliasBytes: Uint8Array, memory: u32 = 0): RecordCallResult {\n"
+                    "  if (memory != 0) return new RecordCallResult(22);\n"
                     "  const a = aliasBytes.length > 0 ? aliasBytes : _dummyBuf;\n"
                     f"  const st = {name}(memory, <u64>changetype<usize>(a.dataStart), <u64>aliasBytes.length, <u64>changetype<usize>(_outBuf8.dataStart));\n"
                     "  let handle: u64 = 0;\n"
@@ -76,6 +77,7 @@ def assemblyscript(contract):
             elif len(row["parameters"]) == 7:
                 body.append(
                     f"export function {member}Record(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {{\n"
+                    "  if (memory != 0) return new RecordCallResult(22);\n"
                     "  const s = req.length > 0 ? req : _dummyBuf;\n"
                     "  const d = dst.length > 0 ? dst : _dummyBuf;\n"
                     f"  const st = {name}(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));\n"

@@ -161,6 +161,10 @@ uint32_t uwrosv2_raw_device_stop(uint64_t cap, uint32_t memory, uint64_t request
 UWROSV2_C_LINK UWROSV2_C_IMPORT("device.submit")
 uint32_t uwrosv2_raw_device_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) UWROSV2_C_NOEXCEPT;
 
+static inline uint32_t uwrosv2_device_describe_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_device_describe(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke device.describe with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_device_describe_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -170,6 +174,10 @@ static inline uwrosv2_transfer uwrosv2_device_describe_record(
     uint32_t code = uwrosv2_raw_device_describe(cap.id, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_device_open_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_device_open(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke device.open with an encoded request and caller-owned result storage in guest memory zero. */
@@ -183,6 +191,10 @@ static inline uwrosv2_transfer uwrosv2_device_open_record(
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
 }
 
+static inline uint32_t uwrosv2_device_result_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_device_result(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke device.result with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_device_result_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -194,6 +206,10 @@ static inline uwrosv2_transfer uwrosv2_device_result_record(
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
 }
 
+static inline uint32_t uwrosv2_device_stop_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_device_stop(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke device.stop with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_device_stop_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -203,6 +219,10 @@ static inline uwrosv2_transfer uwrosv2_device_stop_record(
     uint32_t code = uwrosv2_raw_device_stop(cap.id, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_device_submit_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_device_submit(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke device.submit with an encoded request and caller-owned result storage in guest memory zero. */

@@ -8,20 +8,22 @@ const HasProfile* = true
 const HasRt* = false
 const BigEndianCdrFlag* = 1'u64 shl 32
 const RmwBufferFlag* = 1'u64 shl 33
-const WireTypeCount* = 1319
-const ProfileCount* = 3
+const WireTypeCount* = 1371
+const ProfileCount* = 5
 const OfficialRecordCount* = 1319
 const OfficialConstantCount* = 14
-const RouteCount* = 599
+const RouteCount* = 866
 const RouteSampleCount* = 16
 const FeedbackRouteCount* = 170
-const CommandRouteCount* = 429
+const CommandRouteCount* = 696
 const RtOpCount* = 0
 const NativeMethodCount* = 16
 
 const PROFILE_SPOT_ROS1_1_1_0* = 1201739687'u32
 const PROFILE_SPOT_ROS2_0_0_0* = 3673518462'u32
 const PROFILE_SPOT_SDK_5_0_1* = 535878328'u32
+const PROFILE_SPOT_SDK_5_2_0* = 3399640577'u32
+const PROFILE_ORBIT_API_1_0_0* = 1837070837'u32
 const WIRE_TYPE_BOSDYN_API_SPOT_CAM_GETVISIBLECAMERASREQUEST* = 4709267'u32
 const WIRE_TYPE_BOSDYN_API_PAGEINFO* = 12560181'u32
 const WIRE_TYPE_BOSDYN_API_SE2TRAJECTORYPOINT* = 14062561'u32
@@ -1341,6 +1343,58 @@ const WIRE_TYPE_BOSDYN_API_SPOT_CAM_CLEARBITEVENTSREQUEST* = 4253779346'u32
 const WIRE_TYPE_BOSDYN_API_AUTOWALK_COMPILEAUTOWALKREQUEST* = 4271426466'u32
 const WIRE_TYPE_BOSDYN_API_AUTOWALK_FAILEDELEMENT* = 4283712441'u32
 const WIRE_TYPE_BOSDYN_API_SPOT_CHOREOGRAPHYINFO* = 4289883709'u32
+const WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSRESPONSE* = 55049279'u32
+const WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_HALTROBOT* = 70589289'u32
+const WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_DAQPLUGINSIGNAL* = 97976309'u32
+const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSRESPONSE* = 99897215'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION* = 273985958'u32
+const WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSREQUEST* = 311281601'u32
+const WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE_FANINFORMATIONENTRY* = 411394701'u32
+const WIRE_TYPE_BOSDYN_API_CAPTUREORDERING* = 737962612'u32
+const WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES* = 860100086'u32
+const WIRE_TYPE_BOSDYN_API_ADDHAZARDSRESPONSE* = 867623301'u32
+const WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSREQUEST* = 1142021428'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LOADMISSIONPARAMETERSENTRY* = 1173359018'u32
+const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST_SNAPSHOTS* = 1185878034'u32
+const WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSRESPONSE* = 1421962648'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEFAILUREPARAMETERSENTRY* = 1517704288'u32
+const WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGRESPONSE* = 1575376577'u32
+const WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION_CIRCLELIST* = 1602543734'u32
+const WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORREQUEST* = 1607330293'u32
+const WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES_TYPELIKELIHOODSENTRY* = 1710053405'u32
+const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST* = 1912680193'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_EXECUTORSETUPFAILUREPARAMETERSENTRY* = 2026147812'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEERRORPARAMETERSENTRY* = 2068754276'u32
+const WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGREQUEST* = 2113673747'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LEASEUSEERRORPARAMETERSENTRY* = 2230895431'u32
+const WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORRESPONSE* = 2301012811'u32
+const WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_CONDITIONANDBEHAVIOR* = 2354034932'u32
+const WIRE_TYPE_BOSDYN_API_FANINFORMATION* = 2598938211'u32
+const WIRE_TYPE_BOSDYN_API_AUTOWALK_ACTION_EXECUTECHOREOGRAPHY_PROMPTPARAMS* = 2713539186'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PLAYMISSIONTIMEOUTPARAMETERSENTRY* = 2969869449'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA_DATACAPTUREANDBLACKBOARDNAME* = 3087038294'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_DEFAULTPARAMETERSENTRY* = 3115284551'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEEXCEPTIONPARAMETERSENTRY* = 3121008533'u32
+const WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_IMMEDIATEMOTORSOFF* = 3185911952'u32
+const WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE* = 3188664228'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PAUSEMISSIONPARAMETERSENTRY* = 3435618180'u32
+const WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT* = 3483697770'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_STOPMISSIONPARAMETERSENTRY* = 3501635990'u32
+const WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION* = 3573746136'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_RESTARTMISSIONPARAMETERSENTRY* = 3584246149'u32
+const WIRE_TYPE_BOSDYN_API_ADDHAZARDRESULT* = 3624505588'u32
+const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_EDGE_ANNOTATIONS_AUDIOVISUALSETTINGS* = 3724761802'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_SYSTEMSHUTDOWNPARAMETERSENTRY* = 3811033185'u32
+const WIRE_TYPE_BOSDYN_API_ADDHAZARDSREQUEST* = 3903524351'u32
+const WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONREQUEST* = 3982677768'u32
+const WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA* = 4016126047'u32
+const WIRE_TYPE_WROS_ORBIT_V1_ROBOTREQUEST* = 363698854'u32
+const WIRE_TYPE_WROS_ORBIT_V1_SITEWALK* = 1441516017'u32
+const WIRE_TYPE_WROS_ORBIT_V1_ROBOT* = 1479067729'u32
+const WIRE_TYPE_WROS_ORBIT_V1_LISTREQUEST* = 2427319036'u32
+const WIRE_TYPE_WROS_ORBIT_V1_SITEWALKS* = 3291363238'u32
+const WIRE_TYPE_WROS_ORBIT_V1_ROBOTS* = 3929214342'u32
+const WIRE_TYPE_WROS_ORBIT_V1_PAGE* = 3932335088'u32
 const CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_ON* = 2'i32
 const CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF* = 1'i32
 const CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF_CUT_POWER* = 3'i32
@@ -1488,6 +1542,9 @@ proc rawCommandResult*(a0: uint64, a1: uint32, a2: uint64, a3: uint64, a4: uint6
 
 type
   ObservationRecord* = object
+    wire: array[2048, byte]
+    positions: array[3, int]
+    wireSize: int
     x*: float32
     y*: float32
     z*: float32
@@ -1501,36 +1558,43 @@ proc sampleObservation*(): ObservationRecord =
   result.z = 0.75'f32
 
 proc decodeObservation*(data: openArray[byte], recOut: var ObservationRecord): bool =
+  if data.len > recOut.wire.len: return false
+  recOut.wireSize = data.len
+  for i in 0 ..< data.len: recOut.wire[i] = data[i]
   var v_x: float32
-  if not read_x(data, 1, v_x): return false
+  if not read_x(data, 1, v_x, addr recOut.positions[0]): return false
   recOut.x = v_x
   var v_y: float32
-  if not read_y(data, 1, v_y): return false
+  if not read_y(data, 1, v_y, addr recOut.positions[1]): return false
   recOut.y = v_y
   var v_z: float32
-  if not read_z(data, 1, v_z): return false
+  if not read_z(data, 1, v_z, addr recOut.positions[2]): return false
   recOut.z = v_z
   return true
 
 proc encodeObservation*(rec: ObservationRecord, outBuf: var openArray[byte]): int =
-  if outBuf.len < sampleFrame.len: return 0
-  for i in 0 ..< sampleFrame.len: outBuf[i] = sampleFrame[i]
+  let size = if rec.wireSize == 0: sampleFrame.len else: rec.wireSize
+  if outBuf.len < size: return 0
+  for i in 0 ..< size: outBuf[i] = if rec.wireSize == 0: sampleFrame[i] else: rec.wire[i]
+  let at0 = if rec.wireSize == 0: 12 else: rec.positions[0]
   let u_x = uint64(cast[uint32](rec.x))
-  outBuf[12] = uint8((u_x shr 0) and 0xff'u64)
-  outBuf[13] = uint8((u_x shr 8) and 0xff'u64)
-  outBuf[14] = uint8((u_x shr 16) and 0xff'u64)
-  outBuf[15] = uint8((u_x shr 24) and 0xff'u64)
+  outBuf[at0 + 0] = uint8((u_x shr 0) and 0xff'u64)
+  outBuf[at0 + 1] = uint8((u_x shr 8) and 0xff'u64)
+  outBuf[at0 + 2] = uint8((u_x shr 16) and 0xff'u64)
+  outBuf[at0 + 3] = uint8((u_x shr 24) and 0xff'u64)
+  let at1 = if rec.wireSize == 0: 16 else: rec.positions[1]
   let u_y = uint64(cast[uint32](rec.y))
-  outBuf[16] = uint8((u_y shr 0) and 0xff'u64)
-  outBuf[17] = uint8((u_y shr 8) and 0xff'u64)
-  outBuf[18] = uint8((u_y shr 16) and 0xff'u64)
-  outBuf[19] = uint8((u_y shr 24) and 0xff'u64)
+  outBuf[at1 + 0] = uint8((u_y shr 0) and 0xff'u64)
+  outBuf[at1 + 1] = uint8((u_y shr 8) and 0xff'u64)
+  outBuf[at1 + 2] = uint8((u_y shr 16) and 0xff'u64)
+  outBuf[at1 + 3] = uint8((u_y shr 24) and 0xff'u64)
+  let at2 = if rec.wireSize == 0: 20 else: rec.positions[2]
   let u_z = uint64(cast[uint32](rec.z))
-  outBuf[20] = uint8((u_z shr 0) and 0xff'u64)
-  outBuf[21] = uint8((u_z shr 8) and 0xff'u64)
-  outBuf[22] = uint8((u_z shr 16) and 0xff'u64)
-  outBuf[23] = uint8((u_z shr 24) and 0xff'u64)
-  return sampleFrame.len
+  outBuf[at2 + 0] = uint8((u_z shr 0) and 0xff'u64)
+  outBuf[at2 + 1] = uint8((u_z shr 8) and 0xff'u64)
+  outBuf[at2 + 2] = uint8((u_z shr 16) and 0xff'u64)
+  outBuf[at2 + 3] = uint8((u_z shr 24) and 0xff'u64)
+  return size
 
 proc driverEncodeCommand*(sequence: uint64, payload: openArray[byte], outBuf: var openArray[byte]): int =
   if outBuf.len < 8 or payload.len > outBuf.len - 8: return 0
@@ -1559,6 +1623,7 @@ proc encodeWire*(c: RobotClient, typeId: uint32, bigEndian: bool, src: openArray
   let sp = if src.len > 0: cast[uint64](unsafeAddr src[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
   let sel = uint64(typeId) or (if bigEndian: BigEndianCdrFlag else: 0'u64)
+  if c.memoryIndex != 0: return 22
   rawEncode(sel, c.memoryIndex, sp, uint64(src.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc decodeWire*(c: RobotClient, typeId: uint32, rmwBuffer: bool, src: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -1567,6 +1632,7 @@ proc decodeWire*(c: RobotClient, typeId: uint32, rmwBuffer: bool, src: openArray
   let sp = if src.len > 0: cast[uint64](unsafeAddr src[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
   let sel = uint64(typeId) or (if rmwBuffer: RmwBufferFlag else: 0'u64)
+  if c.memoryIndex != 0: return 22
   rawDecode(sel, c.memoryIndex, sp, uint64(src.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc feedbackSubmit*(c: RobotClient, req: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -1574,6 +1640,7 @@ proc feedbackSubmit*(c: RobotClient, req: openArray[byte], dst: var openArray[by
   writtenOut = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if c.memoryIndex != 0: return 22
   rawFeedbackSubmit(c.capability, c.memoryIndex, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc feedbackTake*(c: RobotClient, req: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -1581,6 +1648,7 @@ proc feedbackTake*(c: RobotClient, req: openArray[byte], dst: var openArray[byte
   writtenOut = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if c.memoryIndex != 0: return 22
   rawFeedbackTake(c.capability, c.memoryIndex, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc commandSubmit*(c: RobotClient, req: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -1588,6 +1656,7 @@ proc commandSubmit*(c: RobotClient, req: openArray[byte], dst: var openArray[byt
   writtenOut = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if c.memoryIndex != 0: return 22
   rawCommandSubmit(c.capability, c.memoryIndex, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc commandResult*(c: RobotClient, req: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -1595,6 +1664,7 @@ proc commandResult*(c: RobotClient, req: openArray[byte], dst: var openArray[byt
   writtenOut = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if c.memoryIndex != 0: return 22
   rawCommandResult(c.capability, c.memoryIndex, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc submitCommandSeq*(c: RobotClient, seq: uint64, payload: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -1615,7 +1685,7 @@ proc submitFeedbackSeq*(c: RobotClient, seq: uint64, payload: openArray[byte], d
 
 proc encodeObservationWire*(c: RobotClient, rec: ObservationRecord, typeId: uint32, bigEndian: bool, dst: var openArray[byte], writtenOut: var uint64): uint32 =
   writtenOut = 0'u64
-  var raw: array[sampleFrame.len, byte]
+  var raw: array[2048, byte]
   let n = encodeObservation(rec, raw)
   if n <= 0: return 22'u32
   c.encodeWire(typeId, bigEndian, raw[0 ..< n], dst, writtenOut)

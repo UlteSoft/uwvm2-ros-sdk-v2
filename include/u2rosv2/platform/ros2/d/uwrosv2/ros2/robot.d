@@ -8,19 +8,26 @@ enum bool HAS_PROFILE = true;
 enum bool HAS_RT = false;
 enum ulong BIG_ENDIAN_CDR_FLAG = 1UL << 32;
 enum ulong RMW_BUFFER_FLAG = 1UL << 33;
-enum size_t WIRE_TYPE_COUNT = 1;
-enum size_t PROFILE_COUNT = 2;
-enum size_t OFFICIAL_RECORD_COUNT = 16;
+enum size_t WIRE_TYPE_COUNT = 6;
+enum size_t PROFILE_COUNT = 4;
+enum size_t OFFICIAL_RECORD_COUNT = 21;
 enum size_t OFFICIAL_CONSTANT_COUNT = 13;
-enum size_t ROUTE_COUNT = 6;
-enum size_t ROUTE_SAMPLE_COUNT = 6;
-enum size_t FEEDBACK_ROUTE_COUNT = 2;
+enum size_t ROUTE_COUNT = 17;
+enum size_t ROUTE_SAMPLE_COUNT = 12;
+enum size_t FEEDBACK_ROUTE_COUNT = 13;
 enum size_t COMMAND_ROUTE_COUNT = 4;
 enum size_t RT_OP_COUNT = 0;
 enum size_t NATIVE_METHOD_COUNT = 16;
 enum uint PROFILE_HUMBLE_2_0_0 = 3154917560u;
 enum uint PROFILE_JAZZY_2_0_0 = 1436092777u;
+enum uint PROFILE_KHI_ROS2_1_0_0 = 2383469745u;
+enum uint PROFILE_MELFA_ROS2_1_0_0 = 1090713434u;
 enum uint WIRE_TYPE_BUILTIN_INTERFACES_DURATION = 1u;
+enum uint WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT = 391925530u;
+enum uint WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO = 1673698667u;
+enum uint WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE = 3875915072u;
+enum uint WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE = 3450438218u;
+enum uint WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE = 1865653082u;
 enum int CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_UNCONFIGURED = 1;
 enum int CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_INACTIVE = 2;
 enum int CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_ACTIVE = 3;
@@ -49,19 +56,19 @@ enum int CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ABORTED = 6;
 }
 @nogc nothrow bool hasOfficialRecord(scope const(char)[] name) {
     static immutable string[1] chunks = [
-        ",builtin_interfaces/Duration,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,"
+        ",builtin_interfaces/Duration,khi_msgs/msg/ActualCurrent,khi_msgs/msg/ErrorInfo,melfa_msgs/msg/ControlMode,melfa_msgs/msg/ControllerType,melfa_msgs/msg/GpioState,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,"
     ];
     return wrosChunkContains(chunks[], name);
 }
 @nogc nothrow bool hasRoute(scope const(char)[] endpoint) {
     static immutable string[1] chunks = [
-        ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,"
+        ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,"
     ];
     return wrosChunkContains(chunks[], endpoint);
 }
 @nogc nothrow string routeRole(scope const(char)[] endpoint) {
     static immutable string[1] fb = [
-        ",/ros2/read,"
+        ",/ros2/read,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,"
     ];
     static immutable string[1] cmd = [
         ",/ros2/publish,/ros2/call,"
@@ -126,6 +133,9 @@ extern(C) @nogc nothrow {
 }
 
 struct ObservationRecord {
+    private ubyte[15] wire;
+    private size_t[2] positions;
+    private size_t wireSize;
     int sec;
     uint nanosec;
     @nogc nothrow static ObservationRecord sample() {
@@ -136,28 +146,40 @@ struct ObservationRecord {
     }
     @nogc nothrow static bool decode(scope const(ubyte)[] data, out ObservationRecord rec) {
         rec = ObservationRecord.init;
-        if (!read_sec(data, rec.sec)) return false;
-        if (!read_nanosec(data, rec.nanosec)) return false;
+        if (data.length > rec.wire.length) return false;
+        rec.wire[0 .. data.length] = data[];
+        rec.wireSize = data.length;
+        if (!read_sec(data, rec.sec, &rec.positions[0])) return false;
+        if (!read_nanosec(data, rec.nanosec, &rec.positions[1])) return false;
         return true;
     }
     @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
-        if (outBuf.length < SAMPLE_FRAME.length) return 0;
-        outBuf[0 .. SAMPLE_FRAME.length] = SAMPLE_FRAME[];
+        auto frame = wireSize ? wire[0 .. wireSize] : SAMPLE_FRAME[];
+        if (outBuf.length < frame.length) return 0;
+        outBuf[0 .. frame.length] = frame;
+        size_t at0 = wireSize ? positions[0] : 4;
         {
             ulong rawB = cast(ulong)sec;
-            outBuf[4] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[5] = cast(ubyte)((rawB >> 8) & 0xffUL);
-            outBuf[6] = cast(ubyte)((rawB >> 16) & 0xffUL);
-            outBuf[7] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[at0 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at0 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at0 + 2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[at0 + 3] = cast(ubyte)((rawB >> 24) & 0xffUL);
         }
+        if (frame[1] == 0) foreach (k; 0 .. 2) {
+            auto t = outBuf[at0+k]; outBuf[at0+k] = outBuf[at0+3-k]; outBuf[at0+3-k] = t;
+        }
+        size_t at1 = wireSize ? positions[1] : 8;
         {
             ulong rawB = cast(ulong)nanosec;
-            outBuf[8] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[9] = cast(ubyte)((rawB >> 8) & 0xffUL);
-            outBuf[10] = cast(ubyte)((rawB >> 16) & 0xffUL);
-            outBuf[11] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[at1 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at1 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at1 + 2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[at1 + 3] = cast(ubyte)((rawB >> 24) & 0xffUL);
         }
-        return SAMPLE_FRAME.length;
+        if (frame[1] == 0) foreach (k; 0 .. 2) {
+            auto t = outBuf[at1+k]; outBuf[at1+k] = outBuf[at1+3-k]; outBuf[at1+3-k] = t;
+        }
+        return frame.length;
     }
 }
 
@@ -187,6 +209,7 @@ struct RobotClient {
         const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
         ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
         ulong sel = cast(ulong)typeId | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0UL);
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_ros2_encode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint decodeWire(uint typeId, bool rmwBuffer, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {
@@ -194,26 +217,31 @@ struct RobotClient {
         const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
         ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
         ulong sel = cast(ulong)typeId | (rmwBuffer ? RMW_BUFFER_FLAG : 0UL);
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_ros2_decode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint feedbackSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_ros2_feedback_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint feedbackTake(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_ros2_feedback_take(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint commandSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_ros2_command_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint commandResult(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_ros2_command_result(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint submitCommandSeq(ulong seq, scope const(ubyte)[] payload, scope ubyte[] dst, out ulong written) const {
@@ -234,7 +262,7 @@ struct RobotClient {
     }
     @nogc nothrow uint encodeObservationWire(ref const ObservationRecord rec, uint typeId, bool bigEndian, scope ubyte[] dst, out ulong written) const {
         written = 0;
-        ubyte[SAMPLE_FRAME.length] raw;
+        ubyte[15] raw;
         size_t n = rec.encode(raw[]);
         if (n == 0) return 22u;
         return encodeWire(typeId, bigEndian, raw[0 .. n], dst, written);

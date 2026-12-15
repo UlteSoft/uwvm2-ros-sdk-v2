@@ -1131,6 +1131,7 @@ namespace UwRosV2
             try {
                 if (sLen > 0) System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen);
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L);
+                if (mem != 0u) return new DomainResult { Status = 22u };
                 uint st = fn(cap, mem, (ulong)sPtr.ToInt64(), (ulong)sLen, (ulong)dPtr.ToInt64(), (ulong)dLen, (ulong)wPtr.ToInt64());
                 ulong wr = (ulong)System.Runtime.InteropServices.Marshal.ReadInt64(wPtr);
                 if (st == 0u && dLen > 0 && wr > 0u) System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, (int)System.Math.Min((ulong)dLen, wr));

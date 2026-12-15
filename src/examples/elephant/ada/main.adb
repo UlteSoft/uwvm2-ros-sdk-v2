@@ -7,6 +7,7 @@ with Wros_Robot;
 procedure Main is
    pragma Assert (Wros_Platform.Verify_Sample (0) = 1);
    pragma Assert (Wros_Platform.Verify_Sample (1) = 1);
+   use type Interfaces.Integer_32;
    type Arr5 is array (1 .. 5) of Interfaces.Integer_32;
    pragma Convention (C, Arr5);
    F5 : Arr5;

@@ -10,7 +10,7 @@ export const DOCKED = 1;
 export const IN_PROGRESS = 2;
 export const FAILED = 3;
 export const CANCELLED = 4;
-export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 0, fields, reqs, positions); }
 
 /** Read state from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_state(data) {

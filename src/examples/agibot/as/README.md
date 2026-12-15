@@ -1,15 +1,17 @@
 # `agibot` / `as` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `agibot` (`agibot`)
 - **Vendor Domain SDK / Protocol**: `AgiBot AimDK Humanoid & Dual-Arm SDK` (`ROS2 DDS XCDR1 + AimRT Proto/JSON`, `32` DOF @ `500` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.agibot.v1` (`v65536` / profile `0`)
 - **Profiles**: `0.8.1` (`2049`), `0.8.2` (`2050`), `0.9.0` (`2304`), `1.0.0` (`65536`), `1.1.0` (`65792`)
 - **Wire Serialization**: `encode` = `cdr.encode`, `decode` = `cdr.decode` (`133` registered wire types)
-- **Official API 100% Parity**: `133` official records, `176` official constants, `358` routes, `0` RT ops, `18` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `133` official records, `176` official constants, `358` routes, `0` RT ops, `18` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=38 nv=37 nu=31`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `aimdk_msgs/JointState` (fields: `position` (`f64`), `velocity` (`f64`), `effort` (`f64`), `error_code` (`u16`))

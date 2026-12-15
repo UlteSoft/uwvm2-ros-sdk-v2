@@ -119,6 +119,7 @@ export class AgpPage {
 export const SAMPLE_FRAME = new Uint8Array([0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0, 0xbf, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0, 0x3f]);
 const _OBS_REQS = [[0, 0], [1, 0], [2, 0], [3, 0]];
 
+const _originals = new WeakMap();
 export class ObservationRecord {
     constructor(init = {}) {
         this.x = init.x !== undefined ? init.x : 0.5;
@@ -133,9 +134,12 @@ export class ObservationRecord {
 
     static decode(data) {
         if (!(data instanceof Uint8Array)) return null;
-        const res = obs.projectBatchObs(data, _OBS_REQS);
+        data = Uint8Array.from(data);
+        const positions = [];
+        const res = obs.projectBatchObs(data, _OBS_REQS, positions);
         if (!res) return null;
         const rec = Object.create(ObservationRecord.prototype);
+        _originals.set(rec, {data, positions});
         rec.x = res[0];
         rec.y = res[1];
         rec.z = res[2];
@@ -144,45 +148,20 @@ export class ObservationRecord {
     }
 
     encode(out) {
-        if (!(out instanceof Uint8Array) || out.length < SAMPLE_FRAME.length) return -1;
-        out.set(SAMPLE_FRAME, 0);
-        _wView8.setFloat64(0, this.x, true);
-        out[4] = _wU8[0];
-        out[5] = _wU8[1];
-        out[6] = _wU8[2];
-        out[7] = _wU8[3];
-        out[8] = _wU8[4];
-        out[9] = _wU8[5];
-        out[10] = _wU8[6];
-        out[11] = _wU8[7];
-        _wView8.setFloat64(0, this.y, true);
-        out[12] = _wU8[0];
-        out[13] = _wU8[1];
-        out[14] = _wU8[2];
-        out[15] = _wU8[3];
-        out[16] = _wU8[4];
-        out[17] = _wU8[5];
-        out[18] = _wU8[6];
-        out[19] = _wU8[7];
-        _wView8.setFloat64(0, this.z, true);
-        out[20] = _wU8[0];
-        out[21] = _wU8[1];
-        out[22] = _wU8[2];
-        out[23] = _wU8[3];
-        out[24] = _wU8[4];
-        out[25] = _wU8[5];
-        out[26] = _wU8[6];
-        out[27] = _wU8[7];
-        _wView8.setFloat64(0, this.w, true);
-        out[28] = _wU8[0];
-        out[29] = _wU8[1];
-        out[30] = _wU8[2];
-        out[31] = _wU8[3];
-        out[32] = _wU8[4];
-        out[33] = _wU8[5];
-        out[34] = _wU8[6];
-        out[35] = _wU8[7];
-        return SAMPLE_FRAME.length;
+        const saved = _originals.get(this);
+        const wire = saved ? saved.data : SAMPLE_FRAME;
+        if (!(out instanceof Uint8Array) || out.length < wire.length) return -1;
+        out.set(wire);
+        const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
+        const [pos0, le0] = saved ? saved.positions[0] : [4, true];
+        view.setFloat64(pos0, this.x, le0);
+        const [pos1, le1] = saved ? saved.positions[1] : [12, true];
+        view.setFloat64(pos1, this.y, le1);
+        const [pos2, le2] = saved ? saved.positions[2] : [20, true];
+        view.setFloat64(pos2, this.z, le2);
+        const [pos3, le3] = saved ? saved.positions[3] : [28, true];
+        view.setFloat64(pos3, this.w, le3);
+        return wire.length;
     }
 }
 
@@ -209,7 +188,17 @@ export class DriverEnvelope {
     }
 }
 
+const indexedOps = new Set(["ros.wire.encode", "ros.wire.decode", "ros.feedback.submit", "ros.feedback.take", "ros.command.submit", "ros.command.result"]);
+export function callRawAt(opName, key, memory, input, size, output, capacity, written) {
+    if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+    for (const x of [key, input, size, output, capacity, written])
+        if (typeof x !== 'bigint' || x < 0n || x > 0xffffffffffffffffn) return 22;
+    if (!indexedOps.has(opName) || typeof globalThis.wros.raw[opName] !== 'function') return 22;
+    return globalThis.wros.raw[opName](key, memory, input, size, output, capacity, written);
+}
+
 function callRawIo(opName, arg0, memoryIndex, src, dst) {
+    if (memoryIndex !== 0) return { status: 22, written: 0 };
     const sLen = src instanceof Uint8Array ? src.byteLength : 0;
     const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
     let sBuf = _dummyBuf1;
@@ -225,7 +214,8 @@ function callRawIo(opName, arg0, memoryIndex, src, dst) {
 
 export class RobotClient {
     constructor(memoryIndex = 0, capability = 0n) {
-        this.memoryIndex = memoryIndex >>> 0;
+        if (!Number.isInteger(memoryIndex) || memoryIndex < 0 || memoryIndex > 0xffffffff) throw new RangeError('memory index');
+        this.memoryIndex = memoryIndex;
         this.capability = BigInt(capability);
     }
 
@@ -263,7 +253,7 @@ export class RobotClient {
     }
     encodeObservationWire(rec, typeId, bigEndian, dst) {
         if (!rec) return { status: 22, written: 0 };
-        const raw = new Uint8Array(SAMPLE_FRAME.length);
+        const raw = new Uint8Array(_originals.get(rec)?.data.length ?? SAMPLE_FRAME.length);
         const n = rec.encode(raw);
         if (n <= 0) return { status: 22, written: 0 };
         return this.encodeWire(typeId, bigEndian, raw, dst);

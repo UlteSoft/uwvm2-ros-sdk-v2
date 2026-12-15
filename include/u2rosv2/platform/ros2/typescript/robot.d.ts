@@ -19,9 +19,16 @@ export const NATIVE_METHOD_COUNT: number;
 export const Profiles: Readonly<{
     PROFILE_HUMBLE_2_0_0: number;
     PROFILE_JAZZY_2_0_0: number;
+    PROFILE_KHI_ROS2_1_0_0: number;
+    PROFILE_MELFA_ROS2_1_0_0: number;
 }>;
 export const WireTypes: Readonly<{
     WIRE_TYPE_BUILTIN_INTERFACES_DURATION: number;
+    WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT: number;
+    WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO: number;
+    WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE: number;
+    WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE: number;
+    WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE: number;
 }>;
 export const OfficialConstants: Readonly<{
     CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_UNCONFIGURED: number;
@@ -68,6 +75,7 @@ export class DriverEnvelope {
     static encodeCommand(sequence: bigint | number, payload: Uint8Array, out: Uint8Array): number;
     static decodeFeedback(frame: Uint8Array): FeedbackEnvelope | null;
 }
+export function callRawAt(opName: string, key: bigint, memory: number, input: bigint, size: bigint, output: bigint, capacity: bigint, written: bigint): number;
 export class RobotClient {
     memoryIndex: number;
     capability: bigint;

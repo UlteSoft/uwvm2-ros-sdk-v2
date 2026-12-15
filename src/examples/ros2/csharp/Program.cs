@@ -51,7 +51,7 @@ internal static class Program {
         if (client.EncodeWire(1u, false, decSlice, wbuf, out ww) != 0u || !BytesEq(wbuf, ww, WsWire)) return 10;
         if (client.DecodeWire(1u, false, WsBad, gbuf, out gw) == 0u) return 11;
         if (DomainSpec.DomainDof != 8 || DomainSpec.DomainControlHz != 500 || DomainSpec.ROS2_LC_UNCONFIGURED != 1) return 12;
-        if (RobotClient.WireTypeCount != 1 || RobotClient.OfficialRecordCount != 16 || RobotClient.RouteCount != 6) return 13;
+        if (RobotClient.WireTypeCount != 6 || RobotClient.OfficialRecordCount != 21 || RobotClient.RouteCount != 17) return 13;
         if (RobotClient.HasOfficialRecord("__wros_nonexistent__") || RobotClient.HasRoute("/__wros_nonexistent__")) return 14;
         if (!RobotClient.HasOfficialRecord("builtin_interfaces/Duration")) return 15;
         if (!RobotClient.HasRoute("/ros2/read")) return 16;

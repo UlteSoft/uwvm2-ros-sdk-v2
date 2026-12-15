@@ -10,7 +10,7 @@ const fields = [
     ["u64", 1, 0], // fs_rights_inheriting
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 0, fields, reqs, positions); }
 
 /** Read fs_filetype from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_fs_filetype(data) {

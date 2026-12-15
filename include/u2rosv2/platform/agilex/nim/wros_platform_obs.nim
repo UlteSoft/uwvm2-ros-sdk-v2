@@ -34,7 +34,7 @@ proc validUtf8(b: openArray[byte], start, slen: int, forbidNul: bool): bool =
       i += 4
     else: return false
   return true
-proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64): bool =
+proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64, position: ptr int = nil): bool =
   if index < 0: return false
   let cdr = (fmt == 1) or (fmt == 3 and data.len != 32)
   var big = (fmt == 2)
@@ -102,32 +102,33 @@ proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64
         if data[baseOff + k] > 1: return false
     if j == wanted and index < count:
       val = word(data, baseOff + index * fw, fw, big); found = true
+      if position != nil: position[] = baseOff + index * fw
   let left = bodyLen - off
   let expTail = (4 - (off and 3)) and 3
   if not found or left != tail or (tail != 0 and tail != expTail): return false
   resOut = val; return true
 const sampleFrame* = [0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x60'u8, 0x52'u8, 0x40'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x20'u8, 0x48'u8, 0x40'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0xf8'u8, 0xbf'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x02'u8, 0x00'u8, 0x00'u8, 0x00'u8]
-proc read_soc*(data: openArray[byte], outVal: var float64): bool =
+proc read_soc*(data: openArray[byte], outVal: var float64, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 0, 0, 0, bits): return false
+  if not project(data, 0, 0, 0, bits, position): return false
   outVal = cast[float64](bits)
   return true
-proc read_battery_voltage*(data: openArray[byte], outVal: var float64): bool =
+proc read_battery_voltage*(data: openArray[byte], outVal: var float64, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 0, 2, 0, bits): return false
+  if not project(data, 0, 2, 0, bits, position): return false
   outVal = cast[float64](bits)
   return true
-proc read_battery_current*(data: openArray[byte], outVal: var float64): bool =
+proc read_battery_current*(data: openArray[byte], outVal: var float64, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 0, 3, 0, bits): return false
+  if not project(data, 0, 3, 0, bits, position): return false
   outVal = cast[float64](bits)
   return true
-proc read_alarm_status_1*(data: openArray[byte], outVal: var uint8): bool =
+proc read_alarm_status_1*(data: openArray[byte], outVal: var uint8, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 0, 5, 0, bits): return false
+  if not project(data, 0, 5, 0, bits, position): return false
   outVal = cast[uint8](bits)
   return true

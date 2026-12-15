@@ -433,6 +433,13 @@ pub fn FourierFsmLifecycleClient::set_aurora_fsm_state(self : FourierFsmLifecycl
     }
   }
 }
+pub fn FourierFsmLifecycleClient::set_aurora_fsm_state_submit(self : FourierFsmLifecycleClient, cmd : FourierFsmStateCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.set_aurora_fsm_state(cmd) {
+    None => (22, [])
+    Some(req) => transport("fourier.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct FourierWholeBodyPdClient {
   mut next_seq : UInt64
@@ -446,6 +453,13 @@ pub fn FourierWholeBodyPdClient::set_joint_pd_command(self : FourierWholeBodyPdC
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn FourierWholeBodyPdClient::set_joint_pd_command_submit(self : FourierWholeBodyPdClient, cmd : FourierWholeBodyPdCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.set_joint_pd_command(cmd) {
+    None => (22, [])
+    Some(req) => transport("fourier.command.submit", capability, memory_index, req)
   }
 }
 
@@ -463,6 +477,13 @@ pub fn FourierDexHandClient::set_dex_hand_fingers(self : FourierDexHandClient, c
     }
   }
 }
+pub fn FourierDexHandClient::set_dex_hand_fingers_submit(self : FourierDexHandClient, cmd : FourierDexHandCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.set_dex_hand_fingers(cmd) {
+    None => (22, [])
+    Some(req) => transport("fourier.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct FourierAuroraTelemetryClient {
   mut next_seq : UInt64
@@ -476,6 +497,13 @@ pub fn FourierAuroraTelemetryClient::decode_aurora_state(self : FourierAuroraTel
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn FourierAuroraTelemetryClient::decode_aurora_state_submit(self : FourierAuroraTelemetryClient, cmd : FourierAuroraTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_aurora_state(cmd) {
+    None => (22, [])
+    Some(req) => transport("fourier.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -598,3 +626,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

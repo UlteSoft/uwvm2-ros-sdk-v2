@@ -123,7 +123,9 @@ _ENC_ST_2 = struct.Struct('<i')
 _ENC_ST_3 = struct.Struct('<f')
 
 class ObservationRecord:
+    __slots__ = ('__dict__', '_wire', '_positions')
     def __init__(self, bumper=3, left_encoder=-105, right_encoder=300, battery=12.25):
+        self._wire, self._positions = SAMPLE_FRAME, None
         self.bumper = bumper
         self.left_encoder = left_encoder
         self.right_encoder = right_encoder
@@ -135,12 +137,15 @@ class ObservationRecord:
 
     @classmethod
     def decode(cls, data):
-        if data is None:
+        if not isinstance(data, (bytes, bytearray, memoryview)):
             return None
-        vals = _obs.project_batch_raw(data, 0, _OBS_REQS)
+        data = bytes(data)
+        positions = [None] * len(_OBS_REQS)
+        vals = _obs.project_batch_raw(data, 0, _OBS_REQS, positions)
         if vals is None:
             return None
         rec = cls.__new__(cls)
+        rec._wire, rec._positions = data, tuple(positions)
         rec.bumper = vals[0]
         rec.left_encoder = vals[1]
         rec.right_encoder = vals[2]
@@ -148,18 +153,28 @@ class ObservationRecord:
         return rec
 
     def encode(self, out=None):
-        slen = len(SAMPLE_FRAME)
+        slen = len(self._wire)
         if out is not None:
             if len(out) < slen:
                 return -1
-            out[:slen] = SAMPLE_FRAME
+            out[:slen] = self._wire
             buf = out
         else:
-            buf = bytearray(SAMPLE_FRAME)
-        _ENC_ST_0.pack_into(buf, 21, self.bumper)
-        _ENC_ST_1.pack_into(buf, 37, self.left_encoder)
-        _ENC_ST_2.pack_into(buf, 41, self.right_encoder)
-        _ENC_ST_3.pack_into(buf, 45, self.battery)
+            buf = bytearray(self._wire)
+        pos, big = self._positions[0] if self._positions else (21, False)
+        _ENC_ST_0.pack_into(buf, pos, self.bumper)
+        pos, big = self._positions[1] if self._positions else (37, False)
+        _ENC_ST_1.pack_into(buf, pos, self.left_encoder)
+        if big != False:
+            buf[pos:pos+4] = buf[pos:pos+4][::-1]
+        pos, big = self._positions[2] if self._positions else (41, False)
+        _ENC_ST_2.pack_into(buf, pos, self.right_encoder)
+        if big != False:
+            buf[pos:pos+4] = buf[pos:pos+4][::-1]
+        pos, big = self._positions[3] if self._positions else (45, False)
+        _ENC_ST_3.pack_into(buf, pos, self.battery)
+        if big != False:
+            buf[pos:pos+4] = buf[pos:pos+4][::-1]
         if out is not None:
             return slen
         return bytes(buf)
@@ -180,21 +195,33 @@ class DriverEnvelope:
         seq = _U64_LE_ST.unpack_from(mv, 0)[0]
         return seq, bytes(mv[8:])
 
+_INDEXED_OPS = ('robotis.wire.encode', 'robotis.wire.decode', 'robotis.feedback.submit', 'robotis.feedback.take', 'robotis.command.submit', 'robotis.command.result')
+
+def call_raw_at(op_name, key, memory, request, size, output, capacity, written):
+    if type(op_name) is not str or op_name not in _INDEXED_OPS: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    for value in (key, request, size, output, capacity, written):
+        if type(value) is not int or not 0 <= value < 1 << 64: return 22
+    return _raw(op_name, key, memory, request, size, output, capacity, written)
+
 class RobotClient:
     def __init__(self, memory_index=0, capability=0):
-        self.memory_index = int(memory_index)
+        if type(memory_index) is not int or not 0 <= memory_index < 1 << 32:
+            raise ValueError('memory index')
+        self.memory_index = memory_index
         self.capability = int(capability)
 
     def version(self): return _raw("robotis.version")
     def profile(self): return _raw("robotis.profile")
 
     def _call_io(self, op_name, arg0, src, capacity):
+        if type(self.memory_index) is not int or self.memory_index != 0: return 22, b'', 0
         s_bytes = bytes(src) if src is not None else b''
         s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
         d_cap = max(0, int(capacity))
         d_buf = Buffer(d_cap if d_cap > 0 else 1)
         w_buf = Buffer(8)
-        st = _raw(op_name, int(arg0), self.memory_index, s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+        st = _raw(op_name, int(arg0), 0, s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
         got = w_buf.word(0)
         out_bytes = bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''
         return st, out_bytes, got
@@ -357,7 +384,8 @@ class DynamixelBusTelemetry:
 class DynamixelTorqueModeClient:
     def __init__(self, client): self.client = client; self.next_seq = 1
     def set_operating_mode_and_torque(self, cmd, *, capacity=256):
-        wire = cmd.encode() if cmd is not None else None
+        if not isinstance(cmd, DynamixelOperatingModeCmd) or not 1 <= self.next_seq < (1 << 64): return (22, b'', 0)
+        wire = cmd.encode()
         if wire is None: return (22, b'', 0)
         seq = self.next_seq; self.next_seq += 1
         return self.client.submit_command_seq(seq, wire, capacity=capacity)
@@ -365,7 +393,8 @@ class DynamixelTorqueModeClient:
 class DynamixelSyncWriteClient:
     def __init__(self, client): self.client = client; self.next_seq = 1
     def group_sync_write_goal_positions(self, cmd, *, capacity=256):
-        wire = cmd.encode() if cmd is not None else None
+        if not isinstance(cmd, DynamixelSyncGoalCmd) or not 1 <= self.next_seq < (1 << 64): return (22, b'', 0)
+        wire = cmd.encode()
         if wire is None: return (22, b'', 0)
         seq = self.next_seq; self.next_seq += 1
         return self.client.submit_command_seq(seq, wire, capacity=capacity)
@@ -373,7 +402,8 @@ class DynamixelSyncWriteClient:
 class DynamixelControlTableClient:
     def __init__(self, client): self.client = client; self.next_seq = 1
     def write_control_table_register(self, cmd, *, capacity=256):
-        wire = cmd.encode() if cmd is not None else None
+        if not isinstance(cmd, DynamixelRegisterIoCmd) or not 1 <= self.next_seq < (1 << 64): return (22, b'', 0)
+        wire = cmd.encode()
         if wire is None: return (22, b'', 0)
         seq = self.next_seq; self.next_seq += 1
         return self.client.submit_command_seq(seq, wire, capacity=capacity)
@@ -381,7 +411,8 @@ class DynamixelControlTableClient:
 class DynamixelBusTelemetryClient:
     def __init__(self, client): self.client = client; self.next_seq = 1
     def decode_turtle_bot3_sensor_state(self, cmd, *, capacity=256):
-        wire = cmd.encode() if cmd is not None else None
+        if not isinstance(cmd, DynamixelBusTelemetry) or not 1 <= self.next_seq < (1 << 64): return (22, b'', 0)
+        wire = cmd.encode()
         if wire is None: return (22, b'', 0)
         seq = self.next_seq; self.next_seq += 1
         return self.client.submit_feedback_seq(seq, wire, capacity=capacity)

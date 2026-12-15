@@ -38,7 +38,7 @@ assert st_bad != 0
 
 # Phase 1-5: Domain kinematics, 4 subsystem clients, official parity, and 48-byte 2-page AGP\1.
 assert robot.DOMAIN_DOF == 8 and robot.DOMAIN_CONTROL_HZ == 500 and robot.DomainEnums.ROS2_LC_UNCONFIGURED == 1
-assert robot.WIRE_TYPE_COUNT == 1 and robot.OFFICIAL_RECORD_COUNT == 16 and robot.ROUTE_COUNT == 6
+assert robot.WIRE_TYPE_COUNT == 6 and robot.OFFICIAL_RECORD_COUNT == 21 and robot.ROUTE_COUNT == 17
 assert not robot.has_official_record("__wros_nonexistent__") and not robot.has_route("/__wros_nonexistent__")
 assert robot.has_official_record("builtin_interfaces/Duration")
 assert robot.has_route("/ros2/read")

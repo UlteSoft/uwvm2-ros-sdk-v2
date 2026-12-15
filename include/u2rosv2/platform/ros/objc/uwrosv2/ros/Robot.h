@@ -98,21 +98,25 @@
 
 @interface UWRRosBridgeLifecycleClient : UWRObject
 + (uint32_t)configureBridgeDirectionDefault:(uint64_t)capability;
++ (uint32_t)configureBridgeDirection:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRRosTf2TransformClient : UWRObject
 + (uint32_t)broadcastTransformQuaternionDefault:(uint64_t)capability;
++ (uint32_t)broadcastTransformQuaternion:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRRosRelayChannelClient : UWRObject
 + (uint32_t)transcodeAndRelayTopicDefault:(uint64_t)capability;
++ (uint32_t)transcodeAndRelayTopic:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRRosBridgeTelemetryClient : UWRObject
 + (uint32_t)decodeBridgeHealthDefault:(uint64_t)capability;
++ (uint32_t)decodeBridgeHealth:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -136,6 +140,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ros_ros_bridge_lifecycle_client_configure_bridge_direction(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)configureBridgeDirection:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ros_client_t c = uwrosv2_ros_client_init(0u, capability);
+    uwrosv2_ros_ros_bridge_lifecycle_client_t sub = uwrosv2_ros_ros_bridge_lifecycle_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ros_ros_bridge_route_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ros_ros_bridge_lifecycle_client_configure_bridge_direction(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_ros_ros_bridge_route_mode_cmd_t s = uwrosv2_ros_ros_bridge_route_mode_cmd_sample(); uwrosv2_ros_ros_bridge_route_mode_cmd_t d;
     uint8_t w[24];
@@ -154,6 +167,15 @@
     uwrosv2_ros_ros_tf2_transform_frame_cmd_t rec = uwrosv2_ros_ros_tf2_transform_frame_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ros_ros_tf2_transform_client_broadcast_transform_quaternion(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)broadcastTransformQuaternion:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ros_client_t c = uwrosv2_ros_client_init(0u, capability);
+    uwrosv2_ros_ros_tf2_transform_client_t sub = uwrosv2_ros_ros_tf2_transform_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ros_ros_tf2_transform_frame_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ros_ros_tf2_transform_client_broadcast_transform_quaternion(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_ros_ros_tf2_transform_frame_cmd_t s = uwrosv2_ros_ros_tf2_transform_frame_cmd_sample(); uwrosv2_ros_ros_tf2_transform_frame_cmd_t d;
@@ -174,6 +196,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ros_ros_relay_channel_client_transcode_and_relay_topic(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)transcodeAndRelayTopic:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ros_client_t c = uwrosv2_ros_client_init(0u, capability);
+    uwrosv2_ros_ros_relay_channel_client_t sub = uwrosv2_ros_ros_relay_channel_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ros_ros_relay_topic_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ros_ros_relay_channel_client_transcode_and_relay_topic(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_ros_ros_relay_topic_cmd_t s = uwrosv2_ros_ros_relay_topic_cmd_sample(); uwrosv2_ros_ros_relay_topic_cmd_t d;
     uint8_t w[24];
@@ -192,6 +223,15 @@
     uwrosv2_ros_ros_bridge_telemetry_t rec = uwrosv2_ros_ros_bridge_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ros_ros_bridge_telemetry_client_decode_bridge_health(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeBridgeHealth:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ros_client_t c = uwrosv2_ros_client_init(0u, capability);
+    uwrosv2_ros_ros_bridge_telemetry_client_t sub = uwrosv2_ros_ros_bridge_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ros_ros_bridge_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ros_ros_bridge_telemetry_client_decode_bridge_health(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_ros_ros_bridge_telemetry_t s = uwrosv2_ros_ros_bridge_telemetry_sample(); uwrosv2_ros_ros_bridge_telemetry_t d;

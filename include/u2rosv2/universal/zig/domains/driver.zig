@@ -32,11 +32,13 @@ const raw = struct {
 /// available.
 pub const connect = raw.@"driver.connect";
 pub fn connectRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"driver.connect"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -63,11 +65,13 @@ pub fn connectRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordRe
 /// available.
 pub const describe = raw.@"driver.describe";
 pub fn describeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"driver.describe"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -93,11 +97,13 @@ pub fn describeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordR
 /// available.
 pub const disconnect = raw.@"driver.disconnect";
 pub fn disconnectRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"driver.disconnect"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -125,11 +131,13 @@ pub fn disconnectRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) Recor
 /// available. The response record contains the driver's status and payload.
 pub const result = raw.@"driver.result";
 pub fn resultRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"driver.result"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -157,10 +165,12 @@ pub fn resultRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordRes
 /// available.
 pub const submit = raw.@"driver.submit";
 pub fn submitRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"driver.submit"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }

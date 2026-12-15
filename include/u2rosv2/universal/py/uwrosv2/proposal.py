@@ -43,10 +43,18 @@ def wr_proposal_accept(cap, memory, request, size, output, capacity, length_outp
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('proposal.accept', cap, memory, request, size, output, capacity, length_output)
 
 
 def accept_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -97,10 +105,18 @@ def wr_proposal_capture(cap, memory, request, size, output, capacity, length_out
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. A short reply
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('proposal.capture', cap, memory, request, size, output, capacity, length_output)
 
 
 def capture_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -150,10 +166,18 @@ def wr_proposal_publish(cap, memory, request, size, output, capacity, length_out
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. A short reply
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('proposal.publish', cap, memory, request, size, output, capacity, length_output)
 
 
 def publish_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -199,10 +223,18 @@ def wr_proposal_read(cap, memory, request, size, output, capacity, length_output
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. A short reply
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('proposal.read', cap, memory, request, size, output, capacity, length_output)
 
 
 def read_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))

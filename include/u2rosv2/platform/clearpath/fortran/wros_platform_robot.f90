@@ -248,7 +248,7 @@ module wros_platform_robot
       integer(c_int32_t) :: ok
     end function
     ! Subsystem ClearpathPlatformModeClient: clearpath_platform_msgs::msg::StopStatus
-    function wros_plat_clearpath_platform_mode_client_configure_safety_and_drive_mode(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_clearpath_platform_mode_client_configure_s_41d3d91e59(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_clearpath_platform_mode_client_configure_safety_and_drive_mode")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -270,7 +270,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem ClearpathDockLightingClient: clearpath_platform_msgs::msg::Lights
-    function wros_plat_clearpath_dock_lighting_client_trigger_dock_and_lights(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_clearpath_dock_lighting_client_trigger_doc_df9d946c7a(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_clearpath_dock_lighting_client_trigger_dock_and_lights")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -281,7 +281,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem ClearpathBmsTelemetryClient: clearpath_dock_msgs::msg::DockState
-    function wros_plat_clearpath_bms_telemetry_client_decode_dock_and_battery(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_clearpath_bms_telemetry_client_decode_dock_821c431b2c(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_clearpath_bms_telemetry_client_decode_dock_and_battery")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -289,6 +289,42 @@ module wros_platform_robot
       integer(c_int8_t), intent(out) :: dst(*)
       integer(c_size_t), value :: dcap
       integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_encode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_decode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_take_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_result_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
       integer(c_int32_t) :: st
     end function
   end interface

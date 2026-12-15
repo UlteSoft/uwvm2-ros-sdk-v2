@@ -24,8 +24,14 @@ def binding(row):
     body = "\n\n".join("\n".join(wrap(p, 92, break_long_words=False, break_on_hyphens=False)) for p in docs)
     signature = f"def wr_{name.replace('.', '_')}({formal}):"
     call = ", " + formal if formal else ""
+    guard = ""
+    if any(p["name"] == "memory" for p in params):
+        guard = "".join(
+            f"    if type({p['name']}) is not int or not 0 <= {p['name']} < 1 << {p['type'][1:]}: return 22\n"
+            for p in params
+        )
     raw_fn = (signature + '\n    """' + body.replace("\n", "\n    ").replace("    \n", "\n") +
-              '"""\n' + f"    return raw({name!r}{call})\n")
+              '"""\n' + guard + f"    return raw({name!r}{call})\n")
     dom = row["domain"]
     member = domain_member_name(dom, name)
     if name == "abi":
@@ -35,6 +41,7 @@ def binding(row):
     elif name == "capability.open":
         rec = (
             "def open_record(alias, *, memory=0):\n"
+            "    if type(memory) is not int or memory != 0: return 22, 0\n"
             "    raw_alias = alias.encode('utf-8') if isinstance(alias, str) else bytes(alias)\n"
             "    a_buf = Buffer(raw_alias if raw_alias else 1)\n"
             "    h_buf = Buffer(8)\n"
@@ -44,6 +51,7 @@ def binding(row):
     else:
         rec = (
             f"def {member}_record(cap, req=b'', *, capacity=512, memory=0):\n"
+            "    if type(memory) is not int or memory != 0: return 22, b'', 0\n"
             "    s_bytes = bytes(req) if req is not None else b''\n"
             "    s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)\n"
             "    d_cap = max(0, int(capacity))\n"

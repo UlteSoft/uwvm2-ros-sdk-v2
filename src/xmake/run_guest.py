@@ -232,10 +232,13 @@ def main():
     p.add_argument("module", type=Path)
     p.add_argument("--workdir", type=Path, help="directory for the temporary execution snapshot")
     p.add_argument("--engine", choices=("int", "aot"), required=True)
-    p.add_argument("--timeout", type=int, default=os.environ.get("WROS_TEST_TIMEOUT_SECONDS", "600"),
-                   help="guest execution deadline in seconds, also accepted as WROS_TEST_TIMEOUT_SECONDS")
+    p.add_argument("--timeout", type=int, default=None,
+                   help="optional execution deadline in seconds (default: unlimited)")
     p.add_argument("--core", choices=("3.0", "mvp"), required=True)
     p.add_argument("--adm", action="store_true", help="enable the per-memory Address Masking extension")
+    p.add_argument("--shared-secondary", action="store_true",
+                   help="enable shared memory instructions without granting WASI worker privileges")
+    p.add_argument("--custom-page-sizes", action="store_true", help="enable one-byte Wasm pages")
     p.add_argument("--memtag-mode", choices=("no", "unchecked", "checked"),
                    help="override the VM runtime tag policy for this execution")
     p.add_argument("--query", choices=("abi", "platform-extension", "realtime-clock", "monotonic-clock", "go-runtime", "rust-runtime", "nim-runtime", "fortran-runtime",
@@ -266,7 +269,7 @@ def main():
         p.error("--r-arg requires an R command")
     if r_command and (len(non_ext_queries) != 1 or args.core != "3.0" or not args.eh):
         p.error("GNU R nonlocal exits require Core 3.0, native Wasm EH and one R runtime query")
-    if args.timeout <= 0:
+    if args.timeout is not None and args.timeout <= 0:
         p.error("guest execution timeout must be positive")
     if args.python_read_only and (args.query or args.core != "3.0"):
         p.error("--python-read-only requires a shared Core 3.0 CPython interpreter and no additional queries")
@@ -289,8 +292,10 @@ def main():
     # The VM accepts independent feature overrides after the baseline.
     command = [str(vm), "--wasm-policy-global", "parser.baseline", "wasm3" if args.core == "3.0" else "mvp"]
     for feature, enabled in (("memory64", args.memory64), ("table64", args.memory64),
-                             ("exceptions", args.eh), ("threads", args.threads)):
+                             ("exceptions", args.eh), ("threads", args.threads or args.shared_secondary)):
         command += ["--wasm-policy-global", "parser." + feature, "on" if enabled else "off"]
+    if args.custom_page_sizes:
+        command += ["--wasm-policy-global", "parser.custom-page-sizes", "on"]
     if args.adm:
         command += ["--wasm-policy-global", "parser.adm", "on"]
     if args.mte:

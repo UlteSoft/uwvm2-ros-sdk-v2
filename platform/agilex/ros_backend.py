@@ -129,6 +129,7 @@ class RosEndpoint:
         import rospy
         from rospy.impl.tcpros_base import TCPROSTransport
         def remaining():
+            if deadline == (1 << 63) - 1: return None
             wait = (deadline-time.monotonic_ns())/1e9
             if wait<=0:
                 raise TimeoutError(self.route["endpoint"])

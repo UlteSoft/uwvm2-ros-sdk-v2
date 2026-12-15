@@ -55,10 +55,18 @@ const _hdv = new DataView(_h8);
  *   writing either output.
  */
 export function wr_module_describe(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["module.describe"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function describeRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -117,10 +125,18 @@ export function describeRecord(cap, memory, req, dst) {
  *   writing either output.
  */
 export function wr_module_exports(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["module.exports"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function exportsRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -180,10 +196,18 @@ export function exportsRecord(cap, memory, req, dst) {
  *   enabled=false.
  */
 export function wr_module_group(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["module.group"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function groupRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -245,10 +269,18 @@ export function groupRecord(cap, memory, req, dst) {
  *   including nonmatches.
  */
 export function wr_module_importers(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["module.importers"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function importersRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -307,10 +339,18 @@ export function importersRecord(cap, memory, req, dst) {
  *   writing either output. Native modules have no registered Wasm import list.
  */
 export function wr_module_imports(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["module.imports"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function importsRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -377,10 +417,18 @@ export function importsRecord(cap, memory, req, dst) {
  *   can also return 95 before either output is written.
  */
 export function wr_module_permission_report(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["module.permission.report"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function permissionReportRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;

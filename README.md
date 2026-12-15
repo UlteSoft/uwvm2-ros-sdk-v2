@@ -2,7 +2,7 @@
 
 [简体中文](README.zh.md)
 
-WROS SDK v2 builds Core WebAssembly guests for uwvm2-ros. The installer selects the Linux userspace ABI, language and platform at an immutable Git revision. [Language coverage](document/en/language-coverage.md) · [Platform coverage](platform/README.md)
+WROS SDK v2 builds Core WebAssembly guests for uwvm2-ros. The installer selects the Linux userspace ABI, language and platform at an immutable Git revision. [Language coverage](document/en/language-coverage.md) · [Platform coverage](platform/README.md) · [ROS multi-memory calls](document/en/ros-memory.md)
 
 ## Install from the current main revision
 

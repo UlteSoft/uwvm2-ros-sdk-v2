@@ -163,6 +163,10 @@ uint32_t uwrosv2_raw_model_submit(uint64_t cap, uint32_t memory, uint64_t reques
 UWROSV2_C_LINK UWROSV2_C_IMPORT("model.take")
 uint32_t uwrosv2_raw_model_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) UWROSV2_C_NOEXCEPT;
 
+static inline uint32_t uwrosv2_model_cancel_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_model_cancel(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke model.cancel with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_model_cancel_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -172,6 +176,10 @@ static inline uwrosv2_transfer uwrosv2_model_cancel_record(
     uint32_t code = uwrosv2_raw_model_cancel(cap.id, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_model_describe_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_model_describe(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke model.describe with an encoded request and caller-owned result storage in guest memory zero. */
@@ -185,6 +193,10 @@ static inline uwrosv2_transfer uwrosv2_model_describe_record(
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
 }
 
+static inline uint32_t uwrosv2_model_open_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_model_open(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke model.open with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_model_open_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -196,6 +208,10 @@ static inline uwrosv2_transfer uwrosv2_model_open_record(
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
 }
 
+static inline uint32_t uwrosv2_model_submit_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_model_submit(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke model.submit with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_model_submit_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -205,6 +221,10 @@ static inline uwrosv2_transfer uwrosv2_model_submit_record(
     uint32_t code = uwrosv2_raw_model_submit(cap.id, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_model_take_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_model_take(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke model.take with an encoded request and caller-owned result storage in guest memory zero. */

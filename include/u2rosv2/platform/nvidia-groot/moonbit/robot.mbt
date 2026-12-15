@@ -283,6 +283,13 @@ pub fn GrootPolicyLifecycleClient::load_and_warmup_policy(self : GrootPolicyLife
     }
   }
 }
+pub fn GrootPolicyLifecycleClient::load_and_warmup_policy_submit(self : GrootPolicyLifecycleClient, cmd : GrootPolicyConfigCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.load_and_warmup_policy(cmd) {
+    None => (22, [])
+    Some(req) => transport("nvidia_groot.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct GrootActionChunkClient {
   mut next_seq : UInt64
@@ -296,6 +303,13 @@ pub fn GrootActionChunkClient::validate_and_dispatch_action_chunk(self : GrootAc
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn GrootActionChunkClient::validate_and_dispatch_action_chunk_submit(self : GrootActionChunkClient, cmd : GrootActionChunkCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.validate_and_dispatch_action_chunk(cmd) {
+    None => (22, [])
+    Some(req) => transport("nvidia_groot.command.submit", capability, memory_index, req)
   }
 }
 
@@ -313,6 +327,13 @@ pub fn GrootObservationTokenClient::encode_multi_modal_observation(self : GrootO
     }
   }
 }
+pub fn GrootObservationTokenClient::encode_multi_modal_observation_submit(self : GrootObservationTokenClient, cmd : GrootObservationTokenCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.encode_multi_modal_observation(cmd) {
+    None => (22, [])
+    Some(req) => transport("nvidia_groot.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct GrootInferenceTelemetryClient {
   mut next_seq : UInt64
@@ -326,6 +347,13 @@ pub fn GrootInferenceTelemetryClient::monitor_policy_latency(self : GrootInferen
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn GrootInferenceTelemetryClient::monitor_policy_latency_submit(self : GrootInferenceTelemetryClient, cmd : GrootInferenceTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.monitor_policy_latency(cmd) {
+    None => (22, [])
+    Some(req) => transport("nvidia_groot.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -448,3 +476,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

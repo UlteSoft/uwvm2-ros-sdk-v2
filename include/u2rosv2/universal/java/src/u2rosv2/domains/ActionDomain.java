@@ -14,6 +14,7 @@ public final class ActionDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.actionCancel(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -23,6 +24,7 @@ public final class ActionDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.actionCancelSet(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -32,6 +34,7 @@ public final class ActionDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.actionDescribe(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -41,6 +44,7 @@ public final class ActionDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.actionOpen(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -50,6 +54,7 @@ public final class ActionDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.actionRespond(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -59,6 +64,7 @@ public final class ActionDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.actionSubmit(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -68,6 +74,7 @@ public final class ActionDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.actionTake(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }

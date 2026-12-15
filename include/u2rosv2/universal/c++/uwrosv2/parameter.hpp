@@ -415,6 +415,10 @@ uint32_t uwrosv2_raw_parameter_undeclare(uint64_t cap, uint32_t memory, uint64_t
 
 } // namespace raw
 
+UWROSV2_CPP_NODISCARD inline uint32_t declare_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_parameter_declare(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke parameter.declare with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer declare_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -422,6 +426,10 @@ UWROSV2_CPP_NODISCARD inline transfer declare_record(capability_handle cap, inpu
     const uint32_t code = raw::uwrosv2_raw_parameter_declare(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t describe_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_parameter_describe(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke parameter.describe with an encoded request and caller-owned result storage in guest memory zero. */
@@ -433,6 +441,10 @@ UWROSV2_CPP_NODISCARD inline transfer describe_record(capability_handle cap, inp
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t exists_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_parameter_exists(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke parameter.exists with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer exists_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -440,6 +452,10 @@ UWROSV2_CPP_NODISCARD inline transfer exists_record(capability_handle cap, input
     const uint32_t code = raw::uwrosv2_raw_parameter_exists(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t get_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_parameter_get(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke parameter.get with an encoded request and caller-owned result storage in guest memory zero. */
@@ -451,6 +467,10 @@ UWROSV2_CPP_NODISCARD inline transfer get_record(capability_handle cap, input re
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t list_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_parameter_list(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke parameter.list with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer list_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -458,6 +478,10 @@ UWROSV2_CPP_NODISCARD inline transfer list_record(capability_handle cap, input r
     const uint32_t code = raw::uwrosv2_raw_parameter_list(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t open_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_parameter_open(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke parameter.open with an encoded request and caller-owned result storage in guest memory zero. */
@@ -469,6 +493,10 @@ UWROSV2_CPP_NODISCARD inline transfer open_record(capability_handle cap, input r
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t respond_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_parameter_respond(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke parameter.respond with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer respond_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -476,6 +504,10 @@ UWROSV2_CPP_NODISCARD inline transfer respond_record(capability_handle cap, inpu
     const uint32_t code = raw::uwrosv2_raw_parameter_respond(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t search_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_parameter_search(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke parameter.search with an encoded request and caller-owned result storage in guest memory zero. */
@@ -487,6 +519,10 @@ UWROSV2_CPP_NODISCARD inline transfer search_record(capability_handle cap, input
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t set_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_parameter_set(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke parameter.set with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer set_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -494,6 +530,10 @@ UWROSV2_CPP_NODISCARD inline transfer set_record(capability_handle cap, input re
     const uint32_t code = raw::uwrosv2_raw_parameter_set(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t set_atomic_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_parameter_set_atomic(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke parameter.set.atomic with an encoded request and caller-owned result storage in guest memory zero. */
@@ -505,6 +545,10 @@ UWROSV2_CPP_NODISCARD inline transfer set_atomic_record(capability_handle cap, i
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t take_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_parameter_take(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke parameter.take with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer take_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -512,6 +556,10 @@ UWROSV2_CPP_NODISCARD inline transfer take_record(capability_handle cap, input r
     const uint32_t code = raw::uwrosv2_raw_parameter_take(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t undeclare_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_parameter_undeclare(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke parameter.undeclare with an encoded request and caller-owned result storage in guest memory zero. */

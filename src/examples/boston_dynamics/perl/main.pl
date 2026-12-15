@@ -23,7 +23,7 @@ my $client = UwRosV2::PlatformRobot->new_client(0, 0);
 die "ver" unless $client->version() == $UwRosV2::PlatformRobot::DEFAULT_VERSION;
 die "prof" unless $client->profile() == $UwRosV2::PlatformRobot::DEFAULT_PROFILE_ID;
 die "dom" unless $UwRosV2::PlatformRobot::DOMAIN_DOF == 12 && $UwRosV2::PlatformRobot::DOMAIN_CONTROL_HZ == 100 && $UwRosV2::PlatformRobot::SPOT_LEASE_BODY == 1;
-die "par" unless $UwRosV2::PlatformRobot::WIRE_TYPE_COUNT == 1319 && $UwRosV2::PlatformRobot::OFFICIAL_RECORD_COUNT == 1319 && $UwRosV2::PlatformRobot::ROUTE_COUNT == 599;
+die "par" unless $UwRosV2::PlatformRobot::WIRE_TYPE_COUNT == 1371 && $UwRosV2::PlatformRobot::OFFICIAL_RECORD_COUNT == 1319 && $UwRosV2::PlatformRobot::ROUTE_COUNT == 866;
 die "neg" if UwRosV2::PlatformRobot::has_official_record("__wros_nonexistent__") || UwRosV2::PlatformRobot::has_route("/__wros_nonexistent__");
 die "rec" unless UwRosV2::PlatformRobot::has_official_record("bosdyn.api.AcquireDataRequest");
 die "rte" unless UwRosV2::PlatformRobot::has_route("/body_pose/feedback");

@@ -1,15 +1,17 @@
 # `dobot` / `as` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `dobot` (`dobot`)
 - **Vendor Domain SDK / Protocol**: `Dobot CR / Nova / Magician V4 SDK` (`TCP JSON/Binary + ROS2 XCDR1`, `6` DOF @ `250` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.dobot.v1` (`v263685` / profile `1184024337`)
 - **Profiles**: `atom-sdk@0.0.0` (`1904563625`), `atom@0.0.0` (`2995682040`), `m1pro@1.0.0` (`2937013493`), `magician@0.0.0` (`3043431004`), `mg400@1.0.0` (`1144540664`), `ros1-v3@1.0.0` (`1268151081`) ...
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`294` registered wire types)
-- **Official API 100% Parity**: `294` official records, `40` official constants, `1206` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `294` official records, `40` official constants, `1206` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `urdf/cr16_robot.urdf` (`urdf-joint-effort`, `nq=6 nv=6 nu=0`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `dobot_msgs_v4/RobotStatus` (fields: `is_enable` (`bool`), `is_connected` (`bool`))

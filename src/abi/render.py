@@ -43,6 +43,40 @@ def rs_raw(op):
     return f'{comment(op, style="rustdoc")}\n#[link_name = "{op["name"]}"]\npub fn {member(op)}({args}) -> u32;'
 
 
+def indexed_wrapper(op, lang):
+    """Offsets in a single module-local memory, with no native pointer conversion."""
+    if op["name"] in {"abi", "capability.close"}:
+        return ""
+    opening = op["name"] == "capability.open"
+    name = (label(op) if lang == "c" else member(op)) + ("_at" if opening else "_record_at")
+    if opening:
+        params = raw_c_params(op)
+        args = "memory, offset, size, output"
+    else:
+        observe = op["domain"] in OBSERVERS
+        cap = "0" if observe else ("cap.id()" if lang == "rs" else "cap.id")
+        params = {"c": "uwrosv2_capability cap, ", "cpp": "capability_handle cap, ",
+                  "rs": "cap: &crate::Capability, "}[lang] if not observe else ""
+        params += {"c": "uwrosv2_memory_record r", "cpp": "memory_record r", "rs": "r: crate::MemoryRecord"}[lang]
+        args = cap + ", r.memory, r.request, r.size, r.output, r.capacity, r.length_output"
+    if lang == "rs":
+        if opening:
+            params = "memory: u32, offset: u64, size: u64, output: u64"
+        return f"""/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::{member(op)}`].
+pub unsafe fn {name}({params}) -> u32 {{
+    unsafe {{ ffi::{member(op)}({args}) }}
+}}"""
+    if lang == "c":
+        return f"""static inline uint32_t uwrosv2_{name}({params}) UWROSV2_C_NOEXCEPT {{
+    return {raw_c_name(op)}({args});
+}}"""
+    return f"""UWROSV2_CPP_NODISCARD inline uint32_t {name}({params}) UWROSV2_CPP_NOEXCEPT {{
+    return raw::{raw_c_name(op)}({args});
+}}"""
+
+
 def record_wrapper(op, lang):
     """All ordinary VM carriers finish synchronously. Module exchange retains guest storage."""
     if op["name"] in SPECIAL or op["domain"] == "module_call":
@@ -120,6 +154,9 @@ def render(contract):
         cpp.append("} // namespace raw")
         rs.extend(["    }", "}"])
         for op in ops:
+            c.append(indexed_wrapper(op, "c"))
+            cpp.append(indexed_wrapper(op, "cpp"))
+            rs.append(indexed_wrapper(op, "rs"))
             c.append(record_wrapper(op, "c"))
             cpp.append(record_wrapper(op, "cpp"))
             rs.append(record_wrapper(op, "rs"))
@@ -137,9 +174,9 @@ def render(contract):
     outputs[ROOT_CPP / "scene.hpp"] += '\n#include "owner.hpp"'
     outputs[ROOT_RS / "lib.rs"] = (
         "#![no_std]\n//! Guest bindings for the uwvm_ros_v2 scene module. Each domain owns its Wasm imports.\n"
-        "//! The slice-based API uses memory zero. The ffi modules take an explicit memory index and 64-bit offsets.\n"
+        "//! The slice-based API uses memory zero. Use *_record_at or ffi with module-local indices and 64-bit offsets.\n"
         "//! Exchange operations can retain and erase guest storage. See their individual safety contracts.\n"
-        "mod base;\npub use base::{Capability, Error, Resource, Result};\npub use capability::abi;\n"
+        "mod base;\npub use base::{secondary, Capability, Error, MemoryRecord, Resource, Result};\npub use capability::abi;\n"
         "pub mod status;\npub mod universal;\npub mod wire;\n" + "\n".join(f"pub mod {domain};" for domain in sorted(domains)))
     return {p: f"// {MARKER}. Edit its input or renderer to update this file.\n{body.rstrip()}\n"
             for p, body in outputs.items()}

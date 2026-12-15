@@ -39,11 +39,13 @@ const raw = struct {
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const declare = raw.@"parameter.declare";
 pub fn declareRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"parameter.declare"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -70,11 +72,13 @@ pub fn declareRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordRe
 /// available.
 pub const describe = raw.@"parameter.describe";
 pub fn describeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"parameter.describe"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -102,11 +106,13 @@ pub fn describeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordR
 /// available.
 pub const exists = raw.@"parameter.exists";
 pub fn existsRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"parameter.exists"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -132,11 +138,13 @@ pub fn existsRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordRes
 /// available.
 pub const get = raw.@"parameter.get";
 pub fn getRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"parameter.get"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -163,11 +171,13 @@ pub fn getRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult
 /// available.
 pub const list = raw.@"parameter.list";
 pub fn listRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"parameter.list"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -194,11 +204,13 @@ pub fn listRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResul
 /// available.
 pub const open = raw.@"parameter.open";
 pub fn openRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"parameter.open"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -224,11 +236,13 @@ pub fn openRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResul
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const respond = raw.@"parameter.respond";
 pub fn respondRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"parameter.respond"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -259,11 +273,13 @@ pub fn respondRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordRe
 /// available.
 pub const search = raw.@"parameter.search";
 pub fn searchRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"parameter.search"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -289,11 +305,13 @@ pub fn searchRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordRes
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const set = raw.@"parameter.set";
 pub fn setRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"parameter.set"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -323,11 +341,13 @@ pub fn setRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const set_atomic = raw.@"parameter.set.atomic";
 pub fn setAtomicRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"parameter.set.atomic"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -351,11 +371,13 @@ pub fn setAtomicRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) Record
 /// available.
 pub const take = raw.@"parameter.take";
 pub fn takeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"parameter.take"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -381,10 +403,12 @@ pub fn takeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResul
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const undeclare = raw.@"parameter.undeclare";
 pub fn undeclareRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"parameter.undeclare"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }

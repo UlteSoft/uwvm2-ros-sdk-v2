@@ -50,14 +50,14 @@ def project(record):
             f"        (local.get $cdr) (local.get $big) (i32.eq (local.get $wanted) (i32.const {j})) (local.get $index))",
             "      (local.set $hit) (local.set $v) (local.set $saved) (local.set $pos)",
             "      (br_if $bad (i64.lt_s (local.get $pos) (i64.const 0)))",
-            "      (if (local.get $hit) (then (local.set $found (i32.const 1)) (local.set $bits (local.get $v))))",
+            "      (if (local.get $hit) (then (local.set $found (local.get $hit)) (local.set $bits (local.get $v))))",
         ]
     lines += [
         "      (br_if $bad (i32.eqz (local.get $found)))",
         "      (br_if $bad (i64.ne (i64.sub (local.get $size) (local.get $pos)) (local.get $tail)))",
         "      (if (i64.ne (local.get $tail) (i64.const 0)) (then",
         "        (br_if $bad (i64.ne (local.get $tail) (i64.and (i64.sub (i64.const 0) (local.get $pos)) (i64.const 3))))))",
-        "      (return (i32.const 1) (local.get $bits)))",
+        "      (return (i32.add (local.get $found) (i32.sub (local.get $length) (i32.wrap_i64 (local.get $size)))) (local.get $bits)))",
         "    (i32.const 0) (i64.const 0))",
     ]
     return "\n".join(lines)
@@ -78,7 +78,58 @@ def accessors(record):
         lines += [f"    (call $obs_project (local.get $p) (local.get $size) (i32.const {r.number}) {idx})",
                   "    (local.set $bits) (local.set $ok)",
                   f"    (if (local.get $ok) (then ({stores[r.field.width]} (local.get $out) (local.get $bits))))",
-                  "    (local.get $ok))", ""]
+                  "    (i32.ne (local.get $ok) (i32.const 0)))", ""]
+    return "\n".join(lines)
+
+
+def recode(record):
+    """Validate all projected fields before modifying the destination."""
+    lines = [
+        '  (func $recode_observation (export "recode_observation")',
+        '    (param $src i32) (param $n i32) (param $dst i32) (param $cap i32)',
+        '    (param $reading i32) (param $bits i64) (result i32)',
+        '    (local $at i32) (local $hit i32) (local $width i32) (local $big i32)',
+        '    (local $limit i64) (local $k i32)',
+        '    (local.set $limit (i64.shl (i64.extend_i32_u (memory.size)) (i64.const 16)))',
+        '    (block $bad',
+        '      (br_if $bad (i32.gt_u (local.get $n) (local.get $cap)))',
+        '      (br_if $bad (i32.lt_s (local.get $reading) (i32.const -1)))',
+        f'      (br_if $bad (i32.ge_s (local.get $reading) (i32.const {len(record.readings)})))',
+    ]
+    for name in ("src", "dst"):
+        lines.append(f'      (br_if $bad (i64.gt_u (i64.add (i64.extend_i32_u (local.get ${name})) (i64.extend_i32_u (local.get $n))) (local.get $limit)))')
+    for i, r in enumerate(record.readings):
+        idx = r.example_index * r.step + r.base if r.indexed else 0
+        lines += [
+            f'      (call $obs_project (local.get $src) (local.get $n) (i32.const {r.number}) (i32.const {idx}))',
+            '      (drop) (local.set $hit)',
+            '      (br_if $bad (i32.eqz (local.get $hit)))',
+            f'      (if (i32.eq (local.get $reading) (i32.const {i})) (then',
+            '        (local.set $at (i32.sub (local.get $hit) (i32.const 1)))',
+            f'        (local.set $width (i32.const {r.field.width}))',
+        ]
+        if r.field.width < 8:
+            limit = 1 if r.field.type == "bool" else (1 << (8 * r.field.width)) - 1
+            lines.append(f'        (br_if $bad (i64.gt_u (local.get $bits) (i64.const {limit})))')
+        lines.append('      ))')
+    if record.mode == 2:
+        lines.append('      (local.set $big (i32.const 1))')
+    elif record.mode in (1, 3):
+        guard = "(i32.const 1)" if record.mode == 1 else "(i32.ne (local.get $n) (i32.const 32))"
+        lines.append(f'      (if {guard} (then (local.set $big (i32.eqz (i32.load8_u offset=1 (local.get $src))))))')
+    lines += [
+        '      (memory.copy (local.get $dst) (local.get $src) (local.get $n))',
+        '      (if (local.get $width) (then',
+        '        (loop $write',
+        '          (i64.store8 (i32.add (i32.add (local.get $dst) (local.get $at))',
+        '            (select (i32.sub (i32.sub (local.get $width) (i32.const 1)) (local.get $k))',
+        '                    (local.get $k) (local.get $big))) (local.get $bits))',
+        '          (local.set $bits (i64.shr_u (local.get $bits) (i64.const 8)))',
+        '          (local.set $k (i32.add (local.get $k) (i32.const 1)))',
+        '          (br_if $write (i32.lt_u (local.get $k) (local.get $width))))))',
+        '      (return (local.get $n)))',
+        '    (i32.const 0))',
+    ]
     return "\n".join(lines)
 
 
@@ -163,8 +214,10 @@ def domain_fixture_calls(contract):
 
 
 def wat_module(record, *, example, contract=None):
-    lines = [f";; Read-only {record.spec['type']}.", "(module", private_memory("1", example=example),
+    lines = [f";; Observation codec for {record.spec['type']}.", "(module", private_memory("1", example=example),
              COMMON.read_text().rstrip(), project(record), accessors(record)]
+    if not example:
+        lines.append(recode(record))
     if example:
         data = record.example()
         out_offset = (len(data) + 15) & ~15

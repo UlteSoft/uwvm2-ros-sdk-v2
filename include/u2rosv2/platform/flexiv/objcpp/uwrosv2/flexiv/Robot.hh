@@ -84,21 +84,25 @@
 
 @interface UWRFlexivModeLifecycleClientCpp : UWRObject
 + (uint32_t)enableAndSetRdkModeDefault:(uint64_t)capability;
++ (uint32_t)enableAndSetRdkMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRFlexivRtTorqueMotionClientCpp : UWRObject
 + (uint32_t)streamJointTorqueCommandDefault:(uint64_t)capability;
++ (uint32_t)streamJointTorqueCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRFlexivCartesianGripperClientCpp : UWRObject
 + (uint32_t)setCartesianStiffnessAndGripperDefault:(uint64_t)capability;
++ (uint32_t)setCartesianStiffnessAndGripper:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRFlexivRobotStatesClientCpp : UWRObject
 + (uint32_t)decodeRobotStatesAndDigitalIoDefault:(uint64_t)capability;
++ (uint32_t)decodeRobotStatesAndDigitalIo:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -118,6 +122,20 @@
     uwrosv2::flexiv::FlexivOperationalModeCmd cmd = uwrosv2::flexiv::FlexivOperationalModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.enable_and_set_rdk_mode(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)enableAndSetRdkMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::flexiv::RobotClient c(0u, capability);
+    uwrosv2::flexiv::FlexivOperationalModeCmd cmd = uwrosv2::flexiv::FlexivOperationalModeCmd::sample();
+    cmd.rdk_mode_code = f5[0];
+    cmd.enable_drive_bit = f5[1];
+    cmd.clear_fault_bit = f5[2];
+    cmd.plan_index_id = f5[3];
+    cmd.watchdog_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::flexiv::FlexivOperationalModeCmd s = uwrosv2::flexiv::FlexivOperationalModeCmd::sample();
@@ -139,6 +157,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.stream_joint_torque_command(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)streamJointTorqueCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::flexiv::RobotClient c(0u, capability);
+    uwrosv2::flexiv::FlexivRtJointTorqueCmd cmd = uwrosv2::flexiv::FlexivRtJointTorqueCmd::sample();
+    cmd.control_mode_code = f5[0];
+    cmd.axis_index = f5[1];
+    cmd.pos_q_mrad = f5[2];
+    cmd.torque_mnm = f5[3];
+    cmd.max_vel_mrad_s = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::flexiv::FlexivRtJointTorqueCmd s = uwrosv2::flexiv::FlexivRtJointTorqueCmd::sample();
     uwrosv2::flexiv::FlexivRtJointTorqueCmd d;
@@ -159,6 +191,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_cartesian_stiffness_and_gripper(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)setCartesianStiffnessAndGripper:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::flexiv::RobotClient c(0u, capability);
+    uwrosv2::flexiv::FlexivCartesianImpedanceCmd cmd = uwrosv2::flexiv::FlexivCartesianImpedanceCmd::sample();
+    cmd.gripper_op_code = f5[0];
+    cmd.width_um = f5[1];
+    cmd.force_limit_mn = f5[2];
+    cmd.trans_stiff_n_m = f5[3];
+    cmd.do_port_mask = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::flexiv::FlexivCartesianImpedanceCmd s = uwrosv2::flexiv::FlexivCartesianImpedanceCmd::sample();
     uwrosv2::flexiv::FlexivCartesianImpedanceCmd d;
@@ -178,6 +224,20 @@
     uwrosv2::flexiv::FlexivRobotStatesTelemetry cmd = uwrosv2::flexiv::FlexivRobotStatesTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_robot_states_and_digital_io(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeRobotStatesAndDigitalIo:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::flexiv::RobotClient c(0u, capability);
+    uwrosv2::flexiv::FlexivRobotStatesTelemetry cmd = uwrosv2::flexiv::FlexivRobotStatesTelemetry::sample();
+    cmd.rdk_mode_code = f5[0];
+    cmd.fault_state_bit = f5[1];
+    cmd.joint_q_mrad = f5[2];
+    cmd.ext_force_mn = f5[3];
+    cmd.digital_in_mask = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::flexiv::FlexivRobotStatesTelemetry s = uwrosv2::flexiv::FlexivRobotStatesTelemetry::sample();

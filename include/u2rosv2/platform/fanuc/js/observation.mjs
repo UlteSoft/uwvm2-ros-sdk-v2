@@ -11,7 +11,7 @@ const fields = [
     ["u32", 1, 0], // fs_type
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 1, fields, reqs, positions); }
 
 /** Read force_x from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_force_x(data) {

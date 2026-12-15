@@ -49,14 +49,14 @@
     "has_rt": false,
     "encode_fn": "wire.encode",
     "decode_fn": "wire.decode",
-    "profile_count": 3,
-    "wire_type_count": 1319,
+    "profile_count": 5,
+    "wire_type_count": 1371,
     "official_record_count": 1319,
     "official_constant_count": 14,
-    "route_count": 599,
+    "route_count": 866,
     "route_sample_count": 16,
     "feedback_route_count": 170,
-    "command_route_count": 429,
+    "command_route_count": 696,
     "rt_op_count": 0,
     "native_method_count": 16,
     "native_methods": [
@@ -88,7 +88,7 @@
       "catalog_record_count": 1319,
       "cdr_record_count": 0,
       "total_constants": 14,
-      "total_routes": 599,
+      "total_routes": 866,
       "services_count": 257,
       "actions_count": 0,
       "native_method_count": 16,
@@ -169,5 +169,9 @@
         }
       ]
     }
-  }
+  },
+  "guides": [
+    "profiles.md",
+    "profiles.zh.md"
+  ]
 }

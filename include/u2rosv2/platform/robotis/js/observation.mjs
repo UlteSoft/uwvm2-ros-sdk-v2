@@ -29,7 +29,7 @@ export const ERROR_LEFT_MOTOR = 1;
 export const ERROR_RIGHT_MOTOR = 2;
 export const TORQUE_ON = 1;
 export const TORQUE_OFF = 2;
-export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 0, fields, reqs, positions); }
 
 /** Read bumper from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_bumper(data) {

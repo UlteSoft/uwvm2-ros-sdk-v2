@@ -88,7 +88,7 @@ class Worker:
 
 def handle(sock,uid,allowed,worker):
     peer(sock,uid);magic,digest,deadline,n=HEADER.unpack(recv_exact(sock,HEADER.size,time.monotonic_ns()+3_000_000_000))
-    if magic!=MAGIC or digest not in allowed or n>MAX_FRAME or not 0<remaining(deadline)<=180:raise PermissionError("unreviewed ATOM method")
+    if magic!=MAGIC or digest not in allowed or n>MAX_FRAME or not time.monotonic_ns()<deadline<=(1<<63)-1:raise PermissionError("unreviewed ATOM method")
     route=allowed[digest];api=Dobot(route["version"])
     request=api._unframe(route["request"],recv_exact(sock,n,deadline))
     result=worker.call(route["native"]["method"],request,deadline)

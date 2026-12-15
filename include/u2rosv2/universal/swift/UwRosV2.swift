@@ -14,331 +14,331 @@ public enum UwRosV2Status {
     public static let cancelled: UInt32 = 125
 }
 
-@_silgen_name("uwrosv2_c_abi")
+@_extern(c, "uwrosv2_c_abi")
 public func wr_abi() -> UInt32
-@_silgen_name("uwrosv2_c_action_cancel")
+@_extern(c, "uwrosv2_c_action_cancel")
 public func wr_action_cancel(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_action_cancel_set")
+@_extern(c, "uwrosv2_c_action_cancel_set")
 public func wr_action_cancel_set(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_action_describe")
+@_extern(c, "uwrosv2_c_action_describe")
 public func wr_action_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_action_open")
+@_extern(c, "uwrosv2_c_action_open")
 public func wr_action_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_action_respond")
+@_extern(c, "uwrosv2_c_action_respond")
 public func wr_action_respond(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_action_submit")
+@_extern(c, "uwrosv2_c_action_submit")
 public func wr_action_submit(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_action_take")
+@_extern(c, "uwrosv2_c_action_take")
 public func wr_action_take(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_artifact_abort")
+@_extern(c, "uwrosv2_c_artifact_abort")
 public func wr_artifact_abort(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_artifact_append")
+@_extern(c, "uwrosv2_c_artifact_append")
 public func wr_artifact_append(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_artifact_begin")
+@_extern(c, "uwrosv2_c_artifact_begin")
 public func wr_artifact_begin(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_artifact_commit")
+@_extern(c, "uwrosv2_c_artifact_commit")
 public func wr_artifact_commit(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_artifact_describe")
+@_extern(c, "uwrosv2_c_artifact_describe")
 public func wr_artifact_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_artifact_open")
+@_extern(c, "uwrosv2_c_artifact_open")
 public func wr_artifact_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_artifact_publish")
+@_extern(c, "uwrosv2_c_artifact_publish")
 public func wr_artifact_publish(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_artifact_read")
+@_extern(c, "uwrosv2_c_artifact_read")
 public func wr_artifact_read(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_artifact_receipt")
+@_extern(c, "uwrosv2_c_artifact_receipt")
 public func wr_artifact_receipt(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_artifact_remove")
+@_extern(c, "uwrosv2_c_artifact_remove")
 public func wr_artifact_remove(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_artifact_status")
+@_extern(c, "uwrosv2_c_artifact_status")
 public func wr_artifact_status(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_bridge_create")
+@_extern(c, "uwrosv2_c_bridge_create")
 public func wr_bridge_create(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_bridge_describe")
+@_extern(c, "uwrosv2_c_bridge_describe")
 public func wr_bridge_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_bridge_start")
+@_extern(c, "uwrosv2_c_bridge_start")
 public func wr_bridge_start(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_bridge_stop")
+@_extern(c, "uwrosv2_c_bridge_stop")
 public func wr_bridge_stop(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_buffer_create")
+@_extern(c, "uwrosv2_c_buffer_create")
 public func wr_buffer_create(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_buffer_describe")
+@_extern(c, "uwrosv2_c_buffer_describe")
 public func wr_buffer_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_buffer_read")
+@_extern(c, "uwrosv2_c_buffer_read")
 public func wr_buffer_read(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_buffer_seal")
+@_extern(c, "uwrosv2_c_buffer_seal")
 public func wr_buffer_seal(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_buffer_write")
+@_extern(c, "uwrosv2_c_buffer_write")
 public func wr_buffer_write(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_capability_close")
+@_extern(c, "uwrosv2_c_capability_close")
 public func wr_capability_close(_ a0: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_capability_open")
+@_extern(c, "uwrosv2_c_capability_open")
 public func wr_capability_open(_ a0: UInt32, _ a1: UInt64, _ a2: UInt64, _ a3: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_capability_revoke")
+@_extern(c, "uwrosv2_c_capability_revoke")
 public func wr_capability_revoke(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_clock_create")
+@_extern(c, "uwrosv2_c_clock_create")
 public func wr_clock_create(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_clock_read")
+@_extern(c, "uwrosv2_c_clock_read")
 public func wr_clock_read(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_clock_update")
+@_extern(c, "uwrosv2_c_clock_update")
 public func wr_clock_update(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_communication_open_cancel")
+@_extern(c, "uwrosv2_c_communication_open_cancel")
 public func wr_communication_open_cancel(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_communication_open_take")
+@_extern(c, "uwrosv2_c_communication_open_take")
 public func wr_communication_open_take(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_context_describe")
+@_extern(c, "uwrosv2_c_context_describe")
 public func wr_context_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_context_open")
+@_extern(c, "uwrosv2_c_context_open")
 public func wr_context_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_context_shutdown")
+@_extern(c, "uwrosv2_c_context_shutdown")
 public func wr_context_shutdown(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_control_open")
+@_extern(c, "uwrosv2_c_control_open")
 public func wr_control_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_control_result")
+@_extern(c, "uwrosv2_c_control_result")
 public func wr_control_result(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_control_sample")
+@_extern(c, "uwrosv2_c_control_sample")
 public func wr_control_sample(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_control_stop")
+@_extern(c, "uwrosv2_c_control_stop")
 public func wr_control_stop(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_control_submit")
+@_extern(c, "uwrosv2_c_control_submit")
 public func wr_control_submit(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_device_describe")
+@_extern(c, "uwrosv2_c_device_describe")
 public func wr_device_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_device_open")
+@_extern(c, "uwrosv2_c_device_open")
 public func wr_device_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_device_result")
+@_extern(c, "uwrosv2_c_device_result")
 public func wr_device_result(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_device_stop")
+@_extern(c, "uwrosv2_c_device_stop")
 public func wr_device_stop(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_device_submit")
+@_extern(c, "uwrosv2_c_device_submit")
 public func wr_device_submit(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_diagnostic_read")
+@_extern(c, "uwrosv2_c_diagnostic_read")
 public func wr_diagnostic_read(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_driver_connect")
+@_extern(c, "uwrosv2_c_driver_connect")
 public func wr_driver_connect(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_driver_describe")
+@_extern(c, "uwrosv2_c_driver_describe")
 public func wr_driver_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_driver_disconnect")
+@_extern(c, "uwrosv2_c_driver_disconnect")
 public func wr_driver_disconnect(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_driver_result")
+@_extern(c, "uwrosv2_c_driver_result")
 public func wr_driver_result(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_driver_submit")
+@_extern(c, "uwrosv2_c_driver_submit")
 public func wr_driver_submit(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_event_stream_close")
+@_extern(c, "uwrosv2_c_event_stream_close")
 public func wr_event_stream_close(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_event_stream_open")
+@_extern(c, "uwrosv2_c_event_stream_open")
 public func wr_event_stream_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_event_stream_poll")
+@_extern(c, "uwrosv2_c_event_stream_poll")
 public func wr_event_stream_poll(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_graph_snapshot")
+@_extern(c, "uwrosv2_c_graph_snapshot")
 public func wr_graph_snapshot(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_graph_watch")
+@_extern(c, "uwrosv2_c_graph_watch")
 public func wr_graph_watch(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_guard_create")
+@_extern(c, "uwrosv2_c_guard_create")
 public func wr_guard_create(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_guard_take")
+@_extern(c, "uwrosv2_c_guard_take")
 public func wr_guard_take(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_guard_trigger")
+@_extern(c, "uwrosv2_c_guard_trigger")
 public func wr_guard_trigger(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_lifecycle_open")
+@_extern(c, "uwrosv2_c_lifecycle_open")
 public func wr_lifecycle_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_lifecycle_respond")
+@_extern(c, "uwrosv2_c_lifecycle_respond")
 public func wr_lifecycle_respond(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_lifecycle_state")
+@_extern(c, "uwrosv2_c_lifecycle_state")
 public func wr_lifecycle_state(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_lifecycle_submit")
+@_extern(c, "uwrosv2_c_lifecycle_submit")
 public func wr_lifecycle_submit(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_lifecycle_take")
+@_extern(c, "uwrosv2_c_lifecycle_take")
 public func wr_lifecycle_take(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_lifecycle_transitions")
+@_extern(c, "uwrosv2_c_lifecycle_transitions")
 public func wr_lifecycle_transitions(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_log_emit")
+@_extern(c, "uwrosv2_c_log_emit")
 public func wr_log_emit(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_media_close")
+@_extern(c, "uwrosv2_c_media_close")
 public func wr_media_close(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_media_open")
+@_extern(c, "uwrosv2_c_media_open")
 public func wr_media_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_media_submit")
+@_extern(c, "uwrosv2_c_media_submit")
 public func wr_media_submit(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_media_take")
+@_extern(c, "uwrosv2_c_media_take")
 public func wr_media_take(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_model_cancel")
+@_extern(c, "uwrosv2_c_model_cancel")
 public func wr_model_cancel(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_model_describe")
+@_extern(c, "uwrosv2_c_model_describe")
 public func wr_model_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_model_open")
+@_extern(c, "uwrosv2_c_model_open")
 public func wr_model_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_model_submit")
+@_extern(c, "uwrosv2_c_model_submit")
 public func wr_model_submit(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_model_take")
+@_extern(c, "uwrosv2_c_model_take")
 public func wr_model_take(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_module_call_acknowledge")
+@_extern(c, "uwrosv2_c_module_call_acknowledge")
 public func wr_module_call_acknowledge(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_module_call_cancel")
+@_extern(c, "uwrosv2_c_module_call_cancel")
 public func wr_module_call_cancel(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_module_call_respond")
+@_extern(c, "uwrosv2_c_module_call_respond")
 public func wr_module_call_respond(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_module_call_result")
+@_extern(c, "uwrosv2_c_module_call_result")
 public func wr_module_call_result(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_module_call_submit")
+@_extern(c, "uwrosv2_c_module_call_submit")
 public func wr_module_call_submit(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_module_call_take")
+@_extern(c, "uwrosv2_c_module_call_take")
 public func wr_module_call_take(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_module_describe")
+@_extern(c, "uwrosv2_c_module_describe")
 public func wr_module_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_module_exports")
+@_extern(c, "uwrosv2_c_module_exports")
 public func wr_module_exports(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_module_group")
+@_extern(c, "uwrosv2_c_module_group")
 public func wr_module_group(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_module_importers")
+@_extern(c, "uwrosv2_c_module_importers")
 public func wr_module_importers(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_module_imports")
+@_extern(c, "uwrosv2_c_module_imports")
 public func wr_module_imports(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_module_permission_report")
+@_extern(c, "uwrosv2_c_module_permission_report")
 public func wr_module_permission_report(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_node_describe")
+@_extern(c, "uwrosv2_c_node_describe")
 public func wr_node_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_node_open")
+@_extern(c, "uwrosv2_c_node_open")
 public func wr_node_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_parameter_declare")
+@_extern(c, "uwrosv2_c_parameter_declare")
 public func wr_parameter_declare(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_parameter_describe")
+@_extern(c, "uwrosv2_c_parameter_describe")
 public func wr_parameter_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_parameter_exists")
+@_extern(c, "uwrosv2_c_parameter_exists")
 public func wr_parameter_exists(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_parameter_get")
+@_extern(c, "uwrosv2_c_parameter_get")
 public func wr_parameter_get(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_parameter_list")
+@_extern(c, "uwrosv2_c_parameter_list")
 public func wr_parameter_list(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_parameter_open")
+@_extern(c, "uwrosv2_c_parameter_open")
 public func wr_parameter_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_parameter_respond")
+@_extern(c, "uwrosv2_c_parameter_respond")
 public func wr_parameter_respond(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_parameter_search")
+@_extern(c, "uwrosv2_c_parameter_search")
 public func wr_parameter_search(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_parameter_set")
+@_extern(c, "uwrosv2_c_parameter_set")
 public func wr_parameter_set(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_parameter_set_atomic")
+@_extern(c, "uwrosv2_c_parameter_set_atomic")
 public func wr_parameter_set_atomic(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_parameter_take")
+@_extern(c, "uwrosv2_c_parameter_take")
 public func wr_parameter_take(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_parameter_undeclare")
+@_extern(c, "uwrosv2_c_parameter_undeclare")
 public func wr_parameter_undeclare(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_permission_report")
+@_extern(c, "uwrosv2_c_permission_report")
 public func wr_permission_report(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_proposal_accept")
+@_extern(c, "uwrosv2_c_proposal_accept")
 public func wr_proposal_accept(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_proposal_capture")
+@_extern(c, "uwrosv2_c_proposal_capture")
 public func wr_proposal_capture(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_proposal_publish")
+@_extern(c, "uwrosv2_c_proposal_publish")
 public func wr_proposal_publish(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_proposal_read")
+@_extern(c, "uwrosv2_c_proposal_read")
 public func wr_proposal_read(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_qos_acknowledgements_wait")
+@_extern(c, "uwrosv2_c_qos_acknowledgements_wait")
 public func wr_qos_acknowledgements_wait(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_qos_describe")
+@_extern(c, "uwrosv2_c_qos_describe")
 public func wr_qos_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_qos_liveliness_assert")
+@_extern(c, "uwrosv2_c_qos_liveliness_assert")
 public func wr_qos_liveliness_assert(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_recording_append")
+@_extern(c, "uwrosv2_c_recording_append")
 public func wr_recording_append(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_recording_checkpoint")
+@_extern(c, "uwrosv2_c_recording_checkpoint")
 public func wr_recording_checkpoint(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_recording_open")
+@_extern(c, "uwrosv2_c_recording_open")
 public func wr_recording_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_recording_stop")
+@_extern(c, "uwrosv2_c_recording_stop")
 public func wr_recording_stop(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_replay_open")
+@_extern(c, "uwrosv2_c_replay_open")
 public func wr_replay_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_replay_read")
+@_extern(c, "uwrosv2_c_replay_read")
 public func wr_replay_read(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_replay_seek")
+@_extern(c, "uwrosv2_c_replay_seek")
 public func wr_replay_seek(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_request_describe")
+@_extern(c, "uwrosv2_c_request_describe")
 public func wr_request_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_request_release")
+@_extern(c, "uwrosv2_c_request_release")
 public func wr_request_release(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_resource_close")
+@_extern(c, "uwrosv2_c_resource_close")
 public func wr_resource_close(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_sensor_describe")
+@_extern(c, "uwrosv2_c_sensor_describe")
 public func wr_sensor_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_sensor_open")
+@_extern(c, "uwrosv2_c_sensor_open")
 public func wr_sensor_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_sensor_take")
+@_extern(c, "uwrosv2_c_sensor_take")
 public func wr_sensor_take(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_service_abandon")
+@_extern(c, "uwrosv2_c_service_abandon")
 public func wr_service_abandon(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_service_acknowledge")
+@_extern(c, "uwrosv2_c_service_acknowledge")
 public func wr_service_acknowledge(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_service_available")
+@_extern(c, "uwrosv2_c_service_available")
 public func wr_service_available(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_service_describe")
+@_extern(c, "uwrosv2_c_service_describe")
 public func wr_service_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_service_open")
+@_extern(c, "uwrosv2_c_service_open")
 public func wr_service_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_service_release")
+@_extern(c, "uwrosv2_c_service_release")
 public func wr_service_release(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_service_reserve")
+@_extern(c, "uwrosv2_c_service_reserve")
 public func wr_service_reserve(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_service_respond")
+@_extern(c, "uwrosv2_c_service_respond")
 public func wr_service_respond(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_service_submit")
+@_extern(c, "uwrosv2_c_service_submit")
 public func wr_service_submit(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_service_take")
+@_extern(c, "uwrosv2_c_service_take")
 public func wr_service_take(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_timer_cancel")
+@_extern(c, "uwrosv2_c_timer_cancel")
 public func wr_timer_cancel(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_timer_create")
+@_extern(c, "uwrosv2_c_timer_create")
 public func wr_timer_create(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_timer_reset")
+@_extern(c, "uwrosv2_c_timer_reset")
 public func wr_timer_reset(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_timer_take")
+@_extern(c, "uwrosv2_c_timer_take")
 public func wr_timer_take(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_topic_acknowledge")
+@_extern(c, "uwrosv2_c_topic_acknowledge")
 public func wr_topic_acknowledge(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_topic_describe")
+@_extern(c, "uwrosv2_c_topic_describe")
 public func wr_topic_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_topic_open")
+@_extern(c, "uwrosv2_c_topic_open")
 public func wr_topic_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_topic_publish")
+@_extern(c, "uwrosv2_c_topic_publish")
 public func wr_topic_publish(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_topic_release")
+@_extern(c, "uwrosv2_c_topic_release")
 public func wr_topic_release(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_topic_reserve")
+@_extern(c, "uwrosv2_c_topic_reserve")
 public func wr_topic_reserve(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_topic_take")
+@_extern(c, "uwrosv2_c_topic_take")
 public func wr_topic_take(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_transform_available")
+@_extern(c, "uwrosv2_c_transform_available")
 public func wr_transform_available(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_transform_cancel")
+@_extern(c, "uwrosv2_c_transform_cancel")
 public func wr_transform_cancel(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_transform_clear")
+@_extern(c, "uwrosv2_c_transform_clear")
 public func wr_transform_clear(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_transform_lookup")
+@_extern(c, "uwrosv2_c_transform_lookup")
 public func wr_transform_lookup(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_transform_open")
+@_extern(c, "uwrosv2_c_transform_open")
 public func wr_transform_open(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_transform_publish")
+@_extern(c, "uwrosv2_c_transform_publish")
 public func wr_transform_publish(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_transform_submit")
+@_extern(c, "uwrosv2_c_transform_submit")
 public func wr_transform_submit(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_transform_take")
+@_extern(c, "uwrosv2_c_transform_take")
 public func wr_transform_take(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_transform_velocity")
+@_extern(c, "uwrosv2_c_transform_velocity")
 public func wr_transform_velocity(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_type_describe")
+@_extern(c, "uwrosv2_c_type_describe")
 public func wr_type_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_vm_describe")
+@_extern(c, "uwrosv2_c_vm_describe")
 public func wr_vm_describe(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_wait_acknowledge")
+@_extern(c, "uwrosv2_c_wait_acknowledge")
 public func wr_wait_acknowledge(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_wait_add")
+@_extern(c, "uwrosv2_c_wait_add")
 public func wr_wait_add(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_wait_create")
+@_extern(c, "uwrosv2_c_wait_create")
 public func wr_wait_create(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_wait_poll")
+@_extern(c, "uwrosv2_c_wait_poll")
 public func wr_wait_poll(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
-@_silgen_name("uwrosv2_c_wait_remove")
+@_extern(c, "uwrosv2_c_wait_remove")
 public func wr_wait_remove(_ a0: UInt64, _ a1: UInt32, _ a2: UInt64, _ a3: UInt64, _ a4: UInt64, _ a5: UInt64, _ a6: UInt64) -> UInt32
 
 public let uwrosDomainCount: UInt32 = 38
@@ -346,172 +346,172 @@ public let uwrosOperationCount: UInt32 = 163
 public let uwrosStatusCount: UInt32 = 12
 public let uwrosSchemaCount: UInt32 = 87
 
-@_silgen_name("u2r_hl_domain_count") public func u2rDomainCount() -> UInt32
-@_silgen_name("u2r_hl_operation_count") public func u2rOperationCount() -> UInt32
-@_silgen_name("u2r_hl_schema_count") public func u2rSchemaCount() -> UInt32
-@_silgen_name("uwrosv2_rec_action_cancel") public func uwrec_action_cancel(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_action_cancel_set") public func uwrec_action_cancel_set(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_action_describe") public func uwrec_action_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_action_open") public func uwrec_action_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_action_respond") public func uwrec_action_respond(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_action_submit") public func uwrec_action_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_action_take") public func uwrec_action_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_artifact_abort") public func uwrec_artifact_abort(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_artifact_append") public func uwrec_artifact_append(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_artifact_begin") public func uwrec_artifact_begin(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_artifact_commit") public func uwrec_artifact_commit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_artifact_describe") public func uwrec_artifact_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_artifact_open") public func uwrec_artifact_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_artifact_publish") public func uwrec_artifact_publish(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_artifact_read") public func uwrec_artifact_read(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_artifact_receipt") public func uwrec_artifact_receipt(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_artifact_remove") public func uwrec_artifact_remove(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_artifact_status") public func uwrec_artifact_status(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_bridge_create") public func uwrec_bridge_create(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_bridge_describe") public func uwrec_bridge_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_bridge_start") public func uwrec_bridge_start(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_bridge_stop") public func uwrec_bridge_stop(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_buffer_create") public func uwrec_buffer_create(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_buffer_describe") public func uwrec_buffer_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_buffer_read") public func uwrec_buffer_read(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_buffer_seal") public func uwrec_buffer_seal(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_buffer_write") public func uwrec_buffer_write(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_abi") public func uwrec_abi() -> UInt32
-@_silgen_name("uwrosv2_rec_capability_close") public func uwrec_capability_close(_ id: UInt64) -> UInt32
-@_silgen_name("uwrosv2_rec_capability_open") public func uwrec_capability_open(_ mem: UInt32, _ p: UnsafeRawPointer?, _ n: UInt64, _ outCap: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_capability_revoke") public func uwrec_capability_revoke(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_clock_create") public func uwrec_clock_create(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_clock_read") public func uwrec_clock_read(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_clock_update") public func uwrec_clock_update(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_communication_open_cancel") public func uwrec_communication_open_cancel(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_communication_open_take") public func uwrec_communication_open_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_context_describe") public func uwrec_context_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_context_open") public func uwrec_context_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_context_shutdown") public func uwrec_context_shutdown(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_control_open") public func uwrec_control_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_control_result") public func uwrec_control_result(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_control_sample") public func uwrec_control_sample(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_control_stop") public func uwrec_control_stop(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_control_submit") public func uwrec_control_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_device_describe") public func uwrec_device_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_device_open") public func uwrec_device_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_device_result") public func uwrec_device_result(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_device_stop") public func uwrec_device_stop(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_device_submit") public func uwrec_device_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_diagnostic_read") public func uwrec_diagnostic_read(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_driver_connect") public func uwrec_driver_connect(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_driver_describe") public func uwrec_driver_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_driver_disconnect") public func uwrec_driver_disconnect(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_driver_result") public func uwrec_driver_result(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_driver_submit") public func uwrec_driver_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_event_stream_close") public func uwrec_event_stream_close(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_event_stream_open") public func uwrec_event_stream_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_event_stream_poll") public func uwrec_event_stream_poll(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_graph_snapshot") public func uwrec_graph_snapshot(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_graph_watch") public func uwrec_graph_watch(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_guard_create") public func uwrec_guard_create(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_guard_take") public func uwrec_guard_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_guard_trigger") public func uwrec_guard_trigger(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_lifecycle_open") public func uwrec_lifecycle_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_lifecycle_respond") public func uwrec_lifecycle_respond(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_lifecycle_state") public func uwrec_lifecycle_state(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_lifecycle_submit") public func uwrec_lifecycle_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_lifecycle_take") public func uwrec_lifecycle_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_lifecycle_transitions") public func uwrec_lifecycle_transitions(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_log_emit") public func uwrec_log_emit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_media_close") public func uwrec_media_close(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_media_open") public func uwrec_media_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_media_submit") public func uwrec_media_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_media_take") public func uwrec_media_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_model_cancel") public func uwrec_model_cancel(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_model_describe") public func uwrec_model_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_model_open") public func uwrec_model_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_model_submit") public func uwrec_model_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_model_take") public func uwrec_model_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_module_call_acknowledge") public func uwrec_module_call_acknowledge(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_module_call_cancel") public func uwrec_module_call_cancel(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_module_call_respond") public func uwrec_module_call_respond(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_module_call_result") public func uwrec_module_call_result(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_module_call_submit") public func uwrec_module_call_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_module_call_take") public func uwrec_module_call_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_module_describe") public func uwrec_module_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_module_exports") public func uwrec_module_exports(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_module_group") public func uwrec_module_group(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_module_importers") public func uwrec_module_importers(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_module_imports") public func uwrec_module_imports(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_module_permission_report") public func uwrec_module_permission_report(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_node_describe") public func uwrec_node_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_node_open") public func uwrec_node_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_parameter_declare") public func uwrec_parameter_declare(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_parameter_describe") public func uwrec_parameter_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_parameter_exists") public func uwrec_parameter_exists(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_parameter_get") public func uwrec_parameter_get(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_parameter_list") public func uwrec_parameter_list(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_parameter_open") public func uwrec_parameter_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_parameter_respond") public func uwrec_parameter_respond(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_parameter_search") public func uwrec_parameter_search(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_parameter_set") public func uwrec_parameter_set(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_parameter_set_atomic") public func uwrec_parameter_set_atomic(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_parameter_take") public func uwrec_parameter_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_parameter_undeclare") public func uwrec_parameter_undeclare(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_permission_report") public func uwrec_permission_report(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_proposal_accept") public func uwrec_proposal_accept(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_proposal_capture") public func uwrec_proposal_capture(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_proposal_publish") public func uwrec_proposal_publish(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_proposal_read") public func uwrec_proposal_read(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_qos_acknowledgements_wait") public func uwrec_qos_acknowledgements_wait(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_qos_describe") public func uwrec_qos_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_qos_liveliness_assert") public func uwrec_qos_liveliness_assert(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_recording_append") public func uwrec_recording_append(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_recording_checkpoint") public func uwrec_recording_checkpoint(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_recording_open") public func uwrec_recording_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_recording_stop") public func uwrec_recording_stop(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_replay_open") public func uwrec_replay_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_replay_read") public func uwrec_replay_read(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_replay_seek") public func uwrec_replay_seek(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_request_describe") public func uwrec_request_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_request_release") public func uwrec_request_release(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_resource_close") public func uwrec_resource_close(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_sensor_describe") public func uwrec_sensor_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_sensor_open") public func uwrec_sensor_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_sensor_take") public func uwrec_sensor_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_service_abandon") public func uwrec_service_abandon(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_service_acknowledge") public func uwrec_service_acknowledge(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_service_available") public func uwrec_service_available(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_service_describe") public func uwrec_service_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_service_open") public func uwrec_service_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_service_release") public func uwrec_service_release(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_service_reserve") public func uwrec_service_reserve(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_service_respond") public func uwrec_service_respond(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_service_submit") public func uwrec_service_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_service_take") public func uwrec_service_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_timer_cancel") public func uwrec_timer_cancel(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_timer_create") public func uwrec_timer_create(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_timer_reset") public func uwrec_timer_reset(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_timer_take") public func uwrec_timer_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_topic_acknowledge") public func uwrec_topic_acknowledge(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_topic_describe") public func uwrec_topic_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_topic_open") public func uwrec_topic_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_topic_publish") public func uwrec_topic_publish(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_topic_release") public func uwrec_topic_release(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_topic_reserve") public func uwrec_topic_reserve(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_topic_take") public func uwrec_topic_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_transform_available") public func uwrec_transform_available(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_transform_cancel") public func uwrec_transform_cancel(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_transform_clear") public func uwrec_transform_clear(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_transform_lookup") public func uwrec_transform_lookup(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_transform_open") public func uwrec_transform_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_transform_publish") public func uwrec_transform_publish(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_transform_submit") public func uwrec_transform_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_transform_take") public func uwrec_transform_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_transform_velocity") public func uwrec_transform_velocity(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_type_describe") public func uwrec_type_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_vm_describe") public func uwrec_vm_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_wait_acknowledge") public func uwrec_wait_acknowledge(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_wait_add") public func uwrec_wait_add(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_wait_create") public func uwrec_wait_create(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_wait_poll") public func uwrec_wait_poll(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
-@_silgen_name("uwrosv2_rec_wait_remove") public func uwrec_wait_remove(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "u2r_hl_domain_count") public func u2rDomainCount() -> UInt32
+@_extern(c, "u2r_hl_operation_count") public func u2rOperationCount() -> UInt32
+@_extern(c, "u2r_hl_schema_count") public func u2rSchemaCount() -> UInt32
+@_extern(c, "uwrosv2_rec_action_cancel") public func uwrec_action_cancel(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_action_cancel_set") public func uwrec_action_cancel_set(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_action_describe") public func uwrec_action_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_action_open") public func uwrec_action_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_action_respond") public func uwrec_action_respond(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_action_submit") public func uwrec_action_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_action_take") public func uwrec_action_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_artifact_abort") public func uwrec_artifact_abort(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_artifact_append") public func uwrec_artifact_append(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_artifact_begin") public func uwrec_artifact_begin(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_artifact_commit") public func uwrec_artifact_commit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_artifact_describe") public func uwrec_artifact_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_artifact_open") public func uwrec_artifact_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_artifact_publish") public func uwrec_artifact_publish(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_artifact_read") public func uwrec_artifact_read(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_artifact_receipt") public func uwrec_artifact_receipt(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_artifact_remove") public func uwrec_artifact_remove(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_artifact_status") public func uwrec_artifact_status(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_bridge_create") public func uwrec_bridge_create(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_bridge_describe") public func uwrec_bridge_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_bridge_start") public func uwrec_bridge_start(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_bridge_stop") public func uwrec_bridge_stop(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_buffer_create") public func uwrec_buffer_create(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_buffer_describe") public func uwrec_buffer_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_buffer_read") public func uwrec_buffer_read(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_buffer_seal") public func uwrec_buffer_seal(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_buffer_write") public func uwrec_buffer_write(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_abi") public func uwrec_abi() -> UInt32
+@_extern(c, "uwrosv2_rec_capability_close") public func uwrec_capability_close(_ id: UInt64) -> UInt32
+@_extern(c, "uwrosv2_rec_capability_open") public func uwrec_capability_open(_ mem: UInt32, _ p: UnsafeRawPointer?, _ n: UInt64, _ outCap: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_capability_revoke") public func uwrec_capability_revoke(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_clock_create") public func uwrec_clock_create(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_clock_read") public func uwrec_clock_read(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_clock_update") public func uwrec_clock_update(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_communication_open_cancel") public func uwrec_communication_open_cancel(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_communication_open_take") public func uwrec_communication_open_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_context_describe") public func uwrec_context_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_context_open") public func uwrec_context_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_context_shutdown") public func uwrec_context_shutdown(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_control_open") public func uwrec_control_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_control_result") public func uwrec_control_result(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_control_sample") public func uwrec_control_sample(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_control_stop") public func uwrec_control_stop(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_control_submit") public func uwrec_control_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_device_describe") public func uwrec_device_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_device_open") public func uwrec_device_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_device_result") public func uwrec_device_result(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_device_stop") public func uwrec_device_stop(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_device_submit") public func uwrec_device_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_diagnostic_read") public func uwrec_diagnostic_read(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_driver_connect") public func uwrec_driver_connect(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_driver_describe") public func uwrec_driver_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_driver_disconnect") public func uwrec_driver_disconnect(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_driver_result") public func uwrec_driver_result(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_driver_submit") public func uwrec_driver_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_event_stream_close") public func uwrec_event_stream_close(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_event_stream_open") public func uwrec_event_stream_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_event_stream_poll") public func uwrec_event_stream_poll(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_graph_snapshot") public func uwrec_graph_snapshot(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_graph_watch") public func uwrec_graph_watch(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_guard_create") public func uwrec_guard_create(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_guard_take") public func uwrec_guard_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_guard_trigger") public func uwrec_guard_trigger(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_lifecycle_open") public func uwrec_lifecycle_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_lifecycle_respond") public func uwrec_lifecycle_respond(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_lifecycle_state") public func uwrec_lifecycle_state(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_lifecycle_submit") public func uwrec_lifecycle_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_lifecycle_take") public func uwrec_lifecycle_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_lifecycle_transitions") public func uwrec_lifecycle_transitions(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_log_emit") public func uwrec_log_emit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_media_close") public func uwrec_media_close(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_media_open") public func uwrec_media_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_media_submit") public func uwrec_media_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_media_take") public func uwrec_media_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_model_cancel") public func uwrec_model_cancel(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_model_describe") public func uwrec_model_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_model_open") public func uwrec_model_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_model_submit") public func uwrec_model_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_model_take") public func uwrec_model_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_module_call_acknowledge") public func uwrec_module_call_acknowledge(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_module_call_cancel") public func uwrec_module_call_cancel(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_module_call_respond") public func uwrec_module_call_respond(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_module_call_result") public func uwrec_module_call_result(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_module_call_submit") public func uwrec_module_call_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_module_call_take") public func uwrec_module_call_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_module_describe") public func uwrec_module_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_module_exports") public func uwrec_module_exports(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_module_group") public func uwrec_module_group(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_module_importers") public func uwrec_module_importers(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_module_imports") public func uwrec_module_imports(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_module_permission_report") public func uwrec_module_permission_report(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_node_describe") public func uwrec_node_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_node_open") public func uwrec_node_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_parameter_declare") public func uwrec_parameter_declare(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_parameter_describe") public func uwrec_parameter_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_parameter_exists") public func uwrec_parameter_exists(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_parameter_get") public func uwrec_parameter_get(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_parameter_list") public func uwrec_parameter_list(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_parameter_open") public func uwrec_parameter_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_parameter_respond") public func uwrec_parameter_respond(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_parameter_search") public func uwrec_parameter_search(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_parameter_set") public func uwrec_parameter_set(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_parameter_set_atomic") public func uwrec_parameter_set_atomic(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_parameter_take") public func uwrec_parameter_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_parameter_undeclare") public func uwrec_parameter_undeclare(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_permission_report") public func uwrec_permission_report(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_proposal_accept") public func uwrec_proposal_accept(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_proposal_capture") public func uwrec_proposal_capture(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_proposal_publish") public func uwrec_proposal_publish(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_proposal_read") public func uwrec_proposal_read(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_qos_acknowledgements_wait") public func uwrec_qos_acknowledgements_wait(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_qos_describe") public func uwrec_qos_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_qos_liveliness_assert") public func uwrec_qos_liveliness_assert(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_recording_append") public func uwrec_recording_append(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_recording_checkpoint") public func uwrec_recording_checkpoint(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_recording_open") public func uwrec_recording_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_recording_stop") public func uwrec_recording_stop(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_replay_open") public func uwrec_replay_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_replay_read") public func uwrec_replay_read(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_replay_seek") public func uwrec_replay_seek(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_request_describe") public func uwrec_request_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_request_release") public func uwrec_request_release(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_resource_close") public func uwrec_resource_close(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_sensor_describe") public func uwrec_sensor_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_sensor_open") public func uwrec_sensor_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_sensor_take") public func uwrec_sensor_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_service_abandon") public func uwrec_service_abandon(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_service_acknowledge") public func uwrec_service_acknowledge(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_service_available") public func uwrec_service_available(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_service_describe") public func uwrec_service_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_service_open") public func uwrec_service_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_service_release") public func uwrec_service_release(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_service_reserve") public func uwrec_service_reserve(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_service_respond") public func uwrec_service_respond(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_service_submit") public func uwrec_service_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_service_take") public func uwrec_service_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_timer_cancel") public func uwrec_timer_cancel(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_timer_create") public func uwrec_timer_create(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_timer_reset") public func uwrec_timer_reset(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_timer_take") public func uwrec_timer_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_topic_acknowledge") public func uwrec_topic_acknowledge(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_topic_describe") public func uwrec_topic_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_topic_open") public func uwrec_topic_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_topic_publish") public func uwrec_topic_publish(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_topic_release") public func uwrec_topic_release(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_topic_reserve") public func uwrec_topic_reserve(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_topic_take") public func uwrec_topic_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_transform_available") public func uwrec_transform_available(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_transform_cancel") public func uwrec_transform_cancel(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_transform_clear") public func uwrec_transform_clear(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_transform_lookup") public func uwrec_transform_lookup(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_transform_open") public func uwrec_transform_open(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_transform_publish") public func uwrec_transform_publish(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_transform_submit") public func uwrec_transform_submit(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_transform_take") public func uwrec_transform_take(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_transform_velocity") public func uwrec_transform_velocity(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_type_describe") public func uwrec_type_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_vm_describe") public func uwrec_vm_describe(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_wait_acknowledge") public func uwrec_wait_acknowledge(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_wait_add") public func uwrec_wait_add(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_wait_create") public func uwrec_wait_create(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_wait_poll") public func uwrec_wait_poll(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
+@_extern(c, "uwrosv2_rec_wait_remove") public func uwrec_wait_remove(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32
 
 public func uwrosDomainOpCount(_ name: StaticString) -> UInt32 {
     switch name.description {
@@ -678,49 +678,49 @@ public enum UwRosDomains {
         public static func cancel(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_action_cancel(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_action_cancel(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func cancelSet(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_action_cancel_set(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_action_cancel_set(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_action_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_action_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_action_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_action_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func respond(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_action_respond(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_action_respond(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func submit(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_action_submit(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_action_submit(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func take(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_action_take(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_action_take(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -729,77 +729,77 @@ public enum UwRosDomains {
         public static func abort(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_artifact_abort(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_artifact_abort(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func append(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_artifact_append(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_artifact_append(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func begin(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_artifact_begin(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_artifact_begin(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func commit(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_artifact_commit(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_artifact_commit(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_artifact_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_artifact_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_artifact_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_artifact_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func publish(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_artifact_publish(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_artifact_publish(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func read(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_artifact_read(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_artifact_read(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func receipt(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_artifact_receipt(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_artifact_receipt(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func remove(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_artifact_remove(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_artifact_remove(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func status(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_artifact_status(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_artifact_status(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -808,28 +808,28 @@ public enum UwRosDomains {
         public static func create(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_bridge_create(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_bridge_create(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_bridge_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_bridge_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func start(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_bridge_start(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_bridge_start(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func stop(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_bridge_stop(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_bridge_stop(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -838,35 +838,35 @@ public enum UwRosDomains {
         public static func create(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_buffer_create(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_buffer_create(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_buffer_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_buffer_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func read(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_buffer_read(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_buffer_read(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func seal(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_buffer_seal(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_buffer_seal(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func write(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_buffer_write(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_buffer_write(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -882,7 +882,7 @@ public enum UwRosDomains {
         public static func revoke(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_capability_revoke(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_capability_revoke(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -891,21 +891,21 @@ public enum UwRosDomains {
         public static func create(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_clock_create(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_clock_create(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func read(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_clock_read(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_clock_read(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func update(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_clock_update(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_clock_update(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -914,14 +914,14 @@ public enum UwRosDomains {
         public static func openCancel(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_communication_open_cancel(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_communication_open_cancel(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func openTake(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_communication_open_take(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_communication_open_take(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -930,21 +930,21 @@ public enum UwRosDomains {
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_context_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_context_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_context_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_context_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func shutdown(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_context_shutdown(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_context_shutdown(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -953,35 +953,35 @@ public enum UwRosDomains {
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_control_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_control_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func result(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_control_result(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_control_result(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func sample(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_control_sample(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_control_sample(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func stop(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_control_stop(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_control_stop(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func submit(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_control_submit(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_control_submit(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -990,35 +990,35 @@ public enum UwRosDomains {
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_device_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_device_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_device_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_device_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func result(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_device_result(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_device_result(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func stop(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_device_stop(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_device_stop(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func submit(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_device_submit(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_device_submit(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1027,7 +1027,7 @@ public enum UwRosDomains {
         public static func read(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_diagnostic_read(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_diagnostic_read(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1036,35 +1036,35 @@ public enum UwRosDomains {
         public static func connect(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_driver_connect(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_driver_connect(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_driver_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_driver_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func disconnect(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_driver_disconnect(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_driver_disconnect(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func result(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_driver_result(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_driver_result(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func submit(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_driver_submit(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_driver_submit(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1073,21 +1073,21 @@ public enum UwRosDomains {
         public static func streamClose(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_event_stream_close(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_event_stream_close(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func streamOpen(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_event_stream_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_event_stream_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func streamPoll(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_event_stream_poll(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_event_stream_poll(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1096,14 +1096,14 @@ public enum UwRosDomains {
         public static func snapshot(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_graph_snapshot(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_graph_snapshot(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func watch(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_graph_watch(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_graph_watch(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1112,21 +1112,21 @@ public enum UwRosDomains {
         public static func create(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_guard_create(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_guard_create(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func take(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_guard_take(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_guard_take(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func trigger(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_guard_trigger(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_guard_trigger(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1135,42 +1135,42 @@ public enum UwRosDomains {
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_lifecycle_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_lifecycle_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func respond(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_lifecycle_respond(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_lifecycle_respond(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func state(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_lifecycle_state(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_lifecycle_state(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func submit(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_lifecycle_submit(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_lifecycle_submit(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func take(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_lifecycle_take(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_lifecycle_take(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func transitions(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_lifecycle_transitions(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_lifecycle_transitions(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1179,7 +1179,7 @@ public enum UwRosDomains {
         public static func emit(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_log_emit(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_log_emit(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1188,28 +1188,28 @@ public enum UwRosDomains {
         public static func close(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_media_close(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_media_close(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_media_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_media_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func submit(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_media_submit(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_media_submit(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func take(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_media_take(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_media_take(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1218,35 +1218,35 @@ public enum UwRosDomains {
         public static func cancel(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_model_cancel(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_model_cancel(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_model_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_model_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_model_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_model_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func submit(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_model_submit(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_model_submit(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func take(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_model_take(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_model_take(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1255,42 +1255,42 @@ public enum UwRosDomains {
         public static func acknowledge(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_module_call_acknowledge(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_module_call_acknowledge(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func cancel(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_module_call_cancel(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_module_call_cancel(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func respond(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_module_call_respond(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_module_call_respond(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func result(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_module_call_result(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_module_call_result(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func submit(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_module_call_submit(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_module_call_submit(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func take(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_module_call_take(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_module_call_take(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1299,42 +1299,42 @@ public enum UwRosDomains {
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_module_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_module_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func exports(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_module_exports(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_module_exports(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func group(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_module_group(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_module_group(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func importers(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_module_importers(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_module_importers(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func imports(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_module_imports(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_module_imports(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func permissionReport(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_module_permission_report(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_module_permission_report(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1343,14 +1343,14 @@ public enum UwRosDomains {
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_node_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_node_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_node_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_node_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1359,84 +1359,84 @@ public enum UwRosDomains {
         public static func declare(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_parameter_declare(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_parameter_declare(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_parameter_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_parameter_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func exists(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_parameter_exists(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_parameter_exists(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func get(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_parameter_get(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_parameter_get(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func list(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_parameter_list(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_parameter_list(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_parameter_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_parameter_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func respond(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_parameter_respond(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_parameter_respond(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func search(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_parameter_search(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_parameter_search(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func set(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_parameter_set(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_parameter_set(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func setAtomic(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_parameter_set_atomic(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_parameter_set_atomic(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func take(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_parameter_take(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_parameter_take(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func undeclare(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_parameter_undeclare(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_parameter_undeclare(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1445,7 +1445,7 @@ public enum UwRosDomains {
         public static func report(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_permission_report(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_permission_report(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1454,28 +1454,28 @@ public enum UwRosDomains {
         public static func accept(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_proposal_accept(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_proposal_accept(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func capture(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_proposal_capture(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_proposal_capture(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func publish(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_proposal_publish(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_proposal_publish(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func read(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_proposal_read(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_proposal_read(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1484,21 +1484,21 @@ public enum UwRosDomains {
         public static func acknowledgementsWait(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_qos_acknowledgements_wait(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_qos_acknowledgements_wait(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_qos_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_qos_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func livelinessAssert(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_qos_liveliness_assert(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_qos_liveliness_assert(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1507,28 +1507,28 @@ public enum UwRosDomains {
         public static func append(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_recording_append(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_recording_append(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func checkpoint(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_recording_checkpoint(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_recording_checkpoint(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_recording_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_recording_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func stop(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_recording_stop(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_recording_stop(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1537,21 +1537,21 @@ public enum UwRosDomains {
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_replay_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_replay_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func read(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_replay_read(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_replay_read(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func seek(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_replay_seek(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_replay_seek(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1560,14 +1560,14 @@ public enum UwRosDomains {
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_request_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_request_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func release(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_request_release(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_request_release(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1576,7 +1576,7 @@ public enum UwRosDomains {
         public static func close(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_resource_close(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_resource_close(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1585,21 +1585,21 @@ public enum UwRosDomains {
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_sensor_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_sensor_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_sensor_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_sensor_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func take(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_sensor_take(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_sensor_take(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1608,70 +1608,70 @@ public enum UwRosDomains {
         public static func abandon(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_service_abandon(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_service_abandon(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func acknowledge(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_service_acknowledge(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_service_acknowledge(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func available(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_service_available(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_service_available(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_service_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_service_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_service_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_service_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func release(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_service_release(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_service_release(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func reserve(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_service_reserve(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_service_reserve(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func respond(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_service_respond(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_service_respond(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func submit(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_service_submit(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_service_submit(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func take(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_service_take(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_service_take(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1680,28 +1680,28 @@ public enum UwRosDomains {
         public static func cancel(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_timer_cancel(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_timer_cancel(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func create(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_timer_create(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_timer_create(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func reset(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_timer_reset(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_timer_reset(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func take(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_timer_take(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_timer_take(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1710,49 +1710,49 @@ public enum UwRosDomains {
         public static func acknowledge(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_topic_acknowledge(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_topic_acknowledge(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_topic_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_topic_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_topic_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_topic_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func publish(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_topic_publish(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_topic_publish(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func release(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_topic_release(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_topic_release(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func reserve(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_topic_reserve(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_topic_reserve(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func take(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_topic_take(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_topic_take(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1761,63 +1761,63 @@ public enum UwRosDomains {
         public static func available(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_transform_available(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_transform_available(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func cancel(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_transform_cancel(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_transform_cancel(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func clear(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_transform_clear(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_transform_clear(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func lookup(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_transform_lookup(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_transform_lookup(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func open(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_transform_open(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_transform_open(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func publish(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_transform_publish(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_transform_publish(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func submit(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_transform_submit(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_transform_submit(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func take(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_transform_take(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_transform_take(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func velocity(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_transform_velocity(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_transform_velocity(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1826,7 +1826,7 @@ public enum UwRosDomains {
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_type_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_type_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1835,7 +1835,7 @@ public enum UwRosDomains {
         public static func describe(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_vm_describe(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_vm_describe(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1844,35 +1844,35 @@ public enum UwRosDomains {
         public static func acknowledge(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_wait_acknowledge(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_wait_acknowledge(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func add(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_wait_add(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_wait_add(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func create(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_wait_create(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_wait_create(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func poll(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_wait_poll(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_wait_poll(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
         public static func remove(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
             var w: UInt64 = 0
             let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-                uwrec_wait_remove(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+                uwrec_wait_remove(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
             } }
             return (st, Int(w))
         }
@@ -1883,21 +1883,21 @@ public struct ContextHandle { public var cap: UInt64 = 0; public var handle: UIn
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_context_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_context_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func describe(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_context_describe(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_context_describe(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func shutdown(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_context_shutdown(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_context_shutdown(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -1906,28 +1906,28 @@ public struct NodeHandle { public var cap: UInt64 = 0; public var handle: UInt64
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_node_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_node_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func describe(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_node_describe(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_node_describe(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func graphSnapshot(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_graph_snapshot(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_graph_snapshot(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func permissionReport(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_permission_report(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_permission_report(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -1936,28 +1936,28 @@ public struct PublisherHandle { public var cap: UInt64 = 0; public var handle: U
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_topic_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_topic_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func publish(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_topic_publish(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_topic_publish(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func describe(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_topic_describe(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_topic_describe(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func livelinessAssert(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_qos_liveliness_assert(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_qos_liveliness_assert(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -1966,42 +1966,42 @@ public struct SubscriberHandle { public var cap: UInt64 = 0; public var handle: 
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_topic_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_topic_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func take(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_topic_take(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_topic_take(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func reserve(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_topic_reserve(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_topic_reserve(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func acknowledge(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_topic_acknowledge(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_topic_acknowledge(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func release(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_topic_release(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_topic_release(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func describe(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_topic_describe(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_topic_describe(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2010,70 +2010,70 @@ public struct ServiceHandle { public var cap: UInt64 = 0; public var handle: UIn
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_service_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_service_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func submit(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_service_submit(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_service_submit(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func take(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_service_take(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_service_take(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func respond(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_service_respond(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_service_respond(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func reserve(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_service_reserve(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_service_reserve(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func acknowledge(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_service_acknowledge(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_service_acknowledge(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func release(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_service_release(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_service_release(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func abandon(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_service_abandon(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_service_abandon(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func available(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_service_available(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_service_available(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func describe(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_service_describe(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_service_describe(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2082,49 +2082,49 @@ public struct ActionHandle { public var cap: UInt64 = 0; public var handle: UInt
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_action_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_action_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func submit(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_action_submit(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_action_submit(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func take(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_action_take(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_action_take(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func respond(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_action_respond(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_action_respond(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func cancel(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_action_cancel(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_action_cancel(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func cancelSet(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_action_cancel_set(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_action_cancel_set(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func describe(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_action_describe(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_action_describe(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2133,84 +2133,84 @@ public struct ParameterHandle { public var cap: UInt64 = 0; public var handle: U
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_parameter_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_parameter_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func declare(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_parameter_declare(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_parameter_declare(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func undeclare(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_parameter_undeclare(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_parameter_undeclare(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func exists(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_parameter_exists(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_parameter_exists(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func get(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_parameter_get(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_parameter_get(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func set(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_parameter_set(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_parameter_set(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func setAtomic(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_parameter_set_atomic(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_parameter_set_atomic(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func list(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_parameter_list(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_parameter_list(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func search(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_parameter_search(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_parameter_search(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func take(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_parameter_take(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_parameter_take(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func respond(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_parameter_respond(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_parameter_respond(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func describe(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_parameter_describe(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_parameter_describe(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2219,63 +2219,63 @@ public struct TransformBufferHandle { public var cap: UInt64 = 0; public var han
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_transform_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_transform_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func publish(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_transform_publish(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_transform_publish(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func lookup(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_transform_lookup(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_transform_lookup(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func velocity(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_transform_velocity(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_transform_velocity(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func available(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_transform_available(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_transform_available(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func submit(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_transform_submit(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_transform_submit(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func take(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_transform_take(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_transform_take(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func cancel(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_transform_cancel(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_transform_cancel(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func clear(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_transform_clear(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_transform_clear(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2284,42 +2284,42 @@ public struct LifecycleHandle { public var cap: UInt64 = 0; public var handle: U
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_lifecycle_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_lifecycle_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func state(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_lifecycle_state(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_lifecycle_state(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func transitions(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_lifecycle_transitions(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_lifecycle_transitions(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func submit(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_lifecycle_submit(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_lifecycle_submit(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func take(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_lifecycle_take(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_lifecycle_take(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func respond(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_lifecycle_respond(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_lifecycle_respond(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2328,21 +2328,21 @@ public struct ClockHandle { public var cap: UInt64 = 0; public var handle: UInt6
     public func create(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_clock_create(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_clock_create(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func read(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_clock_read(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_clock_read(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func update(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_clock_update(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_clock_update(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2351,28 +2351,28 @@ public struct TimerHandle { public var cap: UInt64 = 0; public var handle: UInt6
     public func create(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_timer_create(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_timer_create(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func take(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_timer_take(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_timer_take(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func reset(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_timer_reset(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_timer_reset(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func cancel(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_timer_cancel(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_timer_cancel(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2381,28 +2381,28 @@ public struct RateHandle { public var cap: UInt64 = 0; public var handle: UInt64
     public func create(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_wait_create(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_wait_create(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func add(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_wait_add(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_wait_add(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func poll(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_wait_poll(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_wait_poll(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func acknowledge(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_wait_acknowledge(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_wait_acknowledge(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2411,35 +2411,35 @@ public struct WaitSetHandle { public var cap: UInt64 = 0; public var handle: UIn
     public func create(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_wait_create(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_wait_create(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func add(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_wait_add(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_wait_add(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func remove(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_wait_remove(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_wait_remove(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func poll(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_wait_poll(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_wait_poll(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func acknowledge(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_wait_acknowledge(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_wait_acknowledge(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2448,21 +2448,21 @@ public struct QoSHandle { public var cap: UInt64 = 0; public var handle: UInt64 
     public func describe(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_qos_describe(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_qos_describe(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func livelinessAssert(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_qos_liveliness_assert(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_qos_liveliness_assert(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func acknowledgementsWait(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_qos_acknowledgements_wait(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_qos_acknowledgements_wait(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2471,14 +2471,14 @@ public struct LoggerHandle { public var cap: UInt64 = 0; public var handle: UInt
     public func emit(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_log_emit(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_log_emit(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func diagnosticRead(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_diagnostic_read(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_diagnostic_read(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2487,35 +2487,35 @@ public struct ControlHandle { public var cap: UInt64 = 0; public var handle: UIn
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_control_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_control_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func submit(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_control_submit(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_control_submit(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func sample(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_control_sample(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_control_sample(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func result(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_control_result(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_control_result(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func stop(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_control_stop(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_control_stop(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2524,21 +2524,21 @@ public struct SensorHandle { public var cap: UInt64 = 0; public var handle: UInt
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_sensor_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_sensor_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func describe(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_sensor_describe(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_sensor_describe(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func take(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_sensor_take(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_sensor_take(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2547,35 +2547,35 @@ public struct DeviceHandle { public var cap: UInt64 = 0; public var handle: UInt
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_device_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_device_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func describe(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_device_describe(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_device_describe(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func submit(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_device_submit(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_device_submit(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func result(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_device_result(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_device_result(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func stop(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_device_stop(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_device_stop(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2584,35 +2584,35 @@ public struct DriverHandle { public var cap: UInt64 = 0; public var handle: UInt
     public func connect(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_driver_connect(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_driver_connect(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func describe(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_driver_describe(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_driver_describe(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func submit(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_driver_submit(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_driver_submit(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func result(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_driver_result(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_driver_result(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func disconnect(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_driver_disconnect(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_driver_disconnect(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2621,77 +2621,77 @@ public struct ArtifactHandle { public var cap: UInt64 = 0; public var handle: UI
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_artifact_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_artifact_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func begin(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_artifact_begin(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_artifact_begin(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func append(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_artifact_append(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_artifact_append(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func commit(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_artifact_commit(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_artifact_commit(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func publish(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_artifact_publish(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_artifact_publish(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func read(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_artifact_read(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_artifact_read(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func receipt(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_artifact_receipt(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_artifact_receipt(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func status(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_artifact_status(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_artifact_status(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func describe(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_artifact_describe(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_artifact_describe(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func abort(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_artifact_abort(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_artifact_abort(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func remove(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_artifact_remove(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_artifact_remove(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2700,28 +2700,28 @@ public struct RecordingHandle { public var cap: UInt64 = 0; public var handle: U
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_recording_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_recording_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func append(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_recording_append(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_recording_append(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func checkpoint(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_recording_checkpoint(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_recording_checkpoint(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func stop(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_recording_stop(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_recording_stop(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2730,21 +2730,21 @@ public struct ReplayHandle { public var cap: UInt64 = 0; public var handle: UInt
     public func open(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_replay_open(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_replay_open(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func read(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_replay_read(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_replay_read(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func seek(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_replay_seek(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_replay_seek(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
@@ -2753,42 +2753,42 @@ public struct ModuleCallHandle { public var cap: UInt64 = 0; public var handle: 
     public func submit(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_module_call_submit(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_module_call_submit(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func take(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_module_call_take(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_module_call_take(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func respond(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_module_call_respond(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_module_call_respond(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func result(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_module_call_result(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_module_call_result(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func acknowledge(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_module_call_acknowledge(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_module_call_acknowledge(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }
     public func cancel(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {
         var w: UInt64 = 0
         let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in
-            uwrec_module_call_cancel(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)
+            uwrec_module_call_cancel(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)
         } }
         return (st, Int(w))
     }

@@ -94,21 +94,25 @@
 
 @interface UWRDoosanAccessControlClient : UWRObject
 + (uint32_t)requestAccessAndModeDefault:(uint64_t)capability;
++ (uint32_t)requestAccessAndMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRDoosanRtMotionClient : UWRObject
 + (uint32_t)sendRtServoJointDefault:(uint64_t)capability;
++ (uint32_t)sendRtServoJoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRDoosanForceComplianceClient : UWRObject
 + (uint32_t)configureTaskComplianceDefault:(uint64_t)capability;
++ (uint32_t)configureTaskCompliance:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRDoosanMonitoringTelemetryClient : UWRObject
 + (uint32_t)pollMonitoringAndAlarmDefault:(uint64_t)capability;
++ (uint32_t)pollMonitoringAndAlarm:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -132,6 +136,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_doosan_doosan_access_control_client_request_access_and_mode(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)requestAccessAndMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_doosan_client_t c = uwrosv2_doosan_client_init(0u, capability);
+    uwrosv2_doosan_doosan_access_control_client_t sub = uwrosv2_doosan_doosan_access_control_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_doosan_doosan_access_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_doosan_doosan_access_control_client_request_access_and_mode(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_doosan_doosan_access_mode_cmd_t s = uwrosv2_doosan_doosan_access_mode_cmd_sample(); uwrosv2_doosan_doosan_access_mode_cmd_t d;
     uint8_t w[24];
@@ -150,6 +163,15 @@
     uwrosv2_doosan_doosan_move_j_rt_cmd_t rec = uwrosv2_doosan_doosan_move_j_rt_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_doosan_doosan_rt_motion_client_send_rt_servo_joint(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)sendRtServoJoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_doosan_client_t c = uwrosv2_doosan_client_init(0u, capability);
+    uwrosv2_doosan_doosan_rt_motion_client_t sub = uwrosv2_doosan_doosan_rt_motion_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_doosan_doosan_move_j_rt_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_doosan_doosan_rt_motion_client_send_rt_servo_joint(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_doosan_doosan_move_j_rt_cmd_t s = uwrosv2_doosan_doosan_move_j_rt_cmd_sample(); uwrosv2_doosan_doosan_move_j_rt_cmd_t d;
@@ -170,6 +192,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_doosan_doosan_force_compliance_client_configure_task_compliance(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)configureTaskCompliance:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_doosan_client_t c = uwrosv2_doosan_client_init(0u, capability);
+    uwrosv2_doosan_doosan_force_compliance_client_t sub = uwrosv2_doosan_doosan_force_compliance_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_doosan_doosan_force_control_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_doosan_doosan_force_compliance_client_configure_task_compliance(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_doosan_doosan_force_control_cmd_t s = uwrosv2_doosan_doosan_force_control_cmd_sample(); uwrosv2_doosan_doosan_force_control_cmd_t d;
     uint8_t w[24];
@@ -188,6 +219,15 @@
     uwrosv2_doosan_doosan_monitoring_telemetry_t rec = uwrosv2_doosan_doosan_monitoring_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_doosan_doosan_monitoring_telemetry_client_poll_monitoring_and_alarm(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)pollMonitoringAndAlarm:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_doosan_client_t c = uwrosv2_doosan_client_init(0u, capability);
+    uwrosv2_doosan_doosan_monitoring_telemetry_client_t sub = uwrosv2_doosan_doosan_monitoring_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_doosan_doosan_monitoring_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_doosan_doosan_monitoring_telemetry_client_poll_monitoring_and_alarm(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_doosan_doosan_monitoring_telemetry_t s = uwrosv2_doosan_doosan_monitoring_telemetry_sample(); uwrosv2_doosan_doosan_monitoring_telemetry_t d;

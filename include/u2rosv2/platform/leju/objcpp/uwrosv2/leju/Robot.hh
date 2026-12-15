@@ -89,21 +89,25 @@
 
 @interface UWRKuavoPhaseLifecycleClientCpp : UWRObject
 + (uint32_t)changeGaitPhaseAndArmModeDefault:(uint64_t)capability;
++ (uint32_t)changeGaitPhaseAndArmMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRKuavoWholeBodyMotionClientCpp : UWRObject
 + (uint32_t)publishWholeBodyCmdDefault:(uint64_t)capability;
++ (uint32_t)publishWholeBodyCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRKuavoDexHandHeadClientCpp : UWRObject
 + (uint32_t)controlDexHandAndHeadDefault:(uint64_t)capability;
++ (uint32_t)controlDexHandAndHead:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRKuavoHumanoidTelemetryClientCpp : UWRObject
 + (uint32_t)readBatteryAndSensorsDefault:(uint64_t)capability;
++ (uint32_t)readBatteryAndSensors:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -123,6 +127,20 @@
     uwrosv2::leju::KuavoPhaseModeCmd cmd = uwrosv2::leju::KuavoPhaseModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.change_gait_phase_and_arm_mode(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)changeGaitPhaseAndArmMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::leju::RobotClient c(0u, capability);
+    uwrosv2::leju::KuavoPhaseModeCmd cmd = uwrosv2::leju::KuavoPhaseModeCmd::sample();
+    cmd.gait_phase_code = f5[0];
+    cmd.arm_ctrl_mode = f5[1];
+    cmd.chassis_enable_bit = f5[2];
+    cmd.calib_zero_bit = f5[3];
+    cmd.watchdog_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::leju::KuavoPhaseModeCmd s = uwrosv2::leju::KuavoPhaseModeCmd::sample();
@@ -144,6 +162,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.publish_whole_body_cmd(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)publishWholeBodyCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::leju::RobotClient c(0u, capability);
+    uwrosv2::leju::KuavoWholeBodyJointCmd cmd = uwrosv2::leju::KuavoWholeBodyJointCmd::sample();
+    cmd.joint_slot_idx = f5[0];
+    cmd.q_des_mrad = f5[1];
+    cmd.dq_des_mrad_s = f5[2];
+    cmd.cmd_vx_mm_s = f5[3];
+    cmd.cmd_wz_mrad_s = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::leju::KuavoWholeBodyJointCmd s = uwrosv2::leju::KuavoWholeBodyJointCmd::sample();
     uwrosv2::leju::KuavoWholeBodyJointCmd d;
@@ -164,6 +196,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.control_dex_hand_and_head(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)controlDexHandAndHead:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::leju::RobotClient c(0u, capability);
+    uwrosv2::leju::KuavoDexHandHeadCmd cmd = uwrosv2::leju::KuavoDexHandHeadCmd::sample();
+    cmd.hand_side_code = f5[0];
+    cmd.finger_mask = f5[1];
+    cmd.grasp_permille = f5[2];
+    cmd.head_yaw_mrad = f5[3];
+    cmd.head_pitch_mrad = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::leju::KuavoDexHandHeadCmd s = uwrosv2::leju::KuavoDexHandHeadCmd::sample();
     uwrosv2::leju::KuavoDexHandHeadCmd d;
@@ -183,6 +229,20 @@
     uwrosv2::leju::KuavoHumanoidTelemetry cmd = uwrosv2::leju::KuavoHumanoidTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.read_battery_and_sensors(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)readBatteryAndSensors:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::leju::RobotClient c(0u, capability);
+    uwrosv2::leju::KuavoHumanoidTelemetry cmd = uwrosv2::leju::KuavoHumanoidTelemetry::sample();
+    cmd.gait_phase_code = f5[0];
+    cmd.pack_voltage_mv = f5[1];
+    cmd.batt_soc_pct = f5[2];
+    cmd.joint_q_mrad = f5[3];
+    cmd.temp_max_mc = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::leju::KuavoHumanoidTelemetry s = uwrosv2::leju::KuavoHumanoidTelemetry::sample();

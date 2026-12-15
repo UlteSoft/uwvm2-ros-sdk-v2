@@ -31,8 +31,12 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 def remaining(deadline):
+    if deadline == (1 << 63) - 1:
+        return None
+    if deadline > (1 << 63) - 1:
+        raise ValueError("deadline outside the signed clock domain")
     delay = (deadline - time.monotonic_ns()) / 1e9
-    if not 0 < delay <= 180: raise TimeoutError("native call deadline")
+    if delay <= 0: raise TimeoutError("native call deadline")
     return delay
 
 def receive(sock, size, deadline):

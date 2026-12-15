@@ -3,6 +3,8 @@ Imports System
 Imports System.Runtime.InteropServices
 
 Public Class VbObservationRecord
+    Friend Wire As Byte()
+    Friend Positions(2) As Integer
     Public X As Single
     Public Y As Single
     Public Z As Single
@@ -16,19 +18,21 @@ Public Module UwRosV2VbRobot
     Public Const HasRt As Boolean = False
     Public Const BigEndianCdrFlag As ULong = 1UL << 32
     Public Const RmwBufferFlag As ULong = 1UL << 33
-    Public Const ProfileCount As Integer = 3
-    Public Const WireTypeCount As Integer = 1319
+    Public Const ProfileCount As Integer = 5
+    Public Const WireTypeCount As Integer = 1371
     Public Const OfficialRecordCount As Integer = 1319
     Public Const OfficialConstantCount As Integer = 14
-    Public Const RouteCount As Integer = 599
+    Public Const RouteCount As Integer = 866
     Public Const RouteSampleCount As Integer = 16
     Public Const FeedbackRouteCount As Integer = 170
-    Public Const CommandRouteCount As Integer = 429
+    Public Const CommandRouteCount As Integer = 696
     Public Const RtOpCount As Integer = 0
     Public Const NativeMethodCount As Integer = 16
     Public Const PROFILE_SPOT_ROS1_1_1_0 As UInteger = 1201739687UI
     Public Const PROFILE_SPOT_ROS2_0_0_0 As UInteger = 3673518462UI
     Public Const PROFILE_SPOT_SDK_5_0_1 As UInteger = 535878328UI
+    Public Const PROFILE_SPOT_SDK_5_2_0 As UInteger = 3399640577UI
+    Public Const PROFILE_ORBIT_API_1_0_0 As UInteger = 1837070837UI
     Public Const WIRE_TYPE_BOSDYN_API_SPOT_CAM_GETVISIBLECAMERASREQUEST As UInteger = 4709267UI
     Public Const WIRE_TYPE_BOSDYN_API_PAGEINFO As UInteger = 12560181UI
     Public Const WIRE_TYPE_BOSDYN_API_SE2TRAJECTORYPOINT As UInteger = 14062561UI
@@ -1348,6 +1352,58 @@ Public Module UwRosV2VbRobot
     Public Const WIRE_TYPE_BOSDYN_API_AUTOWALK_COMPILEAUTOWALKREQUEST As UInteger = 4271426466UI
     Public Const WIRE_TYPE_BOSDYN_API_AUTOWALK_FAILEDELEMENT As UInteger = 4283712441UI
     Public Const WIRE_TYPE_BOSDYN_API_SPOT_CHOREOGRAPHYINFO As UInteger = 4289883709UI
+    Public Const WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSRESPONSE As UInteger = 55049279UI
+    Public Const WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_HALTROBOT As UInteger = 70589289UI
+    Public Const WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_DAQPLUGINSIGNAL As UInteger = 97976309UI
+    Public Const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSRESPONSE As UInteger = 99897215UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION As UInteger = 273985958UI
+    Public Const WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSREQUEST As UInteger = 311281601UI
+    Public Const WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE_FANINFORMATIONENTRY As UInteger = 411394701UI
+    Public Const WIRE_TYPE_BOSDYN_API_CAPTUREORDERING As UInteger = 737962612UI
+    Public Const WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES As UInteger = 860100086UI
+    Public Const WIRE_TYPE_BOSDYN_API_ADDHAZARDSRESPONSE As UInteger = 867623301UI
+    Public Const WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSREQUEST As UInteger = 1142021428UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LOADMISSIONPARAMETERSENTRY As UInteger = 1173359018UI
+    Public Const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST_SNAPSHOTS As UInteger = 1185878034UI
+    Public Const WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSRESPONSE As UInteger = 1421962648UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEFAILUREPARAMETERSENTRY As UInteger = 1517704288UI
+    Public Const WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGRESPONSE As UInteger = 1575376577UI
+    Public Const WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION_CIRCLELIST As UInteger = 1602543734UI
+    Public Const WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORREQUEST As UInteger = 1607330293UI
+    Public Const WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES_TYPELIKELIHOODSENTRY As UInteger = 1710053405UI
+    Public Const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST As UInteger = 1912680193UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_EXECUTORSETUPFAILUREPARAMETERSENTRY As UInteger = 2026147812UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEERRORPARAMETERSENTRY As UInteger = 2068754276UI
+    Public Const WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGREQUEST As UInteger = 2113673747UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LEASEUSEERRORPARAMETERSENTRY As UInteger = 2230895431UI
+    Public Const WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORRESPONSE As UInteger = 2301012811UI
+    Public Const WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_CONDITIONANDBEHAVIOR As UInteger = 2354034932UI
+    Public Const WIRE_TYPE_BOSDYN_API_FANINFORMATION As UInteger = 2598938211UI
+    Public Const WIRE_TYPE_BOSDYN_API_AUTOWALK_ACTION_EXECUTECHOREOGRAPHY_PROMPTPARAMS As UInteger = 2713539186UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PLAYMISSIONTIMEOUTPARAMETERSENTRY As UInteger = 2969869449UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA_DATACAPTUREANDBLACKBOARDNAME As UInteger = 3087038294UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_DEFAULTPARAMETERSENTRY As UInteger = 3115284551UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEEXCEPTIONPARAMETERSENTRY As UInteger = 3121008533UI
+    Public Const WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_IMMEDIATEMOTORSOFF As UInteger = 3185911952UI
+    Public Const WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE As UInteger = 3188664228UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PAUSEMISSIONPARAMETERSENTRY As UInteger = 3435618180UI
+    Public Const WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT As UInteger = 3483697770UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_STOPMISSIONPARAMETERSENTRY As UInteger = 3501635990UI
+    Public Const WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION As UInteger = 3573746136UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_RESTARTMISSIONPARAMETERSENTRY As UInteger = 3584246149UI
+    Public Const WIRE_TYPE_BOSDYN_API_ADDHAZARDRESULT As UInteger = 3624505588UI
+    Public Const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_EDGE_ANNOTATIONS_AUDIOVISUALSETTINGS As UInteger = 3724761802UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_SYSTEMSHUTDOWNPARAMETERSENTRY As UInteger = 3811033185UI
+    Public Const WIRE_TYPE_BOSDYN_API_ADDHAZARDSREQUEST As UInteger = 3903524351UI
+    Public Const WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONREQUEST As UInteger = 3982677768UI
+    Public Const WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA As UInteger = 4016126047UI
+    Public Const WIRE_TYPE_WROS_ORBIT_V1_ROBOTREQUEST As UInteger = 363698854UI
+    Public Const WIRE_TYPE_WROS_ORBIT_V1_SITEWALK As UInteger = 1441516017UI
+    Public Const WIRE_TYPE_WROS_ORBIT_V1_ROBOT As UInteger = 1479067729UI
+    Public Const WIRE_TYPE_WROS_ORBIT_V1_LISTREQUEST As UInteger = 2427319036UI
+    Public Const WIRE_TYPE_WROS_ORBIT_V1_SITEWALKS As UInteger = 3291363238UI
+    Public Const WIRE_TYPE_WROS_ORBIT_V1_ROBOTS As UInteger = 3929214342UI
+    Public Const WIRE_TYPE_WROS_ORBIT_V1_PAGE As UInteger = 3932335088UI
     Public Const CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_ON As Integer = 2
     Public Const CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF As Integer = 1
     Public Const CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF_CUT_POWER As Integer = 3
@@ -1527,34 +1583,40 @@ Public Module UwRosV2VbRobot
     Public Function DecodeObservation(ByVal data As Byte()) As VbObservationRecord
         If data Is Nothing Then Return Nothing
         Dim rec As New VbObservationRecord()
+        data = DirectCast(data.Clone(), Byte())
+        rec.Wire = data
         Dim bits As ULong = 0UL
         Dim raw As Byte()
-        If Not UwRosV2VbObs.Project(data, data.Length, 0, 0, 3, bits) Then Return Nothing
+        If Not UwRosV2VbObs.ProjectAt(data, data.Length, 0, 0, 3, bits, rec.Positions(0)) Then Return Nothing
         raw = BitConverter.GetBytes(bits)
         rec.X = BitConverter.ToSingle(raw, 0)
-        If Not UwRosV2VbObs.Project(data, data.Length, 0, 0, 4, bits) Then Return Nothing
+        If Not UwRosV2VbObs.ProjectAt(data, data.Length, 0, 0, 4, bits, rec.Positions(1)) Then Return Nothing
         raw = BitConverter.GetBytes(bits)
         rec.Y = BitConverter.ToSingle(raw, 0)
-        If Not UwRosV2VbObs.Project(data, data.Length, 0, 0, 5, bits) Then Return Nothing
+        If Not UwRosV2VbObs.ProjectAt(data, data.Length, 0, 0, 5, bits, rec.Positions(2)) Then Return Nothing
         raw = BitConverter.GetBytes(bits)
         rec.Z = BitConverter.ToSingle(raw, 0)
         Return rec
     End Function
 
     Public Function EncodeObservation(ByVal rec As VbObservationRecord, ByVal dst As Byte()) As Integer
-        Dim baseFrame As Byte() = UwRosV2VbObs.SampleFrame()
+        If rec Is Nothing Then Return -1
+        Dim baseFrame As Byte() = If(rec.Wire, UwRosV2VbObs.SampleFrame())
         If rec Is Nothing OrElse dst Is Nothing OrElse dst.Length < baseFrame.Length Then Return -1
         Array.Copy(baseFrame, 0, dst, 0, baseFrame.Length)
         Dim fb As Byte()
+        Dim at0 As Integer = If(rec.Wire Is Nothing, 12, rec.Positions(0))
         fb = BitConverter.GetBytes(rec.X)
         If Not BitConverter.IsLittleEndian Then Array.Reverse(fb)
-        Array.Copy(fb, 0, dst, 12, 4)
+        Array.Copy(fb, 0, dst, at0, 4)
+        Dim at1 As Integer = If(rec.Wire Is Nothing, 16, rec.Positions(1))
         fb = BitConverter.GetBytes(rec.Y)
         If Not BitConverter.IsLittleEndian Then Array.Reverse(fb)
-        Array.Copy(fb, 0, dst, 16, 4)
+        Array.Copy(fb, 0, dst, at1, 4)
+        Dim at2 As Integer = If(rec.Wire Is Nothing, 20, rec.Positions(2))
         fb = BitConverter.GetBytes(rec.Z)
         If Not BitConverter.IsLittleEndian Then Array.Reverse(fb)
-        Array.Copy(fb, 0, dst, 20, 4)
+        Array.Copy(fb, 0, dst, at2, 4)
         Return baseFrame.Length
     End Function
 
@@ -1727,6 +1789,7 @@ Public Class VbRobotClient
 
     Private Function InvokeIo(ByVal a0 As ULong, ByVal src As Byte(), ByVal dst As Byte(), ByRef written As Integer, ByVal fn As NativeCall) As UInteger
         written = 0
+        If Me.MemoryIndex <> 0UI Then Return 22UI
         Dim sLen As Integer = If(src Is Nothing, 0, src.Length)
         Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
         Dim sPtr As IntPtr = Marshal.AllocHGlobal(Math.Max(1, sLen))
@@ -1738,7 +1801,7 @@ Public Class VbRobotClient
             Dim st As UInteger = fn(a0, Me.MemoryIndex, UwRosV2VbRobot.PtrToU64(sPtr), CULng(sLen), UwRosV2VbRobot.PtrToU64(dPtr), CULng(dLen), UwRosV2VbRobot.PtrToU64(wPtr))
             Dim got As Integer = CInt(Marshal.ReadInt64(wPtr))
             written = got
-            If st = 0UI AndAlso got > 0 AndAlso dst IsNot Nothing Then Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen))
+            If got > 0 AndAlso dst IsNot Nothing Then Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen))
             Return st
         Finally
             Marshal.FreeHGlobal(wPtr)
@@ -1783,7 +1846,7 @@ Public Class VbRobotClient
     Public Function EncodeObservationWire(ByVal rec As VbObservationRecord, ByVal typeId As UInteger, ByVal bigEndian As Boolean, ByVal dst As Byte(), ByRef written As Integer) As UInteger
         written = 0
         If rec Is Nothing Then Return 22UI
-        Dim raw(UwRosV2VbObs.SampleFrame().Length - 1) As Byte
+        Dim raw(If(rec.Wire, UwRosV2VbObs.SampleFrame()).Length - 1) As Byte
         Dim n As Integer = UwRosV2VbRobot.EncodeObservation(rec, raw)
         If n <= 0 Then Return 22UI
         Return EncodeWire(typeId, bigEndian, raw, dst, written)

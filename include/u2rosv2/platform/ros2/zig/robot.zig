@@ -7,13 +7,13 @@ pub const has_profile: bool = true;
 pub const has_rt: bool = false;
 pub const big_endian_cdr_flag: u64 = 1 << 32;
 pub const rmw_buffer_flag: u64 = 1 << 33;
-pub const wire_type_count: usize = 1;
-pub const profile_count: usize = 2;
-pub const official_record_count: usize = 16;
+pub const wire_type_count: usize = 6;
+pub const profile_count: usize = 4;
+pub const official_record_count: usize = 21;
 pub const official_constant_count: usize = 13;
-pub const route_count: usize = 6;
-pub const route_sample_count: usize = 6;
-pub const feedback_route_count: usize = 2;
+pub const route_count: usize = 17;
+pub const route_sample_count: usize = 12;
+pub const feedback_route_count: usize = 13;
 pub const command_route_count: usize = 4;
 pub const rt_op_count: usize = 0;
 pub const native_method_count: usize = 16;
@@ -21,10 +21,17 @@ pub const native_method_count: usize = 16;
 pub const profiles = struct {
     pub const PROFILE_HUMBLE_2_0_0: u32 = 3154917560;
     pub const PROFILE_JAZZY_2_0_0: u32 = 1436092777;
+    pub const PROFILE_KHI_ROS2_1_0_0: u32 = 2383469745;
+    pub const PROFILE_MELFA_ROS2_1_0_0: u32 = 1090713434;
 };
 
 pub const wire_types = struct {
     pub const WIRE_TYPE_BUILTIN_INTERFACES_DURATION: u32 = 1;
+    pub const WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT: u32 = 391925530;
+    pub const WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO: u32 = 1673698667;
+    pub const WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE: u32 = 3875915072;
+    pub const WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE: u32 = 3450438218;
+    pub const WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE: u32 = 1865653082;
 };
 
 pub const official_constants = struct {
@@ -44,13 +51,13 @@ pub const official_constants = struct {
 };
 
 const official_record_chunks = [_][]const u8{
-    ",builtin_interfaces/Duration,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,",
+    ",builtin_interfaces/Duration,khi_msgs/msg/ActualCurrent,khi_msgs/msg/ErrorInfo,melfa_msgs/msg/ControlMode,melfa_msgs/msg/ControllerType,melfa_msgs/msg/GpioState,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,",
 };
 const route_chunks = [_][]const u8{
-    ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,",
+    ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,",
 };
 const feedback_route_chunks = [_][]const u8{
-    ",/ros2/read,",
+    ",/ros2/read,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,",
 };
 const command_route_chunks = [_][]const u8{
     ",/ros2/publish,/ros2/call,",
@@ -166,7 +173,7 @@ fn word(b: []const u8, w: usize, big_e: bool) u64 {
 fn obsValidUtf8(s: []const u8, forbid_nul: bool) bool {
     var i: usize = 0;
     while (i + 8 <= s.len) {
-        const w = @as(*align(1) const u64, @ptrCast(s[i..][0..8])).*;
+        const w = @as(*align(1) const u64, @ptrCast(s[i..][0..8])).*; 
         if ((w & 0x8080808080808080) != 0) break;
         if (forbid_nul and ((~(w +% 0x7f7f7f7f7f7f7f7f) & 0x8080808080808080) != 0)) return false;
         i += 8;
@@ -196,7 +203,7 @@ fn obsValidUtf8(s: []const u8, forbid_nul: bool) bool {
     return true;
 }
 
-fn projectBatch(data: []const u8, fmt: u8, reqs: []const [2]usize, results: []u64) bool {
+fn projectBatch(data: []const u8, fmt: u8, reqs: []const [2]usize, results: []u64, positions: ?[]usize) bool {
     if (results.len < reqs.len) return false;
     const cdr = (fmt == 1) or (fmt == 3 and data.len != 32);
     var big_e = (fmt == 2);
@@ -272,6 +279,7 @@ fn projectBatch(data: []const u8, fmt: u8, reqs: []const [2]usize, results: []u6
         for (reqs, 0..) |req, q| {
             if (req[0] == j and req[1] < count) {
                 results[q] = word(elems[req[1] * f.w .. req[1] * f.w + f.w], f.w, big_e);
+                if (positions) |pos| pos[q] = prefix + off - elems.len + req[1] * f.w;
                 found_total += 1;
             }
         }
@@ -285,11 +293,14 @@ fn projectBatch(data: []const u8, fmt: u8, reqs: []const [2]usize, results: []u6
 fn project(data: []const u8, fmt: u8, wanted: usize, index: usize) ?u64 {
     var res = [_]u64{0};
     const reqs = [_][2]usize{.{ wanted, index }};
-    if (!projectBatch(data, fmt, &reqs, &res)) return null;
+    if (!projectBatch(data, fmt, &reqs, &res, null)) return null;
     return res[0];
 }
 
 pub const ObservationRecord = struct {
+    wire: [15]u8 = @splat(0),
+    positions: [2]usize = @splat(0),
+    wire_len: usize = 0,
     sec: i32,
     nanosec: u32,
 
@@ -303,19 +314,32 @@ pub const ObservationRecord = struct {
     pub fn decode(data: []const u8) ?ObservationRecord {
         const reqs = [_][2]usize{ .{ 0, 0 }, .{ 1, 0 } };
         var bits: [2]u64 = undefined;
-        if (!projectBatch(data, 1, &reqs, &bits)) return null;
+        var positions: [2]usize = undefined;
+        var wire: [15]u8 = @splat(0);
+        if (data.len > wire.len) return null;
+        @memcpy(wire[0..data.len], data);
+        if (!projectBatch(data, 1, &reqs, &bits, &positions)) return null;
         return .{
+            .wire = wire, .positions = positions, .wire_len = data.len,
             .sec = @as(i32, @bitCast(@as(u32, @truncate(bits[0])))),
             .nanosec = @as(u32, @truncate(bits[1])),
         };
     }
 
     pub fn encode(self: ObservationRecord, out: []u8) ?usize {
-        if (out.len < sample_frame.len) return null;
-        @memcpy(out[0..sample_frame.len], &sample_frame);
-        std.mem.writeInt(i32, out[4..8], self.sec, .little);
-        std.mem.writeInt(u32, out[8..12], self.nanosec, .little);
-        return sample_frame.len;
+        if (self.wire_len > self.wire.len) return null;
+        const frame: []const u8 = if (self.wire_len == 0) &sample_frame else self.wire[0..self.wire_len];
+        if (out.len < frame.len) return null;
+        @memcpy(out[0..frame.len], frame);
+        const at0: usize = if (self.wire_len == 0) 4 else self.positions[0];
+        if (at0 > frame.len or 4 > frame.len - at0) return null;
+        std.mem.writeInt(i32, out[at0..][0..4], self.sec, .little);
+        if (frame[1] == 0) std.mem.reverse(u8, out[at0..][0..4]);
+        const at1: usize = if (self.wire_len == 0) 8 else self.positions[1];
+        if (at1 > frame.len or 4 > frame.len - at1) return null;
+        std.mem.writeInt(u32, out[at1..][0..4], self.nanosec, .little);
+        if (frame[1] == 0) std.mem.reverse(u8, out[at1..][0..4]);
+        return frame.len;
     }
 };
 
@@ -334,6 +358,11 @@ pub const DriverEnvelope = struct {
         const seq = std.mem.readInt(u64, frame[0..8], .little);
         return .{ .seq = seq, .payload = frame[8..] };
     }
+};
+
+pub const IoResult = struct {
+    status: u32,
+    written: usize,
 };
 
 pub const RobotClient = struct {
@@ -358,6 +387,7 @@ pub const RobotClient = struct {
         const sp: u64 = @intFromPtr(if (src.len == 0) &dummy[0] else &src[0]);
         const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
         const sel: u64 = @as(u64, type_id) | (if (big_endian) big_endian_cdr_flag else 0);
+        if (self.memory_index != 0) return error.HostError;
         const st = ext.encode(sel, self.memory_index, sp, src.len, dp, dst.len, @intFromPtr(&written));
         if (st != 0) return error.HostError;
         return @intCast(written);
@@ -369,49 +399,86 @@ pub const RobotClient = struct {
         const sp: u64 = @intFromPtr(if (src.len == 0) &dummy[0] else &src[0]);
         const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
         const sel: u64 = @as(u64, type_id) | (if (rmw_buffer) rmw_buffer_flag else 0);
+        if (self.memory_index != 0) return error.HostError;
         const st = ext.decode(sel, self.memory_index, sp, src.len, dp, dst.len, @intFromPtr(&written));
         if (st != 0) return error.HostError;
         return @intCast(written);
     }
 
-    pub fn feedbackSubmit(self: RobotClient, req: []const u8, dst: []u8) !usize {
+    pub fn feedbackSubmitIo(self: RobotClient, req: []const u8, dst: []u8) IoResult {
         var dummy = [_]u8{0};
         var written: u64 = 0;
         const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
         const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+        if (self.memory_index != 0) return .{ .status = 22, .written = 0 };
         const st = ext.feedbackSubmit(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
-        if (st != 0) return error.HostError;
-        return @intCast(written);
+        return .{ .status = st, .written = @intCast(written) };
+    }
+
+    pub fn feedbackSubmit(self: RobotClient, req: []const u8, dst: []u8) !usize {
+        const r = self.feedbackSubmitIo(req, dst);
+        if (r.status != 0) return error.HostError;
+        return r.written;
+    }
+
+    pub fn feedbackTakeIo(self: RobotClient, req: []const u8, dst: []u8) IoResult {
+        var dummy = [_]u8{0};
+        var written: u64 = 0;
+        const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+        const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+        if (self.memory_index != 0) return .{ .status = 22, .written = 0 };
+        const st = ext.feedbackTake(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
+        return .{ .status = st, .written = @intCast(written) };
     }
 
     pub fn feedbackTake(self: RobotClient, req: []const u8, dst: []u8) !usize {
+        const r = self.feedbackTakeIo(req, dst);
+        if (r.status != 0) return error.HostError;
+        return r.written;
+    }
+
+    pub fn commandSubmitIo(self: RobotClient, req: []const u8, dst: []u8) IoResult {
         var dummy = [_]u8{0};
         var written: u64 = 0;
         const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
         const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
-        const st = ext.feedbackTake(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
-        if (st != 0) return error.HostError;
-        return @intCast(written);
+        if (self.memory_index != 0) return .{ .status = 22, .written = 0 };
+        const st = ext.commandSubmit(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
+        return .{ .status = st, .written = @intCast(written) };
     }
 
     pub fn commandSubmit(self: RobotClient, req: []const u8, dst: []u8) !usize {
+        const r = self.commandSubmitIo(req, dst);
+        if (r.status != 0) return error.HostError;
+        return r.written;
+    }
+
+    pub fn commandResultIo(self: RobotClient, req: []const u8, dst: []u8) IoResult {
         var dummy = [_]u8{0};
         var written: u64 = 0;
         const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
         const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
-        const st = ext.commandSubmit(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
-        if (st != 0) return error.HostError;
-        return @intCast(written);
+        if (self.memory_index != 0) return .{ .status = 22, .written = 0 };
+        const st = ext.commandResult(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
+        return .{ .status = st, .written = @intCast(written) };
     }
 
     pub fn commandResult(self: RobotClient, req: []const u8, dst: []u8) !usize {
-        var dummy = [_]u8{0};
-        var written: u64 = 0;
-        const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
-        const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
-        const st = ext.commandResult(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
-        if (st != 0) return error.HostError;
-        return @intCast(written);
+        const r = self.commandResultIo(req, dst);
+        if (r.status != 0) return error.HostError;
+        return r.written;
+    }
+
+    pub fn submitCommandSeqIo(self: RobotClient, seq: u64, payload: []const u8, dst: []u8) IoResult {
+        var env: [520]u8 = undefined;
+        const n = DriverEnvelope.encodeCommand(seq, payload, &env) orelse return .{ .status = 22, .written = 0 };
+        return self.commandSubmitIo(env[0..n], dst);
+    }
+
+    pub fn submitFeedbackSeqIo(self: RobotClient, seq: u64, payload: []const u8, dst: []u8) IoResult {
+        var env: [520]u8 = undefined;
+        const n = DriverEnvelope.encodeCommand(seq, payload, &env) orelse return .{ .status = 22, .written = 0 };
+        return self.feedbackSubmitIo(env[0..n], dst);
     }
 
     pub fn submitCommandSeq(self: RobotClient, seq: u64, payload: []const u8, dst: []u8) !usize {
@@ -427,7 +494,7 @@ pub const RobotClient = struct {
     }
 
     pub fn encodeObservationWire(self: RobotClient, rec: ObservationRecord, type_id: u32, big_endian: bool, dst: []u8) !usize {
-        var raw: [sample_frame.len]u8 = undefined;
+        var raw: [15]u8 = undefined;
         const n = rec.encode(&raw) orelse return error.InvalidInput;
         return self.encodeWire(type_id, big_endian, raw[0..n], dst);
     }
@@ -709,6 +776,13 @@ pub const Ros2LifecycleNodeClient = struct {
     pub fn init(client: RobotClient) Ros2LifecycleNodeClient {
         return .{ .client = client, .next_seq = 1 };
     }
+    pub fn triggerLifecycleTransitionIo(self: *Ros2LifecycleNodeClient, cmd: Ros2LifecycleTransitionCmd, dst: []u8) IoResult {
+        var wire: [24]u8 = undefined;
+        _ = cmd.encode(&wire) orelse return .{ .status = 22, .written = 0 };
+        const seq = self.next_seq;
+        self.next_seq += 1;
+        return self.client.submitCommandSeqIo(seq, &wire, dst);
+    }
     pub fn triggerLifecycleTransition(self: *Ros2LifecycleNodeClient, cmd: Ros2LifecycleTransitionCmd, dst: []u8) !usize {
         var wire: [24]u8 = undefined;
         _ = cmd.encode(&wire) orelse return error.InvalidInput;
@@ -724,6 +798,13 @@ pub const Ros2QosPublisherClient = struct {
 
     pub fn init(client: RobotClient) Ros2QosPublisherClient {
         return .{ .client = client, .next_seq = 1 };
+    }
+    pub fn publishWithQosProfileIo(self: *Ros2QosPublisherClient, cmd: Ros2QosPublishCmd, dst: []u8) IoResult {
+        var wire: [24]u8 = undefined;
+        _ = cmd.encode(&wire) orelse return .{ .status = 22, .written = 0 };
+        const seq = self.next_seq;
+        self.next_seq += 1;
+        return self.client.submitCommandSeqIo(seq, &wire, dst);
     }
     pub fn publishWithQosProfile(self: *Ros2QosPublisherClient, cmd: Ros2QosPublishCmd, dst: []u8) !usize {
         var wire: [24]u8 = undefined;
@@ -741,6 +822,13 @@ pub const Ros2ActionServiceClient = struct {
     pub fn init(client: RobotClient) Ros2ActionServiceClient {
         return .{ .client = client, .next_seq = 1 };
     }
+    pub fn sendGoalOrCancelActionIo(self: *Ros2ActionServiceClient, cmd: Ros2ActionGoalCmd, dst: []u8) IoResult {
+        var wire: [24]u8 = undefined;
+        _ = cmd.encode(&wire) orelse return .{ .status = 22, .written = 0 };
+        const seq = self.next_seq;
+        self.next_seq += 1;
+        return self.client.submitCommandSeqIo(seq, &wire, dst);
+    }
     pub fn sendGoalOrCancelAction(self: *Ros2ActionServiceClient, cmd: Ros2ActionGoalCmd, dst: []u8) !usize {
         var wire: [24]u8 = undefined;
         _ = cmd.encode(&wire) orelse return error.InvalidInput;
@@ -756,6 +844,13 @@ pub const Ros2ExecutorTelemetryClient = struct {
 
     pub fn init(client: RobotClient) Ros2ExecutorTelemetryClient {
         return .{ .client = client, .next_seq = 1 };
+    }
+    pub fn readDurationAndQosMetricsIo(self: *Ros2ExecutorTelemetryClient, cmd: Ros2ExecutorTelemetry, dst: []u8) IoResult {
+        var wire: [24]u8 = undefined;
+        _ = cmd.encode(&wire) orelse return .{ .status = 22, .written = 0 };
+        const seq = self.next_seq;
+        self.next_seq += 1;
+        return self.client.submitFeedbackSeqIo(seq, &wire, dst);
     }
     pub fn readDurationAndQosMetrics(self: *Ros2ExecutorTelemetryClient, cmd: Ros2ExecutorTelemetry, dst: []u8) !usize {
         var wire: [24]u8 = undefined;

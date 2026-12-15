@@ -201,6 +201,13 @@ pub mod ffi {
 
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::acknowledge`].
+pub unsafe fn acknowledge_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::acknowledge(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke wait.acknowledge with an encoded request and caller-owned result storage in guest memory zero.
 pub fn acknowledge_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -211,6 +218,13 @@ pub fn acknowledge_record(cap: &crate::Capability, request: &[u8], output: &mut 
             address(output.as_mut_ptr()), output.len() as u64, address(length.as_mut_ptr()))
     };
     finish(code, length, output.len())
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::add`].
+pub unsafe fn add_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::add(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
 }
 
 /// Invoke wait.add with an encoded request and caller-owned result storage in guest memory zero.
@@ -225,6 +239,13 @@ pub fn add_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) ->
     finish(code, length, output.len())
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::create`].
+pub unsafe fn create_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::create(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke wait.create with an encoded request and caller-owned result storage in guest memory zero.
 pub fn create_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -237,6 +258,13 @@ pub fn create_record(cap: &crate::Capability, request: &[u8], output: &mut [u8])
     finish(code, length, output.len())
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::poll`].
+pub unsafe fn poll_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::poll(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke wait.poll with an encoded request and caller-owned result storage in guest memory zero.
 pub fn poll_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -247,6 +275,13 @@ pub fn poll_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -
             address(output.as_mut_ptr()), output.len() as u64, address(length.as_mut_ptr()))
     };
     finish(code, length, output.len())
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::remove`].
+pub unsafe fn remove_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::remove(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
 }
 
 /// Invoke wait.remove with an encoded request and caller-owned result storage in guest memory zero.

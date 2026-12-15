@@ -259,7 +259,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem IsaacSimArticulationClient: omni.isaac.ros2_bridge / JointStateCmd
-    function wros_plat_isaac_sim_articulation_client_command_articulation_joints(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_isaac_sim_articulation_client_command_arti_a2d5f4db48(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_isaac_sim_articulation_client_command_articulation_joints")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -270,7 +270,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem IsaacSimSensorCaptureClient: omni.isaac.sensor.RtxLidar / Camera
-    function wros_plat_isaac_sim_sensor_capture_client_configure_rtx_sensor_rig(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_isaac_sim_sensor_capture_client_configure__988ef0d631(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_isaac_sim_sensor_capture_client_configure_rtx_sensor_rig")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -281,7 +281,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem IsaacSimPhysicsTelemetryClient: rosgraph_msgs::msg::Clock
-    function wros_plat_isaac_sim_physics_telemetry_client_decode_sim_clock_telemetry(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_isaac_sim_physics_telemetry_client_decode__f5abff2a4d(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_isaac_sim_physics_telemetry_client_decode_sim_clock_telemetry")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -289,6 +289,42 @@ module wros_platform_robot
       integer(c_int8_t), intent(out) :: dst(*)
       integer(c_size_t), value :: dcap
       integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_encode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_decode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_take_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_result_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
       integer(c_int32_t) :: st
     end function
   end interface

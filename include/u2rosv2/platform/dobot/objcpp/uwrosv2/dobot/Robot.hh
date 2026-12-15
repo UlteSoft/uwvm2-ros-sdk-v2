@@ -81,21 +81,25 @@
 
 @interface UWRDobotDashboardClientCpp : UWRObject
 + (uint32_t)enableAndClearErrorDefault:(uint64_t)capability;
++ (uint32_t)enableAndClearError:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRDobotMotionMoveClientCpp : UWRObject
 + (uint32_t)sendMovJOrServoJDefault:(uint64_t)capability;
++ (uint32_t)sendMovJOrServoJ:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRDobotToolIoGripperClientCpp : UWRObject
 + (uint32_t)setToolDigitalOutputDefault:(uint64_t)capability;
++ (uint32_t)setToolDigitalOutput:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRDobotRealtimeTelemetryClientCpp : UWRObject
 + (uint32_t)readRobotStatusPacketDefault:(uint64_t)capability;
++ (uint32_t)readRobotStatusPacket:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -115,6 +119,20 @@
     uwrosv2::dobot::DobotDashboardModeCmd cmd = uwrosv2::dobot::DobotDashboardModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.enable_and_clear_error(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)enableAndClearError:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::dobot::RobotClient c(0u, capability);
+    uwrosv2::dobot::DobotDashboardModeCmd cmd = uwrosv2::dobot::DobotDashboardModeCmd::sample();
+    cmd.dashboard_op_code = f5[0];
+    cmd.speed_factor_pct = f5[1];
+    cmd.payload_g = f5[2];
+    cmd.user_frame_idx = f5[3];
+    cmd.clear_alarm_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::dobot::DobotDashboardModeCmd s = uwrosv2::dobot::DobotDashboardModeCmd::sample();
@@ -136,6 +154,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_mov_j_or_servo_j(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendMovJOrServoJ:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::dobot::RobotClient c(0u, capability);
+    uwrosv2::dobot::DobotMovJServoCmd cmd = uwrosv2::dobot::DobotMovJServoCmd::sample();
+    cmd.motion_cmd_code = f5[0];
+    cmd.axis_index = f5[1];
+    cmd.target_mdeg = f5[2];
+    cmd.vel_ratio_pct = f5[3];
+    cmd.acc_ratio_pct = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::dobot::DobotMovJServoCmd s = uwrosv2::dobot::DobotMovJServoCmd::sample();
     uwrosv2::dobot::DobotMovJServoCmd d;
@@ -156,6 +188,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_tool_digital_output(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)setToolDigitalOutput:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::dobot::RobotClient c(0u, capability);
+    uwrosv2::dobot::DobotToolIoCmd cmd = uwrosv2::dobot::DobotToolIoCmd::sample();
+    cmd.tool_do_idx = f5[0];
+    cmd.tool_do_state = f5[1];
+    cmd.tool_ao_mv = f5[2];
+    cmd.collision_lvl = f5[3];
+    cmd.suction_enable_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::dobot::DobotToolIoCmd s = uwrosv2::dobot::DobotToolIoCmd::sample();
     uwrosv2::dobot::DobotToolIoCmd d;
@@ -175,6 +221,20 @@
     uwrosv2::dobot::DobotRealtimeTelemetry cmd = uwrosv2::dobot::DobotRealtimeTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.read_robot_status_packet(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)readRobotStatusPacket:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::dobot::RobotClient c(0u, capability);
+    uwrosv2::dobot::DobotRealtimeTelemetry cmd = uwrosv2::dobot::DobotRealtimeTelemetry::sample();
+    cmd.robot_mode_code = f5[0];
+    cmd.error_status_flag = f5[1];
+    cmd.speed_scaling_pct = f5[2];
+    cmd.actual_q_mdeg = f5[3];
+    cmd.tool_di_mask = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::dobot::DobotRealtimeTelemetry s = uwrosv2::dobot::DobotRealtimeTelemetry::sample();

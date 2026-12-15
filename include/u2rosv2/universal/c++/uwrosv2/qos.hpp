@@ -106,6 +106,10 @@ uint32_t uwrosv2_raw_qos_liveliness_assert(uint64_t cap, uint32_t memory, uint64
 
 } // namespace raw
 
+UWROSV2_CPP_NODISCARD inline uint32_t acknowledgements_wait_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_qos_acknowledgements_wait(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke qos.acknowledgements.wait with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer acknowledgements_wait_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -115,6 +119,10 @@ UWROSV2_CPP_NODISCARD inline transfer acknowledgements_wait_record(capability_ha
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t describe_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_qos_describe(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke qos.describe with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer describe_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -122,6 +130,10 @@ UWROSV2_CPP_NODISCARD inline transfer describe_record(capability_handle cap, inp
     const uint32_t code = raw::uwrosv2_raw_qos_describe(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t liveliness_assert_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_qos_liveliness_assert(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke qos.liveliness.assert with an encoded request and caller-owned result storage in guest memory zero. */

@@ -8,13 +8,13 @@ M.HAS_PROFILE = true
 M.HAS_RT = false
 M.BIG_ENDIAN_CDR_FLAG = 1 << 32
 M.RMW_BUFFER_FLAG = 1 << 33
-M.PROFILE_COUNT = 2
-M.WIRE_TYPE_COUNT = 1
-M.OFFICIAL_RECORD_COUNT = 16
+M.PROFILE_COUNT = 4
+M.WIRE_TYPE_COUNT = 6
+M.OFFICIAL_RECORD_COUNT = 21
 M.OFFICIAL_CONSTANT_COUNT = 13
-M.ROUTE_COUNT = 6
-M.ROUTE_SAMPLE_COUNT = 6
-M.FEEDBACK_ROUTE_COUNT = 2
+M.ROUTE_COUNT = 17
+M.ROUTE_SAMPLE_COUNT = 12
+M.FEEDBACK_ROUTE_COUNT = 13
 M.COMMAND_ROUTE_COUNT = 4
 M.RT_OP_COUNT = 0
 M.NATIVE_METHOD_COUNT = 16
@@ -25,9 +25,16 @@ M.OPERATIONS = {
 M.PROFILES = {
     PROFILE_HUMBLE_2_0_0 = 3154917560,
     PROFILE_JAZZY_2_0_0 = 1436092777,
+    PROFILE_KHI_ROS2_1_0_0 = 2383469745,
+    PROFILE_MELFA_ROS2_1_0_0 = 1090713434,
 }
 M.WIRE_TYPES = {
     WIRE_TYPE_BUILTIN_INTERFACES_DURATION = 1,
+    WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT = 391925530,
+    WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO = 1673698667,
+    WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE = 3875915072,
+    WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE = 3450438218,
+    WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE = 1865653082,
 }
 M.OFFICIAL_CONSTANTS = {
     CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_UNCONFIGURED = 1,
@@ -45,14 +52,17 @@ M.OFFICIAL_CONSTANTS = {
     CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ABORTED = 6,
 }
 M.OFFICIAL_RECORDS = {
-    "builtin_interfaces/Duration", "builtin_interfaces/msg/Duration", "builtin_interfaces/msg/Time", "rcl_interfaces/msg/Parameter",
-    "rcl_interfaces/msg/ParameterValue", "rcl_interfaces/srv/SetParameters_Request", "rcl_interfaces/srv/SetParameters_Response", "lifecycle_msgs/msg/State",
-    "lifecycle_msgs/msg/Transition", "lifecycle_msgs/srv/ChangeState_Request", "lifecycle_msgs/srv/ChangeState_Response", "action_msgs/msg/GoalInfo",
-    "action_msgs/msg/GoalStatus", "action_msgs/srv/CancelGoal_Request", "action_msgs/srv/CancelGoal_Response", "unique_identifier_msgs/msg/UUID"
+    "builtin_interfaces/Duration", "khi_msgs/msg/ActualCurrent", "khi_msgs/msg/ErrorInfo", "melfa_msgs/msg/ControlMode",
+    "melfa_msgs/msg/ControllerType", "melfa_msgs/msg/GpioState", "builtin_interfaces/msg/Duration", "builtin_interfaces/msg/Time",
+    "rcl_interfaces/msg/Parameter", "rcl_interfaces/msg/ParameterValue", "rcl_interfaces/srv/SetParameters_Request", "rcl_interfaces/srv/SetParameters_Response",
+    "lifecycle_msgs/msg/State", "lifecycle_msgs/msg/Transition", "lifecycle_msgs/srv/ChangeState_Request", "lifecycle_msgs/srv/ChangeState_Response",
+    "action_msgs/msg/GoalInfo", "action_msgs/msg/GoalStatus", "action_msgs/srv/CancelGoal_Request", "action_msgs/srv/CancelGoal_Response",
+    "unique_identifier_msgs/msg/UUID"
 }
 M.ROUTES = {
     "/ros2/read", "/ros2/read", "/ros2/publish", "/ros2/publish",
-    "/ros2/call", "/ros2/call"
+    "/ros2/call", "/ros2/call", "/khi_controller0/khi_publisher/actual_current", "/khi_controller0/khi_publisher/error_info",
+    "/gpio_controller/controller_type", "/gpio_controller/hand_io_state", "/gpio_controller/io_control_mode", "/gpio_controller/io_unit_state"
 }
 M.RT_OPERATIONS = {
 }
@@ -60,6 +70,12 @@ local REC_SET = {}; for _, v in ipairs(M.OFFICIAL_RECORDS) do REC_SET[v] = true 
 local RTE_SET = {}; for _, v in ipairs(M.ROUTES) do RTE_SET[v] = true end
 local ROUTE_ROLES = {
     ["/ros2/read"] = 'feedback',
+    ["/khi_controller0/khi_publisher/actual_current"] = 'feedback',
+    ["/khi_controller0/khi_publisher/error_info"] = 'feedback',
+    ["/gpio_controller/controller_type"] = 'feedback',
+    ["/gpio_controller/hand_io_state"] = 'feedback',
+    ["/gpio_controller/io_control_mode"] = 'feedback',
+    ["/gpio_controller/io_unit_state"] = 'feedback',
     ["/ros2/publish"] = 'command',
     ["/ros2/call"] = 'command',
 }
@@ -129,24 +145,27 @@ end
 
 function M.decode_observation(data)
     if type(data) ~= 'table' then return nil end
-    local rec = {}
+    local rec = { _wire = copy_array(data), _positions = {} }
     for _, f in ipairs(RECORD_FIELDS) do
-        local b = obs.project_bytes(data, #data, 1, f.num, f.idx)
+        local loc = {}
+        local b = obs.project_bytes(data, #data, 1, f.num, f.idx, loc)
         if not b then return nil end
         rec[f.name] = b
+        rec._positions[f.name] = loc
     end
     return rec
 end
 
 function M.encode_observation(rec)
     if type(rec) ~= 'table' then return nil end
-    local out = copy_array(M.SAMPLE_FRAME)
+    local out = copy_array(rec._wire or M.SAMPLE_FRAME)
     for _, f in ipairs(RECORD_FIELDS) do
         local val = rec[f.name]
+        local loc = rec._positions and rec._positions[f.name] or f
         if type(val) ~= 'table' or #val ~= f.w then return nil end
         for k = 1, f.w do
-            local src_idx = f.big and (f.w - k + 1) or k
-            out[f.off + k - 1] = val[src_idx] & 0xff
+            local src_idx = loc.big and (f.w - k + 1) or k
+            out[loc.off + k - 1] = val[src_idx] & 0xff
         end
     end
     return out

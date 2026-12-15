@@ -2,20 +2,23 @@
 
 `fanuc_msgs/ForceSensor`. Read sensor force in newtons, moment in newton-metres and sensor type (2 denotes an external sensor).
 
-Supply an encapsulated ROS 2 CDR1 message, with big- or little-endian representation. Field accessors are `read_force_x`, `read_force_z`, `read_moment_z`, `read_fs_type`; all 33 SDK languages also provide bidirectional `ObservationRecord`, `DriverEnvelope`, 48-byte 2-page `AGP\1` attachment paging, WasmMTE-safe `RobotClient` host bindings, and vendor-authentic multi-subsystem wrappers.
+Supply an encapsulated ROS 2 CDR1 message, with big- or little-endian representation. Field accessors are `read_force_x`, `read_force_z`, `read_moment_z`, `read_fs_type`; the SDK provides `ObservationRecord`, `DriverEnvelope`, 48-byte 2-page `AGP\1` attachment paging, WasmMTE-safe `RobotClient` host bindings, and subsystem wrappers.
 
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.fanuc.v1` (default version `v132352`, default profile `1130163310`)
 - **Vendor Domain SDK Spec**: `FANUC Stream Motion (8ms) + RMI SDK` / `UDP Stream Motion + TCP RMI + ROS2` (`6` DOF @ `125` Hz)
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (joint `J1`, actuator `J1`, `actuator`, `nq=6 nv=6 nu=6`, `288B` submit / `40B` result / reject status `13`)
 - **4 Typed 24-Byte LE Domain Records**: `FanucRmiModeCmd`, `FanucStreamJointCmd`, `FanucToolIoRegCmd`, `FanucStreamStatusTelemetry`
 - **4 Vendor Subsystem Clients**: `FanucRmiControllerClient.initialize_rmi_and_start_stream`, `FanucStreamMotionClient.send_stream_joint_command`, `FanucToolIoRegisterClient.write_register_or_dout`, `FanucStreamStatusClient.read_force_and_stream_status`
-- **100% Official API Parity**: `151` wire types, `28` profiles, `151` official records, `102` official constants, `1274` routes (`449` feedback / `825` command), `0` RT ops, `64` native methods (e.g. `fanuc_stream/msg/CommandPacket`, `fanuc_stream/msg/ControllerCapabilityPacket`, `fanuc_stream/msg/ControllerCapabilityResultPacket`, `fanuc_stream/msg/ForceSensorConfigPacket`)
+
+The inventory counts registered names. High-level observation records project selected fields. Re-encoding may discard other fields. Verify the upstream API, simulator and device separately for each version.
+
+- **Interface inventory**: `151` wire types, `28` profiles, `151` official records, `102` official constants, `1274` routes (`449` feedback / `825` command), `0` RT ops, `64` native methods (e.g. `fanuc_stream/msg/CommandPacket`, `fanuc_stream/msg/ControllerCapabilityPacket`, `fanuc_stream/msg/ControllerCapabilityResultPacket`, `fanuc_stream/msg/ForceSensorConfigPacket`)
 - **Wire Codec Operations**: `wire.encode` / `wire.decode` with 24-byte `AGP\1` attachment paging
 - **C / C++**: `<uwrosv2/fanuc/robot.h>` (`uwrosv2_fanuc_*`) and `<uwrosv2/fanuc/robot.hpp>` (`uwrosv2::fanuc`)
 - **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.
 - **JS / TypeScript**: `uwrosv2/platform/fanuc/observation` and `uwrosv2/platform/fanuc/robot` (`Uint8Array`, `bigint`, `wros.addressOf`).
 - **AssemblyScript / WAT**: `uwrosv2/platform/fanuc/robot` (Memory64 WasmMTE) and `include/u2rosv2/platform/fanuc/wat/robot.wat` alongside `observation.ts` / `observation.wat`.
-- **All 33 Languages**: C, C++, ObjC, ObjC++, Rust, Zig, Odin, D, Nim, Fortran, Pascal, Ada, MoonBit, Swift, Go, TinyGo, Java, Kotlin, C#, F#, Visual Basic, AssemblyScript, JavaScript, TypeScript, Python, WAT, Common Lisp, Lua, Perl, PHP, GNU R, Ruby, and Tcl.
+- **32 languages with separate Go and TinyGo targets**: C, C++, ObjC, ObjC++, Rust, Zig, Odin, D, Nim, Fortran, Pascal, Ada, MoonBit, Swift, Go, TinyGo, Java, Kotlin, C#, F#, Visual Basic, AssemblyScript, JavaScript, TypeScript, Python, WAT, Common Lisp, Lua, Perl, PHP, GNU R, Ruby, and Tcl.
 
 ## Build and Run (Xmake & Python)
 

@@ -50,7 +50,7 @@ public final class Main {
         for (int i = 0; i < ww; ++i) if (wbuf[i] != WS_WIRE[i]) throw new RuntimeException("encodeWire data");
         if (client.decodeWire(1, false, WS_BAD, gbuf) >= 0) throw new RuntimeException("badWire");
         if (Robot.DOMAIN_DOF != 8 || Robot.DOMAIN_CONTROL_HZ != 500 || Robot.ROS2_LC_UNCONFIGURED != 1) throw new RuntimeException("dom_meta");
-        if (Robot.WIRE_TYPE_COUNT != 1 || Robot.OFFICIAL_RECORD_COUNT != 16 || Robot.ROUTE_COUNT != 6) throw new RuntimeException("parity");
+        if (Robot.WIRE_TYPE_COUNT != 6 || Robot.OFFICIAL_RECORD_COUNT != 21 || Robot.ROUTE_COUNT != 17) throw new RuntimeException("parity");
         if (Robot.hasOfficialRecord("__wros_nonexistent__") || Robot.hasRoute("/__wros_nonexistent__")) throw new RuntimeException("neg");
         if (!Robot.hasOfficialRecord("builtin_interfaces/Duration")) throw new RuntimeException("rec");
         if (!Robot.hasRoute("/ros2/read")) throw new RuntimeException("route");

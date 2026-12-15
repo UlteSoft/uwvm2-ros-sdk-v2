@@ -44,7 +44,7 @@ const encRes = client.encodeWire(1, false, gbuf.subarray(0, decRes.written), wbu
 if (encRes.status !== 0 || !eqBytes(wbuf, encRes.written, wsWire)) throw Error("encodeWire");
 if (client.decodeWire(1, false, wsBad, gbuf).status === 0) throw Error("badWire accepted");
 if (robot.DOMAIN_DOF !== 8 || robot.DOMAIN_CONTROL_HZ !== 500 || robot.DomainEnums.ROS2_LC_UNCONFIGURED !== 1) throw Error("dom_meta");
-if (robot.WIRE_TYPE_COUNT !== 1 || robot.OFFICIAL_RECORD_COUNT !== 16 || robot.ROUTE_COUNT !== 6) throw Error("parity");
+if (robot.WIRE_TYPE_COUNT !== 6 || robot.OFFICIAL_RECORD_COUNT !== 21 || robot.ROUTE_COUNT !== 17) throw Error("parity");
 if (robot.hasOfficialRecord("__wros_nonexistent__") || robot.hasRoute("/__wros_nonexistent__")) throw Error("neg");
 if (!robot.hasOfficialRecord("builtin_interfaces/Duration")) throw Error("rec");
 if (!robot.hasRoute("/ros2/read")) throw Error("route");

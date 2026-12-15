@@ -33,7 +33,7 @@ module UwRosV2PlatformObs
     end
     true
   end
-  def self.project_bytes(data, len, fmt, wanted, index)
+  def self.project_bytes(data, len, fmt, wanted, index, loc = nil)
     return nil unless data.is_a?(Array)
     return nil if index < 0 || len < 0 || len > data.length
     cdr = (fmt == 1) || (fmt == 3 && len != 32)
@@ -86,6 +86,7 @@ module UwRosV2PlatformObs
       end
       if j == wanted && index < count
         slice = data[base + index * fw, fw]
+        loc.replace([base + index * fw, big]) if loc
         found = big ? slice.reverse : slice
       end
     end

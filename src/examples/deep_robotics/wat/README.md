@@ -1,15 +1,17 @@
 # `deep_robotics` / `wat` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `deep_robotics` (`deep_robotics`)
 - **Vendor Domain SDK / Protocol**: `Deep Robotics Lite3 / X30 Quadruped SDK` (`UDP Motion SDK + ROS2 DDS`, `12` DOF @ `1000` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.deep_robotics.v1` (`v65792` / profile `247606524`)
 - **Profiles**: `dr02-monitor@1.0.0` (`1560655757`), `dr02-pro-sim@1.2.0` (`4030549708`), `dr02-pro@1.4.0` (`2278995488`), `dr02-std-sim@1.2.0` (`4005795130`), `dr02-std@1.3.0` (`2332643467`), `drdds@1.1.0` (`247606524`) ...
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`44` registered wire types)
-- **Official API 100% Parity**: `44` official records, `14` official constants, `435` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `44` official records, `14` official constants, `435` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `Lite3.xml` (`actuator`, `nq=19 nv=18 nu=12`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `drdds/ImuDataValue` (fields: `roll` (`f32`), `yaw` (`f32`), `omega_z` (`f32`), `acc_z` (`f32`))

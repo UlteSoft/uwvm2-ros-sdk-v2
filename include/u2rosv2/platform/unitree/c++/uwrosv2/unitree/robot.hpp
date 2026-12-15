@@ -56,7 +56,7 @@ struct AgpPage {
 struct ObservationRecord {
     uwrosv2_unitree_observation_t raw;
     static inline ObservationRecord sample() {
-        ObservationRecord r; r.raw = uwrosv2_unitree_observation_sample(); return r;
+        ObservationRecord r; uwrosv2_unitree_observation_init(&r.raw); return r;
     }
     static inline bool decode(const uint8_t *data, size_t size, ObservationRecord &out) {
         return uwrosv2_unitree_observation_decode(data, size, &out.raw) != 0;
@@ -100,6 +100,24 @@ public:
     inline uint32_t command_result(const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) const {
         return uwrosv2_unitree_client_command_result(&inner_, req, req_len, dst, dst_cap, written_out);
     }
+    inline uint32_t encode_wire_at(uint64_t selector, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) const {
+        return uwrosv2_unitree_client_encode_wire_at(&inner_, selector, src, size, dst, capacity, written);
+    }
+    inline uint32_t decode_wire_at(uint64_t selector, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) const {
+        return uwrosv2_unitree_client_decode_wire_at(&inner_, selector, src, size, dst, capacity, written);
+    }
+    inline uint32_t feedback_submit_at(uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) const {
+        return uwrosv2_unitree_client_feedback_submit_at(&inner_, src, size, dst, capacity, written);
+    }
+    inline uint32_t feedback_take_at(uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) const {
+        return uwrosv2_unitree_client_feedback_take_at(&inner_, src, size, dst, capacity, written);
+    }
+    inline uint32_t command_submit_at(uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) const {
+        return uwrosv2_unitree_client_command_submit_at(&inner_, src, size, dst, capacity, written);
+    }
+    inline uint32_t command_result_at(uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) const {
+        return uwrosv2_unitree_client_command_result_at(&inner_, src, size, dst, capacity, written);
+    }
     inline uint32_t submit_command_seq(uint64_t seq, const uint8_t *payload, size_t payload_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) const {
         return uwrosv2_unitree_client_submit_command_seq(&inner_, seq, payload, payload_len, dst, dst_cap, written_out);
     }
@@ -107,7 +125,7 @@ public:
         return uwrosv2_unitree_client_submit_feedback_seq(&inner_, seq, payload, payload_len, dst, dst_cap, written_out);
     }
     inline uint32_t encode_observation_wire(const ObservationRecord &rec, uint32_t type_id, bool big_endian, uint8_t *dst, size_t dst_cap, uint64_t *written_out) const {
-        uint8_t raw[48];
+        uint8_t raw[51];
         size_t rlen = rec.encode(raw, sizeof raw);
         if (rlen == 0u) return 22u;
         return encode_wire(type_id, big_endian, raw, rlen, dst, dst_cap, written_out);

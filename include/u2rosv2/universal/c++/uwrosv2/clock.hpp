@@ -108,6 +108,10 @@ uint32_t uwrosv2_raw_clock_update(uint64_t cap, uint32_t memory, uint64_t reques
 
 } // namespace raw
 
+UWROSV2_CPP_NODISCARD inline uint32_t create_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_clock_create(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke clock.create with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer create_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -117,6 +121,10 @@ UWROSV2_CPP_NODISCARD inline transfer create_record(capability_handle cap, input
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t read_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_clock_read(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke clock.read with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer read_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -124,6 +132,10 @@ UWROSV2_CPP_NODISCARD inline transfer read_record(capability_handle cap, input r
     const uint32_t code = raw::uwrosv2_raw_clock_read(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t update_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_clock_update(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke clock.update with an encoded request and caller-owned result storage in guest memory zero. */

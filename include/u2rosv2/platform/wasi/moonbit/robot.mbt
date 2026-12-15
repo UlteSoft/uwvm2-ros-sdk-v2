@@ -283,6 +283,13 @@ pub fn WasiCapabilityGrantClient::verify_preopen_fd_stat(self : WasiCapabilityGr
     }
   }
 }
+pub fn WasiCapabilityGrantClient::verify_preopen_fd_stat_submit(self : WasiCapabilityGrantClient, cmd : WasiRightsModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.verify_preopen_fd_stat(cmd) {
+    None => (22, [])
+    Some(req) => transport("wasi.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct WasiDescriptorIoClient {
   mut next_seq : UInt64
@@ -296,6 +303,13 @@ pub fn WasiDescriptorIoClient::execute_bounded_fd_io(self : WasiDescriptorIoClie
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn WasiDescriptorIoClient::execute_bounded_fd_io_submit(self : WasiDescriptorIoClient, cmd : WasiFdReadWriteCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.execute_bounded_fd_io(cmd) {
+    None => (22, [])
+    Some(req) => transport("wasi.command.submit", capability, memory_index, req)
   }
 }
 
@@ -313,6 +327,13 @@ pub fn WasiClockPollClient::sample_clock_and_poll(self : WasiClockPollClient, cm
     }
   }
 }
+pub fn WasiClockPollClient::sample_clock_and_poll_submit(self : WasiClockPollClient, cmd : WasiClockPollSubCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.sample_clock_and_poll(cmd) {
+    None => (22, [])
+    Some(req) => transport("wasi.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct WasiFdStatTelemetryClient {
   mut next_seq : UInt64
@@ -326,6 +347,13 @@ pub fn WasiFdStatTelemetryClient::decode_fd_stat_struct(self : WasiFdStatTelemet
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn WasiFdStatTelemetryClient::decode_fd_stat_struct_submit(self : WasiFdStatTelemetryClient, cmd : WasiFdStatTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_fd_stat_struct(cmd) {
+    None => (22, [])
+    Some(req) => transport("wasi.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -448,3 +476,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

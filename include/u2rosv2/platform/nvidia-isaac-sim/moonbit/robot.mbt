@@ -283,6 +283,13 @@ pub fn IsaacSimTimelineClient::set_simulation_timeline(self : IsaacSimTimelineCl
     }
   }
 }
+pub fn IsaacSimTimelineClient::set_simulation_timeline_submit(self : IsaacSimTimelineClient, cmd : IsaacSimStepModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.set_simulation_timeline(cmd) {
+    None => (22, [])
+    Some(req) => transport("nvidia_isaac_sim.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct IsaacSimArticulationClient {
   mut next_seq : UInt64
@@ -296,6 +303,13 @@ pub fn IsaacSimArticulationClient::command_articulation_joints(self : IsaacSimAr
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn IsaacSimArticulationClient::command_articulation_joints_submit(self : IsaacSimArticulationClient, cmd : IsaacSimArticulationCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.command_articulation_joints(cmd) {
+    None => (22, [])
+    Some(req) => transport("nvidia_isaac_sim.command.submit", capability, memory_index, req)
   }
 }
 
@@ -313,6 +327,13 @@ pub fn IsaacSimSensorCaptureClient::configure_rtx_sensor_rig(self : IsaacSimSens
     }
   }
 }
+pub fn IsaacSimSensorCaptureClient::configure_rtx_sensor_rig_submit(self : IsaacSimSensorCaptureClient, cmd : IsaacSimSensorRigCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.configure_rtx_sensor_rig(cmd) {
+    None => (22, [])
+    Some(req) => transport("nvidia_isaac_sim.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct IsaacSimPhysicsTelemetryClient {
   mut next_seq : UInt64
@@ -326,6 +347,13 @@ pub fn IsaacSimPhysicsTelemetryClient::decode_sim_clock_telemetry(self : IsaacSi
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn IsaacSimPhysicsTelemetryClient::decode_sim_clock_telemetry_submit(self : IsaacSimPhysicsTelemetryClient, cmd : IsaacSimPhysicsTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_sim_clock_telemetry(cmd) {
+    None => (22, [])
+    Some(req) => transport("nvidia_isaac_sim.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -448,3 +476,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

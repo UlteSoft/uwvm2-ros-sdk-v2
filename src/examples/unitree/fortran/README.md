@@ -1,15 +1,17 @@
 # `unitree` / `fortran` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `unitree` (`unitree`)
 - **Vendor Domain SDK / Protocol**: `Unitree Robotics unitree_sdk2 + unitree_ros2 (Go2 / B2 / H1 / G1)` (`CycloneDDS XCDR1 + SportClient RPC`, `20` DOF @ `1000` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.unitree.v1` (`v131072` / profile `3146355910`)
 - **Profiles**: `unitree_ros2@2.0.0` (`3146355910`)
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`3` registered wire types)
-- **Official API 100% Parity**: `43` official records, `12` official constants, `3` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `43` official records, `12` official constants, `3` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=19 nv=18 nu=12`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `unitree_go/BmsState` (fields: `soc` (`u8`), `current` (`i32`), `cycle` (`u16`), `cell_vol` (`u16`))

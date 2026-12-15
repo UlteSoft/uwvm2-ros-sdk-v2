@@ -7,20 +7,22 @@ HAS_PROFILE :: true
 HAS_RT :: false
 BIG_ENDIAN_CDR_FLAG :: u64(1) << 32
 RMW_BUFFER_FLAG :: u64(1) << 33
-WIRE_TYPE_COUNT :: 1319
-PROFILE_COUNT :: 3
+WIRE_TYPE_COUNT :: 1371
+PROFILE_COUNT :: 5
 OFFICIAL_RECORD_COUNT :: 1319
 OFFICIAL_CONSTANT_COUNT :: 14
-ROUTE_COUNT :: 599
+ROUTE_COUNT :: 866
 ROUTE_SAMPLE_COUNT :: 16
 FEEDBACK_ROUTE_COUNT :: 170
-COMMAND_ROUTE_COUNT :: 429
+COMMAND_ROUTE_COUNT :: 696
 RT_OP_COUNT :: 0
 NATIVE_METHOD_COUNT :: 16
 
 PROFILE_SPOT_ROS1_1_1_0 :: u32(1201739687)
 PROFILE_SPOT_ROS2_0_0_0 :: u32(3673518462)
 PROFILE_SPOT_SDK_5_0_1 :: u32(535878328)
+PROFILE_SPOT_SDK_5_2_0 :: u32(3399640577)
+PROFILE_ORBIT_API_1_0_0 :: u32(1837070837)
 WIRE_TYPE_BOSDYN_API_SPOT_CAM_GETVISIBLECAMERASREQUEST :: u32(4709267)
 WIRE_TYPE_BOSDYN_API_PAGEINFO :: u32(12560181)
 WIRE_TYPE_BOSDYN_API_SE2TRAJECTORYPOINT :: u32(14062561)
@@ -1340,6 +1342,58 @@ WIRE_TYPE_BOSDYN_API_SPOT_CAM_CLEARBITEVENTSREQUEST :: u32(4253779346)
 WIRE_TYPE_BOSDYN_API_AUTOWALK_COMPILEAUTOWALKREQUEST :: u32(4271426466)
 WIRE_TYPE_BOSDYN_API_AUTOWALK_FAILEDELEMENT :: u32(4283712441)
 WIRE_TYPE_BOSDYN_API_SPOT_CHOREOGRAPHYINFO :: u32(4289883709)
+WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSRESPONSE :: u32(55049279)
+WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_HALTROBOT :: u32(70589289)
+WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_DAQPLUGINSIGNAL :: u32(97976309)
+WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSRESPONSE :: u32(99897215)
+WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION :: u32(273985958)
+WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSREQUEST :: u32(311281601)
+WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE_FANINFORMATIONENTRY :: u32(411394701)
+WIRE_TYPE_BOSDYN_API_CAPTUREORDERING :: u32(737962612)
+WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES :: u32(860100086)
+WIRE_TYPE_BOSDYN_API_ADDHAZARDSRESPONSE :: u32(867623301)
+WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSREQUEST :: u32(1142021428)
+WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LOADMISSIONPARAMETERSENTRY :: u32(1173359018)
+WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST_SNAPSHOTS :: u32(1185878034)
+WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSRESPONSE :: u32(1421962648)
+WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEFAILUREPARAMETERSENTRY :: u32(1517704288)
+WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGRESPONSE :: u32(1575376577)
+WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION_CIRCLELIST :: u32(1602543734)
+WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORREQUEST :: u32(1607330293)
+WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES_TYPELIKELIHOODSENTRY :: u32(1710053405)
+WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST :: u32(1912680193)
+WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_EXECUTORSETUPFAILUREPARAMETERSENTRY :: u32(2026147812)
+WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEERRORPARAMETERSENTRY :: u32(2068754276)
+WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGREQUEST :: u32(2113673747)
+WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LEASEUSEERRORPARAMETERSENTRY :: u32(2230895431)
+WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORRESPONSE :: u32(2301012811)
+WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_CONDITIONANDBEHAVIOR :: u32(2354034932)
+WIRE_TYPE_BOSDYN_API_FANINFORMATION :: u32(2598938211)
+WIRE_TYPE_BOSDYN_API_AUTOWALK_ACTION_EXECUTECHOREOGRAPHY_PROMPTPARAMS :: u32(2713539186)
+WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PLAYMISSIONTIMEOUTPARAMETERSENTRY :: u32(2969869449)
+WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA_DATACAPTUREANDBLACKBOARDNAME :: u32(3087038294)
+WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_DEFAULTPARAMETERSENTRY :: u32(3115284551)
+WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEEXCEPTIONPARAMETERSENTRY :: u32(3121008533)
+WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_IMMEDIATEMOTORSOFF :: u32(3185911952)
+WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE :: u32(3188664228)
+WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PAUSEMISSIONPARAMETERSENTRY :: u32(3435618180)
+WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT :: u32(3483697770)
+WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_STOPMISSIONPARAMETERSENTRY :: u32(3501635990)
+WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION :: u32(3573746136)
+WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_RESTARTMISSIONPARAMETERSENTRY :: u32(3584246149)
+WIRE_TYPE_BOSDYN_API_ADDHAZARDRESULT :: u32(3624505588)
+WIRE_TYPE_BOSDYN_API_GRAPH_NAV_EDGE_ANNOTATIONS_AUDIOVISUALSETTINGS :: u32(3724761802)
+WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_SYSTEMSHUTDOWNPARAMETERSENTRY :: u32(3811033185)
+WIRE_TYPE_BOSDYN_API_ADDHAZARDSREQUEST :: u32(3903524351)
+WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONREQUEST :: u32(3982677768)
+WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA :: u32(4016126047)
+WIRE_TYPE_WROS_ORBIT_V1_ROBOTREQUEST :: u32(363698854)
+WIRE_TYPE_WROS_ORBIT_V1_SITEWALK :: u32(1441516017)
+WIRE_TYPE_WROS_ORBIT_V1_ROBOT :: u32(1479067729)
+WIRE_TYPE_WROS_ORBIT_V1_LISTREQUEST :: u32(2427319036)
+WIRE_TYPE_WROS_ORBIT_V1_SITEWALKS :: u32(3291363238)
+WIRE_TYPE_WROS_ORBIT_V1_ROBOTS :: u32(3929214342)
+WIRE_TYPE_WROS_ORBIT_V1_PAGE :: u32(3932335088)
 CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_ON :: i32(2)
 CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF :: i32(1)
 CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF_CUT_POWER :: i32(3)
@@ -1492,6 +1546,9 @@ foreign plat_ext {
 }
 
 ObservationRecord :: struct {
+    wire: [2048]u8,
+    positions: [3]int,
+    wire_len: int,
     x: f32,
     y: f32,
     z: f32,
@@ -1507,37 +1564,46 @@ observation_sample :: proc() -> ObservationRecord {
 
 observation_decode :: proc(data: []u8) -> (ObservationRecord, bool) {
     rec: ObservationRecord
-    v_x, ok_x := read_x(data, 1)
+    if len(data) > len(rec.wire) do return rec, false
+    rec.wire_len = copy(rec.wire[:], data)
+    v_x, ok_x := read_x(data, 1, &rec.positions[0])
     if !ok_x do return rec, false
     rec.x = v_x
-    v_y, ok_y := read_y(data, 1)
+    v_y, ok_y := read_y(data, 1, &rec.positions[1])
     if !ok_y do return rec, false
     rec.y = v_y
-    v_z, ok_z := read_z(data, 1)
+    v_z, ok_z := read_z(data, 1, &rec.positions[2])
     if !ok_z do return rec, false
     rec.z = v_z
     return rec, true
 }
 
 observation_encode :: proc(rec: ObservationRecord, out: []u8) -> (int, bool) {
-    if len(out) < len(SAMPLE_FRAME) do return 0, false
-    for i := 0; i < len(SAMPLE_FRAME); i += 1 do out[i] = SAMPLE_FRAME[i]
+    size := rec.wire_len if rec.wire_len != 0 else len(SAMPLE_FRAME)
+    if size < 0 || size > len(rec.wire) || len(out) < size do return 0, false
+    for i in 0..<size do out[i] = rec.wire[i] if rec.wire_len != 0 else SAMPLE_FRAME[i]
+    at0 := rec.positions[0] if rec.wire_len != 0 else 12
+    if at0 < 0 || at0 > size - 4 do return 0, false
     b_x := transmute(u32)rec.x
-    out[12] = u8((u64(b_x) >> uint(0)) & 0xff)
-    out[13] = u8((u64(b_x) >> uint(8)) & 0xff)
-    out[14] = u8((u64(b_x) >> uint(16)) & 0xff)
-    out[15] = u8((u64(b_x) >> uint(24)) & 0xff)
+    out[at0 + 0] = u8((u64(b_x) >> uint(0)) & 0xff)
+    out[at0 + 1] = u8((u64(b_x) >> uint(8)) & 0xff)
+    out[at0 + 2] = u8((u64(b_x) >> uint(16)) & 0xff)
+    out[at0 + 3] = u8((u64(b_x) >> uint(24)) & 0xff)
+    at1 := rec.positions[1] if rec.wire_len != 0 else 16
+    if at1 < 0 || at1 > size - 4 do return 0, false
     b_y := transmute(u32)rec.y
-    out[16] = u8((u64(b_y) >> uint(0)) & 0xff)
-    out[17] = u8((u64(b_y) >> uint(8)) & 0xff)
-    out[18] = u8((u64(b_y) >> uint(16)) & 0xff)
-    out[19] = u8((u64(b_y) >> uint(24)) & 0xff)
+    out[at1 + 0] = u8((u64(b_y) >> uint(0)) & 0xff)
+    out[at1 + 1] = u8((u64(b_y) >> uint(8)) & 0xff)
+    out[at1 + 2] = u8((u64(b_y) >> uint(16)) & 0xff)
+    out[at1 + 3] = u8((u64(b_y) >> uint(24)) & 0xff)
+    at2 := rec.positions[2] if rec.wire_len != 0 else 20
+    if at2 < 0 || at2 > size - 4 do return 0, false
     b_z := transmute(u32)rec.z
-    out[20] = u8((u64(b_z) >> uint(0)) & 0xff)
-    out[21] = u8((u64(b_z) >> uint(8)) & 0xff)
-    out[22] = u8((u64(b_z) >> uint(16)) & 0xff)
-    out[23] = u8((u64(b_z) >> uint(24)) & 0xff)
-    return len(SAMPLE_FRAME), true
+    out[at2 + 0] = u8((u64(b_z) >> uint(0)) & 0xff)
+    out[at2 + 1] = u8((u64(b_z) >> uint(8)) & 0xff)
+    out[at2 + 2] = u8((u64(b_z) >> uint(16)) & 0xff)
+    out[at2 + 3] = u8((u64(b_z) >> uint(24)) & 0xff)
+    return size, true
 }
 
 driver_encode_command :: proc(sequence: u64, payload: []u8, out: []u8) -> (int, bool) {
@@ -1577,6 +1643,7 @@ client_encode_wire :: proc(c: RobotClient, type_id: u32, big_endian: bool, src: 
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
     sel := u64(type_id) | (BIG_ENDIAN_CDR_FLAG if big_endian else u64(0))
+    if c.memory_index != 0 do return 0, 22
     st := host_encode(sel, c.memory_index, sp, u64(len(src)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -1587,6 +1654,7 @@ client_decode_wire :: proc(c: RobotClient, type_id: u32, rmw_buffer: bool, src: 
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
     sel := u64(type_id) | (RMW_BUFFER_FLAG if rmw_buffer else u64(0))
+    if c.memory_index != 0 do return 0, 22
     st := host_decode(sel, c.memory_index, sp, u64(len(src)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -1596,6 +1664,7 @@ client_feedback_submit :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u3
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_feedback_submit(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -1605,6 +1674,7 @@ client_feedback_take :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u32)
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_feedback_take(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -1614,6 +1684,7 @@ client_command_submit :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u32
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_command_submit(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -1623,6 +1694,7 @@ client_command_result :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u32
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_command_result(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -1642,7 +1714,7 @@ client_submit_feedback_seq :: proc(c: RobotClient, seq: u64, payload: []u8, dst:
 }
 
 client_encode_observation_wire :: proc(c: RobotClient, rec: ObservationRecord, type_id: u32, big_endian: bool, dst: []u8) -> (int, u32) {
-    raw: [len(SAMPLE_FRAME)]u8
+    raw: [2048]u8
     n, ok := observation_encode(rec, raw[:])
     if !ok do return 0, 22
     return client_encode_wire(c, type_id, big_endian, raw[:n], dst)

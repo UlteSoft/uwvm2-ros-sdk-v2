@@ -45,7 +45,7 @@ valid_utf8 :: proc(s: []u8, forbid_nul: bool) -> bool {
     return true
 }
 
-project :: proc(data: []u8, fmt: int, wanted: int, index: int) -> (u64, bool) {
+project :: proc(data: []u8, fmt: int, wanted: int, index: int, position: ^int = nil) -> (u64, bool) {
     if index < 0 do return 0, false
     cdr := (fmt == 1) || (fmt == 3 && len(data) != 32)
     big_e := (fmt == 2)
@@ -120,6 +120,7 @@ project :: proc(data: []u8, fmt: int, wanted: int, index: int) -> (u64, bool) {
         }
         if j == wanted && index < count {
             val = word(elems[index * f.w : (index + 1) * f.w], f.w, big_e)
+            if position != nil do position^ = prefix + off - len(elems) + index * f.w
             found = true
         }
     }
@@ -135,13 +136,13 @@ SAMPLE_FRAME := [?]u8{
     0x00, 0x00, 0x00, 0xe4, 0x3f, 0x05, 0x00, 0x00, 0x00, 0x66, 0x72, 0x61,
     0x6d, 0x65
 }
-read_estimate_height :: proc(data: []u8) -> (f64, bool) {
-    bits, ok := project(data, 0, 4, 0)
+read_estimate_height :: proc(data: []u8, position: ^int = nil) -> (f64, bool) {
+    bits, ok := project(data, 0, 4, 0, position)
     if !ok do return {}, false
     return transmute(f64)bits, true
 }
-read_header_seq :: proc(data: []u8) -> (u32, bool) {
-    bits, ok := project(data, 0, 0, 0)
+read_header_seq :: proc(data: []u8, position: ^int = nil) -> (u32, bool) {
+    bits, ok := project(data, 0, 0, 0, position)
     if !ok do return {}, false
     return u32(bits), true
 }

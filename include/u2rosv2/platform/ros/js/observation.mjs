@@ -8,7 +8,7 @@ const fields = [
     ["f64", 1, 0], // w
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 3, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 3, fields, reqs, positions); }
 
 /** Read x from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_x(data) {

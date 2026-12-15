@@ -7,6 +7,7 @@ proc snapshotRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: va
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_graph_snapshot(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc watchRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -14,5 +15,6 @@ proc watchRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var o
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_graph_watch(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))

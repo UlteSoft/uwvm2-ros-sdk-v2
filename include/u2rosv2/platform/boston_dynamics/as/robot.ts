@@ -7,19 +7,21 @@ export const HAS_PROFILE: bool = true;
 export const HAS_RT: bool = false;
 export const BIG_ENDIAN_CDR_FLAG: u64 = (<u64>1) << 32;
 export const RMW_BUFFER_FLAG: u64 = (<u64>1) << 33;
-export const PROFILE_COUNT: i32 = 3;
-export const WIRE_TYPE_COUNT: i32 = 1319;
+export const PROFILE_COUNT: i32 = 5;
+export const WIRE_TYPE_COUNT: i32 = 1371;
 export const OFFICIAL_RECORD_COUNT: i32 = 1319;
 export const OFFICIAL_CONSTANT_COUNT: i32 = 14;
-export const ROUTE_COUNT: i32 = 599;
+export const ROUTE_COUNT: i32 = 866;
 export const ROUTE_SAMPLE_COUNT: i32 = 16;
 export const FEEDBACK_ROUTE_COUNT: i32 = 170;
-export const COMMAND_ROUTE_COUNT: i32 = 429;
+export const COMMAND_ROUTE_COUNT: i32 = 696;
 export const RT_OP_COUNT: i32 = 0;
 export const NATIVE_METHOD_COUNT: i32 = 16;
 export const PROFILE_SPOT_ROS1_1_1_0: u32 = 1201739687;
 export const PROFILE_SPOT_ROS2_0_0_0: u32 = 3673518462;
 export const PROFILE_SPOT_SDK_5_0_1: u32 = 535878328;
+export const PROFILE_SPOT_SDK_5_2_0: u32 = 3399640577;
+export const PROFILE_ORBIT_API_1_0_0: u32 = 1837070837;
 export const WIRE_TYPE_BOSDYN_API_SPOT_CAM_GETVISIBLECAMERASREQUEST: u32 = 4709267;
 export const WIRE_TYPE_BOSDYN_API_PAGEINFO: u32 = 12560181;
 export const WIRE_TYPE_BOSDYN_API_SE2TRAJECTORYPOINT: u32 = 14062561;
@@ -1339,6 +1341,58 @@ export const WIRE_TYPE_BOSDYN_API_SPOT_CAM_CLEARBITEVENTSREQUEST: u32 = 42537793
 export const WIRE_TYPE_BOSDYN_API_AUTOWALK_COMPILEAUTOWALKREQUEST: u32 = 4271426466;
 export const WIRE_TYPE_BOSDYN_API_AUTOWALK_FAILEDELEMENT: u32 = 4283712441;
 export const WIRE_TYPE_BOSDYN_API_SPOT_CHOREOGRAPHYINFO: u32 = 4289883709;
+export const WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSRESPONSE: u32 = 55049279;
+export const WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_HALTROBOT: u32 = 70589289;
+export const WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_DAQPLUGINSIGNAL: u32 = 97976309;
+export const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSRESPONSE: u32 = 99897215;
+export const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION: u32 = 273985958;
+export const WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSREQUEST: u32 = 311281601;
+export const WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE_FANINFORMATIONENTRY: u32 = 411394701;
+export const WIRE_TYPE_BOSDYN_API_CAPTUREORDERING: u32 = 737962612;
+export const WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES: u32 = 860100086;
+export const WIRE_TYPE_BOSDYN_API_ADDHAZARDSRESPONSE: u32 = 867623301;
+export const WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSREQUEST: u32 = 1142021428;
+export const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LOADMISSIONPARAMETERSENTRY: u32 = 1173359018;
+export const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST_SNAPSHOTS: u32 = 1185878034;
+export const WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSRESPONSE: u32 = 1421962648;
+export const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEFAILUREPARAMETERSENTRY: u32 = 1517704288;
+export const WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGRESPONSE: u32 = 1575376577;
+export const WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION_CIRCLELIST: u32 = 1602543734;
+export const WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORREQUEST: u32 = 1607330293;
+export const WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES_TYPELIKELIHOODSENTRY: u32 = 1710053405;
+export const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST: u32 = 1912680193;
+export const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_EXECUTORSETUPFAILUREPARAMETERSENTRY: u32 = 2026147812;
+export const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEERRORPARAMETERSENTRY: u32 = 2068754276;
+export const WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGREQUEST: u32 = 2113673747;
+export const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LEASEUSEERRORPARAMETERSENTRY: u32 = 2230895431;
+export const WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORRESPONSE: u32 = 2301012811;
+export const WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_CONDITIONANDBEHAVIOR: u32 = 2354034932;
+export const WIRE_TYPE_BOSDYN_API_FANINFORMATION: u32 = 2598938211;
+export const WIRE_TYPE_BOSDYN_API_AUTOWALK_ACTION_EXECUTECHOREOGRAPHY_PROMPTPARAMS: u32 = 2713539186;
+export const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PLAYMISSIONTIMEOUTPARAMETERSENTRY: u32 = 2969869449;
+export const WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA_DATACAPTUREANDBLACKBOARDNAME: u32 = 3087038294;
+export const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_DEFAULTPARAMETERSENTRY: u32 = 3115284551;
+export const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEEXCEPTIONPARAMETERSENTRY: u32 = 3121008533;
+export const WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_IMMEDIATEMOTORSOFF: u32 = 3185911952;
+export const WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE: u32 = 3188664228;
+export const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PAUSEMISSIONPARAMETERSENTRY: u32 = 3435618180;
+export const WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT: u32 = 3483697770;
+export const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_STOPMISSIONPARAMETERSENTRY: u32 = 3501635990;
+export const WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION: u32 = 3573746136;
+export const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_RESTARTMISSIONPARAMETERSENTRY: u32 = 3584246149;
+export const WIRE_TYPE_BOSDYN_API_ADDHAZARDRESULT: u32 = 3624505588;
+export const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_EDGE_ANNOTATIONS_AUDIOVISUALSETTINGS: u32 = 3724761802;
+export const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_SYSTEMSHUTDOWNPARAMETERSENTRY: u32 = 3811033185;
+export const WIRE_TYPE_BOSDYN_API_ADDHAZARDSREQUEST: u32 = 3903524351;
+export const WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONREQUEST: u32 = 3982677768;
+export const WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA: u32 = 4016126047;
+export const WIRE_TYPE_WROS_ORBIT_V1_ROBOTREQUEST: u32 = 363698854;
+export const WIRE_TYPE_WROS_ORBIT_V1_SITEWALK: u32 = 1441516017;
+export const WIRE_TYPE_WROS_ORBIT_V1_ROBOT: u32 = 1479067729;
+export const WIRE_TYPE_WROS_ORBIT_V1_LISTREQUEST: u32 = 2427319036;
+export const WIRE_TYPE_WROS_ORBIT_V1_SITEWALKS: u32 = 3291363238;
+export const WIRE_TYPE_WROS_ORBIT_V1_ROBOTS: u32 = 3929214342;
+export const WIRE_TYPE_WROS_ORBIT_V1_PAGE: u32 = 3932335088;
 export const CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_ON: i32 = 2;
 export const CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF: i32 = 1;
 export const CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF_CUT_POWER: i32 = 3;
@@ -1538,6 +1592,7 @@ function obsValidUtf8(data: Uint8Array, start: i32, slen: i32, forbidNul: bool):
     return true;
 }
 
+let lastPosition: i32 = 0;
 export function projectBits(data: Uint8Array, fmt: i32, wanted: i32, index: i32): bool {
     const len = data.length;
     if (index < 0) return false;
@@ -1609,6 +1664,7 @@ export function projectBits(data: Uint8Array, fmt: i32, wanted: i32, index: i32)
         }
         if (j == wanted && index < count) {
             val = readWord(data, baseOff + index * fw, fw, big);
+            lastPosition = baseOff + index * fw;
             found = true;
         }
     }
@@ -1620,6 +1676,9 @@ export function projectBits(data: Uint8Array, fmt: i32, wanted: i32, index: i32)
 }
 
 export class ObservationRecord {
+    private wire: Uint8Array | null = null;
+    encodedSize(): i32 { const w = this.wire; return w ? w.length : SAMPLE_STATIC.length; }
+    private positions: StaticArray<i32> = new StaticArray<i32>(3);
     x: f32 = <f32>0.0;
     y: f32 = <f32>0.0;
     z: f32 = <f32>0.0;
@@ -1634,37 +1693,48 @@ export class ObservationRecord {
 
     static decode(data: Uint8Array): ObservationRecord | null {
         const rec = new ObservationRecord();
+        data = data.slice();
+        rec.wire = data;
         if (!projectBits(data, 0, 0, 3)) return null;
+        rec.positions[0] = lastPosition;
         rec.x = reinterpret<f32>(<u32>lastProjectedBits);
         if (!projectBits(data, 0, 0, 4)) return null;
+        rec.positions[1] = lastPosition;
         rec.y = reinterpret<f32>(<u32>lastProjectedBits);
         if (!projectBits(data, 0, 0, 5)) return null;
+        rec.positions[2] = lastPosition;
         rec.z = reinterpret<f32>(<u32>lastProjectedBits);
         return rec;
     }
 
     encode(out: Uint8Array): i32 {
-        if (out.length < SAMPLE_STATIC.length) return -1;
-        for (let i = 0; i < SAMPLE_STATIC.length; ++i) out[i] = unchecked(SAMPLE_STATIC[i]);
+        const frame = this.wire;
+        const size = this.encodedSize();
+        if (out.length < size) return -1;
+        if (frame) out.set(frame!);
+        else for (let i = 0; i < size; ++i) out[i] = unchecked(SAMPLE_STATIC[i]);
+        const at0 = frame ? this.positions[0] : 12;
         { const bw: u64 = <u64>reinterpret<u32>(this.x);
-          out[12] = <u8>((bw >> 0) & 0xff);
-          out[13] = <u8>((bw >> 8) & 0xff);
-          out[14] = <u8>((bw >> 16) & 0xff);
-          out[15] = <u8>((bw >> 24) & 0xff);
+          out[at0 + 0] = <u8>((bw >> 0) & 0xff);
+          out[at0 + 1] = <u8>((bw >> 8) & 0xff);
+          out[at0 + 2] = <u8>((bw >> 16) & 0xff);
+          out[at0 + 3] = <u8>((bw >> 24) & 0xff);
         }
+        const at1 = frame ? this.positions[1] : 16;
         { const bw: u64 = <u64>reinterpret<u32>(this.y);
-          out[16] = <u8>((bw >> 0) & 0xff);
-          out[17] = <u8>((bw >> 8) & 0xff);
-          out[18] = <u8>((bw >> 16) & 0xff);
-          out[19] = <u8>((bw >> 24) & 0xff);
+          out[at1 + 0] = <u8>((bw >> 0) & 0xff);
+          out[at1 + 1] = <u8>((bw >> 8) & 0xff);
+          out[at1 + 2] = <u8>((bw >> 16) & 0xff);
+          out[at1 + 3] = <u8>((bw >> 24) & 0xff);
         }
+        const at2 = frame ? this.positions[2] : 20;
         { const bw: u64 = <u64>reinterpret<u32>(this.z);
-          out[20] = <u8>((bw >> 0) & 0xff);
-          out[21] = <u8>((bw >> 8) & 0xff);
-          out[22] = <u8>((bw >> 16) & 0xff);
-          out[23] = <u8>((bw >> 24) & 0xff);
+          out[at2 + 0] = <u8>((bw >> 0) & 0xff);
+          out[at2 + 1] = <u8>((bw >> 8) & 0xff);
+          out[at2 + 2] = <u8>((bw >> 16) & 0xff);
+          out[at2 + 3] = <u8>((bw >> 24) & 0xff);
         }
-        return SAMPLE_STATIC.length;
+        return size;
     }
 }
 
@@ -1692,10 +1762,17 @@ export class DriverEnvelope {
     }
 }
 
+export class IoResult {
+    status: u32;
+    written: i32;
+    constructor(status: u32, written: i32) { this.status = status; this.written = written; }
+}
+
 export class RobotClient {
     memoryIndex: u32;
     capability: u64;
     lastStatus: u32 = 0;
+    lastWritten: i32 = 0;
 
     constructor(memoryIndex: u32 = 0, capability: u64 = 0) {
         this.memoryIndex = memoryIndex;
@@ -1715,68 +1792,108 @@ export class RobotClient {
         const s = src.length > 0 ? src : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
         const sel: u64 = (<u64>typeId) | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0);
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }
         const st = rawEncode(sel, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>src.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return st == 0 ? this.lastWritten : -(<i32>st);
     }
 
     decodeWire(typeId: u32, rmwBuffer: bool, src: Uint8Array, dst: Uint8Array): i32 {
         const s = src.length > 0 ? src : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
         const sel: u64 = (<u64>typeId) | (rmwBuffer ? RMW_BUFFER_FLAG : 0);
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }
         const st = rawDecode(sel, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>src.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return st == 0 ? this.lastWritten : -(<i32>st);
+    }
+
+    feedbackSubmitIo(req: Uint8Array, dst: Uint8Array): IoResult {
+        const s = req.length > 0 ? req : _dummyBuf;
+        const d = dst.length > 0 ? dst : _dummyBuf;
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        const st = rawFeedbackSubmit(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
+        this.lastStatus = st;
+        this.lastWritten = this.readWritten(_wBuf8);
+        return new IoResult(st, this.lastWritten);
     }
 
     feedbackSubmit(req: Uint8Array, dst: Uint8Array): i32 {
+        const r = this.feedbackSubmitIo(req, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
+    }
+
+    feedbackTakeIo(req: Uint8Array, dst: Uint8Array): IoResult {
         const s = req.length > 0 ? req : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
-        const st = rawFeedbackSubmit(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        const st = rawFeedbackTake(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return new IoResult(st, this.lastWritten);
     }
 
     feedbackTake(req: Uint8Array, dst: Uint8Array): i32 {
+        const r = this.feedbackTakeIo(req, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
+    }
+
+    commandSubmitIo(req: Uint8Array, dst: Uint8Array): IoResult {
         const s = req.length > 0 ? req : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
-        const st = rawFeedbackTake(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        const st = rawCommandSubmit(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return new IoResult(st, this.lastWritten);
     }
 
     commandSubmit(req: Uint8Array, dst: Uint8Array): i32 {
+        const r = this.commandSubmitIo(req, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
+    }
+
+    commandResultIo(req: Uint8Array, dst: Uint8Array): IoResult {
         const s = req.length > 0 ? req : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
-        const st = rawCommandSubmit(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        const st = rawCommandResult(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return new IoResult(st, this.lastWritten);
     }
 
     commandResult(req: Uint8Array, dst: Uint8Array): i32 {
-        const s = req.length > 0 ? req : _dummyBuf;
-        const d = dst.length > 0 ? dst : _dummyBuf;
-        const st = rawCommandResult(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
-        this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        const r = this.commandResultIo(req, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 
     decodeObservation(data: Uint8Array): ObservationRecord | null { return ObservationRecord.decode(data); }
     encodeObservation(rec: ObservationRecord, out: Uint8Array): i32 { return rec.encode(out); }
-    submitCommandSeq(seq: u64, payload: Uint8Array, dst: Uint8Array): i32 {
+    submitCommandSeqIo(seq: u64, payload: Uint8Array, dst: Uint8Array): IoResult {
         const env = new Uint8Array(8 + payload.length);
         const n = DriverEnvelope.encodeCommand(seq, payload, env);
-        if (n <= 0) { this.lastStatus = 22; return -22; }
-        return this.commandSubmit(env, dst);
+        if (n <= 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        return this.commandSubmitIo(env, dst);
+    }
+    submitFeedbackSeqIo(seq: u64, payload: Uint8Array, dst: Uint8Array): IoResult {
+        const env = new Uint8Array(8 + payload.length);
+        const n = DriverEnvelope.encodeCommand(seq, payload, env);
+        if (n <= 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        return this.feedbackSubmitIo(env, dst);
+    }
+    submitCommandSeq(seq: u64, payload: Uint8Array, dst: Uint8Array): i32 {
+        const r = this.submitCommandSeqIo(seq, payload, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
     submitFeedbackSeq(seq: u64, payload: Uint8Array, dst: Uint8Array): i32 {
-        const env = new Uint8Array(8 + payload.length);
-        const n = DriverEnvelope.encodeCommand(seq, payload, env);
-        if (n <= 0) { this.lastStatus = 22; return -22; }
-        return this.feedbackSubmit(env, dst);
+        const r = this.submitFeedbackSeqIo(seq, payload, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
     encodeObservationWire(rec: ObservationRecord, typeId: u32, bigEndian: bool, dst: Uint8Array): i32 {
-        const raw = sampleFrame();
+        const raw = new Uint8Array(rec.encodedSize());
         const n = rec.encode(raw);
         if (n <= 0) { this.lastStatus = 22; return -22; }
         return this.encodeWire(typeId, bigEndian, raw, dst);
@@ -1960,11 +2077,15 @@ export class SpotLeasePowerClient {
     client: RobotClient;
     nextSeq: u64 = 1;
     constructor(client: RobotClient) { this.client = client; }
-    acquireLeaseAndPowerOn(cmd: SpotLeasePowerCmd, dst: Uint8Array): i32 {
+    acquireLeaseAndPowerOnIo(cmd: SpotLeasePowerCmd, dst: Uint8Array): IoResult {
         const wire = new Uint8Array(24);
-        if (cmd.encode(wire) != 24) return -22;
+        if (cmd.encode(wire) != 24) return new IoResult(22, 0);
         const seq = this.nextSeq; this.nextSeq += 1;
-        return this.client.submitCommandSeq(seq, wire, dst);
+        return this.client.submitCommandSeqIo(seq, wire, dst);
+    }
+    acquireLeaseAndPowerOn(cmd: SpotLeasePowerCmd, dst: Uint8Array): i32 {
+        const r = this.acquireLeaseAndPowerOnIo(cmd, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 }
 
@@ -1972,11 +2093,15 @@ export class SpotMobilityCommandClient {
     client: RobotClient;
     nextSeq: u64 = 1;
     constructor(client: RobotClient) { this.client = client; }
-    sendSe2VelocityCommand(cmd: SpotSe2VelocityCmd, dst: Uint8Array): i32 {
+    sendSe2VelocityCommandIo(cmd: SpotSe2VelocityCmd, dst: Uint8Array): IoResult {
         const wire = new Uint8Array(24);
-        if (cmd.encode(wire) != 24) return -22;
+        if (cmd.encode(wire) != 24) return new IoResult(22, 0);
         const seq = this.nextSeq; this.nextSeq += 1;
-        return this.client.submitCommandSeq(seq, wire, dst);
+        return this.client.submitCommandSeqIo(seq, wire, dst);
+    }
+    sendSe2VelocityCommand(cmd: SpotSe2VelocityCmd, dst: Uint8Array): i32 {
+        const r = this.sendSe2VelocityCommandIo(cmd, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 }
 
@@ -1984,11 +2109,15 @@ export class SpotArmGripperClient {
     client: RobotClient;
     nextSeq: u64 = 1;
     constructor(client: RobotClient) { this.client = client; }
-    commandArmClawGripper(cmd: SpotArmClawCmd, dst: Uint8Array): i32 {
+    commandArmClawGripperIo(cmd: SpotArmClawCmd, dst: Uint8Array): IoResult {
         const wire = new Uint8Array(24);
-        if (cmd.encode(wire) != 24) return -22;
+        if (cmd.encode(wire) != 24) return new IoResult(22, 0);
         const seq = this.nextSeq; this.nextSeq += 1;
-        return this.client.submitCommandSeq(seq, wire, dst);
+        return this.client.submitCommandSeqIo(seq, wire, dst);
+    }
+    commandArmClawGripper(cmd: SpotArmClawCmd, dst: Uint8Array): i32 {
+        const r = this.commandArmClawGripperIo(cmd, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 }
 
@@ -1996,11 +2125,15 @@ export class SpotStateMetricsClient {
     client: RobotClient;
     nextSeq: u64 = 1;
     constructor(client: RobotClient) { this.client = client; }
-    pollRobotStateAndCloud(cmd: SpotMetricsTelemetry, dst: Uint8Array): i32 {
+    pollRobotStateAndCloudIo(cmd: SpotMetricsTelemetry, dst: Uint8Array): IoResult {
         const wire = new Uint8Array(24);
-        if (cmd.encode(wire) != 24) return -22;
+        if (cmd.encode(wire) != 24) return new IoResult(22, 0);
         const seq = this.nextSeq; this.nextSeq += 1;
-        return this.client.submitFeedbackSeq(seq, wire, dst);
+        return this.client.submitFeedbackSeqIo(seq, wire, dst);
+    }
+    pollRobotStateAndCloud(cmd: SpotMetricsTelemetry, dst: Uint8Array): i32 {
+        const r = this.pollRobotStateAndCloudIo(cmd, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 }
 

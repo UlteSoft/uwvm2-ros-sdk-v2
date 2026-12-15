@@ -34,7 +34,7 @@ proc validUtf8(b: openArray[byte], start, slen: int, forbidNul: bool): bool =
       i += 4
     else: return false
   return true
-proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64): bool =
+proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64, position: ptr int = nil): bool =
   if index < 0: return false
   let cdr = (fmt == 1) or (fmt == 3 and data.len != 32)
   var big = (fmt == 2)
@@ -102,20 +102,21 @@ proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64
         if data[baseOff + k] > 1: return false
     if j == wanted and index < count:
       val = word(data, baseOff + index * fw, fw, big); found = true
+      if position != nil: position[] = baseOff + index * fw
   let left = bodyLen - off
   let expTail = (4 - (off and 3)) and 3
   if not found or left != tail or (tail != 0 and tail != expTail): return false
   resOut = val; return true
 const sampleFrame* = [0x00'u8, 0x01'u8, 0x00'u8, 0x00'u8, 0xfe'u8, 0xff'u8, 0xff'u8, 0xff'u8, 0x00'u8, 0xa3'u8, 0xe1'u8, 0x11'u8]
-proc read_sec*(data: openArray[byte], outVal: var int32): bool =
+proc read_sec*(data: openArray[byte], outVal: var int32, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 1, 0, 0, bits): return false
+  if not project(data, 1, 0, 0, bits, position): return false
   outVal = cast[int32](bits)
   return true
-proc read_nanosec*(data: openArray[byte], outVal: var uint32): bool =
+proc read_nanosec*(data: openArray[byte], outVal: var uint32, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 1, 1, 0, bits): return false
+  if not project(data, 1, 1, 0, bits, position): return false
   outVal = cast[uint32](bits)
   return true

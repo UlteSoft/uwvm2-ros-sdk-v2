@@ -94,21 +94,25 @@
 
 @interface UWRIsaacSimTimelineClient : UWRObject
 + (uint32_t)setSimulationTimelineDefault:(uint64_t)capability;
++ (uint32_t)setSimulationTimeline:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRIsaacSimArticulationClient : UWRObject
 + (uint32_t)commandArticulationJointsDefault:(uint64_t)capability;
++ (uint32_t)commandArticulationJoints:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRIsaacSimSensorCaptureClient : UWRObject
 + (uint32_t)configureRtxSensorRigDefault:(uint64_t)capability;
++ (uint32_t)configureRtxSensorRig:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRIsaacSimPhysicsTelemetryClient : UWRObject
 + (uint32_t)decodeSimClockTelemetryDefault:(uint64_t)capability;
++ (uint32_t)decodeSimClockTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -132,6 +136,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_isaac_sim_isaac_sim_timeline_client_set_simulation_timeline(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)setSimulationTimeline:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_isaac_sim_client_t c = uwrosv2_nvidia_isaac_sim_client_init(0u, capability);
+    uwrosv2_nvidia_isaac_sim_isaac_sim_timeline_client_t sub = uwrosv2_nvidia_isaac_sim_isaac_sim_timeline_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_isaac_sim_isaac_sim_step_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_isaac_sim_isaac_sim_timeline_client_set_simulation_timeline(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_nvidia_isaac_sim_isaac_sim_step_mode_cmd_t s = uwrosv2_nvidia_isaac_sim_isaac_sim_step_mode_cmd_sample(); uwrosv2_nvidia_isaac_sim_isaac_sim_step_mode_cmd_t d;
     uint8_t w[24];
@@ -150,6 +163,15 @@
     uwrosv2_nvidia_isaac_sim_isaac_sim_articulation_cmd_t rec = uwrosv2_nvidia_isaac_sim_isaac_sim_articulation_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_isaac_sim_isaac_sim_articulation_client_command_articulation_joints(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)commandArticulationJoints:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_isaac_sim_client_t c = uwrosv2_nvidia_isaac_sim_client_init(0u, capability);
+    uwrosv2_nvidia_isaac_sim_isaac_sim_articulation_client_t sub = uwrosv2_nvidia_isaac_sim_isaac_sim_articulation_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_isaac_sim_isaac_sim_articulation_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_isaac_sim_isaac_sim_articulation_client_command_articulation_joints(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_nvidia_isaac_sim_isaac_sim_articulation_cmd_t s = uwrosv2_nvidia_isaac_sim_isaac_sim_articulation_cmd_sample(); uwrosv2_nvidia_isaac_sim_isaac_sim_articulation_cmd_t d;
@@ -170,6 +192,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_isaac_sim_isaac_sim_sensor_capture_client_configure_rtx_sensor_rig(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)configureRtxSensorRig:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_isaac_sim_client_t c = uwrosv2_nvidia_isaac_sim_client_init(0u, capability);
+    uwrosv2_nvidia_isaac_sim_isaac_sim_sensor_capture_client_t sub = uwrosv2_nvidia_isaac_sim_isaac_sim_sensor_capture_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_isaac_sim_isaac_sim_sensor_rig_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_isaac_sim_isaac_sim_sensor_capture_client_configure_rtx_sensor_rig(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_nvidia_isaac_sim_isaac_sim_sensor_rig_cmd_t s = uwrosv2_nvidia_isaac_sim_isaac_sim_sensor_rig_cmd_sample(); uwrosv2_nvidia_isaac_sim_isaac_sim_sensor_rig_cmd_t d;
     uint8_t w[24];
@@ -188,6 +219,15 @@
     uwrosv2_nvidia_isaac_sim_isaac_sim_physics_telemetry_t rec = uwrosv2_nvidia_isaac_sim_isaac_sim_physics_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_isaac_sim_isaac_sim_physics_telemetry_client_decode_sim_clock_telemetry(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeSimClockTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_isaac_sim_client_t c = uwrosv2_nvidia_isaac_sim_client_init(0u, capability);
+    uwrosv2_nvidia_isaac_sim_isaac_sim_physics_telemetry_client_t sub = uwrosv2_nvidia_isaac_sim_isaac_sim_physics_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_isaac_sim_isaac_sim_physics_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_isaac_sim_isaac_sim_physics_telemetry_client_decode_sim_clock_telemetry(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_nvidia_isaac_sim_isaac_sim_physics_telemetry_t s = uwrosv2_nvidia_isaac_sim_isaac_sim_physics_telemetry_sample(); uwrosv2_nvidia_isaac_sim_isaac_sim_physics_telemetry_t d;

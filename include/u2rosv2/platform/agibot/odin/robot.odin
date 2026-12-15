@@ -443,6 +443,9 @@ foreign plat_ext {
 }
 
 ObservationRecord :: struct {
+    wire: [2048]u8,
+    positions: [4]int,
+    wire_len: int,
     position: f64,
     velocity: f64,
     effort: f64,
@@ -460,54 +463,85 @@ observation_sample :: proc() -> ObservationRecord {
 
 observation_decode :: proc(data: []u8) -> (ObservationRecord, bool) {
     rec: ObservationRecord
-    v_position, ok_position := read_position(data)
+    if len(data) > len(rec.wire) do return rec, false
+    rec.wire_len = copy(rec.wire[:], data)
+    v_position, ok_position := read_position(data, &rec.positions[0])
     if !ok_position do return rec, false
     rec.position = v_position
-    v_velocity, ok_velocity := read_velocity(data)
+    v_velocity, ok_velocity := read_velocity(data, &rec.positions[1])
     if !ok_velocity do return rec, false
     rec.velocity = v_velocity
-    v_effort, ok_effort := read_effort(data)
+    v_effort, ok_effort := read_effort(data, &rec.positions[2])
     if !ok_effort do return rec, false
     rec.effort = v_effort
-    v_error_code, ok_error_code := read_error_code(data)
+    v_error_code, ok_error_code := read_error_code(data, &rec.positions[3])
     if !ok_error_code do return rec, false
     rec.error_code = v_error_code
     return rec, true
 }
 
 observation_encode :: proc(rec: ObservationRecord, out: []u8) -> (int, bool) {
-    if len(out) < len(SAMPLE_FRAME) do return 0, false
-    for i := 0; i < len(SAMPLE_FRAME); i += 1 do out[i] = SAMPLE_FRAME[i]
+    size := rec.wire_len if rec.wire_len != 0 else len(SAMPLE_FRAME)
+    if size < 0 || size > len(rec.wire) || len(out) < size do return 0, false
+    for i in 0..<size do out[i] = rec.wire[i] if rec.wire_len != 0 else SAMPLE_FRAME[i]
+    at0 := rec.positions[0] if rec.wire_len != 0 else 20
+    if at0 < 0 || at0 > size - 8 do return 0, false
     b_position := transmute(u64)rec.position
-    out[20] = u8((b_position >> uint(0)) & 0xff)
-    out[21] = u8((b_position >> uint(8)) & 0xff)
-    out[22] = u8((b_position >> uint(16)) & 0xff)
-    out[23] = u8((b_position >> uint(24)) & 0xff)
-    out[24] = u8((b_position >> uint(32)) & 0xff)
-    out[25] = u8((b_position >> uint(40)) & 0xff)
-    out[26] = u8((b_position >> uint(48)) & 0xff)
-    out[27] = u8((b_position >> uint(56)) & 0xff)
+    out[at0 + 0] = u8((b_position >> uint(0)) & 0xff)
+    out[at0 + 1] = u8((b_position >> uint(8)) & 0xff)
+    out[at0 + 2] = u8((b_position >> uint(16)) & 0xff)
+    out[at0 + 3] = u8((b_position >> uint(24)) & 0xff)
+    out[at0 + 4] = u8((b_position >> uint(32)) & 0xff)
+    out[at0 + 5] = u8((b_position >> uint(40)) & 0xff)
+    out[at0 + 6] = u8((b_position >> uint(48)) & 0xff)
+    out[at0 + 7] = u8((b_position >> uint(56)) & 0xff)
+    if out[1] == 0 {
+        for k in 0..<4 {
+            out[at0+k], out[at0+7-k] = out[at0+7-k], out[at0+k]
+        }
+    }
+    at1 := rec.positions[1] if rec.wire_len != 0 else 28
+    if at1 < 0 || at1 > size - 8 do return 0, false
     b_velocity := transmute(u64)rec.velocity
-    out[28] = u8((b_velocity >> uint(0)) & 0xff)
-    out[29] = u8((b_velocity >> uint(8)) & 0xff)
-    out[30] = u8((b_velocity >> uint(16)) & 0xff)
-    out[31] = u8((b_velocity >> uint(24)) & 0xff)
-    out[32] = u8((b_velocity >> uint(32)) & 0xff)
-    out[33] = u8((b_velocity >> uint(40)) & 0xff)
-    out[34] = u8((b_velocity >> uint(48)) & 0xff)
-    out[35] = u8((b_velocity >> uint(56)) & 0xff)
+    out[at1 + 0] = u8((b_velocity >> uint(0)) & 0xff)
+    out[at1 + 1] = u8((b_velocity >> uint(8)) & 0xff)
+    out[at1 + 2] = u8((b_velocity >> uint(16)) & 0xff)
+    out[at1 + 3] = u8((b_velocity >> uint(24)) & 0xff)
+    out[at1 + 4] = u8((b_velocity >> uint(32)) & 0xff)
+    out[at1 + 5] = u8((b_velocity >> uint(40)) & 0xff)
+    out[at1 + 6] = u8((b_velocity >> uint(48)) & 0xff)
+    out[at1 + 7] = u8((b_velocity >> uint(56)) & 0xff)
+    if out[1] == 0 {
+        for k in 0..<4 {
+            out[at1+k], out[at1+7-k] = out[at1+7-k], out[at1+k]
+        }
+    }
+    at2 := rec.positions[2] if rec.wire_len != 0 else 36
+    if at2 < 0 || at2 > size - 8 do return 0, false
     b_effort := transmute(u64)rec.effort
-    out[36] = u8((b_effort >> uint(0)) & 0xff)
-    out[37] = u8((b_effort >> uint(8)) & 0xff)
-    out[38] = u8((b_effort >> uint(16)) & 0xff)
-    out[39] = u8((b_effort >> uint(24)) & 0xff)
-    out[40] = u8((b_effort >> uint(32)) & 0xff)
-    out[41] = u8((b_effort >> uint(40)) & 0xff)
-    out[42] = u8((b_effort >> uint(48)) & 0xff)
-    out[43] = u8((b_effort >> uint(56)) & 0xff)
-    out[44] = u8((u64(rec.error_code) >> uint(0)) & 0xff)
-    out[45] = u8((u64(rec.error_code) >> uint(8)) & 0xff)
-    return len(SAMPLE_FRAME), true
+    out[at2 + 0] = u8((b_effort >> uint(0)) & 0xff)
+    out[at2 + 1] = u8((b_effort >> uint(8)) & 0xff)
+    out[at2 + 2] = u8((b_effort >> uint(16)) & 0xff)
+    out[at2 + 3] = u8((b_effort >> uint(24)) & 0xff)
+    out[at2 + 4] = u8((b_effort >> uint(32)) & 0xff)
+    out[at2 + 5] = u8((b_effort >> uint(40)) & 0xff)
+    out[at2 + 6] = u8((b_effort >> uint(48)) & 0xff)
+    out[at2 + 7] = u8((b_effort >> uint(56)) & 0xff)
+    if out[1] == 0 {
+        for k in 0..<4 {
+            out[at2+k], out[at2+7-k] = out[at2+7-k], out[at2+k]
+        }
+    }
+    at3 := rec.positions[3] if rec.wire_len != 0 else 44
+    if at3 < 0 || at3 > size - 2 do return 0, false
+    out[at3 + 0] = u8((u64(rec.error_code) >> uint(0)) & 0xff)
+    out[at3 + 1] = u8((u64(rec.error_code) >> uint(8)) & 0xff)
+    if out[1] == 0 {
+        for k in 0..<1 {
+            out[at3+k], out[at3+1-k] = out[at3+1-k], out[at3+k]
+        }
+    }
+    return size, true
 }
 
 driver_encode_command :: proc(sequence: u64, payload: []u8, out: []u8) -> (int, bool) {
@@ -547,6 +581,7 @@ client_encode_wire :: proc(c: RobotClient, type_id: u32, big_endian: bool, src: 
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
     sel := u64(type_id) | (BIG_ENDIAN_CDR_FLAG if big_endian else u64(0))
+    if c.memory_index != 0 do return 0, 22
     st := host_encode(sel, c.memory_index, sp, u64(len(src)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -557,6 +592,7 @@ client_decode_wire :: proc(c: RobotClient, type_id: u32, rmw_buffer: bool, src: 
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
     sel := u64(type_id) | (RMW_BUFFER_FLAG if rmw_buffer else u64(0))
+    if c.memory_index != 0 do return 0, 22
     st := host_decode(sel, c.memory_index, sp, u64(len(src)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -566,6 +602,7 @@ client_feedback_submit :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u3
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_feedback_submit(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -575,6 +612,7 @@ client_feedback_take :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u32)
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_feedback_take(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -584,6 +622,7 @@ client_command_submit :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u32
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_command_submit(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -593,6 +632,7 @@ client_command_result :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u32
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_command_result(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -612,7 +652,7 @@ client_submit_feedback_seq :: proc(c: RobotClient, seq: u64, payload: []u8, dst:
 }
 
 client_encode_observation_wire :: proc(c: RobotClient, rec: ObservationRecord, type_id: u32, big_endian: bool, dst: []u8) -> (int, u32) {
-    raw: [len(SAMPLE_FRAME)]u8
+    raw: [2048]u8
     n, ok := observation_encode(rec, raw[:])
     if !ok do return 0, 22
     return client_encode_wire(c, type_id, big_endian, raw[:n], dst)

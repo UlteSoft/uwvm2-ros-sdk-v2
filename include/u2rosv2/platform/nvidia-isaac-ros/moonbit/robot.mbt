@@ -283,6 +283,13 @@ pub fn NitrosGraphLifecycleClient::activate_nitros_pipeline(self : NitrosGraphLi
     }
   }
 }
+pub fn NitrosGraphLifecycleClient::activate_nitros_pipeline_submit(self : NitrosGraphLifecycleClient, cmd : NitrosGraphConfigCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.activate_nitros_pipeline(cmd) {
+    None => (22, [])
+    Some(req) => transport("nvidia_isaac_ros.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct VisualSlamTrackingClient {
   mut next_seq : UInt64
@@ -296,6 +303,13 @@ pub fn VisualSlamTrackingClient::run_visual_slam_reset(self : VisualSlamTracking
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn VisualSlamTrackingClient::run_visual_slam_reset_submit(self : VisualSlamTrackingClient, cmd : VisualSlamPoseQueryCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.run_visual_slam_reset(cmd) {
+    None => (22, [])
+    Some(req) => transport("nvidia_isaac_ros.command.submit", capability, memory_index, req)
   }
 }
 
@@ -313,6 +327,13 @@ pub fn NvbloxReconstructionClient::update_nvblox_esdf_slice(self : NvbloxReconst
     }
   }
 }
+pub fn NvbloxReconstructionClient::update_nvblox_esdf_slice_submit(self : NvbloxReconstructionClient, cmd : NvbloxMeshSliceCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.update_nvblox_esdf_slice(cmd) {
+    None => (22, [])
+    Some(req) => transport("nvidia_isaac_ros.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct NitrosPerfTelemetryClient {
   mut next_seq : UInt64
@@ -326,6 +347,13 @@ pub fn NitrosPerfTelemetryClient::decode_tensor_and_slam_metrics(self : NitrosPe
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn NitrosPerfTelemetryClient::decode_tensor_and_slam_metrics_submit(self : NitrosPerfTelemetryClient, cmd : NitrosPerfTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_tensor_and_slam_metrics(cmd) {
+    None => (22, [])
+    Some(req) => transport("nvidia_isaac_ros.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -449,3 +477,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

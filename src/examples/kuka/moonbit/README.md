@@ -1,15 +1,17 @@
 # `kuka` / `moonbit` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `kuka` (`kuka`)
 - **Vendor Domain SDK / Protocol**: `KUKA LBR iiwa FRI + RSI + KSS Driver SDK` (`FRI UDP 1kHz + RSI XML + ROS2`, `7` DOF @ `1000` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.kuka.v1` (`v131072` / profile `1645821729`)
 - **Profiles**: `eac-head@2.0.0` (`1769215551`), `eac@1.3.0` (`2434008114`), `eac@1.3.1` (`2450785733`), `eac@1.4.0` (`2722190991`), `eac@1.4.1` (`2705413372`), `eac@2.0.0` (`4204571414`) ...
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`67` registered wire types)
-- **Official API 100% Parity**: `67` official records, `76` official constants, `3575` routes, `0` RT ops, `24` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `67` official records, `76` official constants, `3575` routes, `0` RT ops, `24` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=7 nv=7 nu=7`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `kuka_driver_interfaces/KssStatus` (fields: `cycle_time` (`u8`), `drives_powered` (`bool`), `guard_stop` (`bool`), `operation_mode` (`u8`))

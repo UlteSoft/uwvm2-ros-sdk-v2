@@ -6,14 +6,16 @@ proc abi*(): uint32 = wr_abi()
 proc close*(id: uint64): uint32 = wr_capability_close(id)
 proc open*(aliasBytes: openArray[uint8], memory: uint32 = 0'u32): tuple[status: uint32, cap: uint64] =
   var dummy: array[1, uint8] = [0'u8]
-  var out: uint64 = 0'u64
+  var openedCap: uint64 = 0'u64
   let ap = if aliasBytes.len > 0: cast[uint64](unsafeAddr aliasBytes[0]) else: cast[uint64](addr dummy[0])
-  let st = wr_capability_open(memory, ap, uint64(aliasBytes.len), cast[uint64](addr out))
-  (st, out)
+  if memory != 0: return (22'u32, 0'u64)
+  let st = wr_capability_open(memory, ap, uint64(aliasBytes.len), cast[uint64](addr openedCap))
+  (st, openedCap)
 proc revokeRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
   var dummy: array[1, uint8] = [0'u8]
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_capability_revoke(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))

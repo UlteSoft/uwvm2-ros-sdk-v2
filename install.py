@@ -268,6 +268,11 @@ def main():
                         help="install prebuilt packages (default), plan a selection, list it, or rebuild from source")
     parser.add_argument("--commit", help="pin a full Git commit (default: resolve main once)")
     parser.add_argument("--language", help="language ID from the selected revision (see list), for example c, cpp, rust, go, tinygo, py (python) or wat")
+    parser.add_argument("--deployment-vm", type=Path,
+                        help="use this reviewed target ELF in the deployment kit only, with --deployment-sha256")
+    parser.add_argument("--deployment-sha256", help="expected digest of the reviewed target ELF")
+    parser.add_argument("--deployment-host", metavar="LINUX-ABI",
+                        help="install the local prebuilt compiler with a separate pinned deployment VM for this Linux ABI")
     parser.add_argument("--platform", default="generic", help="platform ID from the selected revision (see list)")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--mode", choices=("binary", "source", "bindings"),
@@ -279,6 +284,17 @@ def main():
     parser.add_argument("--rust-bin", type=Path, help="use the pinned official host toolchain bin directory for a Rust or WAT rebuild")
     parser.add_argument("--jobs", type=int, metavar="N", help="parallel jobs for source rebuilds")
     args = parser.parse_args()
+    if (args.deployment_vm is not None or args.deployment_sha256 is not None) and not (
+            args.deployment_host and args.deployment_vm and args.deployment_sha256):
+        parser.error("--deployment-vm, --deployment-sha256 and --deployment-host must be supplied together")
+    if args.deployment_host and (args.action not in ("plan", "install") or
+                                 args.mode not in (None, "binary") or args.no_mte or
+                                 args.bootstrap or args.rust_bin):
+        parser.error("--deployment-host requires a precompiled binary plan or installation")
+    if args.deployment_vm is not None:
+        supplied = args.deployment_vm.expanduser()
+        if supplied.is_symlink() or not supplied.is_file() or not re.fullmatch("[a-f0-9]{64}", args.deployment_sha256):
+            parser.error("expected a regular VM ELF and a lowercase SHA-256")
     if args.action == "install" and args.mode == "source":
         parser.error("install only installs prebuilt inputs; use the rebuild action for a source build")
     if args.action == "rebuild" and args.mode not in (None, "source"):
@@ -309,7 +325,7 @@ def main():
         # A stage that predates this protocol must reject the request before installation.
         if args.action in ("install", "plan") and args.mode != "source":
             command.append("--prebuilt-only")
-        for key in ("language", "mode", "bootstrap", "rust_bin", "jobs"):
+        for key in ("language", "mode", "bootstrap", "rust_bin", "jobs", "deployment_host", "deployment_vm", "deployment_sha256"):
             value = getattr(args, key)
             if value is not None:
                 if isinstance(value, Path):

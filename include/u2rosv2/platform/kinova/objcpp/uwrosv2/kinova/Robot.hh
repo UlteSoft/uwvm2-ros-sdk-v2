@@ -84,21 +84,25 @@
 
 @interface UWRKortexBaseConfigClientCpp : UWRObject
 + (uint32_t)configureServoingAndFaultsDefault:(uint64_t)capability;
++ (uint32_t)configureServoingAndFaults:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRKortexBaseCyclicClientCpp : UWRObject
 + (uint32_t)refreshCyclicActuatorCmdDefault:(uint64_t)capability;
++ (uint32_t)refreshCyclicActuatorCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRKortexGripperClientCpp : UWRObject
 + (uint32_t)sendGripperCommandDefault:(uint64_t)capability;
++ (uint32_t)sendGripperCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRKortexFeedbackTelemetryClientCpp : UWRObject
 + (uint32_t)decodeActuatorCyclicFeedbackDefault:(uint64_t)capability;
++ (uint32_t)decodeActuatorCyclicFeedback:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -118,6 +122,20 @@
     uwrosv2::kinova::KortexServoingModeCmd cmd = uwrosv2::kinova::KortexServoingModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.configure_servoing_and_faults(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)configureServoingAndFaults:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::kinova::RobotClient c(0u, capability);
+    uwrosv2::kinova::KortexServoingModeCmd cmd = uwrosv2::kinova::KortexServoingModeCmd::sample();
+    cmd.servoing_mode_code = f5[0];
+    cmd.ctrl_mode_code = f5[1];
+    cmd.clear_faults_bit = f5[2];
+    cmd.brake_engage_bit = f5[3];
+    cmd.session_id = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::kinova::KortexServoingModeCmd s = uwrosv2::kinova::KortexServoingModeCmd::sample();
@@ -139,6 +157,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.refresh_cyclic_actuator_cmd(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)refreshCyclicActuatorCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::kinova::RobotClient c(0u, capability);
+    uwrosv2::kinova::KortexCyclicActuatorCmd cmd = uwrosv2::kinova::KortexCyclicActuatorCmd::sample();
+    cmd.actuator_idx = f5[0];
+    cmd.cmd_flags = f5[1];
+    cmd.position_mdeg = f5[2];
+    cmd.velocity_mdeg_s = f5[3];
+    cmd.torque_mnm = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::kinova::KortexCyclicActuatorCmd s = uwrosv2::kinova::KortexCyclicActuatorCmd::sample();
     uwrosv2::kinova::KortexCyclicActuatorCmd d;
@@ -159,6 +191,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_gripper_command(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendGripperCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::kinova::RobotClient c(0u, capability);
+    uwrosv2::kinova::KortexGripperFingerCmd cmd = uwrosv2::kinova::KortexGripperFingerCmd::sample();
+    cmd.gripper_mode_code = f5[0];
+    cmd.finger_id = f5[1];
+    cmd.position_permille = f5[2];
+    cmd.speed_permille = f5[3];
+    cmd.force_permille = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::kinova::KortexGripperFingerCmd s = uwrosv2::kinova::KortexGripperFingerCmd::sample();
     uwrosv2::kinova::KortexGripperFingerCmd d;
@@ -178,6 +224,20 @@
     uwrosv2::kinova::KortexCyclicTelemetry cmd = uwrosv2::kinova::KortexCyclicTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_actuator_cyclic_feedback(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeActuatorCyclicFeedback:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::kinova::RobotClient c(0u, capability);
+    uwrosv2::kinova::KortexCyclicTelemetry cmd = uwrosv2::kinova::KortexCyclicTelemetry::sample();
+    cmd.arm_state_code = f5[0];
+    cmd.bus_voltage_mv = f5[1];
+    cmd.actuator_pos_mdeg = f5[2];
+    cmd.motor_current_ma = f5[3];
+    cmd.fault_bank_a = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::kinova::KortexCyclicTelemetry s = uwrosv2::kinova::KortexCyclicTelemetry::sample();

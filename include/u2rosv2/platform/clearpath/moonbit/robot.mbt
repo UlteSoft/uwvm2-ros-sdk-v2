@@ -696,6 +696,13 @@ pub fn ClearpathPlatformModeClient::configure_safety_and_drive_mode(self : Clear
     }
   }
 }
+pub fn ClearpathPlatformModeClient::configure_safety_and_drive_mode_submit(self : ClearpathPlatformModeClient, cmd : ClearpathPlatformModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.configure_safety_and_drive_mode(cmd) {
+    None => (22, [])
+    Some(req) => transport("clearpath.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct ClearpathDriveMotionClient {
   mut next_seq : UInt64
@@ -709,6 +716,13 @@ pub fn ClearpathDriveMotionClient::publish_velocity_twist(self : ClearpathDriveM
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn ClearpathDriveMotionClient::publish_velocity_twist_submit(self : ClearpathDriveMotionClient, cmd : ClearpathCmdVelDriveCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.publish_velocity_twist(cmd) {
+    None => (22, [])
+    Some(req) => transport("clearpath.command.submit", capability, memory_index, req)
   }
 }
 
@@ -726,6 +740,13 @@ pub fn ClearpathDockLightingClient::trigger_dock_and_lights(self : ClearpathDock
     }
   }
 }
+pub fn ClearpathDockLightingClient::trigger_dock_and_lights_submit(self : ClearpathDockLightingClient, cmd : ClearpathDockLightCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.trigger_dock_and_lights(cmd) {
+    None => (22, [])
+    Some(req) => transport("clearpath.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct ClearpathBmsTelemetryClient {
   mut next_seq : UInt64
@@ -739,6 +760,13 @@ pub fn ClearpathBmsTelemetryClient::decode_dock_and_battery(self : ClearpathBmsT
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn ClearpathBmsTelemetryClient::decode_dock_and_battery_submit(self : ClearpathBmsTelemetryClient, cmd : ClearpathBmsTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_dock_and_battery(cmd) {
+    None => (22, [])
+    Some(req) => transport("clearpath.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -861,3 +889,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

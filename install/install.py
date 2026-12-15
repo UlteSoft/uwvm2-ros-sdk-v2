@@ -6,6 +6,7 @@ from functools import lru_cache
 import http.client
 import json
 import lzma
+import mmap
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -30,7 +31,7 @@ DEFERRED = ("as", "js", "py", "typescript", "zig")
 ALIASES = {"objective-c": "objc", "objective-c++": "objcpp", "wroc": "objc", "wrocxx": "objcpp", "python": "py", "c++": "cpp", "rs": "rust", "tinygo": "go", "wrgo": "go", "wrwat": "wat", "wrzig": "zig", "assemblyscript": "as", "javascript": "js", "ts": "typescript"}
 PLATFORMS = tuple("""generic abb agibot agilex booster boston_dynamics clearpath deep_robotics dobot
 doosan elephant fanuc flexiv fourier franka hello_robot kinova kuka leju limx nvidia nvidia-groot
-nvidia-isaac-ros nvidia-isaac-sim pal realman robotis ros ros1 ros2 trossen ubtech ufactory
+nvidia-isaac-ros nvidia-isaac-sim pal realman robot_state robotis ros ros1 ros2 trossen ubtech ufactory
 unitree universal_robots wasi yaskawa""".split())
 COMMANDS = {"c": "wrc", "cpp": "wrcc", "objc": "wroc", "objcpp": "wrocxx", "rust": "wrrs", "go": "wrgo", "wat": "wrwat",
             "java": "wrjava"}
@@ -49,6 +50,30 @@ INTERPRETERS = {
     "r": ("src/runtimes/r", "R.wasm", "project.py", "upstream/VERSION"),
     "perl": ("src/runtimes/perl", "perl.wasm", "project.py", "upstream/patchlevel.h"),
     "ruby": ("src/runtimes/mruby", "mruby.wasm", "ruby_project.py", "upstream/include/mruby.h"),
+}
+# Language sources that can be installed without a host compiler or guest
+# runtime. The selected language and platform paths must exist in this tree.
+BINDING_LANGUAGES = frozenset((*LANGUAGES, *INTERPRETERS, *DOTNET_COMMANDS,
+                              "ada", "d", "fortran", "kotlin", "moonbit", "nim",
+                              "odin", "pascal", "swift", "zig"))
+STATE_BINDINGS = tuple(sorted(BINDING_LANGUAGES))
+STATE_PROJECTIONS = BINDING_LANGUAGES.difference(CFAMILY, {"py", "rust"})
+# Only clients implemented directly against VM imports belong to this set.
+# The remaining languages link the scalar session ABI, or use its exports.
+STATE_DIRECT = (*CFAMILY, "rust")
+STATE_BRIDGES = BINDING_LANGUAGES.difference(STATE_DIRECT)
+STATE_LINKED = frozenset((*CFAMILY, "pascal", "java", "kotlin", "rust", "ada", "moonbit", "swift", *DOTNET_COMMANDS))
+STATE_GUEST_FILES = {
+    "ada": ("wros_guest.ads",), "as": ("guest.ts",), "cl": ("guest.lisp", "embedded.c"),
+    "csharp": ("Guest.cs",), "d": ("wros_guest.d",), "fortran": ("wros_guest.f90",),
+    "fsharp": ("Guest.fs",), "go": ("guest/session.go", "guest/session_wasm.go", "go.mod"),
+    "java": ("Guest.java",), "js": ("guest.mjs", "guest.d.mts", "quickjs.h"), "kotlin": ("Guest.kt",),
+    "lua": ("guest.c",), "moonbit": ("guest.mbt",), "nim": ("wros_guest.nim",),
+    "odin": ("session.odin",), "pascal": ("wros_guest.pas", "wros_platform_c.c", "wros_platform.inc"), "perl": ("guest.c", "WrosGuest.pm"),
+    "php": ("guest.c",), "py": ("guest.c",), "r": ("guest.c", "guest.R", "startup.c"), "ruby": ("guest.c",),
+    "swift": ("Guest.swift", "module.modulemap"), "tcl": ("guest.c",),
+    "typescript": ("guest.mts",), "visual-basic": ("Guest.vb",),
+    "wat": ("render.py",), "zig": ("session.zig",),
 }
 VM_TARGET = "document/qualification/runtime-qualification.json"
 HOST_TOOLS = {"xmake": "https://github.com/xmake-io/xmake", "uwvm2-ros": "https://github.com/UlteSoft/uwvm2-ros"}
@@ -78,7 +103,12 @@ def safe_path(name):
 
 def digest(path):
     with path.open("rb") as src:
-        return hashlib.file_digest(src, "sha256").hexdigest()
+        if hasattr(hashlib, "file_digest"):
+            return hashlib.file_digest(src, "sha256").hexdigest()
+        checksum = hashlib.sha256()
+        for block in iter(lambda: src.read(CHUNK), b""):
+            checksum.update(block)
+        return checksum.hexdigest()
 
 
 def manifest_file(path, size, expected):
@@ -811,6 +841,24 @@ def selection(args):
     for name, command in DOTNET_COMMANDS.items():
         dotnet_aliases.update({command: name, command.removesuffix(".py"): name})
     language = dotnet_aliases.get(language, language)
+    if args.platform == "robot_state" and args.mode == "binary" and language != "rust":
+        canonical, mode = selection(argparse.Namespace(**(vars(args) | {"platform": "generic"})))
+        if canonical not in STATE_LINKED or mode != "binary":
+            raise ValueError("this robot_state client requires a separate bridge build with --mode bindings")
+        return canonical, mode
+    state_sources = args.platform == "robot_state" and language not in ("rust", "wrrs", "wrrs.py")
+    if state_sources or (args.mode == "bindings" and args.platform != "robot_state"):
+        if args.mode not in (None, "bindings"):
+            raise ValueError("robot_state sources require --mode bindings or a separate --deployment-host compiler")
+        aliases = {"kt": "kotlin", "pascaliso": "pascal", "wrkt": "kotlin",
+                   "wrts": "typescript", "wrpascaliso": "pascal", "wrf": "fortran"}
+        aliases.update({f"wr{name}": name for name in BINDING_LANGUAGES})
+        language = aliases.get(language.removesuffix(".py"), language)
+        if (language not in BINDING_LANGUAGES or args.platform not in PLATFORMS
+                or (args.no_mte and language != "rust") or args.bootstrap or args.rust_bin
+                or args.action == "rebuild"):
+            raise ValueError("select an existing language and platform for a bindings-only install")
+        return language, "bindings"
     if language in ("as", "wras", "wras.py"):
         language = "as"
         if args.mode != "bindings":
@@ -904,6 +952,12 @@ def selection(args):
     if language == "go" and mode == "source":
         raise ValueError("use the Go and TinyGo source recipes in src/compilers/go and src/compilers/tinygo")
     if language == "rust":
+        if args.platform == "robot_state" and mode == "bindings":
+            if args.no_mte or args.bootstrap or args.rust_bin or args.action == "rebuild":
+                raise ValueError("robot_state Rust bindings require an external wrrs toolchain")
+            return language, mode
+        if args.platform == "robot_state" and args.no_mte:
+            raise ValueError("robot_state uses the wrrs toolchain for its indexed guest memory")
         if args.no_mte:
             if args.mode not in (None, "bindings") or args.action == "rebuild":
                 raise ValueError("--no-mte at install time selects the upstream Rust bindings mode")
@@ -931,14 +985,19 @@ def selection(args):
 
 
 def binding_roots(platform_name, language):
-    roots = [f"{INCLUDE}/universal/{LANGUAGES[language]}"]
+    if language not in BINDING_LANGUAGES or platform_name not in PLATFORMS:
+        raise ValueError("unknown binding language or platform")
+    directory = LANGUAGES.get(language, language)
+    roots = [f"{INCLUDE}/universal/{directory}"]
     if language in ("objc", "objcpp"):
         roots.append(f"{INCLUDE}/universal/c")
         if language == "objcpp":
             roots.extend((f"{INCLUDE}/universal/c++", f"{INCLUDE}/universal/objcpp"))
     if platform_name == "generic":
         return roots
-    roots.append(f"{INCLUDE}/platform/{platform_name}/{LANGUAGES[language]}")
+    if platform_name == "robot_state" and language == "rust":
+        return [*roots, "platform/robot_state", "document/en/ros-memory.md", "document/zh/ros-memory.md"]
+    roots.append(f"{INCLUDE}/platform/{platform_name}/{directory}")
     if language == "cpp":
         roots.append(f"{INCLUDE}/platform/{platform_name}/c")
     elif language == "objc":
@@ -1880,6 +1939,10 @@ def zig_package_plan(tree, host, platform_name):
 
 
 def aimdk_assets(platform_name):
+    if platform_name == "ros2":
+        return ["platform/agilex/agilex.py", "platform/ros2/industrial.md", "platform/ros2/industrial.zh.md",
+                *["platform/ros2/industrial/" + name for name in
+                  ("catalog.json", "routes.json", "industrial.py", "ros_peer.py")]]
     if platform_name == "kuka":
         return ["platform/agilex/agilex.py", *["platform/kuka/" + name for name in ('kuka.py', 'catalog.json', 'routes.json', 'ros_peer.py', 'ros_backend.py', 'site_config.py', 'native.py', 'control.py', 'cyclic.py', 'rsi.py', 'transports.py', 'kss_handlers.hpp', 'kss_session.cpp', 'kss_session.py', 'native_api.json', 'README.md', 'README.zh.md')]]
     if platform_name == "kinova":
@@ -1927,7 +1990,8 @@ def aimdk_assets(platform_name):
                  "site_types.py","operator_backend.py","README.md","README.zh.md")]]
     if platform_name == "boston_dynamics":
         return ["platform/agilex/agilex.py", *["platform/boston_dynamics/"+name for name in
-                ("spot.py","spot.pb","catalog.json","routes.json","ros_peer.py","ros_backend.py",
+                ("spot.py","spot.pb","spot-5.2.0.pb","orbit.pb","orbit.proto","orbit_backend.py",
+                 "profiles.md","profiles.zh.md","catalog.json","routes.json","ros_peer.py","ros_backend.py",
                  "grpc_backend.py","operator_backend.py","README.md","README.zh.md")]]
     if platform_name == "booster":
         return ["platform/agilex/agilex.py", *["platform/booster/"+name for name in
@@ -1942,6 +2006,71 @@ def aimdk_assets(platform_name):
 
 
 def package_plan(tree, platform_name, language, mode):
+    """Include the same post-link memory tool in every SDK selection."""
+    files, packages, mappings, sources, dependencies = _language_package_plan(tree, platform_name, language, mode)
+    tool = "tools/secondary_memories.py"
+    if tree.contains(tool):
+        files.update(tree.files([tool, "src/compilers/cc/policy/imports.py",
+                                 "src/compilers/cc/policy/artifacts.py",
+                                 "document/en/ros-memory.md", "document/zh/ros-memory.md"]))
+    return files, packages, mappings, sources, dependencies
+
+
+def _language_package_plan(tree, platform_name, language, mode):
+    if platform_name == "robot_state" and mode == "binary" and language in STATE_LINKED - {"rust"}:
+        # Host toolchain is identical. The installed receipt, guest sources
+        # and the C dependency all use the robot_state platform.
+        files, packages, mappings, sources, dependencies = _language_package_plan(tree, "generic", language, mode)
+        files.update(_language_package_plan(tree, platform_name, language, "bindings")[0])
+        if language in ("java", "kotlin"):
+            # The TeaVM and Kotlin launchers compile files from their src tree.
+            root = f"{INCLUDE}/platform/robot_state/{language}"
+            filename = "Guest.java" if language == "java" else "Guest.kt"
+            mappings[f"{root}/{filename}"] = f"{root}/src/wros/robot_state/{filename}"
+        return files, packages, mappings, sources, dependencies
+    if platform_name == "robot_state" and (mode == "bindings" or language != "rust"):
+        if mode != "bindings" or language not in STATE_BINDINGS:
+            raise ValueError("invalid robot_state binding")
+        roots = ["LICENSE", "platform/robot_state"]
+        if language == "rust":
+            roots.append(f"{INCLUDE}/universal/rust/uwrosv2")
+        elif language in STATE_BRIDGES:
+            # Require the exact reader, including the companion runtime for
+            # declarations and Kotlin. Never package an unrelated fallback.
+            readers = [language]
+            if language in ("typescript", "kotlin"):
+                readers.append({"typescript": "js", "kotlin": "java"}[language])
+            roots.extend(f"{INCLUDE}/platform/robot_state/{reader}" for reader in readers)
+        files = tree.files(roots)
+        required = {"platform/robot_state/" + name for name in
+                    ("guest.h", "memory.h", "session.c", "session.h", "projection.c", "projection.h")}
+        if language == "rust":
+            required.add("platform/robot_state/rust/lib.rs")
+        elif language in STATE_BRIDGES:
+            for reader in readers:
+                required.update(f"{INCLUDE}/platform/robot_state/{reader}/{name}"
+                                for name in STATE_GUEST_FILES[reader])
+        if missing := sorted(required - files.keys()):
+            raise ValueError("incomplete robot_state guest selection: " + ", ".join(missing))
+        return files, {}, {}, [], {}
+    if mode == "bindings":
+        # This branch never resolves a host binary, invokes a compiler or
+        # falls back from a requested binary installation.
+        roots = ["LICENSE", ABI, f"platform/{platform_name}/platform.json",
+                 f"platform/{platform_name}/README.md", f"platform/{platform_name}/README.zh.md",
+                 *binding_roots(platform_name, language)]
+        if language in ("typescript", "kotlin"):
+            roots.extend(binding_roots(platform_name, {"typescript": "js", "kotlin": "java"}[language]))
+        if language == "rust":
+            roots.extend(["src/xmake", "src/examples/rust"])
+        samples = f"src/examples/{platform_name}/{language}"
+        if platform_name != "generic" and tree.contains(samples):
+            roots.append(samples)
+        for locale in ("en", "zh"):
+            guide = f"document/{locale}/languages/{language}.md"
+            if tree.contains(guide):
+                roots.append(guide)
+        return tree.files(sorted(set(roots))), {}, {}, [], {}
     if language == "as" and mode != "bindings":
         return assemblyscript_package_plan(tree, current_host(), platform_name)
     if language == "zig":
@@ -2213,7 +2342,7 @@ def check_prebuilt_tool(directory, tool):
             raise ValueError("installed VM launcher differs from the SDK: " + str(launcher))
 
 
-def install_prebuilt_tools(stage, work, cache, dependencies):
+def install_prebuilt_tools(stage, work, cache, dependencies, *, deployment_elf=None):
     fetch = runpy.run_path(str(stage / "src/compilers/official_dist.py"))["fetch_archive"]
     receipts = {}
     for name, tool in dependencies.items():
@@ -2226,7 +2355,10 @@ def install_prebuilt_tools(stage, work, cache, dependencies):
         else:
             program = stage / tool["path"]
             program.parent.mkdir(parents=True, exist_ok=True)
-            if tool["format"] == "tar.xz":
+            if name == "uwvm2-ros" and tool["provider"] == "local" and deployment_elf is not None:
+                shutil.copyfile(deployment_elf, program)
+                program.chmod(0o755)
+            elif tool["format"] == "tar.xz":
                 archive = fetch(tool["url"], tool["compressed_sha256"], cache, size=tool["compressed_bytes"])
                 unpack_executable(archive, tool, program, host=tool["host"])
             else:
@@ -2267,7 +2399,7 @@ def install(tree, args):
             dependency_options["action"] = "install"
         c_args = argparse.Namespace(**(vars(args) | dependency_options))
         result["c_toolchain"] = install(tree, c_args)["directory"]
-    if language == "kotlin":
+    if language == "kotlin" and mode != "bindings":
         java_args = argparse.Namespace(**(vars(args) | {"language": "java", "mode": "binary"}))
         result["java_toolchain"] = install(tree, java_args)["directory"]
     if language == "typescript" and mode != "bindings":
@@ -2301,6 +2433,8 @@ def install(tree, args):
         for metadata, _ in packages.values():
             tree.remember_archive(metadata["compressed_sha256"], metadata["compressed_bytes"])
         tree.materialize(selected, targets, cache)
+        if language == "pascal" and mode == "binary":
+            (stage / "bin/wrpascaliso.py").chmod(0o755)
         # Keep editable sources at their canonical paths when a private runtime copy is also needed.
         for name, installed in targets.items():
             if installed != stage / name and any(name == root or name.startswith(root + "/") for root in source_roots):
@@ -2319,14 +2453,14 @@ def install(tree, args):
         if language == "rust" and mode == "binary":
             subprocess.run([sys.executable, "-I", "-B", stage / "src/compilers/rust/bundle.py",
                             "--sdk", stage], check=True, stdout=sys.stderr)
-        if language == "go":
+        if language == "go" and mode != "bindings":
             subprocess.run([sys.executable, "-I", "-B", stage / "src/compilers/go/install_assets.py",
                             "--sdk", stage, "--host", host, "--work", work, "--cache", cache],
                            check=True, stdout=sys.stderr)
         if language == "moonbit" and mode != "bindings":
             install_moon = runpy.run_path(str(stage / "src/compilers/moonbit/install_assets.py"))["install"]
             install_moon(stage, cache, host, manifest_file, require_host)
-        if language == "d":
+        if language == "d" and mode != "bindings":
             install_d = runpy.run_path(str(stage / "src/compilers/d/install_assets.py"))["install"]
             install_d(stage, cache, host, require_host)
         if language == "ada" and mode != "bindings":
@@ -2335,10 +2469,10 @@ def install(tree, args):
         if language == "swift" and mode != "bindings":
             install_swift = runpy.run_path(str(stage / "src/compilers/swift/install_assets.py"))["install"]
             install_swift(stage, work, cache, host, require_host)
-        if language == "odin":
+        if language == "odin" and mode != "bindings":
             install_odin = runpy.run_path(str(stage / "src/compilers/odin/install_assets.py"))["install"]
             install_odin(stage, work, cache, host, require_host)
-        if language == "zig":
+        if language == "zig" and mode != "bindings":
             install_zig = runpy.run_path(str(stage / "src/compilers/zig/prepare.py"))["install_standard_library"]
             install_zig(stage, cache)
         if language == "typescript" and mode != "bindings":
@@ -2347,20 +2481,28 @@ def install(tree, args):
         if language == "as" and mode != "bindings":
             node_install = runpy.run_path(str(stage / "src/compilers/node/install_host.py"))["install"]
             node_install(stage, cache, host, require_host)
-        if language in INTERPRETERS:
+        if language in INTERPRETERS and mode != "bindings":
             install_interpreters(stage, language)
-        if language == "py":
+        if language == "py" and mode != "bindings":
             runpy.run_path(str(stage / "src/runtimes/cpython/release.py"))["install"](stage)
-        if language in DOTNET_COMMANDS:
+        if language in DOTNET_COMMANDS and mode != "bindings":
             install_dotnet = runpy.run_path(str(stage / "src/runtimes/dotnet/install_assets.py"))["install"]
             install_dotnet(stage, work, cache, host, require_host)
         if language == "java" and mode == "binary":
             install_java = runpy.run_path(str(stage / "src/compilers/jvm/prepare.py"))["prepare"]
             install_java(stage, host, args.platform, mode, work, cache)
-        if language == "kotlin":
+            if args.platform == "robot_state":
+                # TeaVM copies this entry to a private build directory. Resolve
+                # sources via the matching C installation's public include root
+                # so the installed trees can be moved without changing hashes.
+                entry = stage / "src/compilers/jvm/driver/entry.c"
+                prefix = "#include <uwrosv2/../../../../../platform/robot_state/"
+                entry.write_text(prefix + "projection.c>\n" + prefix + "session.c>\n" +
+                                 entry.read_text(encoding="utf-8"), encoding="utf-8")
+        if language == "kotlin" and mode != "bindings":
             install_kotlin = runpy.run_path(str(stage / "src/compilers/jvm/kotlin/install_assets.py"))["install"]
             install_kotlin(stage, cache)
-        if language in CFAMILY:
+        if language in CFAMILY and mode != "bindings":
             # Fully validate and expand the guest sysroot before publishing a read-only installation.
             subprocess.run([sys.executable, "-I", "-B", stage / "install/portable_cc.py",
                             "--language", "c" if language == "c" else "cpp", "--sdk", stage], check=True, stdout=sys.stderr)
@@ -2383,7 +2525,7 @@ def install(tree, args):
                     hashes[inode] = digest(item)
                 inventory[item.relative_to(stage).as_posix()] = dict(bytes=info.st_size, mode=info.st_mode & 0o777,
                                                                     sha256=hashes[inode])
-        if language in ("nim", "fortran", "pascal", "moonbit", "d"):
+        if language in ("nim", "fortran", "pascal", "moonbit", "d") and mode != "bindings":
             verify_native_guest_archives(stage, language, inventory)
         receipt = dict(**identity, host_cpu=host_info(), files=inventory)
         (stage / "selection.json").write_text(json.dumps(receipt, indent=2) + "\n")
@@ -2397,6 +2539,125 @@ def install(tree, args):
     return result
 
 
+def check_platform_marker(tree, platform, program):
+    """Reject known incompatible VM images before handoff.
+
+    Published WROS ELF builds store the registered extension name literally.
+    Presence alone cannot prove the ABI or the site policy. A signed deployment
+    and an observation test are still required on the target.
+    """
+    if platform == "generic":
+        return
+    metadata = tree.json(f"platform/{safe_path(platform)}/platform.json")
+    extension = metadata.get("extension", metadata)
+    module = extension.get("module") if isinstance(extension, dict) else None
+    if metadata.get("id") != platform or module != f"uwvm_ros_v2.platform_extension.{platform}.v1":
+        raise ValueError("missing platform extension declaration")
+    with program.open("rb") as stream, mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as image:
+        if image.find(module.encode("ascii")) < 0:
+            raise ValueError(f"target VM lacks {module}. Supply a reviewed matching --deployment-vm and --deployment-sha256")
+
+
+def deployment_runtime(tree, args):
+    """Stage a pinned deployment VM separately from the native build tools.
+
+    No deployment executable is run by the installer. A build-host CPU check
+    cannot establish target CPU compatibility. The deployer remains responsible
+    for the site-specific runtime approval and verification.
+    """
+    target = args.deployment_host
+    if target not in HOSTS:
+        raise ValueError("unsupported deployment host")
+    tool = official_host_plan(tree, target, "binary").get("uwvm2-ros")
+    if not tool:
+        raise ValueError("the deployment host requires a pinned VM")
+    supplied = getattr(args, "deployment_vm", None)
+    expected = getattr(args, "deployment_sha256", None)
+    if (supplied is None) != (expected is None):
+        raise ValueError("a reviewed VM and its expected digest must be provided together")
+    if supplied is not None:
+        if not re.fullmatch("[a-f0-9]{64}", expected) or not supplied.is_file() or supplied.is_symlink():
+            raise ValueError("expected a regular VM ELF and a lowercase SHA-256")
+        require_host(supplied, target)
+        if digest(supplied) != expected:
+            raise ValueError("deployment VM digest mismatch")
+        check_platform_marker(tree, args.platform, supplied)
+        # Retain the pinned loader dependencies, never the publisher attribution.
+        tool = dict(host=target, path=tool["path"], installed_as=tool["installed_as"],
+                    bytes=supplied.stat().st_size, sha256=expected, provider="local",
+                    **({"libatomic": tool["libatomic"]} if "libatomic" in tool else {}))
+    roots = ["src/compilers/official_dist.py", "src/host-tools/uwvm2-ros/UPSTREAM.json",
+             VM_TARGET, HOST_RELEASES, "LICENSE"]
+    if "libatomic" in tool:
+        roots.extend([VM_LAUNCHER, DEBIAN_INSTALLER])
+    files = tree.files(roots)
+    dest = args.prefix / tree.commit / "deployment" / target
+    if supplied is not None:
+        dest = dest.with_name(target + "-" + expected)
+    identity = dict(schema=1, commit=tree.commit, host=target, mode="binary", language="vm",
+                    runtime_sha256=tool["sha256"])
+    result = dict(directory=str(dest), **identity)
+    if args.action == "plan":
+        return dict(**result, official_host_tools={"uwvm2-ros": tool})
+    if args.action != "install":
+        raise ValueError("deployment runtime requires plan or install")
+    dependencies = {"uwvm2-ros": tool}
+    if not dest.exists():
+        scratch = args.prefix / ".work"
+        cache = args.prefix / ".cache/sha256"
+        scratch.mkdir(exist_ok=True, parents=True)
+        cache.mkdir(exist_ok=True, parents=True)
+        with tempfile.TemporaryDirectory(dir=scratch, prefix="vm-") as tmp:
+            stage = Path(tmp) / "runtime"
+            stage.mkdir()
+            tree.materialize(files, {k: stage / safe_path(k) for k in files}, cache)
+            install_prebuilt_tools(stage, Path(tmp), cache, dependencies, deployment_elf=supplied)
+            check_platform_marker(tree, args.platform, stage / tool["path"])
+            inventory = {}
+            for path in sorted(stage.rglob("*")):
+                if path.is_symlink():
+                    raise ValueError("unexpected symlink in deployment runtime")
+                if path.is_file():
+                    info = path.stat()
+                    inventory[path.relative_to(stage).as_posix()] = dict(bytes=info.st_size,
+                        mode=info.st_mode & 0o777, sha256=digest(path))
+            (stage / "selection.json").write_text(json.dumps(dict(**identity, files=inventory), indent=2) + "\n")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                stage.rename(dest)
+            except OSError:
+                if not dest.is_dir():
+                    raise
+    check_installed(dest, identity, dependencies)
+    check_platform_marker(tree, args.platform, dest / tool["path"])
+    return result
+
+
+def install_for_deployment(tree, args):
+    """Use a compiler on the current host. Only the selected VM is for the deployment host."""
+    if (args.action not in ("install", "plan") or args.mode not in (None, "binary")
+            or args.deployment_host not in HOSTS or args.no_mte or args.bootstrap or args.rust_bin):
+        raise ValueError("--deployment-host requires a binary plan or install and a supported Linux ABI")
+    options = vars(args).copy()
+    language, mode = selection(argparse.Namespace(**options))
+    bindings = None
+    options.pop("deployment_host")
+    if args.platform == "robot_state" and mode == "bindings" and language in STATE_LINKED:
+        options.update(language=language, mode="binary")
+    elif args.platform == "robot_state" and mode == "bindings":
+        bindings = install(tree, argparse.Namespace(**options))
+        options.update(platform="generic", language=language, mode="binary")
+    compiler = install(tree, argparse.Namespace(**options))
+    if compiler["mode"] != "binary":
+        raise ValueError("requested a precompiled producer but only bindings are available")
+    vm = deployment_runtime(tree, args)
+    result = dict(compiler=compiler, deployment_vm=vm, build_host=compiler["host"],
+                  deployment_host=vm["host"], platform=args.platform, language=language)
+    if bindings:
+        result["bindings"] = bindings
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repository", type=Path)
@@ -2404,6 +2665,11 @@ def main():
     parser.add_argument("prefix", type=Path)
     parser.add_argument("action", choices=("list", "plan", "install", "rebuild"))
     parser.add_argument("--language")
+    parser.add_argument("--deployment-vm", type=Path,
+                        help="use this reviewed target ELF in the deployment kit only, with --deployment-sha256")
+    parser.add_argument("--deployment-sha256", help="expected digest of the reviewed target ELF")
+    parser.add_argument("--deployment-host", metavar="LINUX-ABI",
+                        help="install the local prebuilt compiler with a separate pinned deployment VM for this Linux ABI")
     parser.add_argument("--platform", required=True)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--mode", choices=("binary", "source", "bindings"))
@@ -2414,6 +2680,11 @@ def main():
     parser.add_argument("--rust-bin", type=Path)
     parser.add_argument("--jobs", type=int, metavar="N", help="parallel jobs for source rebuilds")
     args = parser.parse_args()
+    if (args.deployment_vm is not None or args.deployment_sha256 is not None) and not (
+            args.deployment_host and args.deployment_vm and args.deployment_sha256):
+        parser.error("--deployment-vm, --deployment-sha256 and --deployment-host must be supplied together")
+    if args.deployment_host and args.action not in ("plan", "install"):
+        parser.error("--deployment-host applies to plan and install")
     if args.jobs is not None and args.jobs < 1:
         parser.error("--jobs must be positive")
     if args.jobs is not None and args.action == "list":
@@ -2474,12 +2745,22 @@ def main():
                       native=COMMANDS | extras,
                       host_selections=sorted(set(selections) | extras.keys()),
                       rust_modes=["binary", "source", "bindings"] if "rust" in selections else ["bindings"],
-                      bindings={"rust": "upstream wasm32-unknown-unknown with --mode bindings --no-mte",
-                                "as": "Platform declarations with --platform boston_dynamics, clearpath, deep_robotics, dobot, doosan, elephant, fanuc fourier franka hello_robot kinova or kuka and --mode bindings",
-                                "typescript": "Platform declarations with --platform boston_dynamics, clearpath, deep_robotics, dobot, doosan, elephant, fanuc fourier franka hello_robot kinova or kuka and --mode bindings"},
+                      binding_languages=sorted(BINDING_LANGUAGES),
+                      robot_state_bindings=list(STATE_BINDINGS),
+                      robot_state_observation_readers=sorted(STATE_PROJECTIONS),
+                      robot_state_guest_clients=list(STATE_BINDINGS),
+                      robot_state_direct_clients=list(STATE_DIRECT),
+                      robot_state_guest_bridges=sorted(STATE_BRIDGES),
+                      robot_state_linked_toolchains=sorted(STATE_LINKED),
+                      deployment_hosts=list(HOSTS),
+                      robot_state_site=["py"],
+                      bindings={"mode": "bindings supplies source interfaces only, no native toolchain",
+                                "rust": "use --no-mte with upstream wasm32-unknown-unknown",
+                                "robot_state": "bindings include guest session sources. Choose a linked toolchain or supply the bridge at link time"},
                       deferred_toolchains={lang: "awaiting per-memory ADM port" for lang in DEFERRED if lang not in extras})
     else:
-        result = install(GitTree(args.repository, args.commit, args.prefix / ".cache/git-manifests"), args)
+        tree = GitTree(args.repository, args.commit, args.prefix / ".cache/git-manifests")
+        result = install_for_deployment(tree, args) if args.deployment_host else install(tree, args)
     print(json.dumps(result, indent=2))
 
 

@@ -1,0 +1,19 @@
+{
+  "schema": "wros-observer-rotation/1",
+  "releases": [
+    {
+      "plan": "/etc/wros/releases/01.json",
+      "pin": "<independently-reviewed-first-plan-pin>",
+      "signer_sha256": "<first-runtime-elf-signer-file-sha256>",
+      "activate_unix": "<first-start-integer-UTC-seconds>",
+      "expire_unix": "<first-end-integer-UTC-seconds>"
+    },
+    {
+      "plan": "/etc/wros/releases/02.json",
+      "pin": "<independently-reviewed-next-plan-pin>",
+      "signer_sha256": "<next-runtime-elf-signer-file-sha256>",
+      "activate_unix": "<next-start-integer-UTC-seconds>",
+      "expire_unix": "<next-end-integer-UTC-seconds>"
+    }
+  ]
+}

@@ -62,7 +62,7 @@ extern "C" void _start(void) UWROSV2_OBS_NOEXCEPT {
     if (client.decode_wire(UINT32_C(4709267), false, ws_bad, 1, gbuf, sizeof gbuf, &gw) == 0u) __builtin_trap();
     if (uwrosv2::boston_dynamics::DOMAIN_DOF != 12u || uwrosv2::boston_dynamics::DOMAIN_CONTROL_HZ != 100u) __builtin_trap();
     if (uwrosv2::boston_dynamics::SPOT_LEASE_BODY != INT32_C(1)) __builtin_trap();
-    if (uwrosv2::boston_dynamics::WIRE_TYPE_COUNT != 1319u || uwrosv2::boston_dynamics::OFFICIAL_RECORD_COUNT != 1319u || uwrosv2::boston_dynamics::ROUTE_COUNT != 599u) __builtin_trap();
+    if (uwrosv2::boston_dynamics::WIRE_TYPE_COUNT != 1371u || uwrosv2::boston_dynamics::OFFICIAL_RECORD_COUNT != 1319u || uwrosv2::boston_dynamics::ROUTE_COUNT != 866u) __builtin_trap();
     if (uwrosv2::boston_dynamics::has_official_record("__wros_nonexistent__") || uwrosv2::boston_dynamics::has_route("/__wros_nonexistent__")) __builtin_trap();
     if (!uwrosv2::boston_dynamics::has_official_record("bosdyn.api.AcquireDataRequest")) __builtin_trap();
     if (!uwrosv2::boston_dynamics::has_route("/body_pose/feedback")) __builtin_trap();

@@ -45,7 +45,7 @@ valid_utf8 :: proc(s: []u8, forbid_nul: bool) -> bool {
     return true
 }
 
-project :: proc(data: []u8, fmt: int, wanted: int, index: int) -> (u64, bool) {
+project :: proc(data: []u8, fmt: int, wanted: int, index: int, position: ^int = nil) -> (u64, bool) {
     if index < 0 do return 0, false
     cdr := (fmt == 1) || (fmt == 3 && len(data) != 32)
     big_e := (fmt == 2)
@@ -120,6 +120,7 @@ project :: proc(data: []u8, fmt: int, wanted: int, index: int) -> (u64, bool) {
         }
         if j == wanted && index < count {
             val = word(elems[index * f.w : (index + 1) * f.w], f.w, big_e)
+            if position != nil do position^ = prefix + off - len(elems) + index * f.w
             found = true
         }
     }
@@ -138,33 +139,33 @@ SAMPLE_FRAME := [?]u8{
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xb0, 0xbf, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0xc0, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xd0, 0xbf
 }
-read_position :: proc(data: []u8, index: int) -> (f64, bool) {
+read_position :: proc(data: []u8, index: int, position: ^int = nil) -> (f64, bool) {
     if index < 0 || index > 0x0fffffff do return {}, false
-    bits, ok := project(data, 1, 0, index)
+    bits, ok := project(data, 1, 0, index, position)
     if !ok do return {}, false
     return transmute(f64)bits, true
 }
-read_desired_position :: proc(data: []u8, index: int) -> (f64, bool) {
+read_desired_position :: proc(data: []u8, index: int, position: ^int = nil) -> (f64, bool) {
     if index < 0 || index > 0x0fffffff do return {}, false
-    bits, ok := project(data, 1, 1, index)
+    bits, ok := project(data, 1, 1, index, position)
     if !ok do return {}, false
     return transmute(f64)bits, true
 }
-read_commanded_position :: proc(data: []u8, index: int) -> (f64, bool) {
+read_commanded_position :: proc(data: []u8, index: int, position: ^int = nil) -> (f64, bool) {
     if index < 0 || index > 0x0fffffff do return {}, false
-    bits, ok := project(data, 1, 2, index)
+    bits, ok := project(data, 1, 2, index, position)
     if !ok do return {}, false
     return transmute(f64)bits, true
 }
-read_commanded_velocity :: proc(data: []u8, index: int) -> (f64, bool) {
+read_commanded_velocity :: proc(data: []u8, index: int, position: ^int = nil) -> (f64, bool) {
     if index < 0 || index > 0x0fffffff do return {}, false
-    bits, ok := project(data, 1, 3, index)
+    bits, ok := project(data, 1, 3, index, position)
     if !ok do return {}, false
     return transmute(f64)bits, true
 }
-read_commanded_acceleration :: proc(data: []u8, index: int) -> (f64, bool) {
+read_commanded_acceleration :: proc(data: []u8, index: int, position: ^int = nil) -> (f64, bool) {
     if index < 0 || index > 0x0fffffff do return {}, false
-    bits, ok := project(data, 1, 4, index)
+    bits, ok := project(data, 1, 4, index, position)
     if !ok do return {}, false
     return transmute(f64)bits, true
 }

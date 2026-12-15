@@ -11,7 +11,7 @@ const fields = [
     ["i8", 2, 0],
     ["u16", 15, 0]
 ];
-export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 1, fields, reqs, positions); }
 export function read_soc(data) {
     return project(data, 1, fields, 3, 0);
 }

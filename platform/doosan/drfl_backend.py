@@ -18,6 +18,10 @@ from drfl_cycle import BINARY_FLAG,eligible
 HEADER=struct.Struct("<8s32sQI")
 MAGIC=b"DSDRFL1\0"
 def remaining(deadline):
+    if deadline == (1 << 63) - 1:
+        return None
+    if deadline > (1 << 63) - 1:
+        raise ValueError("deadline outside the signed clock domain")
     seconds=(deadline-time.monotonic_ns())/1e9
     if seconds<=0:raise TimeoutError("DRFL deadline expired")
     return seconds
@@ -152,7 +156,7 @@ def grants(cfg):
 def handle(sock,cfg,allowed,worker):
     check_peer(sock,int(cfg["peer_uid"]))
     magic,d,deadline,n=HEADER.unpack(receive(sock,HEADER.size,time.monotonic_ns()+3_000_000_000))
-    if magic!=MAGIC or d not in allowed or n>MAX_FRAME or remaining(deadline)>180:raise PermissionError("invalid DRFL site request")
+    if magic!=MAGIC or d not in allowed or n>MAX_FRAME or not time.monotonic_ns()<deadline<=(1<<63)-1:raise PermissionError("invalid DRFL site request")
     route=allowed[d];api=Doosan(route["version"]);frame=receive(sock,n,deadline)
     meta=route["native"];key=meta.get("method");m=api.native_method(key) if key else None
     if m and eligible(m):

@@ -9,11 +9,24 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from google.protobuf.descriptor_pb2 import FileDescriptorSet
 
-ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
-SCENE = ROOT/"runtime/src/uwvm2/imported/ros/scene"
-UP = ROOT/"upstream"
+SDK = HERE.parents[1]
+UP = SDK.parent/"upstream"
 DEFAULT = "spot-sdk@5.0.1"
+ORBIT = "orbit-api@1.0.0"
+SPOT52 = "spot-sdk@5.2.0"
+REV52 = "04537ddafe0641d1751af3eb9e76cb785fc18594"
+# Descriptors built with grpcio-tools 1.78.0, --include_imports and sorted input paths.
+DESCRIPTORS = {
+    DEFAULT: ("spot.pb", "16a98aae3b818082288504c6e53b59a67666aaeb",
+              "cefbe05c702638682517116a22e845e5dba9de5f7f0bebe1a2493035a778f926"),
+    SPOT52: ("spot-5.2.0.pb", REV52, "8b2d7416f0203b700b1b07bbd51bba7471f62267af482dc5459987311fba1524"),
+    ORBIT: ("orbit.pb", REV52, "46382c444753f0fbf9586e8a6953377125bd8b1a387611ac717c648a4981b293"),
+}
+ROS_CATALOG = {
+    "spot-ros1@1.1.0": "565b2da26ad0b350af34235efcb7ac8d53b4101c5ea9ea00c3ebfee4626d1322",
+    "spot-ros2@0.0.0": "dd35f37cfa78f77c0b997f44c20c7504fe5a01971119c28b519a72d576df4a9c",
+}
 PRIM = "bool char byte int8 uint8 int16 uint16 int32 uint32 int64 uint64 float32 float64 string".split()
 def fnv(s):
     value=2166136261
@@ -23,8 +36,12 @@ def digest(data):return hashlib.sha256(data).hexdigest()
 def encoded(data):return json.dumps(data,sort_keys=True,separators=(",",":")).encode()
 def write_json(path,data):path.write_bytes(encoded(data)+b"\n")
 def lit(n):return n.value if isinstance(n,ast.Constant) and isinstance(n.value,str) else None
-def native(lock):
-    files=FileDescriptorSet.FromString((HERE/"spot.pb").read_bytes())
+def native(profile):
+    filename, revision, expected = DESCRIPTORS[profile]
+    raw = (HERE / filename).read_bytes()
+    if digest(raw) != expected:
+        raise ValueError("unreviewed descriptor set for "+profile)
+    files = FileDescriptorSet.FromString(raw)
     records={};services={};routes=[]
     def collect(prefix,msg):
         name=prefix+"."+msg.name
@@ -39,8 +56,8 @@ def native(lock):
                 sides=[method.input_type[1:],method.output_type[1:]]
                 services[name]=sides
                 routes.append({"name":name,"type":name,"role":"call","stream":int(method.client_streaming)|int(method.server_streaming)<<1})
-    return {"repo":lock["repo"],"revision":lock["commit"],"ros":0,"version":(UP/"native/VERSION").read_text().strip(),
-            "records":records,"services":services,"endpoints":routes,"descriptor_sha256":digest((HERE/"spot.pb").read_bytes())}
+    return {"repo":"boston-dynamics/spot-sdk","revision":revision,"ros":0,"version":profile.split("@")[1],
+            "records":records,"services":services,"endpoints":routes,"descriptor_sha256":expected}
 
 def ros(g,lock,share):
     folder=UP/("ros"+str(g))
@@ -193,8 +210,12 @@ def permission(e):
         if any(x in name for x in ("estop/release","estop/disengage","allow_motion","take_lease","upload_graph","download_graph","upload_sequence","upload_animation","execute_dance")):return "operator"
         if leaf.startswith(("get_","list_")) or leaf=="get_result":return "observe"
     return "interlocked"
-def emit(releases):
-    profiles=sorted(releases);routes={}
+def emit(releases, runtime, deployer):
+    scene = runtime / "src/uwvm2/imported/ros/scene"
+    profiles = [*sorted(ROS_CATALOG), *DESCRIPTORS]
+    if set(profiles) != set(releases) or len(set(map(fnv, profiles))) != len(profiles):
+        raise ValueError("unexpected or colliding profile ids")
+    routes = {}
     pairs=lambda rows:",".join("{"+",".join(str(i) for i in row)+"}" for row in rows)
     ros_names=sorted({k for r in releases.values() if r["ros"] for k in r["records"]},key=fnv)
     idx={n:i for i,n in enumerate(PRIM+ros_names)}
@@ -216,40 +237,83 @@ def emit(releases):
             key=profile+":"+role+":"+name
             route=dict(version=profile,role=role,type=t,endpoint=name,request=sides[0] if role!="read" else None,response=sides[-1] if role!="publish" else None,
                        absolute=e.get("absolute",False),motion=p=="interlocked",requires_interlock=p!="observe",policy=p,stream=e.get("stream",0),transport=("grpc","ros1","ros2")[r["ros"]])
+            if profile == ORBIT:
+                if p != "observe" or route["stream"]:
+                    raise ValueError("only unary Orbit reads are supported")
+                route["transport"] = "orbit"
             route["sha256"]=digest(encoded(["u2rosv2.spot.v1",r["revision"],release_hash,route]))
             if key in routes:raise ValueError(key)
             routes[key]=route
-    native_records=releases[DEFAULT]["records"];pn=sorted(native_records,key=fnv);pi={k:i for i,k in enumerate(pn)}
-    assert len({fnv(x) for x in pn+ros_names})==len(pn)+len(ros_names)
-    fields=[];msgs=[]
-    for k in pn:
-        items=sorted(native_records[k]["fields"],key=lambda f:f[1])
-        msgs.append((len(fields),len(items)))
-        fields.extend((n,pi.get(nested,65535),t,int(label==3)) for _,n,t,label,nested in items)
-    assert max(len(fields),len(members),len(pn),len(ros_names))<65535
+    # A name's FNV id stays stable, but its fields and nested indices are release-local.
     def ids(names):return ",".join(hex(fnv(n))+"u" for n in names)
-    (SCENE/"platform_boston_dynamics_tables.inc").write_text("inline constexpr proto_field proto_fields[]={"+pairs(fields)+"};\ninline constexpr agibot::plan proto_schemas[]={"+pairs(msgs)+"};\ninline constexpr unsigned proto_ids[]={"+ids(pn)+"};\ninline constexpr unsigned ros_ids[]={"+ids(ros_names)+"};\ninline constexpr agibot::field ros_fields[]={"+pairs(members)+"};\ninline constexpr agibot::plan ros_schemas[]["+str(len(ros_names))+"]={"+",\n".join("{"+pairs(row)+"}" for row in plans)+"};\n")
-    (SCENE/"platform_boston_dynamics_profiles.inc").write_text("".join('{"%s",0x%xu,0x%xu,%du},\n'%(p,fnv(p),sum(int(v)<<s for v,s in zip(releases[p]["version"].split("."),(16,8,0))),releases[p]["ros"]) for p in profiles))
+    tables = []
+    proto_names = set()
+    table_refs = []
+    for profile in DESCRIPTORS:
+        records = releases[profile]["records"]
+        names = sorted(records, key=fnv)
+        proto_names.update(names)
+        index = {k:i for i,k in enumerate(names)}
+        fields, msgs = [], []
+        for k in names:
+            items = sorted(records[k]["fields"], key=lambda f:f[1])
+            msgs.append((len(fields),len(items)))
+            fields.extend((n,index[nested] if t in (10,11) else 65535,t,int(label==3))
+                          for _,n,t,label,nested in items)
+        if max(len(fields),len(members),len(names),len(ros_names)) >= 65535:
+            raise ValueError("table index overflow")
+        suffix = "" if profile == DEFAULT else "_"+format(fnv(profile), "x")
+        for typ, key, rows in (("proto_field","proto_fields",pairs(fields)),
+                               ("agibot::plan","proto_schemas",pairs(msgs)),
+                               ("unsigned","proto_ids",ids(names))):
+            tables.append(f"inline constexpr {typ} {key}{suffix}[]={{" + rows + "};")
+        table_refs.append("{"+hex(fnv(profile))+"u,proto_ids"+suffix+",proto_schemas"+suffix+",proto_fields"+suffix+"}")
+    pn = sorted(proto_names, key=fnv)
+    if len(set(map(fnv,pn+ros_names))) != len(pn)+len(ros_names):
+        raise ValueError("wire type id collision")
+    tables.extend([
+        "inline constexpr proto_table proto_tables[]={"+",".join(table_refs)+"};",
+        "inline constexpr unsigned ros_ids[]={"+ids(ros_names)+"};",
+        "inline constexpr agibot::field ros_fields[]={"+pairs(members)+"};",
+        "inline constexpr agibot::plan ros_schemas[]["+str(len(ros_names))+"]={"+",\n".join("{"+pairs(row)+"}" for row in plans)+"};",
+    ])
+    (scene/"platform_boston_dynamics_tables.inc").write_text("\n".join(tables)+"\n")
+    (scene/"platform_boston_dynamics_profiles.inc").write_text("".join('{"%s",0x%xu,0x%xu,%du},\n'%(p,fnv(p),sum(int(v)<<s for v,s in zip(releases[p]["version"].split("."),(16,8,0))),releases[p]["ros"]) for p in profiles))
     cpp=[];rs=[]
     for k,r in sorted(routes.items()):
         d=bytes.fromhex(r["sha256"]);op=r["role"]
         cpp.append("{{"+",".join(hex(n)+"ULL" for n in struct.unpack("<4Q",d))+"},"+",".join(hex(n)+"u" for n in (fnv(r["version"]),{"read":0,"publish":1,"call":2}[op],fnv(r["request"]) if r["request"] else 0,fnv(r["response"]) if r["response"] else 0))+","+str(r["motion"]).lower()+",platform_extensions::platform_id::boston_dynamics,"+str(r["stream"])+"},")
         rs.append('Route { key: "%s", operation: "boston_dynamics.%s", digest: [%s] },'%(k,op,",".join(map(str,d))))
-    (SCENE/"platform_boston_dynamics_routes.inc").write_text("\n".join(cpp)+"\n")
-    (ROOT/"runtime/tools/ros_scene/boston_dynamics_endpoint_names.inc").write_text("".join(json.dumps(k)+",\n" for k in sorted(routes)))
-    (ROOT/"deployer/src/boston_dynamics_routes.rs").write_text("pub const BOSTON_DYNAMICS_VERSIONS: &[&str] = &["+ ",".join(map(json.dumps,profiles))+"];\npub const BOSTON_DYNAMICS_ROUTES: &[Route] = &[\n"+"\n".join(rs)+"\n];\n")
+    (scene/"platform_boston_dynamics_routes.inc").write_text("\n".join(cpp)+"\n")
+    (runtime/"tools/ros_scene/boston_dynamics_endpoint_names.inc").write_text("".join(json.dumps(k)+",\n" for k in sorted(routes)))
+    (deployer/"src/boston_dynamics_routes.rs").write_text("pub const BOSTON_DYNAMICS_VERSIONS: &[&str] = &["+ ",".join(map(json.dumps,profiles))+"];\npub const BOSTON_DYNAMICS_ROUTES: &[Route] = &[\n"+"\n".join(rs)+"\n];\n")
     write_json(HERE/"catalog.json",dict(default=DEFAULT,releases=releases));write_json(HERE/"routes.json",routes)
-    types=ROOT/"sdk/include/u2rosv2/platform/boston_dynamics/c/uwrosv2/boston_dynamics/types.h"
+    types=SDK/"include/u2rosv2/platform/boston_dynamics/c/uwrosv2/boston_dynamics/types.h"
     types.write_text("#pragma once\n"+"".join("#define U2ROS_SPOT_"+re.sub(r"[^\w]","_",k)+" "+hex(fnv(k))+"u\n" for k in profiles+ros_names+pn))
-    cfg=json.loads((HERE/"platform.json").read_bytes());cfg["extension"]={"module":"uwvm_ros_v2.platform_extension.boston_dynamics.v1","default":DEFAULT,"profiles":profiles,"imports":"version profile wire.encode wire.decode feedback.submit feedback.take command.submit command.result".split()}
-    (HERE/"platform.json").write_text(json.dumps(cfg,indent=2)+"\n")
+    # The multilingual generator owns platform.json, including the domain SDK metadata.
     for p,r in releases.items():print(p,len(r["records"]),"types",len(r["services"]),"service contracts",len(r["endpoints"]),"endpoints")
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--runtime",type=Path,default=SDK.parent/"uwvm2-ros")
+    parser.add_argument("--deployer",type=Path,default=SDK.parent/"wros-deployer")
+    parser.add_argument("--ros-upstream",type=Path,help="rebuild the two pinned ROS catalogues from source")
     parser.add_argument("--ros1-share",type=Path,default=Path("/opt/ros/noetic/share"))
     parser.add_argument("--ros2-share",type=Path,default=Path("/opt/ros/humble/share"))
     args=parser.parse_args()
-    lock=json.loads((UP/"revisions.json").read_text());profiles={DEFAULT:native(lock["native"])}
-    for i,share in ((1,args.ros1_share),(2,args.ros2_share)):
-        r=ros(i,lock["ros"+str(i)],share);profiles["spot-ros"+str(i)+"@"+r["version"]]=r
-    emit(profiles)
+    if args.ros_upstream:
+        UP=args.ros_upstream
+        lock=json.loads((UP/"revisions.json").read_text())
+        profiles={}
+        for i,share in ((1,args.ros1_share),(2,args.ros2_share)):
+            rel=ros(i,lock["ros"+str(i)],share)
+            profiles["spot-ros"+str(i)+"@"+rel["version"]]=rel
+    else:
+        existing=json.loads((HERE/"catalog.json").read_bytes())["releases"]
+        profiles={name:existing[name] for name in ROS_CATALOG}
+    for name, expected in ROS_CATALOG.items():
+        if digest(encoded(profiles[name])) != expected:
+            raise ValueError("unreviewed ROS definition for "+name)
+    profiles.update((name,native(name)) for name in DESCRIPTORS)
+    emit(profiles,args.runtime,args.deployer)

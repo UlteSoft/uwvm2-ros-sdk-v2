@@ -101,24 +101,27 @@ module UwRosV2PlatformRobot
   def self.decode_observation(data)
     return nil unless data.is_a?(Array)
     n = data.length
-    rec = {}
+    rec = { _wire: data.dup, _positions: {} }
     RECORD_FIELDS.each do |f|
-      v = UwRosV2PlatformObs.project_bytes(data, n, 1, f[:num], f[:idx])
+      loc = []
+      v = UwRosV2PlatformObs.project_bytes(data, n, 1, f[:num], f[:idx], loc)
       return nil if v.nil?
       rec[f[:name]] = v
+      rec[:_positions][f[:name]] = loc
     end
     rec
   end
 
   def self.encode_observation(rec)
     return nil unless rec.is_a?(Hash)
-    out = SAMPLE_FRAME.dup
+    out = (rec[:_wire] || SAMPLE_FRAME).dup
     RECORD_FIELDS.each do |f|
       v = rec[f[:name]]
       return nil unless v.is_a?(Array) && v.length == f[:w]
+      off, big = rec.dig(:_positions, f[:name]) || [f[:off], f[:big]]
       f[:w].times do |k|
-        si = f[:big] ? (f[:w] - 1 - k) : k
-        out[f[:off] + k] = v[si] & 0xff
+        si = big ? (f[:w] - 1 - k) : k
+        out[off + k] = v[si] & 0xff
       end
     end
     out

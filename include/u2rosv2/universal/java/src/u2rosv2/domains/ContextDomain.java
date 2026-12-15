@@ -14,6 +14,7 @@ public final class ContextDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.contextDescribe(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -23,6 +24,7 @@ public final class ContextDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.contextOpen(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -32,6 +34,7 @@ public final class ContextDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.contextShutdown(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }

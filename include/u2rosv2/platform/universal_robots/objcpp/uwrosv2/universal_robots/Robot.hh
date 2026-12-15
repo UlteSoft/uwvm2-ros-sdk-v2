@@ -80,21 +80,25 @@
 
 @interface UWRUrDashboardClientCpp : UWRObject
 + (uint32_t)powerOnAndReleaseBrakesDefault:(uint64_t)capability;
++ (uint32_t)powerOnAndReleaseBrakes:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRUrRtdeControlClientCpp : UWRObject
 + (uint32_t)sendRtdeServoJDefault:(uint64_t)capability;
++ (uint32_t)sendRtdeServoJ:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRUrToolIoClientCpp : UWRObject
 + (uint32_t)setToolVoltageAndPayloadDefault:(uint64_t)capability;
++ (uint32_t)setToolVoltageAndPayload:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRUrRtdeReceiveClientCpp : UWRObject
 + (uint32_t)readRtdeAndSafetyStatusDefault:(uint64_t)capability;
++ (uint32_t)readRtdeAndSafetyStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -114,6 +118,20 @@
     uwrosv2::universal_robots::UrDashboardModeCmd cmd = uwrosv2::universal_robots::UrDashboardModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.power_on_and_release_brakes(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)powerOnAndReleaseBrakes:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::universal_robots::RobotClient c(0u, capability);
+    uwrosv2::universal_robots::UrDashboardModeCmd cmd = uwrosv2::universal_robots::UrDashboardModeCmd::sample();
+    cmd.dashboard_op_code = f5[0];
+    cmd.robot_mode_target = f5[1];
+    cmd.safety_reset_bit = f5[2];
+    cmd.program_slot_id = f5[3];
+    cmd.speed_slider_pct = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::universal_robots::UrDashboardModeCmd s = uwrosv2::universal_robots::UrDashboardModeCmd::sample();
@@ -135,6 +153,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_rtde_servo_j(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendRtdeServoJ:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::universal_robots::RobotClient c(0u, capability);
+    uwrosv2::universal_robots::UrRtdeServoJCmd cmd = uwrosv2::universal_robots::UrRtdeServoJCmd::sample();
+    cmd.axis_index = f5[0];
+    cmd.q_des_mrad = f5[1];
+    cmd.dq_des_mrad_s = f5[2];
+    cmd.lookahead_ms = f5[3];
+    cmd.gain_p = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::universal_robots::UrRtdeServoJCmd s = uwrosv2::universal_robots::UrRtdeServoJCmd::sample();
     uwrosv2::universal_robots::UrRtdeServoJCmd d;
@@ -155,6 +187,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_tool_voltage_and_payload(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)setToolVoltageAndPayload:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::universal_robots::RobotClient c(0u, capability);
+    uwrosv2::universal_robots::UrToolIoPayloadCmd cmd = uwrosv2::universal_robots::UrToolIoPayloadCmd::sample();
+    cmd.tool_voltage_v = f5[0];
+    cmd.dout_pin_idx = f5[1];
+    cmd.dout_level_bit = f5[2];
+    cmd.payload_mass_g = f5[3];
+    cmd.aout_permille = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::universal_robots::UrToolIoPayloadCmd s = uwrosv2::universal_robots::UrToolIoPayloadCmd::sample();
     uwrosv2::universal_robots::UrToolIoPayloadCmd d;
@@ -174,6 +220,20 @@
     uwrosv2::universal_robots::UrRtdeReceiveTelemetry cmd = uwrosv2::universal_robots::UrRtdeReceiveTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.read_rtde_and_safety_status(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)readRtdeAndSafetyStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::universal_robots::RobotClient c(0u, capability);
+    uwrosv2::universal_robots::UrRtdeReceiveTelemetry cmd = uwrosv2::universal_robots::UrRtdeReceiveTelemetry::sample();
+    cmd.robot_mode_code = f5[0];
+    cmd.safety_mode_code = f5[1];
+    cmd.program_running = f5[2];
+    cmd.actual_q_mrad = f5[3];
+    cmd.speed_scaling_pct = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::universal_robots::UrRtdeReceiveTelemetry s = uwrosv2::universal_robots::UrRtdeReceiveTelemetry::sample();

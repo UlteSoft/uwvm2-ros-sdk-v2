@@ -10,7 +10,7 @@ const fields = [
     ["u64", 1, 0], // encoder_timestamp
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 1, fields, reqs, positions); }
 
 /** Read left_ticks from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_left_ticks(data) {

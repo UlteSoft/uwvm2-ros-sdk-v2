@@ -14,6 +14,7 @@ public final class ParameterDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.parameterDeclare(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -23,6 +24,7 @@ public final class ParameterDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.parameterDescribe(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -32,6 +34,7 @@ public final class ParameterDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.parameterExists(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -41,6 +44,7 @@ public final class ParameterDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.parameterGet(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -50,6 +54,7 @@ public final class ParameterDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.parameterList(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -59,6 +64,7 @@ public final class ParameterDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.parameterOpen(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -68,6 +74,7 @@ public final class ParameterDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.parameterRespond(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -77,6 +84,7 @@ public final class ParameterDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.parameterSearch(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -86,6 +94,7 @@ public final class ParameterDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.parameterSet(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -95,6 +104,7 @@ public final class ParameterDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.parameterSetAtomic(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -104,6 +114,7 @@ public final class ParameterDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.parameterTake(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }
@@ -113,6 +124,7 @@ public final class ParameterDomain {
         long sLen = req == null ? 0L : (long)req.length;
         long dLen = dst == null ? 0L : (long)dst.length;
         long[] w = new long[1];
+        if (memory != 0) return new CallResult(22, 0L, 0L);
         int st = Operations.parameterUndeclare(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));
         return new CallResult(st, w[0], 0L);
     }

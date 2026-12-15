@@ -1,15 +1,17 @@
 # `abb` / `java` WROS SDK Example
 
-Preserves the vendor-specific guest implementation while providing normative Xmake (`set_wros_*()`) and PEP 8 Python (`build.py`) build scripts alongside complete official-grade SDK wrappers.
+Preserves the vendor-specific guest implementation while providing normative Xmake (`set_wros_*()`) and PEP 8 Python (`build.py`) build scripts for this binding.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `abb` (`abb`)
 - **Vendor Domain SDK / Protocol**: `ABB RobotWare abb_libegm + abb_librws` (`RWS REST/WebSocket + EGM UDP + ROS1`, `6` DOF @ `250` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.abb.v1` (`v1280` / profile `66756009`)
 - **Profiles**: `abb_robot_driver@0.5.0` (`66756009`), `abb_ros2@1.0.0` (`1147717684`)
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`3` registered wire types)
-- **Official API 100% Parity**: `139` official records, `127` official constants, `6` routes, `0` RT ops, `508` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `139` official records, `127` official constants, `6` routes, `0` RT ops, `508` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `abb_irb1200_support/urdf/irb1200_5_90.xacro` (`urdf-joint-effort`, `nq=6 nv=6 nu=0`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `abb_rapid_msgs/Pos` (fields: `x` (`f32`), `y` (`f32`), `z` (`f32`))

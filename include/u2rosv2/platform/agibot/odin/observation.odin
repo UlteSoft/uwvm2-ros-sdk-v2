@@ -45,7 +45,7 @@ valid_utf8 :: proc(s: []u8, forbid_nul: bool) -> bool {
     return true
 }
 
-project :: proc(data: []u8, fmt: int, wanted: int, index: int) -> (u64, bool) {
+project :: proc(data: []u8, fmt: int, wanted: int, index: int, position: ^int = nil) -> (u64, bool) {
     if index < 0 do return 0, false
     cdr := (fmt == 1) || (fmt == 3 && len(data) != 32)
     big_e := (fmt == 2)
@@ -120,6 +120,7 @@ project :: proc(data: []u8, fmt: int, wanted: int, index: int) -> (u64, bool) {
         }
         if j == wanted && index < count {
             val = word(elems[index * f.w : (index + 1) * f.w], f.w, big_e)
+            if position != nil do position^ = prefix + off - len(elems) + index * f.w
             found = true
         }
     }
@@ -135,23 +136,23 @@ SAMPLE_FRAME := [?]u8{
     0x00, 0x00, 0xe0, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xd0, 0xbf,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xfc, 0x3f, 0x01, 0x01
 }
-read_position :: proc(data: []u8) -> (f64, bool) {
-    bits, ok := project(data, 1, 1, 0)
+read_position :: proc(data: []u8, position: ^int = nil) -> (f64, bool) {
+    bits, ok := project(data, 1, 1, 0, position)
     if !ok do return {}, false
     return transmute(f64)bits, true
 }
-read_velocity :: proc(data: []u8) -> (f64, bool) {
-    bits, ok := project(data, 1, 2, 0)
+read_velocity :: proc(data: []u8, position: ^int = nil) -> (f64, bool) {
+    bits, ok := project(data, 1, 2, 0, position)
     if !ok do return {}, false
     return transmute(f64)bits, true
 }
-read_effort :: proc(data: []u8) -> (f64, bool) {
-    bits, ok := project(data, 1, 3, 0)
+read_effort :: proc(data: []u8, position: ^int = nil) -> (f64, bool) {
+    bits, ok := project(data, 1, 3, 0, position)
     if !ok do return {}, false
     return transmute(f64)bits, true
 }
-read_error_code :: proc(data: []u8) -> (u16, bool) {
-    bits, ok := project(data, 1, 4, 0)
+read_error_code :: proc(data: []u8, position: ^int = nil) -> (u16, bool) {
+    bits, ok := project(data, 1, 4, 0, position)
     if !ok do return {}, false
     return u16(bits), true
 }

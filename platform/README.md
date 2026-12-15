@@ -1,7 +1,11 @@
-# Platform Interfaces (36 Non-Generic Platforms × 33 Languages = 1,188 Complete Wrappers)
+# Platform Interfaces (36 extensions, 32 languages, 1,188 example targets)
 
-All 36 non-generic robotics/middleware platforms (37 including `generic`) provide complete support across all 33 SDK languages with:
-1. Bidirectional observation records (`ObservationRecord`: `decode`, `encode`, `sample`)
+[Robot State](robot_state/README.md) is an additional, read-only extension with C, C++ and Python bindings. The matrix below counts the general-purpose platform wrappers.
+
+Use ordinary pointers and native slices only with memory 0. For other caller memories use [explicit offsets](../document/en/ros-memory.md).
+
+Each extension has 33 example targets because Go and TinyGo have separate builds. The generic ABI and read-only state extension are counted separately. Inventory counts alone cannot establish vendor API coverage.
+1. Selected observation fields. Re-encoding may discard other fields (`ObservationRecord`: `decode`, `encode`, `sample`)
 2. Unified driver command and feedback envelopes (`DriverEnvelope`)
 3. Wasm32 / Memory64 / WasmMTE-safe host extension clients (`RobotClient`)
 4. Dual native build systems: official Xmake (`set_wros_*()`) and normative PEP 8 Python (`build.py` + `tools/xmake/wros_build.py`), with commented examples and English `README.md` guides.
@@ -9,12 +13,12 @@ All 36 non-generic robotics/middleware platforms (37 including `generic`) provid
 See the [platform qualification guide](../document/en/platform-qualification.md), [Xmake build guide](../document/en/install-xmake.md), and [Python build guide](../document/en/python-build.md).
 
 - Common scene ABI (`generic`). [generic](generic/README.md)
-- Unitree Go2 / BmsState, 43 ROS 2 Go codecs, and complete 33-language wrappers. [unitree](unitree/README.md)
+- Unitree Go2 / BmsState, 43 ROS 2 Go codecs, and language bindings. [unitree](unitree/README.md)
 - C, C++ and Rust encode and decode 25 ABB ROS 1 messages, 22 service request/response pairs and the shared Header. [abb](abb/README.md)
 - aimdk_msgs/JointState. [agibot](agibot/README.md)
 - scout_msgs/ScoutBmsStatus. [agilex](agilex/README.md)
 - booster_interface/ImuState. [booster](booster/README.md)
-- bosdyn.api.PointCloud.data. [boston_dynamics](boston_dynamics/README.md)
+- Spot SDK 5.0.1 (default) and 5.2.0, Spot ROS 1 and ROS 2, and three read-only Orbit v1 queries. [boston_dynamics](boston_dynamics/README.md)
 - clearpath_dock_msgs/DockState. [clearpath](clearpath/README.md)
 - drdds/ImuDataValue. [deep_robotics](deep_robotics/README.md)
 - dobot_msgs_v4/RobotStatus. [dobot](dobot/README.md)
@@ -38,7 +42,7 @@ See the [platform qualification guide](../document/en/platform-qualification.md)
 - turtlebot3_msgs/SensorState. [robotis](robotis/README.md)
 - geometry_msgs/Quaternion. [ros](ros/README.md)
 - std_msgs/Time. [ros1](ros1/README.md)
-- builtin_interfaces/Duration. [ros2](ros2/README.md)
+- The default is Jazzy. Two opt-in profiles add nine Mitsubishi MELFA status topics and two Kawasaki KHI status topics. [ros2](ros2/README.md)
 - interbotix_xs_msgs/JointTemps. [trossen](trossen/README.md)
 - grab_demo_msgs/GraspCandidate. [ubtech](ubtech/README.md)
 - xarm_msgs/IOState. [ufactory](ufactory/README.md)

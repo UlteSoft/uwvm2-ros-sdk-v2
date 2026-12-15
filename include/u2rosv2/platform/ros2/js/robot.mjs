@@ -8,13 +8,13 @@ export const HAS_PROFILE = true;
 export const HAS_RT = false;
 export const BIG_ENDIAN_CDR_FLAG = 1n << 32n;
 export const RMW_BUFFER_FLAG = 1n << 33n;
-export const PROFILE_COUNT = 2;
-export const WIRE_TYPE_COUNT = 1;
-export const OFFICIAL_RECORD_COUNT = 16;
+export const PROFILE_COUNT = 4;
+export const WIRE_TYPE_COUNT = 6;
+export const OFFICIAL_RECORD_COUNT = 21;
 export const OFFICIAL_CONSTANT_COUNT = 13;
-export const ROUTE_COUNT = 6;
-export const ROUTE_SAMPLE_COUNT = 6;
-export const FEEDBACK_ROUTE_COUNT = 2;
+export const ROUTE_COUNT = 17;
+export const ROUTE_SAMPLE_COUNT = 12;
+export const FEEDBACK_ROUTE_COUNT = 13;
 export const COMMAND_ROUTE_COUNT = 4;
 export const RT_OP_COUNT = 0;
 export const NATIVE_METHOD_COUNT = 16;
@@ -22,10 +22,17 @@ export const NATIVE_METHOD_COUNT = 16;
 export const Profiles = Object.freeze({
     PROFILE_HUMBLE_2_0_0: 3154917560,
     PROFILE_JAZZY_2_0_0: 1436092777,
+    PROFILE_KHI_ROS2_1_0_0: 2383469745,
+    PROFILE_MELFA_ROS2_1_0_0: 1090713434,
 });
 
 export const WireTypes = Object.freeze({
     WIRE_TYPE_BUILTIN_INTERFACES_DURATION: 1,
+    WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT: 391925530,
+    WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO: 1673698667,
+    WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE: 3875915072,
+    WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE: 3450438218,
+    WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE: 1865653082,
 });
 
 export const OfficialConstants = Object.freeze({
@@ -45,17 +52,21 @@ export const OfficialConstants = Object.freeze({
 });
 
 export const OFFICIAL_RECORDS = Object.freeze([
-    "builtin_interfaces/Duration", "builtin_interfaces/msg/Duration", "builtin_interfaces/msg/Time", "rcl_interfaces/msg/Parameter",
-    "rcl_interfaces/msg/ParameterValue", "rcl_interfaces/srv/SetParameters_Request", "rcl_interfaces/srv/SetParameters_Response", "lifecycle_msgs/msg/State",
-    "lifecycle_msgs/msg/Transition", "lifecycle_msgs/srv/ChangeState_Request", "lifecycle_msgs/srv/ChangeState_Response", "action_msgs/msg/GoalInfo",
-    "action_msgs/msg/GoalStatus", "action_msgs/srv/CancelGoal_Request", "action_msgs/srv/CancelGoal_Response", "unique_identifier_msgs/msg/UUID"
+    "builtin_interfaces/Duration", "khi_msgs/msg/ActualCurrent", "khi_msgs/msg/ErrorInfo", "melfa_msgs/msg/ControlMode",
+    "melfa_msgs/msg/ControllerType", "melfa_msgs/msg/GpioState", "builtin_interfaces/msg/Duration", "builtin_interfaces/msg/Time",
+    "rcl_interfaces/msg/Parameter", "rcl_interfaces/msg/ParameterValue", "rcl_interfaces/srv/SetParameters_Request", "rcl_interfaces/srv/SetParameters_Response",
+    "lifecycle_msgs/msg/State", "lifecycle_msgs/msg/Transition", "lifecycle_msgs/srv/ChangeState_Request", "lifecycle_msgs/srv/ChangeState_Response",
+    "action_msgs/msg/GoalInfo", "action_msgs/msg/GoalStatus", "action_msgs/srv/CancelGoal_Request", "action_msgs/srv/CancelGoal_Response",
+    "unique_identifier_msgs/msg/UUID"
 ]);
 export const ROUTES = Object.freeze([
     "/ros2/read", "/ros2/read", "/ros2/publish", "/ros2/publish",
-    "/ros2/call", "/ros2/call"
+    "/ros2/call", "/ros2/call", "/khi_controller0/khi_publisher/actual_current", "/khi_controller0/khi_publisher/error_info",
+    "/gpio_controller/controller_type", "/gpio_controller/hand_io_state", "/gpio_controller/io_control_mode", "/gpio_controller/io_unit_state"
 ]);
 export const FEEDBACK_ROUTES = Object.freeze([
-    "/ros2/read"
+    "/ros2/read", "/khi_controller0/khi_publisher/actual_current", "/khi_controller0/khi_publisher/error_info", "/gpio_controller/controller_type",
+    "/gpio_controller/hand_io_state", "/gpio_controller/io_control_mode", "/gpio_controller/io_unit_state"
 ]);
 export const COMMAND_ROUTES = Object.freeze([
     "/ros2/publish", "/ros2/call"
@@ -119,6 +130,7 @@ export class AgpPage {
 export const SAMPLE_FRAME = new Uint8Array([0x00, 0x01, 0x00, 0x00, 0xfe, 0xff, 0xff, 0xff, 0x00, 0xa3, 0xe1, 0x11]);
 const _OBS_REQS = [[0, 0], [1, 0]];
 
+const _originals = new WeakMap();
 export class ObservationRecord {
     constructor(init = {}) {
         this.sec = init.sec !== undefined ? init.sec : -2;
@@ -131,20 +143,28 @@ export class ObservationRecord {
 
     static decode(data) {
         if (!(data instanceof Uint8Array)) return null;
-        const res = obs.projectBatchObs(data, _OBS_REQS);
+        data = Uint8Array.from(data);
+        const positions = [];
+        const res = obs.projectBatchObs(data, _OBS_REQS, positions);
         if (!res) return null;
         const rec = Object.create(ObservationRecord.prototype);
+        _originals.set(rec, {data, positions});
         rec.sec = res[0];
         rec.nanosec = res[1];
         return rec;
     }
 
     encode(out) {
-        if (!(out instanceof Uint8Array) || out.length < SAMPLE_FRAME.length) return -1;
-        out.set(SAMPLE_FRAME, 0);
-        { const v = this.sec | 0; out[4] = v & 0xff; out[5] = (v >>> 8) & 0xff; out[6] = (v >>> 16) & 0xff; out[7] = (v >>> 24) & 0xff; }
-        { const v = this.nanosec | 0; out[8] = v & 0xff; out[9] = (v >>> 8) & 0xff; out[10] = (v >>> 16) & 0xff; out[11] = (v >>> 24) & 0xff; }
-        return SAMPLE_FRAME.length;
+        const saved = _originals.get(this);
+        const wire = saved ? saved.data : SAMPLE_FRAME;
+        if (!(out instanceof Uint8Array) || out.length < wire.length) return -1;
+        out.set(wire);
+        const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
+        const [pos0, le0] = saved ? saved.positions[0] : [4, true];
+        view.setInt32(pos0, this.sec, le0);
+        const [pos1, le1] = saved ? saved.positions[1] : [8, true];
+        view.setUint32(pos1, this.nanosec, le1);
+        return wire.length;
     }
 }
 
@@ -171,7 +191,17 @@ export class DriverEnvelope {
     }
 }
 
+const indexedOps = new Set(["ros2.wire.encode", "ros2.wire.decode", "ros2.feedback.submit", "ros2.feedback.take", "ros2.command.submit", "ros2.command.result"]);
+export function callRawAt(opName, key, memory, input, size, output, capacity, written) {
+    if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+    for (const x of [key, input, size, output, capacity, written])
+        if (typeof x !== 'bigint' || x < 0n || x > 0xffffffffffffffffn) return 22;
+    if (!indexedOps.has(opName) || typeof globalThis.wros.raw[opName] !== 'function') return 22;
+    return globalThis.wros.raw[opName](key, memory, input, size, output, capacity, written);
+}
+
 function callRawIo(opName, arg0, memoryIndex, src, dst) {
+    if (memoryIndex !== 0) return { status: 22, written: 0 };
     const sLen = src instanceof Uint8Array ? src.byteLength : 0;
     const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
     let sBuf = _dummyBuf1;
@@ -187,7 +217,8 @@ function callRawIo(opName, arg0, memoryIndex, src, dst) {
 
 export class RobotClient {
     constructor(memoryIndex = 0, capability = 0n) {
-        this.memoryIndex = memoryIndex >>> 0;
+        if (!Number.isInteger(memoryIndex) || memoryIndex < 0 || memoryIndex > 0xffffffff) throw new RangeError('memory index');
+        this.memoryIndex = memoryIndex;
         this.capability = BigInt(capability);
     }
 
@@ -225,7 +256,7 @@ export class RobotClient {
     }
     encodeObservationWire(rec, typeId, bigEndian, dst) {
         if (!rec) return { status: 22, written: 0 };
-        const raw = new Uint8Array(SAMPLE_FRAME.length);
+        const raw = new Uint8Array(_originals.get(rec)?.data.length ?? SAMPLE_FRAME.length);
         const n = rec.encode(raw);
         if (n <= 0) return { status: 22, written: 0 };
         return this.encodeWire(typeId, bigEndian, raw, dst);

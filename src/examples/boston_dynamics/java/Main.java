@@ -50,7 +50,7 @@ public final class Main {
         for (int i = 0; i < ww; ++i) if (wbuf[i] != WS_WIRE[i]) throw new RuntimeException("encodeWire data");
         if (client.decodeWire(4709267, false, WS_BAD, gbuf) >= 0) throw new RuntimeException("badWire");
         if (Robot.DOMAIN_DOF != 12 || Robot.DOMAIN_CONTROL_HZ != 100 || Robot.SPOT_LEASE_BODY != 1) throw new RuntimeException("dom_meta");
-        if (Robot.WIRE_TYPE_COUNT != 1319 || Robot.OFFICIAL_RECORD_COUNT != 1319 || Robot.ROUTE_COUNT != 599) throw new RuntimeException("parity");
+        if (Robot.WIRE_TYPE_COUNT != 1371 || Robot.OFFICIAL_RECORD_COUNT != 1319 || Robot.ROUTE_COUNT != 866) throw new RuntimeException("parity");
         if (Robot.hasOfficialRecord("__wros_nonexistent__") || Robot.hasRoute("/__wros_nonexistent__")) throw new RuntimeException("neg");
         if (!Robot.hasOfficialRecord("bosdyn.api.AcquireDataRequest")) throw new RuntimeException("rec");
         if (!Robot.hasRoute("/body_pose/feedback")) throw new RuntimeException("route");

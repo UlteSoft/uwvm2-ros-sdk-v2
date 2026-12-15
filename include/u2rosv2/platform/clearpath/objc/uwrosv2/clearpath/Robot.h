@@ -94,21 +94,25 @@
 
 @interface UWRClearpathPlatformModeClient : UWRObject
 + (uint32_t)configureSafetyAndDriveModeDefault:(uint64_t)capability;
++ (uint32_t)configureSafetyAndDriveMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRClearpathDriveMotionClient : UWRObject
 + (uint32_t)publishVelocityTwistDefault:(uint64_t)capability;
++ (uint32_t)publishVelocityTwist:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRClearpathDockLightingClient : UWRObject
 + (uint32_t)triggerDockAndLightsDefault:(uint64_t)capability;
++ (uint32_t)triggerDockAndLights:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRClearpathBmsTelemetryClient : UWRObject
 + (uint32_t)decodeDockAndBatteryDefault:(uint64_t)capability;
++ (uint32_t)decodeDockAndBattery:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -132,6 +136,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_clearpath_clearpath_platform_mode_client_configure_safety_and_drive_mode(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)configureSafetyAndDriveMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_clearpath_client_t c = uwrosv2_clearpath_client_init(0u, capability);
+    uwrosv2_clearpath_clearpath_platform_mode_client_t sub = uwrosv2_clearpath_clearpath_platform_mode_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_clearpath_clearpath_platform_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_clearpath_clearpath_platform_mode_client_configure_safety_and_drive_mode(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_clearpath_clearpath_platform_mode_cmd_t s = uwrosv2_clearpath_clearpath_platform_mode_cmd_sample(); uwrosv2_clearpath_clearpath_platform_mode_cmd_t d;
     uint8_t w[24];
@@ -150,6 +163,15 @@
     uwrosv2_clearpath_clearpath_cmd_vel_drive_cmd_t rec = uwrosv2_clearpath_clearpath_cmd_vel_drive_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_clearpath_clearpath_drive_motion_client_publish_velocity_twist(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)publishVelocityTwist:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_clearpath_client_t c = uwrosv2_clearpath_client_init(0u, capability);
+    uwrosv2_clearpath_clearpath_drive_motion_client_t sub = uwrosv2_clearpath_clearpath_drive_motion_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_clearpath_clearpath_cmd_vel_drive_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_clearpath_clearpath_drive_motion_client_publish_velocity_twist(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_clearpath_clearpath_cmd_vel_drive_cmd_t s = uwrosv2_clearpath_clearpath_cmd_vel_drive_cmd_sample(); uwrosv2_clearpath_clearpath_cmd_vel_drive_cmd_t d;
@@ -170,6 +192,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_clearpath_clearpath_dock_lighting_client_trigger_dock_and_lights(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)triggerDockAndLights:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_clearpath_client_t c = uwrosv2_clearpath_client_init(0u, capability);
+    uwrosv2_clearpath_clearpath_dock_lighting_client_t sub = uwrosv2_clearpath_clearpath_dock_lighting_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_clearpath_clearpath_dock_light_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_clearpath_clearpath_dock_lighting_client_trigger_dock_and_lights(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_clearpath_clearpath_dock_light_cmd_t s = uwrosv2_clearpath_clearpath_dock_light_cmd_sample(); uwrosv2_clearpath_clearpath_dock_light_cmd_t d;
     uint8_t w[24];
@@ -188,6 +219,15 @@
     uwrosv2_clearpath_clearpath_bms_telemetry_t rec = uwrosv2_clearpath_clearpath_bms_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_clearpath_clearpath_bms_telemetry_client_decode_dock_and_battery(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeDockAndBattery:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_clearpath_client_t c = uwrosv2_clearpath_client_init(0u, capability);
+    uwrosv2_clearpath_clearpath_bms_telemetry_client_t sub = uwrosv2_clearpath_clearpath_bms_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_clearpath_clearpath_bms_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_clearpath_clearpath_bms_telemetry_client_decode_dock_and_battery(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_clearpath_clearpath_bms_telemetry_t s = uwrosv2_clearpath_clearpath_bms_telemetry_sample(); uwrosv2_clearpath_clearpath_bms_telemetry_t d;

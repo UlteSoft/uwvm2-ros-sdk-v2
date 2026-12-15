@@ -1,4 +1,4 @@
-"""One reviewed WrosDeployer attachment to a Spot gRPC, ROS 1 or ROS 2 endpoint."""
+"""One reviewed WrosDeployer attachment to a Spot gRPC, Orbit HTTPS, ROS 1 or ROS 2 endpoint."""
 import importlib
 import io
 import os
@@ -6,6 +6,11 @@ import re
 import threading
 import time
 from spot import HERE,MAX_FRAME,Spot,catalog
+
+def io_timeout(deadline):
+    # None selects blocking I/O. Executor polling still uses short wakeups.
+    return None if deadline == (1 << 63) - 1 else remaining(deadline)
+
 
 def remaining(deadline):
     t=(deadline-time.monotonic_ns())/1e9
@@ -65,6 +70,10 @@ class RosEndpoint:
         self.interlock=interlock
         if self.route["requires_interlock"] and self.interlock is None:self.interlock=importlib.import_module("uwros_spot_interlock")
         self.role=self.route["role"];self.topic=self.route["endpoint"]
+        if self.route["transport"]=="orbit":
+            from orbit_backend import OrbitEndpoint
+            self.native=OrbitEndpoint(self.route)
+            return
         if self.route["transport"]=="grpc":
             from grpc_backend import GrpcEndpoint
             self.native=GrpcEndpoint(self.route)
@@ -125,13 +134,13 @@ class RosEndpoint:
         import rospy
         from rospy.impl.tcpros_base import TCPROSTransport
         req=self.cls._request_class().deserialize(wire)
-        self.handle.wait_for_service(timeout=remaining(deadline))
+        self.handle.wait_for_service(timeout=io_timeout(deadline))
         uri=self.handle._get_service_uri(req);host,port=rospy.core.parse_rosrpc_uri(uri)
         transport=TCPROSTransport(self.handle.protocol,self.handle.resolved_name)
         try:
-            transport.connect(host,port,uri,timeout=remaining(deadline))
-            transport.socket.settimeout(remaining(deadline));transport.send_message(req,1)
-            transport.socket.settimeout(remaining(deadline));answers=transport.receive_once()
+            transport.connect(host,port,uri,timeout=io_timeout(deadline))
+            transport.socket.settimeout(io_timeout(deadline));transport.send_message(req,1)
+            transport.socket.settimeout(io_timeout(deadline));answers=transport.receive_once()
             if len(answers)!=1:raise ValueError("invalid ROS 1 response count")
             b=io.BytesIO();answers[0].serialize(b);return b.getvalue()
         finally:transport.close()

@@ -216,6 +216,7 @@ function run(target, engine, istest, runargs)
     end
     for _, query in ipairs(req.queries) do table.join2(args, {"--query", query}) end
     if istest then
+        table.join2(args, {"--timeout", "600"})
         return os.execv("python3", args, {try = true}) == 0
     end
     os.execv("python3", args)

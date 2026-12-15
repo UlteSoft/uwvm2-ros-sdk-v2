@@ -48,6 +48,11 @@ func validUtf8(s []byte, forbidNul bool) bool {
     return true
 }
 func ProjectBatch(data []byte, fmt int, reqs [][2]int, results []uint64) bool {
+    return ProjectBatchAt(data, fmt, reqs, results, nil)
+}
+
+func ProjectBatchAt(data []byte, fmt int, reqs [][2]int, results []uint64, positions []int) bool {
+    if positions != nil && len(positions) < len(reqs) { return false }
     nReqs := len(reqs)
     if nReqs == 0 || len(results) < nReqs { return false }
     for q := 0; q < nReqs; q++ {
@@ -116,6 +121,7 @@ func ProjectBatch(data []byte, fmt int, reqs [][2]int, results []uint64) bool {
         for q, req := range reqs {
             if req[0] == j && req[1] < count {
                 results[q] = word(elems[req[1]*f.w:(req[1]+1)*f.w], f.w, big)
+                if positions != nil { positions[q] = prefix + off - len(elems) + req[1]*f.w }
                 if !seen[q] { seen[q] = true; matched++ }
             }
         }

@@ -94,21 +94,25 @@
 
 @interface UWRAbbRwsStateMachineClient : UWRObject
 + (uint32_t)setAutoMotorsAndRapidDefault:(uint64_t)capability;
++ (uint32_t)setAutoMotorsAndRapid:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRAbbEgmGuidanceClient : UWRObject
 + (uint32_t)sendEgmJointReferenceDefault:(uint64_t)capability;
++ (uint32_t)sendEgmJointReference:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRAbbRapidIoClient : UWRObject
 + (uint32_t)writeSignalAndSymbolDefault:(uint64_t)capability;
++ (uint32_t)writeSignalAndSymbol:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRAbbControllerMonitorClient : UWRObject
 + (uint32_t)monitorControllerStateDefault:(uint64_t)capability;
++ (uint32_t)monitorControllerState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -132,6 +136,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_abb_abb_rws_state_machine_client_set_auto_motors_and_rapid(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)setAutoMotorsAndRapid:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_abb_client_t c = uwrosv2_abb_client_init(0u, capability);
+    uwrosv2_abb_abb_rws_state_machine_client_t sub = uwrosv2_abb_abb_rws_state_machine_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_abb_abb_rws_state_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_abb_abb_rws_state_machine_client_set_auto_motors_and_rapid(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_abb_abb_rws_state_cmd_t s = uwrosv2_abb_abb_rws_state_cmd_sample(); uwrosv2_abb_abb_rws_state_cmd_t d;
     uint8_t w[24];
@@ -150,6 +163,15 @@
     uwrosv2_abb_abb_egm_joint_cmd_t rec = uwrosv2_abb_abb_egm_joint_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_abb_abb_egm_guidance_client_send_egm_joint_reference(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)sendEgmJointReference:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_abb_client_t c = uwrosv2_abb_client_init(0u, capability);
+    uwrosv2_abb_abb_egm_guidance_client_t sub = uwrosv2_abb_abb_egm_guidance_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_abb_abb_egm_joint_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_abb_abb_egm_guidance_client_send_egm_joint_reference(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_abb_abb_egm_joint_cmd_t s = uwrosv2_abb_abb_egm_joint_cmd_sample(); uwrosv2_abb_abb_egm_joint_cmd_t d;
@@ -170,6 +192,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_abb_abb_rapid_io_client_write_signal_and_symbol(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)writeSignalAndSymbol:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_abb_client_t c = uwrosv2_abb_client_init(0u, capability);
+    uwrosv2_abb_abb_rapid_io_client_t sub = uwrosv2_abb_abb_rapid_io_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_abb_abb_rapid_io_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_abb_abb_rapid_io_client_write_signal_and_symbol(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_abb_abb_rapid_io_cmd_t s = uwrosv2_abb_abb_rapid_io_cmd_sample(); uwrosv2_abb_abb_rapid_io_cmd_t d;
     uint8_t w[24];
@@ -188,6 +219,15 @@
     uwrosv2_abb_abb_egm_controller_telemetry_t rec = uwrosv2_abb_abb_egm_controller_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_abb_abb_controller_monitor_client_monitor_controller_state(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)monitorControllerState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_abb_client_t c = uwrosv2_abb_client_init(0u, capability);
+    uwrosv2_abb_abb_controller_monitor_client_t sub = uwrosv2_abb_abb_controller_monitor_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_abb_abb_egm_controller_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_abb_abb_controller_monitor_client_monitor_controller_state(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_abb_abb_egm_controller_telemetry_t s = uwrosv2_abb_abb_egm_controller_telemetry_sample(); uwrosv2_abb_abb_egm_controller_telemetry_t d;

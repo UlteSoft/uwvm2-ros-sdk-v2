@@ -6,7 +6,7 @@ const fields = [
     ["bool", 1, 1], // is_connected
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 1, fields, reqs, positions); }
 
 /** Read is_enable from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_is_enable(data) {

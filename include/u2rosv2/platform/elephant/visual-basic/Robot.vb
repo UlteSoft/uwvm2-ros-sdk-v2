@@ -3,6 +3,8 @@ Imports System
 Imports System.Runtime.InteropServices
 
 Public Class VbObservationRecord
+    Friend Wire As Byte()
+    Friend Positions(2) As Integer
     Public Status As Boolean
     Public Pin1 As SByte
     Public Pin2 As SByte
@@ -537,28 +539,34 @@ Public Module UwRosV2VbRobot
     Public Function DecodeObservation(ByVal data As Byte()) As VbObservationRecord
         If data Is Nothing Then Return Nothing
         Dim rec As New VbObservationRecord()
+        data = DirectCast(data.Clone(), Byte())
+        rec.Wire = data
         Dim bits As ULong = 0UL
         Dim raw As Byte()
-        If Not UwRosV2VbObs.Project(data, data.Length, 0, 0, 0, bits) Then Return Nothing
+        If Not UwRosV2VbObs.ProjectAt(data, data.Length, 0, 0, 0, bits, rec.Positions(0)) Then Return Nothing
         raw = BitConverter.GetBytes(bits)
         rec.Status = (raw(0) <> 0)
-        If Not UwRosV2VbObs.Project(data, data.Length, 0, 1, 0, bits) Then Return Nothing
+        If Not UwRosV2VbObs.ProjectAt(data, data.Length, 0, 1, 0, bits, rec.Positions(1)) Then Return Nothing
         raw = BitConverter.GetBytes(bits)
         rec.Pin1 = If(raw(0) >= 128, CSByte(CInt(raw(0)) - 256), CSByte(raw(0)))
-        If Not UwRosV2VbObs.Project(data, data.Length, 0, 2, 0, bits) Then Return Nothing
+        If Not UwRosV2VbObs.ProjectAt(data, data.Length, 0, 2, 0, bits, rec.Positions(2)) Then Return Nothing
         raw = BitConverter.GetBytes(bits)
         rec.Pin2 = If(raw(0) >= 128, CSByte(CInt(raw(0)) - 256), CSByte(raw(0)))
         Return rec
     End Function
 
     Public Function EncodeObservation(ByVal rec As VbObservationRecord, ByVal dst As Byte()) As Integer
-        Dim baseFrame As Byte() = UwRosV2VbObs.SampleFrame()
+        If rec Is Nothing Then Return -1
+        Dim baseFrame As Byte() = If(rec.Wire, UwRosV2VbObs.SampleFrame())
         If rec Is Nothing OrElse dst Is Nothing OrElse dst.Length < baseFrame.Length Then Return -1
         Array.Copy(baseFrame, 0, dst, 0, baseFrame.Length)
         Dim fb As Byte()
-        dst(0) = If(rec.Status, CByte(1), CByte(0))
-        dst(1) = If(rec.Pin1 < 0, CByte(CInt(rec.Pin1) + 256), CByte(rec.Pin1))
-        dst(2) = If(rec.Pin2 < 0, CByte(CInt(rec.Pin2) + 256), CByte(rec.Pin2))
+        Dim at0 As Integer = If(rec.Wire Is Nothing, 0, rec.Positions(0))
+        dst(at0) = If(rec.Status, CByte(1), CByte(0))
+        Dim at1 As Integer = If(rec.Wire Is Nothing, 1, rec.Positions(1))
+        dst(at1) = If(rec.Pin1 < 0, CByte(CInt(rec.Pin1) + 256), CByte(rec.Pin1))
+        Dim at2 As Integer = If(rec.Wire Is Nothing, 2, rec.Positions(2))
+        dst(at2) = If(rec.Pin2 < 0, CByte(CInt(rec.Pin2) + 256), CByte(rec.Pin2))
         Return baseFrame.Length
     End Function
 
@@ -732,6 +740,7 @@ Public Class VbRobotClient
 
     Private Function InvokeIo(ByVal a0 As ULong, ByVal src As Byte(), ByVal dst As Byte(), ByRef written As Integer, ByVal fn As NativeCall) As UInteger
         written = 0
+        If Me.MemoryIndex <> 0UI Then Return 22UI
         Dim sLen As Integer = If(src Is Nothing, 0, src.Length)
         Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
         Dim sPtr As IntPtr = Marshal.AllocHGlobal(Math.Max(1, sLen))
@@ -743,7 +752,7 @@ Public Class VbRobotClient
             Dim st As UInteger = fn(a0, Me.MemoryIndex, UwRosV2VbRobot.PtrToU64(sPtr), CULng(sLen), UwRosV2VbRobot.PtrToU64(dPtr), CULng(dLen), UwRosV2VbRobot.PtrToU64(wPtr))
             Dim got As Integer = CInt(Marshal.ReadInt64(wPtr))
             written = got
-            If st = 0UI AndAlso got > 0 AndAlso dst IsNot Nothing Then Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen))
+            If got > 0 AndAlso dst IsNot Nothing Then Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen))
             Return st
         Finally
             Marshal.FreeHGlobal(wPtr)
@@ -788,7 +797,7 @@ Public Class VbRobotClient
     Public Function EncodeObservationWire(ByVal rec As VbObservationRecord, ByVal typeId As UInteger, ByVal bigEndian As Boolean, ByVal dst As Byte(), ByRef written As Integer) As UInteger
         written = 0
         If rec Is Nothing Then Return 22UI
-        Dim raw(UwRosV2VbObs.SampleFrame().Length - 1) As Byte
+        Dim raw(If(rec.Wire, UwRosV2VbObs.SampleFrame()).Length - 1) As Byte
         Dim n As Integer = UwRosV2VbRobot.EncodeObservation(rec, raw)
         If n <= 0 Then Return 22UI
         Return EncodeWire(typeId, bigEndian, raw, dst, written)

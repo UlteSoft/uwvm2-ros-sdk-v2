@@ -6,7 +6,7 @@ const fields = [
     ["u32", 1, 0], // clock_nanosec
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 1, fields, reqs, positions); }
 
 /** Read clock_sec from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_clock_sec(data) {

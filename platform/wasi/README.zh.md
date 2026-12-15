@@ -2,21 +2,24 @@
 
 `__wasi_fdstat_t`。读取 guest 内存中的 WASI Preview 1 fd_fdstat_get 结果，包括位于偏移 8 和 16 的两个 64 位权限掩码。
 
-输入为上述字段或记录的小端字节序列。只读字段访问器为 `read_fs_filetype`、`read_fs_flags`、`read_fs_rights_base`、`read_fs_rights_inheriting`；同时在全部 33 种 SDK 语言中提供双向 `ObservationRecord`、`DriverEnvelope`、`AGP\1` 48 字节双页批处理、`RobotClient` 以及完整官方对齐的领域子系统封装。
+输入为上述字段或记录的小端字节序列。只读字段访问器为 `read_fs_filetype`、`read_fs_flags`、`read_fs_rights_base`、`read_fs_rights_inheriting`；同时在各语言绑定中提供 `ObservationRecord`、`DriverEnvelope`、`AGP\1` 48 字节双页批处理、`RobotClient` 以及领域子系统封装。
 
 - 宿主扩展模块：`uwvm_ros_v2.platform_extension.wasi.v1`（默认版本 `v256`，默认 Profile `127807053`）
 - 厂商领域 SDK 规格：`WASI Snapshot Preview 1 Capability-Safe System SDK` / 协议 `WASI Preview 1 + Wasm64 ADM16 MTE`（8 DOF @ 1000 Hz）
 - MuJoCo 3.9.0 闭环仿真模型：`humanoid.xml`（关节 `abdomen_z`，执行器 `abdomen_z`，驱动 `actuator`，`nq=28 nv=27 nu=21`，288B Submit / 40B Result / 超限拒收码 `13`）
 - 4 个 24B 类型化领域记录：`WasiRightsModeCmd`, `WasiFdReadWriteCmd`, `WasiClockPollSubCmd`, `WasiFdStatTelemetry`
 - 4 个子系统客户端门面：`WasiCapabilityGrantClient.verify_preopen_fd_stat`, `WasiDescriptorIoClient.execute_bounded_fd_io`, `WasiClockPollClient.sample_clock_and_poll`, `WasiFdStatTelemetryClient.decode_fd_stat_struct`
-- 官方 API 100% 对等指标：`1` 个 WireType、`1` 个 Profile、`18` 个官方记录、`13` 个官方常量、`3` 条路由（反馈 `1` / 命令 `2`）、`0` 个 RT 算子、`18` 个原生方法（示例：`wasi::args_get`, `wasi::args_sizes_get`, `wasi::environ_get`, `wasi::clock_time_get`）
+
+清单列出已登记的名称。高层观测对象只映射所列字段，重新编码时可能丢失其他字段。完整接口、原厂仿真和设备行为需要逐版本验收。
+
+- 接口清单：`1` 个 WireType、`1` 个 Profile、`18` 个官方记录、`13` 个官方常量、`3` 条路由（反馈 `1` / 命令 `2`）、`0` 个 RT 算子、`18` 个原生方法（示例：`wasi::args_get`, `wasi::args_sizes_get`, `wasi::environ_get`, `wasi::clock_time_get`）
 - 线缆编码 / 解码原语：`wire.encode` / `wire.decode`（支持 `AGP\1` 24 字节附件分页）
 - C 头文件：`<uwrosv2/wasi/observation.h>` 与 `<uwrosv2/wasi/robot.h>`（前缀 `uwrosv2_wasi_`）
 - C++98–C++26：`<uwrosv2/wasi/observation.hpp>` 与 `<uwrosv2/wasi/robot.hpp>`（命名空间 `uwrosv2::wasi`）
 - Rust：`wros_observation` / `wros_robot` crate 导出 `read_*`、`ObservationRecord`、`DriverEnvelope` 与 `RobotClient`。
 - JS / TypeScript：`uwrosv2/platform/wasi/observation` 与 `uwrosv2/platform/wasi/robot`（支持 `Uint8Array`、`bigint` 与 `wros.addressOf` 零拷贝传址）。
 - AssemblyScript：`uwrosv2/platform/<platform>/robot` 在 `wasm64_adm16` WasmMTE 下原生运行；传统有界驱动 `observation.ts` 保留兼容。
-- Python / Go / TinyGo / Java / Kotlin / C# / F# / VB / Zig / Odin / D / Nim / Fortran / Pascal / Ada / MoonBit / Swift / WAT / Lua / CL / Perl / PHP / R / Ruby / Tcl：全部 33 种语言均已完整生成封装与可运行示例。
+- Python / Go / TinyGo / Java / Kotlin / C# / F# / VB / Zig / Odin / D / Nim / Fortran / Pascal / Ada / MoonBit / Swift / WAT / Lua / CL / Perl / PHP / R / Ruby / Tcl：示例按 32 种语言组织。Go 和 TinyGo 分列为两个构建目标。
 
 ## 使用 Xmake 与 Python 构建运行
 

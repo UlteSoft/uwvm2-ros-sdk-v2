@@ -34,7 +34,7 @@ local function valid_utf8(d, off1, slen, forbid_nul)
     end
     return true
 end
-function M.project_bytes(data, len, fmt, wanted, index)
+function M.project_bytes(data, len, fmt, wanted, index, loc)
     if type(data) ~= 'table' or index < 0 or len < 0 or len > #data then return nil end
     local cdr = (fmt == 1) or (fmt == 3 and len ~= 32)
     local big = (fmt == 2)
@@ -90,6 +90,7 @@ function M.project_bytes(data, len, fmt, wanted, index)
             end
             if (j - 1) == wanted and index < count then
                 found = {}
+                if loc then loc.off, loc.big = base + index * fw + 1, big end
                 for i = 1, fw do
                     local src = big and (base + index * fw + fw - i + 1) or (base + index * fw + i)
                     found[i] = data[src]

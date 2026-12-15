@@ -20,6 +20,10 @@ SDK_SYNC=b"\xeb\x90\xeb\x90"
 MAX_ASDU=65535
 
 def seconds_left(deadline):
+    if deadline == (1 << 63) - 1:
+        return None
+    if deadline > (1 << 63) - 1:
+        raise ValueError("deadline outside the signed clock domain")
     left=(deadline-time.monotonic_ns())/1e9
     if left<=0:raise TimeoutError("robot reply expired")
     return left

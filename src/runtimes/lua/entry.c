@@ -9,6 +9,11 @@
 #include "lualib.h"
 #include "project_loader.inc"
 
+#ifdef WROS_ROBOT_STATE
+#include "../../../platform/robot_state/projection.c"
+#include "../../../platform/robot_state/session.c"
+#include "../../../include/u2rosv2/platform/robot_state/lua/guest.c"
+#endif
 extern void wrlua_project_read(void *, uint32_t offset, uint32_t length);
 
 static uint32_t project_word(uint32_t *offset) {
@@ -34,6 +39,10 @@ static int run(lua_State *L) {
     int first_argument = !files && argc > 1 ? 2 : 1;
     const char *script = first_argument == 2 ? argv[1] : "-";
     luaL_openlibs(L);
+#ifdef WROS_ROBOT_STATE
+    luaL_requiref(L, "wros_guest", luaopen_wros_guest, 0);
+    lua_pop(L, 1);
+#endif
     lua_createtable(L, argc, 1);
     lua_pushstring(L, argc > 0 ? argv[0] : "lua");
     lua_rawseti(L, -2, -1);

@@ -114,8 +114,8 @@ def rust_header(record):
         lines += [f"    Some({result.get(kind, 'bits as ' + kind)})", "}", ""]
     lines += [
         "#[allow(dead_code)]",
-        "pub(crate) fn project_batch_obs(data: &[u8], reqs: &[(usize, usize)], results: &mut [u64]) -> bool {",
-        f"    reader::project_batch(data, {record.mode}, LAYOUT, reqs, results)",
+        "pub(crate) fn project_batch_obs(data: &[u8], reqs: &[(usize, usize)], results: &mut [u64], positions: &mut [usize]) -> bool {",
+        f"    reader::project_batch_at(data, {record.mode}, LAYOUT, reqs, results, Some(positions))",
         "}",
         "",
         "pub mod robot;",

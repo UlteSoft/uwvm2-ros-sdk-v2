@@ -42,13 +42,13 @@
 (defparameter *default-profile-id* 1436092777)
 (defparameter *has-profile* t)
 (defparameter *has-rt* nil)
-(defparameter *profile-count* 2)
-(defparameter *wire-type-count* 1)
-(defparameter *official-record-count* 16)
+(defparameter *profile-count* 4)
+(defparameter *wire-type-count* 6)
+(defparameter *official-record-count* 21)
 (defparameter *official-constant-count* 13)
-(defparameter *route-count* 6)
-(defparameter *route-sample-count* 6)
-(defparameter *feedback-route-count* 2)
+(defparameter *route-count* 17)
+(defparameter *route-sample-count* 12)
+(defparameter *feedback-route-count* 13)
 (defparameter *command-route-count* 4)
 (defparameter *rt-op-count* 0)
 (defparameter *native-method-count* 16)
@@ -59,11 +59,12 @@
   ))
 (defparameter *profiles*
   '(
-    ("PROFILE_HUMBLE_2_0_0" . 3154917560) ("PROFILE_JAZZY_2_0_0" . 1436092777)
+    ("PROFILE_HUMBLE_2_0_0" . 3154917560) ("PROFILE_JAZZY_2_0_0" . 1436092777) ("PROFILE_KHI_ROS2_1_0_0" . 2383469745) ("PROFILE_MELFA_ROS2_1_0_0" . 1090713434)
   ))
 (defparameter *wire-types*
   '(
-    ("WIRE_TYPE_BUILTIN_INTERFACES_DURATION" . 1)
+    ("WIRE_TYPE_BUILTIN_INTERFACES_DURATION" . 1) ("WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT" . 391925530) ("WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO" . 1673698667) ("WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE" . 3875915072)
+    ("WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE" . 3450438218) ("WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE" . 1865653082)
   ))
 (defparameter *official-constants*
   '(
@@ -74,21 +75,25 @@
   ))
 (defparameter *official-records*
   '(
-    "builtin_interfaces/Duration" "builtin_interfaces/msg/Duration" "builtin_interfaces/msg/Time" "rcl_interfaces/msg/Parameter"
-    "rcl_interfaces/msg/ParameterValue" "rcl_interfaces/srv/SetParameters_Request" "rcl_interfaces/srv/SetParameters_Response" "lifecycle_msgs/msg/State"
-    "lifecycle_msgs/msg/Transition" "lifecycle_msgs/srv/ChangeState_Request" "lifecycle_msgs/srv/ChangeState_Response" "action_msgs/msg/GoalInfo"
-    "action_msgs/msg/GoalStatus" "action_msgs/srv/CancelGoal_Request" "action_msgs/srv/CancelGoal_Response" "unique_identifier_msgs/msg/UUID"
+    "builtin_interfaces/Duration" "khi_msgs/msg/ActualCurrent" "khi_msgs/msg/ErrorInfo" "melfa_msgs/msg/ControlMode"
+    "melfa_msgs/msg/ControllerType" "melfa_msgs/msg/GpioState" "builtin_interfaces/msg/Duration" "builtin_interfaces/msg/Time"
+    "rcl_interfaces/msg/Parameter" "rcl_interfaces/msg/ParameterValue" "rcl_interfaces/srv/SetParameters_Request" "rcl_interfaces/srv/SetParameters_Response"
+    "lifecycle_msgs/msg/State" "lifecycle_msgs/msg/Transition" "lifecycle_msgs/srv/ChangeState_Request" "lifecycle_msgs/srv/ChangeState_Response"
+    "action_msgs/msg/GoalInfo" "action_msgs/msg/GoalStatus" "action_msgs/srv/CancelGoal_Request" "action_msgs/srv/CancelGoal_Response"
+    "unique_identifier_msgs/msg/UUID"
   ))
 (defparameter *routes*
   '(
     "/ros2/read" "/ros2/read" "/ros2/publish" "/ros2/publish"
-    "/ros2/call" "/ros2/call"
+    "/ros2/call" "/ros2/call" "/khi_controller0/khi_publisher/actual_current" "/khi_controller0/khi_publisher/error_info"
+    "/gpio_controller/controller_type" "/gpio_controller/hand_io_state" "/gpio_controller/io_control_mode" "/gpio_controller/io_unit_state"
   ))
 (defparameter *rt-operations*
   '(
   ))
 (defparameter *feedback-routes* '(
-    "/ros2/read"
+    "/ros2/read" "/khi_controller0/khi_publisher/actual_current" "/khi_controller0/khi_publisher/error_info" "/gpio_controller/controller_type"
+    "/gpio_controller/hand_io_state" "/gpio_controller/io_control_mode" "/gpio_controller/io_unit_state"
   ))
 (defparameter *command-routes* '(
     "/ros2/publish" "/ros2/call"
@@ -153,18 +158,19 @@
 
 (defun decode-observation (data)
   (when (typep data 'sequence)
-    (let ((n (length data)) (acc nil))
+    (let ((n (length data)) (acc (list (cons :_wire (copy-seq data)))))
       (dolist (f *record-fields* (nreverse acc))
-        (let ((v (uwrosv2-obs:project-bytes data n 1 (second f) (third f))))
+        (let* ((loc (list nil nil)) (v (uwrosv2-obs:project-bytes data n 1 (second f) (third f) loc)))
           (unless v (return-from decode-observation nil))
+          (push (cons (list :_position (first f)) loc) acc)
           (push (cons (first f) v) acc))))))
 
 (defun encode-observation (rec)
-  (let ((out (copy-seq *sample-frame*)))
+  (let ((out (copy-seq (or (cdr (assoc :_wire rec)) *sample-frame*))))
     (dolist (f *record-fields* out)
       (let ((pair (assoc (first f) rec)))
         (unless (and pair (= (length (cdr pair)) (fifth f))) (return-from encode-observation nil))
-        (let ((off (fourth f)) (w (fifth f)) (big (sixth f)) (val (cdr pair)))
+        (let* ((loc (cdr (assoc (list :_position (first f)) rec :test #'equal))) (off (if loc (first loc) (fourth f))) (w (fifth f)) (big (if loc (second loc) (sixth f))) (val (cdr pair)))
           (dotimes (k w)
             (setf (aref out (+ off k)) (logand (aref val (if big (- w 1 k) k)) #xff))))))))
 

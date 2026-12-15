@@ -17,19 +17,21 @@ const (
     HasRT            = false
     BigEndianCDRFlag = uint64(1) << 32
     RMWBufferFlag    = uint64(1) << 33
-    ProfileCount          = 3
-    WireTypeCount         = 1319
+    ProfileCount          = 5
+    WireTypeCount         = 1371
     OfficialRecordCount   = 1319
     OfficialConstantCount = 14
-    RouteCount            = 599
+    RouteCount            = 866
     RouteSampleCount      = 16
     FeedbackRouteCount    = 170
-    CommandRouteCount     = 429
+    CommandRouteCount     = 696
     RtOpCount             = 0
     NativeMethodCount     = 16
     PROFILESPOTROS1110 = uint32(1201739687)
     PROFILESPOTROS2000 = uint32(3673518462)
     PROFILESPOTSDK501 = uint32(535878328)
+    PROFILESPOTSDK520 = uint32(3399640577)
+    PROFILEORBITAPI100 = uint32(1837070837)
     WIRETYPEBOSDYNAPISPOTCAMGETVISIBLECAMERASREQUEST = uint32(4709267)
     WIRETYPEBOSDYNAPIPAGEINFO = uint32(12560181)
     WIRETYPEBOSDYNAPISE2TRAJECTORYPOINT = uint32(14062561)
@@ -1349,6 +1351,58 @@ const (
     WIRETYPEBOSDYNAPIAUTOWALKCOMPILEAUTOWALKREQUEST = uint32(4271426466)
     WIRETYPEBOSDYNAPIAUTOWALKFAILEDELEMENT = uint32(4283712441)
     WIRETYPEBOSDYNAPISPOTCHOREOGRAPHYINFO = uint32(4289883709)
+    WIRETYPEBOSDYNAPIDELETEBEHAVIORSRESPONSE = uint32(55049279)
+    WIRETYPEBOSDYNAPIKEEPALIVEACTIONAFTERHALTROBOT = uint32(70589289)
+    WIRETYPEBOSDYNAPIAUTOWALKWALKINTERRUPTDAQPLUGINSIGNAL = uint32(97976309)
+    WIRETYPEBOSDYNAPIGRAPHNAVUPLOADSNAPSHOTSRESPONSE = uint32(99897215)
+    WIRETYPEBOSDYNAPIMISSIONBOSDYNRECORDEVENTONINTERRUPTION = uint32(273985958)
+    WIRETYPEBOSDYNAPIDELETEBEHAVIORSREQUEST = uint32(311281601)
+    WIRETYPEBOSDYNAPIGETFANINFORMATIONRESPONSEFANINFORMATIONENTRY = uint32(411394701)
+    WIRETYPEBOSDYNAPICAPTUREORDERING = uint32(737962612)
+    WIRETYPEBOSDYNAPITRACKEDENTITYPROPERTIES = uint32(860100086)
+    WIRETYPEBOSDYNAPIADDHAZARDSRESPONSE = uint32(867623301)
+    WIRETYPEBOSDYNAPIGETHAZARDSERVICESTATUSREQUEST = uint32(1142021428)
+    WIRETYPEBOSDYNAPIMISSIONBOSDYNRECORDEVENTONINTERRUPTIONLOADMISSIONPARAMETERSENTRY = uint32(1173359018)
+    WIRETYPEBOSDYNAPIGRAPHNAVUPLOADSNAPSHOTSREQUESTSNAPSHOTS = uint32(1185878034)
+    WIRETYPEBOSDYNAPIGETHAZARDSERVICESTATUSRESPONSE = uint32(1421962648)
+    WIRETYPEBOSDYNAPIMISSIONBOSDYNRECORDEVENTONINTERRUPTIONCHILDNODEFAILUREPARAMETERSENTRY = uint32(1517704288)
+    WIRETYPEBOSDYNAPILOGSTATUSSTARTCONCURRENTLOGRESPONSE = uint32(1575376577)
+    WIRETYPEBOSDYNAPIHAZARDOBSERVATIONCIRCLELIST = uint32(1602543734)
+    WIRETYPEBOSDYNAPIADDORMODIFYBEHAVIORREQUEST = uint32(1607330293)
+    WIRETYPEBOSDYNAPITRACKEDENTITYPROPERTIESTYPELIKELIHOODSENTRY = uint32(1710053405)
+    WIRETYPEBOSDYNAPIGRAPHNAVUPLOADSNAPSHOTSREQUEST = uint32(1912680193)
+    WIRETYPEBOSDYNAPIMISSIONBOSDYNRECORDEVENTONINTERRUPTIONEXECUTORSETUPFAILUREPARAMETERSENTRY = uint32(2026147812)
+    WIRETYPEBOSDYNAPIMISSIONBOSDYNRECORDEVENTONINTERRUPTIONCHILDNODEERRORPARAMETERSENTRY = uint32(2068754276)
+    WIRETYPEBOSDYNAPILOGSTATUSSTARTCONCURRENTLOGREQUEST = uint32(2113673747)
+    WIRETYPEBOSDYNAPIMISSIONBOSDYNRECORDEVENTONINTERRUPTIONLEASEUSEERRORPARAMETERSENTRY = uint32(2230895431)
+    WIRETYPEBOSDYNAPIADDORMODIFYBEHAVIORRESPONSE = uint32(2301012811)
+    WIRETYPEBOSDYNAPIAUTOWALKWALKINTERRUPTCONDITIONANDBEHAVIOR = uint32(2354034932)
+    WIRETYPEBOSDYNAPIFANINFORMATION = uint32(2598938211)
+    WIRETYPEBOSDYNAPIAUTOWALKACTIONEXECUTECHOREOGRAPHYPROMPTPARAMS = uint32(2713539186)
+    WIRETYPEBOSDYNAPIMISSIONBOSDYNRECORDEVENTONINTERRUPTIONPLAYMISSIONTIMEOUTPARAMETERSENTRY = uint32(2969869449)
+    WIRETYPEBOSDYNAPIMISSIONDATAACQUISITIONLIVEDATADATACAPTUREANDBLACKBOARDNAME = uint32(3087038294)
+    WIRETYPEBOSDYNAPIMISSIONBOSDYNRECORDEVENTONINTERRUPTIONDEFAULTPARAMETERSENTRY = uint32(3115284551)
+    WIRETYPEBOSDYNAPIMISSIONBOSDYNRECORDEVENTONINTERRUPTIONCHILDNODEEXCEPTIONPARAMETERSENTRY = uint32(3121008533)
+    WIRETYPEBOSDYNAPIKEEPALIVEACTIONAFTERIMMEDIATEMOTORSOFF = uint32(3185911952)
+    WIRETYPEBOSDYNAPIGETFANINFORMATIONRESPONSE = uint32(3188664228)
+    WIRETYPEBOSDYNAPIMISSIONBOSDYNRECORDEVENTONINTERRUPTIONPAUSEMISSIONPARAMETERSENTRY = uint32(3435618180)
+    WIRETYPEBOSDYNAPIAUTOWALKWALKINTERRUPT = uint32(3483697770)
+    WIRETYPEBOSDYNAPIMISSIONBOSDYNRECORDEVENTONINTERRUPTIONSTOPMISSIONPARAMETERSENTRY = uint32(3501635990)
+    WIRETYPEBOSDYNAPIHAZARDOBSERVATION = uint32(3573746136)
+    WIRETYPEBOSDYNAPIMISSIONBOSDYNRECORDEVENTONINTERRUPTIONRESTARTMISSIONPARAMETERSENTRY = uint32(3584246149)
+    WIRETYPEBOSDYNAPIADDHAZARDRESULT = uint32(3624505588)
+    WIRETYPEBOSDYNAPIGRAPHNAVEDGEANNOTATIONSAUDIOVISUALSETTINGS = uint32(3724761802)
+    WIRETYPEBOSDYNAPIMISSIONBOSDYNRECORDEVENTONINTERRUPTIONSYSTEMSHUTDOWNPARAMETERSENTRY = uint32(3811033185)
+    WIRETYPEBOSDYNAPIADDHAZARDSREQUEST = uint32(3903524351)
+    WIRETYPEBOSDYNAPIGETFANINFORMATIONREQUEST = uint32(3982677768)
+    WIRETYPEBOSDYNAPIMISSIONDATAACQUISITIONLIVEDATA = uint32(4016126047)
+    WIRETYPEWROSORBITV1ROBOTREQUEST = uint32(363698854)
+    WIRETYPEWROSORBITV1SITEWALK = uint32(1441516017)
+    WIRETYPEWROSORBITV1ROBOT = uint32(1479067729)
+    WIRETYPEWROSORBITV1LISTREQUEST = uint32(2427319036)
+    WIRETYPEWROSORBITV1SITEWALKS = uint32(3291363238)
+    WIRETYPEWROSORBITV1ROBOTS = uint32(3929214342)
+    WIRETYPEWROSORBITV1PAGE = uint32(3932335088)
     CONSTBOSDYNAPIPOWERCOMMANDREQUESTREQUESTON = int32(2)
     CONSTBOSDYNAPIPOWERCOMMANDREQUESTREQUESTOFF = int32(1)
     CONSTBOSDYNAPIPOWERCOMMANDREQUESTREQUESTOFFCUTPOWER = int32(3)
@@ -1374,6 +1428,8 @@ func SampleFrame() []byte {
 }
 
 type ObservationRecord struct {
+    wire []byte
+    positions [3]int
     X float32
     Y float32
     Z float32
@@ -1392,7 +1448,9 @@ var sampleObsReqs = [][2]int{{0, 3}, {0, 4}, {0, 5}}
 func DecodeObservation(data []byte) (ObservationRecord, bool) {
     var rec ObservationRecord
     var bits [3]uint64
-    if !observation.ProjectBatch(data, 0, sampleObsReqs, bits[:]) { return rec, false }
+    data = append([]byte(nil), data...)
+    if !observation.ProjectBatchAt(data, 0, sampleObsReqs, bits[:], rec.positions[:]) { return rec, false }
+    rec.wire = data
     rec.X = math.Float32frombits(uint32(bits[0]))
     rec.Y = math.Float32frombits(uint32(bits[1]))
     rec.Z = math.Float32frombits(uint32(bits[2]))
@@ -1400,27 +1458,35 @@ func DecodeObservation(data []byte) (ObservationRecord, bool) {
 }
 
 func (rec ObservationRecord) Encode(out []byte) (int, bool) {
-    if len(out) < len(sampleFrameBytes) { return 0, false }
-    copy(out[:len(sampleFrameBytes)], sampleFrameBytes)
+    wire := rec.wire
+    if wire == nil { wire = sampleFrameBytes }
+    if len(out) < len(wire) { return 0, false }
+    copy(out, wire)
+    at0 := 12
+    if rec.wire != nil { at0 = rec.positions[0] }
     { bw := uint64(math.Float32bits(rec.X))
-      out[12] = byte(bw >> 0)
-      out[13] = byte(bw >> 8)
-      out[14] = byte(bw >> 16)
-      out[15] = byte(bw >> 24)
+      out[at0+0] = byte(bw >> 0)
+      out[at0+1] = byte(bw >> 8)
+      out[at0+2] = byte(bw >> 16)
+      out[at0+3] = byte(bw >> 24)
     }
+    at1 := 16
+    if rec.wire != nil { at1 = rec.positions[1] }
     { bw := uint64(math.Float32bits(rec.Y))
-      out[16] = byte(bw >> 0)
-      out[17] = byte(bw >> 8)
-      out[18] = byte(bw >> 16)
-      out[19] = byte(bw >> 24)
+      out[at1+0] = byte(bw >> 0)
+      out[at1+1] = byte(bw >> 8)
+      out[at1+2] = byte(bw >> 16)
+      out[at1+3] = byte(bw >> 24)
     }
+    at2 := 20
+    if rec.wire != nil { at2 = rec.positions[2] }
     { bw := uint64(math.Float32bits(rec.Z))
-      out[20] = byte(bw >> 0)
-      out[21] = byte(bw >> 8)
-      out[22] = byte(bw >> 16)
-      out[23] = byte(bw >> 24)
+      out[at2+0] = byte(bw >> 0)
+      out[at2+1] = byte(bw >> 8)
+      out[at2+2] = byte(bw >> 16)
+      out[at2+3] = byte(bw >> 24)
     }
-    return len(sampleFrameBytes), true
+    return len(wire), true
 }
 
 func EncodeCommandEnvelope(seq uint64, payload, out []byte) (int, bool) {
@@ -1475,6 +1541,7 @@ func (c RobotClient) EncodeWire(typeID uint32, bigEndian bool, src, dst []byte) 
     dp, dl := sliceAddr(dst, &d2)
     sel := uint64(typeID)
     if bigEndian { sel |= BigEndianCDRFlag }
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawEncode(sel, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(src); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -1487,6 +1554,7 @@ func (c RobotClient) DecodeWire(typeID uint32, rmwBuffer bool, src, dst []byte) 
     dp, dl := sliceAddr(dst, &d2)
     sel := uint64(typeID)
     if rmwBuffer { sel |= RMWBufferFlag }
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawDecode(sel, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(src); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -1497,6 +1565,7 @@ func (c RobotClient) FeedbackSubmit(req, dst []byte) (int, uint32) {
     var written uint64
     sp, sl := sliceAddr(req, &d1)
     dp, dl := sliceAddr(dst, &d2)
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawFeedbackSubmit(c.Capability, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(req); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -1507,6 +1576,7 @@ func (c RobotClient) FeedbackTake(req, dst []byte) (int, uint32) {
     var written uint64
     sp, sl := sliceAddr(req, &d1)
     dp, dl := sliceAddr(dst, &d2)
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawFeedbackTake(c.Capability, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(req); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -1517,6 +1587,7 @@ func (c RobotClient) CommandSubmit(req, dst []byte) (int, uint32) {
     var written uint64
     sp, sl := sliceAddr(req, &d1)
     dp, dl := sliceAddr(dst, &d2)
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawCommandSubmit(c.Capability, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(req); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -1527,6 +1598,7 @@ func (c RobotClient) CommandResult(req, dst []byte) (int, uint32) {
     var written uint64
     sp, sl := sliceAddr(req, &d1)
     dp, dl := sliceAddr(dst, &d2)
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawCommandResult(c.Capability, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(req); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -1660,7 +1732,9 @@ func (c RobotClient) SubmitFeedbackSeq(seq uint64, payload, dst []byte) (int, ui
     return c.FeedbackSubmit(env[:n], dst)
 }
 func (c RobotClient) EncodeObservationWire(rec ObservationRecord, typeID uint32, bigEndian bool, dst []byte) (int, uint32) {
-    raw := make([]byte, len(sampleFrameBytes))
+    size := len(sampleFrameBytes)
+    if rec.wire != nil { size = len(rec.wire) }
+    raw := make([]byte, size)
     n, ok := rec.Encode(raw)
     if !ok { return 0, 22 }
     return c.EncodeWire(typeID, bigEndian, raw[:n], dst)

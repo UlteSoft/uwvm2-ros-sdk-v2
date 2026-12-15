@@ -83,21 +83,25 @@
 
 @interface UWRDoosanAccessControlClientCpp : UWRObject
 + (uint32_t)requestAccessAndModeDefault:(uint64_t)capability;
++ (uint32_t)requestAccessAndMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRDoosanRtMotionClientCpp : UWRObject
 + (uint32_t)sendRtServoJointDefault:(uint64_t)capability;
++ (uint32_t)sendRtServoJoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRDoosanForceComplianceClientCpp : UWRObject
 + (uint32_t)configureTaskComplianceDefault:(uint64_t)capability;
++ (uint32_t)configureTaskCompliance:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRDoosanMonitoringTelemetryClientCpp : UWRObject
 + (uint32_t)pollMonitoringAndAlarmDefault:(uint64_t)capability;
++ (uint32_t)pollMonitoringAndAlarm:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -117,6 +121,20 @@
     uwrosv2::doosan::DoosanAccessModeCmd cmd = uwrosv2::doosan::DoosanAccessModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.request_access_and_mode(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)requestAccessAndMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::doosan::RobotClient c(0u, capability);
+    uwrosv2::doosan::DoosanAccessModeCmd cmd = uwrosv2::doosan::DoosanAccessModeCmd::sample();
+    cmd.access_ctrl_code = f5[0];
+    cmd.robot_mode_code = f5[1];
+    cmd.safety_mode_code = f5[2];
+    cmd.servo_power_bit = f5[3];
+    cmd.speed_mode_pct = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::doosan::DoosanAccessModeCmd s = uwrosv2::doosan::DoosanAccessModeCmd::sample();
@@ -138,6 +156,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_rt_servo_joint(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendRtServoJoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::doosan::RobotClient c(0u, capability);
+    uwrosv2::doosan::DoosanMoveJRtCmd cmd = uwrosv2::doosan::DoosanMoveJRtCmd::sample();
+    cmd.traj_coord_mode = f5[0];
+    cmd.axis_index = f5[1];
+    cmd.pos_j_mdeg = f5[2];
+    cmd.vel_j_mdeg_s = f5[3];
+    cmd.acc_j_mdeg_s2 = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::doosan::DoosanMoveJRtCmd s = uwrosv2::doosan::DoosanMoveJRtCmd::sample();
     uwrosv2::doosan::DoosanMoveJRtCmd d;
@@ -158,6 +190,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.configure_task_compliance(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)configureTaskCompliance:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::doosan::RobotClient c(0u, capability);
+    uwrosv2::doosan::DoosanForceControlCmd cmd = uwrosv2::doosan::DoosanForceControlCmd::sample();
+    cmd.compliance_enable = f5[0];
+    cmd.force_axis_mask = f5[1];
+    cmd.target_force_mn = f5[2];
+    cmd.stiffness_n_m = f5[3];
+    cmd.tool_do_idx = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::doosan::DoosanForceControlCmd s = uwrosv2::doosan::DoosanForceControlCmd::sample();
     uwrosv2::doosan::DoosanForceControlCmd d;
@@ -177,6 +223,20 @@
     uwrosv2::doosan::DoosanMonitoringTelemetry cmd = uwrosv2::doosan::DoosanMonitoringTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.poll_monitoring_and_alarm(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)pollMonitoringAndAlarm:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::doosan::RobotClient c(0u, capability);
+    uwrosv2::doosan::DoosanMonitoringTelemetry cmd = uwrosv2::doosan::DoosanMonitoringTelemetry::sample();
+    cmd.robot_state_code = f5[0];
+    cmd.alarm_level_code = f5[1];
+    cmd.joint_pos_mdeg = f5[2];
+    cmd.joint_torque_mnm = f5[3];
+    cmd.safety_stop_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::doosan::DoosanMonitoringTelemetry s = uwrosv2::doosan::DoosanMonitoringTelemetry::sample();

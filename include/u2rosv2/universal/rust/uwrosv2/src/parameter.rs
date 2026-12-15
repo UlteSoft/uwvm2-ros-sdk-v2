@@ -499,6 +499,13 @@ pub mod ffi {
 
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::declare`].
+pub unsafe fn declare_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::declare(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke parameter.declare with an encoded request and caller-owned result storage in guest memory zero.
 pub fn declare_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -509,6 +516,13 @@ pub fn declare_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]
             address(output.as_mut_ptr()), output.len() as u64, address(length.as_mut_ptr()))
     };
     finish(code, length, output.len())
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::describe`].
+pub unsafe fn describe_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::describe(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
 }
 
 /// Invoke parameter.describe with an encoded request and caller-owned result storage in guest memory zero.
@@ -523,6 +537,13 @@ pub fn describe_record(cap: &crate::Capability, request: &[u8], output: &mut [u8
     finish(code, length, output.len())
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::exists`].
+pub unsafe fn exists_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::exists(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke parameter.exists with an encoded request and caller-owned result storage in guest memory zero.
 pub fn exists_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -533,6 +554,13 @@ pub fn exists_record(cap: &crate::Capability, request: &[u8], output: &mut [u8])
             address(output.as_mut_ptr()), output.len() as u64, address(length.as_mut_ptr()))
     };
     finish(code, length, output.len())
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::get`].
+pub unsafe fn get_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::get(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
 }
 
 /// Invoke parameter.get with an encoded request and caller-owned result storage in guest memory zero.
@@ -547,6 +575,13 @@ pub fn get_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) ->
     finish(code, length, output.len())
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::list`].
+pub unsafe fn list_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::list(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke parameter.list with an encoded request and caller-owned result storage in guest memory zero.
 pub fn list_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -557,6 +592,13 @@ pub fn list_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -
             address(output.as_mut_ptr()), output.len() as u64, address(length.as_mut_ptr()))
     };
     finish(code, length, output.len())
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::open`].
+pub unsafe fn open_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::open(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
 }
 
 /// Invoke parameter.open with an encoded request and caller-owned result storage in guest memory zero.
@@ -571,6 +613,13 @@ pub fn open_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -
     finish(code, length, output.len())
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::respond`].
+pub unsafe fn respond_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::respond(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke parameter.respond with an encoded request and caller-owned result storage in guest memory zero.
 pub fn respond_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -581,6 +630,13 @@ pub fn respond_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]
             address(output.as_mut_ptr()), output.len() as u64, address(length.as_mut_ptr()))
     };
     finish(code, length, output.len())
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::search`].
+pub unsafe fn search_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::search(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
 }
 
 /// Invoke parameter.search with an encoded request and caller-owned result storage in guest memory zero.
@@ -595,6 +651,13 @@ pub fn search_record(cap: &crate::Capability, request: &[u8], output: &mut [u8])
     finish(code, length, output.len())
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::set`].
+pub unsafe fn set_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::set(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke parameter.set with an encoded request and caller-owned result storage in guest memory zero.
 pub fn set_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -605,6 +668,13 @@ pub fn set_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) ->
             address(output.as_mut_ptr()), output.len() as u64, address(length.as_mut_ptr()))
     };
     finish(code, length, output.len())
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::set_atomic`].
+pub unsafe fn set_atomic_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::set_atomic(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
 }
 
 /// Invoke parameter.set.atomic with an encoded request and caller-owned result storage in guest memory zero.
@@ -619,6 +689,13 @@ pub fn set_atomic_record(cap: &crate::Capability, request: &[u8], output: &mut [
     finish(code, length, output.len())
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::take`].
+pub unsafe fn take_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::take(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke parameter.take with an encoded request and caller-owned result storage in guest memory zero.
 pub fn take_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -629,6 +706,13 @@ pub fn take_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -
             address(output.as_mut_ptr()), output.len() as u64, address(length.as_mut_ptr()))
     };
     finish(code, length, output.len())
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::undeclare`].
+pub unsafe fn undeclare_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::undeclare(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
 }
 
 /// Invoke parameter.undeclare with an encoded request and caller-owned result storage in guest memory zero.

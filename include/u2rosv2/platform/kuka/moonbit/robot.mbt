@@ -515,6 +515,13 @@ pub fn KukaFriSessionClient::configure_fri_session_mode(self : KukaFriSessionCli
     }
   }
 }
+pub fn KukaFriSessionClient::configure_fri_session_mode_submit(self : KukaFriSessionClient, cmd : KukaFriSessionModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.configure_fri_session_mode(cmd) {
+    None => (22, [])
+    Some(req) => transport("kuka.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct KukaFriJointOverlayClient {
   mut next_seq : UInt64
@@ -528,6 +535,13 @@ pub fn KukaFriJointOverlayClient::send_fri_joint_impedance_cmd(self : KukaFriJoi
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn KukaFriJointOverlayClient::send_fri_joint_impedance_cmd_submit(self : KukaFriJointOverlayClient, cmd : KukaFriJointTorqueCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_fri_joint_impedance_cmd(cmd) {
+    None => (22, [])
+    Some(req) => transport("kuka.command.submit", capability, memory_index, req)
   }
 }
 
@@ -545,6 +559,13 @@ pub fn KukaRsiCartesianIoClient::send_rsi_cartesian_corr(self : KukaRsiCartesian
     }
   }
 }
+pub fn KukaRsiCartesianIoClient::send_rsi_cartesian_corr_submit(self : KukaRsiCartesianIoClient, cmd : KukaRsiCartesianCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_rsi_cartesian_corr(cmd) {
+    None => (22, [])
+    Some(req) => transport("kuka.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct KukaFriMonitorClient {
   mut next_seq : UInt64
@@ -558,6 +579,13 @@ pub fn KukaFriMonitorClient::read_kss_and_fri_telemetry(self : KukaFriMonitorCli
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn KukaFriMonitorClient::read_kss_and_fri_telemetry_submit(self : KukaFriMonitorClient, cmd : KukaFriMonitorTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.read_kss_and_fri_telemetry(cmd) {
+    None => (22, [])
+    Some(req) => transport("kuka.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -682,3 +710,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

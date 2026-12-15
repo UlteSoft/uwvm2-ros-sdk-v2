@@ -10,6 +10,11 @@ Public Module UwRosV2VbObs
         Return res
     End Function
     Public Function Project(data As Byte(), len As Integer, fmt As Integer, wanted As Integer, index As Integer, ByRef resOut As ULong) As Boolean
+        Dim offset As Integer = 0
+        Return ProjectAt(data, len, fmt, wanted, index, resOut, offset)
+    End Function
+    Friend Function ProjectAt(data As Byte(), len As Integer, fmt As Integer, wanted As Integer, index As Integer, ByRef resOut As ULong, ByRef offset As Integer) As Boolean
+        offset = 0
         resOut = 0UL
         If data Is Nothing OrElse len < 0 OrElse len > data.Length OrElse index < 0 Then Return False
         Dim cdr As Boolean = (fmt = 1) OrElse (fmt = 3 AndAlso len <> 32)
@@ -77,10 +82,11 @@ Public Module UwRosV2VbObs
             End If
             If j = wanted AndAlso index < count Then
                 val = Word(data, baseOff + index * fw, fw, big) : found = True
+                offset = baseOff + index * fw
             End If
         Next
         Dim left As Integer = bodyLen - off, expTail As Integer = (4 - (off And 3)) And 3
-        If Not found OrElse (left <> 0 AndAlso left <> tail) OrElse (tail <> 0 AndAlso tail <> expTail) Then Return False
+        If Not found OrElse left <> tail OrElse (tail <> 0 AndAlso tail <> expTail) Then Return False
         resOut = val : Return True
     End Function
     Public Function SampleFrame() As Byte()

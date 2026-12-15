@@ -10,6 +10,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("action.cancel")))
 extern uint32_t uwrosv2_host_action_cancel(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_action_cancel(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_action_cancel(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_action_cancel(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -22,6 +23,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("action.cancel.set")))
 extern uint32_t uwrosv2_host_action_cancel_set(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_action_cancel_set(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_action_cancel_set(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_action_cancel_set(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -34,6 +36,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("action.describe")))
 extern uint32_t uwrosv2_host_action_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_action_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_action_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_action_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -46,6 +49,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("action.open")))
 extern uint32_t uwrosv2_host_action_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_action_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_action_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_action_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -58,6 +62,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("action.respond")))
 extern uint32_t uwrosv2_host_action_respond(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_action_respond(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_action_respond(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_action_respond(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -70,6 +75,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("action.submit")))
 extern uint32_t uwrosv2_host_action_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_action_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_action_submit(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_action_submit(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -82,6 +88,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("action.take")))
 extern uint32_t uwrosv2_host_action_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_action_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_action_take(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_action_take(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -94,6 +101,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("artifact.abort")))
 extern uint32_t uwrosv2_host_artifact_abort(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_artifact_abort(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_artifact_abort(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_artifact_abort(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -106,6 +114,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("artifact.append")))
 extern uint32_t uwrosv2_host_artifact_append(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_artifact_append(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_artifact_append(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_artifact_append(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -118,6 +127,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("artifact.begin")))
 extern uint32_t uwrosv2_host_artifact_begin(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_artifact_begin(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_artifact_begin(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_artifact_begin(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -130,6 +140,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("artifact.commit")))
 extern uint32_t uwrosv2_host_artifact_commit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_artifact_commit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_artifact_commit(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_artifact_commit(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -142,6 +153,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("artifact.describe")))
 extern uint32_t uwrosv2_host_artifact_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_artifact_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_artifact_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_artifact_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -154,6 +166,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("artifact.open")))
 extern uint32_t uwrosv2_host_artifact_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_artifact_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_artifact_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_artifact_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -166,6 +179,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("artifact.publish")))
 extern uint32_t uwrosv2_host_artifact_publish(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_artifact_publish(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_artifact_publish(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_artifact_publish(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -178,6 +192,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("artifact.read")))
 extern uint32_t uwrosv2_host_artifact_read(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_artifact_read(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_artifact_read(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_artifact_read(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -190,6 +205,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("artifact.receipt")))
 extern uint32_t uwrosv2_host_artifact_receipt(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_artifact_receipt(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_artifact_receipt(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_artifact_receipt(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -202,6 +218,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("artifact.remove")))
 extern uint32_t uwrosv2_host_artifact_remove(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_artifact_remove(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_artifact_remove(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_artifact_remove(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -214,6 +231,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("artifact.status")))
 extern uint32_t uwrosv2_host_artifact_status(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_artifact_status(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_artifact_status(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_artifact_status(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -226,6 +244,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("bridge.create")))
 extern uint32_t uwrosv2_host_bridge_create(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_bridge_create(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_bridge_create(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_bridge_create(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -238,6 +257,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("bridge.describe")))
 extern uint32_t uwrosv2_host_bridge_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_bridge_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_bridge_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_bridge_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -250,6 +270,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("bridge.start")))
 extern uint32_t uwrosv2_host_bridge_start(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_bridge_start(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_bridge_start(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_bridge_start(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -262,6 +283,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("bridge.stop")))
 extern uint32_t uwrosv2_host_bridge_stop(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_bridge_stop(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_bridge_stop(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_bridge_stop(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -274,6 +296,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("buffer.create")))
 extern uint32_t uwrosv2_host_buffer_create(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_buffer_create(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_buffer_create(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_buffer_create(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -286,6 +309,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("buffer.describe")))
 extern uint32_t uwrosv2_host_buffer_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_buffer_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_buffer_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_buffer_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -298,6 +322,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("buffer.read")))
 extern uint32_t uwrosv2_host_buffer_read(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_buffer_read(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_buffer_read(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_buffer_read(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -310,6 +335,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("buffer.seal")))
 extern uint32_t uwrosv2_host_buffer_seal(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_buffer_seal(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_buffer_seal(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_buffer_seal(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -322,6 +348,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("buffer.write")))
 extern uint32_t uwrosv2_host_buffer_write(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_buffer_write(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_buffer_write(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_buffer_write(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -339,6 +366,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("capability.open")))
 extern uint32_t uwrosv2_host_capability_open(uint32_t memory, uint64_t offset, uint64_t size, uint64_t output);
 uint32_t uwrosv2_c_capability_open(uint32_t memory, uint64_t offset, uint64_t size, uint64_t output) { return uwrosv2_host_capability_open(memory, offset, size, output); }
 uint32_t uwrosv2_rec_capability_open(uint32_t memory, const void *alias_ptr, uint64_t alias_len, uint64_t *out_cap) {
+    if (memory || (!alias_ptr && alias_len)) return 22u;
     uint8_t d1 = 0u;
     uint64_t cap_out = 0u;
     const void *ap = (alias_ptr && alias_len > 0u) ? alias_ptr : (alias_ptr ? alias_ptr : (const void *)&d1);
@@ -350,6 +378,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("capability.revoke")))
 extern uint32_t uwrosv2_host_capability_revoke(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_capability_revoke(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_capability_revoke(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_capability_revoke(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -362,6 +391,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("clock.create")))
 extern uint32_t uwrosv2_host_clock_create(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_clock_create(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_clock_create(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_clock_create(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -374,6 +404,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("clock.read")))
 extern uint32_t uwrosv2_host_clock_read(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_clock_read(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_clock_read(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_clock_read(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -386,6 +417,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("clock.update")))
 extern uint32_t uwrosv2_host_clock_update(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_clock_update(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_clock_update(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_clock_update(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -398,6 +430,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("communication.open.can
 extern uint32_t uwrosv2_host_communication_open_cancel(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_communication_open_cancel(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_communication_open_cancel(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_communication_open_cancel(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -410,6 +443,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("communication.open.tak
 extern uint32_t uwrosv2_host_communication_open_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_communication_open_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_communication_open_take(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_communication_open_take(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -422,6 +456,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("context.describe")))
 extern uint32_t uwrosv2_host_context_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_context_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_context_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_context_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -434,6 +469,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("context.open")))
 extern uint32_t uwrosv2_host_context_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_context_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_context_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_context_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -446,6 +482,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("context.shutdown")))
 extern uint32_t uwrosv2_host_context_shutdown(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_context_shutdown(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_context_shutdown(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_context_shutdown(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -458,6 +495,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("control.open")))
 extern uint32_t uwrosv2_host_control_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_control_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_control_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_control_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -470,6 +508,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("control.result")))
 extern uint32_t uwrosv2_host_control_result(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_control_result(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_control_result(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_control_result(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -482,6 +521,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("control.sample")))
 extern uint32_t uwrosv2_host_control_sample(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_control_sample(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_control_sample(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_control_sample(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -494,6 +534,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("control.stop")))
 extern uint32_t uwrosv2_host_control_stop(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_control_stop(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_control_stop(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_control_stop(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -506,6 +547,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("control.submit")))
 extern uint32_t uwrosv2_host_control_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_control_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_control_submit(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_control_submit(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -518,6 +560,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("device.describe")))
 extern uint32_t uwrosv2_host_device_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_device_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_device_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_device_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -530,6 +573,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("device.open")))
 extern uint32_t uwrosv2_host_device_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_device_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_device_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_device_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -542,6 +586,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("device.result")))
 extern uint32_t uwrosv2_host_device_result(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_device_result(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_device_result(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_device_result(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -554,6 +599,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("device.stop")))
 extern uint32_t uwrosv2_host_device_stop(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_device_stop(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_device_stop(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_device_stop(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -566,6 +612,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("device.submit")))
 extern uint32_t uwrosv2_host_device_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_device_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_device_submit(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_device_submit(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -578,6 +625,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("diagnostic.read")))
 extern uint32_t uwrosv2_host_diagnostic_read(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_diagnostic_read(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_diagnostic_read(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_diagnostic_read(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -590,6 +638,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("driver.connect")))
 extern uint32_t uwrosv2_host_driver_connect(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_driver_connect(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_driver_connect(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_driver_connect(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -602,6 +651,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("driver.describe")))
 extern uint32_t uwrosv2_host_driver_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_driver_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_driver_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_driver_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -614,6 +664,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("driver.disconnect")))
 extern uint32_t uwrosv2_host_driver_disconnect(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_driver_disconnect(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_driver_disconnect(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_driver_disconnect(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -626,6 +677,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("driver.result")))
 extern uint32_t uwrosv2_host_driver_result(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_driver_result(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_driver_result(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_driver_result(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -638,6 +690,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("driver.submit")))
 extern uint32_t uwrosv2_host_driver_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_driver_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_driver_submit(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_driver_submit(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -650,6 +703,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("event.stream.close")))
 extern uint32_t uwrosv2_host_event_stream_close(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_event_stream_close(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_event_stream_close(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_event_stream_close(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -662,6 +716,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("event.stream.open")))
 extern uint32_t uwrosv2_host_event_stream_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_event_stream_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_event_stream_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_event_stream_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -674,6 +729,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("event.stream.poll")))
 extern uint32_t uwrosv2_host_event_stream_poll(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_event_stream_poll(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_event_stream_poll(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_event_stream_poll(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -686,6 +742,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("graph.snapshot")))
 extern uint32_t uwrosv2_host_graph_snapshot(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_graph_snapshot(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_graph_snapshot(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_graph_snapshot(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -698,6 +755,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("graph.watch")))
 extern uint32_t uwrosv2_host_graph_watch(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_graph_watch(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_graph_watch(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_graph_watch(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -710,6 +768,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("guard.create")))
 extern uint32_t uwrosv2_host_guard_create(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_guard_create(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_guard_create(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_guard_create(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -722,6 +781,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("guard.take")))
 extern uint32_t uwrosv2_host_guard_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_guard_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_guard_take(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_guard_take(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -734,6 +794,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("guard.trigger")))
 extern uint32_t uwrosv2_host_guard_trigger(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_guard_trigger(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_guard_trigger(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_guard_trigger(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -746,6 +807,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("lifecycle.open")))
 extern uint32_t uwrosv2_host_lifecycle_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_lifecycle_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_lifecycle_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_lifecycle_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -758,6 +820,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("lifecycle.respond")))
 extern uint32_t uwrosv2_host_lifecycle_respond(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_lifecycle_respond(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_lifecycle_respond(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_lifecycle_respond(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -770,6 +833,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("lifecycle.state")))
 extern uint32_t uwrosv2_host_lifecycle_state(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_lifecycle_state(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_lifecycle_state(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_lifecycle_state(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -782,6 +846,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("lifecycle.submit")))
 extern uint32_t uwrosv2_host_lifecycle_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_lifecycle_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_lifecycle_submit(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_lifecycle_submit(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -794,6 +859,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("lifecycle.take")))
 extern uint32_t uwrosv2_host_lifecycle_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_lifecycle_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_lifecycle_take(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_lifecycle_take(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -806,6 +872,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("lifecycle.transitions"
 extern uint32_t uwrosv2_host_lifecycle_transitions(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_lifecycle_transitions(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_lifecycle_transitions(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_lifecycle_transitions(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -818,6 +885,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("log.emit")))
 extern uint32_t uwrosv2_host_log_emit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_log_emit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_log_emit(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_log_emit(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -830,6 +898,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("media.close")))
 extern uint32_t uwrosv2_host_media_close(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_media_close(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_media_close(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_media_close(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -842,6 +911,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("media.open")))
 extern uint32_t uwrosv2_host_media_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_media_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_media_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_media_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -854,6 +924,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("media.submit")))
 extern uint32_t uwrosv2_host_media_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_media_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_media_submit(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_media_submit(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -866,6 +937,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("media.take")))
 extern uint32_t uwrosv2_host_media_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_media_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_media_take(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_media_take(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -878,6 +950,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("model.cancel")))
 extern uint32_t uwrosv2_host_model_cancel(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_model_cancel(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_model_cancel(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_model_cancel(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -890,6 +963,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("model.describe")))
 extern uint32_t uwrosv2_host_model_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_model_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_model_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_model_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -902,6 +976,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("model.open")))
 extern uint32_t uwrosv2_host_model_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_model_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_model_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_model_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -914,6 +989,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("model.submit")))
 extern uint32_t uwrosv2_host_model_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_model_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_model_submit(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_model_submit(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -926,6 +1002,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("model.take")))
 extern uint32_t uwrosv2_host_model_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_model_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_model_take(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_model_take(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -938,6 +1015,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("module.call.acknowledg
 extern uint32_t uwrosv2_host_module_call_acknowledge(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_module_call_acknowledge(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_module_call_acknowledge(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_module_call_acknowledge(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -950,6 +1028,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("module.call.cancel")))
 extern uint32_t uwrosv2_host_module_call_cancel(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_module_call_cancel(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_module_call_cancel(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_module_call_cancel(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -962,6 +1041,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("module.call.respond"))
 extern uint32_t uwrosv2_host_module_call_respond(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_module_call_respond(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_module_call_respond(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_module_call_respond(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -974,6 +1054,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("module.call.result")))
 extern uint32_t uwrosv2_host_module_call_result(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_module_call_result(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_module_call_result(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_module_call_result(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -986,6 +1067,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("module.call.submit")))
 extern uint32_t uwrosv2_host_module_call_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_module_call_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_module_call_submit(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_module_call_submit(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -998,6 +1080,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("module.call.take")))
 extern uint32_t uwrosv2_host_module_call_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_module_call_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_module_call_take(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_module_call_take(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1010,6 +1093,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("module.describe")))
 extern uint32_t uwrosv2_host_module_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_module_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_module_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_module_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1022,6 +1106,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("module.exports")))
 extern uint32_t uwrosv2_host_module_exports(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_module_exports(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_module_exports(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_module_exports(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1034,6 +1119,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("module.group")))
 extern uint32_t uwrosv2_host_module_group(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_module_group(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_module_group(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_module_group(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1046,6 +1132,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("module.importers")))
 extern uint32_t uwrosv2_host_module_importers(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_module_importers(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_module_importers(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_module_importers(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1058,6 +1145,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("module.imports")))
 extern uint32_t uwrosv2_host_module_imports(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_module_imports(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_module_imports(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_module_imports(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1070,6 +1158,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("module.permission.repo
 extern uint32_t uwrosv2_host_module_permission_report(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_module_permission_report(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_module_permission_report(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_module_permission_report(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1082,6 +1171,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("node.describe")))
 extern uint32_t uwrosv2_host_node_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_node_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_node_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_node_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1094,6 +1184,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("node.open")))
 extern uint32_t uwrosv2_host_node_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_node_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_node_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_node_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1106,6 +1197,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("parameter.declare")))
 extern uint32_t uwrosv2_host_parameter_declare(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_parameter_declare(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_parameter_declare(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_parameter_declare(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1118,6 +1210,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("parameter.describe")))
 extern uint32_t uwrosv2_host_parameter_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_parameter_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_parameter_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_parameter_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1130,6 +1223,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("parameter.exists")))
 extern uint32_t uwrosv2_host_parameter_exists(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_parameter_exists(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_parameter_exists(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_parameter_exists(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1142,6 +1236,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("parameter.get")))
 extern uint32_t uwrosv2_host_parameter_get(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_parameter_get(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_parameter_get(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_parameter_get(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1154,6 +1249,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("parameter.list")))
 extern uint32_t uwrosv2_host_parameter_list(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_parameter_list(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_parameter_list(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_parameter_list(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1166,6 +1262,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("parameter.open")))
 extern uint32_t uwrosv2_host_parameter_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_parameter_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_parameter_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_parameter_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1178,6 +1275,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("parameter.respond")))
 extern uint32_t uwrosv2_host_parameter_respond(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_parameter_respond(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_parameter_respond(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_parameter_respond(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1190,6 +1288,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("parameter.search")))
 extern uint32_t uwrosv2_host_parameter_search(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_parameter_search(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_parameter_search(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_parameter_search(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1202,6 +1301,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("parameter.set")))
 extern uint32_t uwrosv2_host_parameter_set(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_parameter_set(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_parameter_set(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_parameter_set(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1214,6 +1314,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("parameter.set.atomic")
 extern uint32_t uwrosv2_host_parameter_set_atomic(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_parameter_set_atomic(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_parameter_set_atomic(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_parameter_set_atomic(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1226,6 +1327,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("parameter.take")))
 extern uint32_t uwrosv2_host_parameter_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_parameter_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_parameter_take(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_parameter_take(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1238,6 +1340,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("parameter.undeclare"))
 extern uint32_t uwrosv2_host_parameter_undeclare(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_parameter_undeclare(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_parameter_undeclare(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_parameter_undeclare(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1250,6 +1353,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("permission.report")))
 extern uint32_t uwrosv2_host_permission_report(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_permission_report(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_permission_report(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_permission_report(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1262,6 +1366,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("proposal.accept")))
 extern uint32_t uwrosv2_host_proposal_accept(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_proposal_accept(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_proposal_accept(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_proposal_accept(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1274,6 +1379,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("proposal.capture")))
 extern uint32_t uwrosv2_host_proposal_capture(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_proposal_capture(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_proposal_capture(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_proposal_capture(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1286,6 +1392,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("proposal.publish")))
 extern uint32_t uwrosv2_host_proposal_publish(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_proposal_publish(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_proposal_publish(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_proposal_publish(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1298,6 +1405,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("proposal.read")))
 extern uint32_t uwrosv2_host_proposal_read(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_proposal_read(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_proposal_read(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_proposal_read(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1310,6 +1418,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("qos.acknowledgements.w
 extern uint32_t uwrosv2_host_qos_acknowledgements_wait(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_qos_acknowledgements_wait(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_qos_acknowledgements_wait(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_qos_acknowledgements_wait(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1322,6 +1431,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("qos.describe")))
 extern uint32_t uwrosv2_host_qos_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_qos_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_qos_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_qos_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1334,6 +1444,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("qos.liveliness.assert"
 extern uint32_t uwrosv2_host_qos_liveliness_assert(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_qos_liveliness_assert(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_qos_liveliness_assert(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_qos_liveliness_assert(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1346,6 +1457,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("recording.append")))
 extern uint32_t uwrosv2_host_recording_append(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_recording_append(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_recording_append(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_recording_append(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1358,6 +1470,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("recording.checkpoint")
 extern uint32_t uwrosv2_host_recording_checkpoint(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_recording_checkpoint(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_recording_checkpoint(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_recording_checkpoint(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1370,6 +1483,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("recording.open")))
 extern uint32_t uwrosv2_host_recording_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_recording_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_recording_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_recording_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1382,6 +1496,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("recording.stop")))
 extern uint32_t uwrosv2_host_recording_stop(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_recording_stop(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_recording_stop(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_recording_stop(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1394,6 +1509,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("replay.open")))
 extern uint32_t uwrosv2_host_replay_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_replay_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_replay_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_replay_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1406,6 +1522,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("replay.read")))
 extern uint32_t uwrosv2_host_replay_read(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_replay_read(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_replay_read(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_replay_read(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1418,6 +1535,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("replay.seek")))
 extern uint32_t uwrosv2_host_replay_seek(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_replay_seek(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_replay_seek(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_replay_seek(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1430,6 +1548,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("request.describe")))
 extern uint32_t uwrosv2_host_request_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_request_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_request_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_request_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1442,6 +1561,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("request.release")))
 extern uint32_t uwrosv2_host_request_release(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_request_release(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_request_release(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_request_release(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1454,6 +1574,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("resource.close")))
 extern uint32_t uwrosv2_host_resource_close(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_resource_close(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_resource_close(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_resource_close(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1466,6 +1587,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("sensor.describe")))
 extern uint32_t uwrosv2_host_sensor_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_sensor_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_sensor_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_sensor_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1478,6 +1600,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("sensor.open")))
 extern uint32_t uwrosv2_host_sensor_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_sensor_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_sensor_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_sensor_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1490,6 +1613,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("sensor.take")))
 extern uint32_t uwrosv2_host_sensor_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_sensor_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_sensor_take(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_sensor_take(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1502,6 +1626,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("service.abandon")))
 extern uint32_t uwrosv2_host_service_abandon(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_service_abandon(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_service_abandon(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_service_abandon(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1514,6 +1639,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("service.acknowledge"))
 extern uint32_t uwrosv2_host_service_acknowledge(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_service_acknowledge(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_service_acknowledge(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_service_acknowledge(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1526,6 +1652,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("service.available")))
 extern uint32_t uwrosv2_host_service_available(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_service_available(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_service_available(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_service_available(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1538,6 +1665,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("service.describe")))
 extern uint32_t uwrosv2_host_service_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_service_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_service_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_service_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1550,6 +1678,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("service.open")))
 extern uint32_t uwrosv2_host_service_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_service_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_service_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_service_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1562,6 +1691,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("service.release")))
 extern uint32_t uwrosv2_host_service_release(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_service_release(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_service_release(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_service_release(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1574,6 +1704,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("service.reserve")))
 extern uint32_t uwrosv2_host_service_reserve(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_service_reserve(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_service_reserve(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_service_reserve(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1586,6 +1717,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("service.respond")))
 extern uint32_t uwrosv2_host_service_respond(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_service_respond(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_service_respond(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_service_respond(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1598,6 +1730,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("service.submit")))
 extern uint32_t uwrosv2_host_service_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_service_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_service_submit(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_service_submit(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1610,6 +1743,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("service.take")))
 extern uint32_t uwrosv2_host_service_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_service_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_service_take(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_service_take(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1622,6 +1756,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("timer.cancel")))
 extern uint32_t uwrosv2_host_timer_cancel(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_timer_cancel(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_timer_cancel(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_timer_cancel(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1634,6 +1769,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("timer.create")))
 extern uint32_t uwrosv2_host_timer_create(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_timer_create(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_timer_create(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_timer_create(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1646,6 +1782,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("timer.reset")))
 extern uint32_t uwrosv2_host_timer_reset(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_timer_reset(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_timer_reset(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_timer_reset(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1658,6 +1795,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("timer.take")))
 extern uint32_t uwrosv2_host_timer_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_timer_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_timer_take(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_timer_take(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1670,6 +1808,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("topic.acknowledge")))
 extern uint32_t uwrosv2_host_topic_acknowledge(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_topic_acknowledge(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_topic_acknowledge(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_topic_acknowledge(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1682,6 +1821,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("topic.describe")))
 extern uint32_t uwrosv2_host_topic_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_topic_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_topic_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_topic_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1694,6 +1834,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("topic.open")))
 extern uint32_t uwrosv2_host_topic_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_topic_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_topic_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_topic_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1706,6 +1847,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("topic.publish")))
 extern uint32_t uwrosv2_host_topic_publish(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_topic_publish(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_topic_publish(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_topic_publish(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1718,6 +1860,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("topic.release")))
 extern uint32_t uwrosv2_host_topic_release(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_topic_release(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_topic_release(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_topic_release(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1730,6 +1873,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("topic.reserve")))
 extern uint32_t uwrosv2_host_topic_reserve(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_topic_reserve(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_topic_reserve(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_topic_reserve(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1742,6 +1886,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("topic.take")))
 extern uint32_t uwrosv2_host_topic_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_topic_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_topic_take(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_topic_take(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1754,6 +1899,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("transform.available"))
 extern uint32_t uwrosv2_host_transform_available(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_transform_available(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_transform_available(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_transform_available(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1766,6 +1912,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("transform.cancel")))
 extern uint32_t uwrosv2_host_transform_cancel(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_transform_cancel(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_transform_cancel(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_transform_cancel(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1778,6 +1925,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("transform.clear")))
 extern uint32_t uwrosv2_host_transform_clear(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_transform_clear(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_transform_clear(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_transform_clear(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1790,6 +1938,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("transform.lookup")))
 extern uint32_t uwrosv2_host_transform_lookup(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_transform_lookup(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_transform_lookup(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_transform_lookup(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1802,6 +1951,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("transform.open")))
 extern uint32_t uwrosv2_host_transform_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_transform_open(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_transform_open(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_transform_open(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1814,6 +1964,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("transform.publish")))
 extern uint32_t uwrosv2_host_transform_publish(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_transform_publish(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_transform_publish(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_transform_publish(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1826,6 +1977,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("transform.submit")))
 extern uint32_t uwrosv2_host_transform_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_transform_submit(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_transform_submit(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_transform_submit(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1838,6 +1990,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("transform.take")))
 extern uint32_t uwrosv2_host_transform_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_transform_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_transform_take(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_transform_take(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1850,6 +2003,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("transform.velocity")))
 extern uint32_t uwrosv2_host_transform_velocity(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_transform_velocity(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_transform_velocity(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_transform_velocity(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1862,6 +2016,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("type.describe")))
 extern uint32_t uwrosv2_host_type_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_type_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_type_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_type_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1874,6 +2029,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("vm.describe")))
 extern uint32_t uwrosv2_host_vm_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_vm_describe(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_vm_describe(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_vm_describe(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1886,6 +2042,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("wait.acknowledge")))
 extern uint32_t uwrosv2_host_wait_acknowledge(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_wait_acknowledge(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_wait_acknowledge(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_wait_acknowledge(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1898,6 +2055,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("wait.add")))
 extern uint32_t uwrosv2_host_wait_add(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_wait_add(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_wait_add(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_wait_add(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1910,6 +2068,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("wait.create")))
 extern uint32_t uwrosv2_host_wait_create(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_wait_create(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_wait_create(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_wait_create(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1922,6 +2081,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("wait.poll")))
 extern uint32_t uwrosv2_host_wait_poll(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_wait_poll(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_wait_poll(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_wait_poll(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -1934,6 +2094,7 @@ __attribute__((import_module("uwvm_ros_v2"), import_name("wait.remove")))
 extern uint32_t uwrosv2_host_wait_remove(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output);
 uint32_t uwrosv2_c_wait_remove(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) { return uwrosv2_host_wait_remove(cap, memory, request, size, output, capacity, length_output); }
 uint32_t uwrosv2_rec_wait_remove(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {
+    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;
     uint8_t d1 = 0u, d2 = 0u;
     uint64_t w = 0u;
     const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);
@@ -4117,3 +4278,4 @@ uint32_t u2r_hl_domain_op_count(const char *domain_name) {
     }
     return 0u;
 }
+

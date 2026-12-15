@@ -7,6 +7,7 @@ proc abortRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var o
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_artifact_abort(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc appendRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -14,6 +15,7 @@ proc appendRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var 
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_artifact_append(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc beginRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -21,6 +23,7 @@ proc beginRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var o
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_artifact_begin(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc commitRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -28,6 +31,7 @@ proc commitRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var 
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_artifact_commit(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc describeRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -35,6 +39,7 @@ proc describeRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: va
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_artifact_describe(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc openRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -42,6 +47,7 @@ proc openRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var op
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_artifact_open(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc publishRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -49,6 +55,7 @@ proc publishRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_artifact_publish(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc readRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -56,6 +63,7 @@ proc readRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var op
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_artifact_read(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc receiptRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -63,6 +71,7 @@ proc receiptRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_artifact_receipt(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc removeRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -70,6 +79,7 @@ proc removeRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var 
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_artifact_remove(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc statusRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -77,5 +87,6 @@ proc statusRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var 
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_artifact_status(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))

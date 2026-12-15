@@ -14,7 +14,7 @@ def es_module(record, *, declarations=False):
     if declarations:
         lines.append("export declare function projectBatchObs(data: Uint8Array, reqs: Array<[number, number]>): Array<number | bigint | boolean> | null;")
     else:
-        lines.append(f"export function projectBatchObs(data, reqs) {{ return projectBatch(data, {record.mode}, fields, reqs); }}")
+        lines.append(f"export function projectBatchObs(data, reqs, positions) {{ return projectBatch(data, {record.mode}, fields, reqs, positions); }}")
     lines.append("")
     for r in record.readings:
         lines += [f"/** Read {r.field.name} from the complete record. Invalid data or an invalid index returns undefined. */"]

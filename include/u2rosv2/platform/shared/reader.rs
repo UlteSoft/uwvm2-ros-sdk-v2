@@ -81,6 +81,18 @@ pub fn project_batch(
     reqs: &[(usize, usize)],
     results: &mut [u64],
 ) -> bool {
+    project_batch_at(data, format, fields, reqs, results, None)
+}
+
+pub fn project_batch_at(
+    data: &[u8],
+    format: u8,
+    fields: &[Field],
+    reqs: &[(usize, usize)],
+    results: &mut [u64],
+    mut positions: Option<&mut [usize]>,
+) -> bool {
+    if matches!(&positions, Some(p) if p.len() < reqs.len()) { return false; }
     if results.len() < reqs.len() { return false; }
     let cdr = format == 1 || (format == 3 && data.len() != 32);
     let (bytes, big, tail) = if cdr {
@@ -126,7 +138,9 @@ pub fn project_batch(
         if width == 0 {
             if r.strings(count).is_none() { return false; }
         } else if count != 0 {
+            let base = data.len() - bytes.len();
             let Some(bytes) = r.take(count, width) else { return false; };
+            let at = base + r.pos - bytes.len();
             if kind == 2 {
                 if width != 4 { return false; }
                 saved = word(bytes, big) as usize;
@@ -141,6 +155,7 @@ pub fn project_batch(
                     if index < count {
                         let start = index * width;
                         results[q_cursor] = word(&bytes[start..start + width], big);
+                        if let Some(pos) = &mut positions { pos[q_cursor] = at + start; }
                         found_total += 1;
                     }
                     q_cursor += 1;
@@ -150,6 +165,7 @@ pub fn project_batch(
                     if wanted == j && index < count {
                         let start = index * width;
                         results[q] = word(&bytes[start..start + width], big);
+                        if let Some(pos) = &mut positions { pos[q] = at + start; }
                         found_total += 1;
                     }
                 }

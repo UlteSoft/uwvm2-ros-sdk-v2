@@ -1,5 +1,6 @@
 """Typed Spot SDK and ROS records for one selected U2ROSv2 profile."""
 import argparse
+import hashlib
 import importlib.util
 import json
 import sys
@@ -16,20 +17,71 @@ MAX_FRAME=wire.MAX_FRAME
 def catalog(path):
     return json.loads(path.read_bytes())
 
-@lru_cache(maxsize=1)
-def pool():
-    from google.protobuf import descriptor_pb2,descriptor_pool
-    p=descriptor_pool.DescriptorPool()
-    data=descriptor_pb2.FileDescriptorSet.FromString((HERE/"spot.pb").read_bytes())
-    for file in data.file:p.Add(file)
-    return p
+DEFAULT = "spot-sdk@5.0.1"
+DESCRIPTORS = {
+    DEFAULT: "spot.pb",
+    "spot-sdk@5.2.0": "spot-5.2.0.pb",
+    "orbit-api@1.0.0": "orbit.pb",
+}
 
-@lru_cache(maxsize=2048)
-def protobuf(name):
+
+@lru_cache(maxsize=len(DESCRIPTORS))
+def pool(version=DEFAULT):
+    from google.protobuf import descriptor_pb2, descriptor_pool
+    # Never mix releases in the global pool. Many messages retain a name but change fields.
+    raw = (HERE / DESCRIPTORS[version]).read_bytes()
+    expected = catalog(HERE / "catalog.json")["releases"][version]["descriptor_sha256"]
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError("descriptor set differs from " + version)
+    result = descriptor_pool.DescriptorPool()
+    for file in descriptor_pb2.FileDescriptorSet.FromString(raw).file:
+        result.Add(file)
+    return result
+
+
+@lru_cache(maxsize=4096)
+def protobuf(name, version=DEFAULT):
     from google.protobuf import message_factory
-    desc=pool().FindMessageTypeByName(name)
-    if hasattr(message_factory,"GetMessageClass"):return message_factory.GetMessageClass(desc)
-    return message_factory.MessageFactory(pool()).GetPrototype(desc)
+    desc = pool(version).FindMessageTypeByName(name)
+    if hasattr(message_factory, "GetMessageClass"):
+        return message_factory.GetMessageClass(desc)
+    return message_factory.MessageFactory(pool(version)).GetPrototype(desc)
+
+
+def _clear_json_names(desc):
+    # protoc's descriptor output includes inferred JSON names. Python's embedded
+    # descriptors can omit them, including inside nested messages and map entries.
+    for field in desc.field:
+        field.ClearField("json_name")
+    for nested in desc.nested_type:
+        _clear_json_names(nested)
+
+
+@lru_cache(maxsize=4096)
+def _compatible(actual, expected):
+    from google.protobuf.descriptor_pb2 import DescriptorProto
+    pending, seen = [(actual, expected)], set()
+    while pending:
+        left, right = pending.pop()
+        if left is right or (left, right) in seen:
+            continue
+        seen.add((left, right))
+        if left.full_name != right.full_name:
+            return False
+        a, b = DescriptorProto(), DescriptorProto()
+        left.CopyToProto(a)
+        right.CopyToProto(b)
+        _clear_json_names(a)
+        _clear_json_names(b)
+        if a != b:
+            return False
+        # Referenced messages can change between releases without changing the
+        # name in the enclosing field. Follow each pair once, including cycles.
+        for field in left.fields:
+            if field.message_type is not None:
+                pending.append((field.message_type, right.fields_by_number[field.number].message_type))
+    return True
+
 
 def stream_request(r,op):
     if op not in (1,2,3,4,5) or op in (2,4) and not r["stream"]&1:
@@ -47,14 +99,22 @@ class Spot(wire.AgileX):
     def encode(self,name,value,*,big_endian=False,packed=False):
         if self.release["ros"]:return super().encode(name,value,big_endian=big_endian,packed=packed)
         if big_endian:raise ValueError("Protobuf has a fixed wire encoding")
-        cls=protobuf(name)
+        cls=protobuf(name,self.version)
         if isinstance(value,(bytes,bytearray,memoryview)):
             raw=bytes(value)
             if len(raw)>MAX_FRAME:raise ValueError("frame too large")
             cls.FromString(raw)
             return raw
         from google.protobuf import json_format
-        msg=value if getattr(getattr(value,"DESCRIPTOR",None),"full_name",None)==name else json_format.ParseDict(value,cls(),descriptor_pool=pool())
+        if hasattr(value, "DESCRIPTOR"):
+            if value.DESCRIPTOR.full_name != name:
+                raise ValueError("unexpected message type")
+            # Permit compatible generated vendor classes, but not another release's schema.
+            if not _compatible(value.DESCRIPTOR, cls.DESCRIPTOR):
+                raise ValueError("message descriptor does not match the selected profile")
+            msg = value
+        else:
+            msg = json_format.ParseDict(value, cls(), descriptor_pool=pool(self.version))
         if msg.ByteSize()>MAX_FRAME:raise ValueError("frame too large")
         return msg.SerializeToString(deterministic=True)
 
@@ -62,8 +122,8 @@ class Spot(wire.AgileX):
         if self.release["ros"]:return super().decode(name,data,packed=packed,rmw_buffer=rmw_buffer)
         if rmw_buffer or len(data)>MAX_FRAME:raise ValueError("invalid Protobuf frame")
         from google.protobuf import json_format
-        msg=protobuf(name).FromString(bytes(data))
-        return json_format.MessageToDict(msg,preserving_proto_field_name=True,descriptor_pool=pool())
+        msg=protobuf(name,self.version).FromString(bytes(data))
+        return json_format.MessageToDict(msg,preserving_proto_field_name=True,descriptor_pool=pool(self.version))
 
     def _request_frame(self,r,value):
         if not r["stream"]:return super()._request_frame(r,value)

@@ -81,21 +81,25 @@
 
 @interface UWRSpotLeasePowerClientCpp : UWRObject
 + (uint32_t)acquireLeaseAndPowerOnDefault:(uint64_t)capability;
++ (uint32_t)acquireLeaseAndPowerOn:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRSpotMobilityCommandClientCpp : UWRObject
 + (uint32_t)sendSe2VelocityCommandDefault:(uint64_t)capability;
++ (uint32_t)sendSe2VelocityCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRSpotArmGripperClientCpp : UWRObject
 + (uint32_t)commandArmClawGripperDefault:(uint64_t)capability;
++ (uint32_t)commandArmClawGripper:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRSpotStateMetricsClientCpp : UWRObject
 + (uint32_t)pollRobotStateAndCloudDefault:(uint64_t)capability;
++ (uint32_t)pollRobotStateAndCloud:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -115,6 +119,20 @@
     uwrosv2::boston_dynamics::SpotLeasePowerCmd cmd = uwrosv2::boston_dynamics::SpotLeasePowerCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.acquire_lease_and_power_on(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)acquireLeaseAndPowerOn:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::boston_dynamics::RobotClient c(0u, capability);
+    uwrosv2::boston_dynamics::SpotLeasePowerCmd cmd = uwrosv2::boston_dynamics::SpotLeasePowerCmd::sample();
+    cmd.lease_resource_code = f5[0];
+    cmd.estop_state_code = f5[1];
+    cmd.motor_power_code = f5[2];
+    cmd.stand_height_mm = f5[3];
+    cmd.lease_epoch_id = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::boston_dynamics::SpotLeasePowerCmd s = uwrosv2::boston_dynamics::SpotLeasePowerCmd::sample();
@@ -136,6 +154,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_se2_velocity_command(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendSe2VelocityCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::boston_dynamics::RobotClient c(0u, capability);
+    uwrosv2::boston_dynamics::SpotSe2VelocityCmd cmd = uwrosv2::boston_dynamics::SpotSe2VelocityCmd::sample();
+    cmd.gait_mode_code = f5[0];
+    cmd.locomotion_hint = f5[1];
+    cmd.vx_mm_s = f5[2];
+    cmd.vy_mm_s = f5[3];
+    cmd.vyaw_mrad_s = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::boston_dynamics::SpotSe2VelocityCmd s = uwrosv2::boston_dynamics::SpotSe2VelocityCmd::sample();
     uwrosv2::boston_dynamics::SpotSe2VelocityCmd d;
@@ -156,6 +188,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.command_arm_claw_gripper(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)commandArmClawGripper:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::boston_dynamics::RobotClient c(0u, capability);
+    uwrosv2::boston_dynamics::SpotArmClawCmd cmd = uwrosv2::boston_dynamics::SpotArmClawCmd::sample();
+    cmd.arm_stow_mode = f5[0];
+    cmd.claw_open_permille = f5[1];
+    cmd.max_vel_permille = f5[2];
+    cmd.max_torque_mnm = f5[3];
+    cmd.force_open_flag = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::boston_dynamics::SpotArmClawCmd s = uwrosv2::boston_dynamics::SpotArmClawCmd::sample();
     uwrosv2::boston_dynamics::SpotArmClawCmd d;
@@ -175,6 +221,20 @@
     uwrosv2::boston_dynamics::SpotMetricsTelemetry cmd = uwrosv2::boston_dynamics::SpotMetricsTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.poll_robot_state_and_cloud(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)pollRobotStateAndCloud:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::boston_dynamics::RobotClient c(0u, capability);
+    uwrosv2::boston_dynamics::SpotMetricsTelemetry cmd = uwrosv2::boston_dynamics::SpotMetricsTelemetry::sample();
+    cmd.power_state_code = f5[0];
+    cmd.estop_cut_flag = f5[1];
+    cmd.charge_pct = f5[2];
+    cmd.body_vx_mm_s = f5[3];
+    cmd.point_cnt = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::boston_dynamics::SpotMetricsTelemetry s = uwrosv2::boston_dynamics::SpotMetricsTelemetry::sample();

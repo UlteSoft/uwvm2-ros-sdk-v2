@@ -25,6 +25,13 @@
 typedef struct { uint64_t id; } uwrosv2_capability;
 /** An owned resource identity used together with its separately granted capability. */
 typedef struct { uint64_t id; } uwrosv2_resource;
+/** Raw addresses are never truncated to the primary pointer width.
+ * All ranges, including the length word, belong to the same caller memory.
+ * For module exchange, respect the retained-storage rules of the raw import. */
+typedef struct {
+    uint32_t memory;
+    uint64_t request, size, output, capacity, length_output;
+} uwrosv2_memory_record;
 typedef struct { const uint8_t *data; size_t size; } uwrosv2_input;
 typedef struct { uint8_t *data; size_t size; } uwrosv2_output;
 typedef struct { const char *data; size_t size; } uwrosv2_text;

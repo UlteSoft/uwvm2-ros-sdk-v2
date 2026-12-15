@@ -39,6 +39,7 @@ const _outBuf8 = new Uint8Array(8);
 export declare function wr_buffer_create(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function createRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_buffer_create(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -79,6 +80,7 @@ export function createRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8A
 export declare function wr_buffer_describe(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function describeRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_buffer_describe(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -118,6 +120,7 @@ export function describeRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint
 export declare function wr_buffer_read(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function readRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_buffer_read(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -159,6 +162,7 @@ export function readRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Arr
 export declare function wr_buffer_seal(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function sealRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_buffer_seal(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));
@@ -200,6 +204,7 @@ export function sealRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Arr
 export declare function wr_buffer_write(cap: u64, memory: u32, request: u64, size: u64, output: u64, capacity: u64, length_output: u64): u32;
 
 export function writeRecord(cap: u64, memory: u32, req: Uint8Array, dst: Uint8Array): RecordCallResult {
+  if (memory != 0) return new RecordCallResult(22);
   const s = req.length > 0 ? req : _dummyBuf;
   const d = dst.length > 0 ? dst : _dummyBuf;
   const st = wr_buffer_write(cap, memory, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_outBuf8.dataStart));

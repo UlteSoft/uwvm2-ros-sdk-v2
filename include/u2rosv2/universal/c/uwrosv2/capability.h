@@ -97,6 +97,14 @@ uint32_t uwrosv2_raw_capability_open(uint32_t memory, uint64_t offset, uint64_t 
 UWROSV2_C_LINK UWROSV2_C_IMPORT("capability.revoke")
 uint32_t uwrosv2_raw_capability_revoke(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) UWROSV2_C_NOEXCEPT;
 
+static inline uint32_t uwrosv2_capability_open_at(uint32_t memory, uint64_t offset, uint64_t size, uint64_t output) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_capability_open(memory, offset, size, output);
+}
+
+static inline uint32_t uwrosv2_capability_revoke_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_capability_revoke(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke capability.revoke with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_capability_revoke_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {

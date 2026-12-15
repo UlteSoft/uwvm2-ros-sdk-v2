@@ -6,7 +6,7 @@ extern "C" void _start(void) {
     if (!obsObj || [UWRObsBostonDynamicsCpp ready] != 1u) __builtin_trap();
     if ([UWRRobotBostonDynamicsCpp hostVersion] != [UWRRobotBostonDynamicsCpp defaultVersion]) __builtin_trap();
     if ([UWRRobotBostonDynamicsCpp hostProfile] != [UWRRobotBostonDynamicsCpp defaultProfileId]) __builtin_trap();
-    if ([UWRRobotBostonDynamicsCpp wireTypeCount] != 1319u || [UWRRobotBostonDynamicsCpp officialRecordCount] != 1319u || [UWRRobotBostonDynamicsCpp routeCount] != 599u) __builtin_trap();
+    if ([UWRRobotBostonDynamicsCpp wireTypeCount] != 1371u || [UWRRobotBostonDynamicsCpp officialRecordCount] != 1319u || [UWRRobotBostonDynamicsCpp routeCount] != 866u) __builtin_trap();
     if ([UWRRobotBostonDynamicsCpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
     if ([UWRMujocoBostonDynamicsCpp hasNativeMethod:"LeaseClient::AcquireLease"] != 1 || [UWRMujocoBostonDynamicsCpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
     if ([UWRRobotBostonDynamicsCpp verifyAgpPaging] != 1) __builtin_trap();

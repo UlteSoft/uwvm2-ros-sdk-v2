@@ -148,10 +148,10 @@ static inline int uwrosv2_obs_strings(uwrosv2_obs_cursor *r, size_t count) UWROS
     return 1;
 }
 
-static inline int uwrosv2_obs_project_batch(const uint8_t *data, size_t size, unsigned format,
+static inline int uwrosv2_obs_project_batch_at(const uint8_t *data, size_t size, unsigned format,
                                             const uwrosv2_obs_field *layout, size_t fields,
                                             const uwrosv2_obs_reading_req *reqs,
-                                            uint64_t *results, size_t req_count) UWROSV2_OBS_NOEXCEPT {
+                                            uint64_t *results, size_t req_count, size_t *positions) UWROSV2_OBS_NOEXCEPT {
     if (!data || !layout || (req_count && (!reqs || !results))) return 0;
     int cdr = format == UWROSV2_OBS_CDR || (format == UWROSV2_OBS_QUATERNION && size != 32);
     int big = format == UWROSV2_OBS_FOURIER;
@@ -206,6 +206,7 @@ static inline int uwrosv2_obs_project_batch(const uint8_t *data, size_t size, un
             while (q_cursor < req_count && reqs[q_cursor].wanted == j) {
                 if (reqs[q_cursor].index < count) {
                     results[q_cursor] = uwrosv2_obs_word(elements + reqs[q_cursor].index * (size_t)f->width, f->width, big);
+                    if (positions) positions[q_cursor] = (size_t)(elements - data) + reqs[q_cursor].index * (size_t)f->width;
                     ++found_total;
                 }
                 ++q_cursor;
@@ -214,6 +215,7 @@ static inline int uwrosv2_obs_project_batch(const uint8_t *data, size_t size, un
             for (size_t q = 0; q < req_count; ++q) {
                 if (reqs[q].wanted == j && reqs[q].index < count) {
                     results[q] = uwrosv2_obs_word(elements + reqs[q].index * (size_t)f->width, f->width, big);
+                    if (positions) positions[q] = (size_t)(elements - data) + reqs[q].index * (size_t)f->width;
                     ++found_total;
                 }
             }
@@ -222,6 +224,13 @@ static inline int uwrosv2_obs_project_batch(const uint8_t *data, size_t size, un
     size_t left = r.size - r.offset;
     if (found_total != req_count || left != tail || (tail && tail != ((4u - (r.offset & 3u)) & 3u))) return 0;
     return 1;
+}
+
+static inline int uwrosv2_obs_project_batch(const uint8_t *data, size_t size, unsigned format,
+                                            const uwrosv2_obs_field *layout, size_t fields,
+                                            const uwrosv2_obs_reading_req *reqs,
+                                            uint64_t *results, size_t req_count) UWROSV2_OBS_NOEXCEPT {
+    return uwrosv2_obs_project_batch_at(data, size, format, layout, fields, reqs, results, req_count, NULL);
 }
 
 static inline int uwrosv2_obs_project(const uint8_t *data, size_t size, unsigned format,

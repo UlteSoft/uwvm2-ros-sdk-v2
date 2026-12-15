@@ -342,6 +342,10 @@ uint32_t uwrosv2_raw_service_submit(uint64_t cap, uint32_t memory, uint64_t requ
 UWROSV2_C_LINK UWROSV2_C_IMPORT("service.take")
 uint32_t uwrosv2_raw_service_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) UWROSV2_C_NOEXCEPT;
 
+static inline uint32_t uwrosv2_service_abandon_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_service_abandon(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke service.abandon with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_service_abandon_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -351,6 +355,10 @@ static inline uwrosv2_transfer uwrosv2_service_abandon_record(
     uint32_t code = uwrosv2_raw_service_abandon(cap.id, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_service_acknowledge_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_service_acknowledge(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke service.acknowledge with an encoded request and caller-owned result storage in guest memory zero. */
@@ -364,6 +372,10 @@ static inline uwrosv2_transfer uwrosv2_service_acknowledge_record(
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
 }
 
+static inline uint32_t uwrosv2_service_available_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_service_available(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke service.available with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_service_available_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -373,6 +385,10 @@ static inline uwrosv2_transfer uwrosv2_service_available_record(
     uint32_t code = uwrosv2_raw_service_available(cap.id, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_service_describe_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_service_describe(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke service.describe with an encoded request and caller-owned result storage in guest memory zero. */
@@ -386,6 +402,10 @@ static inline uwrosv2_transfer uwrosv2_service_describe_record(
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
 }
 
+static inline uint32_t uwrosv2_service_open_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_service_open(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke service.open with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_service_open_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -395,6 +415,10 @@ static inline uwrosv2_transfer uwrosv2_service_open_record(
     uint32_t code = uwrosv2_raw_service_open(cap.id, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_service_release_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_service_release(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke service.release with an encoded request and caller-owned result storage in guest memory zero. */
@@ -408,6 +432,10 @@ static inline uwrosv2_transfer uwrosv2_service_release_record(
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
 }
 
+static inline uint32_t uwrosv2_service_reserve_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_service_reserve(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke service.reserve with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_service_reserve_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -417,6 +445,10 @@ static inline uwrosv2_transfer uwrosv2_service_reserve_record(
     uint32_t code = uwrosv2_raw_service_reserve(cap.id, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_service_respond_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_service_respond(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke service.respond with an encoded request and caller-owned result storage in guest memory zero. */
@@ -430,6 +462,10 @@ static inline uwrosv2_transfer uwrosv2_service_respond_record(
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
 }
 
+static inline uint32_t uwrosv2_service_submit_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_service_submit(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke service.submit with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_service_submit_record(
     uwrosv2_capability cap, uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -439,6 +475,10 @@ static inline uwrosv2_transfer uwrosv2_service_submit_record(
     uint32_t code = uwrosv2_raw_service_submit(cap.id, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_service_take_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_service_take(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke service.take with an encoded request and caller-owned result storage in guest memory zero. */

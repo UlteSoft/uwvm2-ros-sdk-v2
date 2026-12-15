@@ -45,7 +45,7 @@ valid_utf8 :: proc(s: []u8, forbid_nul: bool) -> bool {
     return true
 }
 
-project :: proc(data: []u8, fmt: int, wanted: int, index: int) -> (u64, bool) {
+project :: proc(data: []u8, fmt: int, wanted: int, index: int, position: ^int = nil) -> (u64, bool) {
     if index < 0 do return 0, false
     cdr := (fmt == 1) || (fmt == 3 && len(data) != 32)
     big_e := (fmt == 2)
@@ -120,6 +120,7 @@ project :: proc(data: []u8, fmt: int, wanted: int, index: int) -> (u64, bool) {
         }
         if j == wanted && index < count {
             val = word(elems[index * f.w : (index + 1) * f.w], f.w, big_e)
+            if position != nil do position^ = prefix + off - len(elems) + index * f.w
             found = true
         }
     }
@@ -148,30 +149,30 @@ SAMPLE_FRAME := [?]u8{
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00
 }
-read_timestamp :: proc(data: []u8) -> (i64, bool) {
-    bits, ok := project(data, 2, 0, 0)
+read_timestamp :: proc(data: []u8, position: ^int = nil) -> (i64, bool) {
+    bits, ok := project(data, 2, 0, 0, position)
     if !ok do return {}, false
     return transmute(i64)bits, true
 }
-read_q :: proc(data: []u8, index: int) -> (f64, bool) {
+read_q :: proc(data: []u8, index: int, position: ^int = nil) -> (f64, bool) {
     if index < 0 || index > 0x0fffffff do return {}, false
-    bits, ok := project(data, 2, 2, index)
+    bits, ok := project(data, 2, 2, index, position)
     if !ok do return {}, false
     return transmute(f64)bits, true
 }
-read_q_dot :: proc(data: []u8, index: int) -> (f64, bool) {
+read_q_dot :: proc(data: []u8, index: int, position: ^int = nil) -> (f64, bool) {
     if index < 0 || index > 0x0fffffff do return {}, false
-    bits, ok := project(data, 2, 3, index)
+    bits, ok := project(data, 2, 3, index, position)
     if !ok do return {}, false
     return transmute(f64)bits, true
 }
-read_lf_touch :: proc(data: []u8) -> (f64, bool) {
-    bits, ok := project(data, 2, 7, 0)
+read_lf_touch :: proc(data: []u8, position: ^int = nil) -> (f64, bool) {
+    bits, ok := project(data, 2, 7, 0, position)
     if !ok do return {}, false
     return transmute(f64)bits, true
 }
-read_rf_touch :: proc(data: []u8) -> (f64, bool) {
-    bits, ok := project(data, 2, 8, 0)
+read_rf_touch :: proc(data: []u8, position: ^int = nil) -> (f64, bool) {
+    bits, ok := project(data, 2, 8, 0, position)
     if !ok do return {}, false
     return transmute(f64)bits, true
 }

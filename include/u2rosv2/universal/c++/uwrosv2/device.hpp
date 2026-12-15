@@ -167,6 +167,10 @@ uint32_t uwrosv2_raw_device_submit(uint64_t cap, uint32_t memory, uint64_t reque
 
 } // namespace raw
 
+UWROSV2_CPP_NODISCARD inline uint32_t describe_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_device_describe(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke device.describe with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer describe_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -174,6 +178,10 @@ UWROSV2_CPP_NODISCARD inline transfer describe_record(capability_handle cap, inp
     const uint32_t code = raw::uwrosv2_raw_device_describe(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t open_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_device_open(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke device.open with an encoded request and caller-owned result storage in guest memory zero. */
@@ -185,6 +193,10 @@ UWROSV2_CPP_NODISCARD inline transfer open_record(capability_handle cap, input r
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t result_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_device_result(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke device.result with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer result_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -194,6 +206,10 @@ UWROSV2_CPP_NODISCARD inline transfer result_record(capability_handle cap, input
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t stop_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_device_stop(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke device.stop with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer stop_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -201,6 +217,10 @@ UWROSV2_CPP_NODISCARD inline transfer stop_record(capability_handle cap, input r
     const uint32_t code = raw::uwrosv2_raw_device_stop(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t submit_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_device_submit(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke device.submit with an encoded request and caller-owned result storage in guest memory zero. */

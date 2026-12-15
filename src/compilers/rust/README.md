@@ -8,6 +8,8 @@ The vendored source is the Rust 1.98.0 release at commit `88d9e12ae178fab0fb5cc0
 
 The WASIp1 port preserves the scalar argument widths from Preview 1. Pointer and size arguments use the width of the guest ABI. The 64-bit imports use the `_wasm64` names registered by WROS. The C and Rust thread runtimes share the matching pthread layouts.
 
+Repeat `--secondary-memory` to define module-local secondary memories. WASIp1, Rust slices and the thread heap keep using the primary memory. See [ROS memory selection](../../../document/en/ros-memory.md) for declaration syntax, address methods and an example.
+
 ## Optional Wasm instructions
 
 Use `--no-simd` to select the scalar path. `--no-bulk-memory` disables

@@ -144,6 +144,7 @@ def build(args):
         pkg_stage = work / "pkg"
         shutil.copytree(package, pkg_stage)
         extra_c = []
+        includes = []
         for root_cand in (SDK, sdk):
             u_mbt = root_cand / "include/u2rosv2/universal/moonbit/uwrosv2.mbt"
             u_c = root_cand / "include/u2rosv2/universal/moonbit/uwrosv2_imports.c"
@@ -157,13 +158,19 @@ def build(args):
                     for p_mbt in sorted(p_dir.glob("*.mbt")):
                         if not (pkg_stage / p_mbt.name).exists():
                             shutil.copyfile(p_mbt, pkg_stage / p_mbt.name)
+                    if args.platform == "robot_state":
+                        state = root_cand / "platform/robot_state"
+                        extra_c.extend([state / "session.c", state / "projection.c"])
+                        break
                     p_c = p_dir / "wros_platform_imports.c"
                     if p_c.is_file() and p_c not in extra_c:
                         extra_c.append(p_c)
+                        includes.extend(["-I" + str(root_cand / "include/u2rosv2/universal/c"),
+                                         "-I" + str(p_dir.parent / "c")])
         source = emit_c(moon_home, pkg_stage, work / "out", args.g)
         stage = work / "module.wasm"
         env = dict(compiler_environment(tools), TMPDIR=str(work))
-        subprocess.run([*command, "-ffunction-sections", "-Wl,--gc-sections", source, *extra_c, archive, "-o", stage], env=env, check=True)
+        subprocess.run([*command, *includes, "-ffunction-sections", "-Wl,--gc-sections", source, *extra_c, archive, "-o", stage], env=env, check=True)
         validate(stage.read_bytes(), profile, args.shared_memory_pages is not None, args.platform)
         stage.replace(output)
 

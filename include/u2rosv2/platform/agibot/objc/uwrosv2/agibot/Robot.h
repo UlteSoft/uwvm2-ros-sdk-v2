@@ -98,21 +98,25 @@
 
 @interface UWRAimdkLifecycleClient : UWRObject
 + (uint32_t)transitionMcActionDefault:(uint64_t)capability;
++ (uint32_t)transitionMcAction:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRAimdkWholeBodyMotionClient : UWRObject
 + (uint32_t)publishWholeBodyJointsDefault:(uint64_t)capability;
++ (uint32_t)publishWholeBodyJoints:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRAimdkDexHandEffectorClient : UWRObject
 + (uint32_t)setDexHandGraspDefault:(uint64_t)capability;
++ (uint32_t)setDexHandGrasp:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRAimdkSystemTelemetryClient : UWRObject
 + (uint32_t)decodeSystemTelemetryDefault:(uint64_t)capability;
++ (uint32_t)decodeSystemTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -136,6 +140,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_agibot_aimdk_lifecycle_client_transition_mc_action(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)transitionMcAction:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_agibot_client_t c = uwrosv2_agibot_client_init(0u, capability);
+    uwrosv2_agibot_aimdk_lifecycle_client_t sub = uwrosv2_agibot_aimdk_lifecycle_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_agibot_aimdk_lifecycle_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_agibot_aimdk_lifecycle_client_transition_mc_action(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_agibot_aimdk_lifecycle_cmd_t s = uwrosv2_agibot_aimdk_lifecycle_cmd_sample(); uwrosv2_agibot_aimdk_lifecycle_cmd_t d;
     uint8_t w[24];
@@ -154,6 +167,15 @@
     uwrosv2_agibot_aimdk_whole_body_joint_cmd_t rec = uwrosv2_agibot_aimdk_whole_body_joint_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_agibot_aimdk_whole_body_motion_client_publish_whole_body_joints(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)publishWholeBodyJoints:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_agibot_client_t c = uwrosv2_agibot_client_init(0u, capability);
+    uwrosv2_agibot_aimdk_whole_body_motion_client_t sub = uwrosv2_agibot_aimdk_whole_body_motion_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_agibot_aimdk_whole_body_joint_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_agibot_aimdk_whole_body_motion_client_publish_whole_body_joints(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_agibot_aimdk_whole_body_joint_cmd_t s = uwrosv2_agibot_aimdk_whole_body_joint_cmd_sample(); uwrosv2_agibot_aimdk_whole_body_joint_cmd_t d;
@@ -174,6 +196,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_agibot_aimdk_dex_hand_effector_client_set_dex_hand_grasp(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)setDexHandGrasp:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_agibot_client_t c = uwrosv2_agibot_client_init(0u, capability);
+    uwrosv2_agibot_aimdk_dex_hand_effector_client_t sub = uwrosv2_agibot_aimdk_dex_hand_effector_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_agibot_aimdk_dex_hand_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_agibot_aimdk_dex_hand_effector_client_set_dex_hand_grasp(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_agibot_aimdk_dex_hand_cmd_t s = uwrosv2_agibot_aimdk_dex_hand_cmd_sample(); uwrosv2_agibot_aimdk_dex_hand_cmd_t d;
     uint8_t w[24];
@@ -192,6 +223,15 @@
     uwrosv2_agibot_aimdk_system_telemetry_t rec = uwrosv2_agibot_aimdk_system_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_agibot_aimdk_system_telemetry_client_decode_system_telemetry(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeSystemTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_agibot_client_t c = uwrosv2_agibot_client_init(0u, capability);
+    uwrosv2_agibot_aimdk_system_telemetry_client_t sub = uwrosv2_agibot_aimdk_system_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_agibot_aimdk_system_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_agibot_aimdk_system_telemetry_client_decode_system_telemetry(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_agibot_aimdk_system_telemetry_t s = uwrosv2_agibot_aimdk_system_telemetry_sample(); uwrosv2_agibot_aimdk_system_telemetry_t d;

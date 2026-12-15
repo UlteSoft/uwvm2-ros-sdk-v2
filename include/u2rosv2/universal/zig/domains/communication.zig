@@ -33,11 +33,13 @@ const raw = struct {
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const open_cancel = raw.@"communication.open.cancel";
 pub fn openCancelRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"communication.open.cancel"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -67,10 +69,12 @@ pub fn openCancelRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) Recor
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const open_take = raw.@"communication.open.take";
 pub fn openTakeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"communication.open.take"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }

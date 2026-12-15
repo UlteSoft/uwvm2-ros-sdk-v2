@@ -49,8 +49,8 @@ pub fn read_rf_touch(data: &[u8]) -> Option<f64> {
 }
 
 #[allow(dead_code)]
-pub(crate) fn project_batch_obs(data: &[u8], reqs: &[(usize, usize)], results: &mut [u64]) -> bool {
-    reader::project_batch(data, 2, LAYOUT, reqs, results)
+pub(crate) fn project_batch_obs(data: &[u8], reqs: &[(usize, usize)], results: &mut [u64], positions: &mut [usize]) -> bool {
+    reader::project_batch_at(data, 2, LAYOUT, reqs, results, Some(positions))
 }
 
 pub mod robot;

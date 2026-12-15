@@ -83,21 +83,25 @@
 
 @interface UWRWasiCapabilityGrantClientCpp : UWRObject
 + (uint32_t)verifyPreopenFdStatDefault:(uint64_t)capability;
++ (uint32_t)verifyPreopenFdStat:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRWasiDescriptorIoClientCpp : UWRObject
 + (uint32_t)executeBoundedFdIoDefault:(uint64_t)capability;
++ (uint32_t)executeBoundedFdIo:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRWasiClockPollClientCpp : UWRObject
 + (uint32_t)sampleClockAndPollDefault:(uint64_t)capability;
++ (uint32_t)sampleClockAndPoll:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRWasiFdStatTelemetryClientCpp : UWRObject
 + (uint32_t)decodeFdStatStructDefault:(uint64_t)capability;
++ (uint32_t)decodeFdStatStruct:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -117,6 +121,20 @@
     uwrosv2::wasi::WasiRightsModeCmd cmd = uwrosv2::wasi::WasiRightsModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.verify_preopen_fd_stat(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)verifyPreopenFdStat:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::wasi::RobotClient c(0u, capability);
+    uwrosv2::wasi::WasiRightsModeCmd cmd = uwrosv2::wasi::WasiRightsModeCmd::sample();
+    cmd.fd_num = f5[0];
+    cmd.filetype_code = f5[1];
+    cmd.fdflags_mask = f5[2];
+    cmd.rights_base_mask = f5[3];
+    cmd.noinherit_env_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::wasi::WasiRightsModeCmd s = uwrosv2::wasi::WasiRightsModeCmd::sample();
@@ -138,6 +156,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.execute_bounded_fd_io(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)executeBoundedFdIo:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::wasi::RobotClient c(0u, capability);
+    uwrosv2::wasi::WasiFdReadWriteCmd cmd = uwrosv2::wasi::WasiFdReadWriteCmd::sample();
+    cmd.fd_num = f5[0];
+    cmd.io_op_code = f5[1];
+    cmd.iov_len_bytes = f5[2];
+    cmd.seek_whence_code = f5[3];
+    cmd.seek_offset = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::wasi::WasiFdReadWriteCmd s = uwrosv2::wasi::WasiFdReadWriteCmd::sample();
     uwrosv2::wasi::WasiFdReadWriteCmd d;
@@ -158,6 +190,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.sample_clock_and_poll(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sampleClockAndPoll:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::wasi::RobotClient c(0u, capability);
+    uwrosv2::wasi::WasiClockPollSubCmd cmd = uwrosv2::wasi::WasiClockPollSubCmd::sample();
+    cmd.clock_id = f5[0];
+    cmd.timeout_us = f5[1];
+    cmd.precision_us = f5[2];
+    cmd.abs_time_bit = f5[3];
+    cmd.sub_tag_id = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::wasi::WasiClockPollSubCmd s = uwrosv2::wasi::WasiClockPollSubCmd::sample();
     uwrosv2::wasi::WasiClockPollSubCmd d;
@@ -177,6 +223,20 @@
     uwrosv2::wasi::WasiFdStatTelemetry cmd = uwrosv2::wasi::WasiFdStatTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_fd_stat_struct(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeFdStatStruct:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::wasi::RobotClient c(0u, capability);
+    uwrosv2::wasi::WasiFdStatTelemetry cmd = uwrosv2::wasi::WasiFdStatTelemetry::sample();
+    cmd.fs_filetype_code = f5[0];
+    cmd.fs_flags_mask = f5[1];
+    cmd.bytes_xferred = f5[2];
+    cmd.errno_code = f5[3];
+    cmd.monotonic_ticks_us = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::wasi::WasiFdStatTelemetry s = uwrosv2::wasi::WasiFdStatTelemetry::sample();

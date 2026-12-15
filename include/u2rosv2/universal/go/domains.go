@@ -20,6 +20,7 @@ func callRecord(fn func(uint64, uint32, uint64, uint64, uint64, uint64, uint64) 
 	var written uint64
 	sp, sl := domSliceAddr(req, &d1)
 	dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := fn(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -72,6 +73,7 @@ type ActionDomain struct{}
 func (ActionDomain) Cancel(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ActionCancel(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -79,6 +81,7 @@ func (ActionDomain) Cancel(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (ActionDomain) CancelSet(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ActionCancelSet(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -86,6 +89,7 @@ func (ActionDomain) CancelSet(cap uint64, memory uint32, req, dst []byte) (int, 
 func (ActionDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ActionDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -93,6 +97,7 @@ func (ActionDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, u
 func (ActionDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ActionOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -100,6 +105,7 @@ func (ActionDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint3
 func (ActionDomain) Respond(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ActionRespond(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -107,6 +113,7 @@ func (ActionDomain) Respond(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (ActionDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ActionSubmit(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -114,6 +121,7 @@ func (ActionDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (ActionDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ActionTake(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -123,6 +131,7 @@ type ArtifactDomain struct{}
 func (ArtifactDomain) Abort(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ArtifactAbort(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -130,6 +139,7 @@ func (ArtifactDomain) Abort(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (ArtifactDomain) Append(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ArtifactAppend(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -137,6 +147,7 @@ func (ArtifactDomain) Append(cap uint64, memory uint32, req, dst []byte) (int, u
 func (ArtifactDomain) Begin(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ArtifactBegin(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -144,6 +155,7 @@ func (ArtifactDomain) Begin(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (ArtifactDomain) Commit(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ArtifactCommit(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -151,6 +163,7 @@ func (ArtifactDomain) Commit(cap uint64, memory uint32, req, dst []byte) (int, u
 func (ArtifactDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ArtifactDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -158,6 +171,7 @@ func (ArtifactDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int,
 func (ArtifactDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ArtifactOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -165,6 +179,7 @@ func (ArtifactDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (ArtifactDomain) Publish(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ArtifactPublish(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -172,6 +187,7 @@ func (ArtifactDomain) Publish(cap uint64, memory uint32, req, dst []byte) (int, 
 func (ArtifactDomain) Read(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ArtifactRead(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -179,6 +195,7 @@ func (ArtifactDomain) Read(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (ArtifactDomain) Receipt(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ArtifactReceipt(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -186,6 +203,7 @@ func (ArtifactDomain) Receipt(cap uint64, memory uint32, req, dst []byte) (int, 
 func (ArtifactDomain) Remove(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ArtifactRemove(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -193,6 +211,7 @@ func (ArtifactDomain) Remove(cap uint64, memory uint32, req, dst []byte) (int, u
 func (ArtifactDomain) Status(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ArtifactStatus(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -202,6 +221,7 @@ type BridgeDomain struct{}
 func (BridgeDomain) Create(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := BridgeCreate(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -209,6 +229,7 @@ func (BridgeDomain) Create(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (BridgeDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := BridgeDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -216,6 +237,7 @@ func (BridgeDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, u
 func (BridgeDomain) Start(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := BridgeStart(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -223,6 +245,7 @@ func (BridgeDomain) Start(cap uint64, memory uint32, req, dst []byte) (int, uint
 func (BridgeDomain) Stop(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := BridgeStop(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -232,6 +255,7 @@ type BufferDomain struct{}
 func (BufferDomain) Create(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := BufferCreate(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -239,6 +263,7 @@ func (BufferDomain) Create(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (BufferDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := BufferDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -246,6 +271,7 @@ func (BufferDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, u
 func (BufferDomain) Read(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := BufferRead(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -253,6 +279,7 @@ func (BufferDomain) Read(cap uint64, memory uint32, req, dst []byte) (int, uint3
 func (BufferDomain) Seal(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := BufferSeal(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -260,6 +287,7 @@ func (BufferDomain) Seal(cap uint64, memory uint32, req, dst []byte) (int, uint3
 func (BufferDomain) Write(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := BufferWrite(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -271,6 +299,7 @@ func (CapabilityDomain) Close(id uint64) uint32 { return CapabilityClose(id) }
 func (CapabilityDomain) Open(memory uint32, alias []byte) (uint64, uint32) {
 	var d1 [1]byte; var out uint64
 	ap, al := domSliceAddr(alias, &d1)
+	if memory != 0 { return 0, 22 }
 	st := CapabilityOpen(memory, ap, al, uint64(uintptr(unsafe.Pointer(&out))))
 	domKeepAlive(alias); domKeepAlive(&d1); domKeepAlive(&out)
 	return out, st
@@ -278,6 +307,7 @@ func (CapabilityDomain) Open(memory uint32, alias []byte) (uint64, uint32) {
 func (CapabilityDomain) Revoke(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := CapabilityRevoke(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -287,6 +317,7 @@ type ClockDomain struct{}
 func (ClockDomain) Create(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ClockCreate(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -294,6 +325,7 @@ func (ClockDomain) Create(cap uint64, memory uint32, req, dst []byte) (int, uint
 func (ClockDomain) Read(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ClockRead(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -301,6 +333,7 @@ func (ClockDomain) Read(cap uint64, memory uint32, req, dst []byte) (int, uint32
 func (ClockDomain) Update(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ClockUpdate(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -310,6 +343,7 @@ type CommunicationDomain struct{}
 func (CommunicationDomain) OpenCancel(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := CommunicationOpenCancel(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -317,6 +351,7 @@ func (CommunicationDomain) OpenCancel(cap uint64, memory uint32, req, dst []byte
 func (CommunicationDomain) OpenTake(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := CommunicationOpenTake(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -326,6 +361,7 @@ type ContextDomain struct{}
 func (ContextDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ContextDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -333,6 +369,7 @@ func (ContextDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, 
 func (ContextDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ContextOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -340,6 +377,7 @@ func (ContextDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint
 func (ContextDomain) Shutdown(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ContextShutdown(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -349,6 +387,7 @@ type ControlDomain struct{}
 func (ControlDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ControlOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -356,6 +395,7 @@ func (ControlDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint
 func (ControlDomain) Result(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ControlResult(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -363,6 +403,7 @@ func (ControlDomain) Result(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (ControlDomain) Sample(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ControlSample(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -370,6 +411,7 @@ func (ControlDomain) Sample(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (ControlDomain) Stop(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ControlStop(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -377,6 +419,7 @@ func (ControlDomain) Stop(cap uint64, memory uint32, req, dst []byte) (int, uint
 func (ControlDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ControlSubmit(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -386,6 +429,7 @@ type DeviceDomain struct{}
 func (DeviceDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := DeviceDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -393,6 +437,7 @@ func (DeviceDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, u
 func (DeviceDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := DeviceOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -400,6 +445,7 @@ func (DeviceDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint3
 func (DeviceDomain) Result(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := DeviceResult(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -407,6 +453,7 @@ func (DeviceDomain) Result(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (DeviceDomain) Stop(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := DeviceStop(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -414,6 +461,7 @@ func (DeviceDomain) Stop(cap uint64, memory uint32, req, dst []byte) (int, uint3
 func (DeviceDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := DeviceSubmit(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -423,6 +471,7 @@ type DiagnosticDomain struct{}
 func (DiagnosticDomain) Read(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := DiagnosticRead(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -432,6 +481,7 @@ type DriverDomain struct{}
 func (DriverDomain) Connect(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := DriverConnect(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -439,6 +489,7 @@ func (DriverDomain) Connect(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (DriverDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := DriverDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -446,6 +497,7 @@ func (DriverDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, u
 func (DriverDomain) Disconnect(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := DriverDisconnect(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -453,6 +505,7 @@ func (DriverDomain) Disconnect(cap uint64, memory uint32, req, dst []byte) (int,
 func (DriverDomain) Result(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := DriverResult(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -460,6 +513,7 @@ func (DriverDomain) Result(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (DriverDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := DriverSubmit(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -469,6 +523,7 @@ type EventDomain struct{}
 func (EventDomain) StreamClose(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := EventStreamClose(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -476,6 +531,7 @@ func (EventDomain) StreamClose(cap uint64, memory uint32, req, dst []byte) (int,
 func (EventDomain) StreamOpen(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := EventStreamOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -483,6 +539,7 @@ func (EventDomain) StreamOpen(cap uint64, memory uint32, req, dst []byte) (int, 
 func (EventDomain) StreamPoll(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := EventStreamPoll(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -492,6 +549,7 @@ type GraphDomain struct{}
 func (GraphDomain) Snapshot(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := GraphSnapshot(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -499,6 +557,7 @@ func (GraphDomain) Snapshot(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (GraphDomain) Watch(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := GraphWatch(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -508,6 +567,7 @@ type GuardDomain struct{}
 func (GuardDomain) Create(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := GuardCreate(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -515,6 +575,7 @@ func (GuardDomain) Create(cap uint64, memory uint32, req, dst []byte) (int, uint
 func (GuardDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := GuardTake(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -522,6 +583,7 @@ func (GuardDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, uint32
 func (GuardDomain) Trigger(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := GuardTrigger(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -531,6 +593,7 @@ type LifecycleDomain struct{}
 func (LifecycleDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := LifecycleOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -538,6 +601,7 @@ func (LifecycleDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (LifecycleDomain) Respond(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := LifecycleRespond(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -545,6 +609,7 @@ func (LifecycleDomain) Respond(cap uint64, memory uint32, req, dst []byte) (int,
 func (LifecycleDomain) State(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := LifecycleState(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -552,6 +617,7 @@ func (LifecycleDomain) State(cap uint64, memory uint32, req, dst []byte) (int, u
 func (LifecycleDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := LifecycleSubmit(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -559,6 +625,7 @@ func (LifecycleDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, 
 func (LifecycleDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := LifecycleTake(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -566,6 +633,7 @@ func (LifecycleDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (LifecycleDomain) Transitions(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := LifecycleTransitions(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -575,6 +643,7 @@ type LogDomain struct{}
 func (LogDomain) Emit(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := LogEmit(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -584,6 +653,7 @@ type MediaDomain struct{}
 func (MediaDomain) Close(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := MediaClose(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -591,6 +661,7 @@ func (MediaDomain) Close(cap uint64, memory uint32, req, dst []byte) (int, uint3
 func (MediaDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := MediaOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -598,6 +669,7 @@ func (MediaDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32
 func (MediaDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := MediaSubmit(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -605,6 +677,7 @@ func (MediaDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, uint
 func (MediaDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := MediaTake(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -614,6 +687,7 @@ type ModelDomain struct{}
 func (ModelDomain) Cancel(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModelCancel(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -621,6 +695,7 @@ func (ModelDomain) Cancel(cap uint64, memory uint32, req, dst []byte) (int, uint
 func (ModelDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModelDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -628,6 +703,7 @@ func (ModelDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (ModelDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModelOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -635,6 +711,7 @@ func (ModelDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32
 func (ModelDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModelSubmit(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -642,6 +719,7 @@ func (ModelDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, uint
 func (ModelDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModelTake(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -651,6 +729,7 @@ type ModuleCallDomain struct{}
 func (ModuleCallDomain) Acknowledge(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModuleCallAcknowledge(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -658,6 +737,7 @@ func (ModuleCallDomain) Acknowledge(cap uint64, memory uint32, req, dst []byte) 
 func (ModuleCallDomain) Cancel(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModuleCallCancel(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -665,6 +745,7 @@ func (ModuleCallDomain) Cancel(cap uint64, memory uint32, req, dst []byte) (int,
 func (ModuleCallDomain) Respond(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModuleCallRespond(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -672,6 +753,7 @@ func (ModuleCallDomain) Respond(cap uint64, memory uint32, req, dst []byte) (int
 func (ModuleCallDomain) Result(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModuleCallResult(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -679,6 +761,7 @@ func (ModuleCallDomain) Result(cap uint64, memory uint32, req, dst []byte) (int,
 func (ModuleCallDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModuleCallSubmit(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -686,6 +769,7 @@ func (ModuleCallDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int,
 func (ModuleCallDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModuleCallTake(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -695,6 +779,7 @@ type ModulesDomain struct{}
 func (ModulesDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModuleDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -702,6 +787,7 @@ func (ModulesDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, 
 func (ModulesDomain) Exports(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModuleExports(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -709,6 +795,7 @@ func (ModulesDomain) Exports(cap uint64, memory uint32, req, dst []byte) (int, u
 func (ModulesDomain) Group(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModuleGroup(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -716,6 +803,7 @@ func (ModulesDomain) Group(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (ModulesDomain) Importers(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModuleImporters(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -723,6 +811,7 @@ func (ModulesDomain) Importers(cap uint64, memory uint32, req, dst []byte) (int,
 func (ModulesDomain) Imports(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModuleImports(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -730,6 +819,7 @@ func (ModulesDomain) Imports(cap uint64, memory uint32, req, dst []byte) (int, u
 func (ModulesDomain) PermissionReport(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ModulePermissionReport(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -739,6 +829,7 @@ type NodeDomain struct{}
 func (NodeDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := NodeDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -746,6 +837,7 @@ func (NodeDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (NodeDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := NodeOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -755,6 +847,7 @@ type ParameterDomain struct{}
 func (ParameterDomain) Declare(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ParameterDeclare(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -762,6 +855,7 @@ func (ParameterDomain) Declare(cap uint64, memory uint32, req, dst []byte) (int,
 func (ParameterDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ParameterDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -769,6 +863,7 @@ func (ParameterDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int
 func (ParameterDomain) Exists(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ParameterExists(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -776,6 +871,7 @@ func (ParameterDomain) Exists(cap uint64, memory uint32, req, dst []byte) (int, 
 func (ParameterDomain) Get(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ParameterGet(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -783,6 +879,7 @@ func (ParameterDomain) Get(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (ParameterDomain) List(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ParameterList(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -790,6 +887,7 @@ func (ParameterDomain) List(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (ParameterDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ParameterOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -797,6 +895,7 @@ func (ParameterDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (ParameterDomain) Respond(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ParameterRespond(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -804,6 +903,7 @@ func (ParameterDomain) Respond(cap uint64, memory uint32, req, dst []byte) (int,
 func (ParameterDomain) Search(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ParameterSearch(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -811,6 +911,7 @@ func (ParameterDomain) Search(cap uint64, memory uint32, req, dst []byte) (int, 
 func (ParameterDomain) Set(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ParameterSet(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -818,6 +919,7 @@ func (ParameterDomain) Set(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (ParameterDomain) SetAtomic(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ParameterSetAtomic(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -825,6 +927,7 @@ func (ParameterDomain) SetAtomic(cap uint64, memory uint32, req, dst []byte) (in
 func (ParameterDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ParameterTake(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -832,6 +935,7 @@ func (ParameterDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (ParameterDomain) Undeclare(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ParameterUndeclare(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -841,6 +945,7 @@ type PermissionDomain struct{}
 func (PermissionDomain) Report(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := PermissionReport(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -850,6 +955,7 @@ type ProposalDomain struct{}
 func (ProposalDomain) Accept(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ProposalAccept(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -857,6 +963,7 @@ func (ProposalDomain) Accept(cap uint64, memory uint32, req, dst []byte) (int, u
 func (ProposalDomain) Capture(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ProposalCapture(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -864,6 +971,7 @@ func (ProposalDomain) Capture(cap uint64, memory uint32, req, dst []byte) (int, 
 func (ProposalDomain) Publish(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ProposalPublish(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -871,6 +979,7 @@ func (ProposalDomain) Publish(cap uint64, memory uint32, req, dst []byte) (int, 
 func (ProposalDomain) Read(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ProposalRead(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -880,6 +989,7 @@ type QosDomain struct{}
 func (QosDomain) AcknowledgementsWait(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := QoSAcknowledgementsWait(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -887,6 +997,7 @@ func (QosDomain) AcknowledgementsWait(cap uint64, memory uint32, req, dst []byte
 func (QosDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := QoSDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -894,6 +1005,7 @@ func (QosDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint
 func (QosDomain) LivelinessAssert(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := QoSLivelinessAssert(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -903,6 +1015,7 @@ type RecordingDomain struct{}
 func (RecordingDomain) Append(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := RecordingAppend(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -910,6 +1023,7 @@ func (RecordingDomain) Append(cap uint64, memory uint32, req, dst []byte) (int, 
 func (RecordingDomain) Checkpoint(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := RecordingCheckpoint(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -917,6 +1031,7 @@ func (RecordingDomain) Checkpoint(cap uint64, memory uint32, req, dst []byte) (i
 func (RecordingDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := RecordingOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -924,6 +1039,7 @@ func (RecordingDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (RecordingDomain) Stop(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := RecordingStop(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -933,6 +1049,7 @@ type ReplayDomain struct{}
 func (ReplayDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ReplayOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -940,6 +1057,7 @@ func (ReplayDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint3
 func (ReplayDomain) Read(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ReplayRead(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -947,6 +1065,7 @@ func (ReplayDomain) Read(cap uint64, memory uint32, req, dst []byte) (int, uint3
 func (ReplayDomain) Seek(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ReplaySeek(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -956,6 +1075,7 @@ type RequestDomain struct{}
 func (RequestDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := RequestDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -963,6 +1083,7 @@ func (RequestDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, 
 func (RequestDomain) Release(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := RequestRelease(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -972,6 +1093,7 @@ type ResourceDomain struct{}
 func (ResourceDomain) Close(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ResourceClose(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -981,6 +1103,7 @@ type SensorDomain struct{}
 func (SensorDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := SensorDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -988,6 +1111,7 @@ func (SensorDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, u
 func (SensorDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := SensorOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -995,6 +1119,7 @@ func (SensorDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint3
 func (SensorDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := SensorTake(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1004,6 +1129,7 @@ type ServiceDomain struct{}
 func (ServiceDomain) Abandon(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ServiceAbandon(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1011,6 +1137,7 @@ func (ServiceDomain) Abandon(cap uint64, memory uint32, req, dst []byte) (int, u
 func (ServiceDomain) Acknowledge(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ServiceAcknowledge(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1018,6 +1145,7 @@ func (ServiceDomain) Acknowledge(cap uint64, memory uint32, req, dst []byte) (in
 func (ServiceDomain) Available(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ServiceAvailable(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1025,6 +1153,7 @@ func (ServiceDomain) Available(cap uint64, memory uint32, req, dst []byte) (int,
 func (ServiceDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ServiceDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1032,6 +1161,7 @@ func (ServiceDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, 
 func (ServiceDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ServiceOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1039,6 +1169,7 @@ func (ServiceDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint
 func (ServiceDomain) Release(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ServiceRelease(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1046,6 +1177,7 @@ func (ServiceDomain) Release(cap uint64, memory uint32, req, dst []byte) (int, u
 func (ServiceDomain) Reserve(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ServiceReserve(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1053,6 +1185,7 @@ func (ServiceDomain) Reserve(cap uint64, memory uint32, req, dst []byte) (int, u
 func (ServiceDomain) Respond(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ServiceRespond(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1060,6 +1193,7 @@ func (ServiceDomain) Respond(cap uint64, memory uint32, req, dst []byte) (int, u
 func (ServiceDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ServiceSubmit(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1067,6 +1201,7 @@ func (ServiceDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (ServiceDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := ServiceTake(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1076,6 +1211,7 @@ type TimerDomain struct{}
 func (TimerDomain) Cancel(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TimerCancel(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1083,6 +1219,7 @@ func (TimerDomain) Cancel(cap uint64, memory uint32, req, dst []byte) (int, uint
 func (TimerDomain) Create(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TimerCreate(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1090,6 +1227,7 @@ func (TimerDomain) Create(cap uint64, memory uint32, req, dst []byte) (int, uint
 func (TimerDomain) Reset(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TimerReset(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1097,6 +1235,7 @@ func (TimerDomain) Reset(cap uint64, memory uint32, req, dst []byte) (int, uint3
 func (TimerDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TimerTake(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1106,6 +1245,7 @@ type TopicDomain struct{}
 func (TopicDomain) Acknowledge(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TopicAcknowledge(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1113,6 +1253,7 @@ func (TopicDomain) Acknowledge(cap uint64, memory uint32, req, dst []byte) (int,
 func (TopicDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TopicDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1120,6 +1261,7 @@ func (TopicDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (TopicDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TopicOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1127,6 +1269,7 @@ func (TopicDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32
 func (TopicDomain) Publish(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TopicPublish(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1134,6 +1277,7 @@ func (TopicDomain) Publish(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (TopicDomain) Release(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TopicRelease(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1141,6 +1285,7 @@ func (TopicDomain) Release(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (TopicDomain) Reserve(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TopicReserve(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1148,6 +1293,7 @@ func (TopicDomain) Reserve(cap uint64, memory uint32, req, dst []byte) (int, uin
 func (TopicDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TopicTake(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1157,6 +1303,7 @@ type TransformDomain struct{}
 func (TransformDomain) Available(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TransformAvailable(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1164,6 +1311,7 @@ func (TransformDomain) Available(cap uint64, memory uint32, req, dst []byte) (in
 func (TransformDomain) Cancel(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TransformCancel(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1171,6 +1319,7 @@ func (TransformDomain) Cancel(cap uint64, memory uint32, req, dst []byte) (int, 
 func (TransformDomain) Clear(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TransformClear(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1178,6 +1327,7 @@ func (TransformDomain) Clear(cap uint64, memory uint32, req, dst []byte) (int, u
 func (TransformDomain) Lookup(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TransformLookup(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1185,6 +1335,7 @@ func (TransformDomain) Lookup(cap uint64, memory uint32, req, dst []byte) (int, 
 func (TransformDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TransformOpen(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1192,6 +1343,7 @@ func (TransformDomain) Open(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (TransformDomain) Publish(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TransformPublish(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1199,6 +1351,7 @@ func (TransformDomain) Publish(cap uint64, memory uint32, req, dst []byte) (int,
 func (TransformDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TransformSubmit(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1206,6 +1359,7 @@ func (TransformDomain) Submit(cap uint64, memory uint32, req, dst []byte) (int, 
 func (TransformDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TransformTake(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1213,6 +1367,7 @@ func (TransformDomain) Take(cap uint64, memory uint32, req, dst []byte) (int, ui
 func (TransformDomain) Velocity(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TransformVelocity(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1222,6 +1377,7 @@ type TypesDomain struct{}
 func (TypesDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := TypeDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1231,6 +1387,7 @@ type VmDomain struct{}
 func (VmDomain) Describe(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := VMDescribe(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1240,6 +1397,7 @@ type WaitDomain struct{}
 func (WaitDomain) Acknowledge(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := WaitAcknowledge(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1247,6 +1405,7 @@ func (WaitDomain) Acknowledge(cap uint64, memory uint32, req, dst []byte) (int, 
 func (WaitDomain) Add(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := WaitAdd(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1254,6 +1413,7 @@ func (WaitDomain) Add(cap uint64, memory uint32, req, dst []byte) (int, uint32) 
 func (WaitDomain) Create(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := WaitCreate(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1261,6 +1421,7 @@ func (WaitDomain) Create(cap uint64, memory uint32, req, dst []byte) (int, uint3
 func (WaitDomain) Poll(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := WaitPoll(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st
@@ -1268,6 +1429,7 @@ func (WaitDomain) Poll(cap uint64, memory uint32, req, dst []byte) (int, uint32)
 func (WaitDomain) Remove(cap uint64, memory uint32, req, dst []byte) (int, uint32) {
 	var d1, d2 [1]byte; var written uint64
 	sp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)
+	if memory != 0 { return 0, 22 }
 	st := WaitRemove(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
 	domKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)
 	return int(written), st

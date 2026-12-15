@@ -29,8 +29,8 @@ pub fn read_acc(data: &[u8], index: usize) -> Option<f32> {
 }
 
 #[allow(dead_code)]
-pub(crate) fn project_batch_obs(data: &[u8], reqs: &[(usize, usize)], results: &mut [u64]) -> bool {
-    reader::project_batch(data, 1, LAYOUT, reqs, results)
+pub(crate) fn project_batch_obs(data: &[u8], reqs: &[(usize, usize)], results: &mut [u64], positions: &mut [usize]) -> bool {
+    reader::project_batch_at(data, 1, LAYOUT, reqs, results, Some(positions))
 }
 
 pub mod robot;

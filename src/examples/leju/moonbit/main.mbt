@@ -87,7 +87,7 @@ fn main {
         (Some(p0), Some(p1)) => match (agp_decode_page(p0), agp_decode_page(p1)) {
           (Some((fl0, tl0, _off0, pay0)), Some((_fl1, _tl1, off1, pay1))) => {
             if fl0 != 1U || tl0 != 48UL || off1 != 24U { abort("agp_hdr") }
-            match (KuavoWholeBodyJointCmd::decode(pay0), KuavoHumanoidTelemetry::decode(pay1)) { (Some(_), Some(_)) => (), _ => abort("agp_pay") }
+            match (KuavoWholeBodyJointCmd::decode(pay0), KuavoHumanoidTelemetry::decode(pay1)) { (Some(_), Some(_)) => (); _ => abort("agp_pay") }
           }
           _ => abort("agp_dec")
         }

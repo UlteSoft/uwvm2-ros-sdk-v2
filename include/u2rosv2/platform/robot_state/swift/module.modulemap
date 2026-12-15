@@ -1,0 +1,5 @@
+module WrosStateC {
+  header "../../../../../platform/robot_state/projection.h"
+  header "../../../../../platform/robot_state/session.h"
+  export *
+}

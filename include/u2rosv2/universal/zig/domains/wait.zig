@@ -31,11 +31,13 @@ const raw = struct {
 /// A later refusal can therefore also leave zero in the slot.
 pub const acknowledge = raw.@"wait.acknowledge";
 pub fn acknowledgeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"wait.acknowledge"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -61,11 +63,13 @@ pub fn acknowledgeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) Reco
 /// A later refusal can therefore also leave zero in the slot.
 pub const add = raw.@"wait.add";
 pub fn addRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"wait.add"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -90,11 +94,13 @@ pub fn addRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult
 /// available.
 pub const create = raw.@"wait.create";
 pub fn createRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"wait.create"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -120,11 +126,13 @@ pub fn createRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordRes
 /// available.
 pub const poll = raw.@"wait.poll";
 pub fn pollRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"wait.poll"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -148,10 +156,12 @@ pub fn pollRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResul
 /// A later refusal can therefore also leave zero in the slot.
 pub const remove = raw.@"wait.remove";
 pub fn removeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"wait.remove"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }

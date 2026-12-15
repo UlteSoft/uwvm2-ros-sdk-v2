@@ -44,10 +44,18 @@ def wr_artifact_abort(cap, memory, request, size, output, capacity, length_outpu
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('artifact.abort', cap, memory, request, size, output, capacity, length_output)
 
 
 def abort_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -100,10 +108,18 @@ def wr_artifact_append(cap, memory, request, size, output, capacity, length_outp
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('artifact.append', cap, memory, request, size, output, capacity, length_output)
 
 
 def append_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -155,10 +171,18 @@ def wr_artifact_begin(cap, memory, request, size, output, capacity, length_outpu
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('artifact.begin', cap, memory, request, size, output, capacity, length_output)
 
 
 def begin_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -210,10 +234,18 @@ def wr_artifact_commit(cap, memory, request, size, output, capacity, length_outp
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('artifact.commit', cap, memory, request, size, output, capacity, length_output)
 
 
 def commit_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -261,10 +293,18 @@ def wr_artifact_describe(cap, memory, request, size, output, capacity, length_ou
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. A short reply
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('artifact.describe', cap, memory, request, size, output, capacity, length_output)
 
 
 def describe_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -312,10 +352,18 @@ def wr_artifact_open(cap, memory, request, size, output, capacity, length_output
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. A short reply
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('artifact.open', cap, memory, request, size, output, capacity, length_output)
 
 
 def open_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -369,10 +417,18 @@ def wr_artifact_publish(cap, memory, request, size, output, capacity, length_out
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('artifact.publish', cap, memory, request, size, output, capacity, length_output)
 
 
 def publish_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -421,10 +477,18 @@ def wr_artifact_read(cap, memory, request, size, output, capacity, length_output
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. A short reply
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('artifact.read', cap, memory, request, size, output, capacity, length_output)
 
 
 def read_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -476,10 +540,18 @@ def wr_artifact_receipt(cap, memory, request, size, output, capacity, length_out
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('artifact.receipt', cap, memory, request, size, output, capacity, length_output)
 
 
 def receipt_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -531,10 +603,18 @@ def wr_artifact_remove(cap, memory, request, size, output, capacity, length_outp
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('artifact.remove', cap, memory, request, size, output, capacity, length_output)
 
 
 def remove_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -586,10 +666,18 @@ def wr_artifact_status(cap, memory, request, size, output, capacity, length_outp
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available. Inspect the delivered receipt for
     the operation's outcome."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('artifact.status', cap, memory, request, size, output, capacity, length_output)
 
 
 def status_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))

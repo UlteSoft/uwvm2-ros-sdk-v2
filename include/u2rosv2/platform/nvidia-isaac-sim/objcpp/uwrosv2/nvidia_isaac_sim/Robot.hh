@@ -80,21 +80,25 @@
 
 @interface UWRIsaacSimTimelineClientCpp : UWRObject
 + (uint32_t)setSimulationTimelineDefault:(uint64_t)capability;
++ (uint32_t)setSimulationTimeline:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRIsaacSimArticulationClientCpp : UWRObject
 + (uint32_t)commandArticulationJointsDefault:(uint64_t)capability;
++ (uint32_t)commandArticulationJoints:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRIsaacSimSensorCaptureClientCpp : UWRObject
 + (uint32_t)configureRtxSensorRigDefault:(uint64_t)capability;
++ (uint32_t)configureRtxSensorRig:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRIsaacSimPhysicsTelemetryClientCpp : UWRObject
 + (uint32_t)decodeSimClockTelemetryDefault:(uint64_t)capability;
++ (uint32_t)decodeSimClockTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -114,6 +118,20 @@
     uwrosv2::nvidia_isaac_sim::IsaacSimStepModeCmd cmd = uwrosv2::nvidia_isaac_sim::IsaacSimStepModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_simulation_timeline(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)setSimulationTimeline:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia_isaac_sim::RobotClient c(0u, capability);
+    uwrosv2::nvidia_isaac_sim::IsaacSimStepModeCmd cmd = uwrosv2::nvidia_isaac_sim::IsaacSimStepModeCmd::sample();
+    cmd.timeline_state_code = f5[0];
+    cmd.physx_gpu_bit = f5[1];
+    cmd.physics_dt_us = f5[2];
+    cmd.substeps_cnt = f5[3];
+    cmd.step_frames_cnt = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::nvidia_isaac_sim::IsaacSimStepModeCmd s = uwrosv2::nvidia_isaac_sim::IsaacSimStepModeCmd::sample();
@@ -135,6 +153,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.command_articulation_joints(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)commandArticulationJoints:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia_isaac_sim::RobotClient c(0u, capability);
+    uwrosv2::nvidia_isaac_sim::IsaacSimArticulationCmd cmd = uwrosv2::nvidia_isaac_sim::IsaacSimArticulationCmd::sample();
+    cmd.drive_mode_code = f5[0];
+    cmd.joint_index = f5[1];
+    cmd.target_pos_mrad = f5[2];
+    cmd.target_vel_mrad_s = f5[3];
+    cmd.max_effort_mnm = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::nvidia_isaac_sim::IsaacSimArticulationCmd s = uwrosv2::nvidia_isaac_sim::IsaacSimArticulationCmd::sample();
     uwrosv2::nvidia_isaac_sim::IsaacSimArticulationCmd d;
@@ -155,6 +187,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.configure_rtx_sensor_rig(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)configureRtxSensorRig:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia_isaac_sim::RobotClient c(0u, capability);
+    uwrosv2::nvidia_isaac_sim::IsaacSimSensorRigCmd cmd = uwrosv2::nvidia_isaac_sim::IsaacSimSensorRigCmd::sample();
+    cmd.rtx_lidar_enable = f5[0];
+    cmd.rgbd_camera_enable = f5[1];
+    cmd.render_width_px = f5[2];
+    cmd.render_height_px = f5[3];
+    cmd.publish_fps_hz = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::nvidia_isaac_sim::IsaacSimSensorRigCmd s = uwrosv2::nvidia_isaac_sim::IsaacSimSensorRigCmd::sample();
     uwrosv2::nvidia_isaac_sim::IsaacSimSensorRigCmd d;
@@ -174,6 +220,20 @@
     uwrosv2::nvidia_isaac_sim::IsaacSimPhysicsTelemetry cmd = uwrosv2::nvidia_isaac_sim::IsaacSimPhysicsTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_sim_clock_telemetry(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeSimClockTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia_isaac_sim::RobotClient c(0u, capability);
+    uwrosv2::nvidia_isaac_sim::IsaacSimPhysicsTelemetry cmd = uwrosv2::nvidia_isaac_sim::IsaacSimPhysicsTelemetry::sample();
+    cmd.timeline_state_code = f5[0];
+    cmd.sim_sec = f5[1];
+    cmd.sim_subsec_us = f5[2];
+    cmd.physx_step_us = f5[3];
+    cmd.active_contacts = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::nvidia_isaac_sim::IsaacSimPhysicsTelemetry s = uwrosv2::nvidia_isaac_sim::IsaacSimPhysicsTelemetry::sample();

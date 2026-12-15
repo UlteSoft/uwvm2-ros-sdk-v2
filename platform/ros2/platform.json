@@ -37,13 +37,13 @@
     "has_rt": false,
     "encode_fn": "wire.encode",
     "decode_fn": "wire.decode",
-    "profile_count": 2,
-    "wire_type_count": 1,
-    "official_record_count": 16,
+    "profile_count": 4,
+    "wire_type_count": 6,
+    "official_record_count": 21,
     "official_constant_count": 13,
-    "route_count": 6,
-    "route_sample_count": 6,
-    "feedback_route_count": 2,
+    "route_count": 17,
+    "route_sample_count": 12,
+    "feedback_route_count": 13,
     "command_route_count": 4,
     "rt_op_count": 0,
     "native_method_count": 16,
@@ -73,11 +73,11 @@
     ],
     "official_api": {
       "source_kind": "official_vendor_and_ros_specs",
-      "total_records": 16,
-      "catalog_record_count": 16,
+      "total_records": 21,
+      "catalog_record_count": 21,
       "cdr_record_count": 0,
       "total_constants": 13,
-      "total_routes": 6,
+      "total_routes": 17,
       "services_count": 3,
       "actions_count": 1,
       "native_method_count": 16,
@@ -159,5 +159,9 @@
         }
       ]
     }
-  }
+  },
+  "guides": [
+    "industrial.md",
+    "industrial.zh.md"
+  ]
 }

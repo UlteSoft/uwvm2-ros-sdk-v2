@@ -7,6 +7,7 @@ import time
 from franka import HERE,MAX_FRAME,catalog
 from ros_backend import RosEndpoint
 
+NO_DEADLINE_NS=(1<<63)-1
 HEADER=struct.Struct("<8s32sIIQQ")
 MAGIC=b"FKROS01\0"
 
@@ -28,7 +29,7 @@ def serve(connection,key,peer_uid,limit):
     def receive(n,deadline):
         out=bytearray()
         while len(out)<n:
-            wait=(deadline-time.monotonic_ns())/1e9 if deadline else None
+            wait=(deadline-time.monotonic_ns())/1e9 if deadline and deadline!=NO_DEADLINE_NS else None
             if wait is not None and wait<=0:raise TimeoutError("Franka receiver deadline")
             connection.settimeout(wait)
             chunk=connection.recv(n-len(out))
@@ -40,8 +41,11 @@ def serve(connection,key,peer_uid,limit):
             head=receive(HEADER.size,armed[1] if armed else None)
             magic,expected,op,size,deadline,seq=HEADER.unpack(head)
             now=time.monotonic_ns()
-            if magic!=MAGIC or expected!=digest or size>limit or seq<=last or not now<deadline<=now+180_000_000_000:
+            if magic!=MAGIC or expected!=digest or size>limit or seq<=last or not now<deadline<=NO_DEADLINE_NS:
                 raise ValueError("rejected Franka transport header")
+            # An observation may wait indefinitely. Never arm a device indefinitely.
+            if deadline==NO_DEADLINE_NS and (route["motion"] or route["requires_interlock"]):
+                raise PermissionError("device interlock requires a finite command deadline")
             last=seq
             body=receive(size,deadline)
             if op==2 and route["motion"]:
@@ -60,7 +64,7 @@ def serve(connection,key,peer_uid,limit):
             else:raise ValueError("invalid Franka operation")
             remaining=(deadline-time.monotonic_ns())/1e9
             if remaining<=0 or len(result)>limit:raise TimeoutError("Franka response deadline or capacity")
-            connection.settimeout(remaining)
+            connection.settimeout(None if deadline==NO_DEADLINE_NS else remaining)
             connection.sendall(HEADER.pack(MAGIC,digest,op|0x80000000,len(result),deadline,seq)+result)
     except EOFError:
         return

@@ -3,6 +3,9 @@ using System.Runtime.InteropServices;
 
 namespace UwRosV2.Platform {
     public sealed class ObservationRecord {
+        private byte[] wire;
+        public int EncodedSize => wire?.Length ?? Observation.SampleFrame().Length;
+        private readonly int[] positions = new int[3];
         public float X;
         public float Y;
         public float Z;
@@ -18,29 +21,33 @@ namespace UwRosV2.Platform {
         public static ObservationRecord Decode(byte[] data) {
             if (data == null) return null;
             ObservationRecord rec = new ObservationRecord();
+            rec.wire = data = (byte[])data.Clone();
             ulong bits;
-            if (!Observation.Project(data, data.Length, 0, 0, 3, out bits)) return null;
+            if (!Observation.ProjectAt(data, data.Length, 0, 0, 3, out bits, out rec.positions[0])) return null;
             rec.X = BitConverter.ToSingle(BitConverter.GetBytes(unchecked((uint)bits)), 0);
-            if (!Observation.Project(data, data.Length, 0, 0, 4, out bits)) return null;
+            if (!Observation.ProjectAt(data, data.Length, 0, 0, 4, out bits, out rec.positions[1])) return null;
             rec.Y = BitConverter.ToSingle(BitConverter.GetBytes(unchecked((uint)bits)), 0);
-            if (!Observation.Project(data, data.Length, 0, 0, 5, out bits)) return null;
+            if (!Observation.ProjectAt(data, data.Length, 0, 0, 5, out bits, out rec.positions[2])) return null;
             rec.Z = BitConverter.ToSingle(BitConverter.GetBytes(unchecked((uint)bits)), 0);
             return rec;
         }
 
         public int Encode(byte[] dst) {
-            byte[] baseFrame = Observation.SampleFrame();
+            byte[] baseFrame = wire ?? Observation.SampleFrame();
             if (dst == null || dst.Length < baseFrame.Length) return -1;
             Array.Copy(baseFrame, 0, dst, 0, baseFrame.Length);
+            int at0 = wire == null ? 12 : positions[0];
             { byte[] fb = BitConverter.GetBytes(this.X);
               if (!BitConverter.IsLittleEndian) Array.Reverse(fb);
-              Array.Copy(fb, 0, dst, 12, 4); }
+              Array.Copy(fb, 0, dst, at0, 4); }
+            int at1 = wire == null ? 16 : positions[1];
             { byte[] fb = BitConverter.GetBytes(this.Y);
               if (!BitConverter.IsLittleEndian) Array.Reverse(fb);
-              Array.Copy(fb, 0, dst, 16, 4); }
+              Array.Copy(fb, 0, dst, at1, 4); }
+            int at2 = wire == null ? 20 : positions[2];
             { byte[] fb = BitConverter.GetBytes(this.Z);
               if (!BitConverter.IsLittleEndian) Array.Reverse(fb);
-              Array.Copy(fb, 0, dst, 20, 4); }
+              Array.Copy(fb, 0, dst, at2, 4); }
             return baseFrame.Length;
         }
     }
@@ -72,19 +79,21 @@ namespace UwRosV2.Platform {
         public const bool HasRt = false;
         public const ulong BigEndianCdrFlag = 1UL << 32;
         public const ulong RmwBufferFlag = 1UL << 33;
-        public const int ProfileCount = 3;
-        public const int WireTypeCount = 1319;
+        public const int ProfileCount = 5;
+        public const int WireTypeCount = 1371;
         public const int OfficialRecordCount = 1319;
         public const int OfficialConstantCount = 14;
-        public const int RouteCount = 599;
+        public const int RouteCount = 866;
         public const int RouteSampleCount = 16;
         public const int FeedbackRouteCount = 170;
-        public const int CommandRouteCount = 429;
+        public const int CommandRouteCount = 696;
         public const int RtOpCount = 0;
         public const int NativeMethodCount = 16;
         public const uint PROFILE_SPOT_ROS1_1_1_0 = 1201739687u;
         public const uint PROFILE_SPOT_ROS2_0_0_0 = 3673518462u;
         public const uint PROFILE_SPOT_SDK_5_0_1 = 535878328u;
+        public const uint PROFILE_SPOT_SDK_5_2_0 = 3399640577u;
+        public const uint PROFILE_ORBIT_API_1_0_0 = 1837070837u;
         public const uint WIRE_TYPE_BOSDYN_API_SPOT_CAM_GETVISIBLECAMERASREQUEST = 4709267u;
         public const uint WIRE_TYPE_BOSDYN_API_PAGEINFO = 12560181u;
         public const uint WIRE_TYPE_BOSDYN_API_SE2TRAJECTORYPOINT = 14062561u;
@@ -1404,6 +1413,58 @@ namespace UwRosV2.Platform {
         public const uint WIRE_TYPE_BOSDYN_API_AUTOWALK_COMPILEAUTOWALKREQUEST = 4271426466u;
         public const uint WIRE_TYPE_BOSDYN_API_AUTOWALK_FAILEDELEMENT = 4283712441u;
         public const uint WIRE_TYPE_BOSDYN_API_SPOT_CHOREOGRAPHYINFO = 4289883709u;
+        public const uint WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSRESPONSE = 55049279u;
+        public const uint WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_HALTROBOT = 70589289u;
+        public const uint WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_DAQPLUGINSIGNAL = 97976309u;
+        public const uint WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSRESPONSE = 99897215u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION = 273985958u;
+        public const uint WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSREQUEST = 311281601u;
+        public const uint WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE_FANINFORMATIONENTRY = 411394701u;
+        public const uint WIRE_TYPE_BOSDYN_API_CAPTUREORDERING = 737962612u;
+        public const uint WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES = 860100086u;
+        public const uint WIRE_TYPE_BOSDYN_API_ADDHAZARDSRESPONSE = 867623301u;
+        public const uint WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSREQUEST = 1142021428u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LOADMISSIONPARAMETERSENTRY = 1173359018u;
+        public const uint WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST_SNAPSHOTS = 1185878034u;
+        public const uint WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSRESPONSE = 1421962648u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEFAILUREPARAMETERSENTRY = 1517704288u;
+        public const uint WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGRESPONSE = 1575376577u;
+        public const uint WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION_CIRCLELIST = 1602543734u;
+        public const uint WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORREQUEST = 1607330293u;
+        public const uint WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES_TYPELIKELIHOODSENTRY = 1710053405u;
+        public const uint WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST = 1912680193u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_EXECUTORSETUPFAILUREPARAMETERSENTRY = 2026147812u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEERRORPARAMETERSENTRY = 2068754276u;
+        public const uint WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGREQUEST = 2113673747u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LEASEUSEERRORPARAMETERSENTRY = 2230895431u;
+        public const uint WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORRESPONSE = 2301012811u;
+        public const uint WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_CONDITIONANDBEHAVIOR = 2354034932u;
+        public const uint WIRE_TYPE_BOSDYN_API_FANINFORMATION = 2598938211u;
+        public const uint WIRE_TYPE_BOSDYN_API_AUTOWALK_ACTION_EXECUTECHOREOGRAPHY_PROMPTPARAMS = 2713539186u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PLAYMISSIONTIMEOUTPARAMETERSENTRY = 2969869449u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA_DATACAPTUREANDBLACKBOARDNAME = 3087038294u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_DEFAULTPARAMETERSENTRY = 3115284551u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEEXCEPTIONPARAMETERSENTRY = 3121008533u;
+        public const uint WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_IMMEDIATEMOTORSOFF = 3185911952u;
+        public const uint WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE = 3188664228u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PAUSEMISSIONPARAMETERSENTRY = 3435618180u;
+        public const uint WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT = 3483697770u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_STOPMISSIONPARAMETERSENTRY = 3501635990u;
+        public const uint WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION = 3573746136u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_RESTARTMISSIONPARAMETERSENTRY = 3584246149u;
+        public const uint WIRE_TYPE_BOSDYN_API_ADDHAZARDRESULT = 3624505588u;
+        public const uint WIRE_TYPE_BOSDYN_API_GRAPH_NAV_EDGE_ANNOTATIONS_AUDIOVISUALSETTINGS = 3724761802u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_SYSTEMSHUTDOWNPARAMETERSENTRY = 3811033185u;
+        public const uint WIRE_TYPE_BOSDYN_API_ADDHAZARDSREQUEST = 3903524351u;
+        public const uint WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONREQUEST = 3982677768u;
+        public const uint WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA = 4016126047u;
+        public const uint WIRE_TYPE_WROS_ORBIT_V1_ROBOTREQUEST = 363698854u;
+        public const uint WIRE_TYPE_WROS_ORBIT_V1_SITEWALK = 1441516017u;
+        public const uint WIRE_TYPE_WROS_ORBIT_V1_ROBOT = 1479067729u;
+        public const uint WIRE_TYPE_WROS_ORBIT_V1_LISTREQUEST = 2427319036u;
+        public const uint WIRE_TYPE_WROS_ORBIT_V1_SITEWALKS = 3291363238u;
+        public const uint WIRE_TYPE_WROS_ORBIT_V1_ROBOTS = 3929214342u;
+        public const uint WIRE_TYPE_WROS_ORBIT_V1_PAGE = 3932335088u;
         public const int CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_ON = 2;
         public const int CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF = 1;
         public const int CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF_CUT_POWER = 3;
@@ -1499,21 +1560,21 @@ namespace UwRosV2.Platform {
         }
 
         [DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_version")]
-        private static extern uint RawVersion();
+        public static extern uint RawVersion();
         [DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_profile")]
-        private static extern uint RawProfile();
+        public static extern uint RawProfile();
         [DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_wire_decode")]
-        private static extern uint RawDecode(ulong typeId, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);
+        public static extern uint RawDecode(ulong typeId, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_wire_encode")]
-        private static extern uint RawEncode(ulong sel, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);
+        public static extern uint RawEncode(ulong sel, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_feedback_submit")]
-        private static extern uint RawFeedbackSubmit(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
+        public static extern uint RawFeedbackSubmit(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_feedback_take")]
-        private static extern uint RawFeedbackTake(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
+        public static extern uint RawFeedbackTake(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_command_submit")]
-        private static extern uint RawCommandSubmit(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
+        public static extern uint RawCommandSubmit(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_command_result")]
-        private static extern uint RawCommandResult(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
+        public static extern uint RawCommandResult(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
 
         public readonly uint MemoryIndex;
         public readonly ulong Capability;
@@ -1530,6 +1591,7 @@ namespace UwRosV2.Platform {
 
         private uint InvokeIo(ulong arg0, byte[] src, byte[] dst, out int writtenOut, NativeCall fn) {
             writtenOut = 0;
+            if (this.MemoryIndex != 0) return 22u;
             int sLen = src == null ? 0 : src.Length;
             int dLen = dst == null ? 0 : dst.Length;
             IntPtr sPtr = Marshal.AllocHGlobal(Math.Max(1, sLen));
@@ -1544,7 +1606,7 @@ namespace UwRosV2.Platform {
                 uint st = fn(arg0, this.MemoryIndex, sAddr, (ulong)sLen, dAddr, (ulong)dLen, wAddr);
                 int got = (int)Marshal.ReadInt64(wPtr);
                 writtenOut = got;
-                if (st == 0u && got > 0 && dst != null) Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen));
+                if (got > 0 && dst != null) Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen));
                 return st;
             } finally {
                 Marshal.FreeHGlobal(wPtr);
@@ -1581,7 +1643,7 @@ namespace UwRosV2.Platform {
         public uint EncodeObservationWire(ObservationRecord rec, uint typeId, bool bigEndian, byte[] dst, out int written) {
             written = 0;
             if (rec == null) return 22u;
-            byte[] raw = Observation.SampleFrame();
+            byte[] raw = new byte[rec.EncodedSize];
             int n = rec.Encode(raw);
             if (n <= 0) return 22u;
             return EncodeWire(typeId, bigEndian, raw, dst, out written);

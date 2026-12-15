@@ -3,6 +3,9 @@ using System.Runtime.InteropServices;
 
 namespace UwRosV2.Platform {
     public sealed class ObservationRecord {
+        private byte[] wire;
+        public int EncodedSize => wire?.Length ?? Observation.SampleFrame().Length;
+        private readonly int[] positions = new int[2];
         public int Sec;
         public uint Nanosec;
 
@@ -16,24 +19,29 @@ namespace UwRosV2.Platform {
         public static ObservationRecord Decode(byte[] data) {
             if (data == null) return null;
             ObservationRecord rec = new ObservationRecord();
+            rec.wire = data = (byte[])data.Clone();
             ulong bits;
-            if (!Observation.Project(data, data.Length, 1, 0, 0, out bits)) return null;
+            if (!Observation.ProjectAt(data, data.Length, 1, 0, 0, out bits, out rec.positions[0])) return null;
             rec.Sec = unchecked((int)(uint)bits);
-            if (!Observation.Project(data, data.Length, 1, 1, 0, out bits)) return null;
+            if (!Observation.ProjectAt(data, data.Length, 1, 1, 0, out bits, out rec.positions[1])) return null;
             rec.Nanosec = unchecked((uint)bits);
             return rec;
         }
 
         public int Encode(byte[] dst) {
-            byte[] baseFrame = Observation.SampleFrame();
+            byte[] baseFrame = wire ?? Observation.SampleFrame();
             if (dst == null || dst.Length < baseFrame.Length) return -1;
             Array.Copy(baseFrame, 0, dst, 0, baseFrame.Length);
+            int at0 = wire == null ? 4 : positions[0];
             { byte[] fb = BitConverter.GetBytes(this.Sec);
               if (!BitConverter.IsLittleEndian) Array.Reverse(fb);
-              Array.Copy(fb, 0, dst, 4, 4); }
+              Array.Copy(fb, 0, dst, at0, 4); }
+            if (baseFrame[1] == 0) Array.Reverse(dst, at0, 4);
+            int at1 = wire == null ? 8 : positions[1];
             { byte[] fb = BitConverter.GetBytes(this.Nanosec);
               if (!BitConverter.IsLittleEndian) Array.Reverse(fb);
-              Array.Copy(fb, 0, dst, 8, 4); }
+              Array.Copy(fb, 0, dst, at1, 4); }
+            if (baseFrame[1] == 0) Array.Reverse(dst, at1, 4);
             return baseFrame.Length;
         }
     }
@@ -65,19 +73,26 @@ namespace UwRosV2.Platform {
         public const bool HasRt = false;
         public const ulong BigEndianCdrFlag = 1UL << 32;
         public const ulong RmwBufferFlag = 1UL << 33;
-        public const int ProfileCount = 2;
-        public const int WireTypeCount = 1;
-        public const int OfficialRecordCount = 16;
+        public const int ProfileCount = 4;
+        public const int WireTypeCount = 6;
+        public const int OfficialRecordCount = 21;
         public const int OfficialConstantCount = 13;
-        public const int RouteCount = 6;
-        public const int RouteSampleCount = 6;
-        public const int FeedbackRouteCount = 2;
+        public const int RouteCount = 17;
+        public const int RouteSampleCount = 12;
+        public const int FeedbackRouteCount = 13;
         public const int CommandRouteCount = 4;
         public const int RtOpCount = 0;
         public const int NativeMethodCount = 16;
         public const uint PROFILE_HUMBLE_2_0_0 = 3154917560u;
         public const uint PROFILE_JAZZY_2_0_0 = 1436092777u;
+        public const uint PROFILE_KHI_ROS2_1_0_0 = 2383469745u;
+        public const uint PROFILE_MELFA_ROS2_1_0_0 = 1090713434u;
         public const uint WIRE_TYPE_BUILTIN_INTERFACES_DURATION = 1u;
+        public const uint WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT = 391925530u;
+        public const uint WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO = 1673698667u;
+        public const uint WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE = 3875915072u;
+        public const uint WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE = 3450438218u;
+        public const uint WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE = 1865653082u;
         public const int CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_UNCONFIGURED = 1;
         public const int CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_INACTIVE = 2;
         public const int CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_ACTIVE = 3;
@@ -94,19 +109,19 @@ namespace UwRosV2.Platform {
 
         private static string OfficialRecordChunk(int idx) {
             switch (idx) {
-                case 0: return ",builtin_interfaces/Duration,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,";
+                case 0: return ",builtin_interfaces/Duration,khi_msgs/msg/ActualCurrent,khi_msgs/msg/ErrorInfo,melfa_msgs/msg/ControlMode,melfa_msgs/msg/ControllerType,melfa_msgs/msg/GpioState,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,";
                 default: return "";
             }
         }
         private static string RouteChunk(int idx) {
             switch (idx) {
-                case 0: return ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,";
+                case 0: return ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,";
                 default: return "";
             }
         }
         private static string FeedbackRouteChunk(int idx) {
             switch (idx) {
-                case 0: return ",/ros2/read,";
+                case 0: return ",/ros2/read,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,";
                 default: return "";
             }
         }
@@ -145,21 +160,21 @@ namespace UwRosV2.Platform {
         }
 
         [DllImport("wros_platform", EntryPoint = "wros_plat_ros2_version")]
-        private static extern uint RawVersion();
+        public static extern uint RawVersion();
         [DllImport("wros_platform", EntryPoint = "wros_plat_ros2_profile")]
-        private static extern uint RawProfile();
+        public static extern uint RawProfile();
         [DllImport("wros_platform", EntryPoint = "wros_plat_ros2_wire_decode")]
-        private static extern uint RawDecode(ulong typeId, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);
+        public static extern uint RawDecode(ulong typeId, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_ros2_wire_encode")]
-        private static extern uint RawEncode(ulong sel, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);
+        public static extern uint RawEncode(ulong sel, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_ros2_feedback_submit")]
-        private static extern uint RawFeedbackSubmit(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
+        public static extern uint RawFeedbackSubmit(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_ros2_feedback_take")]
-        private static extern uint RawFeedbackTake(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
+        public static extern uint RawFeedbackTake(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_ros2_command_submit")]
-        private static extern uint RawCommandSubmit(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
+        public static extern uint RawCommandSubmit(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_ros2_command_result")]
-        private static extern uint RawCommandResult(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
+        public static extern uint RawCommandResult(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
 
         public readonly uint MemoryIndex;
         public readonly ulong Capability;
@@ -176,6 +191,7 @@ namespace UwRosV2.Platform {
 
         private uint InvokeIo(ulong arg0, byte[] src, byte[] dst, out int writtenOut, NativeCall fn) {
             writtenOut = 0;
+            if (this.MemoryIndex != 0) return 22u;
             int sLen = src == null ? 0 : src.Length;
             int dLen = dst == null ? 0 : dst.Length;
             IntPtr sPtr = Marshal.AllocHGlobal(Math.Max(1, sLen));
@@ -190,7 +206,7 @@ namespace UwRosV2.Platform {
                 uint st = fn(arg0, this.MemoryIndex, sAddr, (ulong)sLen, dAddr, (ulong)dLen, wAddr);
                 int got = (int)Marshal.ReadInt64(wPtr);
                 writtenOut = got;
-                if (st == 0u && got > 0 && dst != null) Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen));
+                if (got > 0 && dst != null) Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen));
                 return st;
             } finally {
                 Marshal.FreeHGlobal(wPtr);
@@ -227,7 +243,7 @@ namespace UwRosV2.Platform {
         public uint EncodeObservationWire(ObservationRecord rec, uint typeId, bool bigEndian, byte[] dst, out int written) {
             written = 0;
             if (rec == null) return 22u;
-            byte[] raw = Observation.SampleFrame();
+            byte[] raw = new byte[rec.EncodedSize];
             int n = rec.Encode(raw);
             if (n <= 0) return 22u;
             return EncodeWire(typeId, bigEndian, raw, dst, out written);

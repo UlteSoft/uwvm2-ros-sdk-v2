@@ -159,21 +159,25 @@
 
 @interface UWRDeepRoboticsGaitModeClientCpp : UWRObject
 + (uint32_t)setLocomotionGaitDefault:(uint64_t)capability;
++ (uint32_t)setLocomotionGait:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRDeepRoboticsJointTorqueClientCpp : UWRObject
 + (uint32_t)sendLegJointCommandDefault:(uint64_t)capability;
++ (uint32_t)sendLegJointCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRDeepRoboticsPayloadIoClientCpp : UWRObject
 + (uint32_t)configurePayloadRailsDefault:(uint64_t)capability;
++ (uint32_t)configurePayloadRails:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRDeepRoboticsStateTelemetryClientCpp : UWRObject
 + (uint32_t)decodeImuAndContactDefault:(uint64_t)capability;
++ (uint32_t)decodeImuAndContact:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -193,6 +197,20 @@
     uwrosv2::deep_robotics::DeepRoboticsGaitModeCmd cmd = uwrosv2::deep_robotics::DeepRoboticsGaitModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_locomotion_gait(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)setLocomotionGait:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::deep_robotics::RobotClient c(0u, capability);
+    uwrosv2::deep_robotics::DeepRoboticsGaitModeCmd cmd = uwrosv2::deep_robotics::DeepRoboticsGaitModeCmd::sample();
+    cmd.robot_mode_code = f5[0];
+    cmd.gait_type_code = f5[1];
+    cmd.body_height_mm = f5[2];
+    cmd.stand_enable_bit = f5[3];
+    cmd.watchdog_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::deep_robotics::DeepRoboticsGaitModeCmd s = uwrosv2::deep_robotics::DeepRoboticsGaitModeCmd::sample();
@@ -214,6 +232,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_leg_joint_command(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendLegJointCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::deep_robotics::RobotClient c(0u, capability);
+    uwrosv2::deep_robotics::DeepRoboticsJointTorqueCmd cmd = uwrosv2::deep_robotics::DeepRoboticsJointTorqueCmd::sample();
+    cmd.leg_index = f5[0];
+    cmd.joint_index = f5[1];
+    cmd.pos_q_mrad = f5[2];
+    cmd.vel_dq_mrad_s = f5[3];
+    cmd.torque_ff_mnm = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::deep_robotics::DeepRoboticsJointTorqueCmd s = uwrosv2::deep_robotics::DeepRoboticsJointTorqueCmd::sample();
     uwrosv2::deep_robotics::DeepRoboticsJointTorqueCmd d;
@@ -234,6 +266,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.configure_payload_rails(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)configurePayloadRails:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::deep_robotics::RobotClient c(0u, capability);
+    uwrosv2::deep_robotics::DeepRoboticsPayloadIoCmd cmd = uwrosv2::deep_robotics::DeepRoboticsPayloadIoCmd::sample();
+    cmd.payload_rail_bit = f5[0];
+    cmd.lidar_power_bit = f5[1];
+    cmd.headlight_pct = f5[2];
+    cmd.gait_step_height_mm = f5[3];
+    cmd.aux_port_idx = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::deep_robotics::DeepRoboticsPayloadIoCmd s = uwrosv2::deep_robotics::DeepRoboticsPayloadIoCmd::sample();
     uwrosv2::deep_robotics::DeepRoboticsPayloadIoCmd d;
@@ -253,6 +299,20 @@
     uwrosv2::deep_robotics::DeepRoboticsStateTelemetry cmd = uwrosv2::deep_robotics::DeepRoboticsStateTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_imu_and_contact(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeImuAndContact:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::deep_robotics::RobotClient c(0u, capability);
+    uwrosv2::deep_robotics::DeepRoboticsStateTelemetry cmd = uwrosv2::deep_robotics::DeepRoboticsStateTelemetry::sample();
+    cmd.robot_mode_code = f5[0];
+    cmd.imu_roll_mrad = f5[1];
+    cmd.foot_contact_mask = f5[2];
+    cmd.batt_voltage_mv = f5[3];
+    cmd.joint_temp_mc = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::deep_robotics::DeepRoboticsStateTelemetry s = uwrosv2::deep_robotics::DeepRoboticsStateTelemetry::sample();

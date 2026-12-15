@@ -521,7 +521,7 @@ pub fn CapabilityOwner::close(self : CapabilityOwner) -> UInt {
   self.cap = 0UL
   st
 }
-pub struct Context { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Context { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Context::open(self : Context, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_context_open(self.cap, 0U)
@@ -537,7 +537,7 @@ pub fn Context::shutdown(self : Context, req : Array[Int]) -> (UInt, Array[Int])
   let st = u2r_mbt_call_context_shutdown(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Node { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Node { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Node::open(self : Node, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_node_open(self.cap, 0U)
@@ -558,7 +558,7 @@ pub fn Node::permission_report(self : Node, req : Array[Int]) -> (UInt, Array[In
   let st = u2r_mbt_call_permission_report(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Publisher { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Publisher { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Publisher::open(self : Publisher, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_topic_open(self.cap, 0U)
@@ -579,7 +579,7 @@ pub fn Publisher::liveliness_assert(self : Publisher, req : Array[Int]) -> (UInt
   let st = u2r_mbt_call_qos_liveliness_assert(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Subscriber { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Subscriber { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Subscriber::open(self : Subscriber, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_topic_open(self.cap, 0U)
@@ -610,7 +610,7 @@ pub fn Subscriber::describe(self : Subscriber, req : Array[Int]) -> (UInt, Array
   let st = u2r_mbt_call_topic_describe(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Service { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Service { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Service::open(self : Service, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_service_open(self.cap, 0U)
@@ -661,7 +661,7 @@ pub fn Service::describe(self : Service, req : Array[Int]) -> (UInt, Array[Int])
   let st = u2r_mbt_call_service_describe(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Action { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Action { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Action::open(self : Action, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_action_open(self.cap, 0U)
@@ -697,13 +697,13 @@ pub fn Action::describe(self : Action, req : Array[Int]) -> (UInt, Array[Int]) {
   let st = u2r_mbt_call_action_describe(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Parameter { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Parameter { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Parameter::open(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_parameter_open(self.cap, 0U)
   (st, mbt_drain())
 }
-pub fn Parameter::declare(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
+pub fn Parameter::declare_parameter(self : Parameter, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_parameter_declare(self.cap, 0U)
   (st, mbt_drain())
@@ -758,7 +758,7 @@ pub fn Parameter::describe(self : Parameter, req : Array[Int]) -> (UInt, Array[I
   let st = u2r_mbt_call_parameter_describe(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct TransformBuffer { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct TransformBuffer { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn TransformBuffer::open(self : TransformBuffer, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_transform_open(self.cap, 0U)
@@ -804,7 +804,7 @@ pub fn TransformBuffer::clear(self : TransformBuffer, req : Array[Int]) -> (UInt
   let st = u2r_mbt_call_transform_clear(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Lifecycle { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Lifecycle { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Lifecycle::open(self : Lifecycle, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_lifecycle_open(self.cap, 0U)
@@ -835,7 +835,7 @@ pub fn Lifecycle::respond(self : Lifecycle, req : Array[Int]) -> (UInt, Array[In
   let st = u2r_mbt_call_lifecycle_respond(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Clock { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Clock { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Clock::create(self : Clock, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_clock_create(self.cap, 0U)
@@ -851,7 +851,7 @@ pub fn Clock::update(self : Clock, req : Array[Int]) -> (UInt, Array[Int]) {
   let st = u2r_mbt_call_clock_update(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Timer { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Timer { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Timer::create(self : Timer, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_timer_create(self.cap, 0U)
@@ -872,7 +872,7 @@ pub fn Timer::cancel(self : Timer, req : Array[Int]) -> (UInt, Array[Int]) {
   let st = u2r_mbt_call_timer_cancel(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Rate { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Rate { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Rate::create(self : Rate, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_wait_create(self.cap, 0U)
@@ -893,7 +893,7 @@ pub fn Rate::acknowledge(self : Rate, req : Array[Int]) -> (UInt, Array[Int]) {
   let st = u2r_mbt_call_wait_acknowledge(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct WaitSet { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct WaitSet { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn WaitSet::create(self : WaitSet, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_wait_create(self.cap, 0U)
@@ -919,7 +919,7 @@ pub fn WaitSet::acknowledge(self : WaitSet, req : Array[Int]) -> (UInt, Array[In
   let st = u2r_mbt_call_wait_acknowledge(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct QoS { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct QoS { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn QoS::describe(self : QoS, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_qos_describe(self.cap, 0U)
@@ -935,7 +935,7 @@ pub fn QoS::acknowledgements_wait(self : QoS, req : Array[Int]) -> (UInt, Array[
   let st = u2r_mbt_call_qos_acknowledgements_wait(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Logger { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Logger { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Logger::emit(self : Logger, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_log_emit(self.cap, 0U)
@@ -946,7 +946,7 @@ pub fn Logger::diagnostic_read(self : Logger, req : Array[Int]) -> (UInt, Array[
   let st = u2r_mbt_call_diagnostic_read(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Control { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Control { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Control::open(self : Control, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_control_open(self.cap, 0U)
@@ -972,7 +972,7 @@ pub fn Control::stop(self : Control, req : Array[Int]) -> (UInt, Array[Int]) {
   let st = u2r_mbt_call_control_stop(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Sensor { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Sensor { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Sensor::open(self : Sensor, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_sensor_open(self.cap, 0U)
@@ -988,7 +988,7 @@ pub fn Sensor::take(self : Sensor, req : Array[Int]) -> (UInt, Array[Int]) {
   let st = u2r_mbt_call_sensor_take(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Device { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Device { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Device::open(self : Device, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_device_open(self.cap, 0U)
@@ -1014,7 +1014,7 @@ pub fn Device::stop(self : Device, req : Array[Int]) -> (UInt, Array[Int]) {
   let st = u2r_mbt_call_device_stop(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Driver { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Driver { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Driver::connect(self : Driver, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_driver_connect(self.cap, 0U)
@@ -1040,7 +1040,7 @@ pub fn Driver::disconnect(self : Driver, req : Array[Int]) -> (UInt, Array[Int])
   let st = u2r_mbt_call_driver_disconnect(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Artifact { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Artifact { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Artifact::open(self : Artifact, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_artifact_open(self.cap, 0U)
@@ -1096,7 +1096,7 @@ pub fn Artifact::remove(self : Artifact, req : Array[Int]) -> (UInt, Array[Int])
   let st = u2r_mbt_call_artifact_remove(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Recording { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Recording { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Recording::open(self : Recording, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_recording_open(self.cap, 0U)
@@ -1117,7 +1117,7 @@ pub fn Recording::stop(self : Recording, req : Array[Int]) -> (UInt, Array[Int])
   let st = u2r_mbt_call_recording_stop(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct Replay { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct Replay { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn Replay::open(self : Replay, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_replay_open(self.cap, 0U)
@@ -1133,7 +1133,7 @@ pub fn Replay::seek(self : Replay, req : Array[Int]) -> (UInt, Array[Int]) {
   let st = u2r_mbt_call_replay_seek(self.cap, 0U)
   (st, mbt_drain())
 }
-pub struct ModuleCall { cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }
+pub struct ModuleCall { cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }
 pub fn ModuleCall::submit(self : ModuleCall, req : Array[Int]) -> (UInt, Array[Int]) {
   mbt_stage(req)
   let st = u2r_mbt_call_module_call_submit(self.cap, 0U)

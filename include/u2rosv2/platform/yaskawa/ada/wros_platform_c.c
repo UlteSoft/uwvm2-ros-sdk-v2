@@ -1,4 +1,37 @@
 #include <uwrosv2/yaskawa/robot.h>
+size_t wros_plat_recode_observation(const uint8_t *src, size_t n, uint8_t *dst, size_t cap, int32_t reading, uint64_t bits) {
+    uwrosv2_yaskawa_observation_t rec;
+    if (!dst || cap < n || !uwrosv2_yaskawa_observation_decode(src, n, &rec)) return 0;
+    switch (reading) {
+    case -1: break;
+    case 0: { /* number */
+        if (bits > 4294967295ULL) return 0;
+        uint32_t value = (uint32_t)bits;
+        memcpy(&rec.number, &value, sizeof value);
+        break;
+    }
+    case 1: { /* sub_code */
+        if (bits > 4294967295ULL) return 0;
+        uint32_t value = (uint32_t)bits;
+        memcpy(&rec.sub_code, &value, sizeof value);
+        break;
+    }
+    case 2: { /* datetime_sec */
+        if (bits > 4294967295ULL) return 0;
+        uint32_t value = (uint32_t)bits;
+        memcpy(&rec.datetime_sec, &value, sizeof value);
+        break;
+    }
+    case 3: { /* datetime_nanosec */
+        if (bits > 4294967295ULL) return 0;
+        uint32_t value = (uint32_t)bits;
+        memcpy(&rec.datetime_nanosec, &value, sizeof value);
+        break;
+    }
+    default: return 0;
+    }
+    return uwrosv2_yaskawa_observation_encode(&rec, dst, cap);
+}
 static const uint8_t wros_plat_sample[] = {
     0x00, 0x01, 0x00, 0x00, 0x03, 0x04, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00,
     0x66, 0x72, 0x61, 0x6d, 0x65, 0x00, 0x00, 0x00, 0xfe, 0xff, 0xff, 0xff,
@@ -419,4 +452,29 @@ int32_t wros_plat_verify_domain_workflow(void) {
     if (!uwrosv2_yaskawa_moto_ros2_controller_telemetry_decode(reasm + 24u, 24u, &dec_t)) return 0;
     if (!wros_plat_verify_mujoco_protocol()) return 0;
     return 1;
+}
+
+uint32_t wros_plat_encode_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_yaskawa_encode(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_decode_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_yaskawa_decode(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_feedback_submit_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_yaskawa_feedback_submit(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_feedback_take_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_yaskawa_feedback_take(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_command_submit_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_yaskawa_command_submit(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_command_result_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_yaskawa_command_result(key, memory, req, size, output, capacity, written);
 }

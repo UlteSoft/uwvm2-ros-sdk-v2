@@ -1,4 +1,5 @@
 """Spot robot-side peer. Target selection, credentials and service registration belong to the site."""
+import math
 import os
 import queue
 import threading
@@ -16,7 +17,7 @@ def remaining(deadline):
 
 class GrpcEndpoint:
     def __init__(self,route,channel=None):
-        if route["policy"] == "operator":
+        if route["transport"] != "grpc" or route["policy"] == "operator":
             raise PermissionError("operator interface")
         self.route = route
         self.session = None
@@ -26,23 +27,23 @@ class GrpcEndpoint:
                 from bosdyn.client.directory import DirectoryClient
                 sdk = bosdyn.client.create_standard_sdk("u2ros-wrosdeployer")
                 robot = sdk.create_robot(os.environ["SPOT_ADDRESS"])
-                # In SDK 5.0.1 the context stops refresh threads and shutdown closes TLS channels.
+                # The context stops refresh threads and shutdown closes TLS channels.
                 resources.callback(robot.shutdown)
                 resources.enter_context(robot)
                 token = Path(os.environ["SPOT_TOKEN_FILE"]).read_text().strip()
-                robot.authenticate_with_token(token, timeout=5)
+                robot.authenticate_with_token(token, timeout=None)
                 directory = robot.ensure_client(DirectoryClient.default_service_name)
                 service_type = route["endpoint"].split("/")[1]
                 site_name = os.getenv("SPOT_SERVICE_NAME")
-                matches = [entry for entry in directory.list(timeout=5)
+                matches = [entry for entry in directory.list(timeout=None)
                            if entry.type == service_type and (not site_name or entry.name == site_name)]
                 if len(matches) != 1:
                     raise ValueError("expected exactly one matching Spot directory entry")
                 channel = robot.ensure_secure_channel(matches[0].authority)
             self.channel = channel
             factories = (channel.unary_unary, channel.stream_unary, channel.unary_stream, channel.stream_stream)
-            request = protobuf(route["request"])
-            response = protobuf(route["response"])
+            request = protobuf(route["request"],route["version"])
+            response = protobuf(route["response"],route["version"])
             self.parse = request.FromString
             self.rpc = factories[route["stream"]](route["endpoint"],
                 request_serializer=lambda value: value.SerializeToString(),
@@ -75,9 +76,11 @@ class GrpcEndpoint:
                 except queue.Empty:continue
                 if value is _END:return
                 yield value
-        # Bounding the native call lifetime also bounds an abandoned idle session.
-        lifetime=float(os.environ.get("SPOT_STREAM_SECONDS","60"))
-        if not 0<lifetime<=180:raise ValueError("invalid site stream lifetime")
+        # Stream lifetime is a site decision. close() cancels active RPCs.
+        raw=os.environ.get("SPOT_STREAM_SECONDS")
+        lifetime=None if raw is None else float(raw)
+        if lifetime is not None and (not math.isfinite(lifetime) or lifetime<=0):
+            raise ValueError("invalid site stream lifetime")
         if flags==1:call=self.rpc.future(requests(),timeout=lifetime)
         else:call=self.rpc(requests() if flags&1 else msg,timeout=lifetime)
         def offer(value):
@@ -99,7 +102,7 @@ class GrpcEndpoint:
     def transact(self,body,deadline):
         wait=remaining(deadline);op,msg=self.request(body)
         if not op:
-            value=self.rpc(msg,timeout=wait)
+            value=self.rpc(msg,timeout=None if deadline==(1<<63)-1 else wait)
             if value.ByteSize()>MAX_FRAME-1:raise ValueError("Spot response too large")
             return b"\0"+value.SerializeToString()
         if op==1:self._open(msg);return b"\0\0"

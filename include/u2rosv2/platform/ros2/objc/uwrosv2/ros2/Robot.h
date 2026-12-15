@@ -94,21 +94,25 @@
 
 @interface UWRRos2LifecycleNodeClient : UWRObject
 + (uint32_t)triggerLifecycleTransitionDefault:(uint64_t)capability;
++ (uint32_t)triggerLifecycleTransition:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRRos2QosPublisherClient : UWRObject
 + (uint32_t)publishWithQosProfileDefault:(uint64_t)capability;
++ (uint32_t)publishWithQosProfile:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRRos2ActionServiceClient : UWRObject
 + (uint32_t)sendGoalOrCancelActionDefault:(uint64_t)capability;
++ (uint32_t)sendGoalOrCancelAction:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRRos2ExecutorTelemetryClient : UWRObject
 + (uint32_t)readDurationAndQosMetricsDefault:(uint64_t)capability;
++ (uint32_t)readDurationAndQosMetrics:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -132,6 +136,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ros2_ros2_lifecycle_node_client_trigger_lifecycle_transition(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)triggerLifecycleTransition:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, capability);
+    uwrosv2_ros2_ros2_lifecycle_node_client_t sub = uwrosv2_ros2_ros2_lifecycle_node_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ros2_ros2_lifecycle_transition_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ros2_ros2_lifecycle_node_client_trigger_lifecycle_transition(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_ros2_ros2_lifecycle_transition_cmd_t s = uwrosv2_ros2_ros2_lifecycle_transition_cmd_sample(); uwrosv2_ros2_ros2_lifecycle_transition_cmd_t d;
     uint8_t w[24];
@@ -150,6 +163,15 @@
     uwrosv2_ros2_ros2_qos_publish_cmd_t rec = uwrosv2_ros2_ros2_qos_publish_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ros2_ros2_qos_publisher_client_publish_with_qos_profile(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)publishWithQosProfile:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, capability);
+    uwrosv2_ros2_ros2_qos_publisher_client_t sub = uwrosv2_ros2_ros2_qos_publisher_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ros2_ros2_qos_publish_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ros2_ros2_qos_publisher_client_publish_with_qos_profile(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_ros2_ros2_qos_publish_cmd_t s = uwrosv2_ros2_ros2_qos_publish_cmd_sample(); uwrosv2_ros2_ros2_qos_publish_cmd_t d;
@@ -170,6 +192,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ros2_ros2_action_service_client_send_goal_or_cancel_action(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendGoalOrCancelAction:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, capability);
+    uwrosv2_ros2_ros2_action_service_client_t sub = uwrosv2_ros2_ros2_action_service_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ros2_ros2_action_goal_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ros2_ros2_action_service_client_send_goal_or_cancel_action(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_ros2_ros2_action_goal_cmd_t s = uwrosv2_ros2_ros2_action_goal_cmd_sample(); uwrosv2_ros2_ros2_action_goal_cmd_t d;
     uint8_t w[24];
@@ -188,6 +219,15 @@
     uwrosv2_ros2_ros2_executor_telemetry_t rec = uwrosv2_ros2_ros2_executor_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ros2_ros2_executor_telemetry_client_read_duration_and_qos_metrics(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)readDurationAndQosMetrics:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ros2_client_t c = uwrosv2_ros2_client_init(0u, capability);
+    uwrosv2_ros2_ros2_executor_telemetry_client_t sub = uwrosv2_ros2_ros2_executor_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ros2_ros2_executor_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ros2_ros2_executor_telemetry_client_read_duration_and_qos_metrics(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_ros2_ros2_executor_telemetry_t s = uwrosv2_ros2_ros2_executor_telemetry_sample(); uwrosv2_ros2_ros2_executor_telemetry_t d;

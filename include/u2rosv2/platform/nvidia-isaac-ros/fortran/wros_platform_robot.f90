@@ -248,7 +248,7 @@ module wros_platform_robot
       integer(c_int32_t) :: ok
     end function
     ! Subsystem NitrosGraphLifecycleClient: nvidia::isaac_ros::nitros::NitrosNode
-    function wros_plat_nitros_graph_lifecycle_client_activate_nitros_pipeline(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_nitros_graph_lifecycle_client_activate_nit_f31aa9a6c1(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_nitros_graph_lifecycle_client_activate_nitros_pipeline")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -281,7 +281,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem NitrosPerfTelemetryClient: isaac_ros_tensor_list_interfaces::msg::TensorShape
-    function wros_plat_nitros_perf_telemetry_client_decode_tensor_and_slam_metrics(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_nitros_perf_telemetry_client_decode_tensor_e6bf155182(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_nitros_perf_telemetry_client_decode_tensor_and_slam_metrics")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -289,6 +289,42 @@ module wros_platform_robot
       integer(c_int8_t), intent(out) :: dst(*)
       integer(c_size_t), value :: dcap
       integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_encode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_decode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_take_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_result_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
       integer(c_int32_t) :: st
     end function
   end interface

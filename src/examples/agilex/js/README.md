@@ -1,15 +1,17 @@
 # `agilex` / `js` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `agilex` (`agilex`)
 - **Vendor Domain SDK / Protocol**: `AgileX Scout/Hunter Chassis + Piper 6-DOF Arm SDK` (`SocketCAN + ROS1/ROS2 Bridge`, `6` DOF @ `200` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.agilex.v1` (`v771` / profile `3566125322`)
 - **Profiles**: `bunker_ros2@0.1.0` (`4088204024`), `bunker_ros@0.3.3` (`1158266563`), `hunter_ros2@0.0.0` (`602953770`), `hunter_ros@0.0.0` (`2556491372`), `limo_ros2@0.0.1` (`1803409470`), `limo_ros@0.0.0` (`2011160489`) ...
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`20` registered wire types)
-- **Official API 100% Parity**: `20` official records, `14` official constants, `89` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `20` official records, `14` official constants, `89` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=8 nv=8 nu=7`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `scout_msgs/ScoutBmsStatus` (fields: `soc` (`f64`), `battery_voltage` (`f64`), `battery_current` (`f64`), `alarm_status_1` (`u8`))

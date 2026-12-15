@@ -3,6 +3,8 @@ Imports System
 Imports System.Runtime.InteropServices
 
 Public Class VbObservationRecord
+    Friend Wire As Byte()
+    Friend Positions(1) As Integer
     Public Sec As Integer
     Public Nanosec As UInteger
 End Class
@@ -15,19 +17,26 @@ Public Module UwRosV2VbRobot
     Public Const HasRt As Boolean = False
     Public Const BigEndianCdrFlag As ULong = 1UL << 32
     Public Const RmwBufferFlag As ULong = 1UL << 33
-    Public Const ProfileCount As Integer = 2
-    Public Const WireTypeCount As Integer = 1
-    Public Const OfficialRecordCount As Integer = 16
+    Public Const ProfileCount As Integer = 4
+    Public Const WireTypeCount As Integer = 6
+    Public Const OfficialRecordCount As Integer = 21
     Public Const OfficialConstantCount As Integer = 13
-    Public Const RouteCount As Integer = 6
-    Public Const RouteSampleCount As Integer = 6
-    Public Const FeedbackRouteCount As Integer = 2
+    Public Const RouteCount As Integer = 17
+    Public Const RouteSampleCount As Integer = 12
+    Public Const FeedbackRouteCount As Integer = 13
     Public Const CommandRouteCount As Integer = 4
     Public Const RtOpCount As Integer = 0
     Public Const NativeMethodCount As Integer = 16
     Public Const PROFILE_HUMBLE_2_0_0 As UInteger = 3154917560UI
     Public Const PROFILE_JAZZY_2_0_0 As UInteger = 1436092777UI
+    Public Const PROFILE_KHI_ROS2_1_0_0 As UInteger = 2383469745UI
+    Public Const PROFILE_MELFA_ROS2_1_0_0 As UInteger = 1090713434UI
     Public Const WIRE_TYPE_BUILTIN_INTERFACES_DURATION As UInteger = 1UI
+    Public Const WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT As UInteger = 391925530UI
+    Public Const WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO As UInteger = 1673698667UI
+    Public Const WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE As UInteger = 3875915072UI
+    Public Const WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE As UInteger = 3450438218UI
+    Public Const WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE As UInteger = 1865653082UI
     Public Const CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_UNCONFIGURED As Integer = 1
     Public Const CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_INACTIVE As Integer = 2
     Public Const CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_ACTIVE As Integer = 3
@@ -44,21 +53,21 @@ Public Module UwRosV2VbRobot
 
     Private Function OfficialRecordChunk(ByVal idx As Integer) As String
         Select Case idx
-            Case 0: Return ",builtin_interfaces/Duration,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,"
+            Case 0: Return ",builtin_interfaces/Duration,khi_msgs/msg/ActualCurrent,khi_msgs/msg/ErrorInfo,melfa_msgs/msg/ControlMode,melfa_msgs/msg/ControllerType,melfa_msgs/msg/GpioState,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,"
             Case Else: Return ""
         End Select
     End Function
 
     Private Function RouteChunk(ByVal idx As Integer) As String
         Select Case idx
-            Case 0: Return ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,"
+            Case 0: Return ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,"
             Case Else: Return ""
         End Select
     End Function
 
     Private Function FeedbackRouteChunk(ByVal idx As Integer) As String
         Select Case idx
-            Case 0: Return ",/ros2/read,"
+            Case 0: Return ",/ros2/read,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,"
             Case Else: Return ""
         End Select
     End Function
@@ -178,28 +187,35 @@ Public Module UwRosV2VbRobot
     Public Function DecodeObservation(ByVal data As Byte()) As VbObservationRecord
         If data Is Nothing Then Return Nothing
         Dim rec As New VbObservationRecord()
+        data = DirectCast(data.Clone(), Byte())
+        rec.Wire = data
         Dim bits As ULong = 0UL
         Dim raw As Byte()
-        If Not UwRosV2VbObs.Project(data, data.Length, 1, 0, 0, bits) Then Return Nothing
+        If Not UwRosV2VbObs.ProjectAt(data, data.Length, 1, 0, 0, bits, rec.Positions(0)) Then Return Nothing
         raw = BitConverter.GetBytes(bits)
         rec.Sec = BitConverter.ToInt32(raw, 0)
-        If Not UwRosV2VbObs.Project(data, data.Length, 1, 1, 0, bits) Then Return Nothing
+        If Not UwRosV2VbObs.ProjectAt(data, data.Length, 1, 1, 0, bits, rec.Positions(1)) Then Return Nothing
         raw = BitConverter.GetBytes(bits)
         rec.Nanosec = BitConverter.ToUInt32(raw, 0)
         Return rec
     End Function
 
     Public Function EncodeObservation(ByVal rec As VbObservationRecord, ByVal dst As Byte()) As Integer
-        Dim baseFrame As Byte() = UwRosV2VbObs.SampleFrame()
+        If rec Is Nothing Then Return -1
+        Dim baseFrame As Byte() = If(rec.Wire, UwRosV2VbObs.SampleFrame())
         If rec Is Nothing OrElse dst Is Nothing OrElse dst.Length < baseFrame.Length Then Return -1
         Array.Copy(baseFrame, 0, dst, 0, baseFrame.Length)
         Dim fb As Byte()
+        Dim at0 As Integer = If(rec.Wire Is Nothing, 4, rec.Positions(0))
         fb = BitConverter.GetBytes(rec.Sec)
         If Not BitConverter.IsLittleEndian Then Array.Reverse(fb)
-        Array.Copy(fb, 0, dst, 4, 4)
+        Array.Copy(fb, 0, dst, at0, 4)
+        If baseFrame(1) = 0 Then Array.Reverse(dst, at0, 4)
+        Dim at1 As Integer = If(rec.Wire Is Nothing, 8, rec.Positions(1))
         fb = BitConverter.GetBytes(rec.Nanosec)
         If Not BitConverter.IsLittleEndian Then Array.Reverse(fb)
-        Array.Copy(fb, 0, dst, 8, 4)
+        Array.Copy(fb, 0, dst, at1, 4)
+        If baseFrame(1) = 0 Then Array.Reverse(dst, at1, 4)
         Return baseFrame.Length
     End Function
 
@@ -372,6 +388,7 @@ Public Class VbRobotClient
 
     Private Function InvokeIo(ByVal a0 As ULong, ByVal src As Byte(), ByVal dst As Byte(), ByRef written As Integer, ByVal fn As NativeCall) As UInteger
         written = 0
+        If Me.MemoryIndex <> 0UI Then Return 22UI
         Dim sLen As Integer = If(src Is Nothing, 0, src.Length)
         Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)
         Dim sPtr As IntPtr = Marshal.AllocHGlobal(Math.Max(1, sLen))
@@ -383,7 +400,7 @@ Public Class VbRobotClient
             Dim st As UInteger = fn(a0, Me.MemoryIndex, UwRosV2VbRobot.PtrToU64(sPtr), CULng(sLen), UwRosV2VbRobot.PtrToU64(dPtr), CULng(dLen), UwRosV2VbRobot.PtrToU64(wPtr))
             Dim got As Integer = CInt(Marshal.ReadInt64(wPtr))
             written = got
-            If st = 0UI AndAlso got > 0 AndAlso dst IsNot Nothing Then Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen))
+            If got > 0 AndAlso dst IsNot Nothing Then Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen))
             Return st
         Finally
             Marshal.FreeHGlobal(wPtr)
@@ -428,7 +445,7 @@ Public Class VbRobotClient
     Public Function EncodeObservationWire(ByVal rec As VbObservationRecord, ByVal typeId As UInteger, ByVal bigEndian As Boolean, ByVal dst As Byte(), ByRef written As Integer) As UInteger
         written = 0
         If rec Is Nothing Then Return 22UI
-        Dim raw(UwRosV2VbObs.SampleFrame().Length - 1) As Byte
+        Dim raw(If(rec.Wire, UwRosV2VbObs.SampleFrame()).Length - 1) As Byte
         Dim n As Integer = UwRosV2VbRobot.EncodeObservation(rec, raw)
         If n <= 0 Then Return 22UI
         Return EncodeWire(typeId, bigEndian, raw, dst, written)

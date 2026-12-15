@@ -1,0 +1,19 @@
+[Unit]
+Description=Durable WROS local alert recipient
+After=local-fs.target
+RequiresMountsFor=/var/lib/wros/inbox /opt/wros
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=24005
+Group=24004
+UMask=0077
+ExecStart=/usr/bin/python3 -IBS /opt/wros/sdk/platform/robot_state/delivery_service.py --directory /var/lib/wros/inbox --peer-uid 24004
+StandardInput=null
+NoNewPrivileges=yes
+LimitCORE=0
+MemorySwapMax=0
+TimeoutStartSec=infinity
+TimeoutStopSec=infinity
+Restart=no

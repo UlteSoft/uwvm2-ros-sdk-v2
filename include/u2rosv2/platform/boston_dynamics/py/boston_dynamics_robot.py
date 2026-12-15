@@ -11,14 +11,14 @@ HAS_PROFILE = True
 HAS_RT = False
 BIG_ENDIAN_CDR_FLAG = 1 << 32
 RMW_BUFFER_FLAG = 1 << 33
-PROFILE_COUNT = 3
-WIRE_TYPE_COUNT = 1319
+PROFILE_COUNT = 5
+WIRE_TYPE_COUNT = 1371
 OFFICIAL_RECORD_COUNT = 1319
 OFFICIAL_CONSTANT_COUNT = 14
-ROUTE_COUNT = 599
+ROUTE_COUNT = 866
 ROUTE_SAMPLE_COUNT = 16
 FEEDBACK_ROUTE_COUNT = 170
-COMMAND_ROUTE_COUNT = 429
+COMMAND_ROUTE_COUNT = 696
 RT_OP_COUNT = 0
 NATIVE_METHOD_COUNT = 16
 SAMPLE_FRAME = bytes([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 191, 0, 0, 160, 63, 0, 0, 64, 63])
@@ -27,6 +27,8 @@ class Profiles:
     PROFILE_SPOT_ROS1_1_1_0 = 1201739687
     PROFILE_SPOT_ROS2_0_0_0 = 3673518462
     PROFILE_SPOT_SDK_5_0_1 = 535878328
+    PROFILE_SPOT_SDK_5_2_0 = 3399640577
+    PROFILE_ORBIT_API_1_0_0 = 1837070837
 
 class WireTypes:
     WIRE_TYPE_BOSDYN_API_SPOT_CAM_GETVISIBLECAMERASREQUEST = 4709267
@@ -1348,6 +1350,58 @@ class WireTypes:
     WIRE_TYPE_BOSDYN_API_AUTOWALK_COMPILEAUTOWALKREQUEST = 4271426466
     WIRE_TYPE_BOSDYN_API_AUTOWALK_FAILEDELEMENT = 4283712441
     WIRE_TYPE_BOSDYN_API_SPOT_CHOREOGRAPHYINFO = 4289883709
+    WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSRESPONSE = 55049279
+    WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_HALTROBOT = 70589289
+    WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_DAQPLUGINSIGNAL = 97976309
+    WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSRESPONSE = 99897215
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION = 273985958
+    WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSREQUEST = 311281601
+    WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE_FANINFORMATIONENTRY = 411394701
+    WIRE_TYPE_BOSDYN_API_CAPTUREORDERING = 737962612
+    WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES = 860100086
+    WIRE_TYPE_BOSDYN_API_ADDHAZARDSRESPONSE = 867623301
+    WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSREQUEST = 1142021428
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LOADMISSIONPARAMETERSENTRY = 1173359018
+    WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST_SNAPSHOTS = 1185878034
+    WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSRESPONSE = 1421962648
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEFAILUREPARAMETERSENTRY = 1517704288
+    WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGRESPONSE = 1575376577
+    WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION_CIRCLELIST = 1602543734
+    WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORREQUEST = 1607330293
+    WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES_TYPELIKELIHOODSENTRY = 1710053405
+    WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST = 1912680193
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_EXECUTORSETUPFAILUREPARAMETERSENTRY = 2026147812
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEERRORPARAMETERSENTRY = 2068754276
+    WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGREQUEST = 2113673747
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LEASEUSEERRORPARAMETERSENTRY = 2230895431
+    WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORRESPONSE = 2301012811
+    WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_CONDITIONANDBEHAVIOR = 2354034932
+    WIRE_TYPE_BOSDYN_API_FANINFORMATION = 2598938211
+    WIRE_TYPE_BOSDYN_API_AUTOWALK_ACTION_EXECUTECHOREOGRAPHY_PROMPTPARAMS = 2713539186
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PLAYMISSIONTIMEOUTPARAMETERSENTRY = 2969869449
+    WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA_DATACAPTUREANDBLACKBOARDNAME = 3087038294
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_DEFAULTPARAMETERSENTRY = 3115284551
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEEXCEPTIONPARAMETERSENTRY = 3121008533
+    WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_IMMEDIATEMOTORSOFF = 3185911952
+    WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE = 3188664228
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PAUSEMISSIONPARAMETERSENTRY = 3435618180
+    WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT = 3483697770
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_STOPMISSIONPARAMETERSENTRY = 3501635990
+    WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION = 3573746136
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_RESTARTMISSIONPARAMETERSENTRY = 3584246149
+    WIRE_TYPE_BOSDYN_API_ADDHAZARDRESULT = 3624505588
+    WIRE_TYPE_BOSDYN_API_GRAPH_NAV_EDGE_ANNOTATIONS_AUDIOVISUALSETTINGS = 3724761802
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_SYSTEMSHUTDOWNPARAMETERSENTRY = 3811033185
+    WIRE_TYPE_BOSDYN_API_ADDHAZARDSREQUEST = 3903524351
+    WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONREQUEST = 3982677768
+    WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA = 4016126047
+    WIRE_TYPE_WROS_ORBIT_V1_ROBOTREQUEST = 363698854
+    WIRE_TYPE_WROS_ORBIT_V1_SITEWALK = 1441516017
+    WIRE_TYPE_WROS_ORBIT_V1_ROBOT = 1479067729
+    WIRE_TYPE_WROS_ORBIT_V1_LISTREQUEST = 2427319036
+    WIRE_TYPE_WROS_ORBIT_V1_SITEWALKS = 3291363238
+    WIRE_TYPE_WROS_ORBIT_V1_ROBOTS = 3929214342
+    WIRE_TYPE_WROS_ORBIT_V1_PAGE = 3932335088
 
 class OfficialConstants:
     CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_ON = 2
@@ -1769,7 +1823,9 @@ _ENC_ST_1 = struct.Struct('<f')
 _ENC_ST_2 = struct.Struct('<f')
 
 class ObservationRecord:
+    __slots__ = ('__dict__', '_wire', '_positions')
     def __init__(self, x=-0.5, y=1.25, z=0.75):
+        self._wire, self._positions = SAMPLE_FRAME, None
         self.x = x
         self.y = y
         self.z = z
@@ -1780,29 +1836,41 @@ class ObservationRecord:
 
     @classmethod
     def decode(cls, data):
-        if data is None:
+        if not isinstance(data, (bytes, bytearray, memoryview)):
             return None
-        vals = _obs.project_batch_raw(data, 0, _OBS_REQS)
+        data = bytes(data)
+        positions = [None] * len(_OBS_REQS)
+        vals = _obs.project_batch_raw(data, 0, _OBS_REQS, positions)
         if vals is None:
             return None
         rec = cls.__new__(cls)
+        rec._wire, rec._positions = data, tuple(positions)
         rec.x = vals[0]
         rec.y = vals[1]
         rec.z = vals[2]
         return rec
 
     def encode(self, out=None):
-        slen = len(SAMPLE_FRAME)
+        slen = len(self._wire)
         if out is not None:
             if len(out) < slen:
                 return -1
-            out[:slen] = SAMPLE_FRAME
+            out[:slen] = self._wire
             buf = out
         else:
-            buf = bytearray(SAMPLE_FRAME)
-        _ENC_ST_0.pack_into(buf, 12, self.x)
-        _ENC_ST_1.pack_into(buf, 16, self.y)
-        _ENC_ST_2.pack_into(buf, 20, self.z)
+            buf = bytearray(self._wire)
+        pos, big = self._positions[0] if self._positions else (12, False)
+        _ENC_ST_0.pack_into(buf, pos, self.x)
+        if big != False:
+            buf[pos:pos+4] = buf[pos:pos+4][::-1]
+        pos, big = self._positions[1] if self._positions else (16, False)
+        _ENC_ST_1.pack_into(buf, pos, self.y)
+        if big != False:
+            buf[pos:pos+4] = buf[pos:pos+4][::-1]
+        pos, big = self._positions[2] if self._positions else (20, False)
+        _ENC_ST_2.pack_into(buf, pos, self.z)
+        if big != False:
+            buf[pos:pos+4] = buf[pos:pos+4][::-1]
         if out is not None:
             return slen
         return bytes(buf)
@@ -1823,21 +1891,33 @@ class DriverEnvelope:
         seq = _U64_LE_ST.unpack_from(mv, 0)[0]
         return seq, bytes(mv[8:])
 
+_INDEXED_OPS = ('boston_dynamics.wire.encode', 'boston_dynamics.wire.decode', 'boston_dynamics.feedback.submit', 'boston_dynamics.feedback.take', 'boston_dynamics.command.submit', 'boston_dynamics.command.result')
+
+def call_raw_at(op_name, key, memory, request, size, output, capacity, written):
+    if type(op_name) is not str or op_name not in _INDEXED_OPS: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    for value in (key, request, size, output, capacity, written):
+        if type(value) is not int or not 0 <= value < 1 << 64: return 22
+    return _raw(op_name, key, memory, request, size, output, capacity, written)
+
 class RobotClient:
     def __init__(self, memory_index=0, capability=0):
-        self.memory_index = int(memory_index)
+        if type(memory_index) is not int or not 0 <= memory_index < 1 << 32:
+            raise ValueError('memory index')
+        self.memory_index = memory_index
         self.capability = int(capability)
 
     def version(self): return _raw("boston_dynamics.version")
     def profile(self): return _raw("boston_dynamics.profile")
 
     def _call_io(self, op_name, arg0, src, capacity):
+        if type(self.memory_index) is not int or self.memory_index != 0: return 22, b'', 0
         s_bytes = bytes(src) if src is not None else b''
         s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
         d_cap = max(0, int(capacity))
         d_buf = Buffer(d_cap if d_cap > 0 else 1)
         w_buf = Buffer(8)
-        st = _raw(op_name, int(arg0), self.memory_index, s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+        st = _raw(op_name, int(arg0), 0, s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
         got = w_buf.word(0)
         out_bytes = bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''
         return st, out_bytes, got
@@ -2000,7 +2080,8 @@ class SpotMetricsTelemetry:
 class SpotLeasePowerClient:
     def __init__(self, client): self.client = client; self.next_seq = 1
     def acquire_lease_and_power_on(self, cmd, *, capacity=256):
-        wire = cmd.encode() if cmd is not None else None
+        if not isinstance(cmd, SpotLeasePowerCmd) or not 1 <= self.next_seq < (1 << 64): return (22, b'', 0)
+        wire = cmd.encode()
         if wire is None: return (22, b'', 0)
         seq = self.next_seq; self.next_seq += 1
         return self.client.submit_command_seq(seq, wire, capacity=capacity)
@@ -2008,7 +2089,8 @@ class SpotLeasePowerClient:
 class SpotMobilityCommandClient:
     def __init__(self, client): self.client = client; self.next_seq = 1
     def send_se2_velocity_command(self, cmd, *, capacity=256):
-        wire = cmd.encode() if cmd is not None else None
+        if not isinstance(cmd, SpotSe2VelocityCmd) or not 1 <= self.next_seq < (1 << 64): return (22, b'', 0)
+        wire = cmd.encode()
         if wire is None: return (22, b'', 0)
         seq = self.next_seq; self.next_seq += 1
         return self.client.submit_command_seq(seq, wire, capacity=capacity)
@@ -2016,7 +2098,8 @@ class SpotMobilityCommandClient:
 class SpotArmGripperClient:
     def __init__(self, client): self.client = client; self.next_seq = 1
     def command_arm_claw_gripper(self, cmd, *, capacity=256):
-        wire = cmd.encode() if cmd is not None else None
+        if not isinstance(cmd, SpotArmClawCmd) or not 1 <= self.next_seq < (1 << 64): return (22, b'', 0)
+        wire = cmd.encode()
         if wire is None: return (22, b'', 0)
         seq = self.next_seq; self.next_seq += 1
         return self.client.submit_command_seq(seq, wire, capacity=capacity)
@@ -2024,7 +2107,8 @@ class SpotArmGripperClient:
 class SpotStateMetricsClient:
     def __init__(self, client): self.client = client; self.next_seq = 1
     def poll_robot_state_and_cloud(self, cmd, *, capacity=256):
-        wire = cmd.encode() if cmd is not None else None
+        if not isinstance(cmd, SpotMetricsTelemetry) or not 1 <= self.next_seq < (1 << 64): return (22, b'', 0)
+        wire = cmd.encode()
         if wire is None: return (22, b'', 0)
         seq = self.next_seq; self.next_seq += 1
         return self.client.submit_feedback_seq(seq, wire, capacity=capacity)

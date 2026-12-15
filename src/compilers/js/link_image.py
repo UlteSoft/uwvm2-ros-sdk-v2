@@ -49,6 +49,15 @@ def build(sdk, archive, output, *, operations=(), archive_receipt=None, platform
             (work / "operations.inc").write_text(selection(set(operations), platform))
             defines = ["-DWROS_JS_OPERATIONS", f"-I{work}", f"-I{sdk / 'include/u2rosv2/universal/c'}"]
         objects = []
+        if platform == "robot_state":
+            if operations:
+                raise ValueError("a read-only session cannot request additional JS operations")
+            defines.append("-DWROS_ROBOT_STATE")
+            state = HERE.parents[2] / "platform/robot_state"
+            for name in ("session", "projection"):
+                obj = work / (name + ".o")
+                compile(["-O2", "-ffp-contract=off", *RUNTIME_ISA_FLAGS, "-c", state / (name + ".c"), "-o", obj])
+                objects.append(obj)
         for name in ("embedded", "entry"):
             obj = work / (name + ".o")
             compile(["-std=gnu11", "-O2", "-DWROS_JS_COMMAND", *defines, f"-I{HERE / 'quickjs'}",
@@ -73,6 +82,9 @@ def build(sdk, archive, output, *, operations=(), archive_receipt=None, platform
             raise ValueError("QuickJS image differs from the primary memory or command ABI")
         expected = {("env", "memory"), ("wasi", "thread-spawn")} if profile.threads else set()
         selected = {import_address(name) for name in operations} if operations else set()
+        if platform == "robot_state":
+            import runpy
+            selected.update(runpy.run_path(str(state / "runtime_imports.py"))["session_imports"](imports))
         imported = {(row["module"], row["name"]) for row in imports}
         if imported & selected != selected or any(row["module"] != "wasi_snapshot_preview1" and
                 (row["module"], row["name"]) not in expected | selected for row in imports):
@@ -99,5 +111,7 @@ if __name__ == "__main__":
     parser.add_argument("--cc-sdk", required=True, type=Path)
     parser.add_argument("--archive", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--robot-state", action="store_true", help="include the read-only Guest session")
     args = parser.parse_args()
-    build(args.cc_sdk.resolve(), args.archive.resolve(), args.output.resolve())
+    build(args.cc_sdk.resolve(), args.archive.resolve(), args.output.resolve(),
+          platform="robot_state" if args.robot_state else "generic")

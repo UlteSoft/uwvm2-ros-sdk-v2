@@ -251,7 +251,7 @@ def emit_zig(record, out, root):
         "fn validUtf8(s: []const u8, forbid_nul: bool) bool {",
         "    var i: usize = 0;",
         "    while (i + 8 <= s.len) {",
-        "        const w = @as(*align(1) const u64, @ptrCast(s[i..][0..8])).*;",
+        "        const w = @as(*align(1) const u64, @ptrCast(s[i..][0..8])).*; ",
         "        if ((w & 0x8080808080808080) != 0) break;",
         "        if (forbid_nul and ((~(w +% 0x7f7f7f7f7f7f7f7f) & 0x8080808080808080) != 0)) return false;",
         "        i += 8;",
@@ -482,7 +482,7 @@ def emit_odin(record, out):
         "    return true",
         "}",
         "",
-        "project :: proc(data: []u8, fmt: int, wanted: int, index: int) -> (u64, bool) {",
+        "project :: proc(data: []u8, fmt: int, wanted: int, index: int, position: ^int = nil) -> (u64, bool) {",
         "    if index < 0 do return 0, false",
         "    cdr := (fmt == 1) || (fmt == 3 && len(data) != 32)",
         "    big_e := (fmt == 2)",
@@ -557,6 +557,7 @@ def emit_odin(record, out):
         "        }",
         "        if j == wanted && index < count {",
         "            val = word(elems[index * f.w : (index + 1) * f.w], f.w, big_e)",
+        '            if position != nil do position^ = prefix + off - len(elems) + index * f.w',
         "            found = true",
         "        }",
         "    }",
@@ -574,10 +575,10 @@ def emit_odin(record, out):
         ot = r.field.type
         idx_p = ", index: int" if r.indexed else ""
         idx_v = f"index * {r.step} + {r.base}" if r.step != 1 else ("index" if r.indexed else "0")
-        odin.append(f"read_{r.name} :: proc(data: []u8{idx_p}) -> ({ot}, bool) {{")
+        odin.append(f"read_{r.name} :: proc(data: []u8{idx_p}, position: ^int = nil) -> ({ot}, bool) {{")
         if r.indexed:
             odin.append("    if index < 0 || index > 0x0fffffff do return {}, false")
-        odin.append(f"    bits, ok := project(data, {record.mode}, {r.number}, {idx_v})")
+        odin.append(f"    bits, ok := project(data, {record.mode}, {r.number}, {idx_v}, position)")
         odin.append("    if !ok do return {}, false")
         conv = {
             "bool": "bits != 0",
@@ -695,6 +696,11 @@ def emit_go_and_tinygo(record, out, root):
         "    return true",
         "}",
         "func ProjectBatch(data []byte, fmt int, reqs [][2]int, results []uint64) bool {",
+        '    return ProjectBatchAt(data, fmt, reqs, results, nil)',
+        '}',
+        '',
+        'func ProjectBatchAt(data []byte, fmt int, reqs [][2]int, results []uint64, positions []int) bool {',
+        '    if positions != nil && len(positions) < len(reqs) { return false }',
         "    nReqs := len(reqs)",
         "    if nReqs == 0 || len(results) < nReqs { return false }",
         "    for q := 0; q < nReqs; q++ {",
@@ -763,6 +769,7 @@ def emit_go_and_tinygo(record, out, root):
         "        for q, req := range reqs {",
         "            if req[0] == j && req[1] < count {",
         "                results[q] = word(elems[req[1]*f.w:(req[1]+1)*f.w], f.w, big)",
+        '                if positions != nil { positions[q] = prefix + off - len(elems) + req[1]*f.w }',
         "                if !seen[q] { seen[q] = true; matched++ }",
         "            }",
         "        }",
@@ -887,7 +894,7 @@ def emit_d_and_nim_and_moonbit(record, out):
         "    }",
         "    return true;",
         "}",
-        "@nogc nothrow pure bool project(scope const(ubyte)[] data, uint fmt, size_t wanted, size_t index, ref ulong res_out) {",
+        "@nogc nothrow pure bool project(scope const(ubyte)[] data, uint fmt, size_t wanted, size_t index, ref ulong res_out, scope size_t* position = null) {",
         "    immutable bool cdr = (fmt == 1) || (fmt == 3 && data.length != 32);",
         "    bool big = (fmt == 2);",
         "    size_t prefix = 0, tail = 0;",
@@ -941,7 +948,7 @@ def emit_d_and_nim_and_moonbit(record, out):
         "        auto elems = body[off .. off + count * f.w]; off += count * f.w;",
         "        if (f.k == 2) { if (f.w != 4) return false; ulong sc = word(elems[0 .. 4], 4, big); if (sc > 0x7fffffffUL) return false; saved = cast(size_t)sc; }",
         "        else if (f.k == 1) { foreach (b; elems) if (b > 1) return false; }",
-        "        if (j == wanted && index < count) { val = word(elems[index * f.w .. (index + 1) * f.w], f.w, big); found = true; }",
+        "        if (j == wanted && index < count) { val = word(elems[index * f.w .. (index + 1) * f.w], f.w, big); found = true; if (position !is null) *position = prefix + off - elems.length + index * f.w; }",
         "    }",
         "    size_t left = body.length - off;",
         "    if (!found || left != tail || (tail != 0 && tail != ((0 - off) & 3))) return false;",
@@ -957,10 +964,10 @@ def emit_d_and_nim_and_moonbit(record, out):
         dt = dtypes[r.field.type]
         idx_p = ", size_t index" if r.indexed else ""
         idx_v = f"index * {r.step} + {r.base}" if r.step != 1 else ("index" if r.indexed else "0")
-        d.append(f"@nogc nothrow pure bool read_{r.name}(scope const(ubyte)[] data{idx_p}, ref {dt} out_val) {{")
+        d.append(f"@nogc nothrow pure bool read_{r.name}(scope const(ubyte)[] data{idx_p}, ref {dt} out_val, scope size_t* position = null) {{")
         if r.indexed and r.step != 1:
             d.append("    if (index > 0x0fffffff) return false;")
-        d += [f"    ulong bits = 0;", f"    if (!project(data, {record.mode}, {r.number}, {idx_v}, bits)) return false;"]
+        d += [f"    ulong bits = 0;", f"    if (!project(data, {record.mode}, {r.number}, {idx_v}, bits, position)) return false;"]
         if r.field.type == "f32":
             d += ["    uint u = cast(uint)bits; out_val = *cast(float*)&u;"]
         elif r.field.type == "f64":
@@ -1032,7 +1039,7 @@ def emit_d_and_nim_and_moonbit(record, out):
         "      i += 4",
         "    else: return false",
         "  return true",
-        "proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64): bool =",
+        "proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64, position: ptr int = nil): bool =",
         "  if index < 0: return false",
         "  let cdr = (fmt == 1) or (fmt == 3 and data.len != 32)",
         "  var big = (fmt == 2)",
@@ -1100,6 +1107,7 @@ def emit_d_and_nim_and_moonbit(record, out):
         "        if data[baseOff + k] > 1: return false",
         "    if j == wanted and index < count:",
         "      val = word(data, baseOff + index * fw, fw, big); found = true",
+        '      if position != nil: position[] = baseOff + index * fw',
         "  let left = bodyLen - off",
         "  let expTail = (4 - (off and 3)) and 3",
         "  if not found or left != tail or (tail != 0 and tail != expTail): return false",
@@ -1113,10 +1121,10 @@ def emit_d_and_nim_and_moonbit(record, out):
         idx_p = ", index: int" if r.indexed else ""
         idx_v = f"index * {r.step} + {r.base}" if r.step != 1 else ("index" if r.indexed else "0")
         nim += [
-            f"proc read_{r.name}*(data: openArray[byte]{idx_p}, outVal: var {nt}): bool =",
+            f"proc read_{r.name}*(data: openArray[byte]{idx_p}, outVal: var {nt}, position: ptr int = nil): bool =",
             "  if " + ("index < 0 or index > 0x0fffffff" if r.indexed else "false") + ": return false",
             "  var bits = 0'u64",
-            f"  if not project(data, {record.mode}, {r.number}, {idx_v}, bits): return false",
+            f"  if not project(data, {record.mode}, {r.number}, {idx_v}, bits, position): return false",
         ]
         if r.field.type == "f32":
             nim.append("  outVal = cast[float32](uint32(bits))")
@@ -1203,7 +1211,7 @@ def emit_d_and_nim_and_moonbit(record, out):
         "  }",
         "  true",
         "}",
-        "pub fn project(data : Array[Int], len : Int, fmt : Int, wanted : Int, index : Int) -> UInt64? {",
+        "fn project_at(data : Array[Int], len : Int, fmt : Int, wanted : Int, index : Int) -> (UInt64, Int, Bool)? {",
         "  if index < 0 { return None }",
         "  let cdr = fmt == 1 || (fmt == 3 && len != 32)",
         "  let mut big = fmt == 2",
@@ -1221,6 +1229,7 @@ def emit_d_and_nim_and_moonbit(record, out):
         "  let mut saved = 0",
         "  let mut val : UInt64 = 0",
         "  let mut found = false",
+        "  let mut position = 0",
         "  for j = 0; j < layout.length(); j = j + 1 {",
         "    let (fw, fr, fk) = layout[j]",
         "    if fw != 0 && fw != 1 && fw != 2 && fw != 4 && fw != 8 { return None }",
@@ -1273,12 +1282,47 @@ def emit_d_and_nim_and_moonbit(record, out):
         "    }",
         "    if j == wanted && index < count {",
         "      val = word(data, base_off + index * fw, fw, big); found = true",
+        "      position = base_off + index * fw",
         "    }",
         "  }",
         "  let left = body_len - off",
         "  let exp_tail = (4 - (off & 3)) & 3",
         "  if !found || left != tail || (tail != 0 && tail != exp_tail) { return None }",
-        "  Some(val)",
+        "  Some((val, position, big))",
+        "}",
+        "pub fn project(data : Array[Int], len : Int, fmt : Int, wanted : Int, index : Int) -> UInt64? {",
+        "  match project_at(data, len, fmt, wanted, index) {",
+        "    Some((bits, _, _)) => Some(bits)",
+        "    None => None",
+        "  }",
+        "}",
+        "pub fn recode_observation(data : Array[Int], reading : Int, bits : UInt64) -> Array[Int]? {",
+        f"  if reading < -1 || reading >= {len(record.readings)} {{ return None }}",
+        "  let n = data.length()",
+        "  for i = 0; i < n; i = i + 1 { if data[i] < 0 || data[i] > 255 { return None } }",
+        "  let dst = data.copy()",
+    ]
+    for i, r in enumerate(record.readings):
+        width = r.field.width
+        idx = r.example_index * r.step + r.base if r.indexed else 0
+        mbt += [
+            f"  match project_at(data, n, {record.mode}, {r.number}, {idx}) {{",
+            "    None => return None",
+            f"    Some((_, pos, big)) => if reading == {i} {{",
+        ]
+        if width < 8:
+            limit = 1 if r.field.type == "bool" else (1 << (8 * width)) - 1
+            mbt.append(f"      if bits > {limit}UL {{ return None }}")
+        mbt += [
+            f"      for k = 0; k < {width}; k = k + 1 {{",
+            f"        let j = if big {{ {width - 1} - k }} else {{ k }}",
+            "        dst[pos + j] = ((bits >> (k * 8)) & 255UL).to_int()",
+            "      }",
+            "    }",
+            "  }",
+        ]
+    mbt += [
+        "  Some(dst)",
         "}",
         "pub let sample_frame : Array[Int] = [" + ", ".join(str(b) for b in sample) + "]",
     ]
@@ -1329,6 +1373,15 @@ def emit_fortran_pascal_ada_swift(record, out):
         "  use, intrinsic :: iso_c_binding",
         "  implicit none",
         "  interface",
+        "    function wros_plat_recode_observation(src, n, dst, cap, reading, bits) result(written) bind(c)",
+        "      import c_int8_t, c_int32_t, c_int64_t, c_size_t",
+        "      integer(c_int8_t), intent(in) :: src(*)",
+        "      integer(c_int8_t), intent(inout) :: dst(*)",
+        "      integer(c_size_t), value :: n, cap",
+        "      integer(c_int32_t), value :: reading",
+        "      integer(c_int64_t), value :: bits",
+        "      integer(c_size_t) :: written",
+        "    end function",
     ]
     for r in record.readings:
         ft = ftypes[r.field.type]
@@ -1457,7 +1510,7 @@ def emit_fortran_pascal_ada_swift(record, out):
     # 4. Swift
     out[f"include/u2rosv2/platform/{p}/swift/wros_platform_c.c"] = "\n".join(pas_c)
     sw_bind = [
-        '@_silgen_name("wros_pas_verify_sample")',
+        '@_extern(c, "wros_pas_verify_sample")',
         "public func wrosVerifyPlatformSample(_ truncateOne: Int32) -> Int32",
         "",
     ]
@@ -1538,6 +1591,11 @@ def emit_jvm_and_dotnet(record, out, root):
         "        return true;",
         "    }",
         "    public static boolean projectBatch(byte[] data, int len, int fmt, int[] reqsFlat, long[] results) {",
+        '        return projectBatch(data, len, fmt, reqsFlat, results, null);',
+        '    }',
+        '',
+        '    static boolean projectBatch(byte[] data, int len, int fmt, int[] reqsFlat, long[] results, int[] positions) {',
+        '        if (positions != null && (reqsFlat == null || positions.length < reqsFlat.length / 2)) return false;',
         "        if (data == null || reqsFlat == null || results == null || len < 0 || len > data.length) return false;",
         "        if ((reqsFlat.length & 1) != 0 || reqsFlat.length == 0) return false;",
         "        int nReqs = reqsFlat.length >>> 1;",
@@ -1609,6 +1667,7 @@ def emit_jvm_and_dotnet(record, out, root):
         "                    int idx = reqsFlat[(q << 1) + 1];",
         "                    if (idx < count) {",
         "                        results[q] = word(data, baseOff + idx * fw, fw, big);",
+        '                        if (positions != null) positions[q] = baseOff + idx * fw;',
         "                        if (seenArr == null) {",
         "                            long bit = 1L << q;",
         "                            if ((seenMask & bit) == 0L) { seenMask |= bit; ++matched; }",
@@ -1757,6 +1816,10 @@ def emit_jvm_and_dotnet(record, out, root):
         "            return true;",
         "        }",
         "        public static bool Project(byte[] data, int len, int fmt, int wanted, int index, out ulong resOut) {",
+        '            return ProjectAt(data, len, fmt, wanted, index, out resOut, out _);',
+        '        }',
+        '        internal static bool ProjectAt(byte[] data, int len, int fmt, int wanted, int index, out ulong resOut, out int at) {',
+        '            at = 0;',
         "            resOut = 0UL;",
         "            if (data == null || len < 0 || len > data.Length || index < 0) return false;",
         "            bool cdr = (fmt == 1) || (fmt == 3 && len != 32);",
@@ -1814,7 +1877,7 @@ def emit_jvm_and_dotnet(record, out, root):
         "                } else if (fk == 1) {",
         "                    for (int k = 0; k < count * fw; ++k) if (data[baseOff + k] > 1) return false;",
         "                }",
-        "                if (j == wanted && index < count) { val = Word(data, baseOff + index * fw, fw, big); found = true; }",
+        "                if (j == wanted && index < count) { at = baseOff + index * fw; val = Word(data, baseOff + index * fw, fw, big); found = true; }",
         "            }",
         "            int left = bodyLen - off, expTail = (4 - (off & 3)) & 3;",
         "            if (!found || left != tail || (tail != 0 && tail != expTail)) return false;",
@@ -1902,7 +1965,7 @@ def emit_jvm_and_dotnet(record, out, root):
         "                else i <- i + 4",
         "        else ok <- false",
         "    ok",
-        "let project (data: byte array) (len: int) (fmt: int) (wanted: int) (index: int) : uint64 option =",
+        "let internal projectAt (data: byte array) (len: int) (fmt: int) (wanted: int) (index: int) : (uint64 * int) option =",
         "    if isNull data || len < 0 || len > data.Length || index < 0 then None else",
         "    let cdr = (fmt = 1) || (fmt = 3 && len <> 32)",
         "    let mutable big = (fmt = 2)",
@@ -1920,6 +1983,7 @@ def emit_jvm_and_dotnet(record, out, root):
         "    let mutable saved = 0",
         "    let mutable v = 0UL",
         "    let mutable found = false",
+        '    let mutable at = 0',
         "    let mutable j = 0",
         "    while ok && j < layout.Length do",
         "        let (fw, fr, fk) = layout.[j]",
@@ -1972,11 +2036,12 @@ def emit_jvm_and_dotnet(record, out, root):
         "                            if sc > 0x7fffffffUL then ok <- false else saved <- int sc",
         "                    elif fk = 1 then",
         "                        for k = 0 to count * fw - 1 do if data.[baseOff + k] > 1uy then ok <- false",
-        "                    if ok && j = wanted && index < count then v <- word data (baseOff + index * fw) fw big; found <- true",
+        "                    if ok && j = wanted && index < count then at <- baseOff + index * fw; v <- word data (baseOff + index * fw) fw big; found <- true",
         "        j <- j + 1",
         "    let left = bodyLen - off",
         "    let expTail = (4 - (off &&& 3)) &&& 3",
-        "    if not ok || not found || left <> tail || (tail <> 0 && tail <> expTail) then None else Some v",
+        "    if not ok || not found || left <> tail || (tail <> 0 && tail <> expTail) then None else Some (v, at)",
+        'let project data len fmt wanted index = projectAt data len fmt wanted index |> Option.map fst',
         "let sampleFrame = [| " + "; ".join(f"0x{b:02x}uy" for b in sample) + " |]",
     ]
     out[f"include/u2rosv2/platform/{p}/fsharp/Observation.fs"] = "\n".join(fs_obs) + "\n"
@@ -2017,6 +2082,11 @@ def emit_jvm_and_dotnet(record, out, root):
         "        Return res",
         "    End Function",
         "    Public Function Project(data As Byte(), len As Integer, fmt As Integer, wanted As Integer, index As Integer, ByRef resOut As ULong) As Boolean",
+        '        Dim offset As Integer = 0',
+        '        Return ProjectAt(data, len, fmt, wanted, index, resOut, offset)',
+        '    End Function',
+        '    Friend Function ProjectAt(data As Byte(), len As Integer, fmt As Integer, wanted As Integer, index As Integer, ByRef resOut As ULong, ByRef offset As Integer) As Boolean',
+        '        offset = 0',
         "        resOut = 0UL",
         "        If data Is Nothing OrElse len < 0 OrElse len > data.Length OrElse index < 0 Then Return False",
         "        Dim cdr As Boolean = (fmt = 1) OrElse (fmt = 3 AndAlso len <> 32)",
@@ -2084,10 +2154,11 @@ def emit_jvm_and_dotnet(record, out, root):
         "            End If",
         "            If j = wanted AndAlso index < count Then",
         "                val = Word(data, baseOff + index * fw, fw, big) : found = True",
+        '                offset = baseOff + index * fw',
         "            End If",
         "        Next",
         "        Dim left As Integer = bodyLen - off, expTail As Integer = (4 - (off And 3)) And 3",
-        "        If Not found OrElse (left <> 0 AndAlso left <> tail) OrElse (tail <> 0 AndAlso tail <> expTail) Then Return False",
+        "        If Not found OrElse left <> tail OrElse (tail <> 0 AndAlso tail <> expTail) Then Return False",
         "        resOut = val : Return True",
         "    End Function",
         "    Public Function SampleFrame() As Byte()",

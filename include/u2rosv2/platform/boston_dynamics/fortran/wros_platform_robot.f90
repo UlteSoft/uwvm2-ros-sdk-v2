@@ -3,11 +3,11 @@ module wros_platform_robot
   use, intrinsic :: iso_c_binding
   use wros_platform_obs
   implicit none
-  integer(c_int32_t), parameter :: WROS_PROFILE_CNT = 3_c_int32_t
-  integer(c_int32_t), parameter :: WROS_WIRE_TYPE_CNT = 1319_c_int32_t
+  integer(c_int32_t), parameter :: WROS_PROFILE_CNT = 5_c_int32_t
+  integer(c_int32_t), parameter :: WROS_WIRE_TYPE_CNT = 1371_c_int32_t
   integer(c_int32_t), parameter :: WROS_RECORD_CNT = 1319_c_int32_t
   integer(c_int32_t), parameter :: WROS_CONST_CNT = 14_c_int32_t
-  integer(c_int32_t), parameter :: WROS_ROUTE_CNT = 599_c_int32_t
+  integer(c_int32_t), parameter :: WROS_ROUTE_CNT = 866_c_int32_t
   integer(c_int32_t), parameter :: WROS_RT_OP_CNT = 0_c_int32_t
   integer(c_int32_t), parameter :: WROS_NATIVE_CNT = 16_c_int32_t
   integer(c_int32_t), parameter :: WROS_DOMAIN_DOF = 12_c_int32_t
@@ -259,7 +259,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem SpotMobilityCommandClient: bosdyn.client.robot_command.RobotCommandClient
-    function wros_plat_spot_mobility_command_client_send_se2_velocity_command(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_spot_mobility_command_client_send_se2_velo_0ce71ba939(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_spot_mobility_command_client_send_se2_velocity_command")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -289,6 +289,42 @@ module wros_platform_robot
       integer(c_int8_t), intent(out) :: dst(*)
       integer(c_size_t), value :: dcap
       integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_encode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_decode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_take_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_result_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
       integer(c_int32_t) :: st
     end function
   end interface

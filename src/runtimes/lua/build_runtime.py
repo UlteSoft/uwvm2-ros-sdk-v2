@@ -39,7 +39,7 @@ def verify_sources():
     return digest(index)
 
 
-def build(sdk, profile, work, jobs):
+def build(sdk, profile, work, jobs, *, robot_state=False):
     tools, receipt = prepare(sdk, language="c", profile=profile)
     native_eh = profile.exceptions == "eh"
     cc, producer = make_command(tools, [receipt], profile, "c", ["-c"], verify=True, sjlj=native_eh)
@@ -49,6 +49,8 @@ def build(sdk, profile, work, jobs):
     flags = ["-std=gnu11", "-ffunction-sections", "-fdata-sections", '-DLUA_USER_H="wasip1.h"',
              "-D_WASI_EMULATED_PROCESS_CLOCKS", "-D_WASI_EMULATED_SIGNAL", f"-I{HERE}", f"-I{SOURCE}", f"-I{work}",
              f"-ffile-prefix-map={ROOT}=/wros/sdk", f"-ffile-prefix-map={work}=/wros/lua"]
+    if robot_state:
+        flags.append("-DWROS_ROBOT_STATE")
     sources = sorted(p for p in SOURCE.glob("*.c") if p.name not in ("lua.c", "luac.c"))
     sources.append(HERE / "entry.c")
     bootstrap = (HERE / "project_loader.lua").read_bytes()
@@ -121,6 +123,10 @@ def build(sdk, profile, work, jobs):
     if layouts != [(profile.address_bits, profile.adm_bits, profile.mte, 16)] or "_start" not in exports:
         raise ValueError(f"Lua module differs from requested memory or command ABI: {layouts}")
     allowed = {("env", "memory"), ("wasi", "thread-spawn")} if profile.threads else set()
+    if robot_state:
+        import runpy
+        contract = HERE.parents[2] / "platform/robot_state/runtime_imports.py"
+        allowed.update(runpy.run_path(str(contract))["session_imports"](imports))
     if any(row["module"] != "wasi_snapshot_preview1" and (row["module"], row["name"]) not in allowed
            for row in imports):
         raise ValueError("unexpected non-WASIp1 interpreter import")
@@ -175,7 +181,11 @@ def main():
     p.add_argument("--target", choices=CFAMILY_TARGETS)
     for key in ("eh", "threads", "mte"):
         p.add_argument("--" + key, action=argparse.BooleanOptionalAction)
+    p.add_argument("--robot-state", action="store_true",
+                   help="link the read-only Guest session with its seven ROS imports")
     args = p.parse_args()
+    if args.robot_state and not args.single:
+        p.error("--robot-state requires a separate --single output")
     if args.jobs < 1 or (args.output and any(x is not None for x in (args.target, args.eh, args.mte, args.threads))):
         p.error("use positive --jobs and use profile switches with --single")
     sdk = args.sdk.resolve(strict=True)
@@ -187,7 +197,7 @@ def main():
         if args.single:
             profile = Profile.for_target(args.target or "wasm64_adm16", threads=bool(args.threads),
                                          exceptions="noeh" if args.eh is False else "eh", mte=args.mte)
-            guest, record = build(sdk, profile, scratch, args.jobs)
+            guest, record = build(sdk, profile, scratch, args.jobs, robot_state=args.robot_state)
             pending = scratch / "result.wasm"
             pending.write_bytes(guest)
             args.single.parent.mkdir(parents=True, exist_ok=True)

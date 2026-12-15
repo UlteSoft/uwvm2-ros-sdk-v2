@@ -2,18 +2,25 @@
 pub let extension_module : String = "uwvm_ros_v2.platform_extension.ros2.v1"
 pub let default_version : UInt = 131072U
 pub let default_profile_id : UInt = 1436092777U
-pub let profile_count : Int = 2
-pub let wire_type_count : Int = 1
-pub let official_record_count : Int = 16
+pub let profile_count : Int = 4
+pub let wire_type_count : Int = 6
+pub let official_record_count : Int = 21
 pub let official_constant_count : Int = 13
-pub let route_count : Int = 6
-pub let feedback_route_count : Int = 2
+pub let route_count : Int = 17
+pub let feedback_route_count : Int = 13
 pub let command_route_count : Int = 4
 pub let rt_op_count : Int = 0
 pub let native_method_count : Int = 16
 pub let profile_humble_2_0_0 : UInt = 3154917560U
 pub let profile_jazzy_2_0_0 : UInt = 1436092777U
+pub let profile_khi_ros2_1_0_0 : UInt = 2383469745U
+pub let profile_melfa_ros2_1_0_0 : UInt = 1090713434U
 pub let wire_type_builtin_interfaces_duration : UInt = 1U
+pub let wire_type_khi_msgs_msg_actualcurrent : UInt = 391925530U
+pub let wire_type_khi_msgs_msg_errorinfo : UInt = 1673698667U
+pub let wire_type_melfa_msgs_msg_controlmode : UInt = 3875915072U
+pub let wire_type_melfa_msgs_msg_controllertype : UInt = 3450438218U
+pub let wire_type_melfa_msgs_msg_gpiostate : UInt = 1865653082U
 pub let const_lifecycle_msgs_msg_state_primary_state_unconfigured : Int = 1
 pub let const_lifecycle_msgs_msg_state_primary_state_inactive : Int = 2
 pub let const_lifecycle_msgs_msg_state_primary_state_active : Int = 3
@@ -284,6 +291,13 @@ pub fn Ros2LifecycleNodeClient::trigger_lifecycle_transition(self : Ros2Lifecycl
     }
   }
 }
+pub fn Ros2LifecycleNodeClient::trigger_lifecycle_transition_submit(self : Ros2LifecycleNodeClient, cmd : Ros2LifecycleTransitionCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.trigger_lifecycle_transition(cmd) {
+    None => (22, [])
+    Some(req) => transport("ros2.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct Ros2QosPublisherClient {
   mut next_seq : UInt64
@@ -297,6 +311,13 @@ pub fn Ros2QosPublisherClient::publish_with_qos_profile(self : Ros2QosPublisherC
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn Ros2QosPublisherClient::publish_with_qos_profile_submit(self : Ros2QosPublisherClient, cmd : Ros2QosPublishCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.publish_with_qos_profile(cmd) {
+    None => (22, [])
+    Some(req) => transport("ros2.command.submit", capability, memory_index, req)
   }
 }
 
@@ -314,6 +335,13 @@ pub fn Ros2ActionServiceClient::send_goal_or_cancel_action(self : Ros2ActionServ
     }
   }
 }
+pub fn Ros2ActionServiceClient::send_goal_or_cancel_action_submit(self : Ros2ActionServiceClient, cmd : Ros2ActionGoalCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_goal_or_cancel_action(cmd) {
+    None => (22, [])
+    Some(req) => transport("ros2.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct Ros2ExecutorTelemetryClient {
   mut next_seq : UInt64
@@ -327,6 +355,13 @@ pub fn Ros2ExecutorTelemetryClient::read_duration_and_qos_metrics(self : Ros2Exe
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn Ros2ExecutorTelemetryClient::read_duration_and_qos_metrics_submit(self : Ros2ExecutorTelemetryClient, cmd : Ros2ExecutorTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.read_duration_and_qos_metrics(cmd) {
+    None => (22, [])
+    Some(req) => transport("ros2.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -450,3 +485,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

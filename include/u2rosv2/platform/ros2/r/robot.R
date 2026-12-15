@@ -5,13 +5,13 @@ wros_default_version <- 131072
 wros_default_profile_id <- 1436092777
 wros_has_profile <- TRUE
 wros_has_rt <- FALSE
-wros_profile_count <- 2L
-wros_wire_type_count <- 1L
-wros_official_record_count <- 16L
+wros_profile_count <- 4L
+wros_wire_type_count <- 6L
+wros_official_record_count <- 21L
 wros_official_constant_count <- 13L
-wros_route_count <- 6L
-wros_route_sample_count <- 6L
-wros_feedback_route_count <- 2L
+wros_route_count <- 17L
+wros_route_sample_count <- 12L
+wros_feedback_route_count <- 13L
 wros_command_route_count <- 4L
 wros_rt_op_count <- 0L
 wros_native_method_count <- 16L
@@ -20,10 +20,11 @@ wros_operations <- c(
   "ros2.feedback.submit", "ros2.feedback.take", "ros2.command.submit", "ros2.command.result"
 )
 wros_profiles <- list(
-  PROFILE_HUMBLE_2_0_0 = 3154917560, PROFILE_JAZZY_2_0_0 = 1436092777
+  PROFILE_HUMBLE_2_0_0 = 3154917560, PROFILE_JAZZY_2_0_0 = 1436092777, PROFILE_KHI_ROS2_1_0_0 = 2383469745, PROFILE_MELFA_ROS2_1_0_0 = 1090713434
 )
 wros_wire_types <- list(
-  WIRE_TYPE_BUILTIN_INTERFACES_DURATION = 1
+  WIRE_TYPE_BUILTIN_INTERFACES_DURATION = 1, WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT = 391925530, WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO = 1673698667, WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE = 3875915072,
+  WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE = 3450438218, WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE = 1865653082
 )
 wros_official_constants <- list(
   CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_UNCONFIGURED = 1L, CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_INACTIVE = 2L, CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_ACTIVE = 3L, CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_FINALIZED = 4L,
@@ -32,17 +33,21 @@ wros_official_constants <- list(
   CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ABORTED = 6L
 )
 wros_official_records <- c(
-  "builtin_interfaces/Duration", "builtin_interfaces/msg/Duration", "builtin_interfaces/msg/Time", "rcl_interfaces/msg/Parameter",
-  "rcl_interfaces/msg/ParameterValue", "rcl_interfaces/srv/SetParameters_Request", "rcl_interfaces/srv/SetParameters_Response", "lifecycle_msgs/msg/State",
-  "lifecycle_msgs/msg/Transition", "lifecycle_msgs/srv/ChangeState_Request", "lifecycle_msgs/srv/ChangeState_Response", "action_msgs/msg/GoalInfo",
-  "action_msgs/msg/GoalStatus", "action_msgs/srv/CancelGoal_Request", "action_msgs/srv/CancelGoal_Response", "unique_identifier_msgs/msg/UUID"
+  "builtin_interfaces/Duration", "khi_msgs/msg/ActualCurrent", "khi_msgs/msg/ErrorInfo", "melfa_msgs/msg/ControlMode",
+  "melfa_msgs/msg/ControllerType", "melfa_msgs/msg/GpioState", "builtin_interfaces/msg/Duration", "builtin_interfaces/msg/Time",
+  "rcl_interfaces/msg/Parameter", "rcl_interfaces/msg/ParameterValue", "rcl_interfaces/srv/SetParameters_Request", "rcl_interfaces/srv/SetParameters_Response",
+  "lifecycle_msgs/msg/State", "lifecycle_msgs/msg/Transition", "lifecycle_msgs/srv/ChangeState_Request", "lifecycle_msgs/srv/ChangeState_Response",
+  "action_msgs/msg/GoalInfo", "action_msgs/msg/GoalStatus", "action_msgs/srv/CancelGoal_Request", "action_msgs/srv/CancelGoal_Response",
+  "unique_identifier_msgs/msg/UUID"
 )
 wros_routes <- c(
   "/ros2/read", "/ros2/read", "/ros2/publish", "/ros2/publish",
-  "/ros2/call", "/ros2/call"
+  "/ros2/call", "/ros2/call", "/khi_controller0/khi_publisher/actual_current", "/khi_controller0/khi_publisher/error_info",
+  "/gpio_controller/controller_type", "/gpio_controller/hand_io_state", "/gpio_controller/io_control_mode", "/gpio_controller/io_unit_state"
 )
 wros_feedback_routes <- c(
-  "/ros2/read"
+  "/ros2/read", "/khi_controller0/khi_publisher/actual_current", "/khi_controller0/khi_publisher/error_info", "/gpio_controller/controller_type",
+  "/gpio_controller/hand_io_state", "/gpio_controller/io_control_mode", "/gpio_controller/io_unit_state"
 )
 wros_command_routes <- c(
   "/ros2/publish", "/ros2/call"
@@ -108,23 +113,27 @@ wros_decode_observation <- function(data) {
   if (is.null(data)) return(NULL)
   n <- length(data)
   rec <- list()
+  attr(rec, "wire") <- as.integer(data)
   for (f in wros_record_fields) {
-    v <- wros_project_bytes(data, n, 1L, f$num, f$idx)
+    loc <- new.env(parent = emptyenv())
+    v <- wros_project_bytes(data, n, 1L, f$num, f$idx, loc)
     if (is.null(v)) return(NULL)
     rec[[f$name]] <- v
+    attr(rec, "positions")[[f$name]] <- as.list(loc)
   }
   rec
 }
 
 wros_encode_observation <- function(rec) {
   if (!is.list(rec)) return(NULL)
-  out <- as.integer(wros_sample_frame)
+  out <- attr(rec, "wire"); if (is.null(out)) out <- as.integer(wros_sample_frame)
   for (f in wros_record_fields) {
     v <- rec[[f$name]]
     if (is.null(v) || length(v) != f$w) return(NULL)
+    loc <- attr(rec, "positions")[[f$name]]; if (is.null(loc)) loc <- f
     for (k in seq_len(f$w)) {
-      si <- if (f$big) (f$w - k + 1L) else k
-      out[f$off + k - 1L] <- as.integer(v[si])
+      si <- if (loc$big) (f$w - k + 1L) else k
+      out[loc$off + k - 1L] <- as.integer(v[si])
     }
   }
   out

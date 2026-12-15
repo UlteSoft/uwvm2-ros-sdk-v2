@@ -97,21 +97,25 @@
 
 @interface UWRMotoRos2ServoModeClient : UWRObject
 + (uint32_t)startTrajectoryModeDefault:(uint64_t)capability;
++ (uint32_t)startTrajectoryMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRMotoRos2TrajQueueClient : UWRObject
 + (uint32_t)sendJointTrajectoryPointDefault:(uint64_t)capability;
++ (uint32_t)sendJointTrajectoryPoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRMotoRos2IoRegisterClient : UWRObject
 + (uint32_t)writeSingleIoAddressDefault:(uint64_t)capability;
++ (uint32_t)writeSingleIoAddress:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRMotoRos2StatusTelemetryClient : UWRObject
 + (uint32_t)decodeErrorInfoAndStatusDefault:(uint64_t)capability;
++ (uint32_t)decodeErrorInfoAndStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -135,6 +139,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_yaskawa_moto_ros2_servo_mode_client_start_trajectory_mode(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)startTrajectoryMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_yaskawa_client_t c = uwrosv2_yaskawa_client_init(0u, capability);
+    uwrosv2_yaskawa_moto_ros2_servo_mode_client_t sub = uwrosv2_yaskawa_moto_ros2_servo_mode_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_yaskawa_moto_ros2_traj_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_yaskawa_moto_ros2_servo_mode_client_start_trajectory_mode(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_yaskawa_moto_ros2_traj_mode_cmd_t s = uwrosv2_yaskawa_moto_ros2_traj_mode_cmd_sample(); uwrosv2_yaskawa_moto_ros2_traj_mode_cmd_t d;
     uint8_t w[24];
@@ -153,6 +166,15 @@
     uwrosv2_yaskawa_moto_ros2_joint_traj_pt_cmd_t rec = uwrosv2_yaskawa_moto_ros2_joint_traj_pt_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_yaskawa_moto_ros2_traj_queue_client_send_joint_trajectory_point(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)sendJointTrajectoryPoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_yaskawa_client_t c = uwrosv2_yaskawa_client_init(0u, capability);
+    uwrosv2_yaskawa_moto_ros2_traj_queue_client_t sub = uwrosv2_yaskawa_moto_ros2_traj_queue_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_yaskawa_moto_ros2_joint_traj_pt_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_yaskawa_moto_ros2_traj_queue_client_send_joint_trajectory_point(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_yaskawa_moto_ros2_joint_traj_pt_cmd_t s = uwrosv2_yaskawa_moto_ros2_joint_traj_pt_cmd_sample(); uwrosv2_yaskawa_moto_ros2_joint_traj_pt_cmd_t d;
@@ -173,6 +195,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_yaskawa_moto_ros2_io_register_client_write_single_io_address(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)writeSingleIoAddress:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_yaskawa_client_t c = uwrosv2_yaskawa_client_init(0u, capability);
+    uwrosv2_yaskawa_moto_ros2_io_register_client_t sub = uwrosv2_yaskawa_moto_ros2_io_register_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_yaskawa_moto_ros2_single_io_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_yaskawa_moto_ros2_io_register_client_write_single_io_address(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_yaskawa_moto_ros2_single_io_cmd_t s = uwrosv2_yaskawa_moto_ros2_single_io_cmd_sample(); uwrosv2_yaskawa_moto_ros2_single_io_cmd_t d;
     uint8_t w[24];
@@ -191,6 +222,15 @@
     uwrosv2_yaskawa_moto_ros2_controller_telemetry_t rec = uwrosv2_yaskawa_moto_ros2_controller_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_yaskawa_moto_ros2_status_telemetry_client_decode_error_info_and_status(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeErrorInfoAndStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_yaskawa_client_t c = uwrosv2_yaskawa_client_init(0u, capability);
+    uwrosv2_yaskawa_moto_ros2_status_telemetry_client_t sub = uwrosv2_yaskawa_moto_ros2_status_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_yaskawa_moto_ros2_controller_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_yaskawa_moto_ros2_status_telemetry_client_decode_error_info_and_status(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_yaskawa_moto_ros2_controller_telemetry_t s = uwrosv2_yaskawa_moto_ros2_controller_telemetry_sample(); uwrosv2_yaskawa_moto_ros2_controller_telemetry_t d;

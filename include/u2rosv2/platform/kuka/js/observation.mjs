@@ -22,7 +22,7 @@ export const T1 = 1;
 export const T2 = 2;
 export const AUT = 3;
 export const EXT = 4;
-export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 1, fields, reqs, positions); }
 
 /** Read cycle_time from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_cycle_time(data) {

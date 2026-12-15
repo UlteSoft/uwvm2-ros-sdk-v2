@@ -9,13 +9,13 @@ final class Robot {
     public const DEFAULT_PROFILE_ID = 1436092777;
     public const HAS_PROFILE = true;
     public const HAS_RT = false;
-    public const PROFILE_COUNT = 2;
-    public const WIRE_TYPE_COUNT = 1;
-    public const OFFICIAL_RECORD_COUNT = 16;
+    public const PROFILE_COUNT = 4;
+    public const WIRE_TYPE_COUNT = 6;
+    public const OFFICIAL_RECORD_COUNT = 21;
     public const OFFICIAL_CONSTANT_COUNT = 13;
-    public const ROUTE_COUNT = 6;
-    public const ROUTE_SAMPLE_COUNT = 6;
-    public const FEEDBACK_ROUTE_COUNT = 2;
+    public const ROUTE_COUNT = 17;
+    public const ROUTE_SAMPLE_COUNT = 12;
+    public const FEEDBACK_ROUTE_COUNT = 13;
     public const COMMAND_ROUTE_COUNT = 4;
     public const RT_OP_COUNT = 0;
     public const NATIVE_METHOD_COUNT = 16;
@@ -24,10 +24,11 @@ final class Robot {
         "ros2.feedback.submit", "ros2.feedback.take", "ros2.command.submit", "ros2.command.result"
     ];
     public const PROFILES = [
-        "PROFILE_HUMBLE_2_0_0" => 3154917560, "PROFILE_JAZZY_2_0_0" => 1436092777
+        "PROFILE_HUMBLE_2_0_0" => 3154917560, "PROFILE_JAZZY_2_0_0" => 1436092777, "PROFILE_KHI_ROS2_1_0_0" => 2383469745, "PROFILE_MELFA_ROS2_1_0_0" => 1090713434
     ];
     public const WIRE_TYPES = [
-        "WIRE_TYPE_BUILTIN_INTERFACES_DURATION" => 1
+        "WIRE_TYPE_BUILTIN_INTERFACES_DURATION" => 1, "WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT" => 391925530, "WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO" => 1673698667, "WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE" => 3875915072,
+        "WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE" => 3450438218, "WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE" => 1865653082
     ];
     public const OFFICIAL_CONSTANTS = [
         "CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_UNCONFIGURED" => 1, "CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_INACTIVE" => 2, "CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_ACTIVE" => 3, "CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_FINALIZED" => 4,
@@ -36,31 +37,43 @@ final class Robot {
         "CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ABORTED" => 6
     ];
     public const OFFICIAL_RECORDS = [
-        "builtin_interfaces/Duration", "builtin_interfaces/msg/Duration", "builtin_interfaces/msg/Time", "rcl_interfaces/msg/Parameter",
-        "rcl_interfaces/msg/ParameterValue", "rcl_interfaces/srv/SetParameters_Request", "rcl_interfaces/srv/SetParameters_Response", "lifecycle_msgs/msg/State",
-        "lifecycle_msgs/msg/Transition", "lifecycle_msgs/srv/ChangeState_Request", "lifecycle_msgs/srv/ChangeState_Response", "action_msgs/msg/GoalInfo",
-        "action_msgs/msg/GoalStatus", "action_msgs/srv/CancelGoal_Request", "action_msgs/srv/CancelGoal_Response", "unique_identifier_msgs/msg/UUID"
+        "builtin_interfaces/Duration", "khi_msgs/msg/ActualCurrent", "khi_msgs/msg/ErrorInfo", "melfa_msgs/msg/ControlMode",
+        "melfa_msgs/msg/ControllerType", "melfa_msgs/msg/GpioState", "builtin_interfaces/msg/Duration", "builtin_interfaces/msg/Time",
+        "rcl_interfaces/msg/Parameter", "rcl_interfaces/msg/ParameterValue", "rcl_interfaces/srv/SetParameters_Request", "rcl_interfaces/srv/SetParameters_Response",
+        "lifecycle_msgs/msg/State", "lifecycle_msgs/msg/Transition", "lifecycle_msgs/srv/ChangeState_Request", "lifecycle_msgs/srv/ChangeState_Response",
+        "action_msgs/msg/GoalInfo", "action_msgs/msg/GoalStatus", "action_msgs/srv/CancelGoal_Request", "action_msgs/srv/CancelGoal_Response",
+        "unique_identifier_msgs/msg/UUID"
     ];
     public const ROUTES = [
         "/ros2/read", "/ros2/read", "/ros2/publish", "/ros2/publish",
-        "/ros2/call", "/ros2/call"
+        "/ros2/call", "/ros2/call", "/khi_controller0/khi_publisher/actual_current", "/khi_controller0/khi_publisher/error_info",
+        "/gpio_controller/controller_type", "/gpio_controller/hand_io_state", "/gpio_controller/io_control_mode", "/gpio_controller/io_unit_state"
     ];
     public const RT_OPERATIONS = [
     ];
     public const ROUTE_ROLES = [
         "/ros2/read" => 'feedback',
+        "/khi_controller0/khi_publisher/actual_current" => 'feedback',
+        "/khi_controller0/khi_publisher/error_info" => 'feedback',
+        "/gpio_controller/controller_type" => 'feedback',
+        "/gpio_controller/hand_io_state" => 'feedback',
+        "/gpio_controller/io_control_mode" => 'feedback',
+        "/gpio_controller/io_unit_state" => 'feedback',
         "/ros2/publish" => 'command',
         "/ros2/call" => 'command',
     ];
     private const OFFICIAL_RECORD_SET = [
-        "builtin_interfaces/Duration" => true, "builtin_interfaces/msg/Duration" => true, "builtin_interfaces/msg/Time" => true, "rcl_interfaces/msg/Parameter" => true,
-        "rcl_interfaces/msg/ParameterValue" => true, "rcl_interfaces/srv/SetParameters_Request" => true, "rcl_interfaces/srv/SetParameters_Response" => true, "lifecycle_msgs/msg/State" => true,
-        "lifecycle_msgs/msg/Transition" => true, "lifecycle_msgs/srv/ChangeState_Request" => true, "lifecycle_msgs/srv/ChangeState_Response" => true, "action_msgs/msg/GoalInfo" => true,
-        "action_msgs/msg/GoalStatus" => true, "action_msgs/srv/CancelGoal_Request" => true, "action_msgs/srv/CancelGoal_Response" => true, "unique_identifier_msgs/msg/UUID" => true
+        "builtin_interfaces/Duration" => true, "khi_msgs/msg/ActualCurrent" => true, "khi_msgs/msg/ErrorInfo" => true, "melfa_msgs/msg/ControlMode" => true,
+        "melfa_msgs/msg/ControllerType" => true, "melfa_msgs/msg/GpioState" => true, "builtin_interfaces/msg/Duration" => true, "builtin_interfaces/msg/Time" => true,
+        "rcl_interfaces/msg/Parameter" => true, "rcl_interfaces/msg/ParameterValue" => true, "rcl_interfaces/srv/SetParameters_Request" => true, "rcl_interfaces/srv/SetParameters_Response" => true,
+        "lifecycle_msgs/msg/State" => true, "lifecycle_msgs/msg/Transition" => true, "lifecycle_msgs/srv/ChangeState_Request" => true, "lifecycle_msgs/srv/ChangeState_Response" => true,
+        "action_msgs/msg/GoalInfo" => true, "action_msgs/msg/GoalStatus" => true, "action_msgs/srv/CancelGoal_Request" => true, "action_msgs/srv/CancelGoal_Response" => true,
+        "unique_identifier_msgs/msg/UUID" => true
     ];
     private const ROUTE_SET = [
         "/ros2/read" => true, "/ros2/read" => true, "/ros2/publish" => true, "/ros2/publish" => true,
-        "/ros2/call" => true, "/ros2/call" => true
+        "/ros2/call" => true, "/ros2/call" => true, "/khi_controller0/khi_publisher/actual_current" => true, "/khi_controller0/khi_publisher/error_info" => true,
+        "/gpio_controller/controller_type" => true, "/gpio_controller/hand_io_state" => true, "/gpio_controller/io_control_mode" => true, "/gpio_controller/io_unit_state" => true
     ];
     public static function hasOfficialRecord(string $name): bool { return isset(self::OFFICIAL_RECORD_SET[$name]); }
     public static function hasRoute(string $endpoint): bool { return isset(self::ROUTE_SET[$endpoint]); }
@@ -113,23 +126,25 @@ final class Robot {
 
     public static function decodeObservation(array $data): ?array {
         $n = count($data);
-        $rec = [];
+        $rec = ["_wire" => $data];
         foreach (self::RECORD_FIELDS as $f) {
-            $b = Observation::projectBytes($data, $n, 1, $f["num"], $f["idx"]);
+            $b = Observation::projectBytes($data, $n, 1, $f["num"], $f["idx"], $loc);
             if ($b === null) return null;
             $rec[$f["name"]] = $b;
+            $rec["_positions"][$f["name"]] = $loc;
         }
         return $rec;
     }
 
     public static function encodeObservation(array $rec): ?array {
-        $out = self::SAMPLE_FRAME;
+        $out = $rec["_wire"] ?? self::SAMPLE_FRAME;
         foreach (self::RECORD_FIELDS as $f) {
             $n = $f["name"];
             if (!isset($rec[$n]) || !is_array($rec[$n]) || count($rec[$n]) !== $f["w"]) return null;
+            [$off, $big] = $rec["_positions"][$n] ?? [$f["off"], $f["big"]];
             for ($k = 0; $k < $f["w"]; ++$k) {
-                $si = $f["big"] ? ($f["w"] - 1 - $k) : $k;
-                $out[$f["off"] + $k] = ((int)$rec[$n][$si]) & 0xff;
+                $si = $big ? ($f["w"] - 1 - $k) : $k;
+                $out[$off + $k] = ((int)$rec[$n][$si]) & 0xff;
             }
         }
         return $out;

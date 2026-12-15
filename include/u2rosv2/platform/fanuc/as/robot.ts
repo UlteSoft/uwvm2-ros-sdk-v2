@@ -458,6 +458,7 @@ function obsValidUtf8(data: Uint8Array, start: i32, slen: i32, forbidNul: bool):
     return true;
 }
 
+let lastPosition: i32 = 0;
 export function projectBits(data: Uint8Array, fmt: i32, wanted: i32, index: i32): bool {
     const len = data.length;
     if (index < 0) return false;
@@ -529,6 +530,7 @@ export function projectBits(data: Uint8Array, fmt: i32, wanted: i32, index: i32)
         }
         if (j == wanted && index < count) {
             val = readWord(data, baseOff + index * fw, fw, big);
+            lastPosition = baseOff + index * fw;
             found = true;
         }
     }
@@ -540,6 +542,9 @@ export function projectBits(data: Uint8Array, fmt: i32, wanted: i32, index: i32)
 }
 
 export class ObservationRecord {
+    private wire: Uint8Array | null = null;
+    encodedSize(): i32 { const w = this.wire; return w ? w.length : SAMPLE_STATIC.length; }
+    private positions: StaticArray<i32> = new StaticArray<i32>(4);
     force_x: f32 = <f32>0.0;
     force_z: f32 = <f32>0.0;
     moment_z: f32 = <f32>0.0;
@@ -556,45 +561,78 @@ export class ObservationRecord {
 
     static decode(data: Uint8Array): ObservationRecord | null {
         const rec = new ObservationRecord();
+        data = data.slice();
+        rec.wire = data;
         if (!projectBits(data, 1, 0, 0)) return null;
+        rec.positions[0] = lastPosition;
         rec.force_x = reinterpret<f32>(<u32>lastProjectedBits);
         if (!projectBits(data, 1, 2, 0)) return null;
+        rec.positions[1] = lastPosition;
         rec.force_z = reinterpret<f32>(<u32>lastProjectedBits);
         if (!projectBits(data, 1, 5, 0)) return null;
+        rec.positions[2] = lastPosition;
         rec.moment_z = reinterpret<f32>(<u32>lastProjectedBits);
         if (!projectBits(data, 1, 6, 0)) return null;
+        rec.positions[3] = lastPosition;
         rec.fs_type = <u32>lastProjectedBits;
         return rec;
     }
 
     encode(out: Uint8Array): i32 {
-        if (out.length < SAMPLE_STATIC.length) return -1;
-        for (let i = 0; i < SAMPLE_STATIC.length; ++i) out[i] = unchecked(SAMPLE_STATIC[i]);
+        const frame = this.wire;
+        const size = this.encodedSize();
+        if (out.length < size) return -1;
+        if (frame) out.set(frame!);
+        else for (let i = 0; i < size; ++i) out[i] = unchecked(SAMPLE_STATIC[i]);
+        const at0 = frame ? this.positions[0] : 4;
         { const bw: u64 = <u64>reinterpret<u32>(this.force_x);
-          out[4] = <u8>((bw >> 0) & 0xff);
-          out[5] = <u8>((bw >> 8) & 0xff);
-          out[6] = <u8>((bw >> 16) & 0xff);
-          out[7] = <u8>((bw >> 24) & 0xff);
+          out[at0 + 0] = <u8>((bw >> 0) & 0xff);
+          out[at0 + 1] = <u8>((bw >> 8) & 0xff);
+          out[at0 + 2] = <u8>((bw >> 16) & 0xff);
+          out[at0 + 3] = <u8>((bw >> 24) & 0xff);
         }
+            if (frame && frame[1] == 0) {
+                for (let a = at0, b = at0 + 3; a < b; ++a, --b) {
+                    const tmp = out[a]; out[a] = out[b]; out[b] = tmp;
+                }
+            }
+        const at1 = frame ? this.positions[1] : 12;
         { const bw: u64 = <u64>reinterpret<u32>(this.force_z);
-          out[12] = <u8>((bw >> 0) & 0xff);
-          out[13] = <u8>((bw >> 8) & 0xff);
-          out[14] = <u8>((bw >> 16) & 0xff);
-          out[15] = <u8>((bw >> 24) & 0xff);
+          out[at1 + 0] = <u8>((bw >> 0) & 0xff);
+          out[at1 + 1] = <u8>((bw >> 8) & 0xff);
+          out[at1 + 2] = <u8>((bw >> 16) & 0xff);
+          out[at1 + 3] = <u8>((bw >> 24) & 0xff);
         }
+            if (frame && frame[1] == 0) {
+                for (let a = at1, b = at1 + 3; a < b; ++a, --b) {
+                    const tmp = out[a]; out[a] = out[b]; out[b] = tmp;
+                }
+            }
+        const at2 = frame ? this.positions[2] : 24;
         { const bw: u64 = <u64>reinterpret<u32>(this.moment_z);
-          out[24] = <u8>((bw >> 0) & 0xff);
-          out[25] = <u8>((bw >> 8) & 0xff);
-          out[26] = <u8>((bw >> 16) & 0xff);
-          out[27] = <u8>((bw >> 24) & 0xff);
+          out[at2 + 0] = <u8>((bw >> 0) & 0xff);
+          out[at2 + 1] = <u8>((bw >> 8) & 0xff);
+          out[at2 + 2] = <u8>((bw >> 16) & 0xff);
+          out[at2 + 3] = <u8>((bw >> 24) & 0xff);
         }
+            if (frame && frame[1] == 0) {
+                for (let a = at2, b = at2 + 3; a < b; ++a, --b) {
+                    const tmp = out[a]; out[a] = out[b]; out[b] = tmp;
+                }
+            }
+        const at3 = frame ? this.positions[3] : 28;
         { const bw: u64 = <u64>this.fs_type;
-          out[28] = <u8>((bw >> 0) & 0xff);
-          out[29] = <u8>((bw >> 8) & 0xff);
-          out[30] = <u8>((bw >> 16) & 0xff);
-          out[31] = <u8>((bw >> 24) & 0xff);
+          out[at3 + 0] = <u8>((bw >> 0) & 0xff);
+          out[at3 + 1] = <u8>((bw >> 8) & 0xff);
+          out[at3 + 2] = <u8>((bw >> 16) & 0xff);
+          out[at3 + 3] = <u8>((bw >> 24) & 0xff);
         }
-        return SAMPLE_STATIC.length;
+            if (frame && frame[1] == 0) {
+                for (let a = at3, b = at3 + 3; a < b; ++a, --b) {
+                    const tmp = out[a]; out[a] = out[b]; out[b] = tmp;
+                }
+            }
+        return size;
     }
 }
 
@@ -622,10 +660,17 @@ export class DriverEnvelope {
     }
 }
 
+export class IoResult {
+    status: u32;
+    written: i32;
+    constructor(status: u32, written: i32) { this.status = status; this.written = written; }
+}
+
 export class RobotClient {
     memoryIndex: u32;
     capability: u64;
     lastStatus: u32 = 0;
+    lastWritten: i32 = 0;
 
     constructor(memoryIndex: u32 = 0, capability: u64 = 0) {
         this.memoryIndex = memoryIndex;
@@ -645,68 +690,108 @@ export class RobotClient {
         const s = src.length > 0 ? src : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
         const sel: u64 = (<u64>typeId) | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0);
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }
         const st = rawEncode(sel, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>src.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return st == 0 ? this.lastWritten : -(<i32>st);
     }
 
     decodeWire(typeId: u32, rmwBuffer: bool, src: Uint8Array, dst: Uint8Array): i32 {
         const s = src.length > 0 ? src : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
         const sel: u64 = (<u64>typeId) | (rmwBuffer ? RMW_BUFFER_FLAG : 0);
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }
         const st = rawDecode(sel, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>src.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return st == 0 ? this.lastWritten : -(<i32>st);
+    }
+
+    feedbackSubmitIo(req: Uint8Array, dst: Uint8Array): IoResult {
+        const s = req.length > 0 ? req : _dummyBuf;
+        const d = dst.length > 0 ? dst : _dummyBuf;
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        const st = rawFeedbackSubmit(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
+        this.lastStatus = st;
+        this.lastWritten = this.readWritten(_wBuf8);
+        return new IoResult(st, this.lastWritten);
     }
 
     feedbackSubmit(req: Uint8Array, dst: Uint8Array): i32 {
+        const r = this.feedbackSubmitIo(req, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
+    }
+
+    feedbackTakeIo(req: Uint8Array, dst: Uint8Array): IoResult {
         const s = req.length > 0 ? req : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
-        const st = rawFeedbackSubmit(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        const st = rawFeedbackTake(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return new IoResult(st, this.lastWritten);
     }
 
     feedbackTake(req: Uint8Array, dst: Uint8Array): i32 {
+        const r = this.feedbackTakeIo(req, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
+    }
+
+    commandSubmitIo(req: Uint8Array, dst: Uint8Array): IoResult {
         const s = req.length > 0 ? req : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
-        const st = rawFeedbackTake(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        const st = rawCommandSubmit(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return new IoResult(st, this.lastWritten);
     }
 
     commandSubmit(req: Uint8Array, dst: Uint8Array): i32 {
+        const r = this.commandSubmitIo(req, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
+    }
+
+    commandResultIo(req: Uint8Array, dst: Uint8Array): IoResult {
         const s = req.length > 0 ? req : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
-        const st = rawCommandSubmit(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        const st = rawCommandResult(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return new IoResult(st, this.lastWritten);
     }
 
     commandResult(req: Uint8Array, dst: Uint8Array): i32 {
-        const s = req.length > 0 ? req : _dummyBuf;
-        const d = dst.length > 0 ? dst : _dummyBuf;
-        const st = rawCommandResult(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
-        this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        const r = this.commandResultIo(req, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 
     decodeObservation(data: Uint8Array): ObservationRecord | null { return ObservationRecord.decode(data); }
     encodeObservation(rec: ObservationRecord, out: Uint8Array): i32 { return rec.encode(out); }
-    submitCommandSeq(seq: u64, payload: Uint8Array, dst: Uint8Array): i32 {
+    submitCommandSeqIo(seq: u64, payload: Uint8Array, dst: Uint8Array): IoResult {
         const env = new Uint8Array(8 + payload.length);
         const n = DriverEnvelope.encodeCommand(seq, payload, env);
-        if (n <= 0) { this.lastStatus = 22; return -22; }
-        return this.commandSubmit(env, dst);
+        if (n <= 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        return this.commandSubmitIo(env, dst);
+    }
+    submitFeedbackSeqIo(seq: u64, payload: Uint8Array, dst: Uint8Array): IoResult {
+        const env = new Uint8Array(8 + payload.length);
+        const n = DriverEnvelope.encodeCommand(seq, payload, env);
+        if (n <= 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        return this.feedbackSubmitIo(env, dst);
+    }
+    submitCommandSeq(seq: u64, payload: Uint8Array, dst: Uint8Array): i32 {
+        const r = this.submitCommandSeqIo(seq, payload, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
     submitFeedbackSeq(seq: u64, payload: Uint8Array, dst: Uint8Array): i32 {
-        const env = new Uint8Array(8 + payload.length);
-        const n = DriverEnvelope.encodeCommand(seq, payload, env);
-        if (n <= 0) { this.lastStatus = 22; return -22; }
-        return this.feedbackSubmit(env, dst);
+        const r = this.submitFeedbackSeqIo(seq, payload, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
     encodeObservationWire(rec: ObservationRecord, typeId: u32, bigEndian: bool, dst: Uint8Array): i32 {
-        const raw = sampleFrame();
+        const raw = new Uint8Array(rec.encodedSize());
         const n = rec.encode(raw);
         if (n <= 0) { this.lastStatus = 22; return -22; }
         return this.encodeWire(typeId, bigEndian, raw, dst);
@@ -890,11 +975,15 @@ export class FanucRmiControllerClient {
     client: RobotClient;
     nextSeq: u64 = 1;
     constructor(client: RobotClient) { this.client = client; }
-    initializeRmiAndStartStream(cmd: FanucRmiModeCmd, dst: Uint8Array): i32 {
+    initializeRmiAndStartStreamIo(cmd: FanucRmiModeCmd, dst: Uint8Array): IoResult {
         const wire = new Uint8Array(24);
-        if (cmd.encode(wire) != 24) return -22;
+        if (cmd.encode(wire) != 24) return new IoResult(22, 0);
         const seq = this.nextSeq; this.nextSeq += 1;
-        return this.client.submitCommandSeq(seq, wire, dst);
+        return this.client.submitCommandSeqIo(seq, wire, dst);
+    }
+    initializeRmiAndStartStream(cmd: FanucRmiModeCmd, dst: Uint8Array): i32 {
+        const r = this.initializeRmiAndStartStreamIo(cmd, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 }
 
@@ -902,11 +991,15 @@ export class FanucStreamMotionClient {
     client: RobotClient;
     nextSeq: u64 = 1;
     constructor(client: RobotClient) { this.client = client; }
-    sendStreamJointCommand(cmd: FanucStreamJointCmd, dst: Uint8Array): i32 {
+    sendStreamJointCommandIo(cmd: FanucStreamJointCmd, dst: Uint8Array): IoResult {
         const wire = new Uint8Array(24);
-        if (cmd.encode(wire) != 24) return -22;
+        if (cmd.encode(wire) != 24) return new IoResult(22, 0);
         const seq = this.nextSeq; this.nextSeq += 1;
-        return this.client.submitCommandSeq(seq, wire, dst);
+        return this.client.submitCommandSeqIo(seq, wire, dst);
+    }
+    sendStreamJointCommand(cmd: FanucStreamJointCmd, dst: Uint8Array): i32 {
+        const r = this.sendStreamJointCommandIo(cmd, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 }
 
@@ -914,11 +1007,15 @@ export class FanucToolIoRegisterClient {
     client: RobotClient;
     nextSeq: u64 = 1;
     constructor(client: RobotClient) { this.client = client; }
-    writeRegisterOrDout(cmd: FanucToolIoRegCmd, dst: Uint8Array): i32 {
+    writeRegisterOrDoutIo(cmd: FanucToolIoRegCmd, dst: Uint8Array): IoResult {
         const wire = new Uint8Array(24);
-        if (cmd.encode(wire) != 24) return -22;
+        if (cmd.encode(wire) != 24) return new IoResult(22, 0);
         const seq = this.nextSeq; this.nextSeq += 1;
-        return this.client.submitCommandSeq(seq, wire, dst);
+        return this.client.submitCommandSeqIo(seq, wire, dst);
+    }
+    writeRegisterOrDout(cmd: FanucToolIoRegCmd, dst: Uint8Array): i32 {
+        const r = this.writeRegisterOrDoutIo(cmd, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 }
 
@@ -926,11 +1023,15 @@ export class FanucStreamStatusClient {
     client: RobotClient;
     nextSeq: u64 = 1;
     constructor(client: RobotClient) { this.client = client; }
-    readForceAndStreamStatus(cmd: FanucStreamStatusTelemetry, dst: Uint8Array): i32 {
+    readForceAndStreamStatusIo(cmd: FanucStreamStatusTelemetry, dst: Uint8Array): IoResult {
         const wire = new Uint8Array(24);
-        if (cmd.encode(wire) != 24) return -22;
+        if (cmd.encode(wire) != 24) return new IoResult(22, 0);
         const seq = this.nextSeq; this.nextSeq += 1;
-        return this.client.submitFeedbackSeq(seq, wire, dst);
+        return this.client.submitFeedbackSeqIo(seq, wire, dst);
+    }
+    readForceAndStreamStatus(cmd: FanucStreamStatusTelemetry, dst: Uint8Array): i32 {
+        const r = this.readForceAndStreamStatusIo(cmd, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 }
 

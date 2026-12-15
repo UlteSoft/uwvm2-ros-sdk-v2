@@ -15,7 +15,7 @@ const fields = [
     ["f64", 3, 0], // vel
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 2, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 2, fields, reqs, positions); }
 
 /** Read timestamp from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_timestamp(data) {

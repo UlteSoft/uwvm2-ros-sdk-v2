@@ -182,6 +182,13 @@ pub mod ffi {
 
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::append`].
+pub unsafe fn append_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::append(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke recording.append with an encoded request and caller-owned result storage in guest memory zero.
 pub fn append_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -192,6 +199,13 @@ pub fn append_record(cap: &crate::Capability, request: &[u8], output: &mut [u8])
             address(output.as_mut_ptr()), output.len() as u64, address(length.as_mut_ptr()))
     };
     finish(code, length, output.len())
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::checkpoint`].
+pub unsafe fn checkpoint_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::checkpoint(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
 }
 
 /// Invoke recording.checkpoint with an encoded request and caller-owned result storage in guest memory zero.
@@ -206,6 +220,13 @@ pub fn checkpoint_record(cap: &crate::Capability, request: &[u8], output: &mut [
     finish(code, length, output.len())
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::open`].
+pub unsafe fn open_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::open(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke recording.open with an encoded request and caller-owned result storage in guest memory zero.
 pub fn open_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};
@@ -216,6 +237,13 @@ pub fn open_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -
             address(output.as_mut_ptr()), output.len() as u64, address(length.as_mut_ptr()))
     };
     finish(code, length, output.len())
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::stop`].
+pub unsafe fn stop_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::stop(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
 }
 
 /// Invoke recording.stop with an encoded request and caller-owned result storage in guest memory zero.

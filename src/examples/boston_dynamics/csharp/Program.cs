@@ -51,7 +51,7 @@ internal static class Program {
         if (client.EncodeWire(4709267u, false, decSlice, wbuf, out ww) != 0u || !BytesEq(wbuf, ww, WsWire)) return 10;
         if (client.DecodeWire(4709267u, false, WsBad, gbuf, out gw) == 0u) return 11;
         if (DomainSpec.DomainDof != 12 || DomainSpec.DomainControlHz != 100 || DomainSpec.SPOT_LEASE_BODY != 1) return 12;
-        if (RobotClient.WireTypeCount != 1319 || RobotClient.OfficialRecordCount != 1319 || RobotClient.RouteCount != 599) return 13;
+        if (RobotClient.WireTypeCount != 1371 || RobotClient.OfficialRecordCount != 1319 || RobotClient.RouteCount != 866) return 13;
         if (RobotClient.HasOfficialRecord("__wros_nonexistent__") || RobotClient.HasRoute("/__wros_nonexistent__")) return 14;
         if (!RobotClient.HasOfficialRecord("bosdyn.api.AcquireDataRequest")) return 15;
         if (!RobotClient.HasRoute("/body_pose/feedback")) return 16;

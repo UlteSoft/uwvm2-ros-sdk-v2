@@ -3,6 +3,7 @@ package u2rosv2.platform.ubtech
 class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     private val inner = Robot.RobotClient(memoryIndex, capability)
     val lastStatus: Int get() = inner.lastStatus
+    val lastWritten: Int get() = inner.lastWritten
     val wireTypeCount: Int get() = Robot.WIRE_TYPE_COUNT
     val profileCount: Int get() = Robot.PROFILE_COUNT
     val officialRecordCount: Int get() = Robot.OFFICIAL_RECORD_COUNT
@@ -31,6 +32,22 @@ class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     fun profile(): Int = inner.profile()
     fun encodeWire(typeId: Int, bigEndian: Boolean, src: ByteArray, dst: ByteArray): Int = inner.encodeWire(typeId, bigEndian, src, dst)
     fun decodeWire(typeId: Int, rmwBuffer: Boolean, src: ByteArray, dst: ByteArray): Int = inner.decodeWire(typeId, rmwBuffer, src, dst)
+    fun encodeWireAt(selector: Long, request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawEncode(selector, memoryIndex, request, size, output, capacity, written)
+    fun decodeWireAt(selector: Long, request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawDecode(selector, memoryIndex, request, size, output, capacity, written)
+    fun feedbackSubmitAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawFeedbackSubmit(capability, memoryIndex, request, size, output, capacity, written)
+    fun feedbackTakeAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawFeedbackTake(capability, memoryIndex, request, size, output, capacity, written)
+    fun commandSubmitAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawCommandSubmit(capability, memoryIndex, request, size, output, capacity, written)
+    fun commandResultAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawCommandResult(capability, memoryIndex, request, size, output, capacity, written)
+    fun feedbackSubmitIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.feedbackSubmitIo(req, dst)
+    fun feedbackTakeIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.feedbackTakeIo(req, dst)
+    fun commandSubmitIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.commandSubmitIo(req, dst)
+    fun commandResultIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.commandResultIo(req, dst)
     fun feedbackSubmit(req: ByteArray, dst: ByteArray): Int = inner.feedbackSubmit(req, dst)
     fun feedbackTake(req: ByteArray, dst: ByteArray): Int = inner.feedbackTake(req, dst)
     fun commandSubmit(req: ByteArray, dst: ByteArray): Int = inner.commandSubmit(req, dst)
@@ -38,6 +55,8 @@ class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     fun sampleObservation(): Robot.ObservationRecord = Robot.ObservationRecord.sample()
     fun decodeObservation(data: ByteArray): Robot.ObservationRecord? = Robot.ObservationRecord.decode(data)
     fun encodeObservation(rec: Robot.ObservationRecord, out: ByteArray): Int = rec.encode(out)
+    fun submitCommandSeqIo(seq: Long, payload: ByteArray, dst: ByteArray): Robot.IoResult = inner.submitCommandSeqIo(seq, payload, dst)
+    fun submitFeedbackSeqIo(seq: Long, payload: ByteArray, dst: ByteArray): Robot.IoResult = inner.submitFeedbackSeqIo(seq, payload, dst)
     fun submitCommandSeq(seq: Long, payload: ByteArray, dst: ByteArray): Int = inner.submitCommandSeq(seq, payload, dst)
     fun submitFeedbackSeq(seq: Long, payload: ByteArray, dst: ByteArray): Int = inner.submitFeedbackSeq(seq, payload, dst)
     fun encodeObservationWire(rec: Robot.ObservationRecord, typeId: Int, bigEndian: Boolean, dst: ByteArray): Int = inner.encodeObservationWire(rec, typeId, bigEndian, dst)
@@ -58,23 +77,27 @@ class KotlinWalkerGaitLifecycleClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.WalkerGaitLifecycleClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun switchWalkerGaitModeIo(cmd: Robot.WalkerGaitModeCmd, dst: ByteArray): Robot.IoResult = inner.switchWalkerGaitModeIo(cmd, dst)
     fun switchWalkerGaitMode(cmd: Robot.WalkerGaitModeCmd, dst: ByteArray): Int = inner.switchWalkerGaitMode(cmd, dst)
 }
 class KotlinWalkerLimbMotionClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.WalkerLimbMotionClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun publishLimbJointTargetIo(cmd: Robot.WalkerLimbJointCmd, dst: ByteArray): Robot.IoResult = inner.publishLimbJointTargetIo(cmd, dst)
     fun publishLimbJointTarget(cmd: Robot.WalkerLimbJointCmd, dst: ByteArray): Int = inner.publishLimbJointTarget(cmd, dst)
 }
 class KotlinWalkerHandGraspClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.WalkerHandGraspClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun executeGraspCandidateIo(cmd: Robot.WalkerHandGraspCmd, dst: ByteArray): Robot.IoResult = inner.executeGraspCandidateIo(cmd, dst)
     fun executeGraspCandidate(cmd: Robot.WalkerHandGraspCmd, dst: ByteArray): Int = inner.executeGraspCandidate(cmd, dst)
 }
 class KotlinWalkerHumanoidTelemetryClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.WalkerHumanoidTelemetryClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun decodeWalkerTelemetryIo(cmd: Robot.WalkerHumanoidTelemetry, dst: ByteArray): Robot.IoResult = inner.decodeWalkerTelemetryIo(cmd, dst)
     fun decodeWalkerTelemetry(cmd: Robot.WalkerHumanoidTelemetry, dst: ByteArray): Int = inner.decodeWalkerTelemetry(cmd, dst)
 }

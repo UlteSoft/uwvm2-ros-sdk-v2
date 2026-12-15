@@ -1,15 +1,17 @@
 # `hello_robot` / `odin` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `hello_robot` (`hello_robot`)
 - **Vendor Domain SDK / Protocol**: `Hello Robot Stretch Body / Stretch ROS 2 SDK` (`Wacc P0 USB Binary + ROS2`, `5` DOF @ `100` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.hello_robot.v1` (`v512` / profile `2260725097`)
 - **Profiles**: `ai-client@0.3.3` (`2405034601`), `body4@2026.10.21` (`2835648073`), `body4@2026.10.21.2` (`3616106549`), `body4@2026.11.2` (`3286626025`), `body4@2026.5.12` (`3379923799`), `body4@2026.5.14` (`3346368561`) ...
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`120` registered wire types)
-- **Official API 100% Parity**: `120` official records, `103` official constants, `9280` routes, `0` RT ops, `168` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `120` official records, `103` official constants, `9280` routes, `0` RT ops, `168` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=31 nv=29 nu=8`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `Wacc_Protocol_P0.unpack_status` (fields: `ax` (`f32`), `az` (`f32`), `a0` (`i16`), `single_tap_count` (`u32`), `timestamp` (`u32`))

@@ -8,14 +8,14 @@ export const HAS_PROFILE = true;
 export const HAS_RT = false;
 export const BIG_ENDIAN_CDR_FLAG = 1n << 32n;
 export const RMW_BUFFER_FLAG = 1n << 33n;
-export const PROFILE_COUNT = 3;
-export const WIRE_TYPE_COUNT = 1319;
+export const PROFILE_COUNT = 5;
+export const WIRE_TYPE_COUNT = 1371;
 export const OFFICIAL_RECORD_COUNT = 1319;
 export const OFFICIAL_CONSTANT_COUNT = 14;
-export const ROUTE_COUNT = 599;
+export const ROUTE_COUNT = 866;
 export const ROUTE_SAMPLE_COUNT = 16;
 export const FEEDBACK_ROUTE_COUNT = 170;
-export const COMMAND_ROUTE_COUNT = 429;
+export const COMMAND_ROUTE_COUNT = 696;
 export const RT_OP_COUNT = 0;
 export const NATIVE_METHOD_COUNT = 16;
 
@@ -23,6 +23,8 @@ export const Profiles = Object.freeze({
     PROFILE_SPOT_ROS1_1_1_0: 1201739687,
     PROFILE_SPOT_ROS2_0_0_0: 3673518462,
     PROFILE_SPOT_SDK_5_0_1: 535878328,
+    PROFILE_SPOT_SDK_5_2_0: 3399640577,
+    PROFILE_ORBIT_API_1_0_0: 1837070837,
 });
 
 export const WireTypes = Object.freeze({
@@ -1345,6 +1347,58 @@ export const WireTypes = Object.freeze({
     WIRE_TYPE_BOSDYN_API_AUTOWALK_COMPILEAUTOWALKREQUEST: 4271426466,
     WIRE_TYPE_BOSDYN_API_AUTOWALK_FAILEDELEMENT: 4283712441,
     WIRE_TYPE_BOSDYN_API_SPOT_CHOREOGRAPHYINFO: 4289883709,
+    WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSRESPONSE: 55049279,
+    WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_HALTROBOT: 70589289,
+    WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_DAQPLUGINSIGNAL: 97976309,
+    WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSRESPONSE: 99897215,
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION: 273985958,
+    WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSREQUEST: 311281601,
+    WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE_FANINFORMATIONENTRY: 411394701,
+    WIRE_TYPE_BOSDYN_API_CAPTUREORDERING: 737962612,
+    WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES: 860100086,
+    WIRE_TYPE_BOSDYN_API_ADDHAZARDSRESPONSE: 867623301,
+    WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSREQUEST: 1142021428,
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LOADMISSIONPARAMETERSENTRY: 1173359018,
+    WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST_SNAPSHOTS: 1185878034,
+    WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSRESPONSE: 1421962648,
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEFAILUREPARAMETERSENTRY: 1517704288,
+    WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGRESPONSE: 1575376577,
+    WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION_CIRCLELIST: 1602543734,
+    WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORREQUEST: 1607330293,
+    WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES_TYPELIKELIHOODSENTRY: 1710053405,
+    WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST: 1912680193,
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_EXECUTORSETUPFAILUREPARAMETERSENTRY: 2026147812,
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEERRORPARAMETERSENTRY: 2068754276,
+    WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGREQUEST: 2113673747,
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LEASEUSEERRORPARAMETERSENTRY: 2230895431,
+    WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORRESPONSE: 2301012811,
+    WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_CONDITIONANDBEHAVIOR: 2354034932,
+    WIRE_TYPE_BOSDYN_API_FANINFORMATION: 2598938211,
+    WIRE_TYPE_BOSDYN_API_AUTOWALK_ACTION_EXECUTECHOREOGRAPHY_PROMPTPARAMS: 2713539186,
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PLAYMISSIONTIMEOUTPARAMETERSENTRY: 2969869449,
+    WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA_DATACAPTUREANDBLACKBOARDNAME: 3087038294,
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_DEFAULTPARAMETERSENTRY: 3115284551,
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEEXCEPTIONPARAMETERSENTRY: 3121008533,
+    WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_IMMEDIATEMOTORSOFF: 3185911952,
+    WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE: 3188664228,
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PAUSEMISSIONPARAMETERSENTRY: 3435618180,
+    WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT: 3483697770,
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_STOPMISSIONPARAMETERSENTRY: 3501635990,
+    WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION: 3573746136,
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_RESTARTMISSIONPARAMETERSENTRY: 3584246149,
+    WIRE_TYPE_BOSDYN_API_ADDHAZARDRESULT: 3624505588,
+    WIRE_TYPE_BOSDYN_API_GRAPH_NAV_EDGE_ANNOTATIONS_AUDIOVISUALSETTINGS: 3724761802,
+    WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_SYSTEMSHUTDOWNPARAMETERSENTRY: 3811033185,
+    WIRE_TYPE_BOSDYN_API_ADDHAZARDSREQUEST: 3903524351,
+    WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONREQUEST: 3982677768,
+    WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA: 4016126047,
+    WIRE_TYPE_WROS_ORBIT_V1_ROBOTREQUEST: 363698854,
+    WIRE_TYPE_WROS_ORBIT_V1_SITEWALK: 1441516017,
+    WIRE_TYPE_WROS_ORBIT_V1_ROBOT: 1479067729,
+    WIRE_TYPE_WROS_ORBIT_V1_LISTREQUEST: 2427319036,
+    WIRE_TYPE_WROS_ORBIT_V1_SITEWALKS: 3291363238,
+    WIRE_TYPE_WROS_ORBIT_V1_ROBOTS: 3929214342,
+    WIRE_TYPE_WROS_ORBIT_V1_PAGE: 3932335088,
 });
 
 export const OfficialConstants = Object.freeze({
@@ -1770,6 +1824,7 @@ export class AgpPage {
 export const SAMPLE_FRAME = new Uint8Array([0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xbf, 0x00, 0x00, 0xa0, 0x3f, 0x00, 0x00, 0x40, 0x3f]);
 const _OBS_REQS = [[0, 3], [0, 4], [0, 5]];
 
+const _originals = new WeakMap();
 export class ObservationRecord {
     constructor(init = {}) {
         this.x = init.x !== undefined ? init.x : Math.fround(-0.5);
@@ -1783,9 +1838,12 @@ export class ObservationRecord {
 
     static decode(data) {
         if (!(data instanceof Uint8Array)) return null;
-        const res = obs.projectBatchObs(data, _OBS_REQS);
+        data = Uint8Array.from(data);
+        const positions = [];
+        const res = obs.projectBatchObs(data, _OBS_REQS, positions);
         if (!res) return null;
         const rec = Object.create(ObservationRecord.prototype);
+        _originals.set(rec, {data, positions});
         rec.x = res[0];
         rec.y = res[1];
         rec.z = res[2];
@@ -1793,24 +1851,18 @@ export class ObservationRecord {
     }
 
     encode(out) {
-        if (!(out instanceof Uint8Array) || out.length < SAMPLE_FRAME.length) return -1;
-        out.set(SAMPLE_FRAME, 0);
-        _wView8.setFloat32(0, this.x, true);
-        out[12] = _wU8[0];
-        out[13] = _wU8[1];
-        out[14] = _wU8[2];
-        out[15] = _wU8[3];
-        _wView8.setFloat32(0, this.y, true);
-        out[16] = _wU8[0];
-        out[17] = _wU8[1];
-        out[18] = _wU8[2];
-        out[19] = _wU8[3];
-        _wView8.setFloat32(0, this.z, true);
-        out[20] = _wU8[0];
-        out[21] = _wU8[1];
-        out[22] = _wU8[2];
-        out[23] = _wU8[3];
-        return SAMPLE_FRAME.length;
+        const saved = _originals.get(this);
+        const wire = saved ? saved.data : SAMPLE_FRAME;
+        if (!(out instanceof Uint8Array) || out.length < wire.length) return -1;
+        out.set(wire);
+        const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
+        const [pos0, le0] = saved ? saved.positions[0] : [12, true];
+        view.setFloat32(pos0, this.x, le0);
+        const [pos1, le1] = saved ? saved.positions[1] : [16, true];
+        view.setFloat32(pos1, this.y, le1);
+        const [pos2, le2] = saved ? saved.positions[2] : [20, true];
+        view.setFloat32(pos2, this.z, le2);
+        return wire.length;
     }
 }
 
@@ -1837,7 +1889,17 @@ export class DriverEnvelope {
     }
 }
 
+const indexedOps = new Set(["boston_dynamics.wire.encode", "boston_dynamics.wire.decode", "boston_dynamics.feedback.submit", "boston_dynamics.feedback.take", "boston_dynamics.command.submit", "boston_dynamics.command.result"]);
+export function callRawAt(opName, key, memory, input, size, output, capacity, written) {
+    if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+    for (const x of [key, input, size, output, capacity, written])
+        if (typeof x !== 'bigint' || x < 0n || x > 0xffffffffffffffffn) return 22;
+    if (!indexedOps.has(opName) || typeof globalThis.wros.raw[opName] !== 'function') return 22;
+    return globalThis.wros.raw[opName](key, memory, input, size, output, capacity, written);
+}
+
 function callRawIo(opName, arg0, memoryIndex, src, dst) {
+    if (memoryIndex !== 0) return { status: 22, written: 0 };
     const sLen = src instanceof Uint8Array ? src.byteLength : 0;
     const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
     let sBuf = _dummyBuf1;
@@ -1853,7 +1915,8 @@ function callRawIo(opName, arg0, memoryIndex, src, dst) {
 
 export class RobotClient {
     constructor(memoryIndex = 0, capability = 0n) {
-        this.memoryIndex = memoryIndex >>> 0;
+        if (!Number.isInteger(memoryIndex) || memoryIndex < 0 || memoryIndex > 0xffffffff) throw new RangeError('memory index');
+        this.memoryIndex = memoryIndex;
         this.capability = BigInt(capability);
     }
 
@@ -1891,7 +1954,7 @@ export class RobotClient {
     }
     encodeObservationWire(rec, typeId, bigEndian, dst) {
         if (!rec) return { status: 22, written: 0 };
-        const raw = new Uint8Array(SAMPLE_FRAME.length);
+        const raw = new Uint8Array(_originals.get(rec)?.data.length ?? SAMPLE_FRAME.length);
         const n = rec.encode(raw);
         if (n <= 0) return { status: 22, written: 0 };
         return this.encodeWire(typeId, bigEndian, raw, dst);

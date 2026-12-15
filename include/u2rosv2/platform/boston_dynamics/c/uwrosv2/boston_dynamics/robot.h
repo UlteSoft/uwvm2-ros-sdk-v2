@@ -17,14 +17,14 @@ extern "C" {
 #define UWROSV2_BOSTON_DYNAMICS_HAS_RT 0
 #define UWROSV2_BOSTON_DYNAMICS_BIG_ENDIAN_CDR (UINT64_C(1) << 32)
 #define UWROSV2_BOSTON_DYNAMICS_RMW_BUFFER (UINT64_C(1) << 33)
-#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_COUNT 1319u
-#define UWROSV2_BOSTON_DYNAMICS_PROFILE_COUNT 3u
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_COUNT 1371u
+#define UWROSV2_BOSTON_DYNAMICS_PROFILE_COUNT 5u
 #define UWROSV2_BOSTON_DYNAMICS_OFFICIAL_RECORD_COUNT 1319u
 #define UWROSV2_BOSTON_DYNAMICS_OFFICIAL_CONSTANT_COUNT 14u
-#define UWROSV2_BOSTON_DYNAMICS_ROUTE_COUNT 599u
+#define UWROSV2_BOSTON_DYNAMICS_ROUTE_COUNT 866u
 #define UWROSV2_BOSTON_DYNAMICS_ROUTE_SAMPLE_COUNT 16u
 #define UWROSV2_BOSTON_DYNAMICS_FEEDBACK_ROUTE_COUNT 170u
-#define UWROSV2_BOSTON_DYNAMICS_COMMAND_ROUTE_COUNT 429u
+#define UWROSV2_BOSTON_DYNAMICS_COMMAND_ROUTE_COUNT 696u
 #define UWROSV2_BOSTON_DYNAMICS_RT_OP_COUNT 0u
 #define UWROSV2_BOSTON_DYNAMICS_NATIVE_METHOD_COUNT 16u
 #define UWROSV2_BOSTON_DYNAMICS_AGP_HEADER_LEN 24u
@@ -33,6 +33,8 @@ extern "C" {
 #define UWROSV2_BOSTON_DYNAMICS_PROFILE_SPOT_ROS1_1_1_0 UINT32_C(1201739687)
 #define UWROSV2_BOSTON_DYNAMICS_PROFILE_SPOT_ROS2_0_0_0 UINT32_C(3673518462)
 #define UWROSV2_BOSTON_DYNAMICS_PROFILE_SPOT_SDK_5_0_1 UINT32_C(535878328)
+#define UWROSV2_BOSTON_DYNAMICS_PROFILE_SPOT_SDK_5_2_0 UINT32_C(3399640577)
+#define UWROSV2_BOSTON_DYNAMICS_PROFILE_ORBIT_API_1_0_0 UINT32_C(1837070837)
 #define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_SPOT_CAM_GETVISIBLECAMERASREQUEST UINT32_C(4709267)
 #define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_PAGEINFO UINT32_C(12560181)
 #define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_SE2TRAJECTORYPOINT UINT32_C(14062561)
@@ -1352,6 +1354,58 @@ extern "C" {
 #define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_AUTOWALK_COMPILEAUTOWALKREQUEST UINT32_C(4271426466)
 #define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_AUTOWALK_FAILEDELEMENT UINT32_C(4283712441)
 #define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_SPOT_CHOREOGRAPHYINFO UINT32_C(4289883709)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSRESPONSE UINT32_C(55049279)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_HALTROBOT UINT32_C(70589289)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_DAQPLUGINSIGNAL UINT32_C(97976309)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSRESPONSE UINT32_C(99897215)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION UINT32_C(273985958)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSREQUEST UINT32_C(311281601)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE_FANINFORMATIONENTRY UINT32_C(411394701)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_CAPTUREORDERING UINT32_C(737962612)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES UINT32_C(860100086)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_ADDHAZARDSRESPONSE UINT32_C(867623301)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSREQUEST UINT32_C(1142021428)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LOADMISSIONPARAMETERSENTRY UINT32_C(1173359018)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST_SNAPSHOTS UINT32_C(1185878034)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSRESPONSE UINT32_C(1421962648)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEFAILUREPARAMETERSENTRY UINT32_C(1517704288)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGRESPONSE UINT32_C(1575376577)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION_CIRCLELIST UINT32_C(1602543734)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORREQUEST UINT32_C(1607330293)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES_TYPELIKELIHOODSENTRY UINT32_C(1710053405)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST UINT32_C(1912680193)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_EXECUTORSETUPFAILUREPARAMETERSENTRY UINT32_C(2026147812)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEERRORPARAMETERSENTRY UINT32_C(2068754276)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGREQUEST UINT32_C(2113673747)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LEASEUSEERRORPARAMETERSENTRY UINT32_C(2230895431)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORRESPONSE UINT32_C(2301012811)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_CONDITIONANDBEHAVIOR UINT32_C(2354034932)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_FANINFORMATION UINT32_C(2598938211)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_AUTOWALK_ACTION_EXECUTECHOREOGRAPHY_PROMPTPARAMS UINT32_C(2713539186)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PLAYMISSIONTIMEOUTPARAMETERSENTRY UINT32_C(2969869449)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA_DATACAPTUREANDBLACKBOARDNAME UINT32_C(3087038294)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_DEFAULTPARAMETERSENTRY UINT32_C(3115284551)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEEXCEPTIONPARAMETERSENTRY UINT32_C(3121008533)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_IMMEDIATEMOTORSOFF UINT32_C(3185911952)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE UINT32_C(3188664228)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PAUSEMISSIONPARAMETERSENTRY UINT32_C(3435618180)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT UINT32_C(3483697770)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_STOPMISSIONPARAMETERSENTRY UINT32_C(3501635990)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION UINT32_C(3573746136)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_RESTARTMISSIONPARAMETERSENTRY UINT32_C(3584246149)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_ADDHAZARDRESULT UINT32_C(3624505588)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_GRAPH_NAV_EDGE_ANNOTATIONS_AUDIOVISUALSETTINGS UINT32_C(3724761802)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_SYSTEMSHUTDOWNPARAMETERSENTRY UINT32_C(3811033185)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_ADDHAZARDSREQUEST UINT32_C(3903524351)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONREQUEST UINT32_C(3982677768)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA UINT32_C(4016126047)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_WROS_ORBIT_V1_ROBOTREQUEST UINT32_C(363698854)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_WROS_ORBIT_V1_SITEWALK UINT32_C(1441516017)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_WROS_ORBIT_V1_ROBOT UINT32_C(1479067729)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_WROS_ORBIT_V1_LISTREQUEST UINT32_C(2427319036)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_WROS_ORBIT_V1_SITEWALKS UINT32_C(3291363238)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_WROS_ORBIT_V1_ROBOTS UINT32_C(3929214342)
+#define UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_WROS_ORBIT_V1_PAGE UINT32_C(3932335088)
 #define UWROSV2_BOSTON_DYNAMICS_CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_ON INT32_C(2)
 #define UWROSV2_BOSTON_DYNAMICS_CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF INT32_C(1)
 #define UWROSV2_BOSTON_DYNAMICS_CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF_CUT_POWER INT32_C(3)
@@ -1394,71 +1448,91 @@ typedef struct {
     float x;
     float y;
     float z;
+    /* Own the validated frame, including fields outside the typed projection. */
+    uint8_t wire_bytes[2048];
+    size_t wire_size;
+    size_t wire_positions[3];
 } uwrosv2_boston_dynamics_observation_t;
 
+static inline void uwrosv2_boston_dynamics_observation_init(uwrosv2_boston_dynamics_observation_t *rec) {
+    memset(rec, 0, sizeof *rec);
+    rec->x = -0.5f;
+    rec->y = 1.25f;
+    rec->z = 0.75f;
+}
 static inline uwrosv2_boston_dynamics_observation_t uwrosv2_boston_dynamics_observation_sample(void) {
     uwrosv2_boston_dynamics_observation_t rec;
-    rec.x = -0.5f;
-    rec.y = 1.25f;
-    rec.z = 0.75f;
+    uwrosv2_boston_dynamics_observation_init(&rec);
     return rec;
 }
 
 static inline int uwrosv2_boston_dynamics_observation_decode(const uint8_t *data, size_t size, uwrosv2_boston_dynamics_observation_t *out) {
     if (!data || !out) return 0;
-    uwrosv2_boston_dynamics_observation_t tmp;
-    memset(&tmp, 0, sizeof(tmp));
+    if (size > sizeof out->wire_bytes) return 0;
+    size_t positions[3];
     static const uwrosv2_obs_reading_req reqs[] = {
         { (size_t)0u, (size_t)3u },
         { (size_t)0u, (size_t)4u },
         { (size_t)0u, (size_t)5u },
     };
     uint64_t bits[3];
-    if (!uwrosv2_obs_project_batch(data, size, 0u, uwrosv2_boston_dynamics_observation_layout, sizeof uwrosv2_boston_dynamics_observation_layout / sizeof uwrosv2_boston_dynamics_observation_layout[0], reqs, bits, sizeof reqs / sizeof reqs[0])) return 0;
-    { const uint32_t w_ = (uint32_t)bits[0]; memcpy(&tmp.x, &w_, sizeof w_); }
-    { const uint32_t w_ = (uint32_t)bits[1]; memcpy(&tmp.y, &w_, sizeof w_); }
-    { const uint32_t w_ = (uint32_t)bits[2]; memcpy(&tmp.z, &w_, sizeof w_); }
-    *out = tmp;
+    if (!uwrosv2_obs_project_batch_at(data, size, 0u, uwrosv2_boston_dynamics_observation_layout, sizeof uwrosv2_boston_dynamics_observation_layout / sizeof uwrosv2_boston_dynamics_observation_layout[0], reqs, bits, sizeof reqs / sizeof reqs[0], positions)) return 0;
+    /* Publish only after validation. The source may alias the previous record. */
+    memmove(out->wire_bytes, data, size);
+    memset(out->wire_bytes + size, 0, sizeof out->wire_bytes - size);
+    memcpy(out->wire_positions, positions, sizeof positions);
+    out->wire_size = size;
+    { const uint32_t w_ = (uint32_t)bits[0]; memcpy(&out->x, &w_, sizeof w_); }
+    { const uint32_t w_ = (uint32_t)bits[1]; memcpy(&out->y, &w_, sizeof w_); }
+    { const uint32_t w_ = (uint32_t)bits[2]; memcpy(&out->z, &w_, sizeof w_); }
     return 1;
 }
 
 static inline size_t uwrosv2_boston_dynamics_observation_encode(const uwrosv2_boston_dynamics_observation_t *rec, uint8_t *out, size_t capacity) {
-    if (!rec || !out || capacity < sizeof(uwrosv2_boston_dynamics_observation_template)) return 0u;
-    memcpy(out, uwrosv2_boston_dynamics_observation_template, sizeof(uwrosv2_boston_dynamics_observation_template));
+    if (!rec || !out) return 0u;
+    size_t n = rec->wire_size ? rec->wire_size : sizeof(uwrosv2_boston_dynamics_observation_template);
+    if (n > sizeof rec->wire_bytes || capacity < n) return 0u;
+    size_t at0 = rec->wire_size ? rec->wire_positions[0] : 12u;
+    if (at0 > n || 4u > n - at0) return 0u;
+    size_t at1 = rec->wire_size ? rec->wire_positions[1] : 16u;
+    if (at1 > n || 4u > n - at1) return 0u;
+    size_t at2 = rec->wire_size ? rec->wire_positions[2] : 20u;
+    if (at2 > n || 4u > n - at2) return 0u;
+    memmove(out, rec->wire_size ? rec->wire_bytes : uwrosv2_boston_dynamics_observation_template, n);
     {
         uint32_t _bits = 0; memcpy(&_bits, &(rec->x), 4);
         #if (defined(__clang__) || defined(__GNUC__)) && defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
-        memcpy(&(out[12]), &_bits, 4u);
+        memcpy(&(out[at0]), &_bits, 4u);
         #else
-        (&(out[12]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
-        (&(out[12]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
-        (&(out[12]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
-        (&(out[12]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
+        (&(out[at0]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
+        (&(out[at0]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
+        (&(out[at0]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
+        (&(out[at0]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
         #endif
     }
     {
         uint32_t _bits = 0; memcpy(&_bits, &(rec->y), 4);
         #if (defined(__clang__) || defined(__GNUC__)) && defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
-        memcpy(&(out[16]), &_bits, 4u);
+        memcpy(&(out[at1]), &_bits, 4u);
         #else
-        (&(out[16]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
-        (&(out[16]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
-        (&(out[16]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
-        (&(out[16]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
+        (&(out[at1]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
+        (&(out[at1]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
+        (&(out[at1]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
+        (&(out[at1]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
         #endif
     }
     {
         uint32_t _bits = 0; memcpy(&_bits, &(rec->z), 4);
         #if (defined(__clang__) || defined(__GNUC__)) && defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
-        memcpy(&(out[20]), &_bits, 4u);
+        memcpy(&(out[at2]), &_bits, 4u);
         #else
-        (&(out[20]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
-        (&(out[20]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
-        (&(out[20]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
-        (&(out[20]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
+        (&(out[at2]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
+        (&(out[at2]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
+        (&(out[at2]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
+        (&(out[at2]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
         #endif
     }
-    return sizeof(uwrosv2_boston_dynamics_observation_template);
+    return n;
 }
 
 /* Universal driver wire envelope: [8-byte LE sequence_u64 || payload_bytes] */
@@ -1487,7 +1561,7 @@ static inline int uwrosv2_boston_dynamics_driver_decode_feedback(const uint8_t *
     return 1;
 }
 
-/* Safe WasmMTE-preserving RobotClient wrappers */
+/* Pointer/slice overloads require memory zero. Use _at with offsets in the selected memory. */
 typedef struct { uint32_t memory_index; uint64_t capability; } uwrosv2_boston_dynamics_client_t;
 
 static inline uwrosv2_boston_dynamics_client_t uwrosv2_boston_dynamics_client_init(uint32_t memory_index, uint64_t capability) {
@@ -1497,6 +1571,36 @@ static inline uwrosv2_boston_dynamics_client_t uwrosv2_boston_dynamics_client_in
 static inline uint32_t uwrosv2_boston_dynamics_client_version(void) { return u2ros_boston_dynamics_version(); }
 static inline uint32_t uwrosv2_boston_dynamics_client_profile(void) { return u2ros_boston_dynamics_profile(); }
 
+static inline uint32_t uwrosv2_boston_dynamics_client_encode_wire_at(const uwrosv2_boston_dynamics_client_t *client, uint64_t selector, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_boston_dynamics_encode(selector, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_boston_dynamics_client_decode_wire_at(const uwrosv2_boston_dynamics_client_t *client, uint64_t selector, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_boston_dynamics_decode(selector, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_boston_dynamics_client_feedback_submit_at(const uwrosv2_boston_dynamics_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_boston_dynamics_feedback_submit(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_boston_dynamics_client_feedback_take_at(const uwrosv2_boston_dynamics_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_boston_dynamics_feedback_take(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_boston_dynamics_client_command_submit_at(const uwrosv2_boston_dynamics_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_boston_dynamics_command_submit(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_boston_dynamics_client_command_result_at(const uwrosv2_boston_dynamics_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_boston_dynamics_command_result(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
 static inline uint32_t uwrosv2_boston_dynamics_client_encode_wire(const uwrosv2_boston_dynamics_client_t *client, uint32_t type_id, int big_endian, const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
     if ((src_len && !src) || (dst_cap && !dst)) return UINT32_C(22);
     uint8_t dummy = 0u;
@@ -1505,7 +1609,8 @@ static inline uint32_t uwrosv2_boston_dynamics_client_encode_wire(const uwrosv2_
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
     uint64_t sel = (uint64_t)type_id | (big_endian ? UWROSV2_BOSTON_DYNAMICS_BIG_ENDIAN_CDR : UINT64_C(0));
-    return u2ros_boston_dynamics_encode(sel, client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_boston_dynamics_encode(sel, 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_boston_dynamics_client_decode_wire(const uwrosv2_boston_dynamics_client_t *client, uint32_t type_id, int rmw_buffer, const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -1516,7 +1621,8 @@ static inline uint32_t uwrosv2_boston_dynamics_client_decode_wire(const uwrosv2_
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
     uint64_t sel = (uint64_t)type_id | (rmw_buffer ? UWROSV2_BOSTON_DYNAMICS_RMW_BUFFER : UINT64_C(0));
-    return u2ros_boston_dynamics_decode(sel, client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_boston_dynamics_decode(sel, 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_boston_dynamics_client_feedback_submit(const uwrosv2_boston_dynamics_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -1526,7 +1632,8 @@ static inline uint32_t uwrosv2_boston_dynamics_client_feedback_submit(const uwro
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_boston_dynamics_feedback_submit(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_boston_dynamics_feedback_submit(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_boston_dynamics_client_feedback_take(const uwrosv2_boston_dynamics_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -1536,7 +1643,8 @@ static inline uint32_t uwrosv2_boston_dynamics_client_feedback_take(const uwrosv
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_boston_dynamics_feedback_take(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_boston_dynamics_feedback_take(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_boston_dynamics_client_command_submit(const uwrosv2_boston_dynamics_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -1546,7 +1654,8 @@ static inline uint32_t uwrosv2_boston_dynamics_client_command_submit(const uwros
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_boston_dynamics_command_submit(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_boston_dynamics_command_submit(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_boston_dynamics_client_command_result(const uwrosv2_boston_dynamics_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -1556,7 +1665,8 @@ static inline uint32_t uwrosv2_boston_dynamics_client_command_result(const uwros
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_boston_dynamics_command_result(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_boston_dynamics_command_result(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_boston_dynamics_client_submit_command_seq(const uwrosv2_boston_dynamics_client_t *client, uint64_t seq, const uint8_t *payload, size_t payload_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -1577,7 +1687,7 @@ static inline uint32_t uwrosv2_boston_dynamics_client_submit_feedback_seq(const 
 
 static inline uint32_t uwrosv2_boston_dynamics_client_encode_observation_wire(const uwrosv2_boston_dynamics_client_t *client, uint32_t type_id, int big_endian, const uwrosv2_boston_dynamics_observation_t *rec, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
     if (!rec) return 22u;
-    uint8_t raw[24];
+    uint8_t raw[2048];
     size_t rlen = uwrosv2_boston_dynamics_observation_encode(rec, raw, sizeof raw);
     if (rlen == 0u) return 22u;
     return uwrosv2_boston_dynamics_client_encode_wire(client, type_id, big_endian, raw, rlen, dst, dst_cap, written_out);

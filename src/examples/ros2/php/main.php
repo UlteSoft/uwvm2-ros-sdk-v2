@@ -20,7 +20,7 @@ $client = new Robot();
 if ($client->version() !== Robot::DEFAULT_VERSION) exit(6);
 if ($client->profile() !== Robot::DEFAULT_PROFILE_ID) exit(7);
 if (Robot::DOMAIN_DOF !== 8 || Robot::DOMAIN_CONTROL_HZ !== 500 || Robot::ROS2_LC_UNCONFIGURED !== 1) exit(6);
-if (Robot::WIRE_TYPE_COUNT !== 1 || Robot::OFFICIAL_RECORD_COUNT !== 16 || Robot::ROUTE_COUNT !== 6) exit(8);
+if (Robot::WIRE_TYPE_COUNT !== 6 || Robot::OFFICIAL_RECORD_COUNT !== 21 || Robot::ROUTE_COUNT !== 17) exit(8);
 if (Robot::hasOfficialRecord("__wros_nonexistent__") || Robot::hasRoute("/__wros_nonexistent__")) exit(9);
 if (!Robot::hasOfficialRecord("builtin_interfaces/Duration")) exit(10);
 if (!Robot::hasRoute("/ros2/read")) exit(11);

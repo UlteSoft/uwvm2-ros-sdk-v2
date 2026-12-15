@@ -50,7 +50,7 @@ func main() {
     if st != 0 || ww != len(wsWire) || !bytes.Equal(wbuf[:ww], wsWire) { panic("encode_wire") }
     if _, bst := client.DecodeWire(1, false, wsBad, gbuf); bst == 0 { panic("bad_wire accepted") }
     if robot.DomainDOF != 8 || robot.DomainControlHz != 500 || robot.ROS2_LC_UNCONFIGURED != 1 { panic("dom_meta") }
-    if robot.WireTypeCount != 1 || robot.OfficialRecordCount != 16 || robot.RouteCount != 6 { panic("parity") }
+    if robot.WireTypeCount != 6 || robot.OfficialRecordCount != 21 || robot.RouteCount != 17 { panic("parity") }
     if robot.HasOfficialRecord("__wros_nonexistent__") || robot.HasRoute("/__wros_nonexistent__") { panic("neg_lookup") }
     if !robot.HasOfficialRecord("builtin_interfaces/Duration") { panic("rec") }
     if !robot.HasRoute("/ros2/read") { panic("route") }

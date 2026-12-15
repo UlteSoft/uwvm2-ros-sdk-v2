@@ -8,20 +8,27 @@ const HasProfile* = true
 const HasRt* = false
 const BigEndianCdrFlag* = 1'u64 shl 32
 const RmwBufferFlag* = 1'u64 shl 33
-const WireTypeCount* = 1
-const ProfileCount* = 2
-const OfficialRecordCount* = 16
+const WireTypeCount* = 6
+const ProfileCount* = 4
+const OfficialRecordCount* = 21
 const OfficialConstantCount* = 13
-const RouteCount* = 6
-const RouteSampleCount* = 6
-const FeedbackRouteCount* = 2
+const RouteCount* = 17
+const RouteSampleCount* = 12
+const FeedbackRouteCount* = 13
 const CommandRouteCount* = 4
 const RtOpCount* = 0
 const NativeMethodCount* = 16
 
 const PROFILE_HUMBLE_2_0_0* = 3154917560'u32
 const PROFILE_JAZZY_2_0_0* = 1436092777'u32
+const PROFILE_KHI_ROS2_1_0_0* = 2383469745'u32
+const PROFILE_MELFA_ROS2_1_0_0* = 1090713434'u32
 const WIRE_TYPE_BUILTIN_INTERFACES_DURATION* = 1'u32
+const WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT* = 391925530'u32
+const WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO* = 1673698667'u32
+const WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE* = 3875915072'u32
+const WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE* = 3450438218'u32
+const WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE* = 1865653082'u32
 const CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_UNCONFIGURED* = 1'i32
 const CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_INACTIVE* = 2'i32
 const CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_ACTIVE* = 3'i32
@@ -37,13 +44,13 @@ const CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_UNKNOWN* = 0'i32
 const CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ABORTED* = 6'i32
 
 const OfficialRecordChunks = [
-  ",builtin_interfaces/Duration,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,",
+  ",builtin_interfaces/Duration,khi_msgs/msg/ActualCurrent,khi_msgs/msg/ErrorInfo,melfa_msgs/msg/ControlMode,melfa_msgs/msg/ControllerType,melfa_msgs/msg/GpioState,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,",
 ]
 const RouteChunks = [
-  ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,",
+  ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,",
 ]
 const FeedbackRouteChunks = [
-  ",/ros2/read,",
+  ",/ros2/read,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,",
 ]
 const CommandRouteChunks = [
   ",/ros2/publish,/ros2/call,",
@@ -141,6 +148,9 @@ proc rawCommandResult*(a0: uint64, a1: uint32, a2: uint64, a3: uint64, a4: uint6
 
 type
   ObservationRecord* = object
+    wire: array[15, byte]
+    positions: array[2, int]
+    wireSize: int
     sec*: int32
     nanosec*: uint32
   RobotClient* = object
@@ -152,28 +162,38 @@ proc sampleObservation*(): ObservationRecord =
   result.nanosec = uint32(300000000)
 
 proc decodeObservation*(data: openArray[byte], recOut: var ObservationRecord): bool =
+  if data.len > recOut.wire.len: return false
+  recOut.wireSize = data.len
+  for i in 0 ..< data.len: recOut.wire[i] = data[i]
   var v_sec: int32
-  if not read_sec(data, v_sec): return false
+  if not read_sec(data, v_sec, addr recOut.positions[0]): return false
   recOut.sec = v_sec
   var v_nanosec: uint32
-  if not read_nanosec(data, v_nanosec): return false
+  if not read_nanosec(data, v_nanosec, addr recOut.positions[1]): return false
   recOut.nanosec = v_nanosec
   return true
 
 proc encodeObservation*(rec: ObservationRecord, outBuf: var openArray[byte]): int =
-  if outBuf.len < sampleFrame.len: return 0
-  for i in 0 ..< sampleFrame.len: outBuf[i] = sampleFrame[i]
+  let size = if rec.wireSize == 0: sampleFrame.len else: rec.wireSize
+  if outBuf.len < size: return 0
+  for i in 0 ..< size: outBuf[i] = if rec.wireSize == 0: sampleFrame[i] else: rec.wire[i]
+  let at0 = if rec.wireSize == 0: 4 else: rec.positions[0]
   let u_sec = uint64(cast[uint32](rec.sec))
-  outBuf[4] = uint8((u_sec shr 0) and 0xff'u64)
-  outBuf[5] = uint8((u_sec shr 8) and 0xff'u64)
-  outBuf[6] = uint8((u_sec shr 16) and 0xff'u64)
-  outBuf[7] = uint8((u_sec shr 24) and 0xff'u64)
+  outBuf[at0 + 0] = uint8((u_sec shr 0) and 0xff'u64)
+  outBuf[at0 + 1] = uint8((u_sec shr 8) and 0xff'u64)
+  outBuf[at0 + 2] = uint8((u_sec shr 16) and 0xff'u64)
+  outBuf[at0 + 3] = uint8((u_sec shr 24) and 0xff'u64)
+  if outBuf[1] == 0:
+    for k in 0 ..< 2: swap(outBuf[at0+k], outBuf[at0+3-k])
+  let at1 = if rec.wireSize == 0: 8 else: rec.positions[1]
   let u_nanosec = uint64(rec.nanosec)
-  outBuf[8] = uint8((u_nanosec shr 0) and 0xff'u64)
-  outBuf[9] = uint8((u_nanosec shr 8) and 0xff'u64)
-  outBuf[10] = uint8((u_nanosec shr 16) and 0xff'u64)
-  outBuf[11] = uint8((u_nanosec shr 24) and 0xff'u64)
-  return sampleFrame.len
+  outBuf[at1 + 0] = uint8((u_nanosec shr 0) and 0xff'u64)
+  outBuf[at1 + 1] = uint8((u_nanosec shr 8) and 0xff'u64)
+  outBuf[at1 + 2] = uint8((u_nanosec shr 16) and 0xff'u64)
+  outBuf[at1 + 3] = uint8((u_nanosec shr 24) and 0xff'u64)
+  if outBuf[1] == 0:
+    for k in 0 ..< 2: swap(outBuf[at1+k], outBuf[at1+3-k])
+  return size
 
 proc driverEncodeCommand*(sequence: uint64, payload: openArray[byte], outBuf: var openArray[byte]): int =
   if outBuf.len < 8 or payload.len > outBuf.len - 8: return 0
@@ -202,6 +222,7 @@ proc encodeWire*(c: RobotClient, typeId: uint32, bigEndian: bool, src: openArray
   let sp = if src.len > 0: cast[uint64](unsafeAddr src[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
   let sel = uint64(typeId) or (if bigEndian: BigEndianCdrFlag else: 0'u64)
+  if c.memoryIndex != 0: return 22
   rawEncode(sel, c.memoryIndex, sp, uint64(src.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc decodeWire*(c: RobotClient, typeId: uint32, rmwBuffer: bool, src: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -210,6 +231,7 @@ proc decodeWire*(c: RobotClient, typeId: uint32, rmwBuffer: bool, src: openArray
   let sp = if src.len > 0: cast[uint64](unsafeAddr src[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
   let sel = uint64(typeId) or (if rmwBuffer: RmwBufferFlag else: 0'u64)
+  if c.memoryIndex != 0: return 22
   rawDecode(sel, c.memoryIndex, sp, uint64(src.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc feedbackSubmit*(c: RobotClient, req: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -217,6 +239,7 @@ proc feedbackSubmit*(c: RobotClient, req: openArray[byte], dst: var openArray[by
   writtenOut = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if c.memoryIndex != 0: return 22
   rawFeedbackSubmit(c.capability, c.memoryIndex, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc feedbackTake*(c: RobotClient, req: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -224,6 +247,7 @@ proc feedbackTake*(c: RobotClient, req: openArray[byte], dst: var openArray[byte
   writtenOut = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if c.memoryIndex != 0: return 22
   rawFeedbackTake(c.capability, c.memoryIndex, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc commandSubmit*(c: RobotClient, req: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -231,6 +255,7 @@ proc commandSubmit*(c: RobotClient, req: openArray[byte], dst: var openArray[byt
   writtenOut = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if c.memoryIndex != 0: return 22
   rawCommandSubmit(c.capability, c.memoryIndex, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc commandResult*(c: RobotClient, req: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -238,6 +263,7 @@ proc commandResult*(c: RobotClient, req: openArray[byte], dst: var openArray[byt
   writtenOut = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if c.memoryIndex != 0: return 22
   rawCommandResult(c.capability, c.memoryIndex, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))
 
 proc submitCommandSeq*(c: RobotClient, seq: uint64, payload: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =
@@ -258,7 +284,7 @@ proc submitFeedbackSeq*(c: RobotClient, seq: uint64, payload: openArray[byte], d
 
 proc encodeObservationWire*(c: RobotClient, rec: ObservationRecord, typeId: uint32, bigEndian: bool, dst: var openArray[byte], writtenOut: var uint64): uint32 =
   writtenOut = 0'u64
-  var raw: array[sampleFrame.len, byte]
+  var raw: array[15, byte]
   let n = encodeObservation(rec, raw)
   if n <= 0: return 22'u32
   c.encodeWire(typeId, bigEndian, raw[0 ..< n], dst, writtenOut)

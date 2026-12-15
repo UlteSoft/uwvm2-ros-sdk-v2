@@ -1,0 +1,36 @@
+with Interfaces.C;
+package Wros_State is
+   subtype Word is Interfaces.Unsigned_32;
+   type Bytes is array (Interfaces.C.size_t range <>) of Interfaces.C.unsigned_char with Convention => C;
+   Kind : constant Word := 0;
+   Count : constant Word := 1;
+   Position : constant Word := 2;
+   Velocity : constant Word := 3;
+   Effort : constant Word := 4;
+   Name_Length : constant Word := 5;
+   Name_Byte : constant Word := 6;
+   Frame_Length : constant Word := 7;
+   Frame_Byte : constant Word := 8;
+   Sec : constant Word := 9;
+   Nanosec : constant Word := 10;
+   Stamp_Low : constant Word := 11;
+   Stamp_High : constant Word := 12;
+   Time : constant Word := 13;
+   Error : constant Word := 14;
+   Battery_Charge : constant Word := 15;
+   Base_Translation : constant Word := 16;
+   Base_Orientation : constant Word := 17;
+   Base_Linear_Velocity : constant Word := 18;
+   Base_Angular_Velocity : constant Word := 19;
+   Imu_Orientation : constant Word := 20;
+   Imu_Angular_Velocity : constant Word := 21;
+   Imu_Linear_Acceleration : constant Word := 22;
+   Imu_Magnetic_Field : constant Word := 23;
+   Motor_Position : constant Word := 24;
+   Motor_Velocity : constant Word := 25;
+   Motor_Torque : constant Word := 26;
+   Joint_Position : constant Word := 27;
+   Joint_Velocity : constant Word := 28;
+   function Read (Data : Bytes; Profile, Field : Word; Index, Octet : Word := 0)
+      return Interfaces.C.double;
+end Wros_State;

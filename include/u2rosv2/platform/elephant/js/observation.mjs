@@ -7,7 +7,7 @@ const fields = [
     ["i8", 1, 0], // pin2
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 0, fields, reqs, positions); }
 
 /** Read status from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_status(data) {

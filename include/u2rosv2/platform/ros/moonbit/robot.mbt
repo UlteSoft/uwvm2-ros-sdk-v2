@@ -284,6 +284,13 @@ pub fn RosBridgeLifecycleClient::configure_bridge_direction(self : RosBridgeLife
     }
   }
 }
+pub fn RosBridgeLifecycleClient::configure_bridge_direction_submit(self : RosBridgeLifecycleClient, cmd : RosBridgeRouteModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.configure_bridge_direction(cmd) {
+    None => (22, [])
+    Some(req) => transport("ros.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct RosTf2TransformClient {
   mut next_seq : UInt64
@@ -297,6 +304,13 @@ pub fn RosTf2TransformClient::broadcast_transform_quaternion(self : RosTf2Transf
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn RosTf2TransformClient::broadcast_transform_quaternion_submit(self : RosTf2TransformClient, cmd : RosTf2TransformFrameCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.broadcast_transform_quaternion(cmd) {
+    None => (22, [])
+    Some(req) => transport("ros.command.submit", capability, memory_index, req)
   }
 }
 
@@ -314,6 +328,13 @@ pub fn RosRelayChannelClient::transcode_and_relay_topic(self : RosRelayChannelCl
     }
   }
 }
+pub fn RosRelayChannelClient::transcode_and_relay_topic_submit(self : RosRelayChannelClient, cmd : RosRelayTopicCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.transcode_and_relay_topic(cmd) {
+    None => (22, [])
+    Some(req) => transport("ros.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct RosBridgeTelemetryClient {
   mut next_seq : UInt64
@@ -327,6 +348,13 @@ pub fn RosBridgeTelemetryClient::decode_bridge_health(self : RosBridgeTelemetryC
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn RosBridgeTelemetryClient::decode_bridge_health_submit(self : RosBridgeTelemetryClient, cmd : RosBridgeTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_bridge_health(cmd) {
+    None => (22, [])
+    Some(req) => transport("ros.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -450,3 +478,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

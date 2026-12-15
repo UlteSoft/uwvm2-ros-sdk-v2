@@ -120,7 +120,9 @@
             (br_if $bad (i64.gt_u (local.get $saved) (i64.const 2147483647)))))
           (if (i32.and (local.get $wanted) (i64.lt_u (i64.extend_i32_u (local.get $index)) (local.get $count)))
             (then
-              (local.set $hit (i32.const 1))
+              ;; Zero denotes no match. Otherwise return one plus the body offset.
+              (local.set $hit (i32.add (i32.const 1)
+                (i32.add (i32.wrap_i64 (local.get $pos)) (i32.mul (local.get $index) (local.get $width)))))
               (local.set $value (call $obs_word (local.get $p)
                 (i64.add (local.get $pos) (i64.mul (i64.extend_i32_u (local.get $index)) (i64.extend_i32_u (local.get $width))))
                 (local.get $width) (local.get $big)))))

@@ -136,5 +136,10 @@ int __wrap_cl_boot(int argc, char **argv)
     args[2] = "-shell";
     args[3] = entry;
     memcpy(args + 4, argv + 1, (size_t)(argc - 1) * sizeof(*args));
-    return __real_cl_boot(argc + 3, args);
+    int result = __real_cl_boot(argc + 3, args);
+#ifdef WROS_ROBOT_STATE
+    extern void wros_ecl_register_session(void);
+    if (result) wros_ecl_register_session();
+#endif
+    return result;
 }

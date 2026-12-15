@@ -169,6 +169,9 @@ public final class Robot {
     }
 
     public static final class ObservationRecord {
+        private byte[] wire;
+        private int[] positions;
+        public int encodedSize() { return wire == null ? SAMPLE_FRAME_BYTES.length : wire.length; }
         public int fs_filetype;
         public int fs_flags;
         public long fs_rights_base;
@@ -188,8 +191,11 @@ public final class Robot {
         public static ObservationRecord decode(byte[] data) {
             if (data == null) return null;
             long[] bits = new long[4];
-            if (!Observation.projectBatch(data, data.length, 0, OBS_REQS_FLAT, bits)) return null;
+            data = data.clone();
+            int[] positions = new int[bits.length];
+            if (!Observation.projectBatch(data, data.length, 0, OBS_REQS_FLAT, bits, positions)) return null;
             ObservationRecord rec = new ObservationRecord();
+            rec.wire = data; rec.positions = positions;
             rec.fs_filetype = (int)(bits[0] & 0xffL);
             rec.fs_flags = (int)(bits[1] & 0xffffL);
             rec.fs_rights_base = bits[2];
@@ -198,34 +204,39 @@ public final class Robot {
         }
 
         public int encode(byte[] out) {
-            if (out == null || out.length < SAMPLE_FRAME_BYTES.length) return -1;
-            System.arraycopy(SAMPLE_FRAME_BYTES, 0, out, 0, SAMPLE_FRAME_BYTES.length);
-            out[0] = (byte)(this.fs_filetype & 0xff);
+            byte[] frame = wire == null ? SAMPLE_FRAME_BYTES : wire;
+            if (out == null || out.length < frame.length) return -1;
+            System.arraycopy(frame, 0, out, 0, frame.length);
+            int at0 = wire == null ? 0 : positions[0];
+            out[at0] = (byte)(this.fs_filetype & 0xff);
+            int at1 = wire == null ? 2 : positions[1];
             { long bw = ((long)this.fs_flags);
-              out[2] = (byte)((bw >>> 0) & 0xffL);
-              out[3] = (byte)((bw >>> 8) & 0xffL);
+              out[at1 + 0] = (byte)((bw >>> 0) & 0xffL);
+              out[at1 + 1] = (byte)((bw >>> 8) & 0xffL);
             }
+            int at2 = wire == null ? 8 : positions[2];
             { long bw = ((long)this.fs_rights_base);
-              out[8] = (byte)((bw >>> 0) & 0xffL);
-              out[9] = (byte)((bw >>> 8) & 0xffL);
-              out[10] = (byte)((bw >>> 16) & 0xffL);
-              out[11] = (byte)((bw >>> 24) & 0xffL);
-              out[12] = (byte)((bw >>> 32) & 0xffL);
-              out[13] = (byte)((bw >>> 40) & 0xffL);
-              out[14] = (byte)((bw >>> 48) & 0xffL);
-              out[15] = (byte)((bw >>> 56) & 0xffL);
+              out[at2 + 0] = (byte)((bw >>> 0) & 0xffL);
+              out[at2 + 1] = (byte)((bw >>> 8) & 0xffL);
+              out[at2 + 2] = (byte)((bw >>> 16) & 0xffL);
+              out[at2 + 3] = (byte)((bw >>> 24) & 0xffL);
+              out[at2 + 4] = (byte)((bw >>> 32) & 0xffL);
+              out[at2 + 5] = (byte)((bw >>> 40) & 0xffL);
+              out[at2 + 6] = (byte)((bw >>> 48) & 0xffL);
+              out[at2 + 7] = (byte)((bw >>> 56) & 0xffL);
             }
+            int at3 = wire == null ? 16 : positions[3];
             { long bw = ((long)this.fs_rights_inheriting);
-              out[16] = (byte)((bw >>> 0) & 0xffL);
-              out[17] = (byte)((bw >>> 8) & 0xffL);
-              out[18] = (byte)((bw >>> 16) & 0xffL);
-              out[19] = (byte)((bw >>> 24) & 0xffL);
-              out[20] = (byte)((bw >>> 32) & 0xffL);
-              out[21] = (byte)((bw >>> 40) & 0xffL);
-              out[22] = (byte)((bw >>> 48) & 0xffL);
-              out[23] = (byte)((bw >>> 56) & 0xffL);
+              out[at3 + 0] = (byte)((bw >>> 0) & 0xffL);
+              out[at3 + 1] = (byte)((bw >>> 8) & 0xffL);
+              out[at3 + 2] = (byte)((bw >>> 16) & 0xffL);
+              out[at3 + 3] = (byte)((bw >>> 24) & 0xffL);
+              out[at3 + 4] = (byte)((bw >>> 32) & 0xffL);
+              out[at3 + 5] = (byte)((bw >>> 40) & 0xffL);
+              out[at3 + 6] = (byte)((bw >>> 48) & 0xffL);
+              out[at3 + 7] = (byte)((bw >>> 56) & 0xffL);
             }
-            return SAMPLE_FRAME_BYTES.length;
+            return frame.length;
         }
     }
 
@@ -255,10 +266,17 @@ public final class Robot {
         }
     }
 
+    public static final class IoResult {
+        public final int status;
+        public final int written;
+        public IoResult(int status, int written) { this.status = status; this.written = written; }
+    }
+
     public static final class RobotClient {
         public final int memoryIndex;
         public final long capability;
         public int lastStatus;
+        public int lastWritten;
 
         public RobotClient(int memoryIndex, long capability) {
             this.memoryIndex = memoryIndex;
@@ -275,9 +293,11 @@ public final class Robot {
             long dLen = dst == null ? 0L : (long)dst.length;
             long[] written = new long[1];
             long sel = (((long)typeId) & 0xffffffffL) | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0L);
+            if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }
             int st = rawEncode(sel, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));
             this.lastStatus = st;
-            return st == 0 ? (int)written[0] : -st;
+            this.lastWritten = (int)written[0];
+            return st == 0 ? this.lastWritten : -st;
         }
 
         public int decodeWire(int typeId, boolean rmwBuffer, byte[] src, byte[] dst) {
@@ -287,72 +307,110 @@ public final class Robot {
             long dLen = dst == null ? 0L : (long)dst.length;
             long[] written = new long[1];
             long sel = (((long)typeId) & 0xffffffffL) | (rmwBuffer ? RMW_BUFFER_FLAG : 0L);
+            if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }
             int st = rawDecode(sel, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));
             this.lastStatus = st;
-            return st == 0 ? (int)written[0] : -st;
+            this.lastWritten = (int)written[0];
+            return st == 0 ? this.lastWritten : -st;
+        }
+
+        public IoResult feedbackSubmitIo(byte[] req, byte[] dst) {
+            byte[] s = (req != null && req.length > 0) ? req : new byte[1];
+            byte[] d = (dst != null && dst.length > 0) ? dst : new byte[1];
+            long sLen = req == null ? 0L : (long)req.length;
+            long dLen = dst == null ? 0L : (long)dst.length;
+            long[] written = new long[1];
+            if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+            int st = rawFeedbackSubmit(this.capability, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));
+            this.lastStatus = st;
+            this.lastWritten = (int)written[0];
+            return new IoResult(st, this.lastWritten);
         }
 
         public int feedbackSubmit(byte[] req, byte[] dst) {
+            IoResult r = feedbackSubmitIo(req, dst);
+            return r.status == 0 ? r.written : -r.status;
+        }
+
+        public IoResult feedbackTakeIo(byte[] req, byte[] dst) {
             byte[] s = (req != null && req.length > 0) ? req : new byte[1];
             byte[] d = (dst != null && dst.length > 0) ? dst : new byte[1];
             long sLen = req == null ? 0L : (long)req.length;
             long dLen = dst == null ? 0L : (long)dst.length;
             long[] written = new long[1];
-            int st = rawFeedbackSubmit(this.capability, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));
+            if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+            int st = rawFeedbackTake(this.capability, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));
             this.lastStatus = st;
-            return st == 0 ? (int)written[0] : -st;
+            this.lastWritten = (int)written[0];
+            return new IoResult(st, this.lastWritten);
         }
 
         public int feedbackTake(byte[] req, byte[] dst) {
+            IoResult r = feedbackTakeIo(req, dst);
+            return r.status == 0 ? r.written : -r.status;
+        }
+
+        public IoResult commandSubmitIo(byte[] req, byte[] dst) {
             byte[] s = (req != null && req.length > 0) ? req : new byte[1];
             byte[] d = (dst != null && dst.length > 0) ? dst : new byte[1];
             long sLen = req == null ? 0L : (long)req.length;
             long dLen = dst == null ? 0L : (long)dst.length;
             long[] written = new long[1];
-            int st = rawFeedbackTake(this.capability, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));
+            if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+            int st = rawCommandSubmit(this.capability, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));
             this.lastStatus = st;
-            return st == 0 ? (int)written[0] : -st;
+            this.lastWritten = (int)written[0];
+            return new IoResult(st, this.lastWritten);
         }
 
         public int commandSubmit(byte[] req, byte[] dst) {
+            IoResult r = commandSubmitIo(req, dst);
+            return r.status == 0 ? r.written : -r.status;
+        }
+
+        public IoResult commandResultIo(byte[] req, byte[] dst) {
             byte[] s = (req != null && req.length > 0) ? req : new byte[1];
             byte[] d = (dst != null && dst.length > 0) ? dst : new byte[1];
             long sLen = req == null ? 0L : (long)req.length;
             long dLen = dst == null ? 0L : (long)dst.length;
             long[] written = new long[1];
-            int st = rawCommandSubmit(this.capability, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));
+            if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+            int st = rawCommandResult(this.capability, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));
             this.lastStatus = st;
-            return st == 0 ? (int)written[0] : -st;
+            this.lastWritten = (int)written[0];
+            return new IoResult(st, this.lastWritten);
         }
 
         public int commandResult(byte[] req, byte[] dst) {
-            byte[] s = (req != null && req.length > 0) ? req : new byte[1];
-            byte[] d = (dst != null && dst.length > 0) ? dst : new byte[1];
-            long sLen = req == null ? 0L : (long)req.length;
-            long dLen = dst == null ? 0L : (long)dst.length;
-            long[] written = new long[1];
-            int st = rawCommandResult(this.capability, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));
-            this.lastStatus = st;
-            return st == 0 ? (int)written[0] : -st;
+            IoResult r = commandResultIo(req, dst);
+            return r.status == 0 ? r.written : -r.status;
         }
 
         public ObservationRecord decodeObservation(byte[] data) { return ObservationRecord.decode(data); }
         public int encodeObservation(ObservationRecord rec, byte[] out) { return rec.encode(out); }
-        public int submitCommandSeq(long seq, byte[] payload, byte[] dst) {
+        public IoResult submitCommandSeqIo(long seq, byte[] payload, byte[] dst) {
             int plen = payload == null ? 0 : payload.length;
             byte[] env = new byte[8 + plen];
             DriverEnvelope.encodeCommand(seq, payload, env);
-            return commandSubmit(env, dst);
+            return commandSubmitIo(env, dst);
+        }
+        public IoResult submitFeedbackSeqIo(long seq, byte[] payload, byte[] dst) {
+            int plen = payload == null ? 0 : payload.length;
+            byte[] env = new byte[8 + plen];
+            DriverEnvelope.encodeCommand(seq, payload, env);
+            return feedbackSubmitIo(env, dst);
+        }
+        public int submitCommandSeq(long seq, byte[] payload, byte[] dst) {
+            IoResult r = submitCommandSeqIo(seq, payload, dst);
+            return r.status == 0 ? r.written : -r.status;
         }
         public int submitFeedbackSeq(long seq, byte[] payload, byte[] dst) {
-            int plen = payload == null ? 0 : payload.length;
-            byte[] env = new byte[8 + plen];
-            DriverEnvelope.encodeCommand(seq, payload, env);
-            return feedbackSubmit(env, dst);
+            IoResult r = submitFeedbackSeqIo(seq, payload, dst);
+            return r.status == 0 ? r.written : -r.status;
         }
         public int encodeObservationWire(ObservationRecord rec, int typeId, boolean bigEndian, byte[] dst) {
             if (rec == null) { this.lastStatus = 22; return -22; }
-            byte[] raw = Robot.sampleFrame();
+            byte[] raw = new byte[rec.encodedSize()];
             int n = rec.encode(raw);
             if (n <= 0) { this.lastStatus = 22; return -22; }
             return encodeWire(typeId, bigEndian, raw, dst);
@@ -560,12 +618,16 @@ public final class Robot {
         public final RobotClient client;
         public long nextSeq = 1L;
         public WasiCapabilityGrantClient(RobotClient client) { this.client = client; }
-        public int verifyPreopenFdStat(WasiRightsModeCmd cmd, byte[] dst) {
-            if (this.client == null || cmd == null) return -22;
+        public IoResult verifyPreopenFdStatIo(WasiRightsModeCmd cmd, byte[] dst) {
+            if (this.client == null || cmd == null) return new IoResult(22, 0);
             byte[] wire = new byte[24];
-            if (cmd.encode(wire) != 24) return -22;
+            if (cmd.encode(wire) != 24) return new IoResult(22, 0);
             long seq = this.nextSeq++;
-            return this.client.submitCommandSeq(seq, wire, dst);
+            return this.client.submitCommandSeqIo(seq, wire, dst);
+        }
+        public int verifyPreopenFdStat(WasiRightsModeCmd cmd, byte[] dst) {
+            IoResult r = verifyPreopenFdStatIo(cmd, dst);
+            return r.status == 0 ? r.written : -r.status;
         }
     }
 
@@ -573,12 +635,16 @@ public final class Robot {
         public final RobotClient client;
         public long nextSeq = 1L;
         public WasiDescriptorIoClient(RobotClient client) { this.client = client; }
-        public int executeBoundedFdIo(WasiFdReadWriteCmd cmd, byte[] dst) {
-            if (this.client == null || cmd == null) return -22;
+        public IoResult executeBoundedFdIoIo(WasiFdReadWriteCmd cmd, byte[] dst) {
+            if (this.client == null || cmd == null) return new IoResult(22, 0);
             byte[] wire = new byte[24];
-            if (cmd.encode(wire) != 24) return -22;
+            if (cmd.encode(wire) != 24) return new IoResult(22, 0);
             long seq = this.nextSeq++;
-            return this.client.submitCommandSeq(seq, wire, dst);
+            return this.client.submitCommandSeqIo(seq, wire, dst);
+        }
+        public int executeBoundedFdIo(WasiFdReadWriteCmd cmd, byte[] dst) {
+            IoResult r = executeBoundedFdIoIo(cmd, dst);
+            return r.status == 0 ? r.written : -r.status;
         }
     }
 
@@ -586,12 +652,16 @@ public final class Robot {
         public final RobotClient client;
         public long nextSeq = 1L;
         public WasiClockPollClient(RobotClient client) { this.client = client; }
-        public int sampleClockAndPoll(WasiClockPollSubCmd cmd, byte[] dst) {
-            if (this.client == null || cmd == null) return -22;
+        public IoResult sampleClockAndPollIo(WasiClockPollSubCmd cmd, byte[] dst) {
+            if (this.client == null || cmd == null) return new IoResult(22, 0);
             byte[] wire = new byte[24];
-            if (cmd.encode(wire) != 24) return -22;
+            if (cmd.encode(wire) != 24) return new IoResult(22, 0);
             long seq = this.nextSeq++;
-            return this.client.submitCommandSeq(seq, wire, dst);
+            return this.client.submitCommandSeqIo(seq, wire, dst);
+        }
+        public int sampleClockAndPoll(WasiClockPollSubCmd cmd, byte[] dst) {
+            IoResult r = sampleClockAndPollIo(cmd, dst);
+            return r.status == 0 ? r.written : -r.status;
         }
     }
 
@@ -599,12 +669,16 @@ public final class Robot {
         public final RobotClient client;
         public long nextSeq = 1L;
         public WasiFdStatTelemetryClient(RobotClient client) { this.client = client; }
-        public int decodeFdStatStruct(WasiFdStatTelemetry cmd, byte[] dst) {
-            if (this.client == null || cmd == null) return -22;
+        public IoResult decodeFdStatStructIo(WasiFdStatTelemetry cmd, byte[] dst) {
+            if (this.client == null || cmd == null) return new IoResult(22, 0);
             byte[] wire = new byte[24];
-            if (cmd.encode(wire) != 24) return -22;
+            if (cmd.encode(wire) != 24) return new IoResult(22, 0);
             long seq = this.nextSeq++;
-            return this.client.submitFeedbackSeq(seq, wire, dst);
+            return this.client.submitFeedbackSeqIo(seq, wire, dst);
+        }
+        public int decodeFdStatStruct(WasiFdStatTelemetry cmd, byte[] dst) {
+            IoResult r = decodeFdStatStructIo(cmd, dst);
+            return r.status == 0 ? r.written : -r.status;
         }
     }
 

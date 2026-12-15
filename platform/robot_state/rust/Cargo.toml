@@ -1,0 +1,11 @@
+[package]
+name = "wros_robot"
+version = "1.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+uwrosv2 = { path = "../../../include/u2rosv2/universal/rust/uwrosv2" }

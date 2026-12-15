@@ -7,7 +7,7 @@ const fields = [
     ["f32", 3, 0], // acc
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 1, fields, reqs, positions); }
 
 /** Read rpy from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_rpy(data, index) {

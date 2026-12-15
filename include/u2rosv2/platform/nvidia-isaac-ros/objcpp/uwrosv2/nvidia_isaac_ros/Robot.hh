@@ -83,21 +83,25 @@
 
 @interface UWRNitrosGraphLifecycleClientCpp : UWRObject
 + (uint32_t)activateNitrosPipelineDefault:(uint64_t)capability;
++ (uint32_t)activateNitrosPipeline:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRVisualSlamTrackingClientCpp : UWRObject
 + (uint32_t)runVisualSlamResetDefault:(uint64_t)capability;
++ (uint32_t)runVisualSlamReset:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRNvbloxReconstructionClientCpp : UWRObject
 + (uint32_t)updateNvbloxEsdfSliceDefault:(uint64_t)capability;
++ (uint32_t)updateNvbloxEsdfSlice:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRNitrosPerfTelemetryClientCpp : UWRObject
 + (uint32_t)decodeTensorAndSlamMetricsDefault:(uint64_t)capability;
++ (uint32_t)decodeTensorAndSlamMetrics:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -117,6 +121,20 @@
     uwrosv2::nvidia_isaac_ros::NitrosGraphConfigCmd cmd = uwrosv2::nvidia_isaac_ros::NitrosGraphConfigCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.activate_nitros_pipeline(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)activateNitrosPipeline:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia_isaac_ros::RobotClient c(0u, capability);
+    uwrosv2::nvidia_isaac_ros::NitrosGraphConfigCmd cmd = uwrosv2::nvidia_isaac_ros::NitrosGraphConfigCmd::sample();
+    cmd.graph_state_req = f5[0];
+    cmd.zero_copy_gpu_bit = f5[1];
+    cmd.pool_slots_cnt = f5[2];
+    cmd.cuda_device_idx = f5[3];
+    cmd.fps_target_hz = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::nvidia_isaac_ros::NitrosGraphConfigCmd s = uwrosv2::nvidia_isaac_ros::NitrosGraphConfigCmd::sample();
@@ -138,6 +156,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.run_visual_slam_reset(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)runVisualSlamReset:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia_isaac_ros::RobotClient c(0u, capability);
+    uwrosv2::nvidia_isaac_ros::VisualSlamPoseQueryCmd cmd = uwrosv2::nvidia_isaac_ros::VisualSlamPoseQueryCmd::sample();
+    cmd.tracking_op_code = f5[0];
+    cmd.imu_fusion_bit = f5[1];
+    cmd.init_x_mm = f5[2];
+    cmd.init_y_mm = f5[3];
+    cmd.init_yaw_mrad = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::nvidia_isaac_ros::VisualSlamPoseQueryCmd s = uwrosv2::nvidia_isaac_ros::VisualSlamPoseQueryCmd::sample();
     uwrosv2::nvidia_isaac_ros::VisualSlamPoseQueryCmd d;
@@ -158,6 +190,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.update_nvblox_esdf_slice(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)updateNvbloxEsdfSlice:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia_isaac_ros::RobotClient c(0u, capability);
+    uwrosv2::nvidia_isaac_ros::NvbloxMeshSliceCmd cmd = uwrosv2::nvidia_isaac_ros::NvbloxMeshSliceCmd::sample();
+    cmd.esdf_slice_enable = f5[0];
+    cmd.voxel_size_mm = f5[1];
+    cmd.slice_height_mm = f5[2];
+    cmd.clear_radius_mm = f5[3];
+    cmd.mesh_rate_hz = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::nvidia_isaac_ros::NvbloxMeshSliceCmd s = uwrosv2::nvidia_isaac_ros::NvbloxMeshSliceCmd::sample();
     uwrosv2::nvidia_isaac_ros::NvbloxMeshSliceCmd d;
@@ -177,6 +223,20 @@
     uwrosv2::nvidia_isaac_ros::NitrosPerfTelemetry cmd = uwrosv2::nvidia_isaac_ros::NitrosPerfTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_tensor_and_slam_metrics(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeTensorAndSlamMetrics:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia_isaac_ros::RobotClient c(0u, capability);
+    uwrosv2::nvidia_isaac_ros::NitrosPerfTelemetry cmd = uwrosv2::nvidia_isaac_ros::NitrosPerfTelemetry::sample();
+    cmd.vslam_state_code = f5[0];
+    cmd.tracked_features = f5[1];
+    cmd.tensor_height_px = f5[2];
+    cmd.tensor_width_px = f5[3];
+    cmd.pipeline_lat_us = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::nvidia_isaac_ros::NitrosPerfTelemetry s = uwrosv2::nvidia_isaac_ros::NitrosPerfTelemetry::sample();

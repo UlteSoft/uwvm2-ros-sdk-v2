@@ -42,7 +42,7 @@ fun main() {
     if (ww != wsWire.size || !wbuf.copyOf(ww).contentEquals(wsWire)) error("encodeWire")
     if (client.decodeWire(4709267, false, wsBad, gbuf) >= 0) error("badWire")
     if (KotlinDomainSpec.dof != 12 || KotlinDomainSpec.controlHz != 100 || Robot.SPOT_LEASE_BODY != 1) error("dom_meta")
-    if (client.wireTypeCount != 1319 || client.officialRecordCount != 1319 || client.routeCount != 599) error("parity")
+    if (client.wireTypeCount != 1371 || client.officialRecordCount != 1319 || client.routeCount != 866) error("parity")
     if (client.hasOfficialRecord("__wros_nonexistent__") || client.hasRoute("/__wros_nonexistent__")) error("neg")
     if (!client.hasOfficialRecord("bosdyn.api.AcquireDataRequest")) error("rec")
     if (!client.hasRoute("/body_pose/feedback")) error("route")

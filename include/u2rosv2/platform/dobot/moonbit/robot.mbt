@@ -616,6 +616,13 @@ pub fn DobotDashboardClient::enable_and_clear_error(self : DobotDashboardClient,
     }
   }
 }
+pub fn DobotDashboardClient::enable_and_clear_error_submit(self : DobotDashboardClient, cmd : DobotDashboardModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.enable_and_clear_error(cmd) {
+    None => (22, [])
+    Some(req) => transport("dobot.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct DobotMotionMoveClient {
   mut next_seq : UInt64
@@ -629,6 +636,13 @@ pub fn DobotMotionMoveClient::send_mov_j_or_servo_j(self : DobotMotionMoveClient
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn DobotMotionMoveClient::send_mov_j_or_servo_j_submit(self : DobotMotionMoveClient, cmd : DobotMovJServoCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_mov_j_or_servo_j(cmd) {
+    None => (22, [])
+    Some(req) => transport("dobot.command.submit", capability, memory_index, req)
   }
 }
 
@@ -646,6 +660,13 @@ pub fn DobotToolIoGripperClient::set_tool_digital_output(self : DobotToolIoGripp
     }
   }
 }
+pub fn DobotToolIoGripperClient::set_tool_digital_output_submit(self : DobotToolIoGripperClient, cmd : DobotToolIoCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.set_tool_digital_output(cmd) {
+    None => (22, [])
+    Some(req) => transport("dobot.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct DobotRealtimeTelemetryClient {
   mut next_seq : UInt64
@@ -659,6 +680,13 @@ pub fn DobotRealtimeTelemetryClient::read_robot_status_packet(self : DobotRealti
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn DobotRealtimeTelemetryClient::read_robot_status_packet_submit(self : DobotRealtimeTelemetryClient, cmd : DobotRealtimeTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.read_robot_status_packet(cmd) {
+    None => (22, [])
+    Some(req) => transport("dobot.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -781,3 +809,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

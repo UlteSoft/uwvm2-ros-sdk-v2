@@ -56,6 +56,10 @@ uint32_t uwrosv2_raw_vm_describe(uint64_t cap, uint32_t memory, uint64_t request
 
 } // namespace raw
 
+UWROSV2_CPP_NODISCARD inline uint32_t describe_record_at(memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_vm_describe(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke vm.describe with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer describe_record(input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};

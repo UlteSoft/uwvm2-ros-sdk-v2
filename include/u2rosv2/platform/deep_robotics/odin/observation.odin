@@ -45,7 +45,7 @@ valid_utf8 :: proc(s: []u8, forbid_nul: bool) -> bool {
     return true
 }
 
-project :: proc(data: []u8, fmt: int, wanted: int, index: int) -> (u64, bool) {
+project :: proc(data: []u8, fmt: int, wanted: int, index: int, position: ^int = nil) -> (u64, bool) {
     if index < 0 do return 0, false
     cdr := (fmt == 1) || (fmt == 3 && len(data) != 32)
     big_e := (fmt == 2)
@@ -120,6 +120,7 @@ project :: proc(data: []u8, fmt: int, wanted: int, index: int) -> (u64, bool) {
         }
         if j == wanted && index < count {
             val = word(elems[index * f.w : (index + 1) * f.w], f.w, big_e)
+            if position != nil do position^ = prefix + off - len(elems) + index * f.w
             found = true
         }
     }
@@ -135,23 +136,23 @@ SAMPLE_FRAME := [?]u8{
     0x00, 0x00, 0xc0, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x18, 0x41
 }
-read_roll :: proc(data: []u8) -> (f32, bool) {
-    bits, ok := project(data, 1, 0, 0)
+read_roll :: proc(data: []u8, position: ^int = nil) -> (f32, bool) {
+    bits, ok := project(data, 1, 0, 0, position)
     if !ok do return {}, false
     return transmute(f32)u32(bits), true
 }
-read_yaw :: proc(data: []u8) -> (f32, bool) {
-    bits, ok := project(data, 1, 2, 0)
+read_yaw :: proc(data: []u8, position: ^int = nil) -> (f32, bool) {
+    bits, ok := project(data, 1, 2, 0, position)
     if !ok do return {}, false
     return transmute(f32)u32(bits), true
 }
-read_omega_z :: proc(data: []u8) -> (f32, bool) {
-    bits, ok := project(data, 1, 5, 0)
+read_omega_z :: proc(data: []u8, position: ^int = nil) -> (f32, bool) {
+    bits, ok := project(data, 1, 5, 0, position)
     if !ok do return {}, false
     return transmute(f32)u32(bits), true
 }
-read_acc_z :: proc(data: []u8) -> (f32, bool) {
-    bits, ok := project(data, 1, 8, 0)
+read_acc_z :: proc(data: []u8, position: ^int = nil) -> (f32, bool) {
+    bits, ok := project(data, 1, 8, 0, position)
     if !ok do return {}, false
     return transmute(f32)u32(bits), true
 }

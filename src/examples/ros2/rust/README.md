@@ -1,15 +1,17 @@
 # `ros2` / `rust` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `ros2` (`ros2`)
 - **Vendor Domain SDK / Protocol**: `ROS 2 Jazzy rclcpp / Lifecycle & QoS SDK` (`DDS XCDR1 + rclcpp`, `8` DOF @ `500` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.ros2.v1` (`v131072` / profile `1436092777`)
-- **Profiles**: `humble@2.0.0` (`3154917560`), `jazzy@2.0.0` (`1436092777`)
-- **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`1` registered wire types)
-- **Official API 100% Parity**: `16` official records, `13` official constants, `6` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Profiles**: `humble@2.0.0` (`3154917560`), `jazzy@2.0.0` (`1436092777`), `khi-ros2@1.0.0` (`2383469745`), `melfa-ros2@1.0.0` (`1090713434`)
+- **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`6` registered wire types)
+- **Interface inventory**: `21` official records, `13` official constants, `17` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=13 nv=13 nu=8`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `builtin_interfaces/Duration` (fields: `sec` (`i32`), `nanosec` (`u32`))

@@ -45,7 +45,7 @@ pub fn main() void {
     if (ww != ws_wire.len or !std.mem.eql(u8, wbuf[0..ww], &ws_wire)) @trap();
     if (client.decodeWire(1, false, &ws_bad, &gbuf)) |_| @trap() else |_| {}
     if (robot.domain_dof != 8 or robot.domain_control_hz != 500 or robot.domain_enums.ROS2_LC_UNCONFIGURED != 1) @trap();
-    if (robot.wire_type_count != 1 or robot.official_record_count != 16 or robot.route_count != 6) @trap();
+    if (robot.wire_type_count != 6 or robot.official_record_count != 21 or robot.route_count != 17) @trap();
     if (robot.hasOfficialRecord("__wros_nonexistent__") or robot.hasRoute("/__wros_nonexistent__")) @trap();
     if (!robot.hasOfficialRecord("builtin_interfaces/Duration")) @trap();
     if (!robot.hasRoute("/ros2/read")) @trap();

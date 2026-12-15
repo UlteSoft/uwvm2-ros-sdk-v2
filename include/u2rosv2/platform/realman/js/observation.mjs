@@ -6,7 +6,7 @@ const fields = [
     ["u8", 1, 0], // dof
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 1, fields, reqs, positions); }
 
 /** Read joint_error from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_joint_error(data, index) {

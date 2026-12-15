@@ -1,4 +1,5 @@
 """Render the QuickJS-backed raw ES modules and the matching TypeScript declarations."""
+from collections import Counter
 from pathlib import Path
 from language_contract import comment, domains
 
@@ -30,6 +31,7 @@ def _js_record_wrapper(domain: str, row: dict, raw_fn: str) -> tuple[str, str]:
     if name == "capability.open":
         return (
             "export function openRecord(alias, memory = 0) {\n"
+            "  if (memory !== 0) return { status: 22, capability: 0n };\n"
             "  let src;\n"
             "  if (typeof alias === 'string') {\n"
             "    if (_te) src = _te.encode(alias);\n"
@@ -63,6 +65,7 @@ def _js_record_wrapper(domain: str, row: dict, raw_fn: str) -> tuple[str, str]:
         )
     return (
         f"export function {member}Record(cap, memory, req, dst) {{\n"
+        "  if (memory !== 0) return { status: 22, written: 0 };\n"
         "  const sLen = req instanceof Uint8Array ? req.byteLength : 0;\n"
         "  const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;\n"
         "  let sBuf = _d1;\n"
@@ -81,6 +84,7 @@ def _js_record_wrapper(domain: str, row: dict, raw_fn: str) -> tuple[str, str]:
 def render(contract):
     files = {}
     groups = domains(contract)
+    public = {}
     for domain, rows in groups.items():
         js = [
             f"/** Raw and typed Uint8Array {domain.replace('_', ' ')} imports from {contract['module']}. */",
@@ -89,17 +93,27 @@ def render(contract):
             "const _h8 = new ArrayBuffer(8);",
             "const _hdv = new DataView(_h8);",
         ]
-        ts = js.copy()
+        # Scratch buffers belong to the JS implementation, never to a .d.ts.
+        ts = js[:1]
+        public[domain] = []
         for row in rows:
             name = "wr_" + row["name"].replace(".", "_")
             args = ", ".join(p["name"] for p in row["parameters"])
             types = ", ".join(f"{p['name']}: {'bigint' if p['type'] == 'i64' else 'number'}" for p in row["parameters"])
             doc = comment(row, style="typescript")
-            js.append(f'{comment(row, style="javascript")}\nexport function {name}({args}) {{\n  return globalThis.wros.raw["{row["name"]}"]({args});\n}}')
+            guard = ""
+            if any(p["name"] == "memory" for p in row["parameters"]):
+                guard = "  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;\n"
+                for p in row["parameters"]:
+                    if p["type"] == "i64":
+                        n = p["name"]
+                        guard += f"  if (typeof {n} !== 'bigint' || {n} < 0n || {n} > 0xffffffffffffffffn) return 22;\n"
+            js.append(f'{comment(row, style="javascript")}\nexport function {name}({args}) {{\n{guard}  return globalThis.wros.raw["{row["name"]}"]({args});\n}}')
             ts.append(f"{doc}\nexport declare function {name}({types}): number;")
             rec_js, rec_ts = _js_record_wrapper(domain, row, name)
             js.append(rec_js)
             ts.append(rec_ts)
+            public[domain].extend((name, rec_ts.split("function ", 1)[1].partition("(")[0]))
         files[PREFIX / "js/uwrosv2" / (domain + ".mjs")] = MARKER + "\n\n".join(js) + "\n"
         files[PREFIX / "typescript/uwrosv2" / (domain + ".d.ts")] = MARKER + "\n\n".join(ts) + "\n"
     for lang, suffix in (("js", ".mjs"), ("typescript", ".d.ts")):
@@ -111,6 +125,13 @@ def render(contract):
     exports = "\n".join(f'export * from "uwrosv2/{domain}";' for domain in (*groups, "memory", "status"))
     files[PREFIX / "js/uwrosv2.mjs"] = (MARKER + "/** Named raw operations and the original managed script API. */\n"
         + "const scene = globalThis.wros;\nexport {scene};\nexport default scene;\n" + exports + "\n")
+    # Star exports in JS omit ambiguous helpers such as readRecord. Mirror
+    # that behaviour explicitly in TypeScript. All wr_* names are unique.
+    usage = Counter(n for names in public.values() for n in names)
+    exports = "\n".join(
+        f'export {{ {", ".join(n for n in names if usage[n] == 1)} }} from "uwrosv2/{domain}";'
+        for domain, names in public.items()
+    ) + '\nexport * from "uwrosv2/memory";\nexport * from "uwrosv2/status";'
     files[PREFIX / "typescript/uwrosv2.d.ts"] = (MARKER + "/** Named raw operations and the original managed script API. */\n"
         + "declare const scene: typeof wros;\nexport {scene};\nexport default scene;\n" + exports + "\n")
     return files

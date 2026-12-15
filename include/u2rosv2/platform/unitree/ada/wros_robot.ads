@@ -36,6 +36,10 @@ package Wros_Robot is
      with Import, Convention => C, External_Name => "wros_plat_version";
    function Profile return Interfaces.Unsigned_32
      with Import, Convention => C, External_Name => "wros_plat_profile";
+   function Recode_Observation (Src : System.Address; N : Interfaces.C.size_t;
+      Dst : System.Address; Cap : Interfaces.C.size_t; Reading : Interfaces.C.int;
+      Bits : Interfaces.Unsigned_64) return Interfaces.C.size_t
+     with Import, Convention => C, External_Name => "wros_plat_recode_observation";
    function Verify_Robot_Client return Interfaces.C.int
      with Import, Convention => C, External_Name => "wros_plat_verify_robot";
    function Verify_Agp return Interfaces.C.int
@@ -133,4 +137,22 @@ package Wros_Robot is
    -- Subsystem UnitreeBmsTelemetryClient (Unitree_Bms_Telemetry_Client): unitree_go::msg::BmsState / SportModeState
    function Unitree_Bms_Telemetry_Client_Decode_Bms_And_Sport_State (Cap : Interfaces.Unsigned_64; Seq : Interfaces.Unsigned_64; F5 : System.Address; Dst : System.Address; Dcap : Interfaces.C.size_t; Wr : System.Address) return Interfaces.Unsigned_32
      with Import, Convention => C, External_Name => "wros_plat_unitree_bms_telemetry_client_decode_bms_and_sport_state";
+   function wros_plat_encode_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_encode_at";
+   function wros_plat_decode_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_decode_at";
+   function wros_plat_feedback_submit_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_feedback_submit_at";
+   function wros_plat_feedback_take_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_feedback_take_at";
+   function wros_plat_command_submit_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_command_submit_at";
+   function wros_plat_command_result_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_command_result_at";
 end Wros_Robot;

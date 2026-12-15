@@ -337,6 +337,13 @@ pub fn BoosterLocoModeClient::change_locomotion_mode(self : BoosterLocoModeClien
     }
   }
 }
+pub fn BoosterLocoModeClient::change_locomotion_mode_submit(self : BoosterLocoModeClient, cmd : BoosterLocoModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.change_locomotion_mode(cmd) {
+    None => (22, [])
+    Some(req) => transport("booster.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct BoosterLowMotorClient {
   mut next_seq : UInt64
@@ -350,6 +357,13 @@ pub fn BoosterLowMotorClient::publish_low_level_motor_cmd(self : BoosterLowMotor
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn BoosterLowMotorClient::publish_low_level_motor_cmd_submit(self : BoosterLowMotorClient, cmd : BoosterLowMotorCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.publish_low_level_motor_cmd(cmd) {
+    None => (22, [])
+    Some(req) => transport("booster.command.submit", capability, memory_index, req)
   }
 }
 
@@ -367,6 +381,13 @@ pub fn BoosterHeadHandAuxClient::rotate_head_and_control_hand(self : BoosterHead
     }
   }
 }
+pub fn BoosterHeadHandAuxClient::rotate_head_and_control_hand_submit(self : BoosterHeadHandAuxClient, cmd : BoosterHeadHandAuxCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.rotate_head_and_control_hand(cmd) {
+    None => (22, [])
+    Some(req) => transport("booster.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct BoosterDiagTelemetryClient {
   mut next_seq : UInt64
@@ -380,6 +401,13 @@ pub fn BoosterDiagTelemetryClient::decode_imu_and_motor_diag(self : BoosterDiagT
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn BoosterDiagTelemetryClient::decode_imu_and_motor_diag_submit(self : BoosterDiagTelemetryClient, cmd : BoosterDiagTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_imu_and_motor_diag(cmd) {
+    None => (22, [])
+    Some(req) => transport("booster.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -502,3 +530,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

@@ -1,15 +1,17 @@
 # `franka` / `go` WROS SDK Example
 
-Preserves the vendor-specific guest implementation while providing normative Xmake (`set_wros_*()`) and PEP 8 Python (`build.py`) build scripts alongside complete official-grade SDK wrappers.
+Preserves the vendor-specific guest implementation while providing normative Xmake (`set_wros_*()`) and PEP 8 Python (`build.py`) build scripts for this binding.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `franka` (`franka`)
 - **Vendor Domain SDK / Protocol**: `Franka Robotics libfranka + franka_ros2` (`FCI UDP 1kHz + ROS2 XCDR1 + RT Host Validation`, `7` DOF @ `1000` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.franka.v1` (`v198145` / profile `2696821091`)
 - **Profiles**: `libfranka@0.1.0` (`3150428748`), `libfranka@0.10.0` (`2160523800`), `libfranka@0.11.0` (`1738811519`), `libfranka@0.12.0` (`2860076366`), `libfranka@0.12.1` (`2876853985`), `libfranka@0.13.0` (`290828853`) ...
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`172` registered wire types)
-- **Official API 100% Parity**: `200` official records, `89` official constants, `13431` routes, `14` RT ops, `64` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `200` official records, `89` official constants, `13431` routes, `14` RT ops, `64` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=9 nv=9 nu=8`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `enabled (rt.compute / rt.validate)`
 - **Observation Message**: `franka_msgs/Elbow` (fields: `position` (`f64`), `desired_position` (`f64`), `commanded_position` (`f64`), `commanded_velocity` (`f64`), `commanded_acceleration` (`f64`))

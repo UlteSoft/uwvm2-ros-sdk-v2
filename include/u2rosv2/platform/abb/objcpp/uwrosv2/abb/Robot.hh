@@ -80,21 +80,25 @@
 
 @interface UWRAbbRwsStateMachineClientCpp : UWRObject
 + (uint32_t)setAutoMotorsAndRapidDefault:(uint64_t)capability;
++ (uint32_t)setAutoMotorsAndRapid:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRAbbEgmGuidanceClientCpp : UWRObject
 + (uint32_t)sendEgmJointReferenceDefault:(uint64_t)capability;
++ (uint32_t)sendEgmJointReference:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRAbbRapidIoClientCpp : UWRObject
 + (uint32_t)writeSignalAndSymbolDefault:(uint64_t)capability;
++ (uint32_t)writeSignalAndSymbol:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRAbbControllerMonitorClientCpp : UWRObject
 + (uint32_t)monitorControllerStateDefault:(uint64_t)capability;
++ (uint32_t)monitorControllerState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -114,6 +118,20 @@
     uwrosv2::abb::AbbRwsStateCmd cmd = uwrosv2::abb::AbbRwsStateCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_auto_motors_and_rapid(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)setAutoMotorsAndRapid:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::abb::RobotClient c(0u, capability);
+    uwrosv2::abb::AbbRwsStateCmd cmd = uwrosv2::abb::AbbRwsStateCmd::sample();
+    cmd.op_mode_code = f5[0];
+    cmd.motors_state = f5[1];
+    cmd.rapid_exec_flag = f5[2];
+    cmd.sm_addin_state = f5[3];
+    cmd.mech_unit_idx = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::abb::AbbRwsStateCmd s = uwrosv2::abb::AbbRwsStateCmd::sample();
@@ -135,6 +153,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_egm_joint_reference(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendEgmJointReference:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::abb::RobotClient c(0u, capability);
+    uwrosv2::abb::AbbEgmJointCmd cmd = uwrosv2::abb::AbbEgmJointCmd::sample();
+    cmd.egm_channel_idx = f5[0];
+    cmd.axis_index = f5[1];
+    cmd.joint_target_mdeg = f5[2];
+    cmd.speed_ref_mdeg_s = f5[3];
+    cmd.cond_min_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::abb::AbbEgmJointCmd s = uwrosv2::abb::AbbEgmJointCmd::sample();
     uwrosv2::abb::AbbEgmJointCmd d;
@@ -155,6 +187,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.write_signal_and_symbol(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)writeSignalAndSymbol:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::abb::RobotClient c(0u, capability);
+    uwrosv2::abb::AbbRapidIoCmd cmd = uwrosv2::abb::AbbRapidIoCmd::sample();
+    cmd.signal_port_idx = f5[0];
+    cmd.digital_out_val = f5[1];
+    cmd.analog_mv_out = f5[2];
+    cmd.rapid_task_idx = f5[3];
+    cmd.symbol_tag_id = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::abb::AbbRapidIoCmd s = uwrosv2::abb::AbbRapidIoCmd::sample();
     uwrosv2::abb::AbbRapidIoCmd d;
@@ -174,6 +220,20 @@
     uwrosv2::abb::AbbEgmControllerTelemetry cmd = uwrosv2::abb::AbbEgmControllerTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.monitor_controller_state(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)monitorControllerState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::abb::RobotClient c(0u, capability);
+    uwrosv2::abb::AbbEgmControllerTelemetry cmd = uwrosv2::abb::AbbEgmControllerTelemetry::sample();
+    cmd.ctrl_mode_code = f5[0];
+    cmd.egm_util_pct = f5[1];
+    cmd.axis_pos_mdeg = f5[2];
+    cmd.axis_vel_mdeg_s = f5[3];
+    cmd.motors_on_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::abb::AbbEgmControllerTelemetry s = uwrosv2::abb::AbbEgmControllerTelemetry::sample();

@@ -62,7 +62,7 @@ def recipe_sources():
                for file in sorted(NETWORK.rglob("*")) if file.is_file()}}
 
 
-def build(sdk, target, eh, threads, mte, work, output, jobs, wasm_opt=None):
+def build(sdk, target, eh, threads, mte, work, output, jobs, wasm_opt=None, *, robot_state=False):
     sys.path[:0] = [str(HERE), str(sdk / "install")]
     import bundle
     from compiler import compiler_environment, make_command
@@ -142,6 +142,8 @@ def build(sdk, target, eh, threads, mte, work, output, jobs, wasm_opt=None):
         index = index.replace("[file join $dir @PKG_LIB_FILE@]", "{}").replace("@PACKAGE_NAME@", "thread")
         (extension_dir / "pkgIndex.tcl").write_text(index)
     stdlib = bundle.library_files(library_root)
+    if robot_state:
+        cc.append("-DWROS_ROBOT_STATE")
     for source in (["entry", "volume", "threads"] if threads else ["entry", "volume"]):
         obj = work / (source + ".o")
         invoke([*cc, *opt, *flags, "-I" + str(SOURCE / "generic"), "-c", HERE / (source + ".c"), "-o", obj])
@@ -182,6 +184,10 @@ def build(sdk, target, eh, threads, mte, work, output, jobs, wasm_opt=None):
     if layouts != [(profile.address_bits, profile.adm_bits, profile.mte, 16)] or "_start" not in exports:
         raise ValueError(f"Tcl command does not match the selected memory type: {layouts}")
     allowed = {("env", "memory"), ("wasi", "thread-spawn")} if threads else set()
+    if robot_state:
+        import runpy
+        contract = HERE.parents[2] / "platform/robot_state/runtime_imports.py"
+        allowed.update(runpy.run_path(str(contract))["session_imports"](imports))
     for entry in imports:
         if (entry["module"], entry["name"]) not in allowed and (
                 entry["module"] != "wasi_snapshot_preview1" or entry["name"].startswith("sock_")):
@@ -216,6 +222,8 @@ def main():
     p.add_argument("--target", default="wasm64_adm16")
     for flag, value in (("eh", True), ("mte", None), ("threads", False)):
         p.add_argument("--" + flag, action=argparse.BooleanOptionalAction, default=value)
+    p.add_argument("--robot-state", action="store_true",
+                   help="link the read-only Guest session with its seven ROS imports")
     args = p.parse_args()
     if args.jobs < 1:
         p.error("--jobs must be positive")
@@ -223,7 +231,8 @@ def main():
     base.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="tcl-", dir=base) as directory:
         result = build(args.sdk.resolve(), args.target, args.eh, args.threads, args.mte,
-                       Path(directory), args.output.resolve(), args.jobs, args.wasm_opt.resolve() if args.wasm_opt else None)
+                       Path(directory), args.output.resolve(), args.jobs, args.wasm_opt.resolve() if args.wasm_opt else None,
+                       robot_state=args.robot_state)
     encoded = json.dumps(result, sort_keys=True) + "\n"
     if args.receipt:
         args.receipt.parent.mkdir(parents=True, exist_ok=True)

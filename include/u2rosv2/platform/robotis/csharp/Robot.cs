@@ -3,6 +3,9 @@ using System.Runtime.InteropServices;
 
 namespace UwRosV2.Platform {
     public sealed class ObservationRecord {
+        private byte[] wire;
+        public int EncodedSize => wire?.Length ?? Observation.SampleFrame().Length;
+        private readonly int[] positions = new int[4];
         public byte Bumper;
         public int LeftEncoder;
         public int RightEncoder;
@@ -20,32 +23,37 @@ namespace UwRosV2.Platform {
         public static ObservationRecord Decode(byte[] data) {
             if (data == null) return null;
             ObservationRecord rec = new ObservationRecord();
+            rec.wire = data = (byte[])data.Clone();
             ulong bits;
-            if (!Observation.Project(data, data.Length, 0, 4, 0, out bits)) return null;
+            if (!Observation.ProjectAt(data, data.Length, 0, 4, 0, out bits, out rec.positions[0])) return null;
             rec.Bumper = unchecked((byte)bits);
-            if (!Observation.Project(data, data.Length, 0, 11, 0, out bits)) return null;
+            if (!Observation.ProjectAt(data, data.Length, 0, 11, 0, out bits, out rec.positions[1])) return null;
             rec.LeftEncoder = unchecked((int)(uint)bits);
-            if (!Observation.Project(data, data.Length, 0, 12, 0, out bits)) return null;
+            if (!Observation.ProjectAt(data, data.Length, 0, 12, 0, out bits, out rec.positions[2])) return null;
             rec.RightEncoder = unchecked((int)(uint)bits);
-            if (!Observation.Project(data, data.Length, 0, 13, 0, out bits)) return null;
+            if (!Observation.ProjectAt(data, data.Length, 0, 13, 0, out bits, out rec.positions[3])) return null;
             rec.Battery = BitConverter.ToSingle(BitConverter.GetBytes(unchecked((uint)bits)), 0);
             return rec;
         }
 
         public int Encode(byte[] dst) {
-            byte[] baseFrame = Observation.SampleFrame();
+            byte[] baseFrame = wire ?? Observation.SampleFrame();
             if (dst == null || dst.Length < baseFrame.Length) return -1;
             Array.Copy(baseFrame, 0, dst, 0, baseFrame.Length);
-            dst[21] = unchecked((byte)this.Bumper);
+            int at0 = wire == null ? 21 : positions[0];
+            dst[at0] = unchecked((byte)this.Bumper);
+            int at1 = wire == null ? 37 : positions[1];
             { byte[] fb = BitConverter.GetBytes(this.LeftEncoder);
               if (!BitConverter.IsLittleEndian) Array.Reverse(fb);
-              Array.Copy(fb, 0, dst, 37, 4); }
+              Array.Copy(fb, 0, dst, at1, 4); }
+            int at2 = wire == null ? 41 : positions[2];
             { byte[] fb = BitConverter.GetBytes(this.RightEncoder);
               if (!BitConverter.IsLittleEndian) Array.Reverse(fb);
-              Array.Copy(fb, 0, dst, 41, 4); }
+              Array.Copy(fb, 0, dst, at2, 4); }
+            int at3 = wire == null ? 45 : positions[3];
             { byte[] fb = BitConverter.GetBytes(this.Battery);
               if (!BitConverter.IsLittleEndian) Array.Reverse(fb);
-              Array.Copy(fb, 0, dst, 45, 4); }
+              Array.Copy(fb, 0, dst, at3, 4); }
             return baseFrame.Length;
         }
     }
@@ -160,21 +168,21 @@ namespace UwRosV2.Platform {
         }
 
         [DllImport("wros_platform", EntryPoint = "wros_plat_robotis_version")]
-        private static extern uint RawVersion();
+        public static extern uint RawVersion();
         [DllImport("wros_platform", EntryPoint = "wros_plat_robotis_profile")]
-        private static extern uint RawProfile();
+        public static extern uint RawProfile();
         [DllImport("wros_platform", EntryPoint = "wros_plat_robotis_wire_decode")]
-        private static extern uint RawDecode(ulong typeId, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);
+        public static extern uint RawDecode(ulong typeId, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_robotis_wire_encode")]
-        private static extern uint RawEncode(ulong sel, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);
+        public static extern uint RawEncode(ulong sel, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_robotis_feedback_submit")]
-        private static extern uint RawFeedbackSubmit(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
+        public static extern uint RawFeedbackSubmit(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_robotis_feedback_take")]
-        private static extern uint RawFeedbackTake(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
+        public static extern uint RawFeedbackTake(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_robotis_command_submit")]
-        private static extern uint RawCommandSubmit(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
+        public static extern uint RawCommandSubmit(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
         [DllImport("wros_platform", EntryPoint = "wros_plat_robotis_command_result")]
-        private static extern uint RawCommandResult(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
+        public static extern uint RawCommandResult(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);
 
         public readonly uint MemoryIndex;
         public readonly ulong Capability;
@@ -191,6 +199,7 @@ namespace UwRosV2.Platform {
 
         private uint InvokeIo(ulong arg0, byte[] src, byte[] dst, out int writtenOut, NativeCall fn) {
             writtenOut = 0;
+            if (this.MemoryIndex != 0) return 22u;
             int sLen = src == null ? 0 : src.Length;
             int dLen = dst == null ? 0 : dst.Length;
             IntPtr sPtr = Marshal.AllocHGlobal(Math.Max(1, sLen));
@@ -205,7 +214,7 @@ namespace UwRosV2.Platform {
                 uint st = fn(arg0, this.MemoryIndex, sAddr, (ulong)sLen, dAddr, (ulong)dLen, wAddr);
                 int got = (int)Marshal.ReadInt64(wPtr);
                 writtenOut = got;
-                if (st == 0u && got > 0 && dst != null) Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen));
+                if (got > 0 && dst != null) Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen));
                 return st;
             } finally {
                 Marshal.FreeHGlobal(wPtr);
@@ -242,7 +251,7 @@ namespace UwRosV2.Platform {
         public uint EncodeObservationWire(ObservationRecord rec, uint typeId, bool bigEndian, byte[] dst, out int written) {
             written = 0;
             if (rec == null) return 22u;
-            byte[] raw = Observation.SampleFrame();
+            byte[] raw = new byte[rec.EncodedSize];
             int n = rec.Encode(raw);
             if (n <= 0) return 22u;
             return EncodeWire(typeId, bigEndian, raw, dst, out written);

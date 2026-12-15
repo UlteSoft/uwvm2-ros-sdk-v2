@@ -124,6 +124,20 @@ pub mod ffi {
 
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::open`].
+pub unsafe fn open_at(memory: u32, offset: u64, size: u64, output: u64) -> u32 {
+    unsafe { ffi::open(memory, offset, size, output) }
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::revoke`].
+pub unsafe fn revoke_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::revoke(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke capability.revoke with an encoded request and caller-owned result storage in guest memory zero.
 pub fn revoke_record(cap: &crate::Capability, request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};

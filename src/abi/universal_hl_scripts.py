@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from indexed_scripts import indexed_script
+
 BASE = Path("include/u2rosv2/universal")
 
 
@@ -754,6 +756,7 @@ M._SCHEMA_SET = {{ {", ".join(f"[{s!r}]=true" for s in summary["schemas"])} }}
 M.DOMAIN_OPS = {{ {dom_ops_lua} }}
 M.SCHEMA_FIELD_COUNTS = {{ {sch_cnt_lua} }}
 M.domains = {{}}
+{indexed_script("lua", summary)}
 function M.set_carrier(fn) M._carrier = fn end
 function M.call_record(op, cap, req)
     if M._carrier then return M._carrier(op, cap or 0, req or "") end
@@ -920,7 +923,7 @@ def _emit_cl(summary: dict, existing: str) -> str:
 (defpackage :uwrosv2-universal
   (:use :cl)
   (:export :*domain-count* :*operation-count* :*status-count* :*schema-count*
-           :*domain-ops* :*schema-field-counts* :set-carrier :call-record
+           :*domain-ops* :*schema-field-counts* :set-carrier :call-record :set-indexed-carrier :call-raw-at
            :domain-op-count :domain-operations :schema-field-count
            :has-domain-p :has-operation-p :has-schema-p
            :f64-to-le-bytes :le-bytes-to-f64 :tf2-compose
@@ -948,6 +951,7 @@ def _emit_cl(summary: dict, existing: str) -> str:
   (dolist (op (cdr entry)) (setf (gethash op *ops-ht*) t)))
 (dolist (entry *schema-field-counts*)
   (setf (gethash (car entry) *schema-fields-ht*) (cdr entry)))
+{indexed_script("cl", summary)}
 (defparameter *carrier-fn* nil)
 (defun set-carrier (fn) (setf *carrier-fn* fn))
 (defun call-record (op cap &optional (req nil)) (if *carrier-fn* (funcall *carrier-fn* op cap req) (values 95 nil)))
@@ -1028,7 +1032,7 @@ def _emit_cl(summary: dict, existing: str) -> str:
                 (push (logior #x80 (logand (ash cp -6) #x3f)) acc)
                 (push (logior #x80 (logand cp #x3f)) acc))
                (t (error "codepoint out of UTF-8 range"))))
-    (nreverse acc))))
+    (nreverse acc)))
 (defun cl--to-byte-vec (raw)
   (when (or (listp raw) (vectorp raw))
     (let* ((n (length raw)) (v (make-array n :initial-element 0)))
@@ -1207,6 +1211,7 @@ our $OPERATIONS_CSV = ",{op_str},";
 our $SCHEMAS_CSV = ",{sch_str},";
 our %DOMAIN_OPS = ({dom_ops_pl});
 our %SCHEMA_FIELD_COUNTS = ({sch_cnt_pl});
+{indexed_script("perl", summary)}
 our $CARRIER;
 sub set_carrier {{ $CARRIER = shift; }}
 sub call_record {{ my ($op, $cap, $req) = @_; return $CARRIER ? $CARRIER->($op, $cap // 0, $req // '') : (95, ''); }}
@@ -1435,6 +1440,7 @@ final class Universal {{
     private const SCHEMAS_CSV = ",{sch_str},";
     public static array $DOMAIN_OPS = [{dom_ops_php}];
     public static array $SCHEMA_FIELD_COUNTS = [{sch_cnt_php}];
+{indexed_script("php", summary)}
     private static $carrier = null;
     public static function setCarrier(?callable $fn): void {{ self::$carrier = $fn; }}
     public static function callRecord(string $op, int $cap = 0, string $req = ''): array {{ return self::$carrier ? (self::$carrier)($op, $cap, $req) : [95, '']; }}
@@ -1582,6 +1588,7 @@ uwrosv2_ops_csv <- ",{op_str},"
 uwrosv2_schemas_csv <- ",{sch_str},"
 uwrosv2_domain_ops_map <- list({dom_ops_r})
 uwrosv2_schema_field_counts <- list({sch_cnt_r})
+{indexed_script("r", summary)}
 uwrosv2_carrier <- NULL
 uwrosv2_set_carrier <- function(fn) uwrosv2_carrier <<- fn
 uwrosv2_call_record <- function(op, cap = 0, req = raw(0)) if (!is.null(uwrosv2_carrier)) uwrosv2_carrier(op, cap, req) else list(status = 95L, data = raw(0))
@@ -1809,6 +1816,7 @@ def _emit_ruby(summary: dict, existing: str) -> str:
   SCHEMAS_SET = {{ {", ".join(f'"{s}" => true' for s in summary["schemas"])} }}.freeze
   DOMAIN_OPS = {{ {dom_ops_rb} }}.freeze
   SCHEMA_FIELD_COUNTS = {{ {sch_cnt_rb} }}.freeze
+{indexed_script("ruby", summary)}
   def self.set_carrier(&blk); @carrier = blk; end
   def self.call_record(op, cap = 0, req = ''); @carrier ? @carrier.call(op, cap, req) : [95, '']; end
   def self.domain_op_count(d); (DOMAIN_OPS[d] || []).length; end
@@ -1987,6 +1995,7 @@ def _emit_tcl(summary: dict, existing: str) -> str:
     variable domains_csv ",{dom_str},"
     variable ops_csv ",{op_str},"
     variable schemas_csv ",{sch_str},"
+{indexed_script("tcl", summary)}
     variable carrier ""
     array set domain_ops {{}}
 {dom_ops_tcl}

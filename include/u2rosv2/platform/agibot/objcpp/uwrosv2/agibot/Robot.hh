@@ -87,21 +87,25 @@
 
 @interface UWRAimdkLifecycleClientCpp : UWRObject
 + (uint32_t)transitionMcActionDefault:(uint64_t)capability;
++ (uint32_t)transitionMcAction:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRAimdkWholeBodyMotionClientCpp : UWRObject
 + (uint32_t)publishWholeBodyJointsDefault:(uint64_t)capability;
++ (uint32_t)publishWholeBodyJoints:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRAimdkDexHandEffectorClientCpp : UWRObject
 + (uint32_t)setDexHandGraspDefault:(uint64_t)capability;
++ (uint32_t)setDexHandGrasp:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRAimdkSystemTelemetryClientCpp : UWRObject
 + (uint32_t)decodeSystemTelemetryDefault:(uint64_t)capability;
++ (uint32_t)decodeSystemTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -121,6 +125,20 @@
     uwrosv2::agibot::AimdkLifecycleCmd cmd = uwrosv2::agibot::AimdkLifecycleCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.transition_mc_action(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)transitionMcAction:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::agibot::RobotClient c(0u, capability);
+    uwrosv2::agibot::AimdkLifecycleCmd cmd = uwrosv2::agibot::AimdkLifecycleCmd::sample();
+    cmd.action_mode_code = f5[0];
+    cmd.power_domain_idx = f5[1];
+    cmd.enable_motion_bit = f5[2];
+    cmd.head_follow_bit = f5[3];
+    cmd.watchdog_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::agibot::AimdkLifecycleCmd s = uwrosv2::agibot::AimdkLifecycleCmd::sample();
@@ -142,6 +160,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.publish_whole_body_joints(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)publishWholeBodyJoints:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::agibot::RobotClient c(0u, capability);
+    uwrosv2::agibot::AimdkWholeBodyJointCmd cmd = uwrosv2::agibot::AimdkWholeBodyJointCmd::sample();
+    cmd.limb_group_idx = f5[0];
+    cmd.joint_slot_idx = f5[1];
+    cmd.pos_target_mrad = f5[2];
+    cmd.vel_limit_mrad_s = f5[3];
+    cmd.effort_limit_mnm = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::agibot::AimdkWholeBodyJointCmd s = uwrosv2::agibot::AimdkWholeBodyJointCmd::sample();
     uwrosv2::agibot::AimdkWholeBodyJointCmd d;
@@ -162,6 +194,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_dex_hand_grasp(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)setDexHandGrasp:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::agibot::RobotClient c(0u, capability);
+    uwrosv2::agibot::AimdkDexHandCmd cmd = uwrosv2::agibot::AimdkDexHandCmd::sample();
+    cmd.hand_side_code = f5[0];
+    cmd.finger_mask = f5[1];
+    cmd.closure_permille = f5[2];
+    cmd.speed_permille = f5[3];
+    cmd.tactile_cap_mn = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::agibot::AimdkDexHandCmd s = uwrosv2::agibot::AimdkDexHandCmd::sample();
     uwrosv2::agibot::AimdkDexHandCmd d;
@@ -181,6 +227,20 @@
     uwrosv2::agibot::AimdkSystemTelemetry cmd = uwrosv2::agibot::AimdkSystemTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_system_telemetry(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeSystemTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::agibot::RobotClient c(0u, capability);
+    uwrosv2::agibot::AimdkSystemTelemetry cmd = uwrosv2::agibot::AimdkSystemTelemetry::sample();
+    cmd.system_state_code = f5[0];
+    cmd.active_dof_cnt = f5[1];
+    cmd.pack_voltage_mv = f5[2];
+    cmd.joint_pos_mrad = f5[3];
+    cmd.safety_fault_mask = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::agibot::AimdkSystemTelemetry s = uwrosv2::agibot::AimdkSystemTelemetry::sample();

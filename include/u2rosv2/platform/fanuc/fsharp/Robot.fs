@@ -380,21 +380,21 @@ let decodeAgpPage (frame: byte array) : AgpPage option =
     Some { Flags = fl; TotalLen = tl; PageOffset = off; PageLen = pl; Payload = pay }
 
 [<DllImport("wros_platform", EntryPoint = "wros_plat_fanuc_version")>]
-extern uint32 private rawVersion()
+extern uint32 rawVersion()
 [<DllImport("wros_platform", EntryPoint = "wros_plat_fanuc_profile")>]
-extern uint32 private rawProfile()
+extern uint32 rawProfile()
 [<DllImport("wros_platform", EntryPoint = "wros_plat_fanuc_wire_decode")>]
-extern uint32 private rawDecode(uint64 typeId, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)
+extern uint32 rawDecode(uint64 typeId, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_fanuc_wire_encode")>]
-extern uint32 private rawEncode(uint64 sel, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)
+extern uint32 rawEncode(uint64 sel, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_fanuc_feedback_submit")>]
-extern uint32 private rawFeedbackSubmit(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
+extern uint32 rawFeedbackSubmit(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_fanuc_feedback_take")>]
-extern uint32 private rawFeedbackTake(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
+extern uint32 rawFeedbackTake(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_fanuc_command_submit")>]
-extern uint32 private rawCommandSubmit(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
+extern uint32 rawCommandSubmit(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_fanuc_command_result")>]
-extern uint32 private rawCommandResult(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
+extern uint32 rawCommandResult(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
 
 let domainDof = 6
 let domainControlHz = 125
@@ -559,6 +559,8 @@ type FanucStreamStatusTelemetry = {
         if r.Validate() then Some r else None
 
 type ObservationRecord = {
+    WireFrame: byte array
+    Positions: int array
     ForceX: float32
     ForceZ: float32
     MomentZ: float32
@@ -566,6 +568,8 @@ type ObservationRecord = {
 }
 
 let sampleObservation () : ObservationRecord = {
+    WireFrame = UwRosV2.PlatformObservation.sampleFrame
+    Positions = [| 4; 12; 24; 28 |]
     ForceX = -2.5f
     ForceZ = 8.25f
     MomentZ = -0.125f
@@ -574,19 +578,22 @@ let sampleObservation () : ObservationRecord = {
 
 let decodeObservation (data: byte array) : ObservationRecord option =
     if isNull data then None else
-    match UwRosV2.PlatformObservation.project data data.Length 1 0 0 with
+    let data = Array.copy data
+    match UwRosV2.PlatformObservation.projectAt data data.Length 1 0 0 with
     | None -> None
-    | Some b_force_x ->
-    match UwRosV2.PlatformObservation.project data data.Length 1 2 0 with
+    | Some (b_force_x, at_force_x) ->
+    match UwRosV2.PlatformObservation.projectAt data data.Length 1 2 0 with
     | None -> None
-    | Some b_force_z ->
-    match UwRosV2.PlatformObservation.project data data.Length 1 5 0 with
+    | Some (b_force_z, at_force_z) ->
+    match UwRosV2.PlatformObservation.projectAt data data.Length 1 5 0 with
     | None -> None
-    | Some b_moment_z ->
-    match UwRosV2.PlatformObservation.project data data.Length 1 6 0 with
+    | Some (b_moment_z, at_moment_z) ->
+    match UwRosV2.PlatformObservation.projectAt data data.Length 1 6 0 with
     | None -> None
-    | Some b_fs_type ->
+    | Some (b_fs_type, at_fs_type) ->
     Some {
+        WireFrame = data
+        Positions = [| at_force_x; at_force_z; at_moment_z; at_fs_type |]
         ForceX = BitConverter.ToSingle(BitConverter.GetBytes(b_force_x), 0)
         ForceZ = BitConverter.ToSingle(BitConverter.GetBytes(b_force_z), 0)
         MomentZ = BitConverter.ToSingle(BitConverter.GetBytes(b_moment_z), 0)
@@ -594,21 +601,29 @@ let decodeObservation (data: byte array) : ObservationRecord option =
     }
 
 let encodeObservation (recVal: ObservationRecord) (dst: byte array) : int =
-    let baseFrame = UwRosV2.PlatformObservation.sampleFrame
+    let baseFrame = recVal.WireFrame
     if isNull dst || dst.Length < baseFrame.Length then -1 else
     Array.Copy(baseFrame, 0, dst, 0, baseFrame.Length)
+    let at0 = recVal.Positions.[0]
     let fb_force_x = BitConverter.GetBytes(recVal.ForceX)
     if not BitConverter.IsLittleEndian then Array.Reverse(fb_force_x)
-    Array.Copy(fb_force_x, 0, dst, 4, 4)
+    Array.Copy(fb_force_x, 0, dst, at0, 4)
+    if baseFrame.[1] = 0uy then Array.Reverse(dst, at0, 4)
+    let at1 = recVal.Positions.[1]
     let fb_force_z = BitConverter.GetBytes(recVal.ForceZ)
     if not BitConverter.IsLittleEndian then Array.Reverse(fb_force_z)
-    Array.Copy(fb_force_z, 0, dst, 12, 4)
+    Array.Copy(fb_force_z, 0, dst, at1, 4)
+    if baseFrame.[1] = 0uy then Array.Reverse(dst, at1, 4)
+    let at2 = recVal.Positions.[2]
     let fb_moment_z = BitConverter.GetBytes(recVal.MomentZ)
     if not BitConverter.IsLittleEndian then Array.Reverse(fb_moment_z)
-    Array.Copy(fb_moment_z, 0, dst, 24, 4)
+    Array.Copy(fb_moment_z, 0, dst, at2, 4)
+    if baseFrame.[1] = 0uy then Array.Reverse(dst, at2, 4)
+    let at3 = recVal.Positions.[3]
     let fb_fs_type = BitConverter.GetBytes(recVal.FsType)
     if not BitConverter.IsLittleEndian then Array.Reverse(fb_fs_type)
-    Array.Copy(fb_fs_type, 0, dst, 28, 4)
+    Array.Copy(fb_fs_type, 0, dst, at3, 4)
+    if baseFrame.[1] = 0uy then Array.Reverse(dst, at3, 4)
     baseFrame.Length
 
 let encodeCommandEnvelope (seq: uint64) (payload: byte array) (dst: byte array) : int =
@@ -638,9 +653,9 @@ let private invokeIo (memIdx: uint32) (arg0: uint64) (src: byte array) (dst: byt
         let sAddr = uint64 (sPtr.ToInt64())
         let dAddr = uint64 (dPtr.ToInt64())
         let wAddr = uint64 (wPtr.ToInt64())
-        let st = fn(arg0, memIdx, sAddr, uint64 sLen, dAddr, uint64 dLen, wAddr)
+        let st = if memIdx <> 0u then 22u else fn(arg0, memIdx, sAddr, uint64 sLen, dAddr, uint64 dLen, wAddr)
         let got = int (Marshal.ReadInt64(wPtr))
-        if st = 0u && got > 0 && not (isNull dst) then Marshal.Copy(dPtr, dst, 0, min got dLen)
+        if got > 0 && not (isNull dst) then Marshal.Copy(dPtr, dst, 0, min got dLen)
         (st, got)
     finally
         Marshal.FreeHGlobal(wPtr)
@@ -676,7 +691,7 @@ type RobotClient(memoryIndex: uint32, capability: uint64) =
         let n = encodeCommandEnvelope seq payload env
         if n <= 0 then (22u, 0) else this.FeedbackSubmit(env, dst)
     member this.EncodeObservationWire(recVal: ObservationRecord, typeId: uint32, bigEndian: bool, dst: byte array) =
-        let raw = Array.zeroCreate<byte> UwRosV2.PlatformObservation.sampleFrame.Length
+        let raw = Array.zeroCreate<byte> recVal.WireFrame.Length
         let n = encodeObservation recVal raw
         if n <= 0 then (22u, 0) else this.EncodeWire(typeId, bigEndian, raw, dst)
 

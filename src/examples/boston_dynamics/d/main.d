@@ -45,7 +45,7 @@ int main() {
     if (client.encodeWire(4709267u, false, gbuf[0 .. cast(size_t)gw], wbuf[], ww) != 0 || ww != wsWire.length || !bytesEq(wbuf[0 .. cast(size_t)ww], wsWire[])) return 10;
     if (client.decodeWire(4709267u, false, wsBad[], gbuf[], gw) == 0) return 11;
     if (DOMAIN_DOF != 12 || DOMAIN_CONTROL_HZ != 100 || SPOT_LEASE_BODY != 1) return 12;
-    if (WIRE_TYPE_COUNT != 1319 || OFFICIAL_RECORD_COUNT != 1319 || ROUTE_COUNT != 599) return 13;
+    if (WIRE_TYPE_COUNT != 1371 || OFFICIAL_RECORD_COUNT != 1319 || ROUTE_COUNT != 866) return 13;
     if (hasOfficialRecord("__wros_nonexistent__") || hasRoute("/__wros_nonexistent__")) return 14;
     if (!hasOfficialRecord("bosdyn.api.AcquireDataRequest")) return 15;
     if (!hasRoute("/body_pose/feedback")) return 16;

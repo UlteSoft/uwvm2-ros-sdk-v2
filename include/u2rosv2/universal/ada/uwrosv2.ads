@@ -811,11 +811,11 @@ package Uwrosv2 with Pure is
         with Import, Convention => C, External_Name => "uwrosv2_rec_action_take";
    end Action_Domain;
    package Artifact_Domain is
-      function Abort (Cap : Interfaces.Unsigned_64; Mem : Interfaces.Unsigned_32; Req : System.Address; Req_Len : Interfaces.Unsigned_64; Out_Ptr : System.Address; Out_Cap : Interfaces.Unsigned_64; Written : System.Address) return Interfaces.Unsigned_32
+      function Abort_Record (Cap : Interfaces.Unsigned_64; Mem : Interfaces.Unsigned_32; Req : System.Address; Req_Len : Interfaces.Unsigned_64; Out_Ptr : System.Address; Out_Cap : Interfaces.Unsigned_64; Written : System.Address) return Interfaces.Unsigned_32
         with Import, Convention => C, External_Name => "uwrosv2_rec_artifact_abort";
       function Append (Cap : Interfaces.Unsigned_64; Mem : Interfaces.Unsigned_32; Req : System.Address; Req_Len : Interfaces.Unsigned_64; Out_Ptr : System.Address; Out_Cap : Interfaces.Unsigned_64; Written : System.Address) return Interfaces.Unsigned_32
         with Import, Convention => C, External_Name => "uwrosv2_rec_artifact_append";
-      function Begin (Cap : Interfaces.Unsigned_64; Mem : Interfaces.Unsigned_32; Req : System.Address; Req_Len : Interfaces.Unsigned_64; Out_Ptr : System.Address; Out_Cap : Interfaces.Unsigned_64; Written : System.Address) return Interfaces.Unsigned_32
+      function Begin_Record (Cap : Interfaces.Unsigned_64; Mem : Interfaces.Unsigned_32; Req : System.Address; Req_Len : Interfaces.Unsigned_64; Out_Ptr : System.Address; Out_Cap : Interfaces.Unsigned_64; Written : System.Address) return Interfaces.Unsigned_32
         with Import, Convention => C, External_Name => "uwrosv2_rec_artifact_begin";
       function Commit (Cap : Interfaces.Unsigned_64; Mem : Interfaces.Unsigned_32; Req : System.Address; Req_Len : Interfaces.Unsigned_64; Out_Ptr : System.Address; Out_Cap : Interfaces.Unsigned_64; Written : System.Address) return Interfaces.Unsigned_32
         with Import, Convention => C, External_Name => "uwrosv2_rec_artifact_commit";
@@ -1025,7 +1025,7 @@ package Uwrosv2 with Pure is
         with Import, Convention => C, External_Name => "uwrosv2_rec_node_open";
    end Node_Domain;
    package Parameter_Domain is
-      function Declare (Cap : Interfaces.Unsigned_64; Mem : Interfaces.Unsigned_32; Req : System.Address; Req_Len : Interfaces.Unsigned_64; Out_Ptr : System.Address; Out_Cap : Interfaces.Unsigned_64; Written : System.Address) return Interfaces.Unsigned_32
+      function Declare_Record (Cap : Interfaces.Unsigned_64; Mem : Interfaces.Unsigned_32; Req : System.Address; Req_Len : Interfaces.Unsigned_64; Out_Ptr : System.Address; Out_Cap : Interfaces.Unsigned_64; Written : System.Address) return Interfaces.Unsigned_32
         with Import, Convention => C, External_Name => "uwrosv2_rec_parameter_declare";
       function Describe (Cap : Interfaces.Unsigned_64; Mem : Interfaces.Unsigned_32; Req : System.Address; Req_Len : Interfaces.Unsigned_64; Out_Ptr : System.Address; Out_Cap : Interfaces.Unsigned_64; Written : System.Address) return Interfaces.Unsigned_32
         with Import, Convention => C, External_Name => "uwrosv2_rec_parameter_describe";
@@ -1055,7 +1055,7 @@ package Uwrosv2 with Pure is
         with Import, Convention => C, External_Name => "uwrosv2_rec_permission_report";
    end Permission_Domain;
    package Proposal_Domain is
-      function Accept (Cap : Interfaces.Unsigned_64; Mem : Interfaces.Unsigned_32; Req : System.Address; Req_Len : Interfaces.Unsigned_64; Out_Ptr : System.Address; Out_Cap : Interfaces.Unsigned_64; Written : System.Address) return Interfaces.Unsigned_32
+      function Accept_Record (Cap : Interfaces.Unsigned_64; Mem : Interfaces.Unsigned_32; Req : System.Address; Req_Len : Interfaces.Unsigned_64; Out_Ptr : System.Address; Out_Cap : Interfaces.Unsigned_64; Written : System.Address) return Interfaces.Unsigned_32
         with Import, Convention => C, External_Name => "uwrosv2_rec_proposal_accept";
       function Capture (Cap : Interfaces.Unsigned_64; Mem : Interfaces.Unsigned_32; Req : System.Address; Req_Len : Interfaces.Unsigned_64; Out_Ptr : System.Address; Out_Cap : Interfaces.Unsigned_64; Written : System.Address) return Interfaces.Unsigned_32
         with Import, Convention => C, External_Name => "uwrosv2_rec_proposal_capture";

@@ -265,23 +265,27 @@ wros_decode_observation <- function(data) {
   if (is.null(data)) return(NULL)
   n <- length(data)
   rec <- list()
+  attr(rec, "wire") <- as.integer(data)
   for (f in wros_record_fields) {
-    v <- wros_project_bytes(data, n, 1L, f$num, f$idx)
+    loc <- new.env(parent = emptyenv())
+    v <- wros_project_bytes(data, n, 1L, f$num, f$idx, loc)
     if (is.null(v)) return(NULL)
     rec[[f$name]] <- v
+    attr(rec, "positions")[[f$name]] <- as.list(loc)
   }
   rec
 }
 
 wros_encode_observation <- function(rec) {
   if (!is.list(rec)) return(NULL)
-  out <- as.integer(wros_sample_frame)
+  out <- attr(rec, "wire"); if (is.null(out)) out <- as.integer(wros_sample_frame)
   for (f in wros_record_fields) {
     v <- rec[[f$name]]
     if (is.null(v) || length(v) != f$w) return(NULL)
+    loc <- attr(rec, "positions")[[f$name]]; if (is.null(loc)) loc <- f
     for (k in seq_len(f$w)) {
-      si <- if (f$big) (f$w - k + 1L) else k
-      out[f$off + k - 1L] <- as.integer(v[si])
+      si <- if (loc$big) (f$w - k + 1L) else k
+      out[loc$off + k - 1L] <- as.integer(v[si])
     }
   }
   out

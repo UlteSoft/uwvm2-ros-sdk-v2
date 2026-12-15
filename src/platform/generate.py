@@ -1,4 +1,4 @@
-"""Regenerate the complete 36x33 public SDK interfaces, build projects, and bilingual docs."""
+"""Regenerate the 36 platforms and 33 build targets, build projects, and bilingual docs."""
 from __future__ import annotations
 
 import argparse
@@ -83,7 +83,7 @@ def wire_guides(record, zh):
     suffix = ".zh.md" if zh else ".md"
     return [
         module + suffix
-        for module in record.spec.get("wire_modules", [])
+        for module in record.spec.get("wire_modules", record.spec.get("wire_guide_labels", {}))
         if (ROOT / "platform" / record.platform / (module + suffix)).is_file()
     ]
 
@@ -194,27 +194,35 @@ def docs(record, contract: dict, zh: bool) -> str:
     sub_list = ", ".join(f"`{s['class_name']}.{s['method_snake']}`" for s in d_subs)
     nm_preview = ", ".join(f"`{m}`" for m in pm["native_methods"][:4])
 
+    # Counts for projections and profile-specific subsets don't imply API parity.
+    inventory_zh = "接口清单"
+    inventory_en = "Interface inventory"
+    bindings_zh = "领域子系统封装"
+    bindings_en = "subsystem wrappers"
     if zh:
         lines = [
             f"# {p} 平台接口与全语言封装",
             "",
             f"`{spec['type']}`。{spec['description_zh']}",
             "",
-            f"输入为{zh_fmt}。只读字段访问器为 {names}；同时在全部 33 种 SDK 语言中提供双向 `ObservationRecord`、`DriverEnvelope`、`AGP\\1` 48 字节双页批处理、`RobotClient` 以及完整官方对齐的领域子系统封装。",
+            f"输入为{zh_fmt}。只读字段访问器为 {names}；同时在各语言绑定中提供 `ObservationRecord`、`DriverEnvelope`、`AGP\\1` 48 字节双页批处理、`RobotClient` 以及{bindings_zh}。",
             "",
             f"- 宿主扩展模块：`{ext_mod}`（默认版本 `v{def_ver}`，默认 Profile `{def_prof}`）",
             f"- 厂商领域 SDK 规格：`{pm['domain_vendor_sdk']}` / 协议 `{pm['domain_protocol']}`（{pm['domain_dof']} DOF @ {pm['domain_control_hz']} Hz）",
             f"- MuJoCo 3.9.0 闭环仿真模型：`{mj.get('model', p)}`（关节 `{mj.get('joint', '')}`，执行器 `{mj.get('actuator', '')}`，驱动 `{mj.get('actuation', '')}`，`nq={mj.get('nq', 1)} nv={mj.get('nv', 1)} nu={mj.get('nu', 1)}`，{mj.get('submit_bytes', 288)}B Submit / {mj.get('result_bytes', 40)}B Result / 超限拒收码 `{mj.get('range_reject_status', 13)}`）",
             f"- 4 个 24B 类型化领域记录：{rec_list}",
             f"- 4 个子系统客户端门面：{sub_list}",
-            f"- 官方 API 100% 对等指标：`{wtype_cnt}` 个 WireType、`{prof_cnt}` 个 Profile、`{rec_cnt}` 个官方记录、`{const_cnt}` 个官方常量、`{route_cnt}` 条路由（反馈 `{fb_cnt}` / 命令 `{cmd_cnt}`）、`{rt_cnt}` 个 RT 算子、`{native_cnt}` 个原生方法（示例：{nm_preview}）",
+            "",
+            "清单列出已登记的名称。高层观测对象只映射所列字段，重新编码时可能丢失其他字段。完整接口、原厂仿真和设备行为需要逐版本验收。",
+            "",
+            f"- {inventory_zh}：`{wtype_cnt}` 个 WireType、`{prof_cnt}` 个 Profile、`{rec_cnt}` 个官方记录、`{const_cnt}` 个官方常量、`{route_cnt}` 条路由（反馈 `{fb_cnt}` / 命令 `{cmd_cnt}`）、`{rt_cnt}` 个 RT 算子、`{native_cnt}` 个原生方法（示例：{nm_preview}）",
             f"- 线缆编码 / 解码原语：`{enc_fn}` / `{dec_fn}`（支持 `AGP\\1` 24 字节附件分页）" + ("，并支持 `rt.compute` / `rt.validate`" if contract["has_rt"] else ""),
             f"- C 头文件：`<uwrosv2/{record.ident}/observation.h>` 与 `<uwrosv2/{record.ident}/robot.h>`（前缀 `uwrosv2_{record.ident}_`）",
             f"- C++98–C++26：`<uwrosv2/{record.ident}/observation.hpp>` 与 `<uwrosv2/{record.ident}/robot.hpp>`（命名空间 `uwrosv2::{record.ident}`）",
             "- Rust：`wros_observation` / `wros_robot` crate 导出 `read_*`、`ObservationRecord`、`DriverEnvelope` 与 `RobotClient`。",
             f"- JS / TypeScript：`uwrosv2/platform/{p}/observation` 与 `uwrosv2/platform/{p}/robot`（支持 `Uint8Array`、`bigint` 与 `wros.addressOf` 零拷贝传址）。",
             "- AssemblyScript：`uwrosv2/platform/<platform>/robot` 在 `wasm64_adm16` WasmMTE 下原生运行；传统有界驱动 `observation.ts` 保留兼容。",
-            "- Python / Go / TinyGo / Java / Kotlin / C# / F# / VB / Zig / Odin / D / Nim / Fortran / Pascal / Ada / MoonBit / Swift / WAT / Lua / CL / Perl / PHP / R / Ruby / Tcl：全部 33 种语言均已完整生成封装与可运行示例。",
+            "- Python / Go / TinyGo / Java / Kotlin / C# / F# / VB / Zig / Odin / D / Nim / Fortran / Pascal / Ada / MoonBit / Swift / WAT / Lua / CL / Perl / PHP / R / Ruby / Tcl：示例按 32 种语言组织。Go 和 TinyGo 分列为两个构建目标。",
             "",
             "## 使用 Xmake 与 Python 构建运行",
             "",
@@ -235,20 +243,23 @@ def docs(record, contract: dict, zh: bool) -> str:
             "",
             f"`{spec['type']}`. {spec['description']}",
             "",
-            f"Supply {en_fmt}. Field accessors are {names}; all 33 SDK languages also provide bidirectional `ObservationRecord`, `DriverEnvelope`, 48-byte 2-page `AGP\\1` attachment paging, WasmMTE-safe `RobotClient` host bindings, and vendor-authentic multi-subsystem wrappers.",
+            f"Supply {en_fmt}. Field accessors are {names}; the SDK provides `ObservationRecord`, `DriverEnvelope`, 48-byte 2-page `AGP\\1` attachment paging, WasmMTE-safe `RobotClient` host bindings, and {bindings_en}.",
             "",
             f"- **Host Extension Module**: `{ext_mod}` (default version `v{def_ver}`, default profile `{def_prof}`)",
             f"- **Vendor Domain SDK Spec**: `{pm['domain_vendor_sdk']}` / `{pm['domain_protocol']}` (`{pm['domain_dof']}` DOF @ `{pm['domain_control_hz']}` Hz)",
             f"- **MuJoCo 3.9.0 Simulation Model**: `{mj.get('model', p)}` (joint `{mj.get('joint', '')}`, actuator `{mj.get('actuator', '')}`, `{mj.get('actuation', '')}`, `nq={mj.get('nq', 1)} nv={mj.get('nv', 1)} nu={mj.get('nu', 1)}`, `{mj.get('submit_bytes', 288)}B` submit / `{mj.get('result_bytes', 40)}B` result / reject status `{mj.get('range_reject_status', 13)}`)",
             f"- **4 Typed 24-Byte LE Domain Records**: {rec_list}",
             f"- **4 Vendor Subsystem Clients**: {sub_list}",
-            f"- **100% Official API Parity**: `{wtype_cnt}` wire types, `{prof_cnt}` profiles, `{rec_cnt}` official records, `{const_cnt}` official constants, `{route_cnt}` routes (`{fb_cnt}` feedback / `{cmd_cnt}` command), `{rt_cnt}` RT ops, `{native_cnt}` native methods (e.g. {nm_preview})",
+            "",
+            "The inventory counts registered names. High-level observation records project selected fields. Re-encoding may discard other fields. Verify the upstream API, simulator and device separately for each version.",
+            "",
+            f"- **{inventory_en}**: `{wtype_cnt}` wire types, `{prof_cnt}` profiles, `{rec_cnt}` official records, `{const_cnt}` official constants, `{route_cnt}` routes (`{fb_cnt}` feedback / `{cmd_cnt}` command), `{rt_cnt}` RT ops, `{native_cnt}` native methods (e.g. {nm_preview})",
             f"- **Wire Codec Operations**: `{enc_fn}` / `{dec_fn}` with 24-byte `AGP\\1` attachment paging" + (" plus `rt.compute` / `rt.validate`" if contract["has_rt"] else ""),
             f"- **C / C++**: `<uwrosv2/{record.ident}/robot.h>` (`uwrosv2_{record.ident}_*`) and `<uwrosv2/{record.ident}/robot.hpp>` (`uwrosv2::{record.ident}`)",
             "- **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.",
             f"- **JS / TypeScript**: `uwrosv2/platform/{p}/observation` and `uwrosv2/platform/{p}/robot` (`Uint8Array`, `bigint`, `wros.addressOf`).",
             f"- **AssemblyScript / WAT**: `uwrosv2/platform/{p}/robot` (Memory64 WasmMTE) and `include/u2rosv2/platform/{p}/wat/robot.wat` alongside `observation.ts` / `observation.wat`.",
-            "- **All 33 Languages**: C, C++, ObjC, ObjC++, Rust, Zig, Odin, D, Nim, Fortran, Pascal, Ada, MoonBit, Swift, Go, TinyGo, Java, Kotlin, C#, F#, Visual Basic, AssemblyScript, JavaScript, TypeScript, Python, WAT, Common Lisp, Lua, Perl, PHP, GNU R, Ruby, and Tcl.",
+            "- **32 languages with separate Go and TinyGo targets**: C, C++, ObjC, ObjC++, Rust, Zig, Odin, D, Nim, Fortran, Pascal, Ada, MoonBit, Swift, Go, TinyGo, Java, Kotlin, C#, F#, Visual Basic, AssemblyScript, JavaScript, TypeScript, Python, WAT, Common Lisp, Lua, Perl, PHP, GNU R, Ruby, and Tcl.",
             "",
             "## Build and Run (Xmake & Python)",
             "",
@@ -275,7 +286,7 @@ def docs(record, contract: dict, zh: bool) -> str:
                 label = spec["wire_guide_labels"][module]["zh" if zh else "en"]
             links.append(f"[{label}]({guide})")
         title = spec.get("display_name", p.upper() if p == "abb" else p.capitalize())
-        heading = "完整平台接口与 33 语言封装" if zh else "Platform API & All-33-Language Wrappers"
+        heading = "平台接口与多语言封装" if zh else "Platform interfaces and language bindings"
         lines[:1] = [f"# {title}", "", summary + " " + " · ".join(links), "", "## " + heading]
     return "\n".join([*lines, ""])
 
@@ -316,10 +327,14 @@ def index(specs, zh: bool) -> str:
     page = "README.zh.md" if zh else "README.md"
     if zh:
         lines = [
-            "# 平台接口（36 个非通用平台 × 33 种语言 = 1,188 套完整接口）",
+            "# 平台接口（36 个扩展，32 种语言，1,188 个示例目标）",
             "",
-            "全部 36 个机器人/中间件平台与 `generic` 共 37 个平台均支持全部 33 种 SDK 语言，提供：",
-            "1. 完整的只读/双向观测数据结构（`ObservationRecord`：`decode` / `encode` / `sample`）",
+            "另有独立的 [Robot State 只读扩展](robot_state/README.zh.md)，提供 C、C++ 和 Python 接口。下方单列 36 个扩展的构建目标。参见[商业接入清单与尚待验证的对象](../document/zh/robot-partners.md)。",
+            "",
+            "C 和 C++ 的普通指针及各语言的本地切片只用于内存 0。访问调用方的其他内存时请用显式偏移接口，参见[内存选择](../document/zh/ros-memory.md)。",
+            "",
+            "Go 和 TinyGo 分列，所以每个扩展有 33 个示例目标。通用场景和只读状态扩展另计。接口数量无法证明厂商 API 的完整性。",
+            "1. 观测字段投影（重新编码可能丢失其余字段）（`ObservationRecord`：`decode` / `encode` / `sample`）",
             "2. 统一的驱动命令与反馈帧封装（`DriverEnvelope`）",
             "3. Wasm32 / Memory64 / WasmMTE 安全的宿主扩展客户端（`RobotClient`）",
             "4. 双构建方式：官方 Xmake（规范 `set_wros_*()`）与 PEP 8 Python（`build.py` + `wros_build.py`），并附带分步注释示例与英文文档。",
@@ -327,14 +342,18 @@ def index(specs, zh: bool) -> str:
             "单个平台的开发流程和完整上游验收要求见[平台验收](../document/zh/platform-qualification.md)，Python 构建说明见[Python 构建指南](../document/zh/python-build.md)。",
             "",
             f"- 通用场景 ABI（54 个通用/子工程目录）。[generic](generic/{page})",
-            f"- Unitree Go2 / BmsState + Go 43 种 ROS 2 类型 + 33 语言全封装。[unitree](unitree/{page})",
+            f"- Unitree Go2 / BmsState + Go 43 种 ROS 2 类型 + 多语言封装。[unitree](unitree/{page})",
         ]
     else:
         lines = [
-            "# Platform Interfaces (36 Non-Generic Platforms × 33 Languages = 1,188 Complete Wrappers)",
+            "# Platform Interfaces (36 extensions, 32 languages, 1,188 example targets)",
             "",
-            "All 36 non-generic robotics/middleware platforms (37 including `generic`) provide complete support across all 33 SDK languages with:",
-            "1. Bidirectional observation records (`ObservationRecord`: `decode`, `encode`, `sample`)",
+            "[Robot State](robot_state/README.md) is an additional, read-only extension with C, C++ and Python bindings. The matrix below counts the general-purpose platform wrappers.",
+            "",
+            "Use ordinary pointers and native slices only with memory 0. For other caller memories use [explicit offsets](../document/en/ros-memory.md).",
+            "",
+            "Each extension has 33 example targets because Go and TinyGo have separate builds. The generic ABI and read-only state extension are counted separately. Inventory counts alone cannot establish vendor API coverage.",
+            "1. Selected observation fields. Re-encoding may discard other fields (`ObservationRecord`: `decode`, `encode`, `sample`)",
             "2. Unified driver command and feedback envelopes (`DriverEnvelope`)",
             "3. Wasm32 / Memory64 / WasmMTE-safe host extension clients (`RobotClient`)",
             "4. Dual native build systems: official Xmake (`set_wros_*()`) and normative PEP 8 Python (`build.py` + `tools/xmake/wros_build.py`), with commented examples and English `README.md` guides.",
@@ -342,7 +361,7 @@ def index(specs, zh: bool) -> str:
             "See the [platform qualification guide](../document/en/platform-qualification.md), [Xmake build guide](../document/en/install-xmake.md), and [Python build guide](../document/en/python-build.md).",
             "",
             f"- Common scene ABI (`generic`). [generic](generic/{page})",
-            f"- Unitree Go2 / BmsState, 43 ROS 2 Go codecs, and complete 33-language wrappers. [unitree](unitree/{page})",
+            f"- Unitree Go2 / BmsState, 43 ROS 2 Go codecs, and language bindings. [unitree](unitree/{page})",
         ]
     for name, spec in specs.items():
         summary = spec.get("wire_summary_zh" if zh else "wire_summary", spec["type"] + ".")
@@ -351,7 +370,7 @@ def index(specs, zh: bool) -> str:
 
 
 def build_all() -> tuple[dict[str, str], set[str]]:
-    """Collect every generated file across all 36 platforms x 33 languages."""
+    """Collect every generated file across all 36 platforms x 33 build targets."""
     staged_files: dict[str, str] = {}
     staged_execs: set[str] = set()
 
@@ -385,6 +404,8 @@ def build_all() -> tuple[dict[str, str], set[str]]:
         if p == "unitree":
             from official_parity import parity_context
 
+            # Keep the Go2 attachment codec and ship the common BmsState field readers too.
+            staged_files["include/u2rosv2/platform/unitree/wat/observation.wat"] = wat_module(rec, example=False)
             u_pm = parity_context(contract)
             u_manifest = json.loads((ROOT / "platform/unitree/platform.json").read_text())
             u_manifest["extension"] = {

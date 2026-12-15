@@ -33,7 +33,7 @@ namespace eval ::uwrosv2_obs {
         }
         return 1
     }
-    proc project_bytes {data len fmt wanted index} {
+    proc project_bytes {data len fmt wanted index {loc {}}} {
         variable layout; variable lcm
         if {$index < 0 || $len < 0 || $len > [llength $data]} { return {} }
         set cdr [expr {($fmt == 1) || ($fmt == 3 && $len != 32)}]
@@ -83,6 +83,7 @@ namespace eval ::uwrosv2_obs {
                 if {$j == $wanted && $index < $count} {
                     set slice [lrange $data [expr {$base + $index * $fw}] [expr {$base + ($index + 1) * $fw - 1}]]
                     set found [expr {$big ? [lreverse $slice] : $slice}]; set has_found 1
+                    if {$loc ne {}} { upvar 1 $loc here; set here [list [expr {$base + $index * $fw}] $big] }
                 }
             }
             incr j

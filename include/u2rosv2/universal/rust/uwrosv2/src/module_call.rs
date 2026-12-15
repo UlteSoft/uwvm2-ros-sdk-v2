@@ -376,3 +376,45 @@ pub mod ffi {
     }
 
 }
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::acknowledge`].
+pub unsafe fn acknowledge_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::acknowledge(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::cancel`].
+pub unsafe fn cancel_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::cancel(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::respond`].
+pub unsafe fn respond_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::respond(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::result`].
+pub unsafe fn result_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::result(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::submit`].
+pub unsafe fn submit_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::submit(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::take`].
+pub unsafe fn take_record_at(cap: &crate::Capability, r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::take(cap.id(), r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}

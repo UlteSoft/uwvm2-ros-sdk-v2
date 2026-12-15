@@ -17,7 +17,7 @@ client = UwRosV2PlatformRobot::RobotClient.new
 raise 'ver' unless client.version == UwRosV2PlatformRobot::DEFAULT_VERSION
 raise 'prof' unless client.profile == UwRosV2PlatformRobot::DEFAULT_PROFILE_ID
 raise 'dom' unless UwRosV2PlatformRobot::DOMAIN_DOF == 8 && UwRosV2PlatformRobot::DOMAIN_CONTROL_HZ == 500 && UwRosV2PlatformRobot::ROS2_LC_UNCONFIGURED == 1
-raise 'par' unless UwRosV2PlatformRobot::WIRE_TYPE_COUNT == 1 && UwRosV2PlatformRobot::OFFICIAL_RECORD_COUNT == 16 && UwRosV2PlatformRobot::ROUTE_COUNT == 6
+raise 'par' unless UwRosV2PlatformRobot::WIRE_TYPE_COUNT == 6 && UwRosV2PlatformRobot::OFFICIAL_RECORD_COUNT == 21 && UwRosV2PlatformRobot::ROUTE_COUNT == 17
 raise 'neg' if UwRosV2PlatformRobot.has_official_record?('__wros_nonexistent__') || UwRosV2PlatformRobot.has_route?('/__wros_nonexistent__')
 raise 'rec' unless UwRosV2PlatformRobot.has_official_record?("builtin_interfaces/Duration")
 raise 'rte' unless UwRosV2PlatformRobot.has_route?("/ros2/read")

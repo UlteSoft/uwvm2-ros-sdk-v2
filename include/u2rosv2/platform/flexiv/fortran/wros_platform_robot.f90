@@ -259,7 +259,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem FlexivRtTorqueMotionClient: flexiv::rdk::Robot::StreamJointTorque
-    function wros_plat_flexiv_rt_torque_motion_client_stream_joint_torque_command(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_flexiv_rt_torque_motion_client_stream_join_0133c385d9(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_flexiv_rt_torque_motion_client_stream_joint_torque_command")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -270,7 +270,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem FlexivCartesianGripperClient: flexiv::rdk::Gripper::Grasp / Robot::SetCartesianImpedance
-    function wros_plat_flexiv_cartesian_gripper_client_set_cartesian_stiffness_and_gripper(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_flexiv_cartesian_gripper_client_set_cartes_4b8270cfcc(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_flexiv_cartesian_gripper_client_set_cartesian_stiffness_and_gripper")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -281,7 +281,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem FlexivRobotStatesClient: flexiv_msgs::msg::Digital / flexiv::rdk::RobotStates
-    function wros_plat_flexiv_robot_states_client_decode_robot_states_and_digital_io(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_flexiv_robot_states_client_decode_robot_st_76af655e61(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_flexiv_robot_states_client_decode_robot_states_and_digital_io")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -289,6 +289,42 @@ module wros_platform_robot
       integer(c_int8_t), intent(out) :: dst(*)
       integer(c_size_t), value :: dcap
       integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_encode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_decode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_take_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_result_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
       integer(c_int32_t) :: st
     end function
   end interface

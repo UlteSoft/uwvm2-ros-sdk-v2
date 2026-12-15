@@ -1601,7 +1601,7 @@ def run_cli(project: WrosProject | None = None, argv: list[str] | None = None) -
     p_tst.add_argument("--engine", choices=("int", "aot", "both"), default="both")
     p_tst.add_argument("--no-build", action="store_true", help="reuse already-built .wasm module")
     p_tst.add_argument("--workdir", type=Path, help="temporary working directory passed to run_guest.py")
-    p_tst.add_argument("--timeout", type=int, help="per-VM execution timeout in seconds")
+    p_tst.add_argument("--timeout", type=int, default=600, help="per-test timeout in seconds (default 600)")
 
     p_run = sub.add_parser("run", help="build (unless --no-build) and execute the guest entry")
     _add_common_flags(p_run)

@@ -3,6 +3,7 @@ package u2rosv2.platform.pal
 class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     private val inner = Robot.RobotClient(memoryIndex, capability)
     val lastStatus: Int get() = inner.lastStatus
+    val lastWritten: Int get() = inner.lastWritten
     val wireTypeCount: Int get() = Robot.WIRE_TYPE_COUNT
     val profileCount: Int get() = Robot.PROFILE_COUNT
     val officialRecordCount: Int get() = Robot.OFFICIAL_RECORD_COUNT
@@ -31,6 +32,22 @@ class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     fun profile(): Int = inner.profile()
     fun encodeWire(typeId: Int, bigEndian: Boolean, src: ByteArray, dst: ByteArray): Int = inner.encodeWire(typeId, bigEndian, src, dst)
     fun decodeWire(typeId: Int, rmwBuffer: Boolean, src: ByteArray, dst: ByteArray): Int = inner.decodeWire(typeId, rmwBuffer, src, dst)
+    fun encodeWireAt(selector: Long, request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawEncode(selector, memoryIndex, request, size, output, capacity, written)
+    fun decodeWireAt(selector: Long, request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawDecode(selector, memoryIndex, request, size, output, capacity, written)
+    fun feedbackSubmitAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawFeedbackSubmit(capability, memoryIndex, request, size, output, capacity, written)
+    fun feedbackTakeAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawFeedbackTake(capability, memoryIndex, request, size, output, capacity, written)
+    fun commandSubmitAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawCommandSubmit(capability, memoryIndex, request, size, output, capacity, written)
+    fun commandResultAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawCommandResult(capability, memoryIndex, request, size, output, capacity, written)
+    fun feedbackSubmitIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.feedbackSubmitIo(req, dst)
+    fun feedbackTakeIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.feedbackTakeIo(req, dst)
+    fun commandSubmitIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.commandSubmitIo(req, dst)
+    fun commandResultIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.commandResultIo(req, dst)
     fun feedbackSubmit(req: ByteArray, dst: ByteArray): Int = inner.feedbackSubmit(req, dst)
     fun feedbackTake(req: ByteArray, dst: ByteArray): Int = inner.feedbackTake(req, dst)
     fun commandSubmit(req: ByteArray, dst: ByteArray): Int = inner.commandSubmit(req, dst)
@@ -38,6 +55,8 @@ class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     fun sampleObservation(): Robot.ObservationRecord = Robot.ObservationRecord.sample()
     fun decodeObservation(data: ByteArray): Robot.ObservationRecord? = Robot.ObservationRecord.decode(data)
     fun encodeObservation(rec: Robot.ObservationRecord, out: ByteArray): Int = rec.encode(out)
+    fun submitCommandSeqIo(seq: Long, payload: ByteArray, dst: ByteArray): Robot.IoResult = inner.submitCommandSeqIo(seq, payload, dst)
+    fun submitFeedbackSeqIo(seq: Long, payload: ByteArray, dst: ByteArray): Robot.IoResult = inner.submitFeedbackSeqIo(seq, payload, dst)
     fun submitCommandSeq(seq: Long, payload: ByteArray, dst: ByteArray): Int = inner.submitCommandSeq(seq, payload, dst)
     fun submitFeedbackSeq(seq: Long, payload: ByteArray, dst: ByteArray): Int = inner.submitFeedbackSeq(seq, payload, dst)
     fun encodeObservationWire(rec: Robot.ObservationRecord, typeId: Int, bigEndian: Boolean, dst: ByteArray): Int = inner.encodeObservationWire(rec, typeId, bigEndian, dst)
@@ -58,23 +77,27 @@ class KotlinPalMotionManagerClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.PalMotionManagerClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun executePlayMotionPresetIo(cmd: Robot.PalPlayMotionModeCmd, dst: ByteArray): Robot.IoResult = inner.executePlayMotionPresetIo(cmd, dst)
     fun executePlayMotionPreset(cmd: Robot.PalPlayMotionModeCmd, dst: ByteArray): Int = inner.executePlayMotionPreset(cmd, dst)
 }
 class KotlinPalWholeBodyTrajClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.PalWholeBodyTrajClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun sendTorsoAndArmGoalIo(cmd: Robot.PalWholeBodyJointCmd, dst: ByteArray): Robot.IoResult = inner.sendTorsoAndArmGoalIo(cmd, dst)
     fun sendTorsoAndArmGoal(cmd: Robot.PalWholeBodyJointCmd, dst: ByteArray): Int = inner.sendTorsoAndArmGoal(cmd, dst)
 }
 class KotlinPalGripperTtsClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.PalGripperTtsClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun commandGripperAndTtsIo(cmd: Robot.PalGripperSpeechCmd, dst: ByteArray): Robot.IoResult = inner.commandGripperAndTtsIo(cmd, dst)
     fun commandGripperAndTts(cmd: Robot.PalGripperSpeechCmd, dst: ByteArray): Int = inner.commandGripperAndTts(cmd, dst)
 }
 class KotlinPalDiagnosticsClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.PalDiagnosticsClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun readBatteryAndDiagnosticsIo(cmd: Robot.PalControllerTelemetry, dst: ByteArray): Robot.IoResult = inner.readBatteryAndDiagnosticsIo(cmd, dst)
     fun readBatteryAndDiagnostics(cmd: Robot.PalControllerTelemetry, dst: ByteArray): Int = inner.readBatteryAndDiagnostics(cmd, dst)
 }

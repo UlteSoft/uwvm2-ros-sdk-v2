@@ -283,6 +283,13 @@ pub fn Ros1NodeHandleClient::init_node_handle_and_rate(self : Ros1NodeHandleClie
     }
   }
 }
+pub fn Ros1NodeHandleClient::init_node_handle_and_rate_submit(self : Ros1NodeHandleClient, cmd : Ros1NodeLifecycleCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.init_node_handle_and_rate(cmd) {
+    None => (22, [])
+    Some(req) => transport("ros1.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct Ros1TopicPublisherClient {
   mut next_seq : UInt64
@@ -296,6 +303,13 @@ pub fn Ros1TopicPublisherClient::publish_ros1_message(self : Ros1TopicPublisherC
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn Ros1TopicPublisherClient::publish_ros1_message_submit(self : Ros1TopicPublisherClient, cmd : Ros1TopicPublishCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.publish_ros1_message(cmd) {
+    None => (22, [])
+    Some(req) => transport("ros1.command.submit", capability, memory_index, req)
   }
 }
 
@@ -313,6 +327,13 @@ pub fn Ros1ServiceActionClient::call_service_or_action_goal(self : Ros1ServiceAc
     }
   }
 }
+pub fn Ros1ServiceActionClient::call_service_or_action_goal_submit(self : Ros1ServiceActionClient, cmd : Ros1ServiceGoalCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.call_service_or_action_goal(cmd) {
+    None => (22, [])
+    Some(req) => transport("ros1.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct Ros1GraphTelemetryClient {
   mut next_seq : UInt64
@@ -326,6 +347,13 @@ pub fn Ros1GraphTelemetryClient::decode_ros1_time_and_stats(self : Ros1GraphTele
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn Ros1GraphTelemetryClient::decode_ros1_time_and_stats_submit(self : Ros1GraphTelemetryClient, cmd : Ros1MasterGraphTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_ros1_time_and_stats(cmd) {
+    None => (22, [])
+    Some(req) => transport("ros1.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -449,3 +477,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

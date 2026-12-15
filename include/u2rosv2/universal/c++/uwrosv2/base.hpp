@@ -29,6 +29,11 @@
 #endif
 
 namespace uwrosv2 {
+/** Offsets in a single caller memory. The raw import's retention rules apply. */
+struct memory_record {
+    uint32_t memory;
+    uint64_t request, size, output, capacity, length_output;
+};
 struct input {
     const uint8_t* data;
     size_t size;

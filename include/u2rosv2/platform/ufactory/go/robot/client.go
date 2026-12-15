@@ -54,6 +54,8 @@ func SampleFrame() []byte {
 }
 
 type ObservationRecord struct {
+    wire []byte
+    positions [4]int
     Digital1 int32
     Digital2 int32
     Analog1 float32
@@ -74,7 +76,9 @@ var sampleObsReqs = [][2]int{{0, 0}, {1, 0}, {2, 0}, {3, 0}}
 func DecodeObservation(data []byte) (ObservationRecord, bool) {
     var rec ObservationRecord
     var bits [4]uint64
-    if !observation.ProjectBatch(data, 0, sampleObsReqs, bits[:]) { return rec, false }
+    data = append([]byte(nil), data...)
+    if !observation.ProjectBatchAt(data, 0, sampleObsReqs, bits[:], rec.positions[:]) { return rec, false }
+    rec.wire = data
     rec.Digital1 = int32(bits[0])
     rec.Digital2 = int32(bits[1])
     rec.Analog1 = math.Float32frombits(uint32(bits[2]))
@@ -83,33 +87,43 @@ func DecodeObservation(data []byte) (ObservationRecord, bool) {
 }
 
 func (rec ObservationRecord) Encode(out []byte) (int, bool) {
-    if len(out) < len(sampleFrameBytes) { return 0, false }
-    copy(out[:len(sampleFrameBytes)], sampleFrameBytes)
+    wire := rec.wire
+    if wire == nil { wire = sampleFrameBytes }
+    if len(out) < len(wire) { return 0, false }
+    copy(out, wire)
+    at0 := 0
+    if rec.wire != nil { at0 = rec.positions[0] }
     { bw := uint64(rec.Digital1)
-      out[0] = byte(bw >> 0)
-      out[1] = byte(bw >> 8)
-      out[2] = byte(bw >> 16)
-      out[3] = byte(bw >> 24)
+      out[at0+0] = byte(bw >> 0)
+      out[at0+1] = byte(bw >> 8)
+      out[at0+2] = byte(bw >> 16)
+      out[at0+3] = byte(bw >> 24)
     }
+    at1 := 4
+    if rec.wire != nil { at1 = rec.positions[1] }
     { bw := uint64(rec.Digital2)
-      out[4] = byte(bw >> 0)
-      out[5] = byte(bw >> 8)
-      out[6] = byte(bw >> 16)
-      out[7] = byte(bw >> 24)
+      out[at1+0] = byte(bw >> 0)
+      out[at1+1] = byte(bw >> 8)
+      out[at1+2] = byte(bw >> 16)
+      out[at1+3] = byte(bw >> 24)
     }
+    at2 := 8
+    if rec.wire != nil { at2 = rec.positions[2] }
     { bw := uint64(math.Float32bits(rec.Analog1))
-      out[8] = byte(bw >> 0)
-      out[9] = byte(bw >> 8)
-      out[10] = byte(bw >> 16)
-      out[11] = byte(bw >> 24)
+      out[at2+0] = byte(bw >> 0)
+      out[at2+1] = byte(bw >> 8)
+      out[at2+2] = byte(bw >> 16)
+      out[at2+3] = byte(bw >> 24)
     }
+    at3 := 12
+    if rec.wire != nil { at3 = rec.positions[3] }
     { bw := uint64(math.Float32bits(rec.Analog2))
-      out[12] = byte(bw >> 0)
-      out[13] = byte(bw >> 8)
-      out[14] = byte(bw >> 16)
-      out[15] = byte(bw >> 24)
+      out[at3+0] = byte(bw >> 0)
+      out[at3+1] = byte(bw >> 8)
+      out[at3+2] = byte(bw >> 16)
+      out[at3+3] = byte(bw >> 24)
     }
-    return len(sampleFrameBytes), true
+    return len(wire), true
 }
 
 func EncodeCommandEnvelope(seq uint64, payload, out []byte) (int, bool) {
@@ -164,6 +178,7 @@ func (c RobotClient) EncodeWire(typeID uint32, bigEndian bool, src, dst []byte) 
     dp, dl := sliceAddr(dst, &d2)
     sel := uint64(typeID)
     if bigEndian { sel |= BigEndianCDRFlag }
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawEncode(sel, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(src); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -176,6 +191,7 @@ func (c RobotClient) DecodeWire(typeID uint32, rmwBuffer bool, src, dst []byte) 
     dp, dl := sliceAddr(dst, &d2)
     sel := uint64(typeID)
     if rmwBuffer { sel |= RMWBufferFlag }
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawDecode(sel, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(src); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -186,6 +202,7 @@ func (c RobotClient) FeedbackSubmit(req, dst []byte) (int, uint32) {
     var written uint64
     sp, sl := sliceAddr(req, &d1)
     dp, dl := sliceAddr(dst, &d2)
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawFeedbackSubmit(c.Capability, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(req); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -196,6 +213,7 @@ func (c RobotClient) FeedbackTake(req, dst []byte) (int, uint32) {
     var written uint64
     sp, sl := sliceAddr(req, &d1)
     dp, dl := sliceAddr(dst, &d2)
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawFeedbackTake(c.Capability, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(req); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -206,6 +224,7 @@ func (c RobotClient) CommandSubmit(req, dst []byte) (int, uint32) {
     var written uint64
     sp, sl := sliceAddr(req, &d1)
     dp, dl := sliceAddr(dst, &d2)
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawCommandSubmit(c.Capability, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(req); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -216,6 +235,7 @@ func (c RobotClient) CommandResult(req, dst []byte) (int, uint32) {
     var written uint64
     sp, sl := sliceAddr(req, &d1)
     dp, dl := sliceAddr(dst, &d2)
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawCommandResult(c.Capability, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(req); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -322,7 +342,9 @@ func (c RobotClient) SubmitFeedbackSeq(seq uint64, payload, dst []byte) (int, ui
     return c.FeedbackSubmit(env[:n], dst)
 }
 func (c RobotClient) EncodeObservationWire(rec ObservationRecord, typeID uint32, bigEndian bool, dst []byte) (int, uint32) {
-    raw := make([]byte, len(sampleFrameBytes))
+    size := len(sampleFrameBytes)
+    if rec.wire != nil { size = len(rec.wire) }
+    raw := make([]byte, size)
     n, ok := rec.Encode(raw)
     if !ok { return 0, 22 }
     return c.EncodeWire(typeID, bigEndian, raw[:n], dst)

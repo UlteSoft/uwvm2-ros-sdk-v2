@@ -259,7 +259,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem DeepRoboticsJointTorqueClient: drdds::LowCmd::Publish
-    function wros_plat_deep_robotics_joint_torque_client_send_leg_joint_command(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_deep_robotics_joint_torque_client_send_leg_4f0c18f7fd(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_deep_robotics_joint_torque_client_send_leg_joint_command")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -270,7 +270,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem DeepRoboticsPayloadIoClient: drdds::AuxControl::SetPayloadPower
-    function wros_plat_deep_robotics_payload_io_client_configure_payload_rails(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_deep_robotics_payload_io_client_configure__15dbc98913(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_deep_robotics_payload_io_client_configure_payload_rails")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -281,7 +281,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem DeepRoboticsStateTelemetryClient: drdds::ImuDataValue / RobotState
-    function wros_plat_deep_robotics_state_telemetry_client_decode_imu_and_contact(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_deep_robotics_state_telemetry_client_decod_00e248535f(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_deep_robotics_state_telemetry_client_decode_imu_and_contact")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -289,6 +289,42 @@ module wros_platform_robot
       integer(c_int8_t), intent(out) :: dst(*)
       integer(c_size_t), value :: dcap
       integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_encode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_decode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_take_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_result_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
       integer(c_int32_t) :: st
     end function
   end interface

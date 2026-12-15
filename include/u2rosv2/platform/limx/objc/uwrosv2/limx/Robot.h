@@ -98,21 +98,25 @@
 
 @interface UWRLimxStandLifecycleClient : UWRObject
 + (uint32_t)switchLocomotionModeDefault:(uint64_t)capability;
++ (uint32_t)switchLocomotionMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRLimxLowLevelMotorClient : UWRObject
 + (uint32_t)publishRobotCmdDefault:(uint64_t)capability;
++ (uint32_t)publishRobotCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRLimxImuCalibrationClient : UWRObject
 + (uint32_t)triggerPerceptionAndCalibDefault:(uint64_t)capability;
++ (uint32_t)triggerPerceptionAndCalib:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRLimxDiagnosticTelemetryClient : UWRObject
 + (uint32_t)decodeHeightAndDiagDefault:(uint64_t)capability;
++ (uint32_t)decodeHeightAndDiag:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -136,6 +140,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_limx_limx_stand_lifecycle_client_switch_locomotion_mode(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)switchLocomotionMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_limx_client_t c = uwrosv2_limx_client_init(0u, capability);
+    uwrosv2_limx_limx_stand_lifecycle_client_t sub = uwrosv2_limx_limx_stand_lifecycle_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_limx_limx_locomotion_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_limx_limx_stand_lifecycle_client_switch_locomotion_mode(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_limx_limx_locomotion_mode_cmd_t s = uwrosv2_limx_limx_locomotion_mode_cmd_sample(); uwrosv2_limx_limx_locomotion_mode_cmd_t d;
     uint8_t w[24];
@@ -154,6 +167,15 @@
     uwrosv2_limx_limx_point_foot_motor_cmd_t rec = uwrosv2_limx_limx_point_foot_motor_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_limx_limx_low_level_motor_client_publish_robot_cmd(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)publishRobotCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_limx_client_t c = uwrosv2_limx_client_init(0u, capability);
+    uwrosv2_limx_limx_low_level_motor_client_t sub = uwrosv2_limx_limx_low_level_motor_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_limx_limx_point_foot_motor_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_limx_limx_low_level_motor_client_publish_robot_cmd(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_limx_limx_point_foot_motor_cmd_t s = uwrosv2_limx_limx_point_foot_motor_cmd_sample(); uwrosv2_limx_limx_point_foot_motor_cmd_t d;
@@ -174,6 +196,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_limx_limx_imu_calibration_client_trigger_perception_and_calib(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)triggerPerceptionAndCalib:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_limx_client_t c = uwrosv2_limx_client_init(0u, capability);
+    uwrosv2_limx_limx_imu_calibration_client_t sub = uwrosv2_limx_limx_imu_calibration_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_limx_limx_sensor_calib_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_limx_limx_imu_calibration_client_trigger_perception_and_calib(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_limx_limx_sensor_calib_cmd_t s = uwrosv2_limx_limx_sensor_calib_cmd_sample(); uwrosv2_limx_limx_sensor_calib_cmd_t d;
     uint8_t w[24];
@@ -192,6 +223,15 @@
     uwrosv2_limx_limx_diagnostic_telemetry_t rec = uwrosv2_limx_limx_diagnostic_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_limx_limx_diagnostic_telemetry_client_decode_height_and_diag(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeHeightAndDiag:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_limx_client_t c = uwrosv2_limx_client_init(0u, capability);
+    uwrosv2_limx_limx_diagnostic_telemetry_client_t sub = uwrosv2_limx_limx_diagnostic_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_limx_limx_diagnostic_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_limx_limx_diagnostic_telemetry_client_decode_height_and_diag(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_limx_limx_diagnostic_telemetry_t s = uwrosv2_limx_limx_diagnostic_telemetry_sample(); uwrosv2_limx_limx_diagnostic_telemetry_t d;

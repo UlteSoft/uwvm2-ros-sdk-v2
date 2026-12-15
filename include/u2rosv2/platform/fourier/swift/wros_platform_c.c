@@ -1,4 +1,38 @@
 #include <uwrosv2/fourier/robot.h>
+size_t wros_plat_recode_observation(const uint8_t *src, size_t n, uint8_t *dst, size_t cap, int32_t reading, uint64_t bits) {
+    uwrosv2_fourier_observation_t rec;
+    if (!dst || cap < n || !uwrosv2_fourier_observation_decode(src, n, &rec)) return 0;
+    switch (reading) {
+    case -1: break;
+    case 0: { /* timestamp */
+        uint64_t value = (uint64_t)bits;
+        memcpy(&rec.timestamp, &value, sizeof value);
+        break;
+    }
+    case 1: { /* q */
+        uint64_t value = (uint64_t)bits;
+        memcpy(&rec.q, &value, sizeof value);
+        break;
+    }
+    case 2: { /* q_dot */
+        uint64_t value = (uint64_t)bits;
+        memcpy(&rec.q_dot, &value, sizeof value);
+        break;
+    }
+    case 3: { /* lf_touch */
+        uint64_t value = (uint64_t)bits;
+        memcpy(&rec.lf_touch, &value, sizeof value);
+        break;
+    }
+    case 4: { /* rf_touch */
+        uint64_t value = (uint64_t)bits;
+        memcpy(&rec.rf_touch, &value, sizeof value);
+        break;
+    }
+    default: return 0;
+    }
+    return uwrosv2_fourier_observation_encode(&rec, dst, cap);
+}
 static const uint8_t wros_plat_sample[] = {
     0x4a, 0xbe, 0xc5, 0x2f, 0x17, 0xed, 0xd1, 0x1f, 0x00, 0x00, 0x00, 0x01,
     0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00,
@@ -497,4 +531,29 @@ int32_t wros_plat_verify_domain_workflow(void) {
     if (!uwrosv2_fourier_fourier_aurora_telemetry_decode(reasm + 24u, 24u, &dec_t)) return 0;
     if (!wros_plat_verify_mujoco_protocol()) return 0;
     return 1;
+}
+
+uint32_t wros_plat_encode_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_fourier_encode(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_decode_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_fourier_decode(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_feedback_submit_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_fourier_feedback_submit(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_feedback_take_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_fourier_feedback_take(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_command_submit_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_fourier_command_submit(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_command_result_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_fourier_command_result(key, memory, req, size, output, capacity, written);
 }

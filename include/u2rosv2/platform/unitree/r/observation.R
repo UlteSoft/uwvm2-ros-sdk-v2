@@ -31,7 +31,7 @@ wros_valid_utf8 <- function(d, start1, slen, forbid_nul) {
   }
   TRUE
 }
-wros_project_bytes <- function(data, n, fmt, wanted, index) {
+wros_project_bytes <- function(data, n, fmt, wanted, index, loc = NULL) {
   if (index < 0L || n < 0L || n > length(data)) return(NULL)
   cdr <- (fmt == 1L) || (fmt == 3L && n != 32L)
   big <- (fmt == 2L); prefix <- 0L; tail <- 0L
@@ -80,6 +80,7 @@ wros_project_bytes <- function(data, n, fmt, wanted, index) {
     else if (fk == 1L) { if (any(data[(base + 1L):(base + count * fw)] > 1L)) return(NULL) }
     if ((j - 1L) == wanted && index < count) {
       idxs <- (base + index * fw + 1L):(base + (index + 1L) * fw)
+      if (!is.null(loc)) { loc$off <- idxs[1L]; loc$big <- big }
       if (big) idxs <- rev(idxs)
       found <- as.integer(data[idxs])
     }

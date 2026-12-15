@@ -135,6 +135,10 @@ uint32_t uwrosv2_raw_timer_take(uint64_t cap, uint32_t memory, uint64_t request,
 
 } // namespace raw
 
+UWROSV2_CPP_NODISCARD inline uint32_t cancel_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_timer_cancel(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke timer.cancel with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer cancel_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -142,6 +146,10 @@ UWROSV2_CPP_NODISCARD inline transfer cancel_record(capability_handle cap, input
     const uint32_t code = raw::uwrosv2_raw_timer_cancel(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t create_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_timer_create(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke timer.create with an encoded request and caller-owned result storage in guest memory zero. */
@@ -153,6 +161,10 @@ UWROSV2_CPP_NODISCARD inline transfer create_record(capability_handle cap, input
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t reset_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_timer_reset(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke timer.reset with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer reset_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -160,6 +172,10 @@ UWROSV2_CPP_NODISCARD inline transfer reset_record(capability_handle cap, input 
     const uint32_t code = raw::uwrosv2_raw_timer_reset(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t take_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_timer_take(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke timer.take with an encoded request and caller-owned result storage in guest memory zero. */

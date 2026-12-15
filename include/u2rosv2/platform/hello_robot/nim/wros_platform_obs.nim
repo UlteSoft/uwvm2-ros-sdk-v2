@@ -34,7 +34,7 @@ proc validUtf8(b: openArray[byte], start, slen: int, forbidNul: bool): bool =
       i += 4
     else: return false
   return true
-proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64): bool =
+proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64, position: ptr int = nil): bool =
   if index < 0: return false
   let cdr = (fmt == 1) or (fmt == 3 and data.len != 32)
   var big = (fmt == 2)
@@ -102,38 +102,39 @@ proc project*(data: openArray[byte], fmt, wanted, index: int, resOut: var uint64
         if data[baseOff + k] > 1: return false
     if j == wanted and index < count:
       val = word(data, baseOff + index * fw, fw, big); found = true
+      if position != nil: position[] = baseOff + index * fw
   let left = bodyLen - off
   let expTail = (4 - (off and 3)) and 3
   if not found or left != tail or (tail != 0 and tail != expTail): return false
   resOut = val; return true
 const sampleFrame* = [0x00'u8, 0x00'u8, 0x00'u8, 0x3f'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x18'u8, 0x41'u8, 0x88'u8, 0xff'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x01'u8, 0x02'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x78'u8, 0x56'u8, 0x34'u8, 0x12'u8, 0x00'u8, 0x00'u8, 0x00'u8, 0x00'u8]
-proc read_ax*(data: openArray[byte], outVal: var float32): bool =
+proc read_ax*(data: openArray[byte], outVal: var float32, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 0, 0, 0, bits): return false
+  if not project(data, 0, 0, 0, bits, position): return false
   outVal = cast[float32](uint32(bits))
   return true
-proc read_az*(data: openArray[byte], outVal: var float32): bool =
+proc read_az*(data: openArray[byte], outVal: var float32, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 0, 2, 0, bits): return false
+  if not project(data, 0, 2, 0, bits, position): return false
   outVal = cast[float32](uint32(bits))
   return true
-proc read_a0*(data: openArray[byte], outVal: var int16): bool =
+proc read_a0*(data: openArray[byte], outVal: var int16, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 0, 3, 0, bits): return false
+  if not project(data, 0, 3, 0, bits, position): return false
   outVal = cast[int16](bits)
   return true
-proc read_single_tap_count*(data: openArray[byte], outVal: var uint32): bool =
+proc read_single_tap_count*(data: openArray[byte], outVal: var uint32, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 0, 8, 0, bits): return false
+  if not project(data, 0, 8, 0, bits, position): return false
   outVal = cast[uint32](bits)
   return true
-proc read_timestamp*(data: openArray[byte], outVal: var uint32): bool =
+proc read_timestamp*(data: openArray[byte], outVal: var uint32, position: ptr int = nil): bool =
   if false: return false
   var bits = 0'u64
-  if not project(data, 0, 10, 0, bits): return false
+  if not project(data, 0, 10, 0, bits, position): return false
   outVal = cast[uint32](bits)
   return true

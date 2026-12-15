@@ -62,6 +62,13 @@ pub mod ffi {
 
 }
 
+/// # Safety
+/// Provide valid offsets in one accessible memory and uphold the lifetime,
+/// exclusivity and retention requirements of [`ffi::describe`].
+pub unsafe fn describe_record_at(r: crate::MemoryRecord) -> u32 {
+    unsafe { ffi::describe(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output) }
+}
+
 /// Invoke vm.describe with an encoded request and caller-owned result storage in guest memory zero.
 pub fn describe_record(request: &[u8], output: &mut [u8]) -> crate::Result<usize> {
     use crate::base::{address, finish};

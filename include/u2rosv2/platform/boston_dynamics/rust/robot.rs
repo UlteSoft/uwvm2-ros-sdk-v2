@@ -7,14 +7,14 @@ pub const HAS_PROFILE: bool = true;
 pub const HAS_RT: bool = false;
 pub const BIG_ENDIAN_CDR_FLAG: u64 = 1u64 << 32;
 pub const RMW_BUFFER_FLAG: u64 = 1u64 << 33;
-pub const WIRE_TYPE_COUNT: usize = 1319;
-pub const PROFILE_COUNT: usize = 3;
+pub const WIRE_TYPE_COUNT: usize = 1371;
+pub const PROFILE_COUNT: usize = 5;
 pub const OFFICIAL_RECORD_COUNT: usize = 1319;
 pub const OFFICIAL_CONSTANT_COUNT: usize = 14;
-pub const ROUTE_COUNT: usize = 599;
+pub const ROUTE_COUNT: usize = 866;
 pub const ROUTE_SAMPLE_COUNT: usize = 16;
 pub const FEEDBACK_ROUTE_COUNT: usize = 170;
-pub const COMMAND_ROUTE_COUNT: usize = 429;
+pub const COMMAND_ROUTE_COUNT: usize = 696;
 pub const RT_OP_COUNT: usize = 0;
 pub const NATIVE_METHOD_COUNT: usize = 16;
 
@@ -23,6 +23,8 @@ pub mod profiles {
     pub const PROFILE_SPOT_ROS1_1_1_0: u32 = 1201739687u32;
     pub const PROFILE_SPOT_ROS2_0_0_0: u32 = 3673518462u32;
     pub const PROFILE_SPOT_SDK_5_0_1: u32 = 535878328u32;
+    pub const PROFILE_SPOT_SDK_5_2_0: u32 = 3399640577u32;
+    pub const PROFILE_ORBIT_API_1_0_0: u32 = 1837070837u32;
 }
 
 pub mod wire_types {
@@ -1346,6 +1348,58 @@ pub mod wire_types {
     pub const WIRE_TYPE_BOSDYN_API_AUTOWALK_COMPILEAUTOWALKREQUEST: u32 = 4271426466u32;
     pub const WIRE_TYPE_BOSDYN_API_AUTOWALK_FAILEDELEMENT: u32 = 4283712441u32;
     pub const WIRE_TYPE_BOSDYN_API_SPOT_CHOREOGRAPHYINFO: u32 = 4289883709u32;
+    pub const WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSRESPONSE: u32 = 55049279u32;
+    pub const WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_HALTROBOT: u32 = 70589289u32;
+    pub const WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_DAQPLUGINSIGNAL: u32 = 97976309u32;
+    pub const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSRESPONSE: u32 = 99897215u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION: u32 = 273985958u32;
+    pub const WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSREQUEST: u32 = 311281601u32;
+    pub const WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE_FANINFORMATIONENTRY: u32 = 411394701u32;
+    pub const WIRE_TYPE_BOSDYN_API_CAPTUREORDERING: u32 = 737962612u32;
+    pub const WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES: u32 = 860100086u32;
+    pub const WIRE_TYPE_BOSDYN_API_ADDHAZARDSRESPONSE: u32 = 867623301u32;
+    pub const WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSREQUEST: u32 = 1142021428u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LOADMISSIONPARAMETERSENTRY: u32 = 1173359018u32;
+    pub const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST_SNAPSHOTS: u32 = 1185878034u32;
+    pub const WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSRESPONSE: u32 = 1421962648u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEFAILUREPARAMETERSENTRY: u32 = 1517704288u32;
+    pub const WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGRESPONSE: u32 = 1575376577u32;
+    pub const WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION_CIRCLELIST: u32 = 1602543734u32;
+    pub const WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORREQUEST: u32 = 1607330293u32;
+    pub const WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES_TYPELIKELIHOODSENTRY: u32 = 1710053405u32;
+    pub const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST: u32 = 1912680193u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_EXECUTORSETUPFAILUREPARAMETERSENTRY: u32 = 2026147812u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEERRORPARAMETERSENTRY: u32 = 2068754276u32;
+    pub const WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGREQUEST: u32 = 2113673747u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LEASEUSEERRORPARAMETERSENTRY: u32 = 2230895431u32;
+    pub const WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORRESPONSE: u32 = 2301012811u32;
+    pub const WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_CONDITIONANDBEHAVIOR: u32 = 2354034932u32;
+    pub const WIRE_TYPE_BOSDYN_API_FANINFORMATION: u32 = 2598938211u32;
+    pub const WIRE_TYPE_BOSDYN_API_AUTOWALK_ACTION_EXECUTECHOREOGRAPHY_PROMPTPARAMS: u32 = 2713539186u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PLAYMISSIONTIMEOUTPARAMETERSENTRY: u32 = 2969869449u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA_DATACAPTUREANDBLACKBOARDNAME: u32 = 3087038294u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_DEFAULTPARAMETERSENTRY: u32 = 3115284551u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEEXCEPTIONPARAMETERSENTRY: u32 = 3121008533u32;
+    pub const WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_IMMEDIATEMOTORSOFF: u32 = 3185911952u32;
+    pub const WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE: u32 = 3188664228u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PAUSEMISSIONPARAMETERSENTRY: u32 = 3435618180u32;
+    pub const WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT: u32 = 3483697770u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_STOPMISSIONPARAMETERSENTRY: u32 = 3501635990u32;
+    pub const WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION: u32 = 3573746136u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_RESTARTMISSIONPARAMETERSENTRY: u32 = 3584246149u32;
+    pub const WIRE_TYPE_BOSDYN_API_ADDHAZARDRESULT: u32 = 3624505588u32;
+    pub const WIRE_TYPE_BOSDYN_API_GRAPH_NAV_EDGE_ANNOTATIONS_AUDIOVISUALSETTINGS: u32 = 3724761802u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_SYSTEMSHUTDOWNPARAMETERSENTRY: u32 = 3811033185u32;
+    pub const WIRE_TYPE_BOSDYN_API_ADDHAZARDSREQUEST: u32 = 3903524351u32;
+    pub const WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONREQUEST: u32 = 3982677768u32;
+    pub const WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA: u32 = 4016126047u32;
+    pub const WIRE_TYPE_WROS_ORBIT_V1_ROBOTREQUEST: u32 = 363698854u32;
+    pub const WIRE_TYPE_WROS_ORBIT_V1_SITEWALK: u32 = 1441516017u32;
+    pub const WIRE_TYPE_WROS_ORBIT_V1_ROBOT: u32 = 1479067729u32;
+    pub const WIRE_TYPE_WROS_ORBIT_V1_LISTREQUEST: u32 = 2427319036u32;
+    pub const WIRE_TYPE_WROS_ORBIT_V1_SITEWALKS: u32 = 3291363238u32;
+    pub const WIRE_TYPE_WROS_ORBIT_V1_ROBOTS: u32 = 3929214342u32;
+    pub const WIRE_TYPE_WROS_ORBIT_V1_PAGE: u32 = 3932335088u32;
 }
 
 pub mod official_constants {
@@ -1513,6 +1567,9 @@ pub const SAMPLE_FRAME: [u8; 24] = [
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub struct ObservationRecord {
+    wire: [u8; 2048],
+    positions: [usize; 3],
+    wire_len: usize,
     pub x: f32,
     pub y: f32,
     pub z: f32,
@@ -1523,6 +1580,7 @@ impl ObservationRecord {
 
     pub const fn sample() -> Self {
         Self {
+            wire: [0; 2048], wire_len: 0, positions: [0; 3],
             x: -0.5f32,
             y: 1.25f32,
             z: 0.75f32,
@@ -1536,8 +1594,12 @@ impl ObservationRecord {
             (0, 5),
         ];
         let mut bits = [0u64; 3];
-        if !super::project_batch_obs(data, &REQS, &mut bits) { return None; }
+        let mut positions = [0usize; 3];
+        let mut wire = [0u8; 2048];
+        wire.get_mut(..data.len())?.copy_from_slice(data);
+        if !super::project_batch_obs(data, &REQS, &mut bits, &mut positions) { return None; }
         Some(Self {
+            wire, positions, wire_len: data.len(),
             x: f32::from_bits(bits[0] as u32),
             y: f32::from_bits(bits[1] as u32),
             z: f32::from_bits(bits[2] as u32),
@@ -1545,12 +1607,15 @@ impl ObservationRecord {
     }
 
     pub fn encode(&self, out: &mut [u8]) -> Option<usize> {
-        if out.len() < SAMPLE_FRAME.len() { return None; }
-        out[..SAMPLE_FRAME.len()].copy_from_slice(&SAMPLE_FRAME);
-        out[12..16].copy_from_slice(&self.x.to_le_bytes());
-        out[16..20].copy_from_slice(&self.y.to_le_bytes());
-        out[20..24].copy_from_slice(&self.z.to_le_bytes());
-        Some(SAMPLE_FRAME.len())
+        let frame = if self.wire_len == 0 { &SAMPLE_FRAME[..] } else { &self.wire[..self.wire_len] };
+        out.get_mut(..frame.len())?.copy_from_slice(frame);
+        let at0 = if self.wire_len == 0 { 12 } else { self.positions[0] };
+        out[at0..at0 + 4].copy_from_slice(&self.x.to_le_bytes());
+        let at1 = if self.wire_len == 0 { 16 } else { self.positions[1] };
+        out[at1..at1 + 4].copy_from_slice(&self.y.to_le_bytes());
+        let at2 = if self.wire_len == 0 { 20 } else { self.positions[2] };
+        out[at2..at2 + 4].copy_from_slice(&self.z.to_le_bytes());
+        Some(frame.len())
     }
 }
 
@@ -1572,6 +1637,12 @@ impl DriverEnvelope {
     }
 }
 
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub struct IoResult {
+    pub status: u32,
+    pub written: usize,
+}
+
 #[derive(Debug, Copy, Clone)]
 pub struct RobotClient {
     pub memory_index: u32,
@@ -1591,6 +1662,54 @@ impl RobotClient {
         unsafe { raw::profile() }
     }
 
+    /// Use full addresses in this client's selected module memory.
+    ///
+    /// # Safety
+    /// Keep the ranges live, non-overlapping and synchronized for the call.
+    pub unsafe fn encode_wire_at(&self, selector: u64, src: u64, size: u64, dst: u64, capacity: u64, written: u64) -> u32 {
+        unsafe { raw::encode(selector, self.memory_index, src, size, dst, capacity, written) }
+    }
+
+    /// Use full addresses in this client's selected module memory.
+    ///
+    /// # Safety
+    /// Keep the ranges live, non-overlapping and synchronized for the call.
+    pub unsafe fn decode_wire_at(&self, selector: u64, src: u64, size: u64, dst: u64, capacity: u64, written: u64) -> u32 {
+        unsafe { raw::decode(selector, self.memory_index, src, size, dst, capacity, written) }
+    }
+
+    /// Use full addresses in this client's selected module memory.
+    ///
+    /// # Safety
+    /// Keep the ranges live, non-overlapping and synchronized for the call.
+    pub unsafe fn feedback_submit_at(&self, src: u64, size: u64, dst: u64, capacity: u64, written: u64) -> u32 {
+        unsafe { raw::feedback_submit(self.capability, self.memory_index, src, size, dst, capacity, written) }
+    }
+
+    /// Use full addresses in this client's selected module memory.
+    ///
+    /// # Safety
+    /// Keep the ranges live, non-overlapping and synchronized for the call.
+    pub unsafe fn feedback_take_at(&self, src: u64, size: u64, dst: u64, capacity: u64, written: u64) -> u32 {
+        unsafe { raw::feedback_take(self.capability, self.memory_index, src, size, dst, capacity, written) }
+    }
+
+    /// Use full addresses in this client's selected module memory.
+    ///
+    /// # Safety
+    /// Keep the ranges live, non-overlapping and synchronized for the call.
+    pub unsafe fn command_submit_at(&self, src: u64, size: u64, dst: u64, capacity: u64, written: u64) -> u32 {
+        unsafe { raw::command_submit(self.capability, self.memory_index, src, size, dst, capacity, written) }
+    }
+
+    /// Use full addresses in this client's selected module memory.
+    ///
+    /// # Safety
+    /// Keep the ranges live, non-overlapping and synchronized for the call.
+    pub unsafe fn command_result_at(&self, src: u64, size: u64, dst: u64, capacity: u64, written: u64) -> u32 {
+        unsafe { raw::command_result(self.capability, self.memory_index, src, size, dst, capacity, written) }
+    }
+
     #[inline(always)]
     fn io_addrs(src: &[u8], dst: &mut [u8], dummy: &mut [u8; 1]) -> (u64, u64, u64, u64) {
         let s_ptr = if src.is_empty() { dummy.as_ptr() } else { src.as_ptr() };
@@ -1603,6 +1722,7 @@ impl RobotClient {
         let mut written: u64 = 0;
         let (sp, sl, dp, dl) = Self::io_addrs(src, dst, &mut dummy);
         let sel = (type_id as u64) | if big_endian { BIG_ENDIAN_CDR_FLAG } else { 0 };
+        if self.memory_index != 0 { return Err(22); }
         let st = unsafe { raw::encode(sel, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
         if st == 0 { Ok(written as usize) } else { Err(st) }
     }
@@ -1612,56 +1732,91 @@ impl RobotClient {
         let mut written: u64 = 0;
         let (sp, sl, dp, dl) = Self::io_addrs(src, dst, &mut dummy);
         let sel = (type_id as u64) | if rmw_buffer { RMW_BUFFER_FLAG } else { 0 };
+        if self.memory_index != 0 { return Err(22); }
         let st = unsafe { raw::decode(sel, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
         if st == 0 { Ok(written as usize) } else { Err(st) }
     }
 
-    pub fn feedback_submit(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+    pub fn feedback_submit_io(&self, req: &[u8], dst: &mut [u8]) -> IoResult {
         let mut dummy = [0u8; 1];
         let mut written: u64 = 0;
         let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
+        if self.memory_index != 0 { return IoResult { status: 22, written: 0 }; }
         let st = unsafe { raw::feedback_submit(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
-        if st == 0 { Ok(written as usize) } else { Err(st) }
+        IoResult { status: st, written: written as usize }
+    }
+
+    pub fn feedback_submit(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.feedback_submit_io(req, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
+    }
+
+    pub fn feedback_take_io(&self, req: &[u8], dst: &mut [u8]) -> IoResult {
+        let mut dummy = [0u8; 1];
+        let mut written: u64 = 0;
+        let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
+        if self.memory_index != 0 { return IoResult { status: 22, written: 0 }; }
+        let st = unsafe { raw::feedback_take(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
+        IoResult { status: st, written: written as usize }
     }
 
     pub fn feedback_take(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.feedback_take_io(req, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
+    }
+
+    pub fn command_submit_io(&self, req: &[u8], dst: &mut [u8]) -> IoResult {
         let mut dummy = [0u8; 1];
         let mut written: u64 = 0;
         let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
-        let st = unsafe { raw::feedback_take(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
-        if st == 0 { Ok(written as usize) } else { Err(st) }
+        if self.memory_index != 0 { return IoResult { status: 22, written: 0 }; }
+        let st = unsafe { raw::command_submit(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
+        IoResult { status: st, written: written as usize }
     }
 
     pub fn command_submit(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.command_submit_io(req, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
+    }
+
+    pub fn command_result_io(&self, req: &[u8], dst: &mut [u8]) -> IoResult {
         let mut dummy = [0u8; 1];
         let mut written: u64 = 0;
         let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
-        let st = unsafe { raw::command_submit(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
-        if st == 0 { Ok(written as usize) } else { Err(st) }
+        if self.memory_index != 0 { return IoResult { status: 22, written: 0 }; }
+        let st = unsafe { raw::command_result(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
+        IoResult { status: st, written: written as usize }
     }
 
     pub fn command_result(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
-        let mut dummy = [0u8; 1];
-        let mut written: u64 = 0;
-        let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);
-        let st = unsafe { raw::command_result(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };
-        if st == 0 { Ok(written as usize) } else { Err(st) }
+        let r = self.command_result_io(req, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
+    }
+
+    pub fn submit_command_seq_io(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> IoResult {
+        let mut env = [0u8; 520];
+        let Some(n) = DriverEnvelope::encode_command(seq, payload, &mut env) else { return IoResult { status: 22, written: 0 }; };
+        self.command_submit_io(&env[..n], dst)
+    }
+
+    pub fn submit_feedback_seq_io(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> IoResult {
+        let mut env = [0u8; 520];
+        let Some(n) = DriverEnvelope::encode_command(seq, payload, &mut env) else { return IoResult { status: 22, written: 0 }; };
+        self.feedback_submit_io(&env[..n], dst)
     }
 
     pub fn submit_command_seq(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
-        let mut env = [0u8; 520];
-        let n = DriverEnvelope::encode_command(seq, payload, &mut env).ok_or(22u32)?;
-        self.command_submit(&env[..n], dst)
+        let r = self.submit_command_seq_io(seq, payload, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
     }
 
     pub fn submit_feedback_seq(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> Result<usize, u32> {
-        let mut env = [0u8; 520];
-        let n = DriverEnvelope::encode_command(seq, payload, &mut env).ok_or(22u32)?;
-        self.feedback_submit(&env[..n], dst)
+        let r = self.submit_feedback_seq_io(seq, payload, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
     }
 
     pub fn encode_observation_wire(&self, rec: &ObservationRecord, type_id: u32, big_endian: bool, dst: &mut [u8]) -> Result<usize, u32> {
-        let mut raw = [0u8; SAMPLE_FRAME.len()];
+        let mut raw = [0u8; 2048];
         let n = rec.encode(&mut raw).ok_or(22u32)?;
         self.encode_wire(type_id, big_endian, &raw[..n], dst)
     }
@@ -1944,12 +2099,16 @@ impl SpotLeasePowerClient {
     pub const fn new(client: RobotClient) -> Self {
         Self { client, next_seq: 1 }
     }
-    pub fn acquire_lease_and_power_on(&mut self, cmd: &SpotLeasePowerCmd, dst: &mut [u8]) -> Result<usize, u32> {
+    pub fn acquire_lease_and_power_on_io(&mut self, cmd: &SpotLeasePowerCmd, dst: &mut [u8]) -> IoResult {
         let mut wire = [0u8; 24];
-        let _ = cmd.encode(&mut wire).ok_or(22u32)?;
+        if cmd.encode(&mut wire) != Some(24) { return IoResult { status: 22, written: 0 }; }
         let seq = self.next_seq;
         self.next_seq += 1;
-        self.client.submit_command_seq(seq, &wire, dst)
+        self.client.submit_command_seq_io(seq, &wire, dst)
+    }
+    pub fn acquire_lease_and_power_on(&mut self, cmd: &SpotLeasePowerCmd, dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.acquire_lease_and_power_on_io(cmd, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
     }
 }
 
@@ -1962,12 +2121,16 @@ impl SpotMobilityCommandClient {
     pub const fn new(client: RobotClient) -> Self {
         Self { client, next_seq: 1 }
     }
-    pub fn send_se2_velocity_command(&mut self, cmd: &SpotSe2VelocityCmd, dst: &mut [u8]) -> Result<usize, u32> {
+    pub fn send_se2_velocity_command_io(&mut self, cmd: &SpotSe2VelocityCmd, dst: &mut [u8]) -> IoResult {
         let mut wire = [0u8; 24];
-        let _ = cmd.encode(&mut wire).ok_or(22u32)?;
+        if cmd.encode(&mut wire) != Some(24) { return IoResult { status: 22, written: 0 }; }
         let seq = self.next_seq;
         self.next_seq += 1;
-        self.client.submit_command_seq(seq, &wire, dst)
+        self.client.submit_command_seq_io(seq, &wire, dst)
+    }
+    pub fn send_se2_velocity_command(&mut self, cmd: &SpotSe2VelocityCmd, dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.send_se2_velocity_command_io(cmd, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
     }
 }
 
@@ -1980,12 +2143,16 @@ impl SpotArmGripperClient {
     pub const fn new(client: RobotClient) -> Self {
         Self { client, next_seq: 1 }
     }
-    pub fn command_arm_claw_gripper(&mut self, cmd: &SpotArmClawCmd, dst: &mut [u8]) -> Result<usize, u32> {
+    pub fn command_arm_claw_gripper_io(&mut self, cmd: &SpotArmClawCmd, dst: &mut [u8]) -> IoResult {
         let mut wire = [0u8; 24];
-        let _ = cmd.encode(&mut wire).ok_or(22u32)?;
+        if cmd.encode(&mut wire) != Some(24) { return IoResult { status: 22, written: 0 }; }
         let seq = self.next_seq;
         self.next_seq += 1;
-        self.client.submit_command_seq(seq, &wire, dst)
+        self.client.submit_command_seq_io(seq, &wire, dst)
+    }
+    pub fn command_arm_claw_gripper(&mut self, cmd: &SpotArmClawCmd, dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.command_arm_claw_gripper_io(cmd, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
     }
 }
 
@@ -1998,12 +2165,16 @@ impl SpotStateMetricsClient {
     pub const fn new(client: RobotClient) -> Self {
         Self { client, next_seq: 1 }
     }
-    pub fn poll_robot_state_and_cloud(&mut self, cmd: &SpotMetricsTelemetry, dst: &mut [u8]) -> Result<usize, u32> {
+    pub fn poll_robot_state_and_cloud_io(&mut self, cmd: &SpotMetricsTelemetry, dst: &mut [u8]) -> IoResult {
         let mut wire = [0u8; 24];
-        let _ = cmd.encode(&mut wire).ok_or(22u32)?;
+        if cmd.encode(&mut wire) != Some(24) { return IoResult { status: 22, written: 0 }; }
         let seq = self.next_seq;
         self.next_seq += 1;
-        self.client.submit_feedback_seq(seq, &wire, dst)
+        self.client.submit_feedback_seq_io(seq, &wire, dst)
+    }
+    pub fn poll_robot_state_and_cloud(&mut self, cmd: &SpotMetricsTelemetry, dst: &mut [u8]) -> Result<usize, u32> {
+        let r = self.poll_robot_state_and_cloud_io(cmd, dst);
+        if r.status == 0 { Ok(r.written) } else { Err(r.status) }
     }
 }
 

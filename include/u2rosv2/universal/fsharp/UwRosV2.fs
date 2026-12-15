@@ -564,7 +564,7 @@ module Universal =
         try
             if sLen > 0 then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
             System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
-            let st = fn(cap, mem, uint64 (sPtr.ToInt64()), uint64 sLen, uint64 (dPtr.ToInt64()), uint64 dLen, uint64 (wPtr.ToInt64()))
+            let st = if mem <> 0u then 22u else fn(cap, mem, uint64 (sPtr.ToInt64()), uint64 sLen, uint64 (dPtr.ToInt64()), uint64 dLen, uint64 (wPtr.ToInt64()))
             let wr = uint64 (System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
             if st = 0u && dLen > 0 && wr > 0UL then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, int (min (uint64 dLen) wr))
             st, wr

@@ -44,7 +44,7 @@ let main _ =
     let (st3, _) = client.DecodeWire(4709267u, false, wsBad, gbuf)
     if st3 = 0u then failwith "badWire"
     if domainDof <> 12 || domainControlHz <> 100 || SPOT_LEASE_BODY <> 1 then failwith "dom_meta"
-    if wireTypeCount <> 1319 || officialRecordCount <> 1319 || routeCount <> 599 then failwith "parity"
+    if wireTypeCount <> 1371 || officialRecordCount <> 1319 || routeCount <> 866 then failwith "parity"
     if hasOfficialRecord "__wros_nonexistent__" || hasRoute "/__wros_nonexistent__" then failwith "neg"
     if not (hasOfficialRecord "bosdyn.api.AcquireDataRequest") then failwith "rec"
     if not (hasRoute "/body_pose/feedback") then failwith "route"

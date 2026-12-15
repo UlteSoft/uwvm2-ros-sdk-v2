@@ -7,6 +7,7 @@ proc abandonRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_service_abandon(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc acknowledgeRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -14,6 +15,7 @@ proc acknowledgeRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst:
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_service_acknowledge(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc availableRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -21,6 +23,7 @@ proc availableRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: v
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_service_available(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc describeRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -28,6 +31,7 @@ proc describeRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: va
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_service_describe(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc openRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -35,6 +39,7 @@ proc openRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var op
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_service_open(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc releaseRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -42,6 +47,7 @@ proc releaseRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_service_release(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc reserveRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -49,6 +55,7 @@ proc reserveRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_service_reserve(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc respondRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -56,6 +63,7 @@ proc respondRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_service_respond(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc submitRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -63,6 +71,7 @@ proc submitRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var 
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_service_submit(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 proc takeRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var openArray[uint8]): tuple[status: uint32, written: int] =
@@ -70,5 +79,6 @@ proc takeRecord*(cap: uint64, memory: uint32, req: openArray[uint8], dst: var op
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = wr_service_take(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))

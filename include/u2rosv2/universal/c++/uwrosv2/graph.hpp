@@ -83,6 +83,10 @@ uint32_t uwrosv2_raw_graph_watch(uint64_t cap, uint32_t memory, uint64_t request
 
 } // namespace raw
 
+UWROSV2_CPP_NODISCARD inline uint32_t snapshot_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_graph_snapshot(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke graph.snapshot with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer snapshot_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -90,6 +94,10 @@ UWROSV2_CPP_NODISCARD inline transfer snapshot_record(capability_handle cap, inp
     const uint32_t code = raw::uwrosv2_raw_graph_snapshot(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t watch_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_graph_watch(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke graph.watch with an encoded request and caller-owned result storage in guest memory zero. */

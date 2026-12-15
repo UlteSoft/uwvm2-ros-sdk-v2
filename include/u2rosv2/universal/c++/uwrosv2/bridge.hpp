@@ -136,6 +136,10 @@ uint32_t uwrosv2_raw_bridge_stop(uint64_t cap, uint32_t memory, uint64_t request
 
 } // namespace raw
 
+UWROSV2_CPP_NODISCARD inline uint32_t create_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_bridge_create(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke bridge.create with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer create_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -143,6 +147,10 @@ UWROSV2_CPP_NODISCARD inline transfer create_record(capability_handle cap, input
     const uint32_t code = raw::uwrosv2_raw_bridge_create(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t describe_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_bridge_describe(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke bridge.describe with an encoded request and caller-owned result storage in guest memory zero. */
@@ -154,6 +162,10 @@ UWROSV2_CPP_NODISCARD inline transfer describe_record(capability_handle cap, inp
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t start_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_bridge_start(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke bridge.start with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer start_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -161,6 +173,10 @@ UWROSV2_CPP_NODISCARD inline transfer start_record(capability_handle cap, input 
     const uint32_t code = raw::uwrosv2_raw_bridge_start(cap.id, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t stop_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_bridge_stop(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke bridge.stop with an encoded request and caller-owned result storage in guest memory zero. */

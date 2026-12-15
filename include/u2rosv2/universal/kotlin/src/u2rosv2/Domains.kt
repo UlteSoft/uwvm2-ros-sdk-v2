@@ -9,6 +9,7 @@ object ActionDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.actionCancel(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -16,6 +17,7 @@ object ActionDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.actionCancelSet(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -23,6 +25,7 @@ object ActionDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.actionDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -30,6 +33,7 @@ object ActionDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.actionOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -37,6 +41,7 @@ object ActionDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.actionRespond(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -44,6 +49,7 @@ object ActionDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.actionSubmit(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -51,6 +57,7 @@ object ActionDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.actionTake(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -60,6 +67,7 @@ object ArtifactDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.artifactAbort(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -67,6 +75,7 @@ object ArtifactDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.artifactAppend(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -74,6 +83,7 @@ object ArtifactDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.artifactBegin(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -81,6 +91,7 @@ object ArtifactDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.artifactCommit(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -88,6 +99,7 @@ object ArtifactDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.artifactDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -95,6 +107,7 @@ object ArtifactDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.artifactOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -102,6 +115,7 @@ object ArtifactDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.artifactPublish(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -109,6 +123,7 @@ object ArtifactDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.artifactRead(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -116,6 +131,7 @@ object ArtifactDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.artifactReceipt(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -123,6 +139,7 @@ object ArtifactDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.artifactRemove(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -130,6 +147,7 @@ object ArtifactDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.artifactStatus(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -139,6 +157,7 @@ object BridgeDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.bridgeCreate(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -146,6 +165,7 @@ object BridgeDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.bridgeDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -153,6 +173,7 @@ object BridgeDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.bridgeStart(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -160,6 +181,7 @@ object BridgeDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.bridgeStop(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -169,6 +191,7 @@ object BufferDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.bufferCreate(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -176,6 +199,7 @@ object BufferDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.bufferDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -183,6 +207,7 @@ object BufferDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.bufferRead(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -190,6 +215,7 @@ object BufferDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.bufferSeal(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -197,6 +223,7 @@ object BufferDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.bufferWrite(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -207,6 +234,7 @@ object CapabilityDomain {
     fun open(aliasBytes: ByteArray, memory: Int = 0): KotlinUniversal.CallResult {
         val a = if (aliasBytes.isNotEmpty()) aliasBytes else ByteArray(1)
         val out = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.capabilityOpen(memory, Operations.byteArrayAddr(a), aliasBytes.size.toLong(), Operations.longArrayAddr(out))
         return KotlinUniversal.CallResult(st, if (st == 0) 8L else 0L, if (st == 0) out[0] else 0L)
     }
@@ -214,6 +242,7 @@ object CapabilityDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.capabilityRevoke(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -223,6 +252,7 @@ object ClockDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.clockCreate(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -230,6 +260,7 @@ object ClockDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.clockRead(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -237,6 +268,7 @@ object ClockDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.clockUpdate(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -246,6 +278,7 @@ object CommunicationDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.communicationOpenCancel(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -253,6 +286,7 @@ object CommunicationDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.communicationOpenTake(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -262,6 +296,7 @@ object ContextDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.contextDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -269,6 +304,7 @@ object ContextDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.contextOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -276,6 +312,7 @@ object ContextDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.contextShutdown(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -285,6 +322,7 @@ object ControlDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.controlOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -292,6 +330,7 @@ object ControlDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.controlResult(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -299,6 +338,7 @@ object ControlDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.controlSample(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -306,6 +346,7 @@ object ControlDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.controlStop(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -313,6 +354,7 @@ object ControlDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.controlSubmit(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -322,6 +364,7 @@ object DeviceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.deviceDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -329,6 +372,7 @@ object DeviceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.deviceOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -336,6 +380,7 @@ object DeviceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.deviceResult(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -343,6 +388,7 @@ object DeviceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.deviceStop(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -350,6 +396,7 @@ object DeviceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.deviceSubmit(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -359,6 +406,7 @@ object DiagnosticDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.diagnosticRead(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -368,6 +416,7 @@ object DriverDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.driverConnect(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -375,6 +424,7 @@ object DriverDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.driverDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -382,6 +432,7 @@ object DriverDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.driverDisconnect(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -389,6 +440,7 @@ object DriverDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.driverResult(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -396,6 +448,7 @@ object DriverDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.driverSubmit(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -405,6 +458,7 @@ object EventDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.eventStreamClose(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -412,6 +466,7 @@ object EventDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.eventStreamOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -419,6 +474,7 @@ object EventDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.eventStreamPoll(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -428,6 +484,7 @@ object GraphDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.graphSnapshot(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -435,6 +492,7 @@ object GraphDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.graphWatch(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -444,6 +502,7 @@ object GuardDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.guardCreate(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -451,6 +510,7 @@ object GuardDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.guardTake(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -458,6 +518,7 @@ object GuardDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.guardTrigger(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -467,6 +528,7 @@ object LifecycleDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.lifecycleOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -474,6 +536,7 @@ object LifecycleDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.lifecycleRespond(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -481,6 +544,7 @@ object LifecycleDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.lifecycleState(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -488,6 +552,7 @@ object LifecycleDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.lifecycleSubmit(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -495,6 +560,7 @@ object LifecycleDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.lifecycleTake(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -502,6 +568,7 @@ object LifecycleDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.lifecycleTransitions(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -511,6 +578,7 @@ object LogDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.logEmit(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -520,6 +588,7 @@ object MediaDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.mediaClose(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -527,6 +596,7 @@ object MediaDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.mediaOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -534,6 +604,7 @@ object MediaDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.mediaSubmit(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -541,6 +612,7 @@ object MediaDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.mediaTake(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -550,6 +622,7 @@ object ModelDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.modelCancel(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -557,6 +630,7 @@ object ModelDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.modelDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -564,6 +638,7 @@ object ModelDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.modelOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -571,6 +646,7 @@ object ModelDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.modelSubmit(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -578,6 +654,7 @@ object ModelDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.modelTake(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -587,6 +664,7 @@ object ModuleCallDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.moduleCallAcknowledge(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -594,6 +672,7 @@ object ModuleCallDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.moduleCallCancel(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -601,6 +680,7 @@ object ModuleCallDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.moduleCallRespond(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -608,6 +688,7 @@ object ModuleCallDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.moduleCallResult(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -615,6 +696,7 @@ object ModuleCallDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.moduleCallSubmit(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -622,6 +704,7 @@ object ModuleCallDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.moduleCallTake(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -631,6 +714,7 @@ object ModulesDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.moduleDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -638,6 +722,7 @@ object ModulesDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.moduleExports(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -645,6 +730,7 @@ object ModulesDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.moduleGroup(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -652,6 +738,7 @@ object ModulesDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.moduleImporters(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -659,6 +746,7 @@ object ModulesDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.moduleImports(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -666,6 +754,7 @@ object ModulesDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.modulePermissionReport(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -675,6 +764,7 @@ object NodeDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.nodeDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -682,6 +772,7 @@ object NodeDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.nodeOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -691,6 +782,7 @@ object ParameterDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.parameterDeclare(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -698,6 +790,7 @@ object ParameterDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.parameterDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -705,6 +798,7 @@ object ParameterDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.parameterExists(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -712,6 +806,7 @@ object ParameterDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.parameterGet(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -719,6 +814,7 @@ object ParameterDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.parameterList(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -726,6 +822,7 @@ object ParameterDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.parameterOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -733,6 +830,7 @@ object ParameterDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.parameterRespond(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -740,6 +838,7 @@ object ParameterDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.parameterSearch(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -747,6 +846,7 @@ object ParameterDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.parameterSet(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -754,6 +854,7 @@ object ParameterDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.parameterSetAtomic(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -761,6 +862,7 @@ object ParameterDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.parameterTake(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -768,6 +870,7 @@ object ParameterDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.parameterUndeclare(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -777,6 +880,7 @@ object PermissionDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.permissionReport(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -786,6 +890,7 @@ object ProposalDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.proposalAccept(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -793,6 +898,7 @@ object ProposalDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.proposalCapture(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -800,6 +906,7 @@ object ProposalDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.proposalPublish(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -807,6 +914,7 @@ object ProposalDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.proposalRead(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -816,6 +924,7 @@ object QosDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.qosAcknowledgementsWait(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -823,6 +932,7 @@ object QosDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.qosDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -830,6 +940,7 @@ object QosDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.qosLivelinessAssert(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -839,6 +950,7 @@ object RecordingDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.recordingAppend(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -846,6 +958,7 @@ object RecordingDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.recordingCheckpoint(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -853,6 +966,7 @@ object RecordingDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.recordingOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -860,6 +974,7 @@ object RecordingDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.recordingStop(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -869,6 +984,7 @@ object ReplayDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.replayOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -876,6 +992,7 @@ object ReplayDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.replayRead(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -883,6 +1000,7 @@ object ReplayDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.replaySeek(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -892,6 +1010,7 @@ object RequestDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.requestDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -899,6 +1018,7 @@ object RequestDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.requestRelease(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -908,6 +1028,7 @@ object ResourceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.resourceClose(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -917,6 +1038,7 @@ object SensorDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.sensorDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -924,6 +1046,7 @@ object SensorDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.sensorOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -931,6 +1054,7 @@ object SensorDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.sensorTake(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -940,6 +1064,7 @@ object ServiceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.serviceAbandon(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -947,6 +1072,7 @@ object ServiceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.serviceAcknowledge(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -954,6 +1080,7 @@ object ServiceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.serviceAvailable(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -961,6 +1088,7 @@ object ServiceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.serviceDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -968,6 +1096,7 @@ object ServiceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.serviceOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -975,6 +1104,7 @@ object ServiceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.serviceRelease(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -982,6 +1112,7 @@ object ServiceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.serviceReserve(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -989,6 +1120,7 @@ object ServiceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.serviceRespond(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -996,6 +1128,7 @@ object ServiceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.serviceSubmit(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1003,6 +1136,7 @@ object ServiceDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.serviceTake(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1012,6 +1146,7 @@ object TimerDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.timerCancel(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1019,6 +1154,7 @@ object TimerDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.timerCreate(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1026,6 +1162,7 @@ object TimerDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.timerReset(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1033,6 +1170,7 @@ object TimerDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.timerTake(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1042,6 +1180,7 @@ object TopicDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.topicAcknowledge(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1049,6 +1188,7 @@ object TopicDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.topicDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1056,6 +1196,7 @@ object TopicDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.topicOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1063,6 +1204,7 @@ object TopicDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.topicPublish(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1070,6 +1212,7 @@ object TopicDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.topicRelease(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1077,6 +1220,7 @@ object TopicDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.topicReserve(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1084,6 +1228,7 @@ object TopicDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.topicTake(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1093,6 +1238,7 @@ object TransformDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.transformAvailable(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1100,6 +1246,7 @@ object TransformDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.transformCancel(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1107,6 +1254,7 @@ object TransformDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.transformClear(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1114,6 +1262,7 @@ object TransformDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.transformLookup(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1121,6 +1270,7 @@ object TransformDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.transformOpen(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1128,6 +1278,7 @@ object TransformDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.transformPublish(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1135,6 +1286,7 @@ object TransformDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.transformSubmit(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1142,6 +1294,7 @@ object TransformDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.transformTake(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1149,6 +1302,7 @@ object TransformDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.transformVelocity(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1158,6 +1312,7 @@ object TypesDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.typeDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1167,6 +1322,7 @@ object VmDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.vmDescribe(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1176,6 +1332,7 @@ object WaitDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.waitAcknowledge(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1183,6 +1340,7 @@ object WaitDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.waitAdd(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1190,6 +1348,7 @@ object WaitDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.waitCreate(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1197,6 +1356,7 @@ object WaitDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.waitPoll(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }
@@ -1204,6 +1364,7 @@ object WaitDomain {
         val s = if (req.isNotEmpty()) req else ByteArray(1)
         val d = if (dst.isNotEmpty()) dst else ByteArray(1)
         val w = LongArray(1)
+        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)
         val st = Operations.waitRemove(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))
         return KotlinUniversal.CallResult(st, w[0], 0L)
     }

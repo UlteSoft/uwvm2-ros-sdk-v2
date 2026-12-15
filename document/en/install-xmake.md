@@ -190,3 +190,30 @@ target_end()
 The C-family default is Core 3.0, `wasm64_adm16`, with MTE instrumentation and standard Wasm EH enabled and threads disabled. Set `eh = false` to disable native exception handling. The C++ driver enables Herbceptions independently. Choose `wasm32` or `wasm64` for plain primary memory and disable MTE. WAT memory declarations specify each actual memory type.
 
 On wasm32, C/C++ pointers and the primary linear memory are 32-bit with either VM memory64 setting. On wasm64, pointers, `size_t` and primary linear memory addresses are 64-bit. This LLVM backend requires `--memory64` for wasm64 and rejects `--target wasm64 --no-memory64`. This target uses UWVM's Preview 1 extension with `*_wasm64` imports under `wasi_snapshot_preview1`. Deployment requires a VM that implements the extension and grants the application's imports.
+
+## Source bindings
+
+Use `--mode bindings` when the compiler or runtime is supplied separately. The `list` action reports `binding_languages` and `robot_state_bindings`. A binary installation never falls back to the source selection.
+
+```sh
+python3 install.py plan --commit "$SDK_COMMIT" --platform boston_dynamics --language go --mode bindings
+python3 install.py install --commit "$SDK_COMMIT" --platform robot_state --language rust --mode bindings
+```
+
+The generic interface, 36 regular platforms and robot_state each provide 32 source selections. The five direct and 27 bridged robot_state clients all support [read-only Guest sessions](../../platform/robot_state/GUEST.md). Verify availability of host compilers, guest libraries and runtimes separately.
+
+Run `python3 src/qualification/installer/portable_bindings.py --work "$PRIVATE_DISK"` to install and recheck the local files with each host configuration. This offline check covers the package contents. Verify the published archive, compiler, guest and hardware independently.
+
+## Select separate build and deployment hosts
+
+Run on a Linux machine with a prebuilt compiler and pin an SDK commit that includes this feature. This example builds Wasm with the local Rust compiler for a Linux armhf deployment. Obtain the expected ELF digest independently from the reviewer.
+
+```sh
+python3 install.py install --commit "$SDK_COMMIT" --prefix "$PREFIX" \
+  --platform robot_state --language rust --deployment-host linux-armhf \
+  --deployment-vm "$APPROVED_VM" --deployment-sha256 "$APPROVED_VM_SHA256"
+```
+
+The result identifies build_host, compiler, deployment_host and deployment_vm. Only the runtime kit and its loader dependencies are staged for the target. Installation never executes the target VM. Without a supplied ELF the installer uses the pinned runtime for that commit. A missing platform marker fails installation. Confirm import compatibility, signing and deployment approval on the target.
+
+Omitting --deployment-host keeps native selection rules. Specifying the deployment host does not produce a compiler executable for that host. Some language selections return a separate bindings directory and need a runtime or link step as described in the Guest session guide.

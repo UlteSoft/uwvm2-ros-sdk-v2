@@ -9,19 +9,26 @@ let hasProfile = true
 let hasRt = false
 let bigEndianCdrFlag = 1UL <<< 32
 let rmwBufferFlag = 1UL <<< 33
-let profileCount = 2
-let wireTypeCount = 1
-let officialRecordCount = 16
+let profileCount = 4
+let wireTypeCount = 6
+let officialRecordCount = 21
 let officialConstantCount = 13
-let routeCount = 6
-let routeSampleCount = 6
-let feedbackRouteCount = 2
+let routeCount = 17
+let routeSampleCount = 12
+let feedbackRouteCount = 13
 let commandRouteCount = 4
 let rtOpCount = 0
 let nativeMethodCount = 16
 let PROFILE_HUMBLE_2_0_0 = 3154917560u
 let PROFILE_JAZZY_2_0_0 = 1436092777u
+let PROFILE_KHI_ROS2_1_0_0 = 2383469745u
+let PROFILE_MELFA_ROS2_1_0_0 = 1090713434u
 let WIRE_TYPE_BUILTIN_INTERFACES_DURATION = 1u
+let WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT = 391925530u
+let WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO = 1673698667u
+let WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE = 3875915072u
+let WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE = 3450438218u
+let WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE = 1865653082u
 let CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_UNCONFIGURED = 1
 let CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_INACTIVE = 2
 let CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_ACTIVE = 3
@@ -38,17 +45,17 @@ let CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ABORTED = 6
 
 let private officialRecordChunk (idx: int) : string =
     match idx with
-    | 0 -> ",builtin_interfaces/Duration,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,"
+    | 0 -> ",builtin_interfaces/Duration,khi_msgs/msg/ActualCurrent,khi_msgs/msg/ErrorInfo,melfa_msgs/msg/ControlMode,melfa_msgs/msg/ControllerType,melfa_msgs/msg/GpioState,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,"
     | _ -> ""
 
 let private routeChunk (idx: int) : string =
     match idx with
-    | 0 -> ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,"
+    | 0 -> ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,"
     | _ -> ""
 
 let private feedbackRouteChunk (idx: int) : string =
     match idx with
-    | 0 -> ",/ros2/read,"
+    | 0 -> ",/ros2/read,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,"
     | _ -> ""
 
 let private commandRouteChunk (idx: int) : string =
@@ -113,21 +120,21 @@ let decodeAgpPage (frame: byte array) : AgpPage option =
     Some { Flags = fl; TotalLen = tl; PageOffset = off; PageLen = pl; Payload = pay }
 
 [<DllImport("wros_platform", EntryPoint = "wros_plat_ros2_version")>]
-extern uint32 private rawVersion()
+extern uint32 rawVersion()
 [<DllImport("wros_platform", EntryPoint = "wros_plat_ros2_profile")>]
-extern uint32 private rawProfile()
+extern uint32 rawProfile()
 [<DllImport("wros_platform", EntryPoint = "wros_plat_ros2_wire_decode")>]
-extern uint32 private rawDecode(uint64 typeId, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)
+extern uint32 rawDecode(uint64 typeId, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_ros2_wire_encode")>]
-extern uint32 private rawEncode(uint64 sel, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)
+extern uint32 rawEncode(uint64 sel, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_ros2_feedback_submit")>]
-extern uint32 private rawFeedbackSubmit(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
+extern uint32 rawFeedbackSubmit(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_ros2_feedback_take")>]
-extern uint32 private rawFeedbackTake(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
+extern uint32 rawFeedbackTake(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_ros2_command_submit")>]
-extern uint32 private rawCommandSubmit(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
+extern uint32 rawCommandSubmit(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_ros2_command_result")>]
-extern uint32 private rawCommandResult(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
+extern uint32 rawCommandResult(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
 
 let domainDof = 8
 let domainControlHz = 500
@@ -292,38 +299,49 @@ type Ros2ExecutorTelemetry = {
         if r.Validate() then Some r else None
 
 type ObservationRecord = {
+    WireFrame: byte array
+    Positions: int array
     Sec: int32
     Nanosec: uint32
 }
 
 let sampleObservation () : ObservationRecord = {
+    WireFrame = UwRosV2.PlatformObservation.sampleFrame
+    Positions = [| 4; 8 |]
     Sec = int32 (-2)
     Nanosec = 300000000u
 }
 
 let decodeObservation (data: byte array) : ObservationRecord option =
     if isNull data then None else
-    match UwRosV2.PlatformObservation.project data data.Length 1 0 0 with
+    let data = Array.copy data
+    match UwRosV2.PlatformObservation.projectAt data data.Length 1 0 0 with
     | None -> None
-    | Some b_sec ->
-    match UwRosV2.PlatformObservation.project data data.Length 1 1 0 with
+    | Some (b_sec, at_sec) ->
+    match UwRosV2.PlatformObservation.projectAt data data.Length 1 1 0 with
     | None -> None
-    | Some b_nanosec ->
+    | Some (b_nanosec, at_nanosec) ->
     Some {
+        WireFrame = data
+        Positions = [| at_sec; at_nanosec |]
         Sec = BitConverter.ToInt32(BitConverter.GetBytes(b_sec), 0)
         Nanosec = BitConverter.ToUInt32(BitConverter.GetBytes(b_nanosec), 0)
     }
 
 let encodeObservation (recVal: ObservationRecord) (dst: byte array) : int =
-    let baseFrame = UwRosV2.PlatformObservation.sampleFrame
+    let baseFrame = recVal.WireFrame
     if isNull dst || dst.Length < baseFrame.Length then -1 else
     Array.Copy(baseFrame, 0, dst, 0, baseFrame.Length)
+    let at0 = recVal.Positions.[0]
     let fb_sec = BitConverter.GetBytes(recVal.Sec)
     if not BitConverter.IsLittleEndian then Array.Reverse(fb_sec)
-    Array.Copy(fb_sec, 0, dst, 4, 4)
+    Array.Copy(fb_sec, 0, dst, at0, 4)
+    if baseFrame.[1] = 0uy then Array.Reverse(dst, at0, 4)
+    let at1 = recVal.Positions.[1]
     let fb_nanosec = BitConverter.GetBytes(recVal.Nanosec)
     if not BitConverter.IsLittleEndian then Array.Reverse(fb_nanosec)
-    Array.Copy(fb_nanosec, 0, dst, 8, 4)
+    Array.Copy(fb_nanosec, 0, dst, at1, 4)
+    if baseFrame.[1] = 0uy then Array.Reverse(dst, at1, 4)
     baseFrame.Length
 
 let encodeCommandEnvelope (seq: uint64) (payload: byte array) (dst: byte array) : int =
@@ -353,9 +371,9 @@ let private invokeIo (memIdx: uint32) (arg0: uint64) (src: byte array) (dst: byt
         let sAddr = uint64 (sPtr.ToInt64())
         let dAddr = uint64 (dPtr.ToInt64())
         let wAddr = uint64 (wPtr.ToInt64())
-        let st = fn(arg0, memIdx, sAddr, uint64 sLen, dAddr, uint64 dLen, wAddr)
+        let st = if memIdx <> 0u then 22u else fn(arg0, memIdx, sAddr, uint64 sLen, dAddr, uint64 dLen, wAddr)
         let got = int (Marshal.ReadInt64(wPtr))
-        if st = 0u && got > 0 && not (isNull dst) then Marshal.Copy(dPtr, dst, 0, min got dLen)
+        if got > 0 && not (isNull dst) then Marshal.Copy(dPtr, dst, 0, min got dLen)
         (st, got)
     finally
         Marshal.FreeHGlobal(wPtr)
@@ -391,7 +409,7 @@ type RobotClient(memoryIndex: uint32, capability: uint64) =
         let n = encodeCommandEnvelope seq payload env
         if n <= 0 then (22u, 0) else this.FeedbackSubmit(env, dst)
     member this.EncodeObservationWire(recVal: ObservationRecord, typeId: uint32, bigEndian: bool, dst: byte array) =
-        let raw = Array.zeroCreate<byte> UwRosV2.PlatformObservation.sampleFrame.Length
+        let raw = Array.zeroCreate<byte> recVal.WireFrame.Length
         let n = encodeObservation recVal raw
         if n <= 0 then (22u, 0) else this.EncodeWire(typeId, bigEndian, raw, dst)
 

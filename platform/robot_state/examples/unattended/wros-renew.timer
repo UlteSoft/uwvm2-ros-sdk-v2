@@ -1,0 +1,9 @@
+[Unit]
+Description=Check WROS publisher renewal on the signing station
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=1h
+
+[Install]
+WantedBy=timers.target

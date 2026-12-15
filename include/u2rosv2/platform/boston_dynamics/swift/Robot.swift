@@ -1,32 +1,37 @@
 // Complete boston_dynamics RobotClient, ObservationRecord, Official Parity, and DriverEnvelope Swift bindings.
-@_silgen_name("wros_plat_version")
+@_extern(c, "wros_plat_version")
 public func wrosPlatformVersion() -> UInt32
-@_silgen_name("wros_plat_profile")
+@_extern(c, "wros_plat_profile")
 public func wrosPlatformProfile() -> UInt32
-@_silgen_name("wros_plat_agp_page_count")
+@_extern(c, "wros_plat_agp_page_count")
 public func wrosAgpPageCount(_ totalLen: UInt64, _ pageCap: UInt32) -> UInt64
-@_silgen_name("wros_plat_verify_robot")
+@_extern(c, "wros_plat_recode_observation")
+public func wrosRecodeObservation(_ src: UnsafeRawPointer, _ size: UInt,
+    _ dst: UnsafeMutableRawPointer, _ capacity: UInt, _ reading: Int32, _ bits: UInt64) -> UInt
+@_extern(c, "wros_plat_verify_robot")
 public func wrosVerifyRobotClient() -> Int32
-@_silgen_name("wros_plat_verify_agp")
+@_extern(c, "wros_plat_verify_agp")
 public func wrosVerifyAgp() -> Int32
-@_silgen_name("wros_plat_verify_parity")
+@_extern(c, "wros_plat_verify_parity")
 public func wrosVerifyParity() -> Int32
 
 public let wrosExtensionModule: StaticString = "uwvm_ros_v2.platform_extension.boston_dynamics.v1"
 public let wrosDefaultVersion: UInt32 = 327681
 public let wrosDefaultProfileId: UInt32 = 535878328
-public let wrosProfileCount: UInt32 = 3
-public let wrosWireTypeCount: UInt32 = 1319
+public let wrosProfileCount: UInt32 = 5
+public let wrosWireTypeCount: UInt32 = 1371
 public let wrosOfficialRecordCount: UInt32 = 1319
 public let wrosOfficialConstantCount: UInt32 = 14
-public let wrosRouteCount: UInt32 = 599
+public let wrosRouteCount: UInt32 = 866
 public let wrosFeedbackRouteCount: UInt32 = 170
-public let wrosCommandRouteCount: UInt32 = 429
+public let wrosCommandRouteCount: UInt32 = 696
 public let wrosRtOpCount: UInt32 = 0
 public let wrosNativeMethodCount: UInt32 = 16
 public let WROS_PROFILE_SPOT_ROS1_1_1_0: UInt32 = 1201739687
 public let WROS_PROFILE_SPOT_ROS2_0_0_0: UInt32 = 3673518462
 public let WROS_PROFILE_SPOT_SDK_5_0_1: UInt32 = 535878328
+public let WROS_PROFILE_SPOT_SDK_5_2_0: UInt32 = 3399640577
+public let WROS_PROFILE_ORBIT_API_1_0_0: UInt32 = 1837070837
 public let WROS_WIRE_TYPE_BOSDYN_API_SPOT_CAM_GETVISIBLECAMERASREQUEST: UInt32 = 4709267
 public let WROS_WIRE_TYPE_BOSDYN_API_PAGEINFO: UInt32 = 12560181
 public let WROS_WIRE_TYPE_BOSDYN_API_SE2TRAJECTORYPOINT: UInt32 = 14062561
@@ -1346,6 +1351,58 @@ public let WROS_WIRE_TYPE_BOSDYN_API_SPOT_CAM_CLEARBITEVENTSREQUEST: UInt32 = 42
 public let WROS_WIRE_TYPE_BOSDYN_API_AUTOWALK_COMPILEAUTOWALKREQUEST: UInt32 = 4271426466
 public let WROS_WIRE_TYPE_BOSDYN_API_AUTOWALK_FAILEDELEMENT: UInt32 = 4283712441
 public let WROS_WIRE_TYPE_BOSDYN_API_SPOT_CHOREOGRAPHYINFO: UInt32 = 4289883709
+public let WROS_WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSRESPONSE: UInt32 = 55049279
+public let WROS_WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_HALTROBOT: UInt32 = 70589289
+public let WROS_WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_DAQPLUGINSIGNAL: UInt32 = 97976309
+public let WROS_WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSRESPONSE: UInt32 = 99897215
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION: UInt32 = 273985958
+public let WROS_WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSREQUEST: UInt32 = 311281601
+public let WROS_WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE_FANINFORMATIONENTRY: UInt32 = 411394701
+public let WROS_WIRE_TYPE_BOSDYN_API_CAPTUREORDERING: UInt32 = 737962612
+public let WROS_WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES: UInt32 = 860100086
+public let WROS_WIRE_TYPE_BOSDYN_API_ADDHAZARDSRESPONSE: UInt32 = 867623301
+public let WROS_WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSREQUEST: UInt32 = 1142021428
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LOADMISSIONPARAMETERSENTRY: UInt32 = 1173359018
+public let WROS_WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST_SNAPSHOTS: UInt32 = 1185878034
+public let WROS_WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSRESPONSE: UInt32 = 1421962648
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEFAILUREPARAMETERSENTRY: UInt32 = 1517704288
+public let WROS_WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGRESPONSE: UInt32 = 1575376577
+public let WROS_WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION_CIRCLELIST: UInt32 = 1602543734
+public let WROS_WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORREQUEST: UInt32 = 1607330293
+public let WROS_WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES_TYPELIKELIHOODSENTRY: UInt32 = 1710053405
+public let WROS_WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST: UInt32 = 1912680193
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_EXECUTORSETUPFAILUREPARAMETERSENTRY: UInt32 = 2026147812
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEERRORPARAMETERSENTRY: UInt32 = 2068754276
+public let WROS_WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGREQUEST: UInt32 = 2113673747
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LEASEUSEERRORPARAMETERSENTRY: UInt32 = 2230895431
+public let WROS_WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORRESPONSE: UInt32 = 2301012811
+public let WROS_WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_CONDITIONANDBEHAVIOR: UInt32 = 2354034932
+public let WROS_WIRE_TYPE_BOSDYN_API_FANINFORMATION: UInt32 = 2598938211
+public let WROS_WIRE_TYPE_BOSDYN_API_AUTOWALK_ACTION_EXECUTECHOREOGRAPHY_PROMPTPARAMS: UInt32 = 2713539186
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PLAYMISSIONTIMEOUTPARAMETERSENTRY: UInt32 = 2969869449
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA_DATACAPTUREANDBLACKBOARDNAME: UInt32 = 3087038294
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_DEFAULTPARAMETERSENTRY: UInt32 = 3115284551
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEEXCEPTIONPARAMETERSENTRY: UInt32 = 3121008533
+public let WROS_WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_IMMEDIATEMOTORSOFF: UInt32 = 3185911952
+public let WROS_WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE: UInt32 = 3188664228
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PAUSEMISSIONPARAMETERSENTRY: UInt32 = 3435618180
+public let WROS_WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT: UInt32 = 3483697770
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_STOPMISSIONPARAMETERSENTRY: UInt32 = 3501635990
+public let WROS_WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION: UInt32 = 3573746136
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_RESTARTMISSIONPARAMETERSENTRY: UInt32 = 3584246149
+public let WROS_WIRE_TYPE_BOSDYN_API_ADDHAZARDRESULT: UInt32 = 3624505588
+public let WROS_WIRE_TYPE_BOSDYN_API_GRAPH_NAV_EDGE_ANNOTATIONS_AUDIOVISUALSETTINGS: UInt32 = 3724761802
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_SYSTEMSHUTDOWNPARAMETERSENTRY: UInt32 = 3811033185
+public let WROS_WIRE_TYPE_BOSDYN_API_ADDHAZARDSREQUEST: UInt32 = 3903524351
+public let WROS_WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONREQUEST: UInt32 = 3982677768
+public let WROS_WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA: UInt32 = 4016126047
+public let WROS_WIRE_TYPE_WROS_ORBIT_V1_ROBOTREQUEST: UInt32 = 363698854
+public let WROS_WIRE_TYPE_WROS_ORBIT_V1_SITEWALK: UInt32 = 1441516017
+public let WROS_WIRE_TYPE_WROS_ORBIT_V1_ROBOT: UInt32 = 1479067729
+public let WROS_WIRE_TYPE_WROS_ORBIT_V1_LISTREQUEST: UInt32 = 2427319036
+public let WROS_WIRE_TYPE_WROS_ORBIT_V1_SITEWALKS: UInt32 = 3291363238
+public let WROS_WIRE_TYPE_WROS_ORBIT_V1_ROBOTS: UInt32 = 3929214342
+public let WROS_WIRE_TYPE_WROS_ORBIT_V1_PAGE: UInt32 = 3932335088
 public let WROS_CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_ON: Int32 = 2
 public let WROS_CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF: Int32 = 1
 public let WROS_CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF_CUT_POWER: Int32 = 3
@@ -1361,27 +1418,27 @@ public let WROS_CONST_BOSDYN_API_LEASEUSERESULT_STATUS_OLDER: Int32 = 3
 public let WROS_CONST_BOSDYN_API_ROBOTCOMMANDRESPONSE_STATUS_INVALID_REQUEST: Int32 = 2
 public let WROS_CONST_BOSDYN_API_SPOT_LOCOMOTIONHINT_HINT_AUTO: Int32 = 1
 
-@_silgen_name("wros_plat_dom_dof")
+@_extern(c, "wros_plat_dom_dof")
 public func wrosDomainDofQuery() -> UInt32
-@_silgen_name("wros_plat_dom_control_hz")
+@_extern(c, "wros_plat_dom_control_hz")
 public func wrosDomainControlHzQuery() -> UInt32
-@_silgen_name("wros_plat_verify_domain_workflow")
+@_extern(c, "wros_plat_verify_domain_workflow")
 public func wrosVerifyDomainWorkflow() -> Int32
-@_silgen_name("wros_plat_has_first_native_method")
+@_extern(c, "wros_plat_has_first_native_method")
 public func wrosHasFirstNativeMethod() -> Int32
-@_silgen_name("wros_plat_has_native_method_n")
+@_extern(c, "wros_plat_has_native_method_n")
 private func raw_wros_has_native_method_n(_ name: UnsafePointer<UInt8>, _ n: Int) -> Int32
-@_silgen_name("wros_plat_has_native_group_n")
+@_extern(c, "wros_plat_has_native_group_n")
 private func raw_wros_has_native_group_n(_ name: UnsafePointer<UInt8>, _ n: Int) -> Int32
-@_silgen_name("wros_plat_mujoco_admit_target_mrad")
+@_extern(c, "wros_plat_mujoco_admit_target_mrad")
 public func wrosMujocoAdmitTargetMrad(_ angleMrad: Int32) -> Int32
-@_silgen_name("wros_plat_mujoco_compute_pd_milli")
+@_extern(c, "wros_plat_mujoco_compute_pd_milli")
 public func wrosMujocoComputePdMilli(_ targetMrad: Int32, _ qposMrad: Int32, _ qvelMradS: Int32) -> Int32
-@_silgen_name("wros_plat_mujoco_encode_driver_submit")
+@_extern(c, "wros_plat_mujoco_encode_driver_submit")
 public func wrosMujocoEncodeDriverSubmit(_ seq: UInt64, _ deadlineNs: UInt64, _ angleMrad: Int32, _ out: UnsafeMutablePointer<UInt8>, _ cap: Int) -> Int
-@_silgen_name("wros_plat_mujoco_decode_driver_result")
+@_extern(c, "wros_plat_mujoco_decode_driver_result")
 public func wrosMujocoDecodeDriverResult(_ frame: UnsafePointer<UInt8>, _ len: Int, _ statusOut: UnsafeMutablePointer<UInt64>, _ bodyLenOut: UnsafeMutablePointer<UInt64>, _ seqOut: UnsafeMutablePointer<UInt64>) -> Int32
-@_silgen_name("wros_plat_verify_mujoco_protocol")
+@_extern(c, "wros_plat_verify_mujoco_protocol")
 public func wrosVerifyMujocoProtocol() -> Int32
 public func wrosHasNativeMethod(_ name: StaticString) -> Bool { raw_wros_has_native_method_n(name.utf8Start, name.utf8CodeUnitCount) != 0 }
 public func wrosHasNativeGroup(_ name: StaticString) -> Bool { raw_wros_has_native_group_n(name.utf8Start, name.utf8CodeUnitCount) != 0 }
@@ -1512,78 +1569,129 @@ public let SPOT_GRIPPER_OPEN: Int32 = 1
     }
 }
 
-@_silgen_name("wros_plat_spot_lease_power_client_acquire_lease_and_power_on")
+@_extern(c, "wros_plat_spot_lease_power_client_acquire_lease_and_power_on")
 private func raw_wros_plat_spot_lease_power_client_acquire_lease_and_power_on(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct SpotLeasePowerClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func acquireLeaseAndPowerOn(_ cmd: SpotLeasePowerCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func acquireLeaseAndPowerOn(_ cmd: SpotLeasePowerCmd, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.leaseResourceCode, cmd.estopStateCode, cmd.motorPowerCode, cmd.standHeightMm, cmd.leaseEpochId)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_spot_lease_power_client_acquire_lease_and_power_on(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func acquireLeaseAndPowerOn(_ cmd: SpotLeasePowerCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return acquireLeaseAndPowerOn(cmd, dst: dst, written: &wr)
     }
 }
 
-@_silgen_name("wros_plat_spot_mobility_command_client_send_se2_velocity_command")
+@_extern(c, "wros_plat_spot_mobility_command_client_send_se2_velocity_command")
 private func raw_wros_plat_spot_mobility_command_client_send_se2_velocity_command(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct SpotMobilityCommandClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func sendSe2VelocityCommand(_ cmd: SpotSe2VelocityCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func sendSe2VelocityCommand(_ cmd: SpotSe2VelocityCmd, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.gaitModeCode, cmd.locomotionHint, cmd.vxMmS, cmd.vyMmS, cmd.vyawMradS)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_spot_mobility_command_client_send_se2_velocity_command(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func sendSe2VelocityCommand(_ cmd: SpotSe2VelocityCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return sendSe2VelocityCommand(cmd, dst: dst, written: &wr)
     }
 }
 
-@_silgen_name("wros_plat_spot_arm_gripper_client_command_arm_claw_gripper")
+@_extern(c, "wros_plat_spot_arm_gripper_client_command_arm_claw_gripper")
 private func raw_wros_plat_spot_arm_gripper_client_command_arm_claw_gripper(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct SpotArmGripperClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func commandArmClawGripper(_ cmd: SpotArmClawCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func commandArmClawGripper(_ cmd: SpotArmClawCmd, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.armStowMode, cmd.clawOpenPermille, cmd.maxVelPermille, cmd.maxTorqueMnm, cmd.forceOpenFlag)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_spot_arm_gripper_client_command_arm_claw_gripper(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func commandArmClawGripper(_ cmd: SpotArmClawCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return commandArmClawGripper(cmd, dst: dst, written: &wr)
     }
 }
 
-@_silgen_name("wros_plat_spot_state_metrics_client_poll_robot_state_and_cloud")
+@_extern(c, "wros_plat_spot_state_metrics_client_poll_robot_state_and_cloud")
 private func raw_wros_plat_spot_state_metrics_client_poll_robot_state_and_cloud(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct SpotStateMetricsClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func pollRobotStateAndCloud(_ cmd: SpotMetricsTelemetry, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func pollRobotStateAndCloud(_ cmd: SpotMetricsTelemetry, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.powerStateCode, cmd.estopCutFlag, cmd.chargePct, cmd.bodyVxMmS, cmd.pointCnt)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_spot_state_metrics_client_poll_robot_state_and_cloud(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func pollRobotStateAndCloud(_ cmd: SpotMetricsTelemetry, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return pollRobotStateAndCloud(cmd, dst: dst, written: &wr)
     }
 }
+
+@_extern(c, "wros_plat_encode_at")
+public func wros_plat_encode_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_decode_at")
+public func wros_plat_decode_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_feedback_submit_at")
+public func wros_plat_feedback_submit_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_feedback_take_at")
+public func wros_plat_feedback_take_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_command_submit_at")
+public func wros_plat_command_submit_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_command_result_at")
+public func wros_plat_command_result_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32

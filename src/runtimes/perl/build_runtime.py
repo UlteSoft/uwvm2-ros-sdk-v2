@@ -28,7 +28,7 @@ def core_sources(source):
     return names
 
 
-def build(sdk, profile, host, work, output, jobs, wasm_opt=None):
+def build(sdk, profile, host, work, output, jobs, wasm_opt=None, *, robot_state=False):
     needs_continuations = profile.exceptions == "noeh"
     if needs_continuations and (wasm_opt is None or profile.threads):
         raise ValueError("serial no-EH Perl requires the SDK's ADM-capable Binaryen wasm-opt")
@@ -85,6 +85,20 @@ def build(sdk, profile, host, work, output, jobs, wasm_opt=None):
                         "-output", output_c, name + ".xs"], cwd=upstream / directory, env=env, check=True)
         files.append(output_c)
     files.append(HERE / "project.c")
+    if robot_state:
+        # miniperl has a static builtin table. Extend only the private copy.
+        root = HERE.parents[2]
+        session = root / "platform/robot_state"
+        main = target / "miniperlmain.c"
+        text = main.read_text()
+        hook = '    newXS("mro::bootstrap", boot_mro, __FILE__);'
+        if text.count(hook) != 1:
+            raise ValueError("unrecognized Perl extension registry")
+        staged = work / "miniperlmain.c"
+        staged.write_text(text.replace(hook, hook + '\n    XS(boot_WrosGuest);\n    newXS("WrosGuest::bootstrap", boot_WrosGuest, __FILE__);'))
+        files[files.index(main)] = staged
+        files.extend([session / "session.c", session / "projection.c",
+                      root / "include/u2rosv2/platform/robot_state/perl/guest.c"])
     flags = ["-std=gnu11", "-O2", "-DPERL_CORE", "-DNO_ENV_ARRAY_IN_MAIN", "-fwrapv", "-fno-strict-aliasing",
              "-ffunction-sections", "-fdata-sections", "-DWROS_PERL_PROJECT", "-I" + str(HERE),
              "-I" + str(target), "-I" + str(upstream), *("-I" + str(p) for p in include_dirs)]
@@ -136,6 +150,9 @@ def build(sdk, profile, host, work, output, jobs, wasm_opt=None):
     if layouts != [(profile.address_bits, profile.adm_bits, profile.mte, 16)] or "_start" not in exports:
         raise ValueError(f"Perl command has a different memory or entry point: {layouts}")
     extra_imports = {(row["module"], row["name"]) for row in imports if row["module"] != "wasi_snapshot_preview1"}
+    if robot_state:
+        import runpy
+        extra_imports.difference_update(runpy.run_path(str(root / "platform/robot_state/runtime_imports.py"))["session_imports"](imports))
     if extra_imports != ({("env", "memory"), ("wasi", "thread-spawn")} if profile.threads else set()):
         raise ValueError(f"Perl command introduced an unexpected host import set: {extra_imports}")
     if profile.threads and "wasi_thread_start" not in exports:
@@ -170,6 +187,7 @@ if __name__ == "__main__":
     parser.add_argument("--eh", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--threads", action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument("--wasm-opt", type=Path, help="SDK Binaryen wasm-opt for no-EH continuation lowering")
+    parser.add_argument("--robot-state", action="store_true", help="statically link the read-only observer XS module")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
@@ -179,4 +197,4 @@ if __name__ == "__main__":
 
     build(sdk, Profile.for_target(args.target, threads=args.threads, exceptions="eh" if args.eh else "noeh", mte=args.mte),
           args.host_tools.resolve(strict=True), args.work.resolve(), args.output.resolve(), args.jobs,
-          args.wasm_opt.resolve(strict=True) if args.wasm_opt else None)
+          args.wasm_opt.resolve(strict=True) if args.wasm_opt else None, robot_state=args.robot_state)

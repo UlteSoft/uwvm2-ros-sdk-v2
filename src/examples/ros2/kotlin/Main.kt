@@ -42,7 +42,7 @@ fun main() {
     if (ww != wsWire.size || !wbuf.copyOf(ww).contentEquals(wsWire)) error("encodeWire")
     if (client.decodeWire(1, false, wsBad, gbuf) >= 0) error("badWire")
     if (KotlinDomainSpec.dof != 8 || KotlinDomainSpec.controlHz != 500 || Robot.ROS2_LC_UNCONFIGURED != 1) error("dom_meta")
-    if (client.wireTypeCount != 1 || client.officialRecordCount != 16 || client.routeCount != 6) error("parity")
+    if (client.wireTypeCount != 6 || client.officialRecordCount != 21 || client.routeCount != 17) error("parity")
     if (client.hasOfficialRecord("__wros_nonexistent__") || client.hasRoute("/__wros_nonexistent__")) error("neg")
     if (!client.hasOfficialRecord("builtin_interfaces/Duration")) error("rec")
     if (!client.hasRoute("/ros2/read")) error("route")

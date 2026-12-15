@@ -6,7 +6,7 @@ extern "C" void _start(void) {
     if (!obsObj || [UWRObsRos2Cpp ready] != 1u) __builtin_trap();
     if ([UWRRobotRos2Cpp hostVersion] != [UWRRobotRos2Cpp defaultVersion]) __builtin_trap();
     if ([UWRRobotRos2Cpp hostProfile] != [UWRRobotRos2Cpp defaultProfileId]) __builtin_trap();
-    if ([UWRRobotRos2Cpp wireTypeCount] != 1u || [UWRRobotRos2Cpp officialRecordCount] != 16u || [UWRRobotRos2Cpp routeCount] != 6u) __builtin_trap();
+    if ([UWRRobotRos2Cpp wireTypeCount] != 6u || [UWRRobotRos2Cpp officialRecordCount] != 21u || [UWRRobotRos2Cpp routeCount] != 17u) __builtin_trap();
     if ([UWRRobotRos2Cpp hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
     if ([UWRMujocoRos2Cpp hasNativeMethod:"rclcpp::Node::create_publisher"] != 1 || [UWRMujocoRos2Cpp hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();
     if ([UWRRobotRos2Cpp verifyAgpPaging] != 1) __builtin_trap();

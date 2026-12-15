@@ -2,18 +2,20 @@
 pub let extension_module : String = "uwvm_ros_v2.platform_extension.boston_dynamics.v1"
 pub let default_version : UInt = 327681U
 pub let default_profile_id : UInt = 535878328U
-pub let profile_count : Int = 3
-pub let wire_type_count : Int = 1319
+pub let profile_count : Int = 5
+pub let wire_type_count : Int = 1371
 pub let official_record_count : Int = 1319
 pub let official_constant_count : Int = 14
-pub let route_count : Int = 599
+pub let route_count : Int = 866
 pub let feedback_route_count : Int = 170
-pub let command_route_count : Int = 429
+pub let command_route_count : Int = 696
 pub let rt_op_count : Int = 0
 pub let native_method_count : Int = 16
 pub let profile_spot_ros1_1_1_0 : UInt = 1201739687U
 pub let profile_spot_ros2_0_0_0 : UInt = 3673518462U
 pub let profile_spot_sdk_5_0_1 : UInt = 535878328U
+pub let profile_spot_sdk_5_2_0 : UInt = 3399640577U
+pub let profile_orbit_api_1_0_0 : UInt = 1837070837U
 pub let wire_type_bosdyn_api_spot_cam_getvisiblecamerasrequest : UInt = 4709267U
 pub let wire_type_bosdyn_api_pageinfo : UInt = 12560181U
 pub let wire_type_bosdyn_api_se2trajectorypoint : UInt = 14062561U
@@ -1333,6 +1335,58 @@ pub let wire_type_bosdyn_api_spot_cam_clearbiteventsrequest : UInt = 4253779346U
 pub let wire_type_bosdyn_api_autowalk_compileautowalkrequest : UInt = 4271426466U
 pub let wire_type_bosdyn_api_autowalk_failedelement : UInt = 4283712441U
 pub let wire_type_bosdyn_api_spot_choreographyinfo : UInt = 4289883709U
+pub let wire_type_bosdyn_api_deletebehaviorsresponse : UInt = 55049279U
+pub let wire_type_bosdyn_api_keepalive_actionafter_haltrobot : UInt = 70589289U
+pub let wire_type_bosdyn_api_autowalk_walkinterrupt_daqpluginsignal : UInt = 97976309U
+pub let wire_type_bosdyn_api_graph_nav_uploadsnapshotsresponse : UInt = 99897215U
+pub let wire_type_bosdyn_api_mission_bosdynrecordeventoninterruption : UInt = 273985958U
+pub let wire_type_bosdyn_api_deletebehaviorsrequest : UInt = 311281601U
+pub let wire_type_bosdyn_api_getfaninformationresponse_faninformationentry : UInt = 411394701U
+pub let wire_type_bosdyn_api_captureordering : UInt = 737962612U
+pub let wire_type_bosdyn_api_trackedentityproperties : UInt = 860100086U
+pub let wire_type_bosdyn_api_addhazardsresponse : UInt = 867623301U
+pub let wire_type_bosdyn_api_gethazardservicestatusrequest : UInt = 1142021428U
+pub let wire_type_bosdyn_api_mission_bosdynrecordeventoninterruption_loadmissionparametersentry : UInt = 1173359018U
+pub let wire_type_bosdyn_api_graph_nav_uploadsnapshotsrequest_snapshots : UInt = 1185878034U
+pub let wire_type_bosdyn_api_gethazardservicestatusresponse : UInt = 1421962648U
+pub let wire_type_bosdyn_api_mission_bosdynrecordeventoninterruption_childnodefailureparametersentry : UInt = 1517704288U
+pub let wire_type_bosdyn_api_log_status_startconcurrentlogresponse : UInt = 1575376577U
+pub let wire_type_bosdyn_api_hazardobservation_circlelist : UInt = 1602543734U
+pub let wire_type_bosdyn_api_addormodifybehaviorrequest : UInt = 1607330293U
+pub let wire_type_bosdyn_api_trackedentityproperties_typelikelihoodsentry : UInt = 1710053405U
+pub let wire_type_bosdyn_api_graph_nav_uploadsnapshotsrequest : UInt = 1912680193U
+pub let wire_type_bosdyn_api_mission_bosdynrecordeventoninterruption_executorsetupfailureparametersentry : UInt = 2026147812U
+pub let wire_type_bosdyn_api_mission_bosdynrecordeventoninterruption_childnodeerrorparametersentry : UInt = 2068754276U
+pub let wire_type_bosdyn_api_log_status_startconcurrentlogrequest : UInt = 2113673747U
+pub let wire_type_bosdyn_api_mission_bosdynrecordeventoninterruption_leaseuseerrorparametersentry : UInt = 2230895431U
+pub let wire_type_bosdyn_api_addormodifybehaviorresponse : UInt = 2301012811U
+pub let wire_type_bosdyn_api_autowalk_walkinterrupt_conditionandbehavior : UInt = 2354034932U
+pub let wire_type_bosdyn_api_faninformation : UInt = 2598938211U
+pub let wire_type_bosdyn_api_autowalk_action_executechoreography_promptparams : UInt = 2713539186U
+pub let wire_type_bosdyn_api_mission_bosdynrecordeventoninterruption_playmissiontimeoutparametersentry : UInt = 2969869449U
+pub let wire_type_bosdyn_api_mission_dataacquisitionlivedata_datacaptureandblackboardname : UInt = 3087038294U
+pub let wire_type_bosdyn_api_mission_bosdynrecordeventoninterruption_defaultparametersentry : UInt = 3115284551U
+pub let wire_type_bosdyn_api_mission_bosdynrecordeventoninterruption_childnodeexceptionparametersentry : UInt = 3121008533U
+pub let wire_type_bosdyn_api_keepalive_actionafter_immediatemotorsoff : UInt = 3185911952U
+pub let wire_type_bosdyn_api_getfaninformationresponse : UInt = 3188664228U
+pub let wire_type_bosdyn_api_mission_bosdynrecordeventoninterruption_pausemissionparametersentry : UInt = 3435618180U
+pub let wire_type_bosdyn_api_autowalk_walkinterrupt : UInt = 3483697770U
+pub let wire_type_bosdyn_api_mission_bosdynrecordeventoninterruption_stopmissionparametersentry : UInt = 3501635990U
+pub let wire_type_bosdyn_api_hazardobservation : UInt = 3573746136U
+pub let wire_type_bosdyn_api_mission_bosdynrecordeventoninterruption_restartmissionparametersentry : UInt = 3584246149U
+pub let wire_type_bosdyn_api_addhazardresult : UInt = 3624505588U
+pub let wire_type_bosdyn_api_graph_nav_edge_annotations_audiovisualsettings : UInt = 3724761802U
+pub let wire_type_bosdyn_api_mission_bosdynrecordeventoninterruption_systemshutdownparametersentry : UInt = 3811033185U
+pub let wire_type_bosdyn_api_addhazardsrequest : UInt = 3903524351U
+pub let wire_type_bosdyn_api_getfaninformationrequest : UInt = 3982677768U
+pub let wire_type_bosdyn_api_mission_dataacquisitionlivedata : UInt = 4016126047U
+pub let wire_type_wros_orbit_v1_robotrequest : UInt = 363698854U
+pub let wire_type_wros_orbit_v1_sitewalk : UInt = 1441516017U
+pub let wire_type_wros_orbit_v1_robot : UInt = 1479067729U
+pub let wire_type_wros_orbit_v1_listrequest : UInt = 2427319036U
+pub let wire_type_wros_orbit_v1_sitewalks : UInt = 3291363238U
+pub let wire_type_wros_orbit_v1_robots : UInt = 3929214342U
+pub let wire_type_wros_orbit_v1_page : UInt = 3932335088U
 pub let const_bosdyn_api_powercommandrequest_request_on : Int = 2
 pub let const_bosdyn_api_powercommandrequest_request_off : Int = 1
 pub let const_bosdyn_api_powercommandrequest_request_off_cut_power : Int = 3
@@ -1604,6 +1658,13 @@ pub fn SpotLeasePowerClient::acquire_lease_and_power_on(self : SpotLeasePowerCli
     }
   }
 }
+pub fn SpotLeasePowerClient::acquire_lease_and_power_on_submit(self : SpotLeasePowerClient, cmd : SpotLeasePowerCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.acquire_lease_and_power_on(cmd) {
+    None => (22, [])
+    Some(req) => transport("boston_dynamics.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct SpotMobilityCommandClient {
   mut next_seq : UInt64
@@ -1617,6 +1678,13 @@ pub fn SpotMobilityCommandClient::send_se2_velocity_command(self : SpotMobilityC
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn SpotMobilityCommandClient::send_se2_velocity_command_submit(self : SpotMobilityCommandClient, cmd : SpotSe2VelocityCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_se2_velocity_command(cmd) {
+    None => (22, [])
+    Some(req) => transport("boston_dynamics.command.submit", capability, memory_index, req)
   }
 }
 
@@ -1634,6 +1702,13 @@ pub fn SpotArmGripperClient::command_arm_claw_gripper(self : SpotArmGripperClien
     }
   }
 }
+pub fn SpotArmGripperClient::command_arm_claw_gripper_submit(self : SpotArmGripperClient, cmd : SpotArmClawCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.command_arm_claw_gripper(cmd) {
+    None => (22, [])
+    Some(req) => transport("boston_dynamics.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct SpotStateMetricsClient {
   mut next_seq : UInt64
@@ -1647,6 +1722,13 @@ pub fn SpotStateMetricsClient::poll_robot_state_and_cloud(self : SpotStateMetric
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn SpotStateMetricsClient::poll_robot_state_and_cloud_submit(self : SpotStateMetricsClient, cmd : SpotMetricsTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.poll_robot_state_and_cloud(cmd) {
+    None => (22, [])
+    Some(req) => transport("boston_dynamics.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -1769,3 +1851,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

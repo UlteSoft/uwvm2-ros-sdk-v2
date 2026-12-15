@@ -281,6 +281,7 @@ export class AgpPage {
 export const SAMPLE_FRAME = new Uint8Array([0x4a, 0xbe, 0xc5, 0x2f, 0x17, 0xed, 0xd1, 0x1f, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xbf, 0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3f, 0xe0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3f, 0xd0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3f, 0xe8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
 const _OBS_REQS = [[0, 0], [2, 1], [3, 1], [7, 0], [8, 0]];
 
+const _originals = new WeakMap();
 export class ObservationRecord {
     constructor(init = {}) {
         this.timestamp = init.timestamp !== undefined ? init.timestamp : 4294967302n;
@@ -296,9 +297,12 @@ export class ObservationRecord {
 
     static decode(data) {
         if (!(data instanceof Uint8Array)) return null;
-        const res = obs.projectBatchObs(data, _OBS_REQS);
+        data = Uint8Array.from(data);
+        const positions = [];
+        const res = obs.projectBatchObs(data, _OBS_REQS, positions);
         if (!res) return null;
         const rec = Object.create(ObservationRecord.prototype);
+        _originals.set(rec, {data, positions});
         rec.timestamp = res[0];
         rec.q = res[1];
         rec.q_dot = res[2];
@@ -308,54 +312,22 @@ export class ObservationRecord {
     }
 
     encode(out) {
-        if (!(out instanceof Uint8Array) || out.length < SAMPLE_FRAME.length) return -1;
-        out.set(SAMPLE_FRAME, 0);
-        _wView8.setBigInt64(0, this.timestamp, false);
-        out[8] = _wU8[0];
-        out[9] = _wU8[1];
-        out[10] = _wU8[2];
-        out[11] = _wU8[3];
-        out[12] = _wU8[4];
-        out[13] = _wU8[5];
-        out[14] = _wU8[6];
-        out[15] = _wU8[7];
-        _wView8.setFloat64(0, this.q, false);
-        out[28] = _wU8[0];
-        out[29] = _wU8[1];
-        out[30] = _wU8[2];
-        out[31] = _wU8[3];
-        out[32] = _wU8[4];
-        out[33] = _wU8[5];
-        out[34] = _wU8[6];
-        out[35] = _wU8[7];
-        _wView8.setFloat64(0, this.q_dot, false);
-        out[44] = _wU8[0];
-        out[45] = _wU8[1];
-        out[46] = _wU8[2];
-        out[47] = _wU8[3];
-        out[48] = _wU8[4];
-        out[49] = _wU8[5];
-        out[50] = _wU8[6];
-        out[51] = _wU8[7];
-        _wView8.setFloat64(0, this.lf_touch, false);
-        out[132] = _wU8[0];
-        out[133] = _wU8[1];
-        out[134] = _wU8[2];
-        out[135] = _wU8[3];
-        out[136] = _wU8[4];
-        out[137] = _wU8[5];
-        out[138] = _wU8[6];
-        out[139] = _wU8[7];
-        _wView8.setFloat64(0, this.rf_touch, false);
-        out[140] = _wU8[0];
-        out[141] = _wU8[1];
-        out[142] = _wU8[2];
-        out[143] = _wU8[3];
-        out[144] = _wU8[4];
-        out[145] = _wU8[5];
-        out[146] = _wU8[6];
-        out[147] = _wU8[7];
-        return SAMPLE_FRAME.length;
+        const saved = _originals.get(this);
+        const wire = saved ? saved.data : SAMPLE_FRAME;
+        if (!(out instanceof Uint8Array) || out.length < wire.length) return -1;
+        out.set(wire);
+        const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
+        const [pos0, le0] = saved ? saved.positions[0] : [8, false];
+        view.setBigInt64(pos0, this.timestamp, le0);
+        const [pos1, le1] = saved ? saved.positions[1] : [28, false];
+        view.setFloat64(pos1, this.q, le1);
+        const [pos2, le2] = saved ? saved.positions[2] : [44, false];
+        view.setFloat64(pos2, this.q_dot, le2);
+        const [pos3, le3] = saved ? saved.positions[3] : [132, false];
+        view.setFloat64(pos3, this.lf_touch, le3);
+        const [pos4, le4] = saved ? saved.positions[4] : [140, false];
+        view.setFloat64(pos4, this.rf_touch, le4);
+        return wire.length;
     }
 }
 
@@ -382,7 +354,17 @@ export class DriverEnvelope {
     }
 }
 
+const indexedOps = new Set(["fourier.wire.encode", "fourier.wire.decode", "fourier.feedback.submit", "fourier.feedback.take", "fourier.command.submit", "fourier.command.result"]);
+export function callRawAt(opName, key, memory, input, size, output, capacity, written) {
+    if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+    for (const x of [key, input, size, output, capacity, written])
+        if (typeof x !== 'bigint' || x < 0n || x > 0xffffffffffffffffn) return 22;
+    if (!indexedOps.has(opName) || typeof globalThis.wros.raw[opName] !== 'function') return 22;
+    return globalThis.wros.raw[opName](key, memory, input, size, output, capacity, written);
+}
+
 function callRawIo(opName, arg0, memoryIndex, src, dst) {
+    if (memoryIndex !== 0) return { status: 22, written: 0 };
     const sLen = src instanceof Uint8Array ? src.byteLength : 0;
     const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
     let sBuf = _dummyBuf1;
@@ -398,7 +380,8 @@ function callRawIo(opName, arg0, memoryIndex, src, dst) {
 
 export class RobotClient {
     constructor(memoryIndex = 0, capability = 0n) {
-        this.memoryIndex = memoryIndex >>> 0;
+        if (!Number.isInteger(memoryIndex) || memoryIndex < 0 || memoryIndex > 0xffffffff) throw new RangeError('memory index');
+        this.memoryIndex = memoryIndex;
         this.capability = BigInt(capability);
     }
 
@@ -436,7 +419,7 @@ export class RobotClient {
     }
     encodeObservationWire(rec, typeId, bigEndian, dst) {
         if (!rec) return { status: 22, written: 0 };
-        const raw = new Uint8Array(SAMPLE_FRAME.length);
+        const raw = new Uint8Array(_originals.get(rec)?.data.length ?? SAMPLE_FRAME.length);
         const n = rec.encode(raw);
         if (n <= 0) return { status: 22, written: 0 };
         return this.encodeWire(typeId, bigEndian, raw, dst);

@@ -163,6 +163,15 @@ static JSValue invoke_raw(JSContext *ctx, JSValueConst self, int argc, JSValueCo
             int64_t bits;
             if (!JS_IsBigInt(ctx, argv[i])) return JS_ThrowTypeError(ctx, "i64 operand requires bigint");
             if (JS_ToBigInt64(ctx, &bits, argv[i]) < 0) return JS_EXCEPTION;
+            /* JS_ToBigInt64 takes the low bits. Reject values outside the
+               unsigned ABI before they can alias a different guest address. */
+            if (JS_VALUE_GET_TAG(argv[i]) != JS_TAG_SHORT_BIG_INT || bits < 0) {
+                JSValue exact = JS_NewBigUint64(ctx, (uint64_t)bits);
+                if (JS_IsException(exact)) return JS_EXCEPTION;
+                int valid = JS_StrictEq(ctx, argv[i], exact);
+                JS_FreeValue(ctx, exact);
+                if (!valid) return JS_ThrowRangeError(ctx, "expected uint64");
+            }
             args[i] = (uint64_t)bits;
         } else {
             double value;
@@ -217,12 +226,22 @@ static int install_console(JSContext *ctx, JSValueConst global) {
 }
 #endif
 
+#ifdef WROS_ROBOT_STATE
+#include "../../../include/u2rosv2/platform/robot_state/js/quickjs.h"
+#endif
 static int install(JSContext *ctx) {
     static const JSClassDef class_def = {.class_name="WrosCapability", .finalizer=dispose_handle};
     JS_NewClassID(&handle_class);
     if (JS_NewClass(JS_GetRuntime(ctx), handle_class, &class_def) < 0) return -1;
     JSValue api = JS_NewObjectProto(ctx, JS_NULL);
     if (JS_IsException(api)) return -1;
+#ifdef WROS_ROBOT_STATE
+    for (int i = 0; i < (int)(sizeof(state_methods) / sizeof(*state_methods)); ++i) {
+        const char *name = state_methods[i].name;
+        if (add(ctx, api, name, JS_NewCFunctionMagic(ctx, invoke_state, name,
+                state_methods[i].arity, JS_CFUNC_generic_magic, i)) < 0) goto fail;
+    }
+#endif
     JSValue raw = JS_NewObjectProto(ctx, JS_NULL);
     if (JS_IsException(raw)) goto fail;
     for (int i = 0; raw_methods[i].name; ++i) {

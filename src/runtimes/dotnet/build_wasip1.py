@@ -310,6 +310,12 @@ def build(args, work):
     pinvoke_text = preview1_pinvoke_table((work / "pinvoke-full.h").read_text())
     (work / "pinvoke-table.h").write_text(pinvoke_text, encoding="utf-8")
     extra_dotnet_objs = []
+    if args.platform == "robot_state" and args.managed_sdk is not None:
+        state = args.managed_sdk / "platform/robot_state"
+        for unit in ("session", "projection"):
+            obj = work / ("robot_state_" + unit + ".o")
+            cc(["-O2", "-ffunction-sections", "-c", state / (unit + ".c"), "-o", obj])
+            extra_dotnet_objs.append(obj)
     if args.managed_sdk is not None and args.platform and args.platform != "generic":
         plat_c = args.managed_sdk / "include/u2rosv2/platform" / args.platform / args.language / "wros_platform_imports.c"
         if plat_c.is_file():

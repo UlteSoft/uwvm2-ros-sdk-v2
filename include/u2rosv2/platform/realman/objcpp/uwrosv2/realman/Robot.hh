@@ -82,21 +82,25 @@
 
 @interface UWRRealmanArmStateClientCpp : UWRObject
 + (uint32_t)setArmPowerAndCollisionDefault:(uint64_t)capability;
++ (uint32_t)setArmPowerAndCollision:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRRealmanCanfdMoveClientCpp : UWRObject
 + (uint32_t)sendMovejCanfdDefault:(uint64_t)capability;
++ (uint32_t)sendMovejCanfd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRRealmanForceGripperClientCpp : UWRObject
 + (uint32_t)pickGripperAndZeroForceDefault:(uint64_t)capability;
++ (uint32_t)pickGripperAndZeroForce:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRRealmanRealtimeTelemetryClientCpp : UWRObject
 + (uint32_t)decodeJointErrorAndStateDefault:(uint64_t)capability;
++ (uint32_t)decodeJointErrorAndState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -116,6 +120,20 @@
     uwrosv2::realman::RealmanArmEnableCmd cmd = uwrosv2::realman::RealmanArmEnableCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_arm_power_and_collision(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)setArmPowerAndCollision:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::realman::RobotClient c(0u, capability);
+    uwrosv2::realman::RealmanArmEnableCmd cmd = uwrosv2::realman::RealmanArmEnableCmd::sample();
+    cmd.arm_enable_bit = f5[0];
+    cmd.clear_err_bit = f5[1];
+    cmd.collision_stage = f5[2];
+    cmd.work_frame_idx = f5[3];
+    cmd.tool_frame_idx = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::realman::RealmanArmEnableCmd s = uwrosv2::realman::RealmanArmEnableCmd::sample();
@@ -137,6 +155,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_movej_canfd(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendMovejCanfd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::realman::RobotClient c(0u, capability);
+    uwrosv2::realman::RealmanMoveJServoCmd cmd = uwrosv2::realman::RealmanMoveJServoCmd::sample();
+    cmd.cmd_kind_code = f5[0];
+    cmd.joint_idx = f5[1];
+    cmd.angle_mdeg = f5[2];
+    cmd.speed_pct = f5[3];
+    cmd.follow_flag_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::realman::RealmanMoveJServoCmd s = uwrosv2::realman::RealmanMoveJServoCmd::sample();
     uwrosv2::realman::RealmanMoveJServoCmd d;
@@ -157,6 +189,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.pick_gripper_and_zero_force(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)pickGripperAndZeroForce:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::realman::RobotClient c(0u, capability);
+    uwrosv2::realman::RealmanForceGripperCmd cmd = uwrosv2::realman::RealmanForceGripperCmd::sample();
+    cmd.effector_op_code = f5[0];
+    cmd.gripper_speed_u16 = f5[1];
+    cmd.gripper_force_u16 = f5[2];
+    cmd.force_zero_bit = f5[3];
+    cmd.hand_posture_idx = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::realman::RealmanForceGripperCmd s = uwrosv2::realman::RealmanForceGripperCmd::sample();
     uwrosv2::realman::RealmanForceGripperCmd d;
@@ -176,6 +222,20 @@
     uwrosv2::realman::RealmanArmTelemetry cmd = uwrosv2::realman::RealmanArmTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_joint_error_and_state(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeJointErrorAndState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::realman::RobotClient c(0u, capability);
+    uwrosv2::realman::RealmanArmTelemetry cmd = uwrosv2::realman::RealmanArmTelemetry::sample();
+    cmd.arm_err_code = f5[0];
+    cmd.joint_err_mask = f5[1];
+    cmd.meas_angle_mdeg = f5[2];
+    cmd.joint_current_ma = f5[3];
+    cmd.force_fz_mn = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::realman::RealmanArmTelemetry s = uwrosv2::realman::RealmanArmTelemetry::sample();

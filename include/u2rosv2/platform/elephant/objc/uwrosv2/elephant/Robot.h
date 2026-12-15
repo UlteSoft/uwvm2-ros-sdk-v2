@@ -96,21 +96,25 @@
 
 @interface UWRMyCobotPowerServoClient : UWRObject
 + (uint32_t)powerOnAndEnableFreshModeDefault:(uint64_t)capability;
++ (uint32_t)powerOnAndEnableFreshMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRMyCobotJointAnglesClient : UWRObject
 + (uint32_t)sendJointAnglesDefault:(uint64_t)capability;
++ (uint32_t)sendJointAngles:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRMyCobotGripperPumpClient : UWRObject
 + (uint32_t)controlGripperAndPumpDefault:(uint64_t)capability;
++ (uint32_t)controlGripperAndPump:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRMyCobotStatusTelemetryClient : UWRObject
 + (uint32_t)decodePumpAndServoStateDefault:(uint64_t)capability;
++ (uint32_t)decodePumpAndServoState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -134,6 +138,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_elephant_my_cobot_power_servo_client_power_on_and_enable_fresh_mode(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)powerOnAndEnableFreshMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_elephant_client_t c = uwrosv2_elephant_client_init(0u, capability);
+    uwrosv2_elephant_my_cobot_power_servo_client_t sub = uwrosv2_elephant_my_cobot_power_servo_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_elephant_my_cobot_power_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_elephant_my_cobot_power_servo_client_power_on_and_enable_fresh_mode(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_elephant_my_cobot_power_mode_cmd_t s = uwrosv2_elephant_my_cobot_power_mode_cmd_sample(); uwrosv2_elephant_my_cobot_power_mode_cmd_t d;
     uint8_t w[24];
@@ -152,6 +165,15 @@
     uwrosv2_elephant_my_cobot_angles_speed_cmd_t rec = uwrosv2_elephant_my_cobot_angles_speed_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_elephant_my_cobot_joint_angles_client_send_joint_angles(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)sendJointAngles:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_elephant_client_t c = uwrosv2_elephant_client_init(0u, capability);
+    uwrosv2_elephant_my_cobot_joint_angles_client_t sub = uwrosv2_elephant_my_cobot_joint_angles_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_elephant_my_cobot_angles_speed_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_elephant_my_cobot_joint_angles_client_send_joint_angles(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_elephant_my_cobot_angles_speed_cmd_t s = uwrosv2_elephant_my_cobot_angles_speed_cmd_sample(); uwrosv2_elephant_my_cobot_angles_speed_cmd_t d;
@@ -172,6 +194,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_elephant_my_cobot_gripper_pump_client_control_gripper_and_pump(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)controlGripperAndPump:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_elephant_client_t c = uwrosv2_elephant_client_init(0u, capability);
+    uwrosv2_elephant_my_cobot_gripper_pump_client_t sub = uwrosv2_elephant_my_cobot_gripper_pump_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_elephant_my_cobot_gripper_io_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_elephant_my_cobot_gripper_pump_client_control_gripper_and_pump(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_elephant_my_cobot_gripper_io_cmd_t s = uwrosv2_elephant_my_cobot_gripper_io_cmd_sample(); uwrosv2_elephant_my_cobot_gripper_io_cmd_t d;
     uint8_t w[24];
@@ -190,6 +221,15 @@
     uwrosv2_elephant_my_cobot_status_telemetry_t rec = uwrosv2_elephant_my_cobot_status_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_elephant_my_cobot_status_telemetry_client_decode_pump_and_servo_state(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodePumpAndServoState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_elephant_client_t c = uwrosv2_elephant_client_init(0u, capability);
+    uwrosv2_elephant_my_cobot_status_telemetry_client_t sub = uwrosv2_elephant_my_cobot_status_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_elephant_my_cobot_status_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_elephant_my_cobot_status_telemetry_client_decode_pump_and_servo_state(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_elephant_my_cobot_status_telemetry_t s = uwrosv2_elephant_my_cobot_status_telemetry_sample(); uwrosv2_elephant_my_cobot_status_telemetry_t d;

@@ -170,21 +170,25 @@
 
 @interface UWRDeepRoboticsGaitModeClient : UWRObject
 + (uint32_t)setLocomotionGaitDefault:(uint64_t)capability;
++ (uint32_t)setLocomotionGait:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRDeepRoboticsJointTorqueClient : UWRObject
 + (uint32_t)sendLegJointCommandDefault:(uint64_t)capability;
++ (uint32_t)sendLegJointCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRDeepRoboticsPayloadIoClient : UWRObject
 + (uint32_t)configurePayloadRailsDefault:(uint64_t)capability;
++ (uint32_t)configurePayloadRails:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRDeepRoboticsStateTelemetryClient : UWRObject
 + (uint32_t)decodeImuAndContactDefault:(uint64_t)capability;
++ (uint32_t)decodeImuAndContact:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -208,6 +212,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_deep_robotics_deep_robotics_gait_mode_client_set_locomotion_gait(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)setLocomotionGait:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_deep_robotics_client_t c = uwrosv2_deep_robotics_client_init(0u, capability);
+    uwrosv2_deep_robotics_deep_robotics_gait_mode_client_t sub = uwrosv2_deep_robotics_deep_robotics_gait_mode_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_deep_robotics_deep_robotics_gait_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_deep_robotics_deep_robotics_gait_mode_client_set_locomotion_gait(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_deep_robotics_deep_robotics_gait_mode_cmd_t s = uwrosv2_deep_robotics_deep_robotics_gait_mode_cmd_sample(); uwrosv2_deep_robotics_deep_robotics_gait_mode_cmd_t d;
     uint8_t w[24];
@@ -226,6 +239,15 @@
     uwrosv2_deep_robotics_deep_robotics_joint_torque_cmd_t rec = uwrosv2_deep_robotics_deep_robotics_joint_torque_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_deep_robotics_deep_robotics_joint_torque_client_send_leg_joint_command(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)sendLegJointCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_deep_robotics_client_t c = uwrosv2_deep_robotics_client_init(0u, capability);
+    uwrosv2_deep_robotics_deep_robotics_joint_torque_client_t sub = uwrosv2_deep_robotics_deep_robotics_joint_torque_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_deep_robotics_deep_robotics_joint_torque_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_deep_robotics_deep_robotics_joint_torque_client_send_leg_joint_command(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_deep_robotics_deep_robotics_joint_torque_cmd_t s = uwrosv2_deep_robotics_deep_robotics_joint_torque_cmd_sample(); uwrosv2_deep_robotics_deep_robotics_joint_torque_cmd_t d;
@@ -246,6 +268,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_deep_robotics_deep_robotics_payload_io_client_configure_payload_rails(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)configurePayloadRails:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_deep_robotics_client_t c = uwrosv2_deep_robotics_client_init(0u, capability);
+    uwrosv2_deep_robotics_deep_robotics_payload_io_client_t sub = uwrosv2_deep_robotics_deep_robotics_payload_io_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_deep_robotics_deep_robotics_payload_io_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_deep_robotics_deep_robotics_payload_io_client_configure_payload_rails(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_deep_robotics_deep_robotics_payload_io_cmd_t s = uwrosv2_deep_robotics_deep_robotics_payload_io_cmd_sample(); uwrosv2_deep_robotics_deep_robotics_payload_io_cmd_t d;
     uint8_t w[24];
@@ -264,6 +295,15 @@
     uwrosv2_deep_robotics_deep_robotics_state_telemetry_t rec = uwrosv2_deep_robotics_deep_robotics_state_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_deep_robotics_deep_robotics_state_telemetry_client_decode_imu_and_contact(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeImuAndContact:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_deep_robotics_client_t c = uwrosv2_deep_robotics_client_init(0u, capability);
+    uwrosv2_deep_robotics_deep_robotics_state_telemetry_client_t sub = uwrosv2_deep_robotics_deep_robotics_state_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_deep_robotics_deep_robotics_state_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_deep_robotics_deep_robotics_state_telemetry_client_decode_imu_and_contact(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_deep_robotics_deep_robotics_state_telemetry_t s = uwrosv2_deep_robotics_deep_robotics_state_telemetry_sample(); uwrosv2_deep_robotics_deep_robotics_state_telemetry_t d;

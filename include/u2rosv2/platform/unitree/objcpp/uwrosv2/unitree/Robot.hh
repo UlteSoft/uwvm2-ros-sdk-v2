@@ -89,21 +89,25 @@
 
 @interface UWRUnitreeSportClientCpp : UWRObject
 + (uint32_t)callSportApiCommandDefault:(uint64_t)capability;
++ (uint32_t)callSportApiCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRUnitreeLowLevelMotorClientCpp : UWRObject
 + (uint32_t)publishLowCmdMotorDefault:(uint64_t)capability;
++ (uint32_t)publishLowCmdMotor:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRUnitreeVuiObstacleClientCpp : UWRObject
 + (uint32_t)configureVuiAndAvoidanceDefault:(uint64_t)capability;
++ (uint32_t)configureVuiAndAvoidance:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRUnitreeBmsTelemetryClientCpp : UWRObject
 + (uint32_t)decodeBmsAndSportStateDefault:(uint64_t)capability;
++ (uint32_t)decodeBmsAndSportState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -123,6 +127,20 @@
     uwrosv2::unitree::UnitreeSportModeCmd cmd = uwrosv2::unitree::UnitreeSportModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.call_sport_api_command(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)callSportApiCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::unitree::RobotClient c(0u, capability);
+    uwrosv2::unitree::UnitreeSportModeCmd cmd = uwrosv2::unitree::UnitreeSportModeCmd::sample();
+    cmd.sport_api_id = f5[0];
+    cmd.speed_level = f5[1];
+    cmd.vx_mm_s = f5[2];
+    cmd.vy_mm_s = f5[3];
+    cmd.vyaw_mrad_s = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::unitree::UnitreeSportModeCmd s = uwrosv2::unitree::UnitreeSportModeCmd::sample();
@@ -144,6 +162,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.publish_low_cmd_motor(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)publishLowCmdMotor:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::unitree::RobotClient c(0u, capability);
+    uwrosv2::unitree::UnitreeLowMotorCmd cmd = uwrosv2::unitree::UnitreeLowMotorCmd::sample();
+    cmd.motor_index = f5[0];
+    cmd.q_mrad = f5[1];
+    cmd.dq_mrad_s = f5[2];
+    cmd.tau_mnm = f5[3];
+    cmd.kp_milli = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::unitree::UnitreeLowMotorCmd s = uwrosv2::unitree::UnitreeLowMotorCmd::sample();
     uwrosv2::unitree::UnitreeLowMotorCmd d;
@@ -164,6 +196,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.configure_vui_and_avoidance(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)configureVuiAndAvoidance:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::unitree::RobotClient c(0u, capability);
+    uwrosv2::unitree::UnitreeVuiAvoidCmd cmd = uwrosv2::unitree::UnitreeVuiAvoidCmd::sample();
+    cmd.vui_volume_lvl = f5[0];
+    cmd.led_brightness = f5[1];
+    cmd.led_color_code = f5[2];
+    cmd.avoid_enable_bit = f5[3];
+    cmd.radar_freq_hz = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::unitree::UnitreeVuiAvoidCmd s = uwrosv2::unitree::UnitreeVuiAvoidCmd::sample();
     uwrosv2::unitree::UnitreeVuiAvoidCmd d;
@@ -183,6 +229,20 @@
     uwrosv2::unitree::UnitreeBmsSportTelemetry cmd = uwrosv2::unitree::UnitreeBmsSportTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_bms_and_sport_state(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeBmsAndSportState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::unitree::RobotClient c(0u, capability);
+    uwrosv2::unitree::UnitreeBmsSportTelemetry cmd = uwrosv2::unitree::UnitreeBmsSportTelemetry::sample();
+    cmd.bms_soc_pct = f5[0];
+    cmd.bms_current_ma = f5[1];
+    cmd.bms_cycle_cnt = f5[2];
+    cmd.cell_temp_c = f5[3];
+    cmd.tick_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::unitree::UnitreeBmsSportTelemetry s = uwrosv2::unitree::UnitreeBmsSportTelemetry::sample();

@@ -17,19 +17,26 @@ const (
     HasRT            = false
     BigEndianCDRFlag = uint64(1) << 32
     RMWBufferFlag    = uint64(1) << 33
-    ProfileCount          = 2
-    WireTypeCount         = 1
-    OfficialRecordCount   = 16
+    ProfileCount          = 4
+    WireTypeCount         = 6
+    OfficialRecordCount   = 21
     OfficialConstantCount = 13
-    RouteCount            = 6
-    RouteSampleCount      = 6
-    FeedbackRouteCount    = 2
+    RouteCount            = 17
+    RouteSampleCount      = 12
+    FeedbackRouteCount    = 13
     CommandRouteCount     = 4
     RtOpCount             = 0
     NativeMethodCount     = 16
     PROFILEHUMBLE200 = uint32(3154917560)
     PROFILEJAZZY200 = uint32(1436092777)
+    PROFILEKHIROS2100 = uint32(2383469745)
+    PROFILEMELFAROS2100 = uint32(1090713434)
     WIRETYPEBUILTININTERFACESDURATION = uint32(1)
+    WIRETYPEKHIMSGSMSGACTUALCURRENT = uint32(391925530)
+    WIRETYPEKHIMSGSMSGERRORINFO = uint32(1673698667)
+    WIRETYPEMELFAMSGSMSGCONTROLMODE = uint32(3875915072)
+    WIRETYPEMELFAMSGSMSGCONTROLLERTYPE = uint32(3450438218)
+    WIRETYPEMELFAMSGSMSGGPIOSTATE = uint32(1865653082)
     CONSTLIFECYCLEMSGSMSGSTATEPRIMARYSTATEUNCONFIGURED = int32(1)
     CONSTLIFECYCLEMSGSMSGSTATEPRIMARYSTATEINACTIVE = int32(2)
     CONSTLIFECYCLEMSGSMSGSTATEPRIMARYSTATEACTIVE = int32(3)
@@ -54,6 +61,8 @@ func SampleFrame() []byte {
 }
 
 type ObservationRecord struct {
+    wire []byte
+    positions [2]int
     Sec int32
     Nanosec uint32
 }
@@ -70,28 +79,38 @@ var sampleObsReqs = [][2]int{{0, 0}, {1, 0}}
 func DecodeObservation(data []byte) (ObservationRecord, bool) {
     var rec ObservationRecord
     var bits [2]uint64
-    if !observation.ProjectBatch(data, 1, sampleObsReqs, bits[:]) { return rec, false }
+    data = append([]byte(nil), data...)
+    if !observation.ProjectBatchAt(data, 1, sampleObsReqs, bits[:], rec.positions[:]) { return rec, false }
+    rec.wire = data
     rec.Sec = int32(bits[0])
     rec.Nanosec = uint32(bits[1])
     return rec, true
 }
 
 func (rec ObservationRecord) Encode(out []byte) (int, bool) {
-    if len(out) < len(sampleFrameBytes) { return 0, false }
-    copy(out[:len(sampleFrameBytes)], sampleFrameBytes)
+    wire := rec.wire
+    if wire == nil { wire = sampleFrameBytes }
+    if len(out) < len(wire) { return 0, false }
+    copy(out, wire)
+    at0 := 4
+    if rec.wire != nil { at0 = rec.positions[0] }
     { bw := uint64(rec.Sec)
-      out[4] = byte(bw >> 0)
-      out[5] = byte(bw >> 8)
-      out[6] = byte(bw >> 16)
-      out[7] = byte(bw >> 24)
+      out[at0+0] = byte(bw >> 0)
+      out[at0+1] = byte(bw >> 8)
+      out[at0+2] = byte(bw >> 16)
+      out[at0+3] = byte(bw >> 24)
     }
+    if wire[1] == 0 { for a, b := at0, at0+3; a < b; a, b = a+1, b-1 { out[a], out[b] = out[b], out[a] } }
+    at1 := 8
+    if rec.wire != nil { at1 = rec.positions[1] }
     { bw := uint64(rec.Nanosec)
-      out[8] = byte(bw >> 0)
-      out[9] = byte(bw >> 8)
-      out[10] = byte(bw >> 16)
-      out[11] = byte(bw >> 24)
+      out[at1+0] = byte(bw >> 0)
+      out[at1+1] = byte(bw >> 8)
+      out[at1+2] = byte(bw >> 16)
+      out[at1+3] = byte(bw >> 24)
     }
-    return len(sampleFrameBytes), true
+    if wire[1] == 0 { for a, b := at1, at1+3; a < b; a, b = a+1, b-1 { out[a], out[b] = out[b], out[a] } }
+    return len(wire), true
 }
 
 func EncodeCommandEnvelope(seq uint64, payload, out []byte) (int, bool) {
@@ -146,6 +165,7 @@ func (c RobotClient) EncodeWire(typeID uint32, bigEndian bool, src, dst []byte) 
     dp, dl := sliceAddr(dst, &d2)
     sel := uint64(typeID)
     if bigEndian { sel |= BigEndianCDRFlag }
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawEncode(sel, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(src); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -158,6 +178,7 @@ func (c RobotClient) DecodeWire(typeID uint32, rmwBuffer bool, src, dst []byte) 
     dp, dl := sliceAddr(dst, &d2)
     sel := uint64(typeID)
     if rmwBuffer { sel |= RMWBufferFlag }
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawDecode(sel, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(src); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -168,6 +189,7 @@ func (c RobotClient) FeedbackSubmit(req, dst []byte) (int, uint32) {
     var written uint64
     sp, sl := sliceAddr(req, &d1)
     dp, dl := sliceAddr(dst, &d2)
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawFeedbackSubmit(c.Capability, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(req); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -178,6 +200,7 @@ func (c RobotClient) FeedbackTake(req, dst []byte) (int, uint32) {
     var written uint64
     sp, sl := sliceAddr(req, &d1)
     dp, dl := sliceAddr(dst, &d2)
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawFeedbackTake(c.Capability, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(req); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -188,6 +211,7 @@ func (c RobotClient) CommandSubmit(req, dst []byte) (int, uint32) {
     var written uint64
     sp, sl := sliceAddr(req, &d1)
     dp, dl := sliceAddr(dst, &d2)
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawCommandSubmit(c.Capability, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(req); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
@@ -198,19 +222,20 @@ func (c RobotClient) CommandResult(req, dst []byte) (int, uint32) {
     var written uint64
     sp, sl := sliceAddr(req, &d1)
     dp, dl := sliceAddr(dst, &d2)
+    if c.MemoryIndex != 0 { return 0, 22 }
     st := RawCommandResult(c.Capability, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))
     wrosKeepAlive(req); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)
     return int(written), st
 }
 
 var officialRecordChunks = []string{
-    ",builtin_interfaces/Duration,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,",
+    ",builtin_interfaces/Duration,khi_msgs/msg/ActualCurrent,khi_msgs/msg/ErrorInfo,melfa_msgs/msg/ControlMode,melfa_msgs/msg/ControllerType,melfa_msgs/msg/GpioState,builtin_interfaces/msg/Duration,builtin_interfaces/msg/Time,rcl_interfaces/msg/Parameter,rcl_interfaces/msg/ParameterValue,rcl_interfaces/srv/SetParameters_Request,rcl_interfaces/srv/SetParameters_Response,lifecycle_msgs/msg/State,lifecycle_msgs/msg/Transition,lifecycle_msgs/srv/ChangeState_Request,lifecycle_msgs/srv/ChangeState_Response,action_msgs/msg/GoalInfo,action_msgs/msg/GoalStatus,action_msgs/srv/CancelGoal_Request,action_msgs/srv/CancelGoal_Response,unique_identifier_msgs/msg/UUID,",
 }
 var routeChunks = []string{
-    ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,",
+    ",/ros2/read,/ros2/read,/ros2/publish,/ros2/publish,/ros2/call,/ros2/call,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,",
 }
 var feedbackRouteChunks = []string{
-    ",/ros2/read,",
+    ",/ros2/read,/khi_controller0/khi_publisher/actual_current,/khi_controller0/khi_publisher/error_info,/gpio_controller/controller_type,/gpio_controller/hand_io_state,/gpio_controller/io_control_mode,/gpio_controller/io_unit_state,",
 }
 var commandRouteChunks = []string{
     ",/ros2/publish,/ros2/call,",
@@ -304,7 +329,9 @@ func (c RobotClient) SubmitFeedbackSeq(seq uint64, payload, dst []byte) (int, ui
     return c.FeedbackSubmit(env[:n], dst)
 }
 func (c RobotClient) EncodeObservationWire(rec ObservationRecord, typeID uint32, bigEndian bool, dst []byte) (int, uint32) {
-    raw := make([]byte, len(sampleFrameBytes))
+    size := len(sampleFrameBytes)
+    if rec.wire != nil { size = len(rec.wire) }
+    raw := make([]byte, size)
     n, ok := rec.Encode(raw)
     if !ok { return 0, 22 }
     return c.EncodeWire(typeID, bigEndian, raw[:n], dst)

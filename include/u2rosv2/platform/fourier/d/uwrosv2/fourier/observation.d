@@ -42,7 +42,7 @@ private immutable Field[11] LAYOUT = [Field(8, 1, 0), Field(4, 1, 2), Field(8, -
     }
     return true;
 }
-@nogc nothrow pure bool project(scope const(ubyte)[] data, uint fmt, size_t wanted, size_t index, ref ulong res_out) {
+@nogc nothrow pure bool project(scope const(ubyte)[] data, uint fmt, size_t wanted, size_t index, ref ulong res_out, scope size_t* position = null) {
     immutable bool cdr = (fmt == 1) || (fmt == 3 && data.length != 32);
     bool big = (fmt == 2);
     size_t prefix = 0, tail = 0;
@@ -96,7 +96,7 @@ private immutable Field[11] LAYOUT = [Field(8, 1, 0), Field(4, 1, 2), Field(8, -
         auto elems = body[off .. off + count * f.w]; off += count * f.w;
         if (f.k == 2) { if (f.w != 4) return false; ulong sc = word(elems[0 .. 4], 4, big); if (sc > 0x7fffffffUL) return false; saved = cast(size_t)sc; }
         else if (f.k == 1) { foreach (b; elems) if (b > 1) return false; }
-        if (j == wanted && index < count) { val = word(elems[index * f.w .. (index + 1) * f.w], f.w, big); found = true; }
+        if (j == wanted && index < count) { val = word(elems[index * f.w .. (index + 1) * f.w], f.w, big); found = true; if (position !is null) *position = prefix + off - elems.length + index * f.w; }
     }
     size_t left = body.length - off;
     if (!found || left != tail || (tail != 0 && tail != ((0 - off) & 3))) return false;
@@ -121,33 +121,33 @@ immutable ubyte[196] SAMPLE_FRAME = [
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00
 ];
-@nogc nothrow pure bool read_timestamp(scope const(ubyte)[] data, ref long out_val) {
+@nogc nothrow pure bool read_timestamp(scope const(ubyte)[] data, ref long out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 2, 0, 0, bits)) return false;
+    if (!project(data, 2, 0, 0, bits, position)) return false;
     out_val = cast(long)bits;
     return true;
 }
-@nogc nothrow pure bool read_q(scope const(ubyte)[] data, size_t index, ref double out_val) {
+@nogc nothrow pure bool read_q(scope const(ubyte)[] data, size_t index, ref double out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 2, 2, index, bits)) return false;
+    if (!project(data, 2, 2, index, bits, position)) return false;
     out_val = *cast(double*)&bits;
     return true;
 }
-@nogc nothrow pure bool read_q_dot(scope const(ubyte)[] data, size_t index, ref double out_val) {
+@nogc nothrow pure bool read_q_dot(scope const(ubyte)[] data, size_t index, ref double out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 2, 3, index, bits)) return false;
+    if (!project(data, 2, 3, index, bits, position)) return false;
     out_val = *cast(double*)&bits;
     return true;
 }
-@nogc nothrow pure bool read_lf_touch(scope const(ubyte)[] data, ref double out_val) {
+@nogc nothrow pure bool read_lf_touch(scope const(ubyte)[] data, ref double out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 2, 7, 0, bits)) return false;
+    if (!project(data, 2, 7, 0, bits, position)) return false;
     out_val = *cast(double*)&bits;
     return true;
 }
-@nogc nothrow pure bool read_rf_touch(scope const(ubyte)[] data, ref double out_val) {
+@nogc nothrow pure bool read_rf_touch(scope const(ubyte)[] data, ref double out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 2, 8, 0, bits)) return false;
+    if (!project(data, 2, 8, 0, bits, position)) return false;
     out_val = *cast(double*)&bits;
     return true;
 }

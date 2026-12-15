@@ -9987,6 +9987,18 @@
           "id": 535878328,
           "version": 327681,
           "ros": 0
+        },
+        {
+          "name": "spot-sdk@5.2.0",
+          "id": 3399640577,
+          "version": 328192,
+          "ros": 0
+        },
+        {
+          "name": "orbit-api@1.0.0",
+          "id": 1837070837,
+          "version": 65536,
+          "ros": 0
         }
       ],
       "wire_sample": {
@@ -19231,13 +19243,377 @@
           "hash_id": 4289883709,
           "hash_hex": "0xffb26e3d",
           "name": "bosdyn.api.spot.ChoreographyInfo"
+        },
+        {
+          "id": 55049279,
+          "id_hex": "0x0347fc3f",
+          "hash_id": 55049279,
+          "hash_hex": "0x0347fc3f",
+          "name": "bosdyn.api.DeleteBehaviorsResponse"
+        },
+        {
+          "id": 70589289,
+          "id_hex": "0x04351b69",
+          "hash_id": 70589289,
+          "hash_hex": "0x04351b69",
+          "name": "bosdyn.api.keepalive.ActionAfter.HaltRobot"
+        },
+        {
+          "id": 97976309,
+          "id_hex": "0x05d6fff5",
+          "hash_id": 97976309,
+          "hash_hex": "0x05d6fff5",
+          "name": "bosdyn.api.autowalk.WalkInterrupt.DaqPluginSignal"
+        },
+        {
+          "id": 99897215,
+          "id_hex": "0x05f44f7f",
+          "hash_id": 99897215,
+          "hash_hex": "0x05f44f7f",
+          "name": "bosdyn.api.graph_nav.UploadSnapshotsResponse"
+        },
+        {
+          "id": 273985958,
+          "id_hex": "0x1054b1a6",
+          "hash_id": 273985958,
+          "hash_hex": "0x1054b1a6",
+          "name": "bosdyn.api.mission.BosdynRecordEventOnInterruption"
+        },
+        {
+          "id": 311281601,
+          "id_hex": "0x128dc7c1",
+          "hash_id": 311281601,
+          "hash_hex": "0x128dc7c1",
+          "name": "bosdyn.api.DeleteBehaviorsRequest"
+        },
+        {
+          "id": 411394701,
+          "id_hex": "0x1885628d",
+          "hash_id": 411394701,
+          "hash_hex": "0x1885628d",
+          "name": "bosdyn.api.GetFanInformationResponse.FanInformationEntry"
+        },
+        {
+          "id": 737962612,
+          "id_hex": "0x2bfc6a74",
+          "hash_id": 737962612,
+          "hash_hex": "0x2bfc6a74",
+          "name": "bosdyn.api.CaptureOrdering"
+        },
+        {
+          "id": 860100086,
+          "id_hex": "0x334415f6",
+          "hash_id": 860100086,
+          "hash_hex": "0x334415f6",
+          "name": "bosdyn.api.TrackedEntityProperties"
+        },
+        {
+          "id": 867623301,
+          "id_hex": "0x33b6e185",
+          "hash_id": 867623301,
+          "hash_hex": "0x33b6e185",
+          "name": "bosdyn.api.AddHazardsResponse"
+        },
+        {
+          "id": 1142021428,
+          "id_hex": "0x4411dd34",
+          "hash_id": 1142021428,
+          "hash_hex": "0x4411dd34",
+          "name": "bosdyn.api.GetHazardServiceStatusRequest"
+        },
+        {
+          "id": 1173359018,
+          "id_hex": "0x45f009aa",
+          "hash_id": 1173359018,
+          "hash_hex": "0x45f009aa",
+          "name": "bosdyn.api.mission.BosdynRecordEventOnInterruption.LoadMissionParametersEntry"
+        },
+        {
+          "id": 1185878034,
+          "id_hex": "0x46af1012",
+          "hash_id": 1185878034,
+          "hash_hex": "0x46af1012",
+          "name": "bosdyn.api.graph_nav.UploadSnapshotsRequest.Snapshots"
+        },
+        {
+          "id": 1421962648,
+          "id_hex": "0x54c16d98",
+          "hash_id": 1421962648,
+          "hash_hex": "0x54c16d98",
+          "name": "bosdyn.api.GetHazardServiceStatusResponse"
+        },
+        {
+          "id": 1517704288,
+          "id_hex": "0x5a765460",
+          "hash_id": 1517704288,
+          "hash_hex": "0x5a765460",
+          "name": "bosdyn.api.mission.BosdynRecordEventOnInterruption.ChildNodeFailureParametersEntry"
+        },
+        {
+          "id": 1575376577,
+          "id_hex": "0x5de656c1",
+          "hash_id": 1575376577,
+          "hash_hex": "0x5de656c1",
+          "name": "bosdyn.api.log_status.StartConcurrentLogResponse"
+        },
+        {
+          "id": 1602543734,
+          "id_hex": "0x5f84e076",
+          "hash_id": 1602543734,
+          "hash_hex": "0x5f84e076",
+          "name": "bosdyn.api.HazardObservation.CircleList"
+        },
+        {
+          "id": 1607330293,
+          "id_hex": "0x5fcde9f5",
+          "hash_id": 1607330293,
+          "hash_hex": "0x5fcde9f5",
+          "name": "bosdyn.api.AddOrModifyBehaviorRequest"
+        },
+        {
+          "id": 1710053405,
+          "id_hex": "0x65ed581d",
+          "hash_id": 1710053405,
+          "hash_hex": "0x65ed581d",
+          "name": "bosdyn.api.TrackedEntityProperties.TypeLikelihoodsEntry"
+        },
+        {
+          "id": 1912680193,
+          "id_hex": "0x72012f01",
+          "hash_id": 1912680193,
+          "hash_hex": "0x72012f01",
+          "name": "bosdyn.api.graph_nav.UploadSnapshotsRequest"
+        },
+        {
+          "id": 2026147812,
+          "id_hex": "0x78c48fe4",
+          "hash_id": 2026147812,
+          "hash_hex": "0x78c48fe4",
+          "name": "bosdyn.api.mission.BosdynRecordEventOnInterruption.ExecutorSetupFailureParametersEntry"
+        },
+        {
+          "id": 2068754276,
+          "id_hex": "0x7b4eaf64",
+          "hash_id": 2068754276,
+          "hash_hex": "0x7b4eaf64",
+          "name": "bosdyn.api.mission.BosdynRecordEventOnInterruption.ChildNodeErrorParametersEntry"
+        },
+        {
+          "id": 2113673747,
+          "id_hex": "0x7dfc1a13",
+          "hash_id": 2113673747,
+          "hash_hex": "0x7dfc1a13",
+          "name": "bosdyn.api.log_status.StartConcurrentLogRequest"
+        },
+        {
+          "id": 2230895431,
+          "id_hex": "0x84f8c347",
+          "hash_id": 2230895431,
+          "hash_hex": "0x84f8c347",
+          "name": "bosdyn.api.mission.BosdynRecordEventOnInterruption.LeaseUseErrorParametersEntry"
+        },
+        {
+          "id": 2301012811,
+          "id_hex": "0x8926ab4b",
+          "hash_id": 2301012811,
+          "hash_hex": "0x8926ab4b",
+          "name": "bosdyn.api.AddOrModifyBehaviorResponse"
+        },
+        {
+          "id": 2354034932,
+          "id_hex": "0x8c4fb8f4",
+          "hash_id": 2354034932,
+          "hash_hex": "0x8c4fb8f4",
+          "name": "bosdyn.api.autowalk.WalkInterrupt.ConditionAndBehavior"
+        },
+        {
+          "id": 2598938211,
+          "id_hex": "0x9ae8a663",
+          "hash_id": 2598938211,
+          "hash_hex": "0x9ae8a663",
+          "name": "bosdyn.api.FanInformation"
+        },
+        {
+          "id": 2713539186,
+          "id_hex": "0xa1bd5272",
+          "hash_id": 2713539186,
+          "hash_hex": "0xa1bd5272",
+          "name": "bosdyn.api.autowalk.Action.ExecuteChoreography.PromptParams"
+        },
+        {
+          "id": 2969869449,
+          "id_hex": "0xb1049c89",
+          "hash_id": 2969869449,
+          "hash_hex": "0xb1049c89",
+          "name": "bosdyn.api.mission.BosdynRecordEventOnInterruption.PlayMissionTimeoutParametersEntry"
+        },
+        {
+          "id": 3087038294,
+          "id_hex": "0xb8007756",
+          "hash_id": 3087038294,
+          "hash_hex": "0xb8007756",
+          "name": "bosdyn.api.mission.DataAcquisitionLiveData.DataCaptureAndBlackboardName"
+        },
+        {
+          "id": 3115284551,
+          "id_hex": "0xb9af7847",
+          "hash_id": 3115284551,
+          "hash_hex": "0xb9af7847",
+          "name": "bosdyn.api.mission.BosdynRecordEventOnInterruption.DefaultParametersEntry"
+        },
+        {
+          "id": 3121008533,
+          "id_hex": "0xba06cf95",
+          "hash_id": 3121008533,
+          "hash_hex": "0xba06cf95",
+          "name": "bosdyn.api.mission.BosdynRecordEventOnInterruption.ChildNodeExceptionParametersEntry"
+        },
+        {
+          "id": 3185911952,
+          "id_hex": "0xbde52890",
+          "hash_id": 3185911952,
+          "hash_hex": "0xbde52890",
+          "name": "bosdyn.api.keepalive.ActionAfter.ImmediateMotorsOff"
+        },
+        {
+          "id": 3188664228,
+          "id_hex": "0xbe0f27a4",
+          "hash_id": 3188664228,
+          "hash_hex": "0xbe0f27a4",
+          "name": "bosdyn.api.GetFanInformationResponse"
+        },
+        {
+          "id": 3435618180,
+          "id_hex": "0xccc75f84",
+          "hash_id": 3435618180,
+          "hash_hex": "0xccc75f84",
+          "name": "bosdyn.api.mission.BosdynRecordEventOnInterruption.PauseMissionParametersEntry"
+        },
+        {
+          "id": 3483697770,
+          "id_hex": "0xcfa5026a",
+          "hash_id": 3483697770,
+          "hash_hex": "0xcfa5026a",
+          "name": "bosdyn.api.autowalk.WalkInterrupt"
+        },
+        {
+          "id": 3501635990,
+          "id_hex": "0xd0b6b996",
+          "hash_id": 3501635990,
+          "hash_hex": "0xd0b6b996",
+          "name": "bosdyn.api.mission.BosdynRecordEventOnInterruption.StopMissionParametersEntry"
+        },
+        {
+          "id": 3573746136,
+          "id_hex": "0xd50309d8",
+          "hash_id": 3573746136,
+          "hash_hex": "0xd50309d8",
+          "name": "bosdyn.api.HazardObservation"
+        },
+        {
+          "id": 3584246149,
+          "id_hex": "0xd5a34185",
+          "hash_id": 3584246149,
+          "hash_hex": "0xd5a34185",
+          "name": "bosdyn.api.mission.BosdynRecordEventOnInterruption.RestartMissionParametersEntry"
+        },
+        {
+          "id": 3624505588,
+          "id_hex": "0xd80990f4",
+          "hash_id": 3624505588,
+          "hash_hex": "0xd80990f4",
+          "name": "bosdyn.api.AddHazardResult"
+        },
+        {
+          "id": 3724761802,
+          "id_hex": "0xde035aca",
+          "hash_id": 3724761802,
+          "hash_hex": "0xde035aca",
+          "name": "bosdyn.api.graph_nav.Edge.Annotations.AudioVisualSettings"
+        },
+        {
+          "id": 3811033185,
+          "id_hex": "0xe327c061",
+          "hash_id": 3811033185,
+          "hash_hex": "0xe327c061",
+          "name": "bosdyn.api.mission.BosdynRecordEventOnInterruption.SystemShutdownParametersEntry"
+        },
+        {
+          "id": 3903524351,
+          "id_hex": "0xe8ab0dff",
+          "hash_id": 3903524351,
+          "hash_hex": "0xe8ab0dff",
+          "name": "bosdyn.api.AddHazardsRequest"
+        },
+        {
+          "id": 3982677768,
+          "id_hex": "0xed62d708",
+          "hash_id": 3982677768,
+          "hash_hex": "0xed62d708",
+          "name": "bosdyn.api.GetFanInformationRequest"
+        },
+        {
+          "id": 4016126047,
+          "id_hex": "0xef61385f",
+          "hash_id": 4016126047,
+          "hash_hex": "0xef61385f",
+          "name": "bosdyn.api.mission.DataAcquisitionLiveData"
+        },
+        {
+          "id": 363698854,
+          "id_hex": "0x15ad9aa6",
+          "hash_id": 363698854,
+          "hash_hex": "0x15ad9aa6",
+          "name": "wros.orbit.v1.RobotRequest"
+        },
+        {
+          "id": 1441516017,
+          "id_hex": "0x55ebc9f1",
+          "hash_id": 1441516017,
+          "hash_hex": "0x55ebc9f1",
+          "name": "wros.orbit.v1.SiteWalk"
+        },
+        {
+          "id": 1479067729,
+          "id_hex": "0x5828c851",
+          "hash_id": 1479067729,
+          "hash_hex": "0x5828c851",
+          "name": "wros.orbit.v1.Robot"
+        },
+        {
+          "id": 2427319036,
+          "id_hex": "0x90adf2fc",
+          "hash_id": 2427319036,
+          "hash_hex": "0x90adf2fc",
+          "name": "wros.orbit.v1.ListRequest"
+        },
+        {
+          "id": 3291363238,
+          "id_hex": "0xc42e37a6",
+          "hash_id": 3291363238,
+          "hash_hex": "0xc42e37a6",
+          "name": "wros.orbit.v1.SiteWalks"
+        },
+        {
+          "id": 3929214342,
+          "id_hex": "0xea330d86",
+          "hash_id": 3929214342,
+          "hash_hex": "0xea330d86",
+          "name": "wros.orbit.v1.Robots"
+        },
+        {
+          "id": 3932335088,
+          "id_hex": "0xea62abf0",
+          "hash_id": 3932335088,
+          "hash_hex": "0xea62abf0",
+          "name": "wros.orbit.v1.Page"
         }
       ],
       "routes_summary": {
-        "total": 599,
+        "total": 866,
         "feedback": 170,
-        "command": 429,
-        "motion": 265
+        "command": 696,
+        "motion": 395
       },
       "routes": [
         {
@@ -19627,7 +20003,7 @@
         "catalog_record_count": 1319,
         "cdr_record_count": 0,
         "total_constants": 14,
-        "total_routes": 599,
+        "total_routes": 866,
         "services_count": 257,
         "actions_count": 0,
         "native_method_count": 16,
@@ -89062,6 +89438,18 @@
           "id": 1436092777,
           "version": 131072,
           "ros": 2
+        },
+        {
+          "name": "khi-ros2@1.0.0",
+          "id": 2383469745,
+          "version": 65536,
+          "ros": 2
+        },
+        {
+          "name": "melfa-ros2@1.0.0",
+          "id": 1090713434,
+          "version": 65536,
+          "ros": 2
         }
       ],
       "wire_sample": {
@@ -89080,11 +89468,46 @@
           "hash_id": 3403222774,
           "hash_hex": "0xcad90ef6",
           "name": "builtin_interfaces/Duration"
+        },
+        {
+          "id": 391925530,
+          "id_hex": "0x175c4f1a",
+          "hash_id": 391925530,
+          "hash_hex": "0x175c4f1a",
+          "name": "khi_msgs/msg/ActualCurrent"
+        },
+        {
+          "id": 1673698667,
+          "id_hex": "0x63c29d6b",
+          "hash_id": 1673698667,
+          "hash_hex": "0x63c29d6b",
+          "name": "khi_msgs/msg/ErrorInfo"
+        },
+        {
+          "id": 3875915072,
+          "id_hex": "0xe705c540",
+          "hash_id": 3875915072,
+          "hash_hex": "0xe705c540",
+          "name": "melfa_msgs/msg/ControlMode"
+        },
+        {
+          "id": 3450438218,
+          "id_hex": "0xcda9824a",
+          "hash_id": 3450438218,
+          "hash_hex": "0xcda9824a",
+          "name": "melfa_msgs/msg/ControllerType"
+        },
+        {
+          "id": 1865653082,
+          "id_hex": "0x6f339b5a",
+          "hash_id": 1865653082,
+          "hash_hex": "0x6f339b5a",
+          "name": "melfa_msgs/msg/GpioState"
         }
       ],
       "routes_summary": {
-        "total": 6,
-        "feedback": 2,
+        "total": 17,
+        "feedback": 13,
         "command": 4,
         "motion": 4
       },
@@ -89214,6 +89637,120 @@
           ],
           "route_key": "humble@2.0.0:call:/ros2/call",
           "operation": "ros2.call"
+        },
+        {
+          "index": 6,
+          "endpoint": "/khi_controller0/khi_publisher/actual_current",
+          "type": "khi_msgs/msg/ActualCurrent",
+          "role": 0,
+          "role_name": "feedback",
+          "motion": false,
+          "version": 2383469745,
+          "request_type_id": 0,
+          "response_type_id": 391925530,
+          "method": 0,
+          "digest_hex": "6e606e6c9d8db74d7ffe7f511232d8999bcfdb5c2383f39d6ead40931e4427a4",
+          "digest_u64": [
+            5600100368927055982,
+            11085665537030618751,
+            11381584871200378779,
+            11828497844422094190
+          ]
+        },
+        {
+          "index": 7,
+          "endpoint": "/khi_controller0/khi_publisher/error_info",
+          "type": "khi_msgs/msg/ErrorInfo",
+          "role": 0,
+          "role_name": "feedback",
+          "motion": false,
+          "version": 2383469745,
+          "request_type_id": 0,
+          "response_type_id": 1673698667,
+          "method": 0,
+          "digest_hex": "4f591a9449c872b61230dc6e60c6f1f81012ef63f420552e4e4f0e5c5fa39a13",
+          "digest_u64": [
+            13146790480590821711,
+            17938336908272480274,
+            3338610932785811984,
+            1412621063095734094
+          ]
+        },
+        {
+          "index": 8,
+          "endpoint": "/gpio_controller/controller_type",
+          "type": "melfa_msgs/msg/ControllerType",
+          "role": 0,
+          "role_name": "feedback",
+          "motion": false,
+          "version": 1090713434,
+          "request_type_id": 0,
+          "response_type_id": 3450438218,
+          "method": 0,
+          "digest_hex": "3395c02de61fb03be9e791a329264fb3617f00b070dcd5ad32dc2c2c360258a3",
+          "digest_u64": [
+            4300972717609358643,
+            12920587816229005289,
+            12526160315148173153,
+            11770160057825418290
+          ]
+        },
+        {
+          "index": 9,
+          "endpoint": "/gpio_controller/hand_io_state",
+          "type": "melfa_msgs/msg/GpioState",
+          "role": 0,
+          "role_name": "feedback",
+          "motion": false,
+          "version": 1090713434,
+          "request_type_id": 0,
+          "response_type_id": 1865653082,
+          "method": 0,
+          "digest_hex": "647d3243fbd75a9ab177c19308ea3d25c421b80bc3d2c6c921e95742f78caf1b",
+          "digest_u64": [
+            11122439703909006692,
+            2683558275542251441,
+            14539540182169297348,
+            1994968153546287393
+          ]
+        },
+        {
+          "index": 10,
+          "endpoint": "/gpio_controller/io_control_mode",
+          "type": "melfa_msgs/msg/ControlMode",
+          "role": 0,
+          "role_name": "feedback",
+          "motion": false,
+          "version": 1090713434,
+          "request_type_id": 0,
+          "response_type_id": 3875915072,
+          "method": 0,
+          "digest_hex": "0f0555b92395d7f0344091e58c3e8226ca88d68e58fbbc04ef7dcd3baac52882",
+          "digest_u64": [
+            17354503669761246479,
+            2774849095281492020,
+            341424029545433290,
+            9378963558937492975
+          ]
+        },
+        {
+          "index": 11,
+          "endpoint": "/gpio_controller/io_unit_state",
+          "type": "melfa_msgs/msg/GpioState",
+          "role": 0,
+          "role_name": "feedback",
+          "motion": false,
+          "version": 1090713434,
+          "request_type_id": 0,
+          "response_type_id": 1865653082,
+          "method": 0,
+          "digest_hex": "06ea446a6ce6002e37967b64f1ee761365109bbaf0cae5fb91e5a87c28b063e8",
+          "digest_u64": [
+            3314902679058442758,
+            1402571054512838199,
+            18151137008458338405,
+            16745421527430260113
+          ]
         }
       ],
       "observation": {
@@ -89275,11 +89812,11 @@
       },
       "official_api": {
         "source_kind": "official_vendor_and_ros_specs",
-        "total_records": 16,
-        "catalog_record_count": 16,
+        "total_records": 21,
+        "catalog_record_count": 21,
         "cdr_record_count": 0,
         "total_constants": 13,
-        "total_routes": 6,
+        "total_routes": 17,
         "services_count": 3,
         "actions_count": 1,
         "native_method_count": 16,
@@ -89298,6 +89835,46 @@
             "min_bytes": 12,
             "kind": "wire",
             "hash": "0xcad90ef6"
+          },
+          {
+            "name": "khi_msgs/msg/ActualCurrent",
+            "id": 391925530,
+            "fields": 1,
+            "min_bytes": 4,
+            "kind": "wire",
+            "hash": "0fe9541f9e8d573e660971658e0f2cebe77d36812c38e58a15c5d640d9362730"
+          },
+          {
+            "name": "khi_msgs/msg/ErrorInfo",
+            "id": 1673698667,
+            "fields": 4,
+            "min_bytes": 21,
+            "kind": "wire",
+            "hash": "bc7f3bd748508553b27d948b9eb6465cca17f8b9facc3c641881e69da9af8d64"
+          },
+          {
+            "name": "melfa_msgs/msg/ControlMode",
+            "id": 3875915072,
+            "fields": 7,
+            "min_bytes": 7,
+            "kind": "wire",
+            "hash": "1c2e9e9a385b4512a22226d547732a1b0294a0fed3264acad172e2167030cdbe"
+          },
+          {
+            "name": "melfa_msgs/msg/ControllerType",
+            "id": 3450438218,
+            "fields": 1,
+            "min_bytes": 5,
+            "kind": "wire",
+            "hash": "cdd0b0d6cce0565bc2bc525ce5fc55422a3eba58bd7219a04465c632e0b17601"
+          },
+          {
+            "name": "melfa_msgs/msg/GpioState",
+            "id": 1865653082,
+            "fields": 6,
+            "min_bytes": 18,
+            "kind": "wire",
+            "hash": "112b120bacbf15879844dc25f72681540b78cc8012f328029f10423eba8b2a47"
           },
           {
             "name": "builtin_interfaces/msg/Duration",

@@ -1,15 +1,17 @@
 # `booster` / `swift` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `booster` (`booster`)
 - **Vendor Domain SDK / Protocol**: `Booster Robotics B1/T1 Humanoid SDK` (`FastDDS + ROS2 XCDR1`, `23` DOF @ `500` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.booster.v1` (`v0` / profile `1381128135`)
 - **Profiles**: `dds@0.1.0` (`2156572553`), `robocup@0.0.0` (`3719475107`), `ros2@0.0.0` (`1381128135`)
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`44` registered wire types)
-- **Official API 100% Parity**: `44` official records, `22` official constants, `256` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `44` official records, `22` official constants, `256` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=30 nv=29 nu=23`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `booster_interface/ImuState` (fields: `rpy` (`f32`), `gyro` (`f32`), `acc` (`f32`))

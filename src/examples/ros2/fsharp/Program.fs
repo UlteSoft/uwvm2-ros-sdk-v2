@@ -44,7 +44,7 @@ let main _ =
     let (st3, _) = client.DecodeWire(1u, false, wsBad, gbuf)
     if st3 = 0u then failwith "badWire"
     if domainDof <> 8 || domainControlHz <> 500 || ROS2_LC_UNCONFIGURED <> 1 then failwith "dom_meta"
-    if wireTypeCount <> 1 || officialRecordCount <> 16 || routeCount <> 6 then failwith "parity"
+    if wireTypeCount <> 6 || officialRecordCount <> 21 || routeCount <> 17 then failwith "parity"
     if hasOfficialRecord "__wros_nonexistent__" || hasRoute "/__wros_nonexistent__" then failwith "neg"
     if not (hasOfficialRecord "builtin_interfaces/Duration") then failwith "rec"
     if not (hasRoute "/ros2/read") then failwith "route"

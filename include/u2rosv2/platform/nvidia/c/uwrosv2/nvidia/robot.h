@@ -75,75 +75,111 @@ typedef struct {
     uint32_t left_ticks;
     uint32_t right_ticks;
     uint64_t encoder_timestamp;
+    /* Own the validated frame, including fields outside the typed projection. */
+    uint8_t wire_bytes[2048];
+    size_t wire_size;
+    size_t wire_positions[3];
 } uwrosv2_nvidia_observation_t;
 
+static inline void uwrosv2_nvidia_observation_init(uwrosv2_nvidia_observation_t *rec) {
+    memset(rec, 0, sizeof *rec);
+    rec->left_ticks = 305419896u;
+    rec->right_ticks = 7654321u;
+    rec->encoder_timestamp = UINT64_C(4294967301);
+}
 static inline uwrosv2_nvidia_observation_t uwrosv2_nvidia_observation_sample(void) {
     uwrosv2_nvidia_observation_t rec;
-    rec.left_ticks = 305419896u;
-    rec.right_ticks = 7654321u;
-    rec.encoder_timestamp = UINT64_C(4294967301);
+    uwrosv2_nvidia_observation_init(&rec);
     return rec;
 }
 
 static inline int uwrosv2_nvidia_observation_decode(const uint8_t *data, size_t size, uwrosv2_nvidia_observation_t *out) {
     if (!data || !out) return 0;
-    uwrosv2_nvidia_observation_t tmp;
-    memset(&tmp, 0, sizeof(tmp));
+    if (size > sizeof out->wire_bytes) return 0;
+    size_t positions[3];
     static const uwrosv2_obs_reading_req reqs[] = {
         { (size_t)3u, (size_t)0u },
         { (size_t)4u, (size_t)0u },
         { (size_t)5u, (size_t)0u },
     };
     uint64_t bits[3];
-    if (!uwrosv2_obs_project_batch(data, size, 1u, uwrosv2_nvidia_observation_layout, sizeof uwrosv2_nvidia_observation_layout / sizeof uwrosv2_nvidia_observation_layout[0], reqs, bits, sizeof reqs / sizeof reqs[0])) return 0;
-    tmp.left_ticks = (uint32_t)bits[0];
-    tmp.right_ticks = (uint32_t)bits[1];
-    tmp.encoder_timestamp = (uint64_t)bits[2];
-    *out = tmp;
+    if (!uwrosv2_obs_project_batch_at(data, size, 1u, uwrosv2_nvidia_observation_layout, sizeof uwrosv2_nvidia_observation_layout / sizeof uwrosv2_nvidia_observation_layout[0], reqs, bits, sizeof reqs / sizeof reqs[0], positions)) return 0;
+    /* Publish only after validation. The source may alias the previous record. */
+    memmove(out->wire_bytes, data, size);
+    memset(out->wire_bytes + size, 0, sizeof out->wire_bytes - size);
+    memcpy(out->wire_positions, positions, sizeof positions);
+    out->wire_size = size;
+    out->left_ticks = (uint32_t)bits[0];
+    out->right_ticks = (uint32_t)bits[1];
+    out->encoder_timestamp = (uint64_t)bits[2];
     return 1;
 }
 
 static inline size_t uwrosv2_nvidia_observation_encode(const uwrosv2_nvidia_observation_t *rec, uint8_t *out, size_t capacity) {
-    if (!rec || !out || capacity < sizeof(uwrosv2_nvidia_observation_template)) return 0u;
-    memcpy(out, uwrosv2_nvidia_observation_template, sizeof(uwrosv2_nvidia_observation_template));
+    if (!rec || !out) return 0u;
+    size_t n = rec->wire_size ? rec->wire_size : sizeof(uwrosv2_nvidia_observation_template);
+    if (n > sizeof rec->wire_bytes || capacity < n) return 0u;
+    size_t at0 = rec->wire_size ? rec->wire_positions[0] : 24u;
+    if (at0 > n || 4u > n - at0) return 0u;
+    size_t at1 = rec->wire_size ? rec->wire_positions[1] : 28u;
+    if (at1 > n || 4u > n - at1) return 0u;
+    size_t at2 = rec->wire_size ? rec->wire_positions[2] : 36u;
+    if (at2 > n || 8u > n - at2) return 0u;
+    memmove(out, rec->wire_size ? rec->wire_bytes : uwrosv2_nvidia_observation_template, n);
+    int flip = n >= 4u && out[1] == 0u;
     {
         uint32_t _bits = (uint32_t)(rec->left_ticks);
         #if (defined(__clang__) || defined(__GNUC__)) && defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
-        memcpy(&(out[24]), &_bits, 4u);
+        memcpy(&(out[at0]), &_bits, 4u);
         #else
-        (&(out[24]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
-        (&(out[24]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
-        (&(out[24]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
-        (&(out[24]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
+        (&(out[at0]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
+        (&(out[at0]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
+        (&(out[at0]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
+        (&(out[at0]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
         #endif
+        if (flip) for (size_t j = 0; j < 2u; ++j) {
+            uint8_t t = out[at0 + j];
+            out[at0 + j] = out[at0 + 3u - j];
+            out[at0 + 3u - j] = t;
+        }
     }
     {
         uint32_t _bits = (uint32_t)(rec->right_ticks);
         #if (defined(__clang__) || defined(__GNUC__)) && defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
-        memcpy(&(out[28]), &_bits, 4u);
+        memcpy(&(out[at1]), &_bits, 4u);
         #else
-        (&(out[28]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
-        (&(out[28]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
-        (&(out[28]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
-        (&(out[28]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
+        (&(out[at1]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
+        (&(out[at1]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
+        (&(out[at1]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
+        (&(out[at1]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
         #endif
+        if (flip) for (size_t j = 0; j < 2u; ++j) {
+            uint8_t t = out[at1 + j];
+            out[at1 + j] = out[at1 + 3u - j];
+            out[at1 + 3u - j] = t;
+        }
     }
     {
         uint64_t _bits = (uint64_t)(rec->encoder_timestamp);
         #if (defined(__clang__) || defined(__GNUC__)) && defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
-        memcpy(&(out[36]), &_bits, 8u);
+        memcpy(&(out[at2]), &_bits, 8u);
         #else
-        (&(out[36]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
-        (&(out[36]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
-        (&(out[36]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
-        (&(out[36]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
-        (&(out[36]))[4] = (uint8_t)((_bits >> 32) & 0xffu);
-        (&(out[36]))[5] = (uint8_t)((_bits >> 40) & 0xffu);
-        (&(out[36]))[6] = (uint8_t)((_bits >> 48) & 0xffu);
-        (&(out[36]))[7] = (uint8_t)((_bits >> 56) & 0xffu);
+        (&(out[at2]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
+        (&(out[at2]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
+        (&(out[at2]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
+        (&(out[at2]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
+        (&(out[at2]))[4] = (uint8_t)((_bits >> 32) & 0xffu);
+        (&(out[at2]))[5] = (uint8_t)((_bits >> 40) & 0xffu);
+        (&(out[at2]))[6] = (uint8_t)((_bits >> 48) & 0xffu);
+        (&(out[at2]))[7] = (uint8_t)((_bits >> 56) & 0xffu);
         #endif
+        if (flip) for (size_t j = 0; j < 4u; ++j) {
+            uint8_t t = out[at2 + j];
+            out[at2 + j] = out[at2 + 7u - j];
+            out[at2 + 7u - j] = t;
+        }
     }
-    return sizeof(uwrosv2_nvidia_observation_template);
+    return n;
 }
 
 /* Universal driver wire envelope: [8-byte LE sequence_u64 || payload_bytes] */
@@ -172,7 +208,7 @@ static inline int uwrosv2_nvidia_driver_decode_feedback(const uint8_t *frame, si
     return 1;
 }
 
-/* Safe WasmMTE-preserving RobotClient wrappers */
+/* Pointer/slice overloads require memory zero. Use _at with offsets in the selected memory. */
 typedef struct { uint32_t memory_index; uint64_t capability; } uwrosv2_nvidia_client_t;
 
 static inline uwrosv2_nvidia_client_t uwrosv2_nvidia_client_init(uint32_t memory_index, uint64_t capability) {
@@ -182,6 +218,36 @@ static inline uwrosv2_nvidia_client_t uwrosv2_nvidia_client_init(uint32_t memory
 static inline uint32_t uwrosv2_nvidia_client_version(void) { return u2ros_nvidia_version(); }
 static inline uint32_t uwrosv2_nvidia_client_profile(void) { return u2ros_nvidia_profile(); }
 
+static inline uint32_t uwrosv2_nvidia_client_encode_wire_at(const uwrosv2_nvidia_client_t *client, uint64_t selector, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_nvidia_encode(selector, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_nvidia_client_decode_wire_at(const uwrosv2_nvidia_client_t *client, uint64_t selector, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_nvidia_decode(selector, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_nvidia_client_feedback_submit_at(const uwrosv2_nvidia_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_nvidia_feedback_submit(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_nvidia_client_feedback_take_at(const uwrosv2_nvidia_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_nvidia_feedback_take(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_nvidia_client_command_submit_at(const uwrosv2_nvidia_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_nvidia_command_submit(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_nvidia_client_command_result_at(const uwrosv2_nvidia_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_nvidia_command_result(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
 static inline uint32_t uwrosv2_nvidia_client_encode_wire(const uwrosv2_nvidia_client_t *client, uint32_t type_id, int big_endian, const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
     if ((src_len && !src) || (dst_cap && !dst)) return UINT32_C(22);
     uint8_t dummy = 0u;
@@ -190,7 +256,8 @@ static inline uint32_t uwrosv2_nvidia_client_encode_wire(const uwrosv2_nvidia_cl
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
     uint64_t sel = (uint64_t)type_id | (big_endian ? UWROSV2_NVIDIA_BIG_ENDIAN_CDR : UINT64_C(0));
-    return u2ros_nvidia_encode(sel, client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_nvidia_encode(sel, 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_nvidia_client_decode_wire(const uwrosv2_nvidia_client_t *client, uint32_t type_id, int rmw_buffer, const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -201,7 +268,8 @@ static inline uint32_t uwrosv2_nvidia_client_decode_wire(const uwrosv2_nvidia_cl
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
     uint64_t sel = (uint64_t)type_id | (rmw_buffer ? UWROSV2_NVIDIA_RMW_BUFFER : UINT64_C(0));
-    return u2ros_nvidia_decode(sel, client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_nvidia_decode(sel, 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_nvidia_client_feedback_submit(const uwrosv2_nvidia_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -211,7 +279,8 @@ static inline uint32_t uwrosv2_nvidia_client_feedback_submit(const uwrosv2_nvidi
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_nvidia_feedback_submit(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_nvidia_feedback_submit(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_nvidia_client_feedback_take(const uwrosv2_nvidia_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -221,7 +290,8 @@ static inline uint32_t uwrosv2_nvidia_client_feedback_take(const uwrosv2_nvidia_
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_nvidia_feedback_take(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_nvidia_feedback_take(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_nvidia_client_command_submit(const uwrosv2_nvidia_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -231,7 +301,8 @@ static inline uint32_t uwrosv2_nvidia_client_command_submit(const uwrosv2_nvidia
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_nvidia_command_submit(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_nvidia_command_submit(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_nvidia_client_command_result(const uwrosv2_nvidia_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -241,7 +312,8 @@ static inline uint32_t uwrosv2_nvidia_client_command_result(const uwrosv2_nvidia
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_nvidia_command_result(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_nvidia_command_result(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_nvidia_client_submit_command_seq(const uwrosv2_nvidia_client_t *client, uint64_t seq, const uint8_t *payload, size_t payload_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -262,7 +334,7 @@ static inline uint32_t uwrosv2_nvidia_client_submit_feedback_seq(const uwrosv2_n
 
 static inline uint32_t uwrosv2_nvidia_client_encode_observation_wire(const uwrosv2_nvidia_client_t *client, uint32_t type_id, int big_endian, const uwrosv2_nvidia_observation_t *rec, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
     if (!rec) return 22u;
-    uint8_t raw[44];
+    uint8_t raw[2048];
     size_t rlen = uwrosv2_nvidia_observation_encode(rec, raw, sizeof raw);
     if (rlen == 0u) return 22u;
     return uwrosv2_nvidia_client_encode_wire(client, type_id, big_endian, raw, rlen, dst, dst_cap, written_out);

@@ -280,6 +280,10 @@ uint32_t uwrosv2_raw_module_permission_report(uint64_t cap, uint32_t memory, uin
 
 } // namespace raw
 
+UWROSV2_CPP_NODISCARD inline uint32_t describe_record_at(memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_module_describe(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke module.describe with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer describe_record(input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -287,6 +291,10 @@ UWROSV2_CPP_NODISCARD inline transfer describe_record(input request, output repl
     const uint32_t code = raw::uwrosv2_raw_module_describe(0, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t exports_record_at(memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_module_exports(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke module.exports with an encoded request and caller-owned result storage in guest memory zero. */
@@ -298,6 +306,10 @@ UWROSV2_CPP_NODISCARD inline transfer exports_record(input request, output reply
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t group_record_at(memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_module_group(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke module.group with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer group_record(input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -305,6 +317,10 @@ UWROSV2_CPP_NODISCARD inline transfer group_record(input request, output reply) 
     const uint32_t code = raw::uwrosv2_raw_module_group(0, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t importers_record_at(memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_module_importers(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke module.importers with an encoded request and caller-owned result storage in guest memory zero. */
@@ -316,6 +332,10 @@ UWROSV2_CPP_NODISCARD inline transfer importers_record(input request, output rep
     return detail::finish(code, detail::read_word(length), reply.size);
 }
 
+UWROSV2_CPP_NODISCARD inline uint32_t imports_record_at(memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_module_imports(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke module.imports with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer imports_record(input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};
@@ -323,6 +343,10 @@ UWROSV2_CPP_NODISCARD inline transfer imports_record(input request, output reply
     const uint32_t code = raw::uwrosv2_raw_module_imports(0, 0, detail::address(request.data),
         request.size, detail::address(reply.data), reply.size, detail::address(length));
     return detail::finish(code, detail::read_word(length), reply.size);
+}
+
+UWROSV2_CPP_NODISCARD inline uint32_t permission_report_record_at(memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_module_permission_report(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke module.permission.report with an encoded request and caller-owned result storage in guest memory zero. */

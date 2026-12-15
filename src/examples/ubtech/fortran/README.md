@@ -1,15 +1,17 @@
 # `ubtech` / `fortran` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `ubtech` (`ubtech`)
 - **Vendor Domain SDK / Protocol**: `UBTECH Walker Humanoid + TK_SDK` (`ROS2 DDS XCDR1`, `32` DOF @ `500` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.ubtech.v1` (`v65536` / profile `4288009472`)
 - **Profiles**: `tk_sdk@1.0.0` (`4288009472`)
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`1` registered wire types)
-- **Official API 100% Parity**: `18` official records, `13` official constants, `3` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `18` official records, `13` official constants, `3` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `mjcf/tienkung.xml` (`actuator`, `nq=27 nv=26 nu=20`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `grab_demo_msgs/GraspCandidate` (fields: `confidence` (`f32`), `pose_pose_position_z` (`f64`))

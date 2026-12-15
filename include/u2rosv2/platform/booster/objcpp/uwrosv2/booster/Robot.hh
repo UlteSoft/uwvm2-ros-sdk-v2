@@ -84,21 +84,25 @@
 
 @interface UWRBoosterLocoModeClientCpp : UWRObject
 + (uint32_t)changeLocomotionModeDefault:(uint64_t)capability;
++ (uint32_t)changeLocomotionMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRBoosterLowMotorClientCpp : UWRObject
 + (uint32_t)publishLowLevelMotorCmdDefault:(uint64_t)capability;
++ (uint32_t)publishLowLevelMotorCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRBoosterHeadHandAuxClientCpp : UWRObject
 + (uint32_t)rotateHeadAndControlHandDefault:(uint64_t)capability;
++ (uint32_t)rotateHeadAndControlHand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRBoosterDiagTelemetryClientCpp : UWRObject
 + (uint32_t)decodeImuAndMotorDiagDefault:(uint64_t)capability;
++ (uint32_t)decodeImuAndMotorDiag:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -118,6 +122,20 @@
     uwrosv2::booster::BoosterLocoModeCmd cmd = uwrosv2::booster::BoosterLocoModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.change_locomotion_mode(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)changeLocomotionMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::booster::RobotClient c(0u, capability);
+    uwrosv2::booster::BoosterLocoModeCmd cmd = uwrosv2::booster::BoosterLocoModeCmd::sample();
+    cmd.loco_mode_code = f5[0];
+    cmd.prepare_height_mm = f5[1];
+    cmd.gait_enable_bit = f5[2];
+    cmd.recover_trigger_bit = f5[3];
+    cmd.api_token_id = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::booster::BoosterLocoModeCmd s = uwrosv2::booster::BoosterLocoModeCmd::sample();
@@ -139,6 +157,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.publish_low_level_motor_cmd(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)publishLowLevelMotorCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::booster::RobotClient c(0u, capability);
+    uwrosv2::booster::BoosterLowMotorCmd cmd = uwrosv2::booster::BoosterLowMotorCmd::sample();
+    cmd.motor_slot_idx = f5[0];
+    cmd.pos_q_mrad = f5[1];
+    cmd.vel_dq_mrad_s = f5[2];
+    cmd.kp_gain_milli = f5[3];
+    cmd.kd_gain_milli = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::booster::BoosterLowMotorCmd s = uwrosv2::booster::BoosterLowMotorCmd::sample();
     uwrosv2::booster::BoosterLowMotorCmd d;
@@ -159,6 +191,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.rotate_head_and_control_hand(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)rotateHeadAndControlHand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::booster::RobotClient c(0u, capability);
+    uwrosv2::booster::BoosterHeadHandAuxCmd cmd = uwrosv2::booster::BoosterHeadHandAuxCmd::sample();
+    cmd.hand_side_code = f5[0];
+    cmd.head_pitch_mrad = f5[1];
+    cmd.head_yaw_mrad = f5[2];
+    cmd.hand_close_permille = f5[3];
+    cmd.led_pattern_code = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::booster::BoosterHeadHandAuxCmd s = uwrosv2::booster::BoosterHeadHandAuxCmd::sample();
     uwrosv2::booster::BoosterHeadHandAuxCmd d;
@@ -178,6 +224,20 @@
     uwrosv2::booster::BoosterDiagTelemetry cmd = uwrosv2::booster::BoosterDiagTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_imu_and_motor_diag(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeImuAndMotorDiag:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::booster::RobotClient c(0u, capability);
+    uwrosv2::booster::BoosterDiagTelemetry cmd = uwrosv2::booster::BoosterDiagTelemetry::sample();
+    cmd.loco_mode_code = f5[0];
+    cmd.imu_pitch_mrad = f5[1];
+    cmd.body_vx_mm_s = f5[2];
+    cmd.batt_soc_pct = f5[3];
+    cmd.temp_max_mc = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::booster::BoosterDiagTelemetry s = uwrosv2::booster::BoosterDiagTelemetry::sample();

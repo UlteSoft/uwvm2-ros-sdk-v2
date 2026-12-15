@@ -377,6 +377,9 @@ foreign plat_ext {
 }
 
 ObservationRecord :: struct {
+    wire: [16]u8,
+    positions: [4]int,
+    wire_len: int,
     cycle_time: u8,
     drives_powered: bool,
     guard_stop: bool,
@@ -394,29 +397,40 @@ observation_sample :: proc() -> ObservationRecord {
 
 observation_decode :: proc(data: []u8) -> (ObservationRecord, bool) {
     rec: ObservationRecord
-    v_cycle_time, ok_cycle_time := read_cycle_time(data)
+    if len(data) > len(rec.wire) do return rec, false
+    rec.wire_len = copy(rec.wire[:], data)
+    v_cycle_time, ok_cycle_time := read_cycle_time(data, &rec.positions[0])
     if !ok_cycle_time do return rec, false
     rec.cycle_time = v_cycle_time
-    v_drives_powered, ok_drives_powered := read_drives_powered(data)
+    v_drives_powered, ok_drives_powered := read_drives_powered(data, &rec.positions[1])
     if !ok_drives_powered do return rec, false
     rec.drives_powered = v_drives_powered
-    v_guard_stop, ok_guard_stop := read_guard_stop(data)
+    v_guard_stop, ok_guard_stop := read_guard_stop(data, &rec.positions[2])
     if !ok_guard_stop do return rec, false
     rec.guard_stop = v_guard_stop
-    v_operation_mode, ok_operation_mode := read_operation_mode(data)
+    v_operation_mode, ok_operation_mode := read_operation_mode(data, &rec.positions[3])
     if !ok_operation_mode do return rec, false
     rec.operation_mode = v_operation_mode
     return rec, true
 }
 
 observation_encode :: proc(rec: ObservationRecord, out: []u8) -> (int, bool) {
-    if len(out) < len(SAMPLE_FRAME) do return 0, false
-    for i := 0; i < len(SAMPLE_FRAME); i += 1 do out[i] = SAMPLE_FRAME[i]
-    out[5] = u8(rec.cycle_time)
-    out[6] = 1 if rec.drives_powered else 0
-    out[8] = 1 if rec.guard_stop else 0
-    out[11] = u8(rec.operation_mode)
-    return len(SAMPLE_FRAME), true
+    size := rec.wire_len if rec.wire_len != 0 else len(SAMPLE_FRAME)
+    if size < 0 || size > len(rec.wire) || len(out) < size do return 0, false
+    for i in 0..<size do out[i] = rec.wire[i] if rec.wire_len != 0 else SAMPLE_FRAME[i]
+    at0 := rec.positions[0] if rec.wire_len != 0 else 5
+    if at0 < 0 || at0 > size - 1 do return 0, false
+    out[at0] = u8(rec.cycle_time)
+    at1 := rec.positions[1] if rec.wire_len != 0 else 6
+    if at1 < 0 || at1 > size - 1 do return 0, false
+    out[at1] = 1 if rec.drives_powered else 0
+    at2 := rec.positions[2] if rec.wire_len != 0 else 8
+    if at2 < 0 || at2 > size - 1 do return 0, false
+    out[at2] = 1 if rec.guard_stop else 0
+    at3 := rec.positions[3] if rec.wire_len != 0 else 11
+    if at3 < 0 || at3 > size - 1 do return 0, false
+    out[at3] = u8(rec.operation_mode)
+    return size, true
 }
 
 driver_encode_command :: proc(sequence: u64, payload: []u8, out: []u8) -> (int, bool) {
@@ -456,6 +470,7 @@ client_encode_wire :: proc(c: RobotClient, type_id: u32, big_endian: bool, src: 
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
     sel := u64(type_id) | (BIG_ENDIAN_CDR_FLAG if big_endian else u64(0))
+    if c.memory_index != 0 do return 0, 22
     st := host_encode(sel, c.memory_index, sp, u64(len(src)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -466,6 +481,7 @@ client_decode_wire :: proc(c: RobotClient, type_id: u32, rmw_buffer: bool, src: 
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
     sel := u64(type_id) | (RMW_BUFFER_FLAG if rmw_buffer else u64(0))
+    if c.memory_index != 0 do return 0, 22
     st := host_decode(sel, c.memory_index, sp, u64(len(src)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -475,6 +491,7 @@ client_feedback_submit :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u3
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_feedback_submit(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -484,6 +501,7 @@ client_feedback_take :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u32)
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_feedback_take(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -493,6 +511,7 @@ client_command_submit :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u32
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_command_submit(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -502,6 +521,7 @@ client_command_result :: proc(c: RobotClient, req: []u8, dst: []u8) -> (int, u32
     sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))
     dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))
     written: u64 = 0
+    if c.memory_index != 0 do return 0, 22
     st := host_command_result(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))
     return int(written), st
 }
@@ -521,7 +541,7 @@ client_submit_feedback_seq :: proc(c: RobotClient, seq: u64, payload: []u8, dst:
 }
 
 client_encode_observation_wire :: proc(c: RobotClient, rec: ObservationRecord, type_id: u32, big_endian: bool, dst: []u8) -> (int, u32) {
-    raw: [len(SAMPLE_FRAME)]u8
+    raw: [16]u8
     n, ok := observation_encode(rec, raw[:])
     if !ok do return 0, 22
     return client_encode_wire(c, type_id, big_endian, raw[:n], dst)

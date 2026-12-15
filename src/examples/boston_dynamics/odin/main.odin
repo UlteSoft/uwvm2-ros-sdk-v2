@@ -51,7 +51,7 @@ main :: proc() {
     _, bst := platform.client_decode_wire(client, 4709267, false, ws_bad[:], gbuf[:])
     if bst == 0 do panic("bad_wire accepted")
     if platform.DOMAIN_DOF != 12 || platform.DOMAIN_CONTROL_HZ != 100 || platform.SPOT_LEASE_BODY != 1 do panic("dom_meta")
-    if platform.WIRE_TYPE_COUNT != 1319 || platform.OFFICIAL_RECORD_COUNT != 1319 || platform.ROUTE_COUNT != 599 do panic("parity")
+    if platform.WIRE_TYPE_COUNT != 1371 || platform.OFFICIAL_RECORD_COUNT != 1319 || platform.ROUTE_COUNT != 866 do panic("parity")
     if platform.has_official_record("__wros_nonexistent__") || platform.has_route("/__wros_nonexistent__") do panic("neg_lookup")
     if !platform.has_official_record("bosdyn.api.AcquireDataRequest") do panic("rec_lookup")
     if !platform.has_route("/body_pose/feedback") do panic("route_lookup")

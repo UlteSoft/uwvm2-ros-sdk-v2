@@ -57,7 +57,7 @@ Module Program
         If client.EncodeWire(1UI, False, decSlice, wbuf, ww) <> 0UI OrElse Not BytesEq(wbuf, ww, WsWire) Then Return 10
         If client.DecodeWire(1UI, False, WsBad, gbuf, gw) = 0UI Then Return 11
         If UwRosV2VbRobot.DomainDof <> 8 OrElse UwRosV2VbRobot.DomainControlHz <> 500 OrElse UwRosV2VbRobot.ROS2_LC_UNCONFIGURED <> 1 Then Return 12
-        If UwRosV2VbRobot.WireTypeCount <> 1 OrElse UwRosV2VbRobot.OfficialRecordCount <> 16 OrElse UwRosV2VbRobot.RouteCount <> 6 Then Return 13
+        If UwRosV2VbRobot.WireTypeCount <> 6 OrElse UwRosV2VbRobot.OfficialRecordCount <> 21 OrElse UwRosV2VbRobot.RouteCount <> 17 Then Return 13
         If UwRosV2VbRobot.HasOfficialRecord("__wros_nonexistent__") OrElse UwRosV2VbRobot.HasRoute("/__wros_nonexistent__") Then Return 14
         If Not UwRosV2VbRobot.HasOfficialRecord("builtin_interfaces/Duration") Then Return 15
         If Not UwRosV2VbRobot.HasRoute("/ros2/read") Then Return 16

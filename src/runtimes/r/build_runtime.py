@@ -46,7 +46,7 @@ def producer_sources():
     return {name: digest(HERE / name) for name in names}
 
 
-def verify_image(data, profile):
+def verify_image(data, profile, *, robot_state=False):
     from artifacts import sections
     from imports import inspect
     from project import EMPTY, embed
@@ -60,10 +60,14 @@ def verify_image(data, profile):
             not any(data[start] == 13 and body.uint() for start, _, _, body in sections(data)) or
             embed(data, EMPTY) != data):
         raise ValueError("GNU R command entry, memory layout, EH or project slot differs from its profile")
+    allowed = set()
+    if robot_state:
+        import runpy
+        allowed = runpy.run_path(str(HERE.parents[2] / "platform/robot_state/runtime_imports.py"))["session_imports"](imports)
     owners = []
     for item in imports:
         key = item["module"], item["name"]
-        if item["kind"] == 0 and item["module"] == "wasi_snapshot_preview1":
+        if item["kind"] == 0 and (item["module"] == "wasi_snapshot_preview1" or key in allowed):
             continue
         if profile.threads and key == ("env", "memory") and item["kind"] == 2:
             owners.append(item["memory"])
@@ -93,6 +97,7 @@ def main():
     p.add_argument("--eh", action=argparse.BooleanOptionalAction, default=True)
     p.add_argument("--threads", action=argparse.BooleanOptionalAction, default=False)
     p.add_argument("--jobs", type=int, default=1)
+    p.add_argument("--robot-state", action="store_true", help="register the static observer in the embedding DLL")
     args = p.parse_args()
     if not args.eh:
         p.error("GNU R nonlocal exits require native Wasm EH")
@@ -187,8 +192,21 @@ def main():
     application = work / "project.o"
     reader = work / "project_read.o"
     run([*cc, "-O2", "-c", HERE / "project.c", "-o", application])
+    extra = []
+    if args.robot_state:
+        root = HERE.parents[2]
+        session = root / "platform/robot_state"
+        bridge = root / "include/u2rosv2/platform/robot_state/r"
+        for unit in (session / "session.c", session / "projection.c", bridge / "guest.c", bridge / "startup.c"):
+            obj = work / (unit.stem + ".o")
+            run([*cc, "-O2", "-ffp-contract=off", "-I", build / "src/include", "-I", SOURCE / "src/include",
+                 "-c", unit, "-o", obj])
+            extra.append(obj)
     with conf.open("a") as stream:
-        stream.write("\nLIBS += " + shlex.join(map(str, (embedded, application, reader))) + "\n")
+        if extra:
+            stream.write("MAIN_LDFLAGS += -Wl,--wrap=Rf_mainloop\n")
+
+        stream.write("\nLIBS += " + shlex.join(map(str, (embedded, application, reader, *extra))) + "\n")
         stream.write("MAIN_LDFLAGS += -Wl,-z,stack-size=8388608\n")
         if profile.threads:
             # R's XZ encoder uses preset 9e, whose workspace alone exceeds
@@ -212,7 +230,7 @@ def main():
 
     index = data_count(link(0))
     data = reserve(link(index), index)
-    imports = verify_image(data, profile)
+    imports = verify_image(data, profile, robot_state=args.robot_state)
     image = work / "R.wasm"
     image.write_bytes(data)
     record = dict(upstream=revision, source_manifest_sha256=digest(HERE / "upstream.json"),

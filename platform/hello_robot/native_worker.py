@@ -52,7 +52,7 @@ def receive(sock, size, deadline=None):
             left = deadline - now()
             if left <= 0:
                 raise IOError("native worker deadline expired")
-            sock.settimeout(left / 1e9)
+            sock.settimeout(None if deadline == (1 << 63) - 1 else left / 1e9)
         part = sock.recv(size)
         if not part:
             raise EOFError("native worker closed")
@@ -84,7 +84,7 @@ class Client(object):
         left = deadline - now()
         if left <= 0:
             raise IOError("native worker deadline expired")
-        self.sock.settimeout(left / 1e9)
+        self.sock.settimeout(None if deadline == (1 << 63) - 1 else left / 1e9)
         try:
             write_packet(self.sock, {"sequence": self.sequence, "key": self.key, "digest": self.digest,
                          "deadline": deadline, "owner": desc["owner"], "method": desc["method"],
@@ -223,7 +223,7 @@ def run_worker(sock, key, peer_uid):
             try: request=read_packet(sock)
             except EOFError: return
             deadline=request["deadline"]
-            if request["sequence"]!=sequence+1 or request["key"]!=key or request["digest"]!=route["sha256"] or not now()<deadline<=now()+180*10**9:
+            if request["sequence"]!=sequence+1 or request["key"]!=key or request["digest"]!=route["sha256"] or not now()<deadline<=(1<<63)-1:
                 raise ValueError("unapproved or expired native call")
             sequence+=1
             owner, method, declared = (request[k] for k in ("owner","method","declared"))

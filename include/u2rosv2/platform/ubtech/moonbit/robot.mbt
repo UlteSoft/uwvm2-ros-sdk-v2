@@ -283,6 +283,13 @@ pub fn WalkerGaitLifecycleClient::switch_walker_gait_mode(self : WalkerGaitLifec
     }
   }
 }
+pub fn WalkerGaitLifecycleClient::switch_walker_gait_mode_submit(self : WalkerGaitLifecycleClient, cmd : WalkerGaitModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.switch_walker_gait_mode(cmd) {
+    None => (22, [])
+    Some(req) => transport("ubtech.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct WalkerLimbMotionClient {
   mut next_seq : UInt64
@@ -296,6 +303,13 @@ pub fn WalkerLimbMotionClient::publish_limb_joint_target(self : WalkerLimbMotion
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn WalkerLimbMotionClient::publish_limb_joint_target_submit(self : WalkerLimbMotionClient, cmd : WalkerLimbJointCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.publish_limb_joint_target(cmd) {
+    None => (22, [])
+    Some(req) => transport("ubtech.command.submit", capability, memory_index, req)
   }
 }
 
@@ -313,6 +327,13 @@ pub fn WalkerHandGraspClient::execute_grasp_candidate(self : WalkerHandGraspClie
     }
   }
 }
+pub fn WalkerHandGraspClient::execute_grasp_candidate_submit(self : WalkerHandGraspClient, cmd : WalkerHandGraspCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.execute_grasp_candidate(cmd) {
+    None => (22, [])
+    Some(req) => transport("ubtech.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct WalkerHumanoidTelemetryClient {
   mut next_seq : UInt64
@@ -326,6 +347,13 @@ pub fn WalkerHumanoidTelemetryClient::decode_walker_telemetry(self : WalkerHuman
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn WalkerHumanoidTelemetryClient::decode_walker_telemetry_submit(self : WalkerHumanoidTelemetryClient, cmd : WalkerHumanoidTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_walker_telemetry(cmd) {
+    None => (22, [])
+    Some(req) => transport("ubtech.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -448,3 +476,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

@@ -42,7 +42,7 @@ let private validUtf8 (b: byte array) (startOff: int) (slen: int) (forbidNul: bo
                 else i <- i + 4
         else ok <- false
     ok
-let project (data: byte array) (len: int) (fmt: int) (wanted: int) (index: int) : uint64 option =
+let internal projectAt (data: byte array) (len: int) (fmt: int) (wanted: int) (index: int) : (uint64 * int) option =
     if isNull data || len < 0 || len > data.Length || index < 0 then None else
     let cdr = (fmt = 1) || (fmt = 3 && len <> 32)
     let mutable big = (fmt = 2)
@@ -60,6 +60,7 @@ let project (data: byte array) (len: int) (fmt: int) (wanted: int) (index: int) 
     let mutable saved = 0
     let mutable v = 0UL
     let mutable found = false
+    let mutable at = 0
     let mutable j = 0
     while ok && j < layout.Length do
         let (fw, fr, fk) = layout.[j]
@@ -112,9 +113,10 @@ let project (data: byte array) (len: int) (fmt: int) (wanted: int) (index: int) 
                             if sc > 0x7fffffffUL then ok <- false else saved <- int sc
                     elif fk = 1 then
                         for k = 0 to count * fw - 1 do if data.[baseOff + k] > 1uy then ok <- false
-                    if ok && j = wanted && index < count then v <- word data (baseOff + index * fw) fw big; found <- true
+                    if ok && j = wanted && index < count then at <- baseOff + index * fw; v <- word data (baseOff + index * fw) fw big; found <- true
         j <- j + 1
     let left = bodyLen - off
     let expTail = (4 - (off &&& 3)) &&& 3
-    if not ok || not found || left <> tail || (tail <> 0 && tail <> expTail) then None else Some v
+    if not ok || not found || left <> tail || (tail <> 0 && tail <> expTail) then None else Some (v, at)
+let project data len fmt wanted index = projectAt data len fmt wanted index |> Option.map fst
 let sampleFrame = [| 0x0cuy; 0x02uy; 0x00uy; 0x00uy; 0x00uy; 0x00uy; 0x00uy; 0x00uy; 0x00uy; 0x00uy; 0x00uy; 0x00uy; 0x05uy; 0x00uy; 0x00uy; 0x00uy; 0x66uy; 0x72uy; 0x61uy; 0x6duy; 0x65uy; 0x00uy; 0x00uy; 0x00uy; 0x00uy; 0x00uy; 0x00uy; 0xe4uy; 0x3fuy; 0x05uy; 0x00uy; 0x00uy; 0x00uy; 0x66uy; 0x72uy; 0x61uy; 0x6duy; 0x65uy |]

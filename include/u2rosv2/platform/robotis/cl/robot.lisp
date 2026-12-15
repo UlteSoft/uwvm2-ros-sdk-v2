@@ -156,18 +156,19 @@
 
 (defun decode-observation (data)
   (when (typep data 'sequence)
-    (let ((n (length data)) (acc nil))
+    (let ((n (length data)) (acc (list (cons :_wire (copy-seq data)))))
       (dolist (f *record-fields* (nreverse acc))
-        (let ((v (uwrosv2-obs:project-bytes data n 0 (second f) (third f))))
+        (let* ((loc (list nil nil)) (v (uwrosv2-obs:project-bytes data n 0 (second f) (third f) loc)))
           (unless v (return-from decode-observation nil))
+          (push (cons (list :_position (first f)) loc) acc)
           (push (cons (first f) v) acc))))))
 
 (defun encode-observation (rec)
-  (let ((out (copy-seq *sample-frame*)))
+  (let ((out (copy-seq (or (cdr (assoc :_wire rec)) *sample-frame*))))
     (dolist (f *record-fields* out)
       (let ((pair (assoc (first f) rec)))
         (unless (and pair (= (length (cdr pair)) (fifth f))) (return-from encode-observation nil))
-        (let ((off (fourth f)) (w (fifth f)) (big (sixth f)) (val (cdr pair)))
+        (let* ((loc (cdr (assoc (list :_position (first f)) rec :test #'equal))) (off (if loc (first loc) (fourth f))) (w (fifth f)) (big (if loc (second loc) (sixth f))) (val (cdr pair)))
           (dotimes (k w)
             (setf (aref out (+ off k)) (logand (aref val (if big (- w 1 k) k)) #xff))))))))
 

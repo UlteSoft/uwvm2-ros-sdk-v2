@@ -386,6 +386,13 @@ pub fn UrDashboardClient::power_on_and_release_brakes(self : UrDashboardClient, 
     }
   }
 }
+pub fn UrDashboardClient::power_on_and_release_brakes_submit(self : UrDashboardClient, cmd : UrDashboardModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.power_on_and_release_brakes(cmd) {
+    None => (22, [])
+    Some(req) => transport("universal_robots.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct UrRtdeControlClient {
   mut next_seq : UInt64
@@ -399,6 +406,13 @@ pub fn UrRtdeControlClient::send_rtde_servo_j(self : UrRtdeControlClient, cmd : 
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn UrRtdeControlClient::send_rtde_servo_j_submit(self : UrRtdeControlClient, cmd : UrRtdeServoJCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_rtde_servo_j(cmd) {
+    None => (22, [])
+    Some(req) => transport("universal_robots.command.submit", capability, memory_index, req)
   }
 }
 
@@ -416,6 +430,13 @@ pub fn UrToolIoClient::set_tool_voltage_and_payload(self : UrToolIoClient, cmd :
     }
   }
 }
+pub fn UrToolIoClient::set_tool_voltage_and_payload_submit(self : UrToolIoClient, cmd : UrToolIoPayloadCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.set_tool_voltage_and_payload(cmd) {
+    None => (22, [])
+    Some(req) => transport("universal_robots.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct UrRtdeReceiveClient {
   mut next_seq : UInt64
@@ -429,6 +450,13 @@ pub fn UrRtdeReceiveClient::read_rtde_and_safety_status(self : UrRtdeReceiveClie
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn UrRtdeReceiveClient::read_rtde_and_safety_status_submit(self : UrRtdeReceiveClient, cmd : UrRtdeReceiveTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.read_rtde_and_safety_status(cmd) {
+    None => (22, [])
+    Some(req) => transport("universal_robots.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -551,3 +579,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

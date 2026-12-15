@@ -6,6 +6,7 @@ call_record :: proc(fn: proc "c" (i64, i32, i64, i64, i64, i64, i64) -> i32, cap
     sp := len(req) > 0 ? i64(uintptr(&req[0])) : i64(uintptr(&dummy[0]))
     dp := len(dst) > 0 ? i64(uintptr(&dst[0])) : i64(uintptr(&dummy[0]))
     written: u64 = 0
+    if mem != 0 do return 0, 22
     st := u32(fn(i64(cap), i32(mem), sp, i64(len(req)), dp, i64(len(dst)), i64(uintptr(&written))))
     return int(written), st
 }
@@ -54,6 +55,7 @@ dom_capability_close :: proc(id: u64) -> u32 { return u32(capability_close(i64(i
 dom_capability_open :: proc(alias: []u8, mem: u32 = 0) -> (u64, u32) {
     dummy := [1]u8{0}; out: u64 = 0
     ap := len(alias) > 0 ? i64(uintptr(&alias[0])) : i64(uintptr(&dummy[0]))
+    if mem != 0 do return 0, 22
     st := u32(capability_open(i32(mem), ap, i64(len(alias)), i64(uintptr(&out))))
     return out, st
 }

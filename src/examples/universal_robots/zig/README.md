@@ -1,15 +1,17 @@
 # `universal_robots` / `zig` WROS SDK Example
 
-Preserves the vendor-specific guest implementation while providing normative Xmake (`set_wros_*()`) and PEP 8 Python (`build.py`) build scripts alongside complete official-grade SDK wrappers.
+Preserves the vendor-specific guest implementation while providing normative Xmake (`set_wros_*()`) and PEP 8 Python (`build.py`) build scripts for this binding.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `universal_robots` (`universal_robots`)
 - **Vendor Domain SDK / Protocol**: `Universal Robots ur_rtde + ur_robot_driver SDK` (`Dashboard TCP + 500Hz RTDE + ROS2 XCDR1`, `6` DOF @ `500` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.universal_robots.v1` (`v459520` / profile `3501097133`)
 - **Profiles**: `ur_ros2@7.3.0` (`3501097133`)
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`3` registered wire types)
-- **Official API 100% Parity**: `96` official records, `114` official constants, `3` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `96` official records, `114` official constants, `3` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=6 nv=6 nu=6`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `ur_dashboard_msgs/SafetyStatus` (fields: `status` (`i8`))

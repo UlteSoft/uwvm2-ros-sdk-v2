@@ -94,21 +94,25 @@
 
 @interface UWRUrDashboardClient : UWRObject
 + (uint32_t)powerOnAndReleaseBrakesDefault:(uint64_t)capability;
++ (uint32_t)powerOnAndReleaseBrakes:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRUrRtdeControlClient : UWRObject
 + (uint32_t)sendRtdeServoJDefault:(uint64_t)capability;
++ (uint32_t)sendRtdeServoJ:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRUrToolIoClient : UWRObject
 + (uint32_t)setToolVoltageAndPayloadDefault:(uint64_t)capability;
++ (uint32_t)setToolVoltageAndPayload:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRUrRtdeReceiveClient : UWRObject
 + (uint32_t)readRtdeAndSafetyStatusDefault:(uint64_t)capability;
++ (uint32_t)readRtdeAndSafetyStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -132,6 +136,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_universal_robots_ur_dashboard_client_power_on_and_release_brakes(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)powerOnAndReleaseBrakes:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_universal_robots_client_t c = uwrosv2_universal_robots_client_init(0u, capability);
+    uwrosv2_universal_robots_ur_dashboard_client_t sub = uwrosv2_universal_robots_ur_dashboard_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_universal_robots_ur_dashboard_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_universal_robots_ur_dashboard_client_power_on_and_release_brakes(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_universal_robots_ur_dashboard_mode_cmd_t s = uwrosv2_universal_robots_ur_dashboard_mode_cmd_sample(); uwrosv2_universal_robots_ur_dashboard_mode_cmd_t d;
     uint8_t w[24];
@@ -150,6 +163,15 @@
     uwrosv2_universal_robots_ur_rtde_servo_j_cmd_t rec = uwrosv2_universal_robots_ur_rtde_servo_j_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_universal_robots_ur_rtde_control_client_send_rtde_servo_j(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)sendRtdeServoJ:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_universal_robots_client_t c = uwrosv2_universal_robots_client_init(0u, capability);
+    uwrosv2_universal_robots_ur_rtde_control_client_t sub = uwrosv2_universal_robots_ur_rtde_control_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_universal_robots_ur_rtde_servo_j_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_universal_robots_ur_rtde_control_client_send_rtde_servo_j(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_universal_robots_ur_rtde_servo_j_cmd_t s = uwrosv2_universal_robots_ur_rtde_servo_j_cmd_sample(); uwrosv2_universal_robots_ur_rtde_servo_j_cmd_t d;
@@ -170,6 +192,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_universal_robots_ur_tool_io_client_set_tool_voltage_and_payload(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)setToolVoltageAndPayload:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_universal_robots_client_t c = uwrosv2_universal_robots_client_init(0u, capability);
+    uwrosv2_universal_robots_ur_tool_io_client_t sub = uwrosv2_universal_robots_ur_tool_io_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_universal_robots_ur_tool_io_payload_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_universal_robots_ur_tool_io_client_set_tool_voltage_and_payload(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_universal_robots_ur_tool_io_payload_cmd_t s = uwrosv2_universal_robots_ur_tool_io_payload_cmd_sample(); uwrosv2_universal_robots_ur_tool_io_payload_cmd_t d;
     uint8_t w[24];
@@ -188,6 +219,15 @@
     uwrosv2_universal_robots_ur_rtde_receive_telemetry_t rec = uwrosv2_universal_robots_ur_rtde_receive_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_universal_robots_ur_rtde_receive_client_read_rtde_and_safety_status(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)readRtdeAndSafetyStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_universal_robots_client_t c = uwrosv2_universal_robots_client_init(0u, capability);
+    uwrosv2_universal_robots_ur_rtde_receive_client_t sub = uwrosv2_universal_robots_ur_rtde_receive_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_universal_robots_ur_rtde_receive_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_universal_robots_ur_rtde_receive_client_read_rtde_and_safety_status(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_universal_robots_ur_rtde_receive_telemetry_t s = uwrosv2_universal_robots_ur_rtde_receive_telemetry_sample(); uwrosv2_universal_robots_ur_rtde_receive_telemetry_t d;

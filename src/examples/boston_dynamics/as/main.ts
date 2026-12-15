@@ -63,7 +63,7 @@ export function _start(): void {
     if (ww != wsWire.length || !eqBytes(wbuf, ww, wsWire)) unreachable();
     if (client.decodeWire(4709267, false, wsBad, gbuf) >= 0) unreachable();
     if (DOMAIN_DOF != 12 || DOMAIN_CONTROL_HZ != 100 || SPOT_LEASE_BODY != 1) unreachable();
-    if (WIRE_TYPE_COUNT != 1319 || OFFICIAL_RECORD_COUNT != 1319 || ROUTE_COUNT != 599) unreachable();
+    if (WIRE_TYPE_COUNT != 1371 || OFFICIAL_RECORD_COUNT != 1319 || ROUTE_COUNT != 866) unreachable();
     if (hasOfficialRecord("__wros_nonexistent__") || hasRoute("/__wros_nonexistent__")) unreachable();
     if (!hasOfficialRecord("bosdyn.api.AcquireDataRequest")) unreachable();
     if (!hasRoute("/body_pose/feedback")) unreachable();

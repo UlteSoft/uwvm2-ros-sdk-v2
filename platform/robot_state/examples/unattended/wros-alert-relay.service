@@ -1,0 +1,20 @@
+[Unit]
+Description=Durable WROS local alert relay
+Requires=wros-alert-inbox.service
+After=local-fs.target wros-alert-inbox.service
+RequiresMountsFor=/var/lib/wros/relay /opt/wros
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=24004
+Group=24004
+UMask=0077
+ExecStart=/usr/bin/python3 -IBS /opt/wros/sdk/platform/robot_state/delivery_service.py --directory /var/lib/wros/relay --peer-uid 0 --recipient /var/lib/wros/inbox/notify.sock --recipient-uid 24005
+StandardInput=null
+NoNewPrivileges=yes
+LimitCORE=0
+MemorySwapMax=0
+TimeoutStartSec=infinity
+TimeoutStopSec=infinity
+Restart=no

@@ -110,6 +110,10 @@
   },
   "boston_dynamics": {
     "type": "bosdyn.api.PointCloud.data",
+    "display_name": "Boston Dynamics",
+    "wire_guide_labels": {"profiles": {"en": "Profiles and site peers", "zh": "版本选择与现场接入"}},
+    "wire_summary": "Spot SDK 5.0.1 (default) and 5.2.0, Spot ROS 1 and ROS 2, and three read-only Orbit v1 queries.",
+    "wire_summary_zh": "支持 Spot SDK 5.0.1（默认）和 5.2.0、Spot ROS 1 和 ROS 2，以及三项只读 Orbit v1 查询。",
     "format": "packed",
     "layout": [
       "f32[rest3] xyz"
@@ -868,6 +872,10 @@
   },
   "ros2": {
     "type": "builtin_interfaces/Duration",
+    "display_name": "ROS 2",
+    "wire_guide_labels": {"industrial": {"en": "MELFA and KHI telemetry", "zh": "三菱与川崎只读状态接入"}},
+    "wire_summary": "The default is Jazzy. Two opt-in profiles add nine Mitsubishi MELFA status topics and two Kawasaki KHI status topics.",
+    "wire_summary_zh": "默认使用 Jazzy。可另选三菱 MELFA 的九个状态主题或川崎 KHI 的两个状态主题。",
     "format": "cdr",
     "layout": [
       "i32 sec",

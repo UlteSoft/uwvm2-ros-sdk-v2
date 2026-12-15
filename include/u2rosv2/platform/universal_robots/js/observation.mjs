@@ -27,7 +27,7 @@ export const PROFISAFE_SAFEGUARD_STOP = 19;
 export const PROFISAFE_EMERGENCY_STOP = 20;
 export const SAFETY_API_SAFEGUARD_STOP = 22;
 export const IO_PLANE_STOP = 23;
-export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 1, fields, reqs, positions); }
 
 /** Read status from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_status(data) {

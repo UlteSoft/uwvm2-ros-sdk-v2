@@ -1,15 +1,17 @@
 # `yaskawa` / `zig` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `yaskawa` (`yaskawa`)
 - **Vendor Domain SDK / Protocol**: `Yaskawa Motoman MotoROS2 SDK (motoros2_interfaces)` (`Micro-ROS / MotoROS2 DDS XCDR1`, `6` DOF @ `250` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.yaskawa.v1` (`v512` / profile `2733954916`)
 - **Profiles**: `motoros2@0.2.0` (`2733954916`)
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`1` registered wire types)
-- **Official API 100% Parity**: `19` official records, `13` official constants, `3` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `19` official records, `13` official constants, `3` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `urdf/sia10d.urdf` (`urdf-joint-effort`, `nq=7 nv=7 nu=0`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `motoros2_interfaces/ErrorInfo` (fields: `number` (`u32`), `sub_code` (`i32`), `datetime_sec` (`i32`), `datetime_nanosec` (`u32`))

@@ -1,15 +1,18 @@
 // Complete abb RobotClient, ObservationRecord, Official Parity, and DriverEnvelope Swift bindings.
-@_silgen_name("wros_plat_version")
+@_extern(c, "wros_plat_version")
 public func wrosPlatformVersion() -> UInt32
-@_silgen_name("wros_plat_profile")
+@_extern(c, "wros_plat_profile")
 public func wrosPlatformProfile() -> UInt32
-@_silgen_name("wros_plat_agp_page_count")
+@_extern(c, "wros_plat_agp_page_count")
 public func wrosAgpPageCount(_ totalLen: UInt64, _ pageCap: UInt32) -> UInt64
-@_silgen_name("wros_plat_verify_robot")
+@_extern(c, "wros_plat_recode_observation")
+public func wrosRecodeObservation(_ src: UnsafeRawPointer, _ size: UInt,
+    _ dst: UnsafeMutableRawPointer, _ capacity: UInt, _ reading: Int32, _ bits: UInt64) -> UInt
+@_extern(c, "wros_plat_verify_robot")
 public func wrosVerifyRobotClient() -> Int32
-@_silgen_name("wros_plat_verify_agp")
+@_extern(c, "wros_plat_verify_agp")
 public func wrosVerifyAgp() -> Int32
-@_silgen_name("wros_plat_verify_parity")
+@_extern(c, "wros_plat_verify_parity")
 public func wrosVerifyParity() -> Int32
 
 public let wrosExtensionModule: StaticString = "uwvm_ros_v2.platform_extension.abb.v1"
@@ -157,27 +160,27 @@ public let WROS_CONST_ABB_PROTO_ABB_EGM_WRAPPER_TRAJECTORY_EXECUTIONPROGRESS_SUB
 public let WROS_CONST_ABB_PROTO_ABB_EGM_WRAPPER_TRAJECTORY_EXECUTIONPROGRESS_SUBSTATE_RUNNING: Int32 = 1
 public let WROS_CONST_ABB_PROTO_ABB_EGM_WRAPPER_TRAJECTORY_EXECUTIONPROGRESS_SUBSTATE_FINISHED: Int32 = 2
 
-@_silgen_name("wros_plat_dom_dof")
+@_extern(c, "wros_plat_dom_dof")
 public func wrosDomainDofQuery() -> UInt32
-@_silgen_name("wros_plat_dom_control_hz")
+@_extern(c, "wros_plat_dom_control_hz")
 public func wrosDomainControlHzQuery() -> UInt32
-@_silgen_name("wros_plat_verify_domain_workflow")
+@_extern(c, "wros_plat_verify_domain_workflow")
 public func wrosVerifyDomainWorkflow() -> Int32
-@_silgen_name("wros_plat_has_first_native_method")
+@_extern(c, "wros_plat_has_first_native_method")
 public func wrosHasFirstNativeMethod() -> Int32
-@_silgen_name("wros_plat_has_native_method_n")
+@_extern(c, "wros_plat_has_native_method_n")
 private func raw_wros_has_native_method_n(_ name: UnsafePointer<UInt8>, _ n: Int) -> Int32
-@_silgen_name("wros_plat_has_native_group_n")
+@_extern(c, "wros_plat_has_native_group_n")
 private func raw_wros_has_native_group_n(_ name: UnsafePointer<UInt8>, _ n: Int) -> Int32
-@_silgen_name("wros_plat_mujoco_admit_target_mrad")
+@_extern(c, "wros_plat_mujoco_admit_target_mrad")
 public func wrosMujocoAdmitTargetMrad(_ angleMrad: Int32) -> Int32
-@_silgen_name("wros_plat_mujoco_compute_pd_milli")
+@_extern(c, "wros_plat_mujoco_compute_pd_milli")
 public func wrosMujocoComputePdMilli(_ targetMrad: Int32, _ qposMrad: Int32, _ qvelMradS: Int32) -> Int32
-@_silgen_name("wros_plat_mujoco_encode_driver_submit")
+@_extern(c, "wros_plat_mujoco_encode_driver_submit")
 public func wrosMujocoEncodeDriverSubmit(_ seq: UInt64, _ deadlineNs: UInt64, _ angleMrad: Int32, _ out: UnsafeMutablePointer<UInt8>, _ cap: Int) -> Int
-@_silgen_name("wros_plat_mujoco_decode_driver_result")
+@_extern(c, "wros_plat_mujoco_decode_driver_result")
 public func wrosMujocoDecodeDriverResult(_ frame: UnsafePointer<UInt8>, _ len: Int, _ statusOut: UnsafeMutablePointer<UInt64>, _ bodyLenOut: UnsafeMutablePointer<UInt64>, _ seqOut: UnsafeMutablePointer<UInt64>) -> Int32
-@_silgen_name("wros_plat_verify_mujoco_protocol")
+@_extern(c, "wros_plat_verify_mujoco_protocol")
 public func wrosVerifyMujocoProtocol() -> Int32
 public func wrosHasNativeMethod(_ name: StaticString) -> Bool { raw_wros_has_native_method_n(name.utf8Start, name.utf8CodeUnitCount) != 0 }
 public func wrosHasNativeGroup(_ name: StaticString) -> Bool { raw_wros_has_native_group_n(name.utf8Start, name.utf8CodeUnitCount) != 0 }
@@ -308,78 +311,129 @@ public let ABB_RAPID_EXEC_RUNNING: Int32 = 1
     }
 }
 
-@_silgen_name("wros_plat_abb_rws_state_machine_client_set_auto_motors_and_rapid")
+@_extern(c, "wros_plat_abb_rws_state_machine_client_set_auto_motors_and_rapid")
 private func raw_wros_plat_abb_rws_state_machine_client_set_auto_motors_and_rapid(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct AbbRwsStateMachineClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func setAutoMotorsAndRapid(_ cmd: AbbRwsStateCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func setAutoMotorsAndRapid(_ cmd: AbbRwsStateCmd, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.opModeCode, cmd.motorsState, cmd.rapidExecFlag, cmd.smAddinState, cmd.mechUnitIdx)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_abb_rws_state_machine_client_set_auto_motors_and_rapid(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func setAutoMotorsAndRapid(_ cmd: AbbRwsStateCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return setAutoMotorsAndRapid(cmd, dst: dst, written: &wr)
     }
 }
 
-@_silgen_name("wros_plat_abb_egm_guidance_client_send_egm_joint_reference")
+@_extern(c, "wros_plat_abb_egm_guidance_client_send_egm_joint_reference")
 private func raw_wros_plat_abb_egm_guidance_client_send_egm_joint_reference(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct AbbEgmGuidanceClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func sendEgmJointReference(_ cmd: AbbEgmJointCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func sendEgmJointReference(_ cmd: AbbEgmJointCmd, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.egmChannelIdx, cmd.axisIndex, cmd.jointTargetMdeg, cmd.speedRefMdegS, cmd.condMinMs)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_abb_egm_guidance_client_send_egm_joint_reference(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func sendEgmJointReference(_ cmd: AbbEgmJointCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return sendEgmJointReference(cmd, dst: dst, written: &wr)
     }
 }
 
-@_silgen_name("wros_plat_abb_rapid_io_client_write_signal_and_symbol")
+@_extern(c, "wros_plat_abb_rapid_io_client_write_signal_and_symbol")
 private func raw_wros_plat_abb_rapid_io_client_write_signal_and_symbol(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct AbbRapidIoClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func writeSignalAndSymbol(_ cmd: AbbRapidIoCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func writeSignalAndSymbol(_ cmd: AbbRapidIoCmd, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.signalPortIdx, cmd.digitalOutVal, cmd.analogMvOut, cmd.rapidTaskIdx, cmd.symbolTagId)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_abb_rapid_io_client_write_signal_and_symbol(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func writeSignalAndSymbol(_ cmd: AbbRapidIoCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return writeSignalAndSymbol(cmd, dst: dst, written: &wr)
     }
 }
 
-@_silgen_name("wros_plat_abb_controller_monitor_client_monitor_controller_state")
+@_extern(c, "wros_plat_abb_controller_monitor_client_monitor_controller_state")
 private func raw_wros_plat_abb_controller_monitor_client_monitor_controller_state(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct AbbControllerMonitorClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func monitorControllerState(_ cmd: AbbEgmControllerTelemetry, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func monitorControllerState(_ cmd: AbbEgmControllerTelemetry, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.ctrlModeCode, cmd.egmUtilPct, cmd.axisPosMdeg, cmd.axisVelMdegS, cmd.motorsOnBit)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_abb_controller_monitor_client_monitor_controller_state(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func monitorControllerState(_ cmd: AbbEgmControllerTelemetry, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return monitorControllerState(cmd, dst: dst, written: &wr)
     }
 }
+
+@_extern(c, "wros_plat_encode_at")
+public func wros_plat_encode_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_decode_at")
+public func wros_plat_decode_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_feedback_submit_at")
+public func wros_plat_feedback_submit_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_feedback_take_at")
+public func wros_plat_feedback_take_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_command_submit_at")
+public func wros_plat_command_submit_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_command_result_at")
+public func wros_plat_command_result_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32

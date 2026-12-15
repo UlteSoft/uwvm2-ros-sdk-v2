@@ -28,6 +28,11 @@ def domain_options(rclpy,domain):
                 if previous is None:os.environ.pop("ROS_DOMAIN_ID",None)
                 else:os.environ["ROS_DOMAIN_ID"]=previous
 
+def io_timeout(deadline):
+    # None selects blocking I/O. Executor polling still uses short wakeups.
+    return None if deadline == (1 << 63) - 1 else remaining(deadline)
+
+
 def remaining(deadline):
     t=(deadline-time.monotonic_ns())/1e9
     if t<=0:raise TimeoutError("Clearpath attachment expired")
@@ -138,13 +143,13 @@ class RosEndpoint:
         import rospy
         from rospy.impl.tcpros_base import TCPROSTransport
         req=self.cls._request_class().deserialize(wire)
-        self.handle.wait_for_service(timeout=remaining(deadline))
+        self.handle.wait_for_service(timeout=io_timeout(deadline))
         uri=self.handle._get_service_uri(req);host,port=rospy.core.parse_rosrpc_uri(uri)
         transport=TCPROSTransport(self.handle.protocol,self.handle.resolved_name)
         try:
-            transport.connect(host,port,uri,timeout=remaining(deadline))
-            transport.socket.settimeout(remaining(deadline));transport.send_message(req,1)
-            transport.socket.settimeout(remaining(deadline));answers=transport.receive_once()
+            transport.connect(host,port,uri,timeout=io_timeout(deadline))
+            transport.socket.settimeout(io_timeout(deadline));transport.send_message(req,1)
+            transport.socket.settimeout(io_timeout(deadline));answers=transport.receive_once()
             if len(answers)!=1:raise ValueError("invalid ROS 1 response count")
             b=io.BytesIO();answers[0].serialize(b);return b.getvalue()
         finally:transport.close()

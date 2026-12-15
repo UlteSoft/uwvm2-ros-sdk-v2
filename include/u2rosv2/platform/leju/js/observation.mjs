@@ -15,7 +15,7 @@ const fields = [
     ["u32", 1, 0], // timestamp_nsec
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 0, fields, reqs, positions); }
 
 /** Read voltage from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_voltage(data) {

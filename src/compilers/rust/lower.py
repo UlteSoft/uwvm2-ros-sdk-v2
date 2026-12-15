@@ -79,6 +79,62 @@ def lower_rlib(sdk, profile, source, output, work, *, optimize="2", debug=False,
         subprocess.run([ar, "rcsD", output, *members], cwd=work, check=True)
 
 
+def secondary_object(sdk, profile, work, memories, isa):
+    """Lower literal memory indices with the SDK backend, never via a host import."""
+    declarations = ["typedef __UINT8_TYPE__ byte; typedef __UINT64_TYPE__ u64; typedef __SIZE_TYPE__ usize;"]
+    cases = []
+    flags = []
+    if any(memory["shared"] for memory in memories):
+        flags.append("-matomics")
+    for index, memory in enumerate(memories, 1):
+        width, adm = memory["width"], memory["adm_bits"]
+        mode = int(memory["tagged"]) | (2 if memory["shared"] else 0)
+        shift = memory["page_shift"]
+        kind = f"wasm{width}" + (f"_adm{adm}" if adm else "")
+        declarations.append(
+            f'__builtin_wasm_memory_define_pages({index},{width},{adm},{mode},'
+            f'{memory["minimum"]}ULL,{memory["maximum"]}ULL,"",{shift});')
+        store = "__atomic_store_n(p+i, local[i], __ATOMIC_RELAXED)" if memory["shared"] else "p[i] = local[i]"
+        load = "__atomic_load_n(p+i, __ATOMIC_RELAXED)" if memory["shared"] else "p[i]"
+        # Test the last byte by page number. A 2^64-byte memory would overflow
+        # a byte count. Never truncate the input to a narrower pointer first.
+        cases.append(f"""
+    case {index}: {{
+        typedef volatile byte {kind}({index}) *pointer;
+        typedef __UINT{width}_TYPE__ address;
+        if ((address)raw != raw) return 22;
+        pointer p = (pointer)(address)raw;
+        u64 pages = __builtin_wasm_memory_size_for(p);
+        u64 offset = __builtin_wasm_memory_offset(p);
+        if (!size) return offset && ((offset - 1) >> {shift}) >= pages ? 22 : 0;
+        u64 last = raw + (size - 1);
+        if (last < raw || last != (address)last ||
+            __builtin_wasm_memory_offset((pointer)(address)last) != offset + (size - 1) ||
+            ((offset + (size - 1)) >> {shift}) >= pages) return 22;
+        if (write) {{
+            for (usize i = 0; i < size; ++i) {store};
+        }} else {{
+            for (usize i = 0; i < size; ++i) local[i] = {load};
+        }}
+        return 0;
+    }}""")
+    source, obj = work / "secondary.c", work / "secondary.o"
+    source.write_text("\n".join(declarations) + """
+unsigned __wros_secondary_copy(unsigned memory, u64 raw, byte *local, usize size, unsigned write) {
+    switch (memory) {
+""" + "".join(cases) + """
+    default: return 22;
+    }
+}
+""")
+    tools = sdk / TOOLS
+    subprocess.run([tools / "clang", "--no-default-config", "--target=" + profile.triple,
+                    *profile.llvm_feature_flags(), *isa.clang_flags(profile), *flags,
+                    "-O2", "-ffreestanding", "-fno-delete-null-pointer-checks", "-c", source, "-o", obj],
+                   cwd=work, env=compiler_environment(tools.parent), check=True)
+    return obj
+
+
 def ld(sdk, profile, incoming, work, *, optimize="2", debug=False, pages=None, reactor=False,
        runtime_root=None, isa=APPLICATION_ISA):
     libs = c_library_dir(Path(runtime_root) if runtime_root else sdk, profile)

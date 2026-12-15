@@ -53,7 +53,7 @@ pub extern "C" fn _start() {
     if client.decode_wire(1, false, WS_BAD, &mut gbuf).is_ok() { unreachable(); }
     // Phase 1-5: Domain kinematics, 4 subsystem clients, and 48-byte 2-page AGP\1 batch.
     if DOMAIN_DOF != 8 || DOMAIN_CONTROL_HZ != 500 || ROS2_LC_UNCONFIGURED != 1 { unreachable(); }
-    if WIRE_TYPE_COUNT != 1 || OFFICIAL_RECORD_COUNT != 16 || ROUTE_COUNT != 6 { unreachable(); }
+    if WIRE_TYPE_COUNT != 6 || OFFICIAL_RECORD_COUNT != 21 || ROUTE_COUNT != 17 { unreachable(); }
     if has_official_record("__wros_nonexistent__") || has_route("/__wros_nonexistent__") { unreachable(); }
     if !has_official_record("builtin_interfaces/Duration") { unreachable(); }
     if !has_route("/ros2/read") { unreachable(); }

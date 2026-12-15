@@ -74,21 +74,29 @@ typedef struct {
     uint16_t fs_flags;
     uint64_t fs_rights_base;
     uint64_t fs_rights_inheriting;
+    /* Own the validated frame, including fields outside the typed projection. */
+    uint8_t wire_bytes[24];
+    size_t wire_size;
+    size_t wire_positions[4];
 } uwrosv2_wasi_observation_t;
 
+static inline void uwrosv2_wasi_observation_init(uwrosv2_wasi_observation_t *rec) {
+    memset(rec, 0, sizeof *rec);
+    rec->fs_filetype = 4;
+    rec->fs_flags = 1;
+    rec->fs_rights_base = UINT64_C(66);
+    rec->fs_rights_inheriting = UINT64_C(4294967297);
+}
 static inline uwrosv2_wasi_observation_t uwrosv2_wasi_observation_sample(void) {
     uwrosv2_wasi_observation_t rec;
-    rec.fs_filetype = 4;
-    rec.fs_flags = 1;
-    rec.fs_rights_base = UINT64_C(66);
-    rec.fs_rights_inheriting = UINT64_C(4294967297);
+    uwrosv2_wasi_observation_init(&rec);
     return rec;
 }
 
 static inline int uwrosv2_wasi_observation_decode(const uint8_t *data, size_t size, uwrosv2_wasi_observation_t *out) {
     if (!data || !out) return 0;
-    uwrosv2_wasi_observation_t tmp;
-    memset(&tmp, 0, sizeof(tmp));
+    if (size > sizeof out->wire_bytes) return 0;
+    size_t positions[4];
     static const uwrosv2_obs_reading_req reqs[] = {
         { (size_t)0u, (size_t)0u },
         { (size_t)2u, (size_t)0u },
@@ -96,61 +104,75 @@ static inline int uwrosv2_wasi_observation_decode(const uint8_t *data, size_t si
         { (size_t)5u, (size_t)0u },
     };
     uint64_t bits[4];
-    if (!uwrosv2_obs_project_batch(data, size, 0u, uwrosv2_wasi_observation_layout, sizeof uwrosv2_wasi_observation_layout / sizeof uwrosv2_wasi_observation_layout[0], reqs, bits, sizeof reqs / sizeof reqs[0])) return 0;
-    tmp.fs_filetype = (uint8_t)bits[0];
-    tmp.fs_flags = (uint16_t)bits[1];
-    tmp.fs_rights_base = (uint64_t)bits[2];
-    tmp.fs_rights_inheriting = (uint64_t)bits[3];
-    *out = tmp;
+    if (!uwrosv2_obs_project_batch_at(data, size, 0u, uwrosv2_wasi_observation_layout, sizeof uwrosv2_wasi_observation_layout / sizeof uwrosv2_wasi_observation_layout[0], reqs, bits, sizeof reqs / sizeof reqs[0], positions)) return 0;
+    /* Publish only after validation. The source may alias the previous record. */
+    memmove(out->wire_bytes, data, size);
+    memset(out->wire_bytes + size, 0, sizeof out->wire_bytes - size);
+    memcpy(out->wire_positions, positions, sizeof positions);
+    out->wire_size = size;
+    out->fs_filetype = (uint8_t)bits[0];
+    out->fs_flags = (uint16_t)bits[1];
+    out->fs_rights_base = (uint64_t)bits[2];
+    out->fs_rights_inheriting = (uint64_t)bits[3];
     return 1;
 }
 
 static inline size_t uwrosv2_wasi_observation_encode(const uwrosv2_wasi_observation_t *rec, uint8_t *out, size_t capacity) {
-    if (!rec || !out || capacity < sizeof(uwrosv2_wasi_observation_template)) return 0u;
-    memcpy(out, uwrosv2_wasi_observation_template, sizeof(uwrosv2_wasi_observation_template));
+    if (!rec || !out) return 0u;
+    size_t n = rec->wire_size ? rec->wire_size : sizeof(uwrosv2_wasi_observation_template);
+    if (n > sizeof rec->wire_bytes || capacity < n) return 0u;
+    size_t at0 = rec->wire_size ? rec->wire_positions[0] : 0u;
+    if (at0 > n || 1u > n - at0) return 0u;
+    size_t at1 = rec->wire_size ? rec->wire_positions[1] : 2u;
+    if (at1 > n || 2u > n - at1) return 0u;
+    size_t at2 = rec->wire_size ? rec->wire_positions[2] : 8u;
+    if (at2 > n || 8u > n - at2) return 0u;
+    size_t at3 = rec->wire_size ? rec->wire_positions[3] : 16u;
+    if (at3 > n || 8u > n - at3) return 0u;
+    memmove(out, rec->wire_size ? rec->wire_bytes : uwrosv2_wasi_observation_template, n);
     {
-        out[0] = (uint8_t)(rec->fs_filetype);
+        out[at0] = (uint8_t)(rec->fs_filetype);
     }
     {
         uint16_t _bits = (uint16_t)(rec->fs_flags);
         #if (defined(__clang__) || defined(__GNUC__)) && defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
-        memcpy(&(out[2]), &_bits, 2u);
+        memcpy(&(out[at1]), &_bits, 2u);
         #else
-        (&(out[2]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
-        (&(out[2]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
+        (&(out[at1]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
+        (&(out[at1]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
         #endif
     }
     {
         uint64_t _bits = (uint64_t)(rec->fs_rights_base);
         #if (defined(__clang__) || defined(__GNUC__)) && defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
-        memcpy(&(out[8]), &_bits, 8u);
+        memcpy(&(out[at2]), &_bits, 8u);
         #else
-        (&(out[8]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
-        (&(out[8]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
-        (&(out[8]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
-        (&(out[8]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
-        (&(out[8]))[4] = (uint8_t)((_bits >> 32) & 0xffu);
-        (&(out[8]))[5] = (uint8_t)((_bits >> 40) & 0xffu);
-        (&(out[8]))[6] = (uint8_t)((_bits >> 48) & 0xffu);
-        (&(out[8]))[7] = (uint8_t)((_bits >> 56) & 0xffu);
+        (&(out[at2]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
+        (&(out[at2]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
+        (&(out[at2]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
+        (&(out[at2]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
+        (&(out[at2]))[4] = (uint8_t)((_bits >> 32) & 0xffu);
+        (&(out[at2]))[5] = (uint8_t)((_bits >> 40) & 0xffu);
+        (&(out[at2]))[6] = (uint8_t)((_bits >> 48) & 0xffu);
+        (&(out[at2]))[7] = (uint8_t)((_bits >> 56) & 0xffu);
         #endif
     }
     {
         uint64_t _bits = (uint64_t)(rec->fs_rights_inheriting);
         #if (defined(__clang__) || defined(__GNUC__)) && defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
-        memcpy(&(out[16]), &_bits, 8u);
+        memcpy(&(out[at3]), &_bits, 8u);
         #else
-        (&(out[16]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
-        (&(out[16]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
-        (&(out[16]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
-        (&(out[16]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
-        (&(out[16]))[4] = (uint8_t)((_bits >> 32) & 0xffu);
-        (&(out[16]))[5] = (uint8_t)((_bits >> 40) & 0xffu);
-        (&(out[16]))[6] = (uint8_t)((_bits >> 48) & 0xffu);
-        (&(out[16]))[7] = (uint8_t)((_bits >> 56) & 0xffu);
+        (&(out[at3]))[0] = (uint8_t)((_bits >> 0) & 0xffu);
+        (&(out[at3]))[1] = (uint8_t)((_bits >> 8) & 0xffu);
+        (&(out[at3]))[2] = (uint8_t)((_bits >> 16) & 0xffu);
+        (&(out[at3]))[3] = (uint8_t)((_bits >> 24) & 0xffu);
+        (&(out[at3]))[4] = (uint8_t)((_bits >> 32) & 0xffu);
+        (&(out[at3]))[5] = (uint8_t)((_bits >> 40) & 0xffu);
+        (&(out[at3]))[6] = (uint8_t)((_bits >> 48) & 0xffu);
+        (&(out[at3]))[7] = (uint8_t)((_bits >> 56) & 0xffu);
         #endif
     }
-    return sizeof(uwrosv2_wasi_observation_template);
+    return n;
 }
 
 /* Universal driver wire envelope: [8-byte LE sequence_u64 || payload_bytes] */
@@ -179,7 +201,7 @@ static inline int uwrosv2_wasi_driver_decode_feedback(const uint8_t *frame, size
     return 1;
 }
 
-/* Safe WasmMTE-preserving RobotClient wrappers */
+/* Pointer/slice overloads require memory zero. Use _at with offsets in the selected memory. */
 typedef struct { uint32_t memory_index; uint64_t capability; } uwrosv2_wasi_client_t;
 
 static inline uwrosv2_wasi_client_t uwrosv2_wasi_client_init(uint32_t memory_index, uint64_t capability) {
@@ -189,6 +211,36 @@ static inline uwrosv2_wasi_client_t uwrosv2_wasi_client_init(uint32_t memory_ind
 static inline uint32_t uwrosv2_wasi_client_version(void) { return u2ros_wasi_version(); }
 static inline uint32_t uwrosv2_wasi_client_profile(void) { return u2ros_wasi_profile(); }
 
+static inline uint32_t uwrosv2_wasi_client_encode_wire_at(const uwrosv2_wasi_client_t *client, uint64_t selector, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_wasi_encode(selector, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_wasi_client_decode_wire_at(const uwrosv2_wasi_client_t *client, uint64_t selector, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_wasi_decode(selector, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_wasi_client_feedback_submit_at(const uwrosv2_wasi_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_wasi_feedback_submit(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_wasi_client_feedback_take_at(const uwrosv2_wasi_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_wasi_feedback_take(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_wasi_client_command_submit_at(const uwrosv2_wasi_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_wasi_command_submit(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_wasi_client_command_result_at(const uwrosv2_wasi_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_wasi_command_result(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
 static inline uint32_t uwrosv2_wasi_client_encode_wire(const uwrosv2_wasi_client_t *client, uint32_t type_id, int big_endian, const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
     if ((src_len && !src) || (dst_cap && !dst)) return UINT32_C(22);
     uint8_t dummy = 0u;
@@ -197,7 +249,8 @@ static inline uint32_t uwrosv2_wasi_client_encode_wire(const uwrosv2_wasi_client
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
     uint64_t sel = (uint64_t)type_id | (big_endian ? UWROSV2_WASI_BIG_ENDIAN_CDR : UINT64_C(0));
-    return u2ros_wasi_encode(sel, client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_wasi_encode(sel, 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_wasi_client_decode_wire(const uwrosv2_wasi_client_t *client, uint32_t type_id, int rmw_buffer, const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -208,7 +261,8 @@ static inline uint32_t uwrosv2_wasi_client_decode_wire(const uwrosv2_wasi_client
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
     uint64_t sel = (uint64_t)type_id | (rmw_buffer ? UWROSV2_WASI_RMW_BUFFER : UINT64_C(0));
-    return u2ros_wasi_decode(sel, client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_wasi_decode(sel, 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_wasi_client_feedback_submit(const uwrosv2_wasi_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -218,7 +272,8 @@ static inline uint32_t uwrosv2_wasi_client_feedback_submit(const uwrosv2_wasi_cl
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_wasi_feedback_submit(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_wasi_feedback_submit(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_wasi_client_feedback_take(const uwrosv2_wasi_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -228,7 +283,8 @@ static inline uint32_t uwrosv2_wasi_client_feedback_take(const uwrosv2_wasi_clie
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_wasi_feedback_take(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_wasi_feedback_take(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_wasi_client_command_submit(const uwrosv2_wasi_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -238,7 +294,8 @@ static inline uint32_t uwrosv2_wasi_client_command_submit(const uwrosv2_wasi_cli
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_wasi_command_submit(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_wasi_command_submit(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_wasi_client_command_result(const uwrosv2_wasi_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -248,7 +305,8 @@ static inline uint32_t uwrosv2_wasi_client_command_result(const uwrosv2_wasi_cli
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_wasi_command_result(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_wasi_command_result(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_wasi_client_submit_command_seq(const uwrosv2_wasi_client_t *client, uint64_t seq, const uint8_t *payload, size_t payload_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {

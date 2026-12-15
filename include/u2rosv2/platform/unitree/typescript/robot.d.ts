@@ -70,6 +70,7 @@ export class DriverEnvelope {
     static encodeCommand(sequence: bigint | number, payload: Uint8Array, out: Uint8Array): number;
     static decodeFeedback(frame: Uint8Array): FeedbackEnvelope | null;
 }
+export function callRawAt(opName: string, key: bigint, memory: number, input: bigint, size: bigint, output: bigint, capacity: bigint, written: bigint): number;
 export class RobotClient {
     memoryIndex: number;
     capability: bigint;

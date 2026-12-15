@@ -57,7 +57,7 @@ def run(command, **kwargs):
     subprocess.run([str(item) for item in command], check=True, **kwargs)
 
 
-def verify_image(template, profile):
+def verify_image(template, profile, *, robot_state=False):
     """Verify the guest entry, memory ownership, tag ABI and project segment."""
     from imports import inspect
     from project import EMPTY, embed
@@ -67,7 +67,13 @@ def verify_image(template, profile):
             exports.get('_start') != ([], []) or embed(template, EMPTY) != template):
         raise ValueError('PHP interpreter disagrees with its declared guest profile')
     owners = []
+    allowed = set()
+    if robot_state:
+        import runpy
+        allowed = runpy.run_path(str(HERE.parents[2] / "platform/robot_state/runtime_imports.py"))["session_imports"](imports)
     for item in imports:
+        if (item["module"], item["name"]) in allowed and item["kind"] == 0:
+            continue
         name = (item['module'], item['name'])
         if profile.threads and name == ('env', 'memory') and item['kind'] == 2:
             owners.append(item['memory'])
@@ -178,6 +184,12 @@ def build(args):
     sources += sorted((PORT / 'network/source').glob('*.c'))
     includes = [objects, objects / 'main', objects / 'Zend', source, source / 'main', source / 'Zend',
                 source / 'TSRM', source / 'sapi/embed']
+    if args.robot_state:
+        root = HERE.parents[2]
+        state = root / "platform/robot_state"
+        flags = [*flags, "-DWROS_ROBOT_STATE"]
+        sources.extend([state / "projection.c", state / "session.c",
+                        root / "include/u2rosv2/platform/robot_state/php/guest.c"])
     objects_out = []
     for filename in [HERE / 'entry.c', HERE / 'project.c', *sources]:
         obj = work / (filename.name + '.o')
@@ -216,7 +228,7 @@ def build(args):
         passes.append('-O1')
     run([args.wasm_opt, linked, *passes, '--disable-compact-imports',
          '--skip-pass=memory-packing', '-o', pending], env=env)
-    verify_image(pending.read_bytes(), profile)
+    verify_image(pending.read_bytes(), profile, robot_state=args.robot_state)
     os.replace(pending, out)
     closure.update(archive_sha256=digest(archive), asyncify_libc_sha256=digest(libc), wasm_sha256=digest(out), wasm_opt_sha256=digest(args.wasm_opt))
     (work / 'build-receipt.json').write_text(json.dumps(closure, indent=2) + '\n')
@@ -233,6 +245,7 @@ def main():
     parser.add_argument('--threads', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--wasm-opt', type=Path)
     parser.add_argument('--phase', choices=('archive', 'link', 'all'), default='all')
+    parser.add_argument("--robot-state", action="store_true", help="statically link the read-only observer module")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error('--jobs must be positive')

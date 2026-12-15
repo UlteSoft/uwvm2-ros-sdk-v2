@@ -190,3 +190,30 @@ target_end()
 C 系列默认 Core 3.0 和 `wasm64_adm16`，开启 MTE 插桩和标准 Wasm EH，关闭线程。设置 `eh = false` 可关闭原生异常。C++ 驱动独立开启 Herbceptions。需要普通主内存时，选 `wasm32` 或 `wasm64` 并关闭 MTE。WAT 用各条内存声明确定实际类型。
 
 wasm32 目标在 VM 开启或关闭 memory64 时都使用 32 位 C/C++ 指针及 32 位主线性内存。wasm64 目标使用 64 位指针、`size_t` 和主线性内存地址，当前 LLVM 后端要求允许 `--memory64`，会拒绝 `--target wasm64 --no-memory64`。此目标使用 UWVM 的 Preview 1 扩展，模块名为 `wasi_snapshot_preview1`，导入名带有 `_wasm64` 后缀。运行程序需要 VM 实现该扩展并授予程序实际请求的导入。
+
+## 独立安装语言绑定
+
+已有编译器或运行库时可显式请求 `--mode bindings`。先用 `list` 查看该版本的 `binding_languages` 与 `robot_state_bindings`。安装器按选定语言收集通用接口、平台接口、共享读取函数及可用的样例。源码模式不解析宿主编译器二进制包，按原命令请求的二进制安装也不会自动降级。
+
+```sh
+python3 install.py plan --commit "$SDK_COMMIT" --platform boston_dynamics --language go --mode bindings
+python3 install.py install --commit "$SDK_COMMIT" --platform robot_state --language rust --mode bindings
+```
+
+通用接口、36 个常规平台和 robot_state 都提供 32 种语言的源码选择。robot_state 的 5 种直接客户端和 27 种桥接客户端均提供[只读 Guest 会话](../../platform/robot_state/GUEST.zh.md)。主机预编译工具、客体库和运行时需要分开核对。
+
+可在工作树中用 `python3 src/qualification/installer/portable_bindings.py --work "$PRIVATE_DISK"` 离线检查五种宿主配置。该命令使用本地源码，逐个构造安装目录并复核再次安装的文件清单。它不下载发布制品，也不推断设备兼容性。
+
+## 构建主机与部署主机分开选择
+
+在具有对应预编译编译器的 Linux 构建机上运行。固定含此功能的 SDK 提交。下面的例子用构建机的 Rust 工具链生成 Wasm，在 Linux armhf 运行。目标 ELF 的期望摘要由审核人独立提供。
+
+```sh
+python3 install.py install --commit "$SDK_COMMIT" --prefix "$PREFIX" \
+  --platform robot_state --language rust --deployment-host linux-armhf \
+  --deployment-vm "$APPROVED_VM" --deployment-sha256 "$APPROVED_VM_SHA256"
+```
+
+返回的 build_host、compiler、deployment_host 和 deployment_vm 分别标明两个 ABI 和安装目录。deployment_vm 只含目标 VM 及依赖，安装过程中不会执行目标 VM。未指定本地 ELF 时按提交选择固定的 VM。已知缺失的平台扩展会在安装时被拒绝。部署前仍须在目标环境核对导入表、重新签名并批准对应的清单与权限。
+
+省略 --deployment-host 时保留原本的主机选择规则。指定部署目标不会生成能在该目标上运行的本机编译器。某些 Guest 需要额外的运行时或链接步骤，返回的 bindings 目录提供平台源码，具体步骤见语言会话说明。

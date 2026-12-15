@@ -259,7 +259,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem GrootActionChunkClient: gr00t.model.policy.Gr00tPolicy.get_action
-    function wros_plat_groot_action_chunk_client_validate_and_dispatch_action_chunk(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_groot_action_chunk_client_validate_and_dis_7f87707284(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_groot_action_chunk_client_validate_and_dispatch_action_chunk")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -270,7 +270,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem GrootObservationTokenClient: gr00t.data.embodiment_tags / observation.state
-    function wros_plat_groot_observation_token_client_encode_multi_modal_observation(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_groot_observation_token_client_encode_mult_4edefed5dc(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_groot_observation_token_client_encode_multi_modal_observation")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -281,7 +281,7 @@ module wros_platform_robot
       integer(c_int32_t) :: st
     end function
     ! Subsystem GrootInferenceTelemetryClient: gr00t.eval.service.RobotInferenceClient
-    function wros_plat_groot_inference_telemetry_client_monitor_policy_latency(cap, seq, f5, dst, dcap, wr) &
+    function wros_plat_groot_inference_telemetry_client_monitor_p_4d5a659a93(cap, seq, f5, dst, dcap, wr) &
       result(st) bind(c, name="wros_plat_groot_inference_telemetry_client_monitor_policy_latency")
       import c_int32_t, c_int8_t, c_int64_t, c_size_t
       integer(c_int64_t), value :: cap, seq
@@ -289,6 +289,42 @@ module wros_platform_robot
       integer(c_int8_t), intent(out) :: dst(*)
       integer(c_size_t), value :: dcap
       integer(c_int64_t), intent(out) :: wr
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_encode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_decode_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_feedback_take_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_submit_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
+      integer(c_int32_t) :: st
+    end function
+    function wros_plat_command_result_at(key, mem, req, n, dst, cap, wr) result(st) bind(c)
+      import c_int32_t, c_int64_t
+      integer(c_int64_t), value :: key, req, n, dst, cap, wr
+      integer(c_int32_t), value :: mem
       integer(c_int32_t) :: st
     end function
   end interface

@@ -64,7 +64,7 @@ export function _start(): void {
     if (ww != wsWire.length || !eqBytes(wbuf, ww, wsWire)) unreachable();
     if (client.decodeWire(1, false, wsBad, gbuf) >= 0) unreachable();
     if (DOMAIN_DOF != 8 || DOMAIN_CONTROL_HZ != 500 || ROS2_LC_UNCONFIGURED != 1) unreachable();
-    if (WIRE_TYPE_COUNT != 1 || OFFICIAL_RECORD_COUNT != 16 || ROUTE_COUNT != 6) unreachable();
+    if (WIRE_TYPE_COUNT != 6 || OFFICIAL_RECORD_COUNT != 21 || ROUTE_COUNT != 17) unreachable();
     if (hasOfficialRecord("__wros_nonexistent__") || hasRoute("/__wros_nonexistent__")) unreachable();
     if (!hasOfficialRecord("builtin_interfaces/Duration")) unreachable();
     if (!hasRoute("/ros2/read")) unreachable();

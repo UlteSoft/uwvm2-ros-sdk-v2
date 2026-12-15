@@ -8,6 +8,8 @@
 
 WASIp1 移植保留 Preview 1 的标量参数宽度。指针和长度参数采用客体 ABI 的位宽，64 位导入使用 WROS VM 注册的 `_wasm64` 名称。线程版按相应 C 运行库的 pthread 布局构建。
 
+通过重复指定 `--secondary-memory` 定义模块本地附加内存。WASIp1、Rust 切片和线程堆仍使用主内存。声明格式、显式地址接口和示例见[选择 ROS 内存](../../../document/zh/ros-memory.md)。
+
 ## 可选 Wasm 指令
 
 使用 `--no-simd` 选择标量路径。`--no-bulk-memory` 关闭应用中

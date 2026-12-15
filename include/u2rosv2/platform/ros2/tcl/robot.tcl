@@ -7,13 +7,13 @@ namespace eval ::uwrosv2_robot {
     variable default_profile_id 1436092777
     variable has_profile 1
     variable has_rt 0
-    variable profile_count 2
-    variable wire_type_count 1
-    variable official_record_count 16
+    variable profile_count 4
+    variable wire_type_count 6
+    variable official_record_count 21
     variable official_constant_count 13
-    variable route_count 6
-    variable route_sample_count 6
-    variable feedback_route_count 2
+    variable route_count 17
+    variable route_sample_count 12
+    variable feedback_route_count 13
     variable command_route_count 4
     variable rt_op_count 0
     variable native_method_count 16
@@ -30,13 +30,19 @@ namespace eval ::uwrosv2_robot {
     variable sample_frame [list 0 1 0 0 254 255 255 255 0 163 225 17]
     variable record_fields [list {sec 0 0 4 4 0 {254 255 255 255}} {nanosec 1 0 8 4 0 {0 163 225 17}}]
     array set profiles {
-        PROFILE_HUMBLE_2_0_0 3154917560 PROFILE_JAZZY_2_0_0 1436092777
+        PROFILE_HUMBLE_2_0_0 3154917560 PROFILE_JAZZY_2_0_0 1436092777 PROFILE_KHI_ROS2_1_0_0 2383469745 PROFILE_MELFA_ROS2_1_0_0 1090713434
     }
     array set wire_types {
-        WIRE_TYPE_BUILTIN_INTERFACES_DURATION 1
+        WIRE_TYPE_BUILTIN_INTERFACES_DURATION 1 WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT 391925530 WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO 1673698667 WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE 3875915072
+        WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE 3450438218 WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE 1865653082
     }
     variable official_records [list \
         "builtin_interfaces/Duration" \
+        "khi_msgs/msg/ActualCurrent" \
+        "khi_msgs/msg/ErrorInfo" \
+        "melfa_msgs/msg/ControlMode" \
+        "melfa_msgs/msg/ControllerType" \
+        "melfa_msgs/msg/GpioState" \
         "builtin_interfaces/msg/Duration" \
         "builtin_interfaces/msg/Time" \
         "rcl_interfaces/msg/Parameter" \
@@ -60,6 +66,12 @@ namespace eval ::uwrosv2_robot {
         "/ros2/publish" \
         "/ros2/call" \
         "/ros2/call" \
+        "/khi_controller0/khi_publisher/actual_current" \
+        "/khi_controller0/khi_publisher/error_info" \
+        "/gpio_controller/controller_type" \
+        "/gpio_controller/hand_io_state" \
+        "/gpio_controller/io_control_mode" \
+        "/gpio_controller/io_unit_state" \
     ]
     array set official_constants {
         CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_UNCONFIGURED 1
@@ -80,6 +92,12 @@ namespace eval ::uwrosv2_robot {
     }
     array set route_roles {
         "/ros2/read" feedback
+        "/khi_controller0/khi_publisher/actual_current" feedback
+        "/khi_controller0/khi_publisher/error_info" feedback
+        "/gpio_controller/controller_type" feedback
+        "/gpio_controller/hand_io_state" feedback
+        "/gpio_controller/io_control_mode" feedback
+        "/gpio_controller/io_unit_state" feedback
         "/ros2/publish" command
         "/ros2/call" command
     }
@@ -133,12 +151,13 @@ namespace eval ::uwrosv2_robot {
         variable record_fields
         set n [llength $data]
         if {$n == 0} { return {} }
-        set rec [dict create]
+        set rec [dict create _wire $data]
         foreach f $record_fields {
             lassign $f name num idx off w big smp
-            set v [::uwrosv2_obs::project_bytes $data $n 1 $num $idx]
+            set v [::uwrosv2_obs::project_bytes $data $n 1 $num $idx loc]
             if {[llength $v] == 0} { return {} }
             dict set rec $name $v
+            dict set rec _positions $name $loc
         }
         return $rec
     }
@@ -146,9 +165,11 @@ namespace eval ::uwrosv2_robot {
     proc encode_observation {rec} {
         variable sample_frame; variable record_fields
         set out $sample_frame
+        if {[dict exists $rec _wire]} { set out [dict get $rec _wire] }
         foreach f $record_fields {
             lassign $f name num idx off w big smp
             if {[catch {dict exists $rec $name} ok] || !$ok} { return {} }
+            if {[dict exists $rec _positions $name]} { lassign [dict get $rec _positions $name] off big }
             set v [dict get $rec $name]
             if {[catch {llength $v} vlen] || $vlen != $w} { return {} }
             for {set k 0} {$k < $w} {incr k} {

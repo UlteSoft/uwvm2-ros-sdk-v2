@@ -1,15 +1,17 @@
 # `boston_dynamics` / `odin` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `boston_dynamics` (`boston_dynamics`)
 - **Vendor Domain SDK / Protocol**: `Boston Dynamics bosdyn.client Spot SDK` (`Protobuf over gRPC + ROS2`, `12` DOF @ `100` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.boston_dynamics.v1` (`v327681` / profile `535878328`)
-- **Profiles**: `spot-ros1@1.1.0` (`1201739687`), `spot-ros2@0.0.0` (`3673518462`), `spot-sdk@5.0.1` (`535878328`)
-- **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`1319` registered wire types)
-- **Official API 100% Parity**: `1319` official records, `14` official constants, `599` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Profiles**: `spot-ros1@1.1.0` (`1201739687`), `spot-ros2@0.0.0` (`3673518462`), `spot-sdk@5.0.1` (`535878328`), `spot-sdk@5.2.0` (`3399640577`), `orbit-api@1.0.0` (`1837070837`)
+- **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`1371` registered wire types)
+- **Interface inventory**: `1319` official records, `14` official constants, `866` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=19 nv=18 nu=12`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `bosdyn.api.PointCloud.data` (fields: `x` (`f32`), `y` (`f32`), `z` (`f32`))

@@ -1,4 +1,43 @@
 #include <uwrosv2/hello_robot/robot.h>
+size_t wros_plat_recode_observation(const uint8_t *src, size_t n, uint8_t *dst, size_t cap, int32_t reading, uint64_t bits) {
+    uwrosv2_hello_robot_observation_t rec;
+    if (!dst || cap < n || !uwrosv2_hello_robot_observation_decode(src, n, &rec)) return 0;
+    switch (reading) {
+    case -1: break;
+    case 0: { /* ax */
+        if (bits > 4294967295ULL) return 0;
+        uint32_t value = (uint32_t)bits;
+        memcpy(&rec.ax, &value, sizeof value);
+        break;
+    }
+    case 1: { /* az */
+        if (bits > 4294967295ULL) return 0;
+        uint32_t value = (uint32_t)bits;
+        memcpy(&rec.az, &value, sizeof value);
+        break;
+    }
+    case 2: { /* a0 */
+        if (bits > 65535ULL) return 0;
+        uint16_t value = (uint16_t)bits;
+        memcpy(&rec.a0, &value, sizeof value);
+        break;
+    }
+    case 3: { /* single_tap_count */
+        if (bits > 4294967295ULL) return 0;
+        uint32_t value = (uint32_t)bits;
+        memcpy(&rec.single_tap_count, &value, sizeof value);
+        break;
+    }
+    case 4: { /* timestamp */
+        if (bits > 4294967295ULL) return 0;
+        uint32_t value = (uint32_t)bits;
+        memcpy(&rec.timestamp, &value, sizeof value);
+        break;
+    }
+    default: return 0;
+    }
+    return uwrosv2_hello_robot_observation_encode(&rec, dst, cap);
+}
 static const uint8_t wros_plat_sample[] = {
     0x00, 0x00, 0x00, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x18, 0x41,
     0x88, 0xff, 0x00, 0x00, 0x00, 0x00, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00,
@@ -419,4 +458,29 @@ int32_t wros_plat_verify_domain_workflow(void) {
     if (!uwrosv2_hello_robot_stretch_robot_telemetry_decode(reasm + 24u, 24u, &dec_t)) return 0;
     if (!wros_plat_verify_mujoco_protocol()) return 0;
     return 1;
+}
+
+uint32_t wros_plat_encode_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_hello_robot_encode(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_decode_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_hello_robot_decode(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_feedback_submit_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_hello_robot_feedback_submit(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_feedback_take_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_hello_robot_feedback_take(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_command_submit_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_hello_robot_command_submit(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_command_result_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_hello_robot_command_result(key, memory, req, size, output, capacity, written);
 }

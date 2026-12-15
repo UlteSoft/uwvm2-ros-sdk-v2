@@ -80,21 +80,25 @@
 
 @interface UWRRos2LifecycleNodeClientCpp : UWRObject
 + (uint32_t)triggerLifecycleTransitionDefault:(uint64_t)capability;
++ (uint32_t)triggerLifecycleTransition:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRRos2QosPublisherClientCpp : UWRObject
 + (uint32_t)publishWithQosProfileDefault:(uint64_t)capability;
++ (uint32_t)publishWithQosProfile:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRRos2ActionServiceClientCpp : UWRObject
 + (uint32_t)sendGoalOrCancelActionDefault:(uint64_t)capability;
++ (uint32_t)sendGoalOrCancelAction:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRRos2ExecutorTelemetryClientCpp : UWRObject
 + (uint32_t)readDurationAndQosMetricsDefault:(uint64_t)capability;
++ (uint32_t)readDurationAndQosMetrics:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -114,6 +118,20 @@
     uwrosv2::ros2::Ros2LifecycleTransitionCmd cmd = uwrosv2::ros2::Ros2LifecycleTransitionCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.trigger_lifecycle_transition(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)triggerLifecycleTransition:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::ros2::RobotClient c(0u, capability);
+    uwrosv2::ros2::Ros2LifecycleTransitionCmd cmd = uwrosv2::ros2::Ros2LifecycleTransitionCmd::sample();
+    cmd.transition_id = f5[0];
+    cmd.target_state_id = f5[1];
+    cmd.intra_process_bit = f5[2];
+    cmd.executor_threads = f5[3];
+    cmd.liveliness_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::ros2::Ros2LifecycleTransitionCmd s = uwrosv2::ros2::Ros2LifecycleTransitionCmd::sample();
@@ -135,6 +153,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.publish_with_qos_profile(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)publishWithQosProfile:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::ros2::RobotClient c(0u, capability);
+    uwrosv2::ros2::Ros2QosPublishCmd cmd = uwrosv2::ros2::Ros2QosPublishCmd::sample();
+    cmd.reliability_code = f5[0];
+    cmd.durability_code = f5[1];
+    cmd.history_depth = f5[2];
+    cmd.deadline_ms = f5[3];
+    cmd.duration_sec = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::ros2::Ros2QosPublishCmd s = uwrosv2::ros2::Ros2QosPublishCmd::sample();
     uwrosv2::ros2::Ros2QosPublishCmd d;
@@ -155,6 +187,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_goal_or_cancel_action(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendGoalOrCancelAction:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::ros2::RobotClient c(0u, capability);
+    uwrosv2::ros2::Ros2ActionGoalCmd cmd = uwrosv2::ros2::Ros2ActionGoalCmd::sample();
+    cmd.goal_op_code = f5[0];
+    cmd.uuid_tag_hi = f5[1];
+    cmd.feedback_rate_hz = f5[2];
+    cmd.timeout_ms = f5[3];
+    cmd.cancel_all_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::ros2::Ros2ActionGoalCmd s = uwrosv2::ros2::Ros2ActionGoalCmd::sample();
     uwrosv2::ros2::Ros2ActionGoalCmd d;
@@ -174,6 +220,20 @@
     uwrosv2::ros2::Ros2ExecutorTelemetry cmd = uwrosv2::ros2::Ros2ExecutorTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.read_duration_and_qos_metrics(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)readDurationAndQosMetrics:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::ros2::RobotClient c(0u, capability);
+    uwrosv2::ros2::Ros2ExecutorTelemetry cmd = uwrosv2::ros2::Ros2ExecutorTelemetry::sample();
+    cmd.lifecycle_state_id = f5[0];
+    cmd.dur_sec = f5[1];
+    cmd.dur_subsec_us = f5[2];
+    cmd.qos_deadline_missed = f5[3];
+    cmd.executor_jitter_us = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::ros2::Ros2ExecutorTelemetry s = uwrosv2::ros2::Ros2ExecutorTelemetry::sample();

@@ -111,21 +111,25 @@
 
 @interface UWRWalkerGaitLifecycleClient : UWRObject
 + (uint32_t)switchWalkerGaitModeDefault:(uint64_t)capability;
++ (uint32_t)switchWalkerGaitMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRWalkerLimbMotionClient : UWRObject
 + (uint32_t)publishLimbJointTargetDefault:(uint64_t)capability;
++ (uint32_t)publishLimbJointTarget:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRWalkerHandGraspClient : UWRObject
 + (uint32_t)executeGraspCandidateDefault:(uint64_t)capability;
++ (uint32_t)executeGraspCandidate:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRWalkerHumanoidTelemetryClient : UWRObject
 + (uint32_t)decodeWalkerTelemetryDefault:(uint64_t)capability;
++ (uint32_t)decodeWalkerTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -149,6 +153,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ubtech_walker_gait_lifecycle_client_switch_walker_gait_mode(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)switchWalkerGaitMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ubtech_client_t c = uwrosv2_ubtech_client_init(0u, capability);
+    uwrosv2_ubtech_walker_gait_lifecycle_client_t sub = uwrosv2_ubtech_walker_gait_lifecycle_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ubtech_walker_gait_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ubtech_walker_gait_lifecycle_client_switch_walker_gait_mode(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_ubtech_walker_gait_mode_cmd_t s = uwrosv2_ubtech_walker_gait_mode_cmd_sample(); uwrosv2_ubtech_walker_gait_mode_cmd_t d;
     uint8_t w[24];
@@ -167,6 +180,15 @@
     uwrosv2_ubtech_walker_limb_joint_cmd_t rec = uwrosv2_ubtech_walker_limb_joint_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ubtech_walker_limb_motion_client_publish_limb_joint_target(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)publishLimbJointTarget:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ubtech_client_t c = uwrosv2_ubtech_client_init(0u, capability);
+    uwrosv2_ubtech_walker_limb_motion_client_t sub = uwrosv2_ubtech_walker_limb_motion_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ubtech_walker_limb_joint_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ubtech_walker_limb_motion_client_publish_limb_joint_target(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_ubtech_walker_limb_joint_cmd_t s = uwrosv2_ubtech_walker_limb_joint_cmd_sample(); uwrosv2_ubtech_walker_limb_joint_cmd_t d;
@@ -187,6 +209,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ubtech_walker_hand_grasp_client_execute_grasp_candidate(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)executeGraspCandidate:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ubtech_client_t c = uwrosv2_ubtech_client_init(0u, capability);
+    uwrosv2_ubtech_walker_hand_grasp_client_t sub = uwrosv2_ubtech_walker_hand_grasp_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ubtech_walker_hand_grasp_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ubtech_walker_hand_grasp_client_execute_grasp_candidate(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_ubtech_walker_hand_grasp_cmd_t s = uwrosv2_ubtech_walker_hand_grasp_cmd_sample(); uwrosv2_ubtech_walker_hand_grasp_cmd_t d;
     uint8_t w[24];
@@ -205,6 +236,15 @@
     uwrosv2_ubtech_walker_humanoid_telemetry_t rec = uwrosv2_ubtech_walker_humanoid_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ubtech_walker_humanoid_telemetry_client_decode_walker_telemetry(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeWalkerTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ubtech_client_t c = uwrosv2_ubtech_client_init(0u, capability);
+    uwrosv2_ubtech_walker_humanoid_telemetry_client_t sub = uwrosv2_ubtech_walker_humanoid_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ubtech_walker_humanoid_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ubtech_walker_humanoid_telemetry_client_decode_walker_telemetry(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_ubtech_walker_humanoid_telemetry_t s = uwrosv2_ubtech_walker_humanoid_telemetry_sample(); uwrosv2_ubtech_walker_humanoid_telemetry_t d;

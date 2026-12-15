@@ -12,7 +12,7 @@ void _start(void) {
     if ([UWRRobotRos2 verifyObservationRoundTrip] != 1) __builtin_trap();
     if ([UWRRobotRos2 verifyDriverEnvelope] != 1) __builtin_trap();
     if ([UWRRobotRos2 verifyWireRoundTrip] != 1) __builtin_trap();
-    if ([UWRRobotRos2 wireTypeCount] != 1u || [UWRRobotRos2 officialRecordCount] != 16u || [UWRRobotRos2 routeCount] != 6u) __builtin_trap();
+    if ([UWRRobotRos2 wireTypeCount] != 6u || [UWRRobotRos2 officialRecordCount] != 21u || [UWRRobotRos2 routeCount] != 17u) __builtin_trap();
     if ([UWRRobotRos2 hasOfficialRecord:"builtin_interfaces/Duration"] != 1) __builtin_trap();
     if ([UWRRobotRos2 hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
     if ([UWRMujocoRos2 hasNativeMethod:"rclcpp::Node::create_publisher"] != 1 || [UWRMujocoRos2 hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();

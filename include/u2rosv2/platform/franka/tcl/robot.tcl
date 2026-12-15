@@ -502,12 +502,13 @@ namespace eval ::uwrosv2_robot {
         variable record_fields
         set n [llength $data]
         if {$n == 0} { return {} }
-        set rec [dict create]
+        set rec [dict create _wire $data]
         foreach f $record_fields {
             lassign $f name num idx off w big smp
-            set v [::uwrosv2_obs::project_bytes $data $n 1 $num $idx]
+            set v [::uwrosv2_obs::project_bytes $data $n 1 $num $idx loc]
             if {[llength $v] == 0} { return {} }
             dict set rec $name $v
+            dict set rec _positions $name $loc
         }
         return $rec
     }
@@ -515,9 +516,11 @@ namespace eval ::uwrosv2_robot {
     proc encode_observation {rec} {
         variable sample_frame; variable record_fields
         set out $sample_frame
+        if {[dict exists $rec _wire]} { set out [dict get $rec _wire] }
         foreach f $record_fields {
             lassign $f name num idx off w big smp
             if {[catch {dict exists $rec $name} ok] || !$ok} { return {} }
+            if {[dict exists $rec _positions $name]} { lassign [dict get $rec _positions $name] off big }
             set v [dict get $rec $name]
             if {[catch {llength $v} vlen] || $vlen != $w} { return {} }
             for {set k 0} {$k < $w} {incr k} {

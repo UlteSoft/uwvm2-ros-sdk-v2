@@ -169,7 +169,7 @@ fn word(b: []const u8, w: usize, big_e: bool) u64 {
 fn obsValidUtf8(s: []const u8, forbid_nul: bool) bool {
     var i: usize = 0;
     while (i + 8 <= s.len) {
-        const w = @as(*align(1) const u64, @ptrCast(s[i..][0..8])).*;
+        const w = @as(*align(1) const u64, @ptrCast(s[i..][0..8])).*; 
         if ((w & 0x8080808080808080) != 0) break;
         if (forbid_nul and ((~(w +% 0x7f7f7f7f7f7f7f7f) & 0x8080808080808080) != 0)) return false;
         i += 8;
@@ -199,7 +199,7 @@ fn obsValidUtf8(s: []const u8, forbid_nul: bool) bool {
     return true;
 }
 
-fn projectBatch(data: []const u8, fmt: u8, reqs: []const [2]usize, results: []u64) bool {
+fn projectBatch(data: []const u8, fmt: u8, reqs: []const [2]usize, results: []u64, positions: ?[]usize) bool {
     if (results.len < reqs.len) return false;
     const cdr = (fmt == 1) or (fmt == 3 and data.len != 32);
     var big_e = (fmt == 2);
@@ -275,6 +275,7 @@ fn projectBatch(data: []const u8, fmt: u8, reqs: []const [2]usize, results: []u6
         for (reqs, 0..) |req, q| {
             if (req[0] == j and req[1] < count) {
                 results[q] = word(elems[req[1] * f.w .. req[1] * f.w + f.w], f.w, big_e);
+                if (positions) |pos| pos[q] = prefix + off - elems.len + req[1] * f.w;
                 found_total += 1;
             }
         }
@@ -288,11 +289,14 @@ fn projectBatch(data: []const u8, fmt: u8, reqs: []const [2]usize, results: []u6
 fn project(data: []const u8, fmt: u8, wanted: usize, index: usize) ?u64 {
     var res = [_]u64{0};
     const reqs = [_][2]usize{.{ wanted, index }};
-    if (!projectBatch(data, fmt, &reqs, &res)) return null;
+    if (!projectBatch(data, fmt, &reqs, &res, null)) return null;
     return res[0];
 }
 
 pub const ObservationRecord = struct {
+    wire: [2048]u8 = @splat(0),
+    positions: [4]usize = @splat(0),
+    wire_len: usize = 0,
     bumper: u8,
     left_encoder: i32,
     right_encoder: i32,
@@ -310,8 +314,13 @@ pub const ObservationRecord = struct {
     pub fn decode(data: []const u8) ?ObservationRecord {
         const reqs = [_][2]usize{ .{ 4, 0 }, .{ 11, 0 }, .{ 12, 0 }, .{ 13, 0 } };
         var bits: [4]u64 = undefined;
-        if (!projectBatch(data, 0, &reqs, &bits)) return null;
+        var positions: [4]usize = undefined;
+        var wire: [2048]u8 = @splat(0);
+        if (data.len > wire.len) return null;
+        @memcpy(wire[0..data.len], data);
+        if (!projectBatch(data, 0, &reqs, &bits, &positions)) return null;
         return .{
+            .wire = wire, .positions = positions, .wire_len = data.len,
             .bumper = @as(u8, @truncate(bits[0])),
             .left_encoder = @as(i32, @bitCast(@as(u32, @truncate(bits[1])))),
             .right_encoder = @as(i32, @bitCast(@as(u32, @truncate(bits[2])))),
@@ -320,13 +329,23 @@ pub const ObservationRecord = struct {
     }
 
     pub fn encode(self: ObservationRecord, out: []u8) ?usize {
-        if (out.len < sample_frame.len) return null;
-        @memcpy(out[0..sample_frame.len], &sample_frame);
-        out[21] = self.bumper;
-        std.mem.writeInt(i32, out[37..41], self.left_encoder, .little);
-        std.mem.writeInt(i32, out[41..45], self.right_encoder, .little);
-        std.mem.writeInt(u32, out[45..49], @bitCast(self.battery), .little);
-        return sample_frame.len;
+        if (self.wire_len > self.wire.len) return null;
+        const frame: []const u8 = if (self.wire_len == 0) &sample_frame else self.wire[0..self.wire_len];
+        if (out.len < frame.len) return null;
+        @memcpy(out[0..frame.len], frame);
+        const at0: usize = if (self.wire_len == 0) 21 else self.positions[0];
+        if (at0 > frame.len or 1 > frame.len - at0) return null;
+        out[at0] = self.bumper;
+        const at1: usize = if (self.wire_len == 0) 37 else self.positions[1];
+        if (at1 > frame.len or 4 > frame.len - at1) return null;
+        std.mem.writeInt(i32, out[at1..][0..4], self.left_encoder, .little);
+        const at2: usize = if (self.wire_len == 0) 41 else self.positions[2];
+        if (at2 > frame.len or 4 > frame.len - at2) return null;
+        std.mem.writeInt(i32, out[at2..][0..4], self.right_encoder, .little);
+        const at3: usize = if (self.wire_len == 0) 45 else self.positions[3];
+        if (at3 > frame.len or 4 > frame.len - at3) return null;
+        std.mem.writeInt(u32, out[at3..][0..4], @bitCast(self.battery), .little);
+        return frame.len;
     }
 };
 
@@ -345,6 +364,11 @@ pub const DriverEnvelope = struct {
         const seq = std.mem.readInt(u64, frame[0..8], .little);
         return .{ .seq = seq, .payload = frame[8..] };
     }
+};
+
+pub const IoResult = struct {
+    status: u32,
+    written: usize,
 };
 
 pub const RobotClient = struct {
@@ -369,6 +393,7 @@ pub const RobotClient = struct {
         const sp: u64 = @intFromPtr(if (src.len == 0) &dummy[0] else &src[0]);
         const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
         const sel: u64 = @as(u64, type_id) | (if (big_endian) big_endian_cdr_flag else 0);
+        if (self.memory_index != 0) return error.HostError;
         const st = ext.encode(sel, self.memory_index, sp, src.len, dp, dst.len, @intFromPtr(&written));
         if (st != 0) return error.HostError;
         return @intCast(written);
@@ -380,49 +405,86 @@ pub const RobotClient = struct {
         const sp: u64 = @intFromPtr(if (src.len == 0) &dummy[0] else &src[0]);
         const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
         const sel: u64 = @as(u64, type_id) | (if (rmw_buffer) rmw_buffer_flag else 0);
+        if (self.memory_index != 0) return error.HostError;
         const st = ext.decode(sel, self.memory_index, sp, src.len, dp, dst.len, @intFromPtr(&written));
         if (st != 0) return error.HostError;
         return @intCast(written);
     }
 
-    pub fn feedbackSubmit(self: RobotClient, req: []const u8, dst: []u8) !usize {
+    pub fn feedbackSubmitIo(self: RobotClient, req: []const u8, dst: []u8) IoResult {
         var dummy = [_]u8{0};
         var written: u64 = 0;
         const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
         const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+        if (self.memory_index != 0) return .{ .status = 22, .written = 0 };
         const st = ext.feedbackSubmit(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
-        if (st != 0) return error.HostError;
-        return @intCast(written);
+        return .{ .status = st, .written = @intCast(written) };
+    }
+
+    pub fn feedbackSubmit(self: RobotClient, req: []const u8, dst: []u8) !usize {
+        const r = self.feedbackSubmitIo(req, dst);
+        if (r.status != 0) return error.HostError;
+        return r.written;
+    }
+
+    pub fn feedbackTakeIo(self: RobotClient, req: []const u8, dst: []u8) IoResult {
+        var dummy = [_]u8{0};
+        var written: u64 = 0;
+        const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
+        const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
+        if (self.memory_index != 0) return .{ .status = 22, .written = 0 };
+        const st = ext.feedbackTake(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
+        return .{ .status = st, .written = @intCast(written) };
     }
 
     pub fn feedbackTake(self: RobotClient, req: []const u8, dst: []u8) !usize {
+        const r = self.feedbackTakeIo(req, dst);
+        if (r.status != 0) return error.HostError;
+        return r.written;
+    }
+
+    pub fn commandSubmitIo(self: RobotClient, req: []const u8, dst: []u8) IoResult {
         var dummy = [_]u8{0};
         var written: u64 = 0;
         const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
         const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
-        const st = ext.feedbackTake(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
-        if (st != 0) return error.HostError;
-        return @intCast(written);
+        if (self.memory_index != 0) return .{ .status = 22, .written = 0 };
+        const st = ext.commandSubmit(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
+        return .{ .status = st, .written = @intCast(written) };
     }
 
     pub fn commandSubmit(self: RobotClient, req: []const u8, dst: []u8) !usize {
+        const r = self.commandSubmitIo(req, dst);
+        if (r.status != 0) return error.HostError;
+        return r.written;
+    }
+
+    pub fn commandResultIo(self: RobotClient, req: []const u8, dst: []u8) IoResult {
         var dummy = [_]u8{0};
         var written: u64 = 0;
         const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
         const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
-        const st = ext.commandSubmit(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
-        if (st != 0) return error.HostError;
-        return @intCast(written);
+        if (self.memory_index != 0) return .{ .status = 22, .written = 0 };
+        const st = ext.commandResult(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
+        return .{ .status = st, .written = @intCast(written) };
     }
 
     pub fn commandResult(self: RobotClient, req: []const u8, dst: []u8) !usize {
-        var dummy = [_]u8{0};
-        var written: u64 = 0;
-        const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
-        const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
-        const st = ext.commandResult(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));
-        if (st != 0) return error.HostError;
-        return @intCast(written);
+        const r = self.commandResultIo(req, dst);
+        if (r.status != 0) return error.HostError;
+        return r.written;
+    }
+
+    pub fn submitCommandSeqIo(self: RobotClient, seq: u64, payload: []const u8, dst: []u8) IoResult {
+        var env: [520]u8 = undefined;
+        const n = DriverEnvelope.encodeCommand(seq, payload, &env) orelse return .{ .status = 22, .written = 0 };
+        return self.commandSubmitIo(env[0..n], dst);
+    }
+
+    pub fn submitFeedbackSeqIo(self: RobotClient, seq: u64, payload: []const u8, dst: []u8) IoResult {
+        var env: [520]u8 = undefined;
+        const n = DriverEnvelope.encodeCommand(seq, payload, &env) orelse return .{ .status = 22, .written = 0 };
+        return self.feedbackSubmitIo(env[0..n], dst);
     }
 
     pub fn submitCommandSeq(self: RobotClient, seq: u64, payload: []const u8, dst: []u8) !usize {
@@ -438,7 +500,7 @@ pub const RobotClient = struct {
     }
 
     pub fn encodeObservationWire(self: RobotClient, rec: ObservationRecord, type_id: u32, big_endian: bool, dst: []u8) !usize {
-        var raw: [sample_frame.len]u8 = undefined;
+        var raw: [2048]u8 = undefined;
         const n = rec.encode(&raw) orelse return error.InvalidInput;
         return self.encodeWire(type_id, big_endian, raw[0..n], dst);
     }
@@ -720,6 +782,13 @@ pub const DynamixelTorqueModeClient = struct {
     pub fn init(client: RobotClient) DynamixelTorqueModeClient {
         return .{ .client = client, .next_seq = 1 };
     }
+    pub fn setOperatingModeAndTorqueIo(self: *DynamixelTorqueModeClient, cmd: DynamixelOperatingModeCmd, dst: []u8) IoResult {
+        var wire: [24]u8 = undefined;
+        _ = cmd.encode(&wire) orelse return .{ .status = 22, .written = 0 };
+        const seq = self.next_seq;
+        self.next_seq += 1;
+        return self.client.submitCommandSeqIo(seq, &wire, dst);
+    }
     pub fn setOperatingModeAndTorque(self: *DynamixelTorqueModeClient, cmd: DynamixelOperatingModeCmd, dst: []u8) !usize {
         var wire: [24]u8 = undefined;
         _ = cmd.encode(&wire) orelse return error.InvalidInput;
@@ -735,6 +804,13 @@ pub const DynamixelSyncWriteClient = struct {
 
     pub fn init(client: RobotClient) DynamixelSyncWriteClient {
         return .{ .client = client, .next_seq = 1 };
+    }
+    pub fn groupSyncWriteGoalPositionsIo(self: *DynamixelSyncWriteClient, cmd: DynamixelSyncGoalCmd, dst: []u8) IoResult {
+        var wire: [24]u8 = undefined;
+        _ = cmd.encode(&wire) orelse return .{ .status = 22, .written = 0 };
+        const seq = self.next_seq;
+        self.next_seq += 1;
+        return self.client.submitCommandSeqIo(seq, &wire, dst);
     }
     pub fn groupSyncWriteGoalPositions(self: *DynamixelSyncWriteClient, cmd: DynamixelSyncGoalCmd, dst: []u8) !usize {
         var wire: [24]u8 = undefined;
@@ -752,6 +828,13 @@ pub const DynamixelControlTableClient = struct {
     pub fn init(client: RobotClient) DynamixelControlTableClient {
         return .{ .client = client, .next_seq = 1 };
     }
+    pub fn writeControlTableRegisterIo(self: *DynamixelControlTableClient, cmd: DynamixelRegisterIoCmd, dst: []u8) IoResult {
+        var wire: [24]u8 = undefined;
+        _ = cmd.encode(&wire) orelse return .{ .status = 22, .written = 0 };
+        const seq = self.next_seq;
+        self.next_seq += 1;
+        return self.client.submitCommandSeqIo(seq, &wire, dst);
+    }
     pub fn writeControlTableRegister(self: *DynamixelControlTableClient, cmd: DynamixelRegisterIoCmd, dst: []u8) !usize {
         var wire: [24]u8 = undefined;
         _ = cmd.encode(&wire) orelse return error.InvalidInput;
@@ -767,6 +850,13 @@ pub const DynamixelBusTelemetryClient = struct {
 
     pub fn init(client: RobotClient) DynamixelBusTelemetryClient {
         return .{ .client = client, .next_seq = 1 };
+    }
+    pub fn decodeTurtleBot3SensorStateIo(self: *DynamixelBusTelemetryClient, cmd: DynamixelBusTelemetry, dst: []u8) IoResult {
+        var wire: [24]u8 = undefined;
+        _ = cmd.encode(&wire) orelse return .{ .status = 22, .written = 0 };
+        const seq = self.next_seq;
+        self.next_seq += 1;
+        return self.client.submitFeedbackSeqIo(seq, &wire, dst);
     }
     pub fn decodeTurtleBot3SensorState(self: *DynamixelBusTelemetryClient, cmd: DynamixelBusTelemetry, dst: []u8) !usize {
         var wire: [24]u8 = undefined;

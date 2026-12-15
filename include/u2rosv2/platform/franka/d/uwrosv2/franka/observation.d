@@ -42,7 +42,7 @@ private immutable Field[5] LAYOUT = [Field(8, 2, 0), Field(8, 2, 0), Field(8, 2,
     }
     return true;
 }
-@nogc nothrow pure bool project(scope const(ubyte)[] data, uint fmt, size_t wanted, size_t index, ref ulong res_out) {
+@nogc nothrow pure bool project(scope const(ubyte)[] data, uint fmt, size_t wanted, size_t index, ref ulong res_out, scope size_t* position = null) {
     immutable bool cdr = (fmt == 1) || (fmt == 3 && data.length != 32);
     bool big = (fmt == 2);
     size_t prefix = 0, tail = 0;
@@ -96,7 +96,7 @@ private immutable Field[5] LAYOUT = [Field(8, 2, 0), Field(8, 2, 0), Field(8, 2,
         auto elems = body[off .. off + count * f.w]; off += count * f.w;
         if (f.k == 2) { if (f.w != 4) return false; ulong sc = word(elems[0 .. 4], 4, big); if (sc > 0x7fffffffUL) return false; saved = cast(size_t)sc; }
         else if (f.k == 1) { foreach (b; elems) if (b > 1) return false; }
-        if (j == wanted && index < count) { val = word(elems[index * f.w .. (index + 1) * f.w], f.w, big); found = true; }
+        if (j == wanted && index < count) { val = word(elems[index * f.w .. (index + 1) * f.w], f.w, big); found = true; if (position !is null) *position = prefix + off - elems.length + index * f.w; }
     }
     size_t left = body.length - off;
     if (!found || left != tail || (tail != 0 && tail != ((0 - off) & 3))) return false;
@@ -111,33 +111,33 @@ immutable ubyte[84] SAMPLE_FRAME = [
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xb0, 0xbf, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0xc0, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xd0, 0xbf
 ];
-@nogc nothrow pure bool read_position(scope const(ubyte)[] data, size_t index, ref double out_val) {
+@nogc nothrow pure bool read_position(scope const(ubyte)[] data, size_t index, ref double out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 1, 0, index, bits)) return false;
+    if (!project(data, 1, 0, index, bits, position)) return false;
     out_val = *cast(double*)&bits;
     return true;
 }
-@nogc nothrow pure bool read_desired_position(scope const(ubyte)[] data, size_t index, ref double out_val) {
+@nogc nothrow pure bool read_desired_position(scope const(ubyte)[] data, size_t index, ref double out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 1, 1, index, bits)) return false;
+    if (!project(data, 1, 1, index, bits, position)) return false;
     out_val = *cast(double*)&bits;
     return true;
 }
-@nogc nothrow pure bool read_commanded_position(scope const(ubyte)[] data, size_t index, ref double out_val) {
+@nogc nothrow pure bool read_commanded_position(scope const(ubyte)[] data, size_t index, ref double out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 1, 2, index, bits)) return false;
+    if (!project(data, 1, 2, index, bits, position)) return false;
     out_val = *cast(double*)&bits;
     return true;
 }
-@nogc nothrow pure bool read_commanded_velocity(scope const(ubyte)[] data, size_t index, ref double out_val) {
+@nogc nothrow pure bool read_commanded_velocity(scope const(ubyte)[] data, size_t index, ref double out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 1, 3, index, bits)) return false;
+    if (!project(data, 1, 3, index, bits, position)) return false;
     out_val = *cast(double*)&bits;
     return true;
 }
-@nogc nothrow pure bool read_commanded_acceleration(scope const(ubyte)[] data, size_t index, ref double out_val) {
+@nogc nothrow pure bool read_commanded_acceleration(scope const(ubyte)[] data, size_t index, ref double out_val, scope size_t* position = null) {
     ulong bits = 0;
-    if (!project(data, 1, 4, index, bits)) return false;
+    if (!project(data, 1, 4, index, bits, position)) return false;
     out_val = *cast(double*)&bits;
     return true;
 }

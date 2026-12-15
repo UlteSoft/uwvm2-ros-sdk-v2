@@ -83,21 +83,25 @@
 
 @interface UWRXArmMotionStateClientCpp : UWRObject
 + (uint32_t)enableAndConfigureModeDefault:(uint64_t)capability;
++ (uint32_t)enableAndConfigureMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRXArmServoMotionClientCpp : UWRObject
 + (uint32_t)sendServoJointSetpointDefault:(uint64_t)capability;
++ (uint32_t)sendServoJointSetpoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRXArmGripperCioClientCpp : UWRObject
 + (uint32_t)controlGripperAndGpioDefault:(uint64_t)capability;
++ (uint32_t)controlGripperAndGpio:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRXArmRealtimeTelemetryClientCpp : UWRObject
 + (uint32_t)decodeIoAndErrorStateDefault:(uint64_t)capability;
++ (uint32_t)decodeIoAndErrorState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -117,6 +121,20 @@
     uwrosv2::ufactory::XArmAxisStateModeCmd cmd = uwrosv2::ufactory::XArmAxisStateModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.enable_and_configure_mode(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)enableAndConfigureMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::ufactory::RobotClient c(0u, capability);
+    uwrosv2::ufactory::XArmAxisStateModeCmd cmd = uwrosv2::ufactory::XArmAxisStateModeCmd::sample();
+    cmd.motion_enable_bit = f5[0];
+    cmd.ctrl_mode_code = f5[1];
+    cmd.robot_state_req = f5[2];
+    cmd.clean_error_bit = f5[3];
+    cmd.axis_dof_cnt = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::ufactory::XArmAxisStateModeCmd s = uwrosv2::ufactory::XArmAxisStateModeCmd::sample();
@@ -138,6 +156,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_servo_joint_setpoint(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendServoJointSetpoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::ufactory::RobotClient c(0u, capability);
+    uwrosv2::ufactory::XArmServoJointCmd cmd = uwrosv2::ufactory::XArmServoJointCmd::sample();
+    cmd.servo_stream_bit = f5[0];
+    cmd.axis_index = f5[1];
+    cmd.angle_mdeg = f5[2];
+    cmd.speed_mdeg_s = f5[3];
+    cmd.acc_mdeg_s2 = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::ufactory::XArmServoJointCmd s = uwrosv2::ufactory::XArmServoJointCmd::sample();
     uwrosv2::ufactory::XArmServoJointCmd d;
@@ -158,6 +190,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.control_gripper_and_gpio(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)controlGripperAndGpio:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::ufactory::RobotClient c(0u, capability);
+    uwrosv2::ufactory::XArmGripperIoCmd cmd = uwrosv2::ufactory::XArmGripperIoCmd::sample();
+    cmd.gripper_enable_bit = f5[0];
+    cmd.gripper_pos_ticks = f5[1];
+    cmd.gripper_speed_ticks = f5[2];
+    cmd.tgpio_do_mask = f5[3];
+    cmd.cgpio_do_mask = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::ufactory::XArmGripperIoCmd s = uwrosv2::ufactory::XArmGripperIoCmd::sample();
     uwrosv2::ufactory::XArmGripperIoCmd d;
@@ -177,6 +223,20 @@
     uwrosv2::ufactory::XArmRealtimeTelemetry cmd = uwrosv2::ufactory::XArmRealtimeTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_io_and_error_state(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeIoAndErrorState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::ufactory::RobotClient c(0u, capability);
+    uwrosv2::ufactory::XArmRealtimeTelemetry cmd = uwrosv2::ufactory::XArmRealtimeTelemetry::sample();
+    cmd.err_code = f5[0];
+    cmd.warn_code = f5[1];
+    cmd.digital_io_word = f5[2];
+    cmd.meas_q_mdeg = f5[3];
+    cmd.collision_sens = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::ufactory::XArmRealtimeTelemetry s = uwrosv2::ufactory::XArmRealtimeTelemetry::sample();

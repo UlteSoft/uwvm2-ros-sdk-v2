@@ -39,6 +39,7 @@ def render_c_import_bridge(contract) -> str:
         elif name == "capability.open":
             lines += [
                 "uint32_t uwrosv2_rec_capability_open(uint32_t memory, const void *alias_ptr, uint64_t alias_len, uint64_t *out_cap) {",
+                "    if (memory || (!alias_ptr && alias_len)) return 22u;",
                 "    uint8_t d1 = 0u;",
                 "    uint64_t cap_out = 0u;",
                 "    const void *ap = (alias_ptr && alias_len > 0u) ? alias_ptr : (alias_ptr ? alias_ptr : (const void *)&d1);",
@@ -49,6 +50,7 @@ def render_c_import_bridge(contract) -> str:
         elif len(params) == 7:
             lines += [
                 f"uint32_t uwrosv2_rec_{s}(uint64_t cap, uint32_t memory, const void *req, uint64_t req_len, void *out, uint64_t out_cap, uint64_t *written) {{",
+                "    if (memory || (!req && req_len) || (!out && out_cap)) return 22u;",
                 "    uint8_t d1 = 0u, d2 = 0u;",
                 "    uint64_t w = 0u;",
                 "    const void *rp = (req && req_len > 0u) ? req : (req ? req : (const void *)&d1);",
@@ -475,7 +477,7 @@ def render_native_frontends(contract):
         s = sym(row["name"])
         ps = ", ".join(f"_ a{i}: UInt{p['type'][1:]}" for i, p in enumerate(row["parameters"]))
         sw += [
-            f'@_silgen_name("uwrosv2_c_{s}")',
+            f'@_extern(c, "uwrosv2_c_{s}")',
             f"public func wr_{s}({ps}) -> UInt32",
         ]
     sw.append("")

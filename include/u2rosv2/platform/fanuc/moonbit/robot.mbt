@@ -549,6 +549,13 @@ pub fn FanucRmiControllerClient::initialize_rmi_and_start_stream(self : FanucRmi
     }
   }
 }
+pub fn FanucRmiControllerClient::initialize_rmi_and_start_stream_submit(self : FanucRmiControllerClient, cmd : FanucRmiModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.initialize_rmi_and_start_stream(cmd) {
+    None => (22, [])
+    Some(req) => transport("fanuc.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct FanucStreamMotionClient {
   mut next_seq : UInt64
@@ -562,6 +569,13 @@ pub fn FanucStreamMotionClient::send_stream_joint_command(self : FanucStreamMoti
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn FanucStreamMotionClient::send_stream_joint_command_submit(self : FanucStreamMotionClient, cmd : FanucStreamJointCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_stream_joint_command(cmd) {
+    None => (22, [])
+    Some(req) => transport("fanuc.command.submit", capability, memory_index, req)
   }
 }
 
@@ -579,6 +593,13 @@ pub fn FanucToolIoRegisterClient::write_register_or_dout(self : FanucToolIoRegis
     }
   }
 }
+pub fn FanucToolIoRegisterClient::write_register_or_dout_submit(self : FanucToolIoRegisterClient, cmd : FanucToolIoRegCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.write_register_or_dout(cmd) {
+    None => (22, [])
+    Some(req) => transport("fanuc.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct FanucStreamStatusClient {
   mut next_seq : UInt64
@@ -592,6 +613,13 @@ pub fn FanucStreamStatusClient::read_force_and_stream_status(self : FanucStreamS
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn FanucStreamStatusClient::read_force_and_stream_status_submit(self : FanucStreamStatusClient, cmd : FanucStreamStatusTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.read_force_and_stream_status(cmd) {
+    None => (22, [])
+    Some(req) => transport("fanuc.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -730,3 +758,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

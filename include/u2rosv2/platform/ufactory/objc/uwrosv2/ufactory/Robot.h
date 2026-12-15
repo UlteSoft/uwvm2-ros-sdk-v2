@@ -96,21 +96,25 @@
 
 @interface UWRXArmMotionStateClient : UWRObject
 + (uint32_t)enableAndConfigureModeDefault:(uint64_t)capability;
++ (uint32_t)enableAndConfigureMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRXArmServoMotionClient : UWRObject
 + (uint32_t)sendServoJointSetpointDefault:(uint64_t)capability;
++ (uint32_t)sendServoJointSetpoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRXArmGripperCioClient : UWRObject
 + (uint32_t)controlGripperAndGpioDefault:(uint64_t)capability;
++ (uint32_t)controlGripperAndGpio:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRXArmRealtimeTelemetryClient : UWRObject
 + (uint32_t)decodeIoAndErrorStateDefault:(uint64_t)capability;
++ (uint32_t)decodeIoAndErrorState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -134,6 +138,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ufactory_x_arm_motion_state_client_enable_and_configure_mode(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)enableAndConfigureMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ufactory_client_t c = uwrosv2_ufactory_client_init(0u, capability);
+    uwrosv2_ufactory_x_arm_motion_state_client_t sub = uwrosv2_ufactory_x_arm_motion_state_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ufactory_x_arm_axis_state_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ufactory_x_arm_motion_state_client_enable_and_configure_mode(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_ufactory_x_arm_axis_state_mode_cmd_t s = uwrosv2_ufactory_x_arm_axis_state_mode_cmd_sample(); uwrosv2_ufactory_x_arm_axis_state_mode_cmd_t d;
     uint8_t w[24];
@@ -152,6 +165,15 @@
     uwrosv2_ufactory_x_arm_servo_joint_cmd_t rec = uwrosv2_ufactory_x_arm_servo_joint_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ufactory_x_arm_servo_motion_client_send_servo_joint_setpoint(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)sendServoJointSetpoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ufactory_client_t c = uwrosv2_ufactory_client_init(0u, capability);
+    uwrosv2_ufactory_x_arm_servo_motion_client_t sub = uwrosv2_ufactory_x_arm_servo_motion_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ufactory_x_arm_servo_joint_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ufactory_x_arm_servo_motion_client_send_servo_joint_setpoint(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_ufactory_x_arm_servo_joint_cmd_t s = uwrosv2_ufactory_x_arm_servo_joint_cmd_sample(); uwrosv2_ufactory_x_arm_servo_joint_cmd_t d;
@@ -172,6 +194,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ufactory_x_arm_gripper_cio_client_control_gripper_and_gpio(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)controlGripperAndGpio:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ufactory_client_t c = uwrosv2_ufactory_client_init(0u, capability);
+    uwrosv2_ufactory_x_arm_gripper_cio_client_t sub = uwrosv2_ufactory_x_arm_gripper_cio_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ufactory_x_arm_gripper_io_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ufactory_x_arm_gripper_cio_client_control_gripper_and_gpio(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_ufactory_x_arm_gripper_io_cmd_t s = uwrosv2_ufactory_x_arm_gripper_io_cmd_sample(); uwrosv2_ufactory_x_arm_gripper_io_cmd_t d;
     uint8_t w[24];
@@ -190,6 +221,15 @@
     uwrosv2_ufactory_x_arm_realtime_telemetry_t rec = uwrosv2_ufactory_x_arm_realtime_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_ufactory_x_arm_realtime_telemetry_client_decode_io_and_error_state(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeIoAndErrorState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_ufactory_client_t c = uwrosv2_ufactory_client_init(0u, capability);
+    uwrosv2_ufactory_x_arm_realtime_telemetry_client_t sub = uwrosv2_ufactory_x_arm_realtime_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_ufactory_x_arm_realtime_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_ufactory_x_arm_realtime_telemetry_client_decode_io_and_error_state(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_ufactory_x_arm_realtime_telemetry_t s = uwrosv2_ufactory_x_arm_realtime_telemetry_sample(); uwrosv2_ufactory_x_arm_realtime_telemetry_t d;

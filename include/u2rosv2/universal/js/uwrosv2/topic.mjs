@@ -48,10 +48,18 @@ const _hdv = new DataView(_h8);
  *   before a useful size is available. Inspect the delivered receipt for the operation's outcome.
  */
 export function wr_topic_acknowledge(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["topic.acknowledge"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function acknowledgeRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -102,10 +110,18 @@ export function acknowledgeRecord(cap, memory, req, dst) {
  *   before a useful size is available.
  */
 export function wr_topic_describe(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["topic.describe"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function describeRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -156,10 +172,18 @@ export function describeRecord(cap, memory, req, dst) {
  *   before a useful size is available. Inspect the delivered receipt for the operation's outcome.
  */
 export function wr_topic_open(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["topic.open"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function openRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -208,10 +232,18 @@ export function openRecord(cap, memory, req, dst) {
  *   before a useful size is available. Inspect the delivered receipt for the operation's outcome.
  */
 export function wr_topic_publish(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["topic.publish"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function publishRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -262,10 +294,18 @@ export function publishRecord(cap, memory, req, dst) {
  *   before a useful size is available. Inspect the delivered receipt for the operation's outcome.
  */
 export function wr_topic_release(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["topic.release"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function releaseRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -316,10 +356,18 @@ export function releaseRecord(cap, memory, req, dst) {
  *   release.
  */
 export function wr_topic_reserve(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["topic.reserve"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function reserveRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -365,10 +413,18 @@ export function reserveRecord(cap, memory, req, dst) {
  *   before a useful size is available.
  */
 export function wr_topic_take(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["topic.take"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function takeRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;

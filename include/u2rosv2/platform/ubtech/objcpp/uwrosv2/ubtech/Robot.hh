@@ -107,21 +107,25 @@
 
 @interface UWRWalkerGaitLifecycleClientCpp : UWRObject
 + (uint32_t)switchWalkerGaitModeDefault:(uint64_t)capability;
++ (uint32_t)switchWalkerGaitMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRWalkerLimbMotionClientCpp : UWRObject
 + (uint32_t)publishLimbJointTargetDefault:(uint64_t)capability;
++ (uint32_t)publishLimbJointTarget:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRWalkerHandGraspClientCpp : UWRObject
 + (uint32_t)executeGraspCandidateDefault:(uint64_t)capability;
++ (uint32_t)executeGraspCandidate:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRWalkerHumanoidTelemetryClientCpp : UWRObject
 + (uint32_t)decodeWalkerTelemetryDefault:(uint64_t)capability;
++ (uint32_t)decodeWalkerTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -141,6 +145,20 @@
     uwrosv2::ubtech::WalkerGaitModeCmd cmd = uwrosv2::ubtech::WalkerGaitModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.switch_walker_gait_mode(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)switchWalkerGaitMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::ubtech::RobotClient c(0u, capability);
+    uwrosv2::ubtech::WalkerGaitModeCmd cmd = uwrosv2::ubtech::WalkerGaitModeCmd::sample();
+    cmd.gait_mode_code = f5[0];
+    cmd.servo_power_bit = f5[1];
+    cmd.walk_step_hz_x10 = f5[2];
+    cmd.step_length_mm = f5[3];
+    cmd.watchdog_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::ubtech::WalkerGaitModeCmd s = uwrosv2::ubtech::WalkerGaitModeCmd::sample();
@@ -162,6 +180,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.publish_limb_joint_target(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)publishLimbJointTarget:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::ubtech::RobotClient c(0u, capability);
+    uwrosv2::ubtech::WalkerLimbJointCmd cmd = uwrosv2::ubtech::WalkerLimbJointCmd::sample();
+    cmd.limb_group_code = f5[0];
+    cmd.joint_index = f5[1];
+    cmd.pos_q_mrad = f5[2];
+    cmd.vel_dq_mrad_s = f5[3];
+    cmd.stiffness_permille = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::ubtech::WalkerLimbJointCmd s = uwrosv2::ubtech::WalkerLimbJointCmd::sample();
     uwrosv2::ubtech::WalkerLimbJointCmd d;
@@ -182,6 +214,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.execute_grasp_candidate(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)executeGraspCandidate:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::ubtech::RobotClient c(0u, capability);
+    uwrosv2::ubtech::WalkerHandGraspCmd cmd = uwrosv2::ubtech::WalkerHandGraspCmd::sample();
+    cmd.hand_side_code = f5[0];
+    cmd.candidate_score_permille = f5[1];
+    cmd.grasp_width_um = f5[2];
+    cmd.grasp_force_mn = f5[3];
+    cmd.object_class_id = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::ubtech::WalkerHandGraspCmd s = uwrosv2::ubtech::WalkerHandGraspCmd::sample();
     uwrosv2::ubtech::WalkerHandGraspCmd d;
@@ -201,6 +247,20 @@
     uwrosv2::ubtech::WalkerHumanoidTelemetry cmd = uwrosv2::ubtech::WalkerHumanoidTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_walker_telemetry(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeWalkerTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::ubtech::RobotClient c(0u, capability);
+    uwrosv2::ubtech::WalkerHumanoidTelemetry cmd = uwrosv2::ubtech::WalkerHumanoidTelemetry::sample();
+    cmd.gait_mode_code = f5[0];
+    cmd.batt_soc_pct = f5[1];
+    cmd.joint_q_mrad = f5[2];
+    cmd.servo_temp_mc = f5[3];
+    cmd.grasp_contact_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::ubtech::WalkerHumanoidTelemetry s = uwrosv2::ubtech::WalkerHumanoidTelemetry::sample();

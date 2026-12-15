@@ -44,7 +44,7 @@ pub fn main() void {
     if (ww != ws_wire.len or !std.mem.eql(u8, wbuf[0..ww], &ws_wire)) @trap();
     if (client.decodeWire(4709267, false, &ws_bad, &gbuf)) |_| @trap() else |_| {}
     if (robot.domain_dof != 12 or robot.domain_control_hz != 100 or robot.domain_enums.SPOT_LEASE_BODY != 1) @trap();
-    if (robot.wire_type_count != 1319 or robot.official_record_count != 1319 or robot.route_count != 599) @trap();
+    if (robot.wire_type_count != 1371 or robot.official_record_count != 1319 or robot.route_count != 866) @trap();
     if (robot.hasOfficialRecord("__wros_nonexistent__") or robot.hasRoute("/__wros_nonexistent__")) @trap();
     if (!robot.hasOfficialRecord("bosdyn.api.AcquireDataRequest")) @trap();
     if (!robot.hasRoute("/body_pose/feedback")) @trap();

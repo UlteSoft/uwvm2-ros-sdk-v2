@@ -284,6 +284,13 @@ pub fn PalMotionManagerClient::execute_play_motion_preset(self : PalMotionManage
     }
   }
 }
+pub fn PalMotionManagerClient::execute_play_motion_preset_submit(self : PalMotionManagerClient, cmd : PalPlayMotionModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.execute_play_motion_preset(cmd) {
+    None => (22, [])
+    Some(req) => transport("pal.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct PalWholeBodyTrajClient {
   mut next_seq : UInt64
@@ -297,6 +304,13 @@ pub fn PalWholeBodyTrajClient::send_torso_and_arm_goal(self : PalWholeBodyTrajCl
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn PalWholeBodyTrajClient::send_torso_and_arm_goal_submit(self : PalWholeBodyTrajClient, cmd : PalWholeBodyJointCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_torso_and_arm_goal(cmd) {
+    None => (22, [])
+    Some(req) => transport("pal.command.submit", capability, memory_index, req)
   }
 }
 
@@ -314,6 +328,13 @@ pub fn PalGripperTtsClient::command_gripper_and_tts(self : PalGripperTtsClient, 
     }
   }
 }
+pub fn PalGripperTtsClient::command_gripper_and_tts_submit(self : PalGripperTtsClient, cmd : PalGripperSpeechCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.command_gripper_and_tts(cmd) {
+    None => (22, [])
+    Some(req) => transport("pal.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct PalDiagnosticsClient {
   mut next_seq : UInt64
@@ -327,6 +348,13 @@ pub fn PalDiagnosticsClient::read_battery_and_diagnostics(self : PalDiagnosticsC
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn PalDiagnosticsClient::read_battery_and_diagnostics_submit(self : PalDiagnosticsClient, cmd : PalControllerTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.read_battery_and_diagnostics(cmd) {
+    None => (22, [])
+    Some(req) => transport("pal.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -449,3 +477,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

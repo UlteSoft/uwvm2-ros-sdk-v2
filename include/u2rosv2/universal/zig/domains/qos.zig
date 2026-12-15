@@ -31,11 +31,13 @@ const raw = struct {
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const acknowledgements_wait = raw.@"qos.acknowledgements.wait";
 pub fn acknowledgementsWaitRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"qos.acknowledgements.wait"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -59,11 +61,13 @@ pub fn acknowledgementsWaitRecord(cap: u64, memory: u32, req: []const u8, dst: [
 /// available.
 pub const describe = raw.@"qos.describe";
 pub fn describeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"qos.describe"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }
 
@@ -89,10 +93,12 @@ pub fn describeRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordR
 /// available. Inspect the delivered receipt for the operation's outcome.
 pub const liveliness_assert = raw.@"qos.liveliness.assert";
 pub fn livelinessAssertRecord(cap: u64, memory: u32, req: []const u8, dst: []u8) RecordResult {
+    if (memory != 0) return .{ .status = 22, .written = 0 };
     var dummy = [_]u8{0};
     var written: u64 = 0;
     const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);
     const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);
     const st = raw.@"qos.liveliness.assert"(cap, memory, sp, req.len, dp, dst.len, @intFromPtr(&written));
+    if (written > ~@as(usize, 0)) return .{ .status = 90, .written = 0 };
     return .{ .status = st, .written = @intCast(written), .capability = 0 };
 }

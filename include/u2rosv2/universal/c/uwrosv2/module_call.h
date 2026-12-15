@@ -328,3 +328,27 @@ uint32_t uwrosv2_raw_module_call_submit(uint64_t cap, uint32_t memory, uint64_t 
  */
 UWROSV2_C_LINK UWROSV2_C_IMPORT("module.call.take")
 uint32_t uwrosv2_raw_module_call_take(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) UWROSV2_C_NOEXCEPT;
+
+static inline uint32_t uwrosv2_module_call_acknowledge_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_module_call_acknowledge(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
+static inline uint32_t uwrosv2_module_call_cancel_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_module_call_cancel(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
+static inline uint32_t uwrosv2_module_call_respond_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_module_call_respond(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
+static inline uint32_t uwrosv2_module_call_result_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_module_call_result(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
+static inline uint32_t uwrosv2_module_call_submit_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_module_call_submit(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
+static inline uint32_t uwrosv2_module_call_take_record_at(uwrosv2_capability cap, uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_module_call_take(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}

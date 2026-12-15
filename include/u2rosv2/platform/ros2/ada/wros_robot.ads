@@ -6,18 +6,25 @@ package Wros_Robot is
    Extension_Module        : constant String := "uwvm_ros_v2.platform_extension.ros2.v1";
    Default_Version         : constant Interfaces.Unsigned_32 := 131072;
    Default_Profile_Id      : constant Interfaces.Unsigned_32 := 1436092777;
-   Profile_Count           : constant Interfaces.Unsigned_32 := 2;
-   Wire_Type_Count         : constant Interfaces.Unsigned_32 := 1;
-   Official_Record_Count   : constant Interfaces.Unsigned_32 := 16;
+   Profile_Count           : constant Interfaces.Unsigned_32 := 4;
+   Wire_Type_Count         : constant Interfaces.Unsigned_32 := 6;
+   Official_Record_Count   : constant Interfaces.Unsigned_32 := 21;
    Official_Constant_Count : constant Interfaces.Unsigned_32 := 13;
-   Route_Count             : constant Interfaces.Unsigned_32 := 6;
-   Feedback_Route_Count    : constant Interfaces.Unsigned_32 := 2;
+   Route_Count             : constant Interfaces.Unsigned_32 := 17;
+   Feedback_Route_Count    : constant Interfaces.Unsigned_32 := 13;
    Command_Route_Count     : constant Interfaces.Unsigned_32 := 4;
    Rt_Op_Count             : constant Interfaces.Unsigned_32 := 0;
    Native_Method_Count     : constant Interfaces.Unsigned_32 := 16;
    PROFILE_HUMBLE_2_0_0 : constant Interfaces.Unsigned_32 := 3154917560;
    PROFILE_JAZZY_2_0_0 : constant Interfaces.Unsigned_32 := 1436092777;
+   PROFILE_KHI_ROS2_1_0_0 : constant Interfaces.Unsigned_32 := 2383469745;
+   PROFILE_MELFA_ROS2_1_0_0 : constant Interfaces.Unsigned_32 := 1090713434;
    WIRE_TYPE_BUILTIN_INTERFACES_DURATION : constant Interfaces.Unsigned_32 := 1;
+   WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT : constant Interfaces.Unsigned_32 := 391925530;
+   WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO : constant Interfaces.Unsigned_32 := 1673698667;
+   WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE : constant Interfaces.Unsigned_32 := 3875915072;
+   WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE : constant Interfaces.Unsigned_32 := 3450438218;
+   WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE : constant Interfaces.Unsigned_32 := 1865653082;
    CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_UNCONFIGURED : constant Interfaces.Integer_32 := 1;
    CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_INACTIVE : constant Interfaces.Integer_32 := 2;
    CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_ACTIVE : constant Interfaces.Integer_32 := 3;
@@ -36,6 +43,10 @@ package Wros_Robot is
      with Import, Convention => C, External_Name => "wros_plat_version";
    function Profile return Interfaces.Unsigned_32
      with Import, Convention => C, External_Name => "wros_plat_profile";
+   function Recode_Observation (Src : System.Address; N : Interfaces.C.size_t;
+      Dst : System.Address; Cap : Interfaces.C.size_t; Reading : Interfaces.C.int;
+      Bits : Interfaces.Unsigned_64) return Interfaces.C.size_t
+     with Import, Convention => C, External_Name => "wros_plat_recode_observation";
    function Verify_Robot_Client return Interfaces.C.int
      with Import, Convention => C, External_Name => "wros_plat_verify_robot";
    function Verify_Agp return Interfaces.C.int
@@ -133,4 +144,22 @@ package Wros_Robot is
    -- Subsystem Ros2ExecutorTelemetryClient (Ros2_Executor_Telemetry_Client): builtin_interfaces::msg::Duration / rclcpp::Executor
    function Ros2_Executor_Telemetry_Client_Read_Duration_And_Qos_Metrics (Cap : Interfaces.Unsigned_64; Seq : Interfaces.Unsigned_64; F5 : System.Address; Dst : System.Address; Dcap : Interfaces.C.size_t; Wr : System.Address) return Interfaces.Unsigned_32
      with Import, Convention => C, External_Name => "wros_plat_ros2_executor_telemetry_client_read_duration_and_qos_metrics";
+   function wros_plat_encode_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_encode_at";
+   function wros_plat_decode_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_decode_at";
+   function wros_plat_feedback_submit_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_feedback_submit_at";
+   function wros_plat_feedback_take_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_feedback_take_at";
+   function wros_plat_command_submit_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_command_submit_at";
+   function wros_plat_command_result_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_command_result_at";
 end Wros_Robot;

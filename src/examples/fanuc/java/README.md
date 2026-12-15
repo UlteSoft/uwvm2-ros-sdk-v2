@@ -1,15 +1,17 @@
 # `fanuc` / `java` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `fanuc` (`fanuc`)
 - **Vendor Domain SDK / Protocol**: `FANUC Stream Motion (8ms) + RMI SDK` (`UDP Stream Motion + TCP RMI + ROS2`, `6` DOF @ `125` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.fanuc.v1` (`v132352` / profile `1130163310`)
 - **Profiles**: `groovy@0.1.0` (`2064046720`), `humble@1.0.0` (`2366703953`), `humble@1.0.1` (`2349926334`), `humble@1.0.2` (`2333148715`), `humble@1.0.3` (`2316371096`), `humble@1.0.4` (`2433814429`) ...
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`151` registered wire types)
-- **Official API 100% Parity**: `151` official records, `102` official constants, `1274` routes, `0` RT ops, `64` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `151` official records, `102` official constants, `1274` routes, `0` RT ops, `64` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=6 nv=6 nu=6`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `fanuc_msgs/ForceSensor` (fields: `force_x` (`f32`), `force_z` (`f32`), `moment_z` (`f32`), `fs_type` (`u32`))

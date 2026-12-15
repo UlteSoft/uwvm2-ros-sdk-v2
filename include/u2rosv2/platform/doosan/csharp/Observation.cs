@@ -44,6 +44,10 @@ namespace UwRosV2.Platform {
             return true;
         }
         public static bool Project(byte[] data, int len, int fmt, int wanted, int index, out ulong resOut) {
+            return ProjectAt(data, len, fmt, wanted, index, out resOut, out _);
+        }
+        internal static bool ProjectAt(byte[] data, int len, int fmt, int wanted, int index, out ulong resOut, out int at) {
+            at = 0;
             resOut = 0UL;
             if (data == null || len < 0 || len > data.Length || index < 0) return false;
             bool cdr = (fmt == 1) || (fmt == 3 && len != 32);
@@ -101,7 +105,7 @@ namespace UwRosV2.Platform {
                 } else if (fk == 1) {
                     for (int k = 0; k < count * fw; ++k) if (data[baseOff + k] > 1) return false;
                 }
-                if (j == wanted && index < count) { val = Word(data, baseOff + index * fw, fw, big); found = true; }
+                if (j == wanted && index < count) { at = baseOff + index * fw; val = Word(data, baseOff + index * fw, fw, big); found = true; }
             }
             int left = bodyLen - off, expTail = (4 - (off & 3)) & 3;
             if (!found || left != tail || (tail != 0 && tail != expTail)) return false;

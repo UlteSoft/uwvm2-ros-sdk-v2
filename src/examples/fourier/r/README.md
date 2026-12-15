@@ -1,15 +1,17 @@
 # `fourier` / `r` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `fourier` (`fourier`)
 - **Vendor Domain SDK / Protocol**: `Fourier Intelligence Aurora GR-1 / GR-2 SDK` (`LCM Big-Endian Wire + ROS2 XCDR1`, `32` DOF @ `500` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.fourier.v1` (`v262401` / profile `2370013281`)
 - **Profiles**: `aurora-client@0.1.1` (`2892376631`), `aurora-client@0.1.8` (`2741378060`), `aurora@1.3.0` (`2011830247`), `aurora@1.3.0-main` (`2376261751`), `aurora@4.0.6` (`3978289731`), `aurora@4.0.6-integration` (`4240708892`) ...
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`45` registered wire types)
-- **Official API 100% Parity**: `45` official records, `13` official constants, `7172` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `45` official records, `13` official constants, `7172` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=30 nv=29 nu=23`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `simulator_pub_msg` (fields: `timestamp` (`i64`), `q` (`f64`), `q_dot` (`f64`), `lf_touch` (`f64`), `rf_touch` (`f64`))

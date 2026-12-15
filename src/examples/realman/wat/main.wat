@@ -1,4 +1,4 @@
-;; Read-only rm_ros_interfaces/Jointerrorcode.
+;; Observation codec for rm_ros_interfaces/Jointerrorcode.
 (module
   (memory $private (export "memory") 1 (adm 4) (mte))
   ;; The caller supplies a readable guest range. Every offset below is bounds checked
@@ -123,7 +123,9 @@
             (br_if $bad (i64.gt_u (local.get $saved) (i64.const 2147483647)))))
           (if (i32.and (local.get $wanted) (i64.lt_u (i64.extend_i32_u (local.get $index)) (local.get $count)))
             (then
-              (local.set $hit (i32.const 1))
+              ;; Zero denotes no match. Otherwise return one plus the body offset.
+              (local.set $hit (i32.add (i32.const 1)
+                (i32.add (i32.wrap_i64 (local.get $pos)) (i32.mul (local.get $index) (local.get $width)))))
               (local.set $value (call $obs_word (local.get $p)
                 (i64.add (local.get $pos) (i64.mul (i64.extend_i32_u (local.get $index)) (i64.extend_i32_u (local.get $width))))
                 (local.get $width) (local.get $big)))))
@@ -158,33 +160,33 @@
         (local.get $cdr) (local.get $big) (i32.eq (local.get $wanted) (i32.const 0)) (local.get $index))
       (local.set $hit) (local.set $v) (local.set $saved) (local.set $pos)
       (br_if $bad (i64.lt_s (local.get $pos) (i64.const 0)))
-      (if (local.get $hit) (then (local.set $found (i32.const 1)) (local.set $bits (local.get $v))))
+      (if (local.get $hit) (then (local.set $found (local.get $hit)) (local.set $bits (local.get $v))))
       ;; dof
       (call $obs_field (local.get $p) (local.get $size) (local.get $pos)
         (i32.const 1) (i32.const 1) (i32.const 0) (local.get $saved)
         (local.get $cdr) (local.get $big) (i32.eq (local.get $wanted) (i32.const 1)) (local.get $index))
       (local.set $hit) (local.set $v) (local.set $saved) (local.set $pos)
       (br_if $bad (i64.lt_s (local.get $pos) (i64.const 0)))
-      (if (local.get $hit) (then (local.set $found (i32.const 1)) (local.set $bits (local.get $v))))
+      (if (local.get $hit) (then (local.set $found (local.get $hit)) (local.set $bits (local.get $v))))
       (br_if $bad (i32.eqz (local.get $found)))
       (br_if $bad (i64.ne (i64.sub (local.get $size) (local.get $pos)) (local.get $tail)))
       (if (i64.ne (local.get $tail) (i64.const 0)) (then
         (br_if $bad (i64.ne (local.get $tail) (i64.and (i64.sub (i64.const 0) (local.get $pos)) (i64.const 3))))))
-      (return (i32.const 1) (local.get $bits)))
+      (return (i32.add (local.get $found) (i32.sub (local.get $length) (i32.wrap_i64 (local.get $size)))) (local.get $bits)))
     (i32.const 0) (i64.const 0))
   (func $read_joint_error (export "read_joint_error") (param $p i32) (param $size i32) (param $index i32) (param $out i32) (result i32)
     (local $ok i32) (local $bits i64)
     (call $obs_project (local.get $p) (local.get $size) (i32.const 0) (local.get $index))
     (local.set $bits) (local.set $ok)
     (if (local.get $ok) (then (i64.store16 (local.get $out) (local.get $bits))))
-    (local.get $ok))
+    (i32.ne (local.get $ok) (i32.const 0)))
 
   (func $read_dof (export "read_dof") (param $p i32) (param $size i32) (param $out i32) (result i32)
     (local $ok i32) (local $bits i64)
     (call $obs_project (local.get $p) (local.get $size) (i32.const 1) (i32.const 0))
     (local.set $bits) (local.set $ok)
     (if (local.get $ok) (then (i64.store8 (local.get $out) (local.get $bits))))
-    (local.get $ok))
+    (i32.ne (local.get $ok) (i32.const 0)))
 
   (func (export "_start")
     (local $p i32) (local $out i32) (local $dom i32)

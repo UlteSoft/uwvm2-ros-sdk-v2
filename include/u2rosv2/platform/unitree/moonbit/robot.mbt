@@ -284,6 +284,13 @@ pub fn UnitreeSportClient::call_sport_api_command(self : UnitreeSportClient, cmd
     }
   }
 }
+pub fn UnitreeSportClient::call_sport_api_command_submit(self : UnitreeSportClient, cmd : UnitreeSportModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.call_sport_api_command(cmd) {
+    None => (22, [])
+    Some(req) => transport("unitree.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct UnitreeLowLevelMotorClient {
   mut next_seq : UInt64
@@ -297,6 +304,13 @@ pub fn UnitreeLowLevelMotorClient::publish_low_cmd_motor(self : UnitreeLowLevelM
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn UnitreeLowLevelMotorClient::publish_low_cmd_motor_submit(self : UnitreeLowLevelMotorClient, cmd : UnitreeLowMotorCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.publish_low_cmd_motor(cmd) {
+    None => (22, [])
+    Some(req) => transport("unitree.command.submit", capability, memory_index, req)
   }
 }
 
@@ -314,6 +328,13 @@ pub fn UnitreeVuiObstacleClient::configure_vui_and_avoidance(self : UnitreeVuiOb
     }
   }
 }
+pub fn UnitreeVuiObstacleClient::configure_vui_and_avoidance_submit(self : UnitreeVuiObstacleClient, cmd : UnitreeVuiAvoidCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.configure_vui_and_avoidance(cmd) {
+    None => (22, [])
+    Some(req) => transport("unitree.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct UnitreeBmsTelemetryClient {
   mut next_seq : UInt64
@@ -327,6 +348,13 @@ pub fn UnitreeBmsTelemetryClient::decode_bms_and_sport_state(self : UnitreeBmsTe
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn UnitreeBmsTelemetryClient::decode_bms_and_sport_state_submit(self : UnitreeBmsTelemetryClient, cmd : UnitreeBmsSportTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_bms_and_sport_state(cmd) {
+    None => (22, [])
+    Some(req) => transport("unitree.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -449,3 +477,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

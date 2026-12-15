@@ -37,7 +37,7 @@ assert st_bad != 0
 
 # Phase 1-5: Domain kinematics, 4 subsystem clients, official parity, and 48-byte 2-page AGP\1.
 assert robot.DOMAIN_DOF == 12 and robot.DOMAIN_CONTROL_HZ == 100 and robot.DomainEnums.SPOT_LEASE_BODY == 1
-assert robot.WIRE_TYPE_COUNT == 1319 and robot.OFFICIAL_RECORD_COUNT == 1319 and robot.ROUTE_COUNT == 599
+assert robot.WIRE_TYPE_COUNT == 1371 and robot.OFFICIAL_RECORD_COUNT == 1319 and robot.ROUTE_COUNT == 866
 assert not robot.has_official_record("__wros_nonexistent__") and not robot.has_route("/__wros_nonexistent__")
 assert robot.has_official_record("bosdyn.api.AcquireDataRequest")
 assert robot.has_route("/body_pose/feedback")

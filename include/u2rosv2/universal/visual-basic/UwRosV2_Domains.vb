@@ -10,6 +10,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ActionCancel(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -27,6 +28,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ActionCancelSet(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -44,6 +46,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ActionDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -61,6 +64,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ActionOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -78,6 +82,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ActionRespond(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -95,6 +100,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ActionSubmit(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -112,6 +118,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ActionTake(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -131,6 +138,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ArtifactAbort(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -148,6 +156,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ArtifactAppend(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -165,6 +174,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ArtifactBegin(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -182,6 +192,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ArtifactCommit(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -199,6 +210,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ArtifactDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -216,6 +228,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ArtifactOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -233,6 +246,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ArtifactPublish(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -250,6 +264,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ArtifactRead(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -267,6 +282,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ArtifactReceipt(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -284,6 +300,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ArtifactRemove(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -301,6 +318,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ArtifactStatus(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -320,6 +338,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.BridgeCreate(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -337,6 +356,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.BridgeDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -354,6 +374,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.BridgeStart(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -371,6 +392,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.BridgeStop(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -390,6 +412,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.BufferCreate(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -407,6 +430,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.BufferDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -424,6 +448,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.BufferRead(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -441,6 +466,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.BufferSeal(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -458,6 +484,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.BufferWrite(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -486,6 +513,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.CapabilityRevoke(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -505,6 +533,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ClockCreate(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -522,6 +551,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ClockRead(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -539,6 +569,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ClockUpdate(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -558,6 +589,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.CommunicationOpenCancel(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -575,6 +607,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.CommunicationOpenTake(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -594,6 +627,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ContextDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -611,6 +645,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ContextOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -628,6 +663,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ContextShutdown(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -647,6 +683,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ControlOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -664,6 +701,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ControlResult(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -681,6 +719,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ControlSample(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -698,6 +737,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ControlStop(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -715,6 +755,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ControlSubmit(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -734,6 +775,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.DeviceDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -751,6 +793,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.DeviceOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -768,6 +811,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.DeviceResult(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -785,6 +829,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.DeviceStop(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -802,6 +847,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.DeviceSubmit(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -821,6 +867,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.DiagnosticRead(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -840,6 +887,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.DriverConnect(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -857,6 +905,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.DriverDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -874,6 +923,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.DriverDisconnect(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -891,6 +941,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.DriverResult(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -908,6 +959,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.DriverSubmit(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -927,6 +979,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.EventStreamClose(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -944,6 +997,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.EventStreamOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -961,6 +1015,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.EventStreamPoll(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -980,6 +1035,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.GraphSnapshot(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -997,6 +1053,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.GraphWatch(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1016,6 +1073,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.GuardCreate(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1033,6 +1091,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.GuardTake(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1050,6 +1109,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.GuardTrigger(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1069,6 +1129,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.LifecycleOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1086,6 +1147,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.LifecycleRespond(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1103,6 +1165,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.LifecycleState(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1120,6 +1183,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.LifecycleSubmit(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1137,6 +1201,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.LifecycleTake(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1154,6 +1219,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.LifecycleTransitions(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1173,6 +1239,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.LogEmit(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1192,6 +1259,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.MediaClose(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1209,6 +1277,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.MediaOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1226,6 +1295,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.MediaSubmit(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1243,6 +1313,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.MediaTake(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1262,6 +1333,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModelCancel(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1279,6 +1351,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModelDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1296,6 +1369,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModelOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1313,6 +1387,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModelSubmit(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1330,6 +1405,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModelTake(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1349,6 +1425,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModuleCallAcknowledge(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1366,6 +1443,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModuleCallCancel(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1383,6 +1461,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModuleCallRespond(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1400,6 +1479,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModuleCallResult(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1417,6 +1497,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModuleCallSubmit(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1434,6 +1515,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModuleCallTake(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1453,6 +1535,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModuleDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1470,6 +1553,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModuleExports(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1487,6 +1571,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModuleGroup(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1504,6 +1589,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModuleImporters(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1521,6 +1607,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModuleImports(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1538,6 +1625,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ModulePermissionReport(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1557,6 +1645,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.NodeDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1574,6 +1663,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.NodeOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1593,6 +1683,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ParameterDeclare(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1610,6 +1701,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ParameterDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1627,6 +1719,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ParameterExists(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1644,6 +1737,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ParameterGet(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1661,6 +1755,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ParameterList(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1678,6 +1773,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ParameterOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1695,6 +1791,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ParameterRespond(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1712,6 +1809,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ParameterSearch(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1729,6 +1827,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ParameterSet(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1746,6 +1845,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ParameterSetAtomic(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1763,6 +1863,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ParameterTake(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1780,6 +1881,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ParameterUndeclare(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1799,6 +1901,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.PermissionReport(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1818,6 +1921,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ProposalAccept(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1835,6 +1939,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ProposalCapture(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1852,6 +1957,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ProposalPublish(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1869,6 +1975,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ProposalRead(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1888,6 +1995,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.QosAcknowledgementsWait(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1905,6 +2013,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.QosDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1922,6 +2031,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.QosLivelinessAssert(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1941,6 +2051,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.RecordingAppend(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1958,6 +2069,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.RecordingCheckpoint(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1975,6 +2087,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.RecordingOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -1992,6 +2105,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.RecordingStop(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2011,6 +2125,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ReplayOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2028,6 +2143,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ReplayRead(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2045,6 +2161,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ReplaySeek(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2064,6 +2181,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.RequestDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2081,6 +2199,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.RequestRelease(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2100,6 +2219,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ResourceClose(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2119,6 +2239,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.SensorDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2136,6 +2257,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.SensorOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2153,6 +2275,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.SensorTake(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2172,6 +2295,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ServiceAbandon(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2189,6 +2313,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ServiceAcknowledge(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2206,6 +2331,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ServiceAvailable(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2223,6 +2349,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ServiceDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2240,6 +2367,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ServiceOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2257,6 +2385,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ServiceRelease(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2274,6 +2403,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ServiceReserve(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2291,6 +2421,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ServiceRespond(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2308,6 +2439,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ServiceSubmit(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2325,6 +2457,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.ServiceTake(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2344,6 +2477,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TimerCancel(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2361,6 +2495,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TimerCreate(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2378,6 +2513,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TimerReset(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2395,6 +2531,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TimerTake(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2414,6 +2551,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TopicAcknowledge(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2431,6 +2569,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TopicDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2448,6 +2587,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TopicOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2465,6 +2605,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TopicPublish(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2482,6 +2623,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TopicRelease(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2499,6 +2641,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TopicReserve(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2516,6 +2659,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TopicTake(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2535,6 +2679,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TransformAvailable(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2552,6 +2697,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TransformCancel(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2569,6 +2715,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TransformClear(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2586,6 +2733,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TransformLookup(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2603,6 +2751,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TransformOpen(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2620,6 +2769,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TransformPublish(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2637,6 +2787,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TransformSubmit(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2654,6 +2805,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TransformTake(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2671,6 +2823,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TransformVelocity(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2690,6 +2843,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.TypeDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2709,6 +2863,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.VmDescribe(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2728,6 +2883,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.WaitAcknowledge(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2745,6 +2901,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.WaitAdd(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2762,6 +2919,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.WaitCreate(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2779,6 +2937,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.WaitPoll(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))
@@ -2796,6 +2955,7 @@ Namespace UwRosV2.Domains
             Try
                 If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
                 System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
+                If mem <> 0UI Then Return 22UI
                 Dim st As UInteger = Scene.WaitRemove(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))
                 written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
                 If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))

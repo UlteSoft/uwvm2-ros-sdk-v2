@@ -82,21 +82,25 @@
 
 @interface UWRMyCobotPowerServoClientCpp : UWRObject
 + (uint32_t)powerOnAndEnableFreshModeDefault:(uint64_t)capability;
++ (uint32_t)powerOnAndEnableFreshMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRMyCobotJointAnglesClientCpp : UWRObject
 + (uint32_t)sendJointAnglesDefault:(uint64_t)capability;
++ (uint32_t)sendJointAngles:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRMyCobotGripperPumpClientCpp : UWRObject
 + (uint32_t)controlGripperAndPumpDefault:(uint64_t)capability;
++ (uint32_t)controlGripperAndPump:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRMyCobotStatusTelemetryClientCpp : UWRObject
 + (uint32_t)decodePumpAndServoStateDefault:(uint64_t)capability;
++ (uint32_t)decodePumpAndServoState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -116,6 +120,20 @@
     uwrosv2::elephant::MyCobotPowerModeCmd cmd = uwrosv2::elephant::MyCobotPowerModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.power_on_and_enable_fresh_mode(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)powerOnAndEnableFreshMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::elephant::RobotClient c(0u, capability);
+    uwrosv2::elephant::MyCobotPowerModeCmd cmd = uwrosv2::elephant::MyCobotPowerModeCmd::sample();
+    cmd.power_on_bit = f5[0];
+    cmd.fresh_mode_code = f5[1];
+    cmd.servo_focus_bit = f5[2];
+    cmd.baud_preset_code = f5[3];
+    cmd.rgb_led_code = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::elephant::MyCobotPowerModeCmd s = uwrosv2::elephant::MyCobotPowerModeCmd::sample();
@@ -137,6 +155,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_joint_angles(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendJointAngles:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::elephant::RobotClient c(0u, capability);
+    uwrosv2::elephant::MyCobotAnglesSpeedCmd cmd = uwrosv2::elephant::MyCobotAnglesSpeedCmd::sample();
+    cmd.servo_id = f5[0];
+    cmd.coord_mode = f5[1];
+    cmd.angle_mdeg = f5[2];
+    cmd.speed_pct = f5[3];
+    cmd.interp_mode = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::elephant::MyCobotAnglesSpeedCmd s = uwrosv2::elephant::MyCobotAnglesSpeedCmd::sample();
     uwrosv2::elephant::MyCobotAnglesSpeedCmd d;
@@ -157,6 +189,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.control_gripper_and_pump(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)controlGripperAndPump:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::elephant::RobotClient c(0u, capability);
+    uwrosv2::elephant::MyCobotGripperIoCmd cmd = uwrosv2::elephant::MyCobotGripperIoCmd::sample();
+    cmd.gripper_state_code = f5[0];
+    cmd.gripper_value_u8 = f5[1];
+    cmd.gripper_speed_pct = f5[2];
+    cmd.pump_enable_bit = f5[3];
+    cmd.pin_io_mask = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::elephant::MyCobotGripperIoCmd s = uwrosv2::elephant::MyCobotGripperIoCmd::sample();
     uwrosv2::elephant::MyCobotGripperIoCmd d;
@@ -176,6 +222,20 @@
     uwrosv2::elephant::MyCobotStatusTelemetry cmd = uwrosv2::elephant::MyCobotStatusTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_pump_and_servo_state(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodePumpAndServoState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::elephant::RobotClient c(0u, capability);
+    uwrosv2::elephant::MyCobotStatusTelemetry cmd = uwrosv2::elephant::MyCobotStatusTelemetry::sample();
+    cmd.power_status_bit = f5[0];
+    cmd.pump_active_bit = f5[1];
+    cmd.meas_angle_mdeg = f5[2];
+    cmd.servo_temp_mc = f5[3];
+    cmd.error_flag_word = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::elephant::MyCobotStatusTelemetry s = uwrosv2::elephant::MyCobotStatusTelemetry::sample();

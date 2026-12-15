@@ -44,7 +44,7 @@ if decodeWire(client, 4709267'u32, false, wsWire, gbuf, gw) != 0'u32 or gw != ui
 if encodeWire(client, 4709267'u32, false, gbuf.toOpenArray(0, int(gw) - 1), wbuf, ww) != 0'u32 or ww != uint64(wsWire.len) or not bytesEq(wbuf.toOpenArray(0, int(ww) - 1), wsWire): quit(11)
 if decodeWire(client, 4709267'u32, false, wsBad, gbuf, gw) == 0'u32: quit(12)
 if DomainDof != 12 or DomainControlHz != 100 or SPOT_LEASE_BODY != int32(1): quit(13)
-if WireTypeCount != 1319 or OfficialRecordCount != 1319 or RouteCount != 599: quit(14)
+if WireTypeCount != 1371 or OfficialRecordCount != 1319 or RouteCount != 866: quit(14)
 if hasOfficialRecord("__wros_nonexistent__") or hasRoute("/__wros_nonexistent__"): quit(15)
 if not hasOfficialRecord("bosdyn.api.AcquireDataRequest"): quit(16)
 if not hasRoute("/body_pose/feedback"): quit(17)

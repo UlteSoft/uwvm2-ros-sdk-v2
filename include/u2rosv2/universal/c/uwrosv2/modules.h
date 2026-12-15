@@ -274,6 +274,10 @@ uint32_t uwrosv2_raw_module_imports(uint64_t cap, uint32_t memory, uint64_t requ
 UWROSV2_C_LINK UWROSV2_C_IMPORT("module.permission.report")
 uint32_t uwrosv2_raw_module_permission_report(uint64_t cap, uint32_t memory, uint64_t request, uint64_t size, uint64_t output, uint64_t capacity, uint64_t length_output) UWROSV2_C_NOEXCEPT;
 
+static inline uint32_t uwrosv2_module_describe_record_at(uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_module_describe(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke module.describe with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_module_describe_record(
     uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -283,6 +287,10 @@ static inline uwrosv2_transfer uwrosv2_module_describe_record(
     uint32_t code = uwrosv2_raw_module_describe(0, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_module_exports_record_at(uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_module_exports(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke module.exports with an encoded request and caller-owned result storage in guest memory zero. */
@@ -296,6 +304,10 @@ static inline uwrosv2_transfer uwrosv2_module_exports_record(
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
 }
 
+static inline uint32_t uwrosv2_module_group_record_at(uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_module_group(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke module.group with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_module_group_record(
     uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -305,6 +317,10 @@ static inline uwrosv2_transfer uwrosv2_module_group_record(
     uint32_t code = uwrosv2_raw_module_group(0, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_module_importers_record_at(uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_module_importers(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke module.importers with an encoded request and caller-owned result storage in guest memory zero. */
@@ -318,6 +334,10 @@ static inline uwrosv2_transfer uwrosv2_module_importers_record(
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
 }
 
+static inline uint32_t uwrosv2_module_imports_record_at(uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_module_imports(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke module.imports with an encoded request and caller-owned result storage in guest memory zero. */
 static inline uwrosv2_transfer uwrosv2_module_imports_record(
     uwrosv2_input request, uwrosv2_output output) UWROSV2_C_NOEXCEPT {
@@ -327,6 +347,10 @@ static inline uwrosv2_transfer uwrosv2_module_imports_record(
     uint32_t code = uwrosv2_raw_module_imports(0, 0, uwrosv2_address(request.data),
         request.size, uwrosv2_address(output.data), output.size, uwrosv2_address(length));
     return uwrosv2_transfer_result(code, uwrosv2_read_le64(length), output.size);
+}
+
+static inline uint32_t uwrosv2_module_permission_report_record_at(uwrosv2_memory_record r) UWROSV2_C_NOEXCEPT {
+    return uwrosv2_raw_module_permission_report(0, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
 }
 
 /** Invoke module.permission.report with an encoded request and caller-owned result storage in guest memory zero. */

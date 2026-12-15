@@ -135,21 +135,25 @@
 
 @interface UWRFourierFsmLifecycleClient : UWRObject
 + (uint32_t)setAuroraFsmStateDefault:(uint64_t)capability;
++ (uint32_t)setAuroraFsmState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRFourierWholeBodyPdClient : UWRObject
 + (uint32_t)setJointPdCommandDefault:(uint64_t)capability;
++ (uint32_t)setJointPdCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRFourierDexHandClient : UWRObject
 + (uint32_t)setDexHandFingersDefault:(uint64_t)capability;
++ (uint32_t)setDexHandFingers:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRFourierAuroraTelemetryClient : UWRObject
 + (uint32_t)decodeAuroraStateDefault:(uint64_t)capability;
++ (uint32_t)decodeAuroraState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -173,6 +177,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_fourier_fourier_fsm_lifecycle_client_set_aurora_fsm_state(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)setAuroraFsmState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_fourier_client_t c = uwrosv2_fourier_client_init(0u, capability);
+    uwrosv2_fourier_fourier_fsm_lifecycle_client_t sub = uwrosv2_fourier_fourier_fsm_lifecycle_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_fourier_fourier_fsm_state_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_fourier_fourier_fsm_lifecycle_client_set_aurora_fsm_state(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_fourier_fourier_fsm_state_cmd_t s = uwrosv2_fourier_fourier_fsm_state_cmd_sample(); uwrosv2_fourier_fourier_fsm_state_cmd_t d;
     uint8_t w[24];
@@ -191,6 +204,15 @@
     uwrosv2_fourier_fourier_whole_body_pd_cmd_t rec = uwrosv2_fourier_fourier_whole_body_pd_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_fourier_fourier_whole_body_pd_client_set_joint_pd_command(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)setJointPdCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_fourier_client_t c = uwrosv2_fourier_client_init(0u, capability);
+    uwrosv2_fourier_fourier_whole_body_pd_client_t sub = uwrosv2_fourier_fourier_whole_body_pd_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_fourier_fourier_whole_body_pd_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_fourier_fourier_whole_body_pd_client_set_joint_pd_command(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_fourier_fourier_whole_body_pd_cmd_t s = uwrosv2_fourier_fourier_whole_body_pd_cmd_sample(); uwrosv2_fourier_fourier_whole_body_pd_cmd_t d;
@@ -211,6 +233,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_fourier_fourier_dex_hand_client_set_dex_hand_fingers(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)setDexHandFingers:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_fourier_client_t c = uwrosv2_fourier_client_init(0u, capability);
+    uwrosv2_fourier_fourier_dex_hand_client_t sub = uwrosv2_fourier_fourier_dex_hand_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_fourier_fourier_dex_hand_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_fourier_fourier_dex_hand_client_set_dex_hand_fingers(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_fourier_fourier_dex_hand_cmd_t s = uwrosv2_fourier_fourier_dex_hand_cmd_sample(); uwrosv2_fourier_fourier_dex_hand_cmd_t d;
     uint8_t w[24];
@@ -229,6 +260,15 @@
     uwrosv2_fourier_fourier_aurora_telemetry_t rec = uwrosv2_fourier_fourier_aurora_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_fourier_fourier_aurora_telemetry_client_decode_aurora_state(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeAuroraState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_fourier_client_t c = uwrosv2_fourier_client_init(0u, capability);
+    uwrosv2_fourier_fourier_aurora_telemetry_client_t sub = uwrosv2_fourier_fourier_aurora_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_fourier_fourier_aurora_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_fourier_fourier_aurora_telemetry_client_decode_aurora_state(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_fourier_fourier_aurora_telemetry_t s = uwrosv2_fourier_fourier_aurora_telemetry_sample(); uwrosv2_fourier_fourier_aurora_telemetry_t d;

@@ -39,10 +39,18 @@ def wr_lifecycle_open(cap, memory, request, size, output, capacity, length_outpu
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. A short reply
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('lifecycle.open', cap, memory, request, size, output, capacity, length_output)
 
 
 def open_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -90,10 +98,18 @@ def wr_lifecycle_respond(cap, memory, request, size, output, capacity, length_ou
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. A short reply
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('lifecycle.respond', cap, memory, request, size, output, capacity, length_output)
 
 
 def respond_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -141,10 +157,18 @@ def wr_lifecycle_state(cap, memory, request, size, output, capacity, length_outp
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. A short reply
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('lifecycle.state', cap, memory, request, size, output, capacity, length_output)
 
 
 def state_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -193,10 +217,18 @@ def wr_lifecycle_submit(cap, memory, request, size, output, capacity, length_out
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. A short reply
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('lifecycle.submit', cap, memory, request, size, output, capacity, length_output)
 
 
 def submit_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -244,10 +276,18 @@ def wr_lifecycle_take(cap, memory, request, size, output, capacity, length_outpu
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. A short reply
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('lifecycle.take', cap, memory, request, size, output, capacity, length_output)
 
 
 def take_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -294,10 +334,18 @@ def wr_lifecycle_transitions(cap, memory, request, size, output, capacity, lengt
     Returns an i32 as a Python int. Zero on success, otherwise a scene status. A short reply
     returns TOO_LARGE (90) with the required capacity or minimum in the length slot. Other
     limits may return 90 before a useful size is available."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('lifecycle.transitions', cap, memory, request, size, output, capacity, length_output)
 
 
 def transitions_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))

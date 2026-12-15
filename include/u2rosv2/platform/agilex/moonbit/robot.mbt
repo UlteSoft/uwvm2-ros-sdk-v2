@@ -316,6 +316,13 @@ pub fn AgilexChassisModeClient::enable_can_control_mode(self : AgilexChassisMode
     }
   }
 }
+pub fn AgilexChassisModeClient::enable_can_control_mode_submit(self : AgilexChassisModeClient, cmd : AgilexChassisModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.enable_can_control_mode(cmd) {
+    None => (22, [])
+    Some(req) => transport("agilex.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct AgilexMobilityArmClient {
   mut next_seq : UInt64
@@ -329,6 +336,13 @@ pub fn AgilexMobilityArmClient::send_motion_twist_or_joint(self : AgilexMobility
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn AgilexMobilityArmClient::send_motion_twist_or_joint_submit(self : AgilexMobilityArmClient, cmd : AgilexTwistArmCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_motion_twist_or_joint(cmd) {
+    None => (22, [])
+    Some(req) => transport("agilex.command.submit", capability, memory_index, req)
   }
 }
 
@@ -346,6 +360,13 @@ pub fn AgilexPiperGripperClient::set_gripper_and_lights(self : AgilexPiperGrippe
     }
   }
 }
+pub fn AgilexPiperGripperClient::set_gripper_and_lights_submit(self : AgilexPiperGripperClient, cmd : AgilexPiperGripperCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.set_gripper_and_lights(cmd) {
+    None => (22, [])
+    Some(req) => transport("agilex.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct AgilexPlatformTelemetryClient {
   mut next_seq : UInt64
@@ -359,6 +380,13 @@ pub fn AgilexPlatformTelemetryClient::decode_bms_and_motion(self : AgilexPlatfor
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn AgilexPlatformTelemetryClient::decode_bms_and_motion_submit(self : AgilexPlatformTelemetryClient, cmd : AgilexPlatformTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_bms_and_motion(cmd) {
+    None => (22, [])
+    Some(req) => transport("agilex.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -481,3 +509,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

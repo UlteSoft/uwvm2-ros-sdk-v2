@@ -8,19 +8,21 @@ enum bool HAS_PROFILE = true;
 enum bool HAS_RT = false;
 enum ulong BIG_ENDIAN_CDR_FLAG = 1UL << 32;
 enum ulong RMW_BUFFER_FLAG = 1UL << 33;
-enum size_t WIRE_TYPE_COUNT = 1319;
-enum size_t PROFILE_COUNT = 3;
+enum size_t WIRE_TYPE_COUNT = 1371;
+enum size_t PROFILE_COUNT = 5;
 enum size_t OFFICIAL_RECORD_COUNT = 1319;
 enum size_t OFFICIAL_CONSTANT_COUNT = 14;
-enum size_t ROUTE_COUNT = 599;
+enum size_t ROUTE_COUNT = 866;
 enum size_t ROUTE_SAMPLE_COUNT = 16;
 enum size_t FEEDBACK_ROUTE_COUNT = 170;
-enum size_t COMMAND_ROUTE_COUNT = 429;
+enum size_t COMMAND_ROUTE_COUNT = 696;
 enum size_t RT_OP_COUNT = 0;
 enum size_t NATIVE_METHOD_COUNT = 16;
 enum uint PROFILE_SPOT_ROS1_1_1_0 = 1201739687u;
 enum uint PROFILE_SPOT_ROS2_0_0_0 = 3673518462u;
 enum uint PROFILE_SPOT_SDK_5_0_1 = 535878328u;
+enum uint PROFILE_SPOT_SDK_5_2_0 = 3399640577u;
+enum uint PROFILE_ORBIT_API_1_0_0 = 1837070837u;
 enum uint WIRE_TYPE_BOSDYN_API_SPOT_CAM_GETVISIBLECAMERASREQUEST = 4709267u;
 enum uint WIRE_TYPE_BOSDYN_API_PAGEINFO = 12560181u;
 enum uint WIRE_TYPE_BOSDYN_API_SE2TRAJECTORYPOINT = 14062561u;
@@ -1340,6 +1342,58 @@ enum uint WIRE_TYPE_BOSDYN_API_SPOT_CAM_CLEARBITEVENTSREQUEST = 4253779346u;
 enum uint WIRE_TYPE_BOSDYN_API_AUTOWALK_COMPILEAUTOWALKREQUEST = 4271426466u;
 enum uint WIRE_TYPE_BOSDYN_API_AUTOWALK_FAILEDELEMENT = 4283712441u;
 enum uint WIRE_TYPE_BOSDYN_API_SPOT_CHOREOGRAPHYINFO = 4289883709u;
+enum uint WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSRESPONSE = 55049279u;
+enum uint WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_HALTROBOT = 70589289u;
+enum uint WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_DAQPLUGINSIGNAL = 97976309u;
+enum uint WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSRESPONSE = 99897215u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION = 273985958u;
+enum uint WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSREQUEST = 311281601u;
+enum uint WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE_FANINFORMATIONENTRY = 411394701u;
+enum uint WIRE_TYPE_BOSDYN_API_CAPTUREORDERING = 737962612u;
+enum uint WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES = 860100086u;
+enum uint WIRE_TYPE_BOSDYN_API_ADDHAZARDSRESPONSE = 867623301u;
+enum uint WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSREQUEST = 1142021428u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LOADMISSIONPARAMETERSENTRY = 1173359018u;
+enum uint WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST_SNAPSHOTS = 1185878034u;
+enum uint WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSRESPONSE = 1421962648u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEFAILUREPARAMETERSENTRY = 1517704288u;
+enum uint WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGRESPONSE = 1575376577u;
+enum uint WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION_CIRCLELIST = 1602543734u;
+enum uint WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORREQUEST = 1607330293u;
+enum uint WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES_TYPELIKELIHOODSENTRY = 1710053405u;
+enum uint WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST = 1912680193u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_EXECUTORSETUPFAILUREPARAMETERSENTRY = 2026147812u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEERRORPARAMETERSENTRY = 2068754276u;
+enum uint WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGREQUEST = 2113673747u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LEASEUSEERRORPARAMETERSENTRY = 2230895431u;
+enum uint WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORRESPONSE = 2301012811u;
+enum uint WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_CONDITIONANDBEHAVIOR = 2354034932u;
+enum uint WIRE_TYPE_BOSDYN_API_FANINFORMATION = 2598938211u;
+enum uint WIRE_TYPE_BOSDYN_API_AUTOWALK_ACTION_EXECUTECHOREOGRAPHY_PROMPTPARAMS = 2713539186u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PLAYMISSIONTIMEOUTPARAMETERSENTRY = 2969869449u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA_DATACAPTUREANDBLACKBOARDNAME = 3087038294u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_DEFAULTPARAMETERSENTRY = 3115284551u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEEXCEPTIONPARAMETERSENTRY = 3121008533u;
+enum uint WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_IMMEDIATEMOTORSOFF = 3185911952u;
+enum uint WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE = 3188664228u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PAUSEMISSIONPARAMETERSENTRY = 3435618180u;
+enum uint WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT = 3483697770u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_STOPMISSIONPARAMETERSENTRY = 3501635990u;
+enum uint WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION = 3573746136u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_RESTARTMISSIONPARAMETERSENTRY = 3584246149u;
+enum uint WIRE_TYPE_BOSDYN_API_ADDHAZARDRESULT = 3624505588u;
+enum uint WIRE_TYPE_BOSDYN_API_GRAPH_NAV_EDGE_ANNOTATIONS_AUDIOVISUALSETTINGS = 3724761802u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_SYSTEMSHUTDOWNPARAMETERSENTRY = 3811033185u;
+enum uint WIRE_TYPE_BOSDYN_API_ADDHAZARDSREQUEST = 3903524351u;
+enum uint WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONREQUEST = 3982677768u;
+enum uint WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA = 4016126047u;
+enum uint WIRE_TYPE_WROS_ORBIT_V1_ROBOTREQUEST = 363698854u;
+enum uint WIRE_TYPE_WROS_ORBIT_V1_SITEWALK = 1441516017u;
+enum uint WIRE_TYPE_WROS_ORBIT_V1_ROBOT = 1479067729u;
+enum uint WIRE_TYPE_WROS_ORBIT_V1_LISTREQUEST = 2427319036u;
+enum uint WIRE_TYPE_WROS_ORBIT_V1_SITEWALKS = 3291363238u;
+enum uint WIRE_TYPE_WROS_ORBIT_V1_ROBOTS = 3929214342u;
+enum uint WIRE_TYPE_WROS_ORBIT_V1_PAGE = 3932335088u;
 enum int CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_ON = 2;
 enum int CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF = 1;
 enum int CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF_CUT_POWER = 3;
@@ -1473,6 +1527,9 @@ extern(C) @nogc nothrow {
 }
 
 struct ObservationRecord {
+    private ubyte[2048] wire;
+    private size_t[3] positions;
+    private size_t wireSize;
     float x;
     float y;
     float z;
@@ -1485,36 +1542,43 @@ struct ObservationRecord {
     }
     @nogc nothrow static bool decode(scope const(ubyte)[] data, out ObservationRecord rec) {
         rec = ObservationRecord.init;
-        if (!read_x(data, 1, rec.x)) return false;
-        if (!read_y(data, 1, rec.y)) return false;
-        if (!read_z(data, 1, rec.z)) return false;
+        if (data.length > rec.wire.length) return false;
+        rec.wire[0 .. data.length] = data[];
+        rec.wireSize = data.length;
+        if (!read_x(data, 1, rec.x, &rec.positions[0])) return false;
+        if (!read_y(data, 1, rec.y, &rec.positions[1])) return false;
+        if (!read_z(data, 1, rec.z, &rec.positions[2])) return false;
         return true;
     }
     @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
-        if (outBuf.length < SAMPLE_FRAME.length) return 0;
-        outBuf[0 .. SAMPLE_FRAME.length] = SAMPLE_FRAME[];
+        auto frame = wireSize ? wire[0 .. wireSize] : SAMPLE_FRAME[];
+        if (outBuf.length < frame.length) return 0;
+        outBuf[0 .. frame.length] = frame;
+        size_t at0 = wireSize ? positions[0] : 12;
         {
             union U32F { float f; uint u; } U32F cv; cv.f = x; ulong rawB = cv.u;
-            outBuf[12] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[13] = cast(ubyte)((rawB >> 8) & 0xffUL);
-            outBuf[14] = cast(ubyte)((rawB >> 16) & 0xffUL);
-            outBuf[15] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[at0 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at0 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at0 + 2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[at0 + 3] = cast(ubyte)((rawB >> 24) & 0xffUL);
         }
+        size_t at1 = wireSize ? positions[1] : 16;
         {
             union U32F { float f; uint u; } U32F cv; cv.f = y; ulong rawB = cv.u;
-            outBuf[16] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[17] = cast(ubyte)((rawB >> 8) & 0xffUL);
-            outBuf[18] = cast(ubyte)((rawB >> 16) & 0xffUL);
-            outBuf[19] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[at1 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at1 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at1 + 2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[at1 + 3] = cast(ubyte)((rawB >> 24) & 0xffUL);
         }
+        size_t at2 = wireSize ? positions[2] : 20;
         {
             union U32F { float f; uint u; } U32F cv; cv.f = z; ulong rawB = cv.u;
-            outBuf[20] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[21] = cast(ubyte)((rawB >> 8) & 0xffUL);
-            outBuf[22] = cast(ubyte)((rawB >> 16) & 0xffUL);
-            outBuf[23] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[at2 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at2 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at2 + 2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[at2 + 3] = cast(ubyte)((rawB >> 24) & 0xffUL);
         }
-        return SAMPLE_FRAME.length;
+        return frame.length;
     }
 }
 
@@ -1544,6 +1608,7 @@ struct RobotClient {
         const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
         ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
         ulong sel = cast(ulong)typeId | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0UL);
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_boston_dynamics_encode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint decodeWire(uint typeId, bool rmwBuffer, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {
@@ -1551,26 +1616,31 @@ struct RobotClient {
         const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
         ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
         ulong sel = cast(ulong)typeId | (rmwBuffer ? RMW_BUFFER_FLAG : 0UL);
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_boston_dynamics_decode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint feedbackSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_boston_dynamics_feedback_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint feedbackTake(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_boston_dynamics_feedback_take(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint commandSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_boston_dynamics_command_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint commandResult(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_boston_dynamics_command_result(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint submitCommandSeq(ulong seq, scope const(ubyte)[] payload, scope ubyte[] dst, out ulong written) const {
@@ -1591,7 +1661,7 @@ struct RobotClient {
     }
     @nogc nothrow uint encodeObservationWire(ref const ObservationRecord rec, uint typeId, bool bigEndian, scope ubyte[] dst, out ulong written) const {
         written = 0;
-        ubyte[SAMPLE_FRAME.length] raw;
+        ubyte[2048] raw;
         size_t n = rec.encode(raw[]);
         if (n == 0) return 22u;
         return encodeWire(typeId, bigEndian, raw[0 .. n], dst, written);

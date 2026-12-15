@@ -18,6 +18,10 @@ WORD=re.compile(r"[A-Za-z0-9_./+ %-]{0,256}\Z",re.ASCII)
 OPTION=re.compile(r"[A-Za-z][A-Za-z0-9_]*=(?:[-+.0-9eE]+|\{[-+.0-9eE, ]+\})\Z",re.ASCII)
 TABLE=re.compile(r"\{[-+.0-9eE, ]+\}\Z",re.ASCII)
 def remaining(deadline):
+    if deadline == (1 << 63) - 1:
+        return None
+    if deadline > (1 << 63) - 1:
+        raise ValueError("deadline outside the signed clock domain")
     timeout=(deadline-time.monotonic_ns())/1e9
     if timeout<=0:raise TimeoutError("Dobot attachment deadline")
     return timeout

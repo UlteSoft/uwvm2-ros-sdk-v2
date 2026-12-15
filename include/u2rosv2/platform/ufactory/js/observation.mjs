@@ -8,7 +8,7 @@ const fields = [
     ["f32", 1, 0], // analog_2
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 0, fields, reqs, positions); }
 
 /** Read digital_1 from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_digital_1(data) {

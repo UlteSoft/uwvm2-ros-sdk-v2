@@ -64,7 +64,7 @@ extern "C" void _start(void) UWROSV2_OBS_NOEXCEPT {
     if (client.decode_wire(UINT32_C(1), false, ws_bad, 11, gbuf, sizeof gbuf, &gw) == 0u) __builtin_trap();
     if (uwrosv2::ros2::DOMAIN_DOF != 8u || uwrosv2::ros2::DOMAIN_CONTROL_HZ != 500u) __builtin_trap();
     if (uwrosv2::ros2::ROS2_LC_UNCONFIGURED != INT32_C(1)) __builtin_trap();
-    if (uwrosv2::ros2::WIRE_TYPE_COUNT != 1u || uwrosv2::ros2::OFFICIAL_RECORD_COUNT != 16u || uwrosv2::ros2::ROUTE_COUNT != 6u) __builtin_trap();
+    if (uwrosv2::ros2::WIRE_TYPE_COUNT != 6u || uwrosv2::ros2::OFFICIAL_RECORD_COUNT != 21u || uwrosv2::ros2::ROUTE_COUNT != 17u) __builtin_trap();
     if (uwrosv2::ros2::has_official_record("__wros_nonexistent__") || uwrosv2::ros2::has_route("/__wros_nonexistent__")) __builtin_trap();
     if (!uwrosv2::ros2::has_official_record("builtin_interfaces/Duration")) __builtin_trap();
     if (!uwrosv2::ros2::has_route("/ros2/read")) __builtin_trap();

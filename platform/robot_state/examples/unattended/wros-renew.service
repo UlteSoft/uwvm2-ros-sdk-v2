@@ -1,0 +1,20 @@
+[Unit]
+Description=Stage a renewed WROS ES384 publisher on the signing station
+After=network-online.target local-fs.target
+Wants=network-online.target
+RequiresMountsFor=/opt/wros /etc/wros/publisher /var/lib/wros/publisher
+
+[Service]
+Type=oneshot
+User=wros-publisher
+Group=wros-publisher
+UMask=0077
+NoNewPrivileges=yes
+LimitCORE=0
+MemorySwapMax=0
+StandardInput=null
+TimeoutStartSec=infinity
+TimeoutStopSec=infinity
+EnvironmentFile=/etc/wros/publisher/endpoint.env
+Environment=TMPDIR=/var/lib/wros/publisher TMP=/var/lib/wros/publisher TEMP=/var/lib/wros/publisher
+ExecStart=/usr/bin/python3 -IB /opt/wros/sdk/platform/robot_state/renew_publisher.py --url ${WROS_EST_URL} --tls-root /etc/wros/publisher/transport.pem --identity /etc/wros/publisher/client.pem --key /etc/wros/publisher/client.key --current /etc/wros/publisher/current.pem --issuer /etc/wros/publisher/issuer.pem --revocations /etc/wros/publisher/issuer.crl --state /var/lib/wros/publisher --renew-before ${WROS_RENEW_BEFORE}

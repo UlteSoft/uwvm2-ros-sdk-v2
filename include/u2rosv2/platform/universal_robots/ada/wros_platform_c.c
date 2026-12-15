@@ -1,4 +1,19 @@
 #include <uwrosv2/universal_robots/robot.h>
+size_t wros_plat_recode_observation(const uint8_t *src, size_t n, uint8_t *dst, size_t cap, int32_t reading, uint64_t bits) {
+    uwrosv2_universal_robots_observation_t rec;
+    if (!dst || cap < n || !uwrosv2_universal_robots_observation_decode(src, n, &rec)) return 0;
+    switch (reading) {
+    case -1: break;
+    case 0: { /* status */
+        if (bits > 255ULL) return 0;
+        uint8_t value = (uint8_t)bits;
+        memcpy(&rec.status, &value, sizeof value);
+        break;
+    }
+    default: return 0;
+    }
+    return uwrosv2_universal_robots_observation_encode(&rec, dst, cap);
+}
 static const uint8_t wros_plat_sample[] = {
     0x00, 0x01, 0x00, 0x00, 0x03
 };
@@ -395,4 +410,29 @@ int32_t wros_plat_verify_domain_workflow(void) {
     if (!uwrosv2_universal_robots_ur_rtde_receive_telemetry_decode(reasm + 24u, 24u, &dec_t)) return 0;
     if (!wros_plat_verify_mujoco_protocol()) return 0;
     return 1;
+}
+
+uint32_t wros_plat_encode_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_universal_robots_encode(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_decode_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_universal_robots_decode(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_feedback_submit_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_universal_robots_feedback_submit(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_feedback_take_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_universal_robots_feedback_take(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_command_submit_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_universal_robots_command_submit(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_command_result_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_universal_robots_command_result(key, memory, req, size, output, capacity, written);
 }

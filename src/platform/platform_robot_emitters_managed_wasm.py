@@ -200,6 +200,11 @@ def _emit_unitree_go_obs(record, out: dict[str, str]) -> None:
         "    return true",
         "}",
         "func ProjectBatch(data []byte, fmt int, reqs [][2]int, results []uint64) bool {",
+        '    return ProjectBatchAt(data, fmt, reqs, results, nil)',
+        '}',
+        '',
+        'func ProjectBatchAt(data []byte, fmt int, reqs [][2]int, results []uint64, positions []int) bool {',
+        '    if positions != nil && len(positions) < len(reqs) { return false }',
         "    nReqs := len(reqs)",
         "    if nReqs == 0 || len(results) < nReqs { return false }",
         "    for q := 0; q < nReqs; q++ {",
@@ -268,6 +273,7 @@ def _emit_unitree_go_obs(record, out: dict[str, str]) -> None:
         "        for q, req := range reqs {",
         "            if req[0] == j && req[1] < count {",
         "                results[q] = word(elems[req[1]*f.w:(req[1]+1)*f.w], f.w, big)",
+        '                if positions != nil { positions[q] = prefix + off - len(elems) + req[1]*f.w }',
         "                if !seen[q] { seen[q] = true; matched++ }",
         "            }",
         "        }",
@@ -468,6 +474,8 @@ def _emit_go_and_tinygo(record, contract: dict, root: Path, out: dict[str, str])
         "}",
         "",
         "type ObservationRecord struct {",
+        '    wire []byte',
+        f"    positions [{len(offsets)}]int",
     ]
     for r in offsets:
         cl.append(f"    {_go_camel(r['name'])} {GO_TYPE[r['field_type']]}")
@@ -500,7 +508,9 @@ def _emit_go_and_tinygo(record, contract: dict, root: Path, out: dict[str, str])
             "func DecodeObservation(data []byte) (ObservationRecord, bool) {",
             "    var rec ObservationRecord",
             f"    var bits [{len(offsets)}]uint64",
-            f"    if !observation.ProjectBatch(data, {record.mode}, sampleObsReqs, bits[:]) {{ return rec, false }}",
+            '    data = append([]byte(nil), data...)',
+            f"    if !observation.ProjectBatchAt(data, {record.mode}, sampleObsReqs, bits[:], rec.positions[:]) {{ return rec, false }}",
+            '    rec.wire = data',
         ]
         for i, r in enumerate(offsets):
             ft = r["field_type"]
@@ -515,15 +525,19 @@ def _emit_go_and_tinygo(record, contract: dict, root: Path, out: dict[str, str])
         "}",
         "",
         "func (rec ObservationRecord) Encode(out []byte) (int, bool) {",
-        "    if len(out) < len(sampleFrameBytes) { return 0, false }",
-        "    copy(out[:len(sampleFrameBytes)], sampleFrameBytes)",
+        "    wire := rec.wire",
+        "    if wire == nil { wire = sampleFrameBytes }",
+        "    if len(out) < len(wire) { return 0, false }",
+        "    copy(out, wire)",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fld = f"rec.{_go_camel(r['name'])}"
         ft = r["field_type"]
         fw = r["width"]
-        boff = r["byte_offset"]
+        boff = f"at{i}"
         be = r["big_endian"]
+        cl.append(f"    at{i} := {r['byte_offset']}")
+        cl.append(f"    if rec.wire != nil {{ at{i} = rec.positions[{i}] }}")
         if ft == "bool":
             cl.append(f"    if {fld} {{ out[{boff}] = 1 }} else {{ out[{boff}] = 0 }}")
         elif fw == 1:
@@ -538,10 +552,13 @@ def _emit_go_and_tinygo(record, contract: dict, root: Path, out: dict[str, str])
             cl.append(f"    {{ bw := {bits_expr}")
             for k in range(fw):
                 sh = (fw - 1 - k) * 8 if be else k * 8
-                cl.append(f"      out[{boff + k}] = byte(bw >> {sh})")
+                cl.append(f"      out[{boff}+{k}] = byte(bw >> {sh})")
             cl.append("    }")
+        if fw > 1 and record.mode in (1, 3):
+            guard = "len(wire) != 32 && " if record.mode == 3 else ""
+            cl.append(f"    if {guard}wire[1] == 0 {{ for a, b := {boff}, {boff}+{fw-1}; a < b; a, b = a+1, b-1 {{ out[a], out[b] = out[b], out[a] }} }}")
     cl += [
-        "    return len(sampleFrameBytes), true",
+        "    return len(wire), true",
         "}",
         "",
         "func EncodeCommandEnvelope(seq uint64, payload, out []byte) (int, bool) {",
@@ -596,6 +613,7 @@ def _emit_go_and_tinygo(record, contract: dict, root: Path, out: dict[str, str])
         "    dp, dl := sliceAddr(dst, &d2)",
         "    sel := uint64(typeID)",
         "    if bigEndian { sel |= BigEndianCDRFlag }",
+        "    if c.MemoryIndex != 0 { return 0, 22 }",
         "    st := RawEncode(sel, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))",
         "    wrosKeepAlive(src); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)",
         "    return int(written), st",
@@ -608,6 +626,7 @@ def _emit_go_and_tinygo(record, contract: dict, root: Path, out: dict[str, str])
         "    dp, dl := sliceAddr(dst, &d2)",
         "    sel := uint64(typeID)",
         "    if rmwBuffer { sel |= RMWBufferFlag }",
+        "    if c.MemoryIndex != 0 { return 0, 22 }",
         "    st := RawDecode(sel, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))",
         "    wrosKeepAlive(src); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)",
         "    return int(written), st",
@@ -622,6 +641,7 @@ def _emit_go_and_tinygo(record, contract: dict, root: Path, out: dict[str, str])
                 "    var written uint64",
                 "    sp, sl := sliceAddr(src, &d1)",
                 "    dp, dl := sliceAddr(dst, &d2)",
+                "    if c.MemoryIndex != 0 { return 0, 22 }",
                 f"    st := {raw_fn}(selector, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))",
                 "    wrosKeepAlive(src); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)",
                 "    return int(written), st",
@@ -640,6 +660,7 @@ def _emit_go_and_tinygo(record, contract: dict, root: Path, out: dict[str, str])
             "    var written uint64",
             "    sp, sl := sliceAddr(req, &d1)",
             "    dp, dl := sliceAddr(dst, &d2)",
+            "    if c.MemoryIndex != 0 { return 0, 22 }",
             f"    st := {raw_fn}(c.Capability, c.MemoryIndex, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))",
             "    wrosKeepAlive(req); wrosKeepAlive(dst); wrosKeepAlive(&d1); wrosKeepAlive(&d2); wrosKeepAlive(&written)",
             "    return int(written), st",
@@ -761,7 +782,9 @@ def _emit_go_and_tinygo(record, contract: dict, root: Path, out: dict[str, str])
         "    return c.FeedbackSubmit(env[:n], dst)",
         "}",
         "func (c RobotClient) EncodeObservationWire(rec ObservationRecord, typeID uint32, bigEndian bool, dst []byte) (int, uint32) {",
-        "    raw := make([]byte, len(sampleFrameBytes))",
+        "    size := len(sampleFrameBytes)",
+        "    if rec.wire != nil { size = len(rec.wire) }",
+        "    raw := make([]byte, size)",
         "    n, ok := rec.Encode(raw)",
         "    if !ok { return 0, 22 }",
         "    return c.EncodeWire(typeID, bigEndian, raw[:n], dst)",
@@ -1004,6 +1027,9 @@ def _emit_java_and_kotlin(record, contract: dict, out: dict[str, str]) -> None:
         "    }",
         "",
         "    public static final class ObservationRecord {",
+        '        private byte[] wire;',
+        '        private int[] positions;',
+        '        public int encodedSize() { return wire == null ? SAMPLE_FRAME_BYTES.length : wire.length; }',
     ]
     for r in offsets:
         fname = safe_field_name("java", r["name"])
@@ -1048,8 +1074,11 @@ def _emit_java_and_kotlin(record, contract: dict, out: dict[str, str]) -> None:
             "        public static ObservationRecord decode(byte[] data) {",
             "            if (data == null) return null;",
             f"            long[] bits = new long[{len(offsets)}];",
-            f"            if (!Observation.projectBatch(data, data.length, {record.mode}, OBS_REQS_FLAT, bits)) return null;",
+            '            data = data.clone();',
+            '            int[] positions = new int[bits.length];',
+            f"            if (!Observation.projectBatch(data, data.length, {record.mode}, OBS_REQS_FLAT, bits, positions)) return null;",
             "            ObservationRecord rec = new ObservationRecord();",
+            '            rec.wire = data; rec.positions = positions;',
         ]
         for i, r in enumerate(offsets):
             fname = safe_field_name("java", r["name"])
@@ -1080,15 +1109,17 @@ def _emit_java_and_kotlin(record, contract: dict, out: dict[str, str]) -> None:
         "        }",
         "",
         "        public int encode(byte[] out) {",
-        "            if (out == null || out.length < SAMPLE_FRAME_BYTES.length) return -1;",
-        "            System.arraycopy(SAMPLE_FRAME_BYTES, 0, out, 0, SAMPLE_FRAME_BYTES.length);",
+        '            byte[] frame = wire == null ? SAMPLE_FRAME_BYTES : wire;',
+        "            if (out == null || out.length < frame.length) return -1;",
+        "            System.arraycopy(frame, 0, out, 0, frame.length);",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = safe_field_name("java", r["name"])
         ft = r["field_type"]
         fw = r["width"]
-        boff = r["byte_offset"]
+        boff = f"at{i}"
         be = r["big_endian"]
+        j.append(f"            int at{i} = wire == null ? {r['byte_offset']} : positions[{i}];")
         if ft == "bool":
             j.append(f"            out[{boff}] = (byte)(this.{fname} ? 1 : 0);")
         elif fw == 1:
@@ -1103,10 +1134,17 @@ def _emit_java_and_kotlin(record, contract: dict, out: dict[str, str]) -> None:
             j.append(f"            {{ long bw = {bits_e};")
             for k in range(fw):
                 sh = (fw - 1 - k) * 8 if be else k * 8
-                j.append(f"              out[{boff + k}] = (byte)((bw >>> {sh}) & 0xffL);")
+                j.append(f"              out[{boff} + {k}] = (byte)((bw >>> {sh}) & 0xffL);")
+            j.append("            }")
+        if fw > 1 and record.mode in (1, 3):
+            cond = "frame.length != 32 && " if record.mode == 3 else ""
+            j.append(f"            if ({cond}frame[1] == 0) {{")
+            j.append(f"                for (int a = {boff}, b = {boff} + {fw-1}; a < b; ++a, --b) {{")
+            j.append("                    byte tmp = out[a]; out[a] = out[b]; out[b] = tmp;")
+            j.append("                }")
             j.append("            }")
     j += [
-        "            return SAMPLE_FRAME_BYTES.length;",
+        "            return frame.length;",
         "        }",
         "    }",
         "",
@@ -1136,10 +1174,17 @@ def _emit_java_and_kotlin(record, contract: dict, out: dict[str, str]) -> None:
         "        }",
         "    }",
         "",
+        "    public static final class IoResult {",
+        "        public final int status;",
+        "        public final int written;",
+        "        public IoResult(int status, int written) { this.status = status; this.written = written; }",
+        "    }",
+        "",
         "    public static final class RobotClient {",
         "        public final int memoryIndex;",
         "        public final long capability;",
         "        public int lastStatus;",
+        "        public int lastWritten;",
         "",
         "        public RobotClient(int memoryIndex, long capability) {",
         "            this.memoryIndex = memoryIndex;",
@@ -1156,9 +1201,11 @@ def _emit_java_and_kotlin(record, contract: dict, out: dict[str, str]) -> None:
         "            long dLen = dst == null ? 0L : (long)dst.length;",
         "            long[] written = new long[1];",
         "            long sel = (((long)typeId) & 0xffffffffL) | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0L);",
+        "            if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }",
         "            int st = rawEncode(sel, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));",
         "            this.lastStatus = st;",
-        "            return st == 0 ? (int)written[0] : -st;",
+        "            this.lastWritten = (int)written[0];",
+        "            return st == 0 ? this.lastWritten : -st;",
         "        }",
         "",
         "        public int decodeWire(int typeId, boolean rmwBuffer, byte[] src, byte[] dst) {",
@@ -1168,9 +1215,11 @@ def _emit_java_and_kotlin(record, contract: dict, out: dict[str, str]) -> None:
         "            long dLen = dst == null ? 0L : (long)dst.length;",
         "            long[] written = new long[1];",
         "            long sel = (((long)typeId) & 0xffffffffL) | (rmwBuffer ? RMW_BUFFER_FLAG : 0L);",
+        "            if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }",
         "            int st = rawDecode(sel, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));",
         "            this.lastStatus = st;",
-        "            return st == 0 ? (int)written[0] : -st;",
+        "            this.lastWritten = (int)written[0];",
+        "            return st == 0 ? this.lastWritten : -st;",
         "        }",
     ]
     if has_rt:
@@ -1183,9 +1232,11 @@ def _emit_java_and_kotlin(record, contract: dict, out: dict[str, str]) -> None:
                 "            long sLen = src == null ? 0L : (long)src.length;",
                 "            long dLen = dst == null ? 0L : (long)dst.length;",
                 "            long[] written = new long[1];",
+                "            if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }",
                 f"            int st = {raw_m}(selector, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));",
                 "            this.lastStatus = st;",
-                "            return st == 0 ? (int)written[0] : -st;",
+                "            this.lastWritten = (int)written[0];",
+                "            return st == 0 ? this.lastWritten : -st;",
                 "        }",
             ]
     for j_m, raw_m in (
@@ -1196,36 +1247,51 @@ def _emit_java_and_kotlin(record, contract: dict, out: dict[str, str]) -> None:
     ):
         j += [
             "",
-            f"        public int {j_m}(byte[] req, byte[] dst) {{",
+            f"        public IoResult {j_m}Io(byte[] req, byte[] dst) {{",
             "            byte[] s = (req != null && req.length > 0) ? req : new byte[1];",
             "            byte[] d = (dst != null && dst.length > 0) ? dst : new byte[1];",
             "            long sLen = req == null ? 0L : (long)req.length;",
             "            long dLen = dst == null ? 0L : (long)dst.length;",
             "            long[] written = new long[1];",
+            "            if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }",
             f"            int st = {raw_m}(this.capability, this.memoryIndex, addrOf(Address.ofData(s)), sLen, addrOf(Address.ofData(d)), dLen, addrOf(Address.ofData(written)));",
             "            this.lastStatus = st;",
-            "            return st == 0 ? (int)written[0] : -st;",
+            "            this.lastWritten = (int)written[0];",
+            "            return new IoResult(st, this.lastWritten);",
+            "        }",
+            "",
+            f"        public int {j_m}(byte[] req, byte[] dst) {{",
+            f"            IoResult r = {j_m}Io(req, dst);",
+            "            return r.status == 0 ? r.written : -r.status;",
             "        }",
         ]
     j += [
         "",
         "        public ObservationRecord decodeObservation(byte[] data) { return ObservationRecord.decode(data); }",
         "        public int encodeObservation(ObservationRecord rec, byte[] out) { return rec.encode(out); }",
-        "        public int submitCommandSeq(long seq, byte[] payload, byte[] dst) {",
+        "        public IoResult submitCommandSeqIo(long seq, byte[] payload, byte[] dst) {",
         "            int plen = payload == null ? 0 : payload.length;",
         "            byte[] env = new byte[8 + plen];",
         "            DriverEnvelope.encodeCommand(seq, payload, env);",
-        "            return commandSubmit(env, dst);",
+        "            return commandSubmitIo(env, dst);",
+        "        }",
+        "        public IoResult submitFeedbackSeqIo(long seq, byte[] payload, byte[] dst) {",
+        "            int plen = payload == null ? 0 : payload.length;",
+        "            byte[] env = new byte[8 + plen];",
+        "            DriverEnvelope.encodeCommand(seq, payload, env);",
+        "            return feedbackSubmitIo(env, dst);",
+        "        }",
+        "        public int submitCommandSeq(long seq, byte[] payload, byte[] dst) {",
+        "            IoResult r = submitCommandSeqIo(seq, payload, dst);",
+        "            return r.status == 0 ? r.written : -r.status;",
         "        }",
         "        public int submitFeedbackSeq(long seq, byte[] payload, byte[] dst) {",
-        "            int plen = payload == null ? 0 : payload.length;",
-        "            byte[] env = new byte[8 + plen];",
-        "            DriverEnvelope.encodeCommand(seq, payload, env);",
-        "            return feedbackSubmit(env, dst);",
+        "            IoResult r = submitFeedbackSeqIo(seq, payload, dst);",
+        "            return r.status == 0 ? r.written : -r.status;",
         "        }",
         "        public int encodeObservationWire(ObservationRecord rec, int typeId, boolean bigEndian, byte[] dst) {",
         "            if (rec == null) { this.lastStatus = 22; return -22; }",
-        "            byte[] raw = Robot.sampleFrame();",
+        "            byte[] raw = new byte[rec.encodedSize()];",
         "            int n = rec.encode(raw);",
         "            if (n <= 0) { this.lastStatus = 22; return -22; }",
         "            return encodeWire(typeId, bigEndian, raw, dst);",
@@ -1246,6 +1312,7 @@ def _emit_java_and_kotlin(record, contract: dict, out: dict[str, str]) -> None:
         "class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {",
         "    private val inner = Robot.RobotClient(memoryIndex, capability)",
         "    val lastStatus: Int get() = inner.lastStatus",
+        "    val lastWritten: Int get() = inner.lastWritten",
         "    val wireTypeCount: Int get() = Robot.WIRE_TYPE_COUNT",
         "    val profileCount: Int get() = Robot.PROFILE_COUNT",
         "    val officialRecordCount: Int get() = Robot.OFFICIAL_RECORD_COUNT",
@@ -1280,7 +1347,26 @@ def _emit_java_and_kotlin(record, contract: dict, out: dict[str, str]) -> None:
             "    fun rtCompute(selector: Long, src: ByteArray, dst: ByteArray): Int = inner.rtCompute(selector, src, dst)",
             "    fun rtValidate(selector: Long, src: ByteArray, dst: ByteArray): Int = inner.rtValidate(selector, src, dst)",
         ]
+    # These are Wasm bit patterns. Never derive a secondary-memory address
+    # from a JVM array or narrow it through the platform's native pointer size.
+    for op in contract["host_imports"]:
+        if op in ("version", "profile"):
+            continue
+        method = {contract["encode_fn"]: "encode", contract["decode_fn"]: "decode"}.get(op, op)
+        suffix = "".join(part.capitalize() for part in method.split("."))
+        selected = method in ("encode", "decode") or method.startswith("rt.")
+        key = "selector" if selected else "capability"
+        prefix = "selector: Long, " if selected else ""
+        member = suffix[:1].lower() + suffix[1:] + ("Wire" if method in ("encode", "decode") else "")
+        kt += [
+            f"    fun {member}At({prefix}request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =",
+            f"        Robot.raw{suffix}({key}, memoryIndex, request, size, output, capacity, written)",
+        ]
     kt += [
+        "    fun feedbackSubmitIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.feedbackSubmitIo(req, dst)",
+        "    fun feedbackTakeIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.feedbackTakeIo(req, dst)",
+        "    fun commandSubmitIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.commandSubmitIo(req, dst)",
+        "    fun commandResultIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.commandResultIo(req, dst)",
         "    fun feedbackSubmit(req: ByteArray, dst: ByteArray): Int = inner.feedbackSubmit(req, dst)",
         "    fun feedbackTake(req: ByteArray, dst: ByteArray): Int = inner.feedbackTake(req, dst)",
         "    fun commandSubmit(req: ByteArray, dst: ByteArray): Int = inner.commandSubmit(req, dst)",
@@ -1288,6 +1374,8 @@ def _emit_java_and_kotlin(record, contract: dict, out: dict[str, str]) -> None:
         "    fun sampleObservation(): Robot.ObservationRecord = Robot.ObservationRecord.sample()",
         "    fun decodeObservation(data: ByteArray): Robot.ObservationRecord? = Robot.ObservationRecord.decode(data)",
         "    fun encodeObservation(rec: Robot.ObservationRecord, out: ByteArray): Int = rec.encode(out)",
+        "    fun submitCommandSeqIo(seq: Long, payload: ByteArray, dst: ByteArray): Robot.IoResult = inner.submitCommandSeqIo(seq, payload, dst)",
+        "    fun submitFeedbackSeqIo(seq: Long, payload: ByteArray, dst: ByteArray): Robot.IoResult = inner.submitFeedbackSeqIo(seq, payload, dst)",
         "    fun submitCommandSeq(seq: Long, payload: ByteArray, dst: ByteArray): Int = inner.submitCommandSeq(seq, payload, dst)",
         "    fun submitFeedbackSeq(seq: Long, payload: ByteArray, dst: ByteArray): Int = inner.submitFeedbackSeq(seq, payload, dst)",
         "    fun encodeObservationWire(rec: Robot.ObservationRecord, typeId: Int, bigEndian: Boolean, dst: ByteArray): Int = inner.encodeObservationWire(rec, typeId, bigEndian, dst)",
@@ -1380,6 +1468,9 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "",
         "namespace UwRosV2.Platform {",
         "    public sealed class ObservationRecord {",
+        '        private byte[] wire;',
+        '        public int EncodedSize => wire?.Length ?? Observation.SampleFrame().Length;',
+        f"        private readonly int[] positions = new int[{len(offsets)}];",
     ]
     for r in offsets:
         fname = pascal_case(r["name"])
@@ -1410,13 +1501,14 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "        public static ObservationRecord Decode(byte[] data) {",
         "            if (data == null) return null;",
         "            ObservationRecord rec = new ObservationRecord();",
+        '            rec.wire = data = (byte[])data.Clone();',
         "            ulong bits;",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = pascal_case(r["name"])
         ft = r["field_type"]
         idx_v = (1 * r["step"] + r["base"]) if r["indexed"] else 0
-        cs.append(f"            if (!Observation.Project(data, data.Length, {record.mode}, {r['field_number']}, {idx_v}, out bits)) return null;")
+        cs.append(f"            if (!Observation.ProjectAt(data, data.Length, {record.mode}, {r['field_number']}, {idx_v}, out bits, out rec.positions[{i}])) return null;")
         conv = {
             "bool": "bits != 0UL",
             "i8": "unchecked((sbyte)(byte)bits)",
@@ -1436,16 +1528,17 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "        }",
         "",
         "        public int Encode(byte[] dst) {",
-        "            byte[] baseFrame = Observation.SampleFrame();",
+        "            byte[] baseFrame = wire ?? Observation.SampleFrame();",
         "            if (dst == null || dst.Length < baseFrame.Length) return -1;",
         "            Array.Copy(baseFrame, 0, dst, 0, baseFrame.Length);",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = pascal_case(r["name"])
         ft = r["field_type"]
         fw = r["width"]
-        boff = r["byte_offset"]
+        boff = f"at{i}"
         be = r["big_endian"]
+        cs.append(f"            int at{i} = wire == null ? {r['byte_offset']} : positions[{i}];")
         if ft == "bool":
             cs.append(f"            dst[{boff}] = this.{fname} ? (byte)1 : (byte)0;")
         elif fw == 1:
@@ -1457,6 +1550,9 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
             else:
                 cs.append("              if (!BitConverter.IsLittleEndian) Array.Reverse(fb);")
             cs.append(f"              Array.Copy(fb, 0, dst, {boff}, {fw}); }}")
+            if record.mode in (1, 3):
+                cond = "baseFrame.Length != 32 && " if record.mode == 3 else ""
+                cs.append(f"            if ({cond}baseFrame[1] == 0) Array.Reverse(dst, {boff}, {fw});")
     cs += [
         "            return baseFrame.Length;",
         "        }",
@@ -1588,27 +1684,27 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
     cs += [
         "",
         f'        [DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_version")]',
-        "        private static extern uint RawVersion();",
+        "        public static extern uint RawVersion();",
     ]
     if has_prof:
         cs += [
             f'        [DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_profile")]',
-            "        private static extern uint RawProfile();",
+            "        public static extern uint RawProfile();",
         ]
     else:
         cs.append("        private static uint RawProfile() { return 0u; }")
     cs += [
         f'        [DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_{dec_sym}")]',
-        "        private static extern uint RawDecode(ulong typeId, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);",
+        "        public static extern uint RawDecode(ulong typeId, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);",
         f'        [DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_{enc_sym}")]',
-        "        private static extern uint RawEncode(ulong sel, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);",
+        "        public static extern uint RawEncode(ulong sel, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);",
     ]
     if has_rt:
         cs += [
             f'        [DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_rt_compute")]',
-            "        private static extern uint RawRtCompute(ulong sel, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);",
+            "        public static extern uint RawRtCompute(ulong sel, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);",
             f'        [DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_rt_validate")]',
-            "        private static extern uint RawRtValidate(ulong sel, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);",
+            "        public static extern uint RawRtValidate(ulong sel, uint memory, ulong src, ulong size, ulong dst, ulong cap, ulong written);",
         ]
     for c_sym, cs_fn in (
         ("feedback_submit", "RawFeedbackSubmit"),
@@ -1618,7 +1714,7 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
     ):
         cs += [
             f'        [DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_{c_sym}")]',
-            f"        private static extern uint {cs_fn}(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);",
+            f"        public static extern uint {cs_fn}(ulong cap, uint memory, ulong src, ulong size, ulong dst, ulong capOut, ulong written);",
         ]
     cs += [
         "",
@@ -1637,6 +1733,7 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "",
         "        private uint InvokeIo(ulong arg0, byte[] src, byte[] dst, out int writtenOut, NativeCall fn) {",
         "            writtenOut = 0;",
+        "            if (this.MemoryIndex != 0) return 22u;",
         "            int sLen = src == null ? 0 : src.Length;",
         "            int dLen = dst == null ? 0 : dst.Length;",
         "            IntPtr sPtr = Marshal.AllocHGlobal(Math.Max(1, sLen));",
@@ -1651,7 +1748,7 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "                uint st = fn(arg0, this.MemoryIndex, sAddr, (ulong)sLen, dAddr, (ulong)dLen, wAddr);",
         "                int got = (int)Marshal.ReadInt64(wPtr);",
         "                writtenOut = got;",
-        "                if (st == 0u && got > 0 && dst != null) Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen));",
+        "                if (got > 0 && dst != null) Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen));",
         "                return st;",
         "            } finally {",
         "                Marshal.FreeHGlobal(wPtr);",
@@ -1695,7 +1792,7 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "        public uint EncodeObservationWire(ObservationRecord rec, uint typeId, bool bigEndian, byte[] dst, out int written) {",
         "            written = 0;",
         "            if (rec == null) return 22u;",
-        "            byte[] raw = Observation.SampleFrame();",
+        "            byte[] raw = new byte[rec.EncodedSize];",
         "            int n = rec.Encode(raw);",
         "            if (n <= 0) return 22u;",
         "            return EncodeWire(typeId, bigEndian, raw, dst, out written);",
@@ -1871,27 +1968,27 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
     fs += [
         "",
         f'[<DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_version")>]',
-        "extern uint32 private rawVersion()",
+        "extern uint32 rawVersion()",
     ]
     if has_prof:
         fs += [
             f'[<DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_profile")>]',
-            "extern uint32 private rawProfile()",
+            "extern uint32 rawProfile()",
         ]
     else:
         fs.append("let private rawProfile () : uint32 = 0u")
     fs += [
         f'[<DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_{dec_sym}")>]',
-        "extern uint32 private rawDecode(uint64 typeId, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)",
+        "extern uint32 rawDecode(uint64 typeId, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)",
         f'[<DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_{enc_sym}")>]',
-        "extern uint32 private rawEncode(uint64 sel, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)",
+        "extern uint32 rawEncode(uint64 sel, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)",
     ]
     if has_rt:
         fs += [
             f'[<DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_rt_compute")>]',
-            "extern uint32 private rawRtCompute(uint64 sel, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)",
+            "extern uint32 rawRtCompute(uint64 sel, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)",
             f'[<DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_rt_validate")>]',
-            "extern uint32 private rawRtValidate(uint64 sel, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)",
+            "extern uint32 rawRtValidate(uint64 sel, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)",
         ]
     for c_sym, fs_fn in (
         ("feedback_submit", "rawFeedbackSubmit"),
@@ -1901,14 +1998,16 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
     ):
         fs += [
             f'[<DllImport("wros_platform", EntryPoint = "wros_plat_{ident}_{c_sym}")>]',
-            f"extern uint32 private {fs_fn}(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)",
+            f"extern uint32 {fs_fn}(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)",
         ]
 
     fs_pre, fs_post = emit_fsharp_domain(contract)
     fs += ["", *fs_pre, "", "type ObservationRecord = {"]
+    fs += ["    WireFrame: byte array", "    Positions: int array"]
     for r in offsets:
         fs.append(f"    {pascal_case(r['name'])}: {FS_TYPE[r['field_type']]}")
     fs += ["}", "", "let sampleObservation () : ObservationRecord = {"]
+    fs += ["    WireFrame = UwRosV2.PlatformObservation.sampleFrame", "    Positions = [| " + "; ".join(str(r["byte_offset"]) for r in offsets) + " |]"]
     for r in offsets:
         ft = r["field_type"]
         v = r["sample"]
@@ -1927,13 +2026,15 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "",
         "let decodeObservation (data: byte array) : ObservationRecord option =",
         "    if isNull data then None else",
+        '    let data = Array.copy data',
     ]
     for r in offsets:
         idx_v = (1 * r["step"] + r["base"]) if r["indexed"] else 0
-        fs.append(f"    match UwRosV2.PlatformObservation.project data data.Length {record.mode} {r['field_number']} {idx_v} with")
+        fs.append(f"    match UwRosV2.PlatformObservation.projectAt data data.Length {record.mode} {r['field_number']} {idx_v} with")
         fs.append("    | None -> None")
-        fs.append(f"    | Some b_{r['name']} ->")
+        fs.append(f"    | Some (b_{r['name']}, at_{r['name']}) ->")
     fs.append("    Some {")
+    fs += ["        WireFrame = data", "        Positions = [| " + "; ".join(f"at_{r['name']}" for r in offsets) + " |]"]
     for r in offsets:
         ft = r["field_type"]
         bv = f"b_{r['name']}"
@@ -1955,16 +2056,17 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "    }",
         "",
         "let encodeObservation (recVal: ObservationRecord) (dst: byte array) : int =",
-        "    let baseFrame = UwRosV2.PlatformObservation.sampleFrame",
+        "    let baseFrame = recVal.WireFrame",
         "    if isNull dst || dst.Length < baseFrame.Length then -1 else",
         "    Array.Copy(baseFrame, 0, dst, 0, baseFrame.Length)",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fld = f"recVal.{pascal_case(r['name'])}"
         ft = r["field_type"]
         fw = r["width"]
-        boff = r["byte_offset"]
+        boff = f"at{i}"
         be = r["big_endian"]
+        fs.append(f"    let at{i} = recVal.Positions.[{i}]")
         if ft == "bool":
             fs.append(f"    dst.[{boff}] <- (if {fld} then 1uy else 0uy)")
         elif fw == 1:
@@ -1976,6 +2078,9 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
             else:
                 fs.append(f"    if not BitConverter.IsLittleEndian then Array.Reverse(fb_{r['name']})")
             fs.append(f"    Array.Copy(fb_{r['name']}, 0, dst, {boff}, {fw})")
+            if record.mode in (1, 3):
+                cond = "baseFrame.Length <> 32 && " if record.mode == 3 else ""
+                fs.append(f"    if {cond}baseFrame.[1] = 0uy then Array.Reverse(dst, {boff}, {fw})")
     fs += [
         "    baseFrame.Length",
         "",
@@ -2006,9 +2111,9 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "        let sAddr = uint64 (sPtr.ToInt64())",
         "        let dAddr = uint64 (dPtr.ToInt64())",
         "        let wAddr = uint64 (wPtr.ToInt64())",
-        "        let st = fn(arg0, memIdx, sAddr, uint64 sLen, dAddr, uint64 dLen, wAddr)",
+        "        let st = if memIdx <> 0u then 22u else fn(arg0, memIdx, sAddr, uint64 sLen, dAddr, uint64 dLen, wAddr)",
         "        let got = int (Marshal.ReadInt64(wPtr))",
-        "        if st = 0u && got > 0 && not (isNull dst) then Marshal.Copy(dPtr, dst, 0, min got dLen)",
+        "        if got > 0 && not (isNull dst) then Marshal.Copy(dPtr, dst, 0, min got dLen)",
         "        (st, got)",
         "    finally",
         "        Marshal.FreeHGlobal(wPtr)",
@@ -2055,7 +2160,7 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "        let n = encodeCommandEnvelope seq payload env",
         "        if n <= 0 then (22u, 0) else this.FeedbackSubmit(env, dst)",
         "    member this.EncodeObservationWire(recVal: ObservationRecord, typeId: uint32, bigEndian: bool, dst: byte array) =",
-        "        let raw = Array.zeroCreate<byte> UwRosV2.PlatformObservation.sampleFrame.Length",
+        "        let raw = Array.zeroCreate<byte> recVal.WireFrame.Length",
         "        let n = encodeObservation recVal raw",
         "        if n <= 0 then (22u, 0) else this.EncodeWire(typeId, bigEndian, raw, dst)",
     ]
@@ -2069,6 +2174,8 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "Imports System.Runtime.InteropServices",
         "",
         "Public Class VbObservationRecord",
+        '    Friend Wire As Byte()',
+        f"    Friend Positions({len(offsets)-1}) As Integer",
     ]
     for r in offsets:
         vb.append(f"    Public {pascal_case(r['name'])} As {VB_TYPE[r['field_type']]}")
@@ -2310,14 +2417,16 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "    Public Function DecodeObservation(ByVal data As Byte()) As VbObservationRecord",
         "        If data Is Nothing Then Return Nothing",
         "        Dim rec As New VbObservationRecord()",
+        '        data = DirectCast(data.Clone(), Byte())',
+        '        rec.Wire = data',
         "        Dim bits As ULong = 0UL",
         "        Dim raw As Byte()",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = pascal_case(r["name"])
         ft = r["field_type"]
         idx_v = (1 * r["step"] + r["base"]) if r["indexed"] else 0
-        vb.append(f"        If Not UwRosV2VbObs.Project(data, data.Length, {record.mode}, {r['field_number']}, {idx_v}, bits) Then Return Nothing")
+        vb.append(f"        If Not UwRosV2VbObs.ProjectAt(data, data.Length, {record.mode}, {r['field_number']}, {idx_v}, bits, rec.Positions({i})) Then Return Nothing")
         vb.append("        raw = BitConverter.GetBytes(bits)")
         conv = {
             "bool": "(raw(0) <> 0)",
@@ -2338,17 +2447,19 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "    End Function",
         "",
         "    Public Function EncodeObservation(ByVal rec As VbObservationRecord, ByVal dst As Byte()) As Integer",
-        "        Dim baseFrame As Byte() = UwRosV2VbObs.SampleFrame()",
+        "        If rec Is Nothing Then Return -1",
+        "        Dim baseFrame As Byte() = If(rec.Wire, UwRosV2VbObs.SampleFrame())",
         "        If rec Is Nothing OrElse dst Is Nothing OrElse dst.Length < baseFrame.Length Then Return -1",
         "        Array.Copy(baseFrame, 0, dst, 0, baseFrame.Length)",
         "        Dim fb As Byte()",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = pascal_case(r["name"])
         ft = r["field_type"]
         fw = r["width"]
-        boff = r["byte_offset"]
+        boff = f"at{i}"
         be = r["big_endian"]
+        vb.append(f"        Dim at{i} As Integer = If(rec.Wire Is Nothing, {r['byte_offset']}, rec.Positions({i}))")
         if ft == "bool":
             vb.append(f"        dst({boff}) = If(rec.{fname}, CByte(1), CByte(0))")
         elif ft == "u8":
@@ -2362,6 +2473,9 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
             else:
                 vb.append("        If Not BitConverter.IsLittleEndian Then Array.Reverse(fb)")
             vb.append(f"        Array.Copy(fb, 0, dst, {boff}, {fw})")
+            if record.mode in (1, 3):
+                cond = "baseFrame.Length <> 32 AndAlso " if record.mode == 3 else ""
+                vb.append(f"        If {cond}baseFrame(1) = 0 Then Array.Reverse(dst, {boff}, {fw})")
     vb += [
         "        Return baseFrame.Length",
         "    End Function",
@@ -2419,6 +2533,7 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "",
         "    Private Function InvokeIo(ByVal a0 As ULong, ByVal src As Byte(), ByVal dst As Byte(), ByRef written As Integer, ByVal fn As NativeCall) As UInteger",
         "        written = 0",
+        "        If Me.MemoryIndex <> 0UI Then Return 22UI",
         "        Dim sLen As Integer = If(src Is Nothing, 0, src.Length)",
         "        Dim dLen As Integer = If(dst Is Nothing, 0, dst.Length)",
         "        Dim sPtr As IntPtr = Marshal.AllocHGlobal(Math.Max(1, sLen))",
@@ -2430,7 +2545,7 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "            Dim st As UInteger = fn(a0, Me.MemoryIndex, UwRosV2VbRobot.PtrToU64(sPtr), CULng(sLen), UwRosV2VbRobot.PtrToU64(dPtr), CULng(dLen), UwRosV2VbRobot.PtrToU64(wPtr))",
         "            Dim got As Integer = CInt(Marshal.ReadInt64(wPtr))",
         "            written = got",
-        "            If st = 0UI AndAlso got > 0 AndAlso dst IsNot Nothing Then Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen))",
+        "            If got > 0 AndAlso dst IsNot Nothing Then Marshal.Copy(dPtr, dst, 0, Math.Min(got, dLen))",
         "            Return st",
         "        Finally",
         "            Marshal.FreeHGlobal(wPtr)",
@@ -2485,7 +2600,7 @@ def _emit_dotnet(record, contract: dict, out: dict[str, str]) -> None:
         "    Public Function EncodeObservationWire(ByVal rec As VbObservationRecord, ByVal typeId As UInteger, ByVal bigEndian As Boolean, ByVal dst As Byte(), ByRef written As Integer) As UInteger",
         "        written = 0",
         "        If rec Is Nothing Then Return 22UI",
-        "        Dim raw(UwRosV2VbObs.SampleFrame().Length - 1) As Byte",
+        "        Dim raw(If(rec.Wire, UwRosV2VbObs.SampleFrame()).Length - 1) As Byte",
         "        Dim n As Integer = UwRosV2VbRobot.EncodeObservation(rec, raw)",
         "        If n <= 0 Then Return 22UI",
         "        Return EncodeWire(typeId, bigEndian, raw, dst, written)",
@@ -2749,6 +2864,7 @@ def _emit_assemblyscript(record, contract: dict, out: dict[str, str]) -> None:
         "    return true;",
         "}",
         "",
+        "let lastPosition: i32 = 0;",
         "export function projectBits(data: Uint8Array, fmt: i32, wanted: i32, index: i32): bool {",
         "    const len = data.length;",
         "    if (index < 0) return false;",
@@ -2820,6 +2936,7 @@ def _emit_assemblyscript(record, contract: dict, out: dict[str, str]) -> None:
         "        }",
         "        if (j == wanted && index < count) {",
         "            val = readWord(data, baseOff + index * fw, fw, big);",
+        '            lastPosition = baseOff + index * fw;',
         "            found = true;",
         "        }",
         "    }",
@@ -2831,6 +2948,9 @@ def _emit_assemblyscript(record, contract: dict, out: dict[str, str]) -> None:
         "}",
         "",
         "export class ObservationRecord {",
+        '    private wire: Uint8Array | null = null;',
+        '    encodedSize(): i32 { const w = this.wire; return w ? w.length : SAMPLE_STATIC.length; }',
+        f"    private positions: StaticArray<i32> = new StaticArray<i32>({len(offsets)});",
     ]
     for r in offsets:
         fname = safe_field_name("as", r["name"])
@@ -2859,12 +2979,15 @@ def _emit_assemblyscript(record, contract: dict, out: dict[str, str]) -> None:
         "",
         "    static decode(data: Uint8Array): ObservationRecord | null {",
         "        const rec = new ObservationRecord();",
+        '        data = data.slice();',
+        '        rec.wire = data;',
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = safe_field_name("as", r["name"])
         ft = r["field_type"]
         idx_v = (1 * r["step"] + r["base"]) if r["indexed"] else 0
         lines.append(f"        if (!projectBits(data, {record.mode}, {r['field_number']}, {idx_v})) return null;")
+        lines.append(f"        rec.positions[{i}] = lastPosition;")
         conv = (
             "(lastProjectedBits != 0)" if ft == "bool"
             else "reinterpret<f32>(<u32>lastProjectedBits)" if ft == "f32"
@@ -2877,15 +3000,19 @@ def _emit_assemblyscript(record, contract: dict, out: dict[str, str]) -> None:
         "    }",
         "",
         "    encode(out: Uint8Array): i32 {",
-        "        if (out.length < SAMPLE_STATIC.length) return -1;",
-        "        for (let i = 0; i < SAMPLE_STATIC.length; ++i) out[i] = unchecked(SAMPLE_STATIC[i]);",
+        "        const frame = this.wire;",
+        "        const size = this.encodedSize();",
+        "        if (out.length < size) return -1;",
+        "        if (frame) out.set(frame!);",
+        "        else for (let i = 0; i < size; ++i) out[i] = unchecked(SAMPLE_STATIC[i]);",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = safe_field_name("as", r["name"])
         ft = r["field_type"]
         fw = r["width"]
-        boff = r["byte_offset"]
+        boff = f"at{i}"
         be = r["big_endian"]
+        lines.append(f"        const at{i} = frame ? this.positions[{i}] : {r['byte_offset']};")
         if ft == "bool":
             lines.append(f"        out[{boff}] = this.{fname} ? 1 : 0;")
         elif fw == 1:
@@ -2899,10 +3026,17 @@ def _emit_assemblyscript(record, contract: dict, out: dict[str, str]) -> None:
             lines.append(f"        {{ const bw: u64 = {bits_e};")
             for k in range(fw):
                 sh = (fw - 1 - k) * 8 if be else k * 8
-                lines.append(f"          out[{boff + k}] = <u8>((bw >> {sh}) & 0xff);")
+                lines.append(f"          out[{boff} + {k}] = <u8>((bw >> {sh}) & 0xff);")
             lines.append("        }")
+        if fw > 1 and record.mode in (1, 3):
+            cond = "frame.length != 32 && " if record.mode == 3 else ""
+            lines.append(f"            if (frame && {cond}frame[1] == 0) {{")
+            lines.append(f"                for (let a = {boff}, b = {boff} + {fw-1}; a < b; ++a, --b) {{")
+            lines.append("                    const tmp = out[a]; out[a] = out[b]; out[b] = tmp;")
+            lines.append("                }")
+            lines.append("            }")
     lines += [
-        "        return SAMPLE_STATIC.length;",
+        "        return size;",
         "    }",
         "}",
         "",
@@ -2930,10 +3064,17 @@ def _emit_assemblyscript(record, contract: dict, out: dict[str, str]) -> None:
         "    }",
         "}",
         "",
+        "export class IoResult {",
+        "    status: u32;",
+        "    written: i32;",
+        "    constructor(status: u32, written: i32) { this.status = status; this.written = written; }",
+        "}",
+        "",
         "export class RobotClient {",
         "    memoryIndex: u32;",
         "    capability: u64;",
         "    lastStatus: u32 = 0;",
+        "    lastWritten: i32 = 0;",
         "",
         "    constructor(memoryIndex: u32 = 0, capability: u64 = 0) {",
         "        this.memoryIndex = memoryIndex;",
@@ -2953,18 +3094,22 @@ def _emit_assemblyscript(record, contract: dict, out: dict[str, str]) -> None:
         "        const s = src.length > 0 ? src : _dummyBuf;",
         "        const d = dst.length > 0 ? dst : _dummyBuf;",
         "        const sel: u64 = (<u64>typeId) | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0);",
+        "        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }",
         "        const st = rawEncode(sel, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>src.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));",
         "        this.lastStatus = st;",
-        "        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);",
+        "        this.lastWritten = this.readWritten(_wBuf8);",
+        "        return st == 0 ? this.lastWritten : -(<i32>st);",
         "    }",
         "",
         "    decodeWire(typeId: u32, rmwBuffer: bool, src: Uint8Array, dst: Uint8Array): i32 {",
         "        const s = src.length > 0 ? src : _dummyBuf;",
         "        const d = dst.length > 0 ? dst : _dummyBuf;",
         "        const sel: u64 = (<u64>typeId) | (rmwBuffer ? RMW_BUFFER_FLAG : 0);",
+        "        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }",
         "        const st = rawDecode(sel, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>src.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));",
         "        this.lastStatus = st;",
-        "        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);",
+        "        this.lastWritten = this.readWritten(_wBuf8);",
+        "        return st == 0 ? this.lastWritten : -(<i32>st);",
         "    }",
     ]
     if has_rt:
@@ -2974,9 +3119,11 @@ def _emit_assemblyscript(record, contract: dict, out: dict[str, str]) -> None:
                 f"    {as_m}(sel: u64, src: Uint8Array, dst: Uint8Array): i32 {{",
                 "        const s = src.length > 0 ? src : _dummyBuf;",
                 "        const d = dst.length > 0 ? dst : _dummyBuf;",
+                "        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }",
                 f"        const st = {raw_m}(sel, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>src.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));",
                 "        this.lastStatus = st;",
-                "        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);",
+                "        this.lastWritten = this.readWritten(_wBuf8);",
+                "        return st == 0 ? this.lastWritten : -(<i32>st);",
                 "    }",
             ]
     for as_m, raw_m in (
@@ -2987,32 +3134,47 @@ def _emit_assemblyscript(record, contract: dict, out: dict[str, str]) -> None:
     ):
         lines += [
             "",
-            f"    {as_m}(req: Uint8Array, dst: Uint8Array): i32 {{",
+            f"    {as_m}Io(req: Uint8Array, dst: Uint8Array): IoResult {{",
             "        const s = req.length > 0 ? req : _dummyBuf;",
             "        const d = dst.length > 0 ? dst : _dummyBuf;",
+            "        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }",
             f"        const st = {raw_m}(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));",
             "        this.lastStatus = st;",
-            "        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);",
+            "        this.lastWritten = this.readWritten(_wBuf8);",
+            "        return new IoResult(st, this.lastWritten);",
+            "    }",
+            "",
+            f"    {as_m}(req: Uint8Array, dst: Uint8Array): i32 {{",
+            f"        const r = this.{as_m}Io(req, dst);",
+            "        return r.status == 0 ? r.written : -(<i32>r.status);",
             "    }",
         ]
     lines += [
         "",
         "    decodeObservation(data: Uint8Array): ObservationRecord | null { return ObservationRecord.decode(data); }",
         "    encodeObservation(rec: ObservationRecord, out: Uint8Array): i32 { return rec.encode(out); }",
-        "    submitCommandSeq(seq: u64, payload: Uint8Array, dst: Uint8Array): i32 {",
+        "    submitCommandSeqIo(seq: u64, payload: Uint8Array, dst: Uint8Array): IoResult {",
         "        const env = new Uint8Array(8 + payload.length);",
         "        const n = DriverEnvelope.encodeCommand(seq, payload, env);",
-        "        if (n <= 0) { this.lastStatus = 22; return -22; }",
-        "        return this.commandSubmit(env, dst);",
+        "        if (n <= 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }",
+        "        return this.commandSubmitIo(env, dst);",
+        "    }",
+        "    submitFeedbackSeqIo(seq: u64, payload: Uint8Array, dst: Uint8Array): IoResult {",
+        "        const env = new Uint8Array(8 + payload.length);",
+        "        const n = DriverEnvelope.encodeCommand(seq, payload, env);",
+        "        if (n <= 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }",
+        "        return this.feedbackSubmitIo(env, dst);",
+        "    }",
+        "    submitCommandSeq(seq: u64, payload: Uint8Array, dst: Uint8Array): i32 {",
+        "        const r = this.submitCommandSeqIo(seq, payload, dst);",
+        "        return r.status == 0 ? r.written : -(<i32>r.status);",
         "    }",
         "    submitFeedbackSeq(seq: u64, payload: Uint8Array, dst: Uint8Array): i32 {",
-        "        const env = new Uint8Array(8 + payload.length);",
-        "        const n = DriverEnvelope.encodeCommand(seq, payload, env);",
-        "        if (n <= 0) { this.lastStatus = 22; return -22; }",
-        "        return this.feedbackSubmit(env, dst);",
+        "        const r = this.submitFeedbackSeqIo(seq, payload, dst);",
+        "        return r.status == 0 ? r.written : -(<i32>r.status);",
         "    }",
         "    encodeObservationWire(rec: ObservationRecord, typeId: u32, bigEndian: bool, dst: Uint8Array): i32 {",
-        "        const raw = sampleFrame();",
+        "        const raw = new Uint8Array(rec.encodedSize());",
         "        const n = rec.encode(raw);",
         "        if (n <= 0) { this.lastStatus = 22; return -22; }",
         "        return this.encodeWire(typeId, bigEndian, raw, dst);",
@@ -3033,6 +3195,10 @@ def _emit_js_and_typescript(record, contract: dict, out: dict[str, str]) -> None
     has_rt = contract["has_rt"]
     enc_fn = contract["encode_fn"]
     dec_fn = contract["decode_fn"]
+    operations = [enc_fn, dec_fn, "feedback.submit", "feedback.take", "command.submit", "command.result"]
+    if has_rt:
+        operations += ["rt.compute", "rt.validate"]
+    indexed_ops = [f"{ident}.{op}" for op in operations]
     profiles = named_profiles(contract)
     wire_types = named_wire_types(contract)
     pm = parity_context(contract)
@@ -3047,7 +3213,7 @@ def _emit_js_and_typescript(record, contract: dict, out: dict[str, str]) -> None
             "const fields = [",
             js_fields,
             "];",
-            f"export function projectBatchObs(data, reqs) {{ return projectBatch(data, {record.mode}, fields, reqs); }}",
+            f"export function projectBatchObs(data, reqs, positions) {{ return projectBatch(data, {record.mode}, fields, reqs, positions); }}",
         ]
         u_dts = [
             f'/** Read-only projections of {record.spec["type"]}. */',
@@ -3207,6 +3373,7 @@ def _emit_js_and_typescript(record, contract: dict, out: dict[str, str]) -> None
         mjs.append(f"const _OBS_REQS = [{reqs_lit}];")
     mjs += [
         "",
+        "const _originals = new WeakMap();",
         "export class ObservationRecord {",
         "    constructor(init = {}) {",
     ]
@@ -3237,9 +3404,12 @@ def _emit_js_and_typescript(record, contract: dict, out: dict[str, str]) -> None
     ]
     if offsets:
         mjs += [
-            "        const res = obs.projectBatchObs(data, _OBS_REQS);",
+            "        data = Uint8Array.from(data);",
+            "        const positions = [];",
+            "        const res = obs.projectBatchObs(data, _OBS_REQS, positions);",
             "        if (!res) return null;",
             "        const rec = Object.create(ObservationRecord.prototype);",
+            "        _originals.set(rec, {data, positions});",
         ]
         for i, r in enumerate(offsets):
             fname = safe_field_name("js", r["name"])
@@ -3251,34 +3421,23 @@ def _emit_js_and_typescript(record, contract: dict, out: dict[str, str]) -> None
         "    }",
         "",
         "    encode(out) {",
-        "        if (!(out instanceof Uint8Array) || out.length < SAMPLE_FRAME.length) return -1;",
-        "        out.set(SAMPLE_FRAME, 0);",
+        "        const saved = _originals.get(this);",
+        "        const wire = saved ? saved.data : SAMPLE_FRAME;",
+        "        if (!(out instanceof Uint8Array) || out.length < wire.length) return -1;",
+        "        out.set(wire);",
+        "        const view = new DataView(out.buffer, out.byteOffset, out.byteLength);",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = safe_field_name("js", r["name"])
-        ft = r["field_type"]
-        fw = r["width"]
-        boff = r["byte_offset"]
-        be = r["big_endian"]
-        little = "false" if be else "true"
-        setter, one_byte = dv_setter[ft]
-        if ft == "bool":
-            mjs.append(f"        out[{boff}] = this.{fname} ? 1 : 0;")
-        elif one_byte:
-            mjs.append(f"        out[{boff}] = this.{fname} & 0xff;")
-        elif ft in ("i16", "u16"):
-            hi, lo = (boff, boff + 1) if be else (boff + 1, boff)
-            mjs.append(f"        {{ const v = this.{fname} | 0; out[{lo}] = v & 0xff; out[{hi}] = (v >>> 8) & 0xff; }}")
-        elif ft in ("i32", "u32"):
-            b0, b1, b2, b3 = ((boff + 3, boff + 2, boff + 1, boff) if be else (boff, boff + 1, boff + 2, boff + 3))
-            mjs.append(f"        {{ const v = this.{fname} | 0; out[{b0}] = v & 0xff; out[{b1}] = (v >>> 8) & 0xff; out[{b2}] = (v >>> 16) & 0xff; out[{b3}] = (v >>> 24) & 0xff; }}")
-        else:
-            val_e = f"this.{fname}"
-            mjs.append(f"        _wView8.{setter}(0, {val_e}, {little});")
-            for k in range(fw):
-                mjs.append(f"        out[{boff + k}] = _wU8[{k}];")
+        setter, one_byte = dv_setter[r["field_type"]]
+        val = f"this.{fname}"
+        if r["field_type"] == "bool":
+            val += " ? 1 : 0"
+        little = "false" if r["big_endian"] else "true"
+        mjs.append(f"        const [pos{i}, le{i}] = saved ? saved.positions[{i}] : [{r['byte_offset']}, {little}];")
+        mjs.append(f"        view.{setter}(pos{i}, {val}, le{i});")
     mjs += [
-        "        return SAMPLE_FRAME.length;",
+        "        return wire.length;",
         "    }",
         "}",
         "",
@@ -3305,7 +3464,17 @@ def _emit_js_and_typescript(record, contract: dict, out: dict[str, str]) -> None
         "    }",
         "}",
         "",
+        f"const indexedOps = new Set({json.dumps(indexed_ops)});",
+        "export function callRawAt(opName, key, memory, input, size, output, capacity, written) {",
+        "    if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;",
+        "    for (const x of [key, input, size, output, capacity, written])",
+        "        if (typeof x !== 'bigint' || x < 0n || x > 0xffffffffffffffffn) return 22;",
+        "    if (!indexedOps.has(opName) || typeof globalThis.wros.raw[opName] !== 'function') return 22;",
+        "    return globalThis.wros.raw[opName](key, memory, input, size, output, capacity, written);",
+        "}",
+        "",
         "function callRawIo(opName, arg0, memoryIndex, src, dst) {",
+        "    if (memoryIndex !== 0) return { status: 22, written: 0 };",
         "    const sLen = src instanceof Uint8Array ? src.byteLength : 0;",
         "    const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;",
         "    let sBuf = _dummyBuf1;",
@@ -3321,7 +3490,8 @@ def _emit_js_and_typescript(record, contract: dict, out: dict[str, str]) -> None
         "",
         "export class RobotClient {",
         "    constructor(memoryIndex = 0, capability = 0n) {",
-        "        this.memoryIndex = memoryIndex >>> 0;",
+        "        if (!Number.isInteger(memoryIndex) || memoryIndex < 0 || memoryIndex > 0xffffffff) throw new RangeError('memory index');",
+        "        this.memoryIndex = memoryIndex;",
         "        this.capability = BigInt(capability);",
         "    }",
         "",
@@ -3371,7 +3541,7 @@ def _emit_js_and_typescript(record, contract: dict, out: dict[str, str]) -> None
         "    }",
         "    encodeObservationWire(rec, typeId, bigEndian, dst) {",
         "        if (!rec) return { status: 22, written: 0 };",
-        "        const raw = new Uint8Array(SAMPLE_FRAME.length);",
+        "        const raw = new Uint8Array(_originals.get(rec)?.data.length ?? SAMPLE_FRAME.length);",
         "        const n = rec.encode(raw);",
         "        if (n <= 0) return { status: 22, written: 0 };",
         "        return this.encodeWire(typeId, bigEndian, raw, dst);",
@@ -3450,6 +3620,7 @@ def _emit_js_and_typescript(record, contract: dict, out: dict[str, str]) -> None
         "    static encodeCommand(sequence: bigint | number, payload: Uint8Array, out: Uint8Array): number;",
         "    static decodeFeedback(frame: Uint8Array): FeedbackEnvelope | null;",
         "}",
+        "export function callRawAt(opName: string, key: bigint, memory: number, input: bigint, size: bigint, output: bigint, capacity: bigint, written: bigint): number;",
         "export class RobotClient {",
         "    memoryIndex: number;",
         "    capability: bigint;",
@@ -3647,7 +3818,9 @@ def _emit_python(record, contract: dict, out: dict[str, str]) -> None:
     py += [
         "",
         "class ObservationRecord:",
+        "    __slots__ = ('__dict__', '_wire', '_positions')",
         "    def __init__(self, " + ", ".join(f"{fn}={dv}" for fn, dv in ctor_args) + "):",
+        "        self._wire, self._positions = SAMPLE_FRAME, None",
     ]
     for fn, _dv in ctor_args:
         py.append(f"        self.{fn} = {fn}")
@@ -3659,15 +3832,18 @@ def _emit_python(record, contract: dict, out: dict[str, str]) -> None:
         "",
         "    @classmethod",
         "    def decode(cls, data):",
-        "        if data is None:",
+        "        if not isinstance(data, (bytes, bytearray, memoryview)):",
         "            return None",
     ]
     if offsets:
         py += [
-            f"        vals = _obs.project_batch_raw(data, {record.mode}, _OBS_REQS)",
+            "        data = bytes(data)",
+            "        positions = [None] * len(_OBS_REQS)",
+            f"        vals = _obs.project_batch_raw(data, {record.mode}, _OBS_REQS, positions)",
             "        if vals is None:",
             "            return None",
             "        rec = cls.__new__(cls)",
+            "        rec._wire, rec._positions = data, tuple(positions)",
         ]
         for i, r in enumerate(offsets):
             fname = safe_field_name("py", r["name"])
@@ -3678,19 +3854,27 @@ def _emit_python(record, contract: dict, out: dict[str, str]) -> None:
     py += [
         "",
         "    def encode(self, out=None):",
-        "        slen = len(SAMPLE_FRAME)",
+        "        slen = len(self._wire)",
         "        if out is not None:",
         "            if len(out) < slen:",
         "                return -1",
-        "            out[:slen] = SAMPLE_FRAME",
+        "            out[:slen] = self._wire",
         "            buf = out",
         "        else:",
-        "            buf = bytearray(SAMPLE_FRAME)",
+        "            buf = bytearray(self._wire)",
     ]
     for i, r in enumerate(offsets):
         fname = safe_field_name("py", r["name"])
         boff = r["byte_offset"]
-        py.append(f"        _ENC_ST_{i}.pack_into(buf, {boff}, self.{fname})")
+        py += [
+            f"        pos, big = self._positions[{i}] if self._positions else ({boff}, {r['big_endian']!r})",
+            f"        _ENC_ST_{i}.pack_into(buf, pos, self.{fname})",
+        ]
+        if r["width"] > 1:
+            py += [
+                f"        if big != {r['big_endian']!r}:",
+                f"            buf[pos:pos+{r['width']}] = buf[pos:pos+{r['width']}][::-1]",
+            ]
     py += [
         "        if out is not None:",
         "            return slen",
@@ -3712,9 +3896,20 @@ def _emit_python(record, contract: dict, out: dict[str, str]) -> None:
         "        seq = _U64_LE_ST.unpack_from(mv, 0)[0]",
         "        return seq, bytes(mv[8:])",
         "",
+        f"_INDEXED_OPS = {tuple(ident + '.' + op for op in contract['host_imports'] if op not in ('version', 'profile'))!r}",
+        "",
+        "def call_raw_at(op_name, key, memory, request, size, output, capacity, written):",
+        "    if type(op_name) is not str or op_name not in _INDEXED_OPS: return 22",
+        "    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22",
+        "    for value in (key, request, size, output, capacity, written):",
+        "        if type(value) is not int or not 0 <= value < 1 << 64: return 22",
+        "    return _raw(op_name, key, memory, request, size, output, capacity, written)",
+        "",
         "class RobotClient:",
         "    def __init__(self, memory_index=0, capability=0):",
-        "        self.memory_index = int(memory_index)",
+        "        if type(memory_index) is not int or not 0 <= memory_index < 1 << 32:",
+        "            raise ValueError('memory index')",
+        "        self.memory_index = memory_index",
         "        self.capability = int(capability)",
         "",
         f'    def version(self): return _raw("{ident}.version")',
@@ -3726,12 +3921,13 @@ def _emit_python(record, contract: dict, out: dict[str, str]) -> None:
     py += [
         "",
         "    def _call_io(self, op_name, arg0, src, capacity):",
+        "        if type(self.memory_index) is not int or self.memory_index != 0: return 22, b'', 0",
         "        s_bytes = bytes(src) if src is not None else b''",
         "        s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)",
         "        d_cap = max(0, int(capacity))",
         "        d_buf = Buffer(d_cap if d_cap > 0 else 1)",
         "        w_buf = Buffer(8)",
-        "        st = _raw(op_name, int(arg0), self.memory_index, s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)",
+        "        st = _raw(op_name, int(arg0), 0, s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)",
         "        got = w_buf.word(0)",
         "        out_bytes = bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''",
         "        return st, out_bytes, got",

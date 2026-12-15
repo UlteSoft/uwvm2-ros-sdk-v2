@@ -99,21 +99,25 @@
 
 @interface UWRNovaSystemLifecycleClient : UWRObject
 + (uint32_t)activateNovaManagerDefault:(uint64_t)capability;
++ (uint32_t)activateNovaManager:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRNovaOdometryNavClient : UWRObject
 + (uint32_t)sendCarterTwistCommandDefault:(uint64_t)capability;
++ (uint32_t)sendCarterTwistCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRNovaHawkSensorSyncClient : UWRObject
 + (uint32_t)configureHawkPtpSyncDefault:(uint64_t)capability;
++ (uint32_t)configureHawkPtpSync:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRNovaHealthTelemetryClient : UWRObject
 + (uint32_t)decodeEncoderTicksDefault:(uint64_t)capability;
++ (uint32_t)decodeEncoderTicks:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -137,6 +141,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_nova_system_lifecycle_client_activate_nova_manager(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)activateNovaManager:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_client_t c = uwrosv2_nvidia_client_init(0u, capability);
+    uwrosv2_nvidia_nova_system_lifecycle_client_t sub = uwrosv2_nvidia_nova_system_lifecycle_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_nova_lifecycle_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_nova_system_lifecycle_client_activate_nova_manager(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_nvidia_nova_lifecycle_mode_cmd_t s = uwrosv2_nvidia_nova_lifecycle_mode_cmd_sample(); uwrosv2_nvidia_nova_lifecycle_mode_cmd_t d;
     uint8_t w[24];
@@ -155,6 +168,15 @@
     uwrosv2_nvidia_nova_chassis_nav_cmd_t rec = uwrosv2_nvidia_nova_chassis_nav_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_nova_odometry_nav_client_send_carter_twist_command(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)sendCarterTwistCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_client_t c = uwrosv2_nvidia_client_init(0u, capability);
+    uwrosv2_nvidia_nova_odometry_nav_client_t sub = uwrosv2_nvidia_nova_odometry_nav_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_nova_chassis_nav_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_nova_odometry_nav_client_send_carter_twist_command(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_nvidia_nova_chassis_nav_cmd_t s = uwrosv2_nvidia_nova_chassis_nav_cmd_sample(); uwrosv2_nvidia_nova_chassis_nav_cmd_t d;
@@ -175,6 +197,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_nova_hawk_sensor_sync_client_configure_hawk_ptp_sync(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)configureHawkPtpSync:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_client_t c = uwrosv2_nvidia_client_init(0u, capability);
+    uwrosv2_nvidia_nova_hawk_sensor_sync_client_t sub = uwrosv2_nvidia_nova_hawk_sensor_sync_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_nova_sensor_sync_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_nova_hawk_sensor_sync_client_configure_hawk_ptp_sync(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_nvidia_nova_sensor_sync_cmd_t s = uwrosv2_nvidia_nova_sensor_sync_cmd_sample(); uwrosv2_nvidia_nova_sensor_sync_cmd_t d;
     uint8_t w[24];
@@ -193,6 +224,15 @@
     uwrosv2_nvidia_nova_health_telemetry_t rec = uwrosv2_nvidia_nova_health_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_nova_health_telemetry_client_decode_encoder_ticks(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeEncoderTicks:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_client_t c = uwrosv2_nvidia_client_init(0u, capability);
+    uwrosv2_nvidia_nova_health_telemetry_client_t sub = uwrosv2_nvidia_nova_health_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_nova_health_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_nova_health_telemetry_client_decode_encoder_ticks(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_nvidia_nova_health_telemetry_t s = uwrosv2_nvidia_nova_health_telemetry_sample(); uwrosv2_nvidia_nova_health_telemetry_t d;

@@ -400,6 +400,13 @@ pub fn AbbRwsStateMachineClient::set_auto_motors_and_rapid(self : AbbRwsStateMac
     }
   }
 }
+pub fn AbbRwsStateMachineClient::set_auto_motors_and_rapid_submit(self : AbbRwsStateMachineClient, cmd : AbbRwsStateCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.set_auto_motors_and_rapid(cmd) {
+    None => (22, [])
+    Some(req) => transport("abb.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct AbbEgmGuidanceClient {
   mut next_seq : UInt64
@@ -413,6 +420,13 @@ pub fn AbbEgmGuidanceClient::send_egm_joint_reference(self : AbbEgmGuidanceClien
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn AbbEgmGuidanceClient::send_egm_joint_reference_submit(self : AbbEgmGuidanceClient, cmd : AbbEgmJointCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_egm_joint_reference(cmd) {
+    None => (22, [])
+    Some(req) => transport("abb.command.submit", capability, memory_index, req)
   }
 }
 
@@ -430,6 +444,13 @@ pub fn AbbRapidIoClient::write_signal_and_symbol(self : AbbRapidIoClient, cmd : 
     }
   }
 }
+pub fn AbbRapidIoClient::write_signal_and_symbol_submit(self : AbbRapidIoClient, cmd : AbbRapidIoCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.write_signal_and_symbol(cmd) {
+    None => (22, [])
+    Some(req) => transport("abb.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct AbbControllerMonitorClient {
   mut next_seq : UInt64
@@ -443,6 +464,13 @@ pub fn AbbControllerMonitorClient::monitor_controller_state(self : AbbController
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn AbbControllerMonitorClient::monitor_controller_state_submit(self : AbbControllerMonitorClient, cmd : AbbEgmControllerTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.monitor_controller_state(cmd) {
+    None => (22, [])
+    Some(req) => transport("abb.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -583,3 +611,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

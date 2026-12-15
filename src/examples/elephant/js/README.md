@@ -1,15 +1,17 @@
 # `elephant` / `js` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `elephant` (`elephant`)
 - **Vendor Domain SDK / Protocol**: `Elephant Robotics MyCobot / MyArm SDK` (`Serial Binary + ROS1`, `6` DOF @ `100` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.elephant.v1` (`v0` / profile `4148910398`)
 - **Profiles**: `agv_pro_ros2-humble-dev@1.0.8` (`782925785`), `agv_pro_ros2-humble@1.0.8` (`3563145123`), `foxy@0.0.0` (`3304424573`), `galactic@0.0.0` (`1225428449`), `humble@0.0.0` (`4148910398`), `kinetic@0.1.0` (`1374060347`) ...
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`196` registered wire types)
-- **Official API 100% Parity**: `196` official records, `130` official constants, `12161` routes, `0` RT ops, `5187` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `196` official records, `130` official constants, `12161` routes, `0` RT ops, `5187` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `mycobot_pro/mycobotpro450_gazebo/config/mycobot_pro_450_force_gripper.urdf` (`urdf-joint-effort`, `nq=12 nv=12 nu=0`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `myarm_communication/MyArmPumpStatus` (fields: `status` (`bool`), `pin1` (`i8`), `pin2` (`i8`))

@@ -42,7 +42,7 @@ module CapabilityDomain =
         let hPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)
         try
             if n > 0 then System.Runtime.InteropServices.Marshal.Copy(aliasBytes, 0, aPtr, n)
-            let st = Scene.capabilityOpen(memory, uint64 (aPtr.ToInt64()), uint64 n, uint64 (hPtr.ToInt64()))
+            let st = if memory <> 0u then 22u else Scene.capabilityOpen(memory, uint64 (aPtr.ToInt64()), uint64 n, uint64 (hPtr.ToInt64()))
             let cap = if st = 0u then uint64 (System.Runtime.InteropServices.Marshal.ReadInt64(hPtr)) else 0UL
             st, cap
         finally

@@ -53,8 +53,8 @@
     "src/uwvm2/imported/ros/scene/robot_provider_contract.h": "32c9fb8aaf9c690f4e55143331b231499e83a63742e546b4858de84e73f11461",
     "src/uwvm2/imported/ros/scene/sensor_contract.h": "f2e9d6db3bb035404aeeec5cbdbff90f24f1539be7c1637559e2ef01ed2b8497",
     "src/uwvm2/imported/ros/scene/transform_contract.h": "e7c024e2351cdbd6e6b9126523bc42e7b6f7bb783613d605154eaa2853298721",
-    "src/uwvm2/imported/ros/scene/wire.h": "131ee621282adc7c4642b38f91804d5a976f273bdea3bf760844eb4bc35b020e",
-    "src/uwvm2/uwvm/imported/scene/host.h": "39d46600dff58df7724b745db075439c8c3055f2d4ad86e758d359e420edec21",
+    "src/uwvm2/imported/ros/scene/wire.h": "6e8b6a3039ad66e77612151edecd356f7fcb6d883b03b377ab097ed466eeabdc",
+    "src/uwvm2/uwvm/imported/scene/host.h": "d7b7c9bba3a8e9d504e7eb3e87d69df30b61e1013d2976ba98140dc8b6f9c601",
     "tools/ros_scene/interface-catalogue.json": "c034039531caaabb5edbca1570e65717c9ad5d22272f1644b971991fe4bf31d4",
     "tools/ros_scene/operation-contracts.json": "78dc72155f7cd88fe2a53125436f2aaebcacfb74c39ca8abee5bf3d99b6a03ba"
   },

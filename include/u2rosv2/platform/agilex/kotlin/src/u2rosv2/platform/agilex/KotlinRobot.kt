@@ -3,6 +3,7 @@ package u2rosv2.platform.agilex
 class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     private val inner = Robot.RobotClient(memoryIndex, capability)
     val lastStatus: Int get() = inner.lastStatus
+    val lastWritten: Int get() = inner.lastWritten
     val wireTypeCount: Int get() = Robot.WIRE_TYPE_COUNT
     val profileCount: Int get() = Robot.PROFILE_COUNT
     val officialRecordCount: Int get() = Robot.OFFICIAL_RECORD_COUNT
@@ -31,6 +32,22 @@ class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     fun profile(): Int = inner.profile()
     fun encodeWire(typeId: Int, bigEndian: Boolean, src: ByteArray, dst: ByteArray): Int = inner.encodeWire(typeId, bigEndian, src, dst)
     fun decodeWire(typeId: Int, rmwBuffer: Boolean, src: ByteArray, dst: ByteArray): Int = inner.decodeWire(typeId, rmwBuffer, src, dst)
+    fun encodeWireAt(selector: Long, request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawEncode(selector, memoryIndex, request, size, output, capacity, written)
+    fun decodeWireAt(selector: Long, request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawDecode(selector, memoryIndex, request, size, output, capacity, written)
+    fun feedbackSubmitAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawFeedbackSubmit(capability, memoryIndex, request, size, output, capacity, written)
+    fun feedbackTakeAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawFeedbackTake(capability, memoryIndex, request, size, output, capacity, written)
+    fun commandSubmitAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawCommandSubmit(capability, memoryIndex, request, size, output, capacity, written)
+    fun commandResultAt(request: Long, size: Long, output: Long, capacity: Long, written: Long): Int =
+        Robot.rawCommandResult(capability, memoryIndex, request, size, output, capacity, written)
+    fun feedbackSubmitIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.feedbackSubmitIo(req, dst)
+    fun feedbackTakeIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.feedbackTakeIo(req, dst)
+    fun commandSubmitIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.commandSubmitIo(req, dst)
+    fun commandResultIo(req: ByteArray, dst: ByteArray): Robot.IoResult = inner.commandResultIo(req, dst)
     fun feedbackSubmit(req: ByteArray, dst: ByteArray): Int = inner.feedbackSubmit(req, dst)
     fun feedbackTake(req: ByteArray, dst: ByteArray): Int = inner.feedbackTake(req, dst)
     fun commandSubmit(req: ByteArray, dst: ByteArray): Int = inner.commandSubmit(req, dst)
@@ -38,6 +55,8 @@ class KotlinRobotClient(val memoryIndex: Int = 0, val capability: Long = 0L) {
     fun sampleObservation(): Robot.ObservationRecord = Robot.ObservationRecord.sample()
     fun decodeObservation(data: ByteArray): Robot.ObservationRecord? = Robot.ObservationRecord.decode(data)
     fun encodeObservation(rec: Robot.ObservationRecord, out: ByteArray): Int = rec.encode(out)
+    fun submitCommandSeqIo(seq: Long, payload: ByteArray, dst: ByteArray): Robot.IoResult = inner.submitCommandSeqIo(seq, payload, dst)
+    fun submitFeedbackSeqIo(seq: Long, payload: ByteArray, dst: ByteArray): Robot.IoResult = inner.submitFeedbackSeqIo(seq, payload, dst)
     fun submitCommandSeq(seq: Long, payload: ByteArray, dst: ByteArray): Int = inner.submitCommandSeq(seq, payload, dst)
     fun submitFeedbackSeq(seq: Long, payload: ByteArray, dst: ByteArray): Int = inner.submitFeedbackSeq(seq, payload, dst)
     fun encodeObservationWire(rec: Robot.ObservationRecord, typeId: Int, bigEndian: Boolean, dst: ByteArray): Int = inner.encodeObservationWire(rec, typeId, bigEndian, dst)
@@ -58,23 +77,27 @@ class KotlinAgilexChassisModeClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.AgilexChassisModeClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun enableCanControlModeIo(cmd: Robot.AgilexChassisModeCmd, dst: ByteArray): Robot.IoResult = inner.enableCanControlModeIo(cmd, dst)
     fun enableCanControlMode(cmd: Robot.AgilexChassisModeCmd, dst: ByteArray): Int = inner.enableCanControlMode(cmd, dst)
 }
 class KotlinAgilexMobilityArmClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.AgilexMobilityArmClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun sendMotionTwistOrJointIo(cmd: Robot.AgilexTwistArmCmd, dst: ByteArray): Robot.IoResult = inner.sendMotionTwistOrJointIo(cmd, dst)
     fun sendMotionTwistOrJoint(cmd: Robot.AgilexTwistArmCmd, dst: ByteArray): Int = inner.sendMotionTwistOrJoint(cmd, dst)
 }
 class KotlinAgilexPiperGripperClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.AgilexPiperGripperClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun setGripperAndLightsIo(cmd: Robot.AgilexPiperGripperCmd, dst: ByteArray): Robot.IoResult = inner.setGripperAndLightsIo(cmd, dst)
     fun setGripperAndLights(cmd: Robot.AgilexPiperGripperCmd, dst: ByteArray): Int = inner.setGripperAndLights(cmd, dst)
 }
 class KotlinAgilexPlatformTelemetryClient(client: Robot.RobotClient) {
     constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))
     private val inner = Robot.AgilexPlatformTelemetryClient(client)
     val nextSeq: Long get() = inner.nextSeq
+    fun decodeBmsAndMotionIo(cmd: Robot.AgilexPlatformTelemetry, dst: ByteArray): Robot.IoResult = inner.decodeBmsAndMotionIo(cmd, dst)
     fun decodeBmsAndMotion(cmd: Robot.AgilexPlatformTelemetry, dst: ByteArray): Int = inner.decodeBmsAndMotion(cmd, dst)
 }

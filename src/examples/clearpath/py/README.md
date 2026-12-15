@@ -1,15 +1,17 @@
 # `clearpath` / `py` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `clearpath` (`clearpath`)
 - **Vendor Domain SDK / Protocol**: `Clearpath Robotics Platform + Dock ROS 2 SDK` (`ROS1 / ROS2 DDS XCDR1`, `4` DOF @ `100` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.clearpath.v1` (`v132864` / profile `2557357624`)
 - **Profiles**: `clearpath-api@1.3.8` (`3755427142`), `humble@1.0.1` (`2349926334`), `jazzy@2.7.0` (`2557357624`), `noetic@0.10.0` (`3574946932`), `outdoornav-noetic@0.14.0` (`1799064058`), `outdoornav@2.3.0` (`1314775135`)
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`96` registered wire types)
-- **Official API 100% Parity**: `96` official records, `326` official constants, `1240` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `96` official records, `326` official constants, `1240` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `husky_description/urdf/base.urdf.xacro` (`urdf-joint-effort`, `nq=11 nv=10 nu=0`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `clearpath_dock_msgs/DockState` (fields: `state` (`u8`))

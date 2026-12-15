@@ -94,21 +94,25 @@
 
 @interface UWRPalMotionManagerClient : UWRObject
 + (uint32_t)executePlayMotionPresetDefault:(uint64_t)capability;
++ (uint32_t)executePlayMotionPreset:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRPalWholeBodyTrajClient : UWRObject
 + (uint32_t)sendTorsoAndArmGoalDefault:(uint64_t)capability;
++ (uint32_t)sendTorsoAndArmGoal:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRPalGripperTtsClient : UWRObject
 + (uint32_t)commandGripperAndTtsDefault:(uint64_t)capability;
++ (uint32_t)commandGripperAndTts:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRPalDiagnosticsClient : UWRObject
 + (uint32_t)readBatteryAndDiagnosticsDefault:(uint64_t)capability;
++ (uint32_t)readBatteryAndDiagnostics:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -132,6 +136,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_pal_pal_motion_manager_client_execute_play_motion_preset(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)executePlayMotionPreset:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_pal_client_t c = uwrosv2_pal_client_init(0u, capability);
+    uwrosv2_pal_pal_motion_manager_client_t sub = uwrosv2_pal_pal_motion_manager_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_pal_pal_play_motion_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_pal_pal_motion_manager_client_execute_play_motion_preset(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_pal_pal_play_motion_mode_cmd_t s = uwrosv2_pal_pal_play_motion_mode_cmd_sample(); uwrosv2_pal_pal_play_motion_mode_cmd_t d;
     uint8_t w[24];
@@ -150,6 +163,15 @@
     uwrosv2_pal_pal_whole_body_joint_cmd_t rec = uwrosv2_pal_pal_whole_body_joint_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_pal_pal_whole_body_traj_client_send_torso_and_arm_goal(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)sendTorsoAndArmGoal:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_pal_client_t c = uwrosv2_pal_client_init(0u, capability);
+    uwrosv2_pal_pal_whole_body_traj_client_t sub = uwrosv2_pal_pal_whole_body_traj_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_pal_pal_whole_body_joint_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_pal_pal_whole_body_traj_client_send_torso_and_arm_goal(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_pal_pal_whole_body_joint_cmd_t s = uwrosv2_pal_pal_whole_body_joint_cmd_sample(); uwrosv2_pal_pal_whole_body_joint_cmd_t d;
@@ -170,6 +192,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_pal_pal_gripper_tts_client_command_gripper_and_tts(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)commandGripperAndTts:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_pal_client_t c = uwrosv2_pal_client_init(0u, capability);
+    uwrosv2_pal_pal_gripper_tts_client_t sub = uwrosv2_pal_pal_gripper_tts_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_pal_pal_gripper_speech_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_pal_pal_gripper_tts_client_command_gripper_and_tts(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_pal_pal_gripper_speech_cmd_t s = uwrosv2_pal_pal_gripper_speech_cmd_sample(); uwrosv2_pal_pal_gripper_speech_cmd_t d;
     uint8_t w[24];
@@ -188,6 +219,15 @@
     uwrosv2_pal_pal_controller_telemetry_t rec = uwrosv2_pal_pal_controller_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_pal_pal_diagnostics_client_read_battery_and_diagnostics(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)readBatteryAndDiagnostics:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_pal_client_t c = uwrosv2_pal_client_init(0u, capability);
+    uwrosv2_pal_pal_diagnostics_client_t sub = uwrosv2_pal_pal_diagnostics_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_pal_pal_controller_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_pal_pal_diagnostics_client_read_battery_and_diagnostics(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_pal_pal_controller_telemetry_t s = uwrosv2_pal_pal_controller_telemetry_sample(); uwrosv2_pal_pal_controller_telemetry_t d;

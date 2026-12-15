@@ -1,15 +1,17 @@
 # `nvidia` / `kotlin` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `nvidia` (`nvidia`)
 - **Vendor Domain SDK / Protocol**: `NVIDIA Nova Isaac Platform SDK (Carter / Nova Orin)` (`ROS2 DDS XCDR1 + NITROS`, `4` DOF @ `100` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.nvidia.v1` (`v196864` / profile `4155559655`)
 - **Profiles**: `isaac-nova@3.1.0` (`4155559655`)
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`1` registered wire types)
-- **Official API 100% Parity**: `19` official records, `13` official constants, `3` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `19` official records, `13` official constants, `3` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `nv_ant.xml` (`actuator`, `nq=15 nv=14 nu=8`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `isaac_ros_nova_interfaces/EncoderTicks` (fields: `left_ticks` (`u32`), `right_ticks` (`u32`), `encoder_timestamp` (`u64`))

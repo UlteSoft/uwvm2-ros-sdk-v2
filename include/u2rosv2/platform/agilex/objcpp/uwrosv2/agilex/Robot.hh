@@ -85,21 +85,25 @@
 
 @interface UWRAgilexChassisModeClientCpp : UWRObject
 + (uint32_t)enableCanControlModeDefault:(uint64_t)capability;
++ (uint32_t)enableCanControlMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRAgilexMobilityArmClientCpp : UWRObject
 + (uint32_t)sendMotionTwistOrJointDefault:(uint64_t)capability;
++ (uint32_t)sendMotionTwistOrJoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRAgilexPiperGripperClientCpp : UWRObject
 + (uint32_t)setGripperAndLightsDefault:(uint64_t)capability;
++ (uint32_t)setGripperAndLights:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRAgilexPlatformTelemetryClientCpp : UWRObject
 + (uint32_t)decodeBmsAndMotionDefault:(uint64_t)capability;
++ (uint32_t)decodeBmsAndMotion:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -119,6 +123,20 @@
     uwrosv2::agilex::AgilexChassisModeCmd cmd = uwrosv2::agilex::AgilexChassisModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.enable_can_control_mode(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)enableCanControlMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::agilex::RobotClient c(0u, capability);
+    uwrosv2::agilex::AgilexChassisModeCmd cmd = uwrosv2::agilex::AgilexChassisModeCmd::sample();
+    cmd.ctrl_mode_code = f5[0];
+    cmd.park_brake_flag = f5[1];
+    cmd.can_bus_idx = f5[2];
+    cmd.base_state_req = f5[3];
+    cmd.watchdog_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::agilex::AgilexChassisModeCmd s = uwrosv2::agilex::AgilexChassisModeCmd::sample();
@@ -140,6 +158,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_motion_twist_or_joint(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendMotionTwistOrJoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::agilex::RobotClient c(0u, capability);
+    uwrosv2::agilex::AgilexTwistArmCmd cmd = uwrosv2::agilex::AgilexTwistArmCmd::sample();
+    cmd.drive_mode_code = f5[0];
+    cmd.arm_joint_idx = f5[1];
+    cmd.linear_x_mm_s = f5[2];
+    cmd.angular_z_mrad_s = f5[3];
+    cmd.joint_pos_mrad = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::agilex::AgilexTwistArmCmd s = uwrosv2::agilex::AgilexTwistArmCmd::sample();
     uwrosv2::agilex::AgilexTwistArmCmd d;
@@ -160,6 +192,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_gripper_and_lights(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)setGripperAndLights:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::agilex::RobotClient c(0u, capability);
+    uwrosv2::agilex::AgilexPiperGripperCmd cmd = uwrosv2::agilex::AgilexPiperGripperCmd::sample();
+    cmd.gripper_enable_flag = f5[0];
+    cmd.stroke_um = f5[1];
+    cmd.effort_mn = f5[2];
+    cmd.light_mode_code = f5[3];
+    cmd.light_pct = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::agilex::AgilexPiperGripperCmd s = uwrosv2::agilex::AgilexPiperGripperCmd::sample();
     uwrosv2::agilex::AgilexPiperGripperCmd d;
@@ -179,6 +225,20 @@
     uwrosv2::agilex::AgilexPlatformTelemetry cmd = uwrosv2::agilex::AgilexPlatformTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_bms_and_motion(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeBmsAndMotion:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::agilex::RobotClient c(0u, capability);
+    uwrosv2::agilex::AgilexPlatformTelemetry cmd = uwrosv2::agilex::AgilexPlatformTelemetry::sample();
+    cmd.ctrl_mode_code = f5[0];
+    cmd.bms_voltage_mv = f5[1];
+    cmd.bms_current_ma = f5[2];
+    cmd.meas_vel_mm_s = f5[3];
+    cmd.fault_code_word = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::agilex::AgilexPlatformTelemetry s = uwrosv2::agilex::AgilexPlatformTelemetry::sample();

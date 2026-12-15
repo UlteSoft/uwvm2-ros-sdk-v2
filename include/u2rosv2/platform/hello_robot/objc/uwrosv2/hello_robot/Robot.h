@@ -98,21 +98,25 @@
 
 @interface UWRStretchHomingModeClient : UWRObject
 + (uint32_t)homeAndSetRunstopDefault:(uint64_t)capability;
++ (uint32_t)homeAndSetRunstop:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRStretchBaseLiftArmClient : UWRObject
 + (uint32_t)moveBaseLiftAndArmDefault:(uint64_t)capability;
++ (uint32_t)moveBaseLiftAndArm:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRStretchWristGripperHeadClient : UWRObject
 + (uint32_t)setDexWristAndGripperDefault:(uint64_t)capability;
++ (uint32_t)setDexWristAndGripper:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRStretchTelemetryClient : UWRObject
 + (uint32_t)unpackWaccStatusDefault:(uint64_t)capability;
++ (uint32_t)unpackWaccStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -136,6 +140,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_hello_robot_stretch_homing_mode_client_home_and_set_runstop(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)homeAndSetRunstop:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_hello_robot_client_t c = uwrosv2_hello_robot_client_init(0u, capability);
+    uwrosv2_hello_robot_stretch_homing_mode_client_t sub = uwrosv2_hello_robot_stretch_homing_mode_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_hello_robot_stretch_runstop_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_hello_robot_stretch_homing_mode_client_home_and_set_runstop(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_hello_robot_stretch_runstop_mode_cmd_t s = uwrosv2_hello_robot_stretch_runstop_mode_cmd_sample(); uwrosv2_hello_robot_stretch_runstop_mode_cmd_t d;
     uint8_t w[24];
@@ -154,6 +167,15 @@
     uwrosv2_hello_robot_stretch_mobile_arm_cmd_t rec = uwrosv2_hello_robot_stretch_mobile_arm_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_hello_robot_stretch_base_lift_arm_client_move_base_lift_and_arm(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)moveBaseLiftAndArm:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_hello_robot_client_t c = uwrosv2_hello_robot_client_init(0u, capability);
+    uwrosv2_hello_robot_stretch_base_lift_arm_client_t sub = uwrosv2_hello_robot_stretch_base_lift_arm_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_hello_robot_stretch_mobile_arm_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_hello_robot_stretch_base_lift_arm_client_move_base_lift_and_arm(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_hello_robot_stretch_mobile_arm_cmd_t s = uwrosv2_hello_robot_stretch_mobile_arm_cmd_sample(); uwrosv2_hello_robot_stretch_mobile_arm_cmd_t d;
@@ -174,6 +196,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_hello_robot_stretch_wrist_gripper_head_client_set_dex_wrist_and_gripper(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)setDexWristAndGripper:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_hello_robot_client_t c = uwrosv2_hello_robot_client_init(0u, capability);
+    uwrosv2_hello_robot_stretch_wrist_gripper_head_client_t sub = uwrosv2_hello_robot_stretch_wrist_gripper_head_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_hello_robot_stretch_dex_wrist_gripper_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_hello_robot_stretch_wrist_gripper_head_client_set_dex_wrist_and_gripper(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_hello_robot_stretch_dex_wrist_gripper_cmd_t s = uwrosv2_hello_robot_stretch_dex_wrist_gripper_cmd_sample(); uwrosv2_hello_robot_stretch_dex_wrist_gripper_cmd_t d;
     uint8_t w[24];
@@ -192,6 +223,15 @@
     uwrosv2_hello_robot_stretch_robot_telemetry_t rec = uwrosv2_hello_robot_stretch_robot_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_hello_robot_stretch_telemetry_client_unpack_wacc_status(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)unpackWaccStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_hello_robot_client_t c = uwrosv2_hello_robot_client_init(0u, capability);
+    uwrosv2_hello_robot_stretch_telemetry_client_t sub = uwrosv2_hello_robot_stretch_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_hello_robot_stretch_robot_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_hello_robot_stretch_telemetry_client_unpack_wacc_status(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_hello_robot_stretch_robot_telemetry_t s = uwrosv2_hello_robot_stretch_robot_telemetry_sample(); uwrosv2_hello_robot_stretch_robot_telemetry_t d;

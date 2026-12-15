@@ -666,6 +666,13 @@ pub fn DoosanAccessControlClient::request_access_and_mode(self : DoosanAccessCon
     }
   }
 }
+pub fn DoosanAccessControlClient::request_access_and_mode_submit(self : DoosanAccessControlClient, cmd : DoosanAccessModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.request_access_and_mode(cmd) {
+    None => (22, [])
+    Some(req) => transport("doosan.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct DoosanRtMotionClient {
   mut next_seq : UInt64
@@ -679,6 +686,13 @@ pub fn DoosanRtMotionClient::send_rt_servo_joint(self : DoosanRtMotionClient, cm
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn DoosanRtMotionClient::send_rt_servo_joint_submit(self : DoosanRtMotionClient, cmd : DoosanMoveJRtCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_rt_servo_joint(cmd) {
+    None => (22, [])
+    Some(req) => transport("doosan.command.submit", capability, memory_index, req)
   }
 }
 
@@ -696,6 +710,13 @@ pub fn DoosanForceComplianceClient::configure_task_compliance(self : DoosanForce
     }
   }
 }
+pub fn DoosanForceComplianceClient::configure_task_compliance_submit(self : DoosanForceComplianceClient, cmd : DoosanForceControlCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.configure_task_compliance(cmd) {
+    None => (22, [])
+    Some(req) => transport("doosan.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct DoosanMonitoringTelemetryClient {
   mut next_seq : UInt64
@@ -709,6 +730,13 @@ pub fn DoosanMonitoringTelemetryClient::poll_monitoring_and_alarm(self : DoosanM
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn DoosanMonitoringTelemetryClient::poll_monitoring_and_alarm_submit(self : DoosanMonitoringTelemetryClient, cmd : DoosanMonitoringTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.poll_monitoring_and_alarm(cmd) {
+    None => (22, [])
+    Some(req) => transport("doosan.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -847,3 +875,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

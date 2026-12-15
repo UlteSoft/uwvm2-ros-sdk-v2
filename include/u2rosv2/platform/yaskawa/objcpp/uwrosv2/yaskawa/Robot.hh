@@ -85,21 +85,25 @@
 
 @interface UWRMotoRos2ServoModeClientCpp : UWRObject
 + (uint32_t)startTrajectoryModeDefault:(uint64_t)capability;
++ (uint32_t)startTrajectoryMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRMotoRos2TrajQueueClientCpp : UWRObject
 + (uint32_t)sendJointTrajectoryPointDefault:(uint64_t)capability;
++ (uint32_t)sendJointTrajectoryPoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRMotoRos2IoRegisterClientCpp : UWRObject
 + (uint32_t)writeSingleIoAddressDefault:(uint64_t)capability;
++ (uint32_t)writeSingleIoAddress:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRMotoRos2StatusTelemetryClientCpp : UWRObject
 + (uint32_t)decodeErrorInfoAndStatusDefault:(uint64_t)capability;
++ (uint32_t)decodeErrorInfoAndStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -119,6 +123,20 @@
     uwrosv2::yaskawa::MotoRos2TrajModeCmd cmd = uwrosv2::yaskawa::MotoRos2TrajModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.start_trajectory_mode(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)startTrajectoryMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::yaskawa::RobotClient c(0u, capability);
+    uwrosv2::yaskawa::MotoRos2TrajModeCmd cmd = uwrosv2::yaskawa::MotoRos2TrajModeCmd::sample();
+    cmd.traj_mode_op = f5[0];
+    cmd.servo_enable_bit = f5[1];
+    cmd.motion_group_idx = f5[2];
+    cmd.clear_alarm_bit = f5[3];
+    cmd.watchdog_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::yaskawa::MotoRos2TrajModeCmd s = uwrosv2::yaskawa::MotoRos2TrajModeCmd::sample();
@@ -140,6 +158,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_joint_trajectory_point(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendJointTrajectoryPoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::yaskawa::RobotClient c(0u, capability);
+    uwrosv2::yaskawa::MotoRos2JointTrajPtCmd cmd = uwrosv2::yaskawa::MotoRos2JointTrajPtCmd::sample();
+    cmd.group_idx = f5[0];
+    cmd.joint_idx = f5[1];
+    cmd.pos_mrad = f5[2];
+    cmd.vel_mrad_s = f5[3];
+    cmd.time_from_start_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::yaskawa::MotoRos2JointTrajPtCmd s = uwrosv2::yaskawa::MotoRos2JointTrajPtCmd::sample();
     uwrosv2::yaskawa::MotoRos2JointTrajPtCmd d;
@@ -160,6 +192,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.write_single_io_address(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)writeSingleIoAddress:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::yaskawa::RobotClient c(0u, capability);
+    uwrosv2::yaskawa::MotoRos2SingleIoCmd cmd = uwrosv2::yaskawa::MotoRos2SingleIoCmd::sample();
+    cmd.io_write_bit = f5[0];
+    cmd.io_address = f5[1];
+    cmd.io_byte_val = f5[2];
+    cmd.group_io_width = f5[3];
+    cmd.register_val = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::yaskawa::MotoRos2SingleIoCmd s = uwrosv2::yaskawa::MotoRos2SingleIoCmd::sample();
     uwrosv2::yaskawa::MotoRos2SingleIoCmd d;
@@ -179,6 +225,20 @@
     uwrosv2::yaskawa::MotoRos2ControllerTelemetry cmd = uwrosv2::yaskawa::MotoRos2ControllerTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_error_info_and_status(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeErrorInfoAndStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::yaskawa::RobotClient c(0u, capability);
+    uwrosv2::yaskawa::MotoRos2ControllerTelemetry cmd = uwrosv2::yaskawa::MotoRos2ControllerTelemetry::sample();
+    cmd.motion_ready_bit = f5[0];
+    cmd.error_code = f5[1];
+    cmd.servos_on_bit = f5[2];
+    cmd.meas_q_mrad = f5[3];
+    cmd.teach_pendant_mode = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::yaskawa::MotoRos2ControllerTelemetry s = uwrosv2::yaskawa::MotoRos2ControllerTelemetry::sample();

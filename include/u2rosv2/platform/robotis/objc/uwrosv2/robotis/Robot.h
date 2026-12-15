@@ -100,21 +100,25 @@
 
 @interface UWRDynamixelTorqueModeClient : UWRObject
 + (uint32_t)setOperatingModeAndTorqueDefault:(uint64_t)capability;
++ (uint32_t)setOperatingModeAndTorque:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRDynamixelSyncWriteClient : UWRObject
 + (uint32_t)groupSyncWriteGoalPositionsDefault:(uint64_t)capability;
++ (uint32_t)groupSyncWriteGoalPositions:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRDynamixelControlTableClient : UWRObject
 + (uint32_t)writeControlTableRegisterDefault:(uint64_t)capability;
++ (uint32_t)writeControlTableRegister:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRDynamixelBusTelemetryClient : UWRObject
 + (uint32_t)decodeTurtleBot3SensorStateDefault:(uint64_t)capability;
++ (uint32_t)decodeTurtleBot3SensorState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -138,6 +142,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_robotis_dynamixel_torque_mode_client_set_operating_mode_and_torque(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)setOperatingModeAndTorque:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_robotis_client_t c = uwrosv2_robotis_client_init(0u, capability);
+    uwrosv2_robotis_dynamixel_torque_mode_client_t sub = uwrosv2_robotis_dynamixel_torque_mode_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_robotis_dynamixel_operating_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_robotis_dynamixel_torque_mode_client_set_operating_mode_and_torque(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_robotis_dynamixel_operating_mode_cmd_t s = uwrosv2_robotis_dynamixel_operating_mode_cmd_sample(); uwrosv2_robotis_dynamixel_operating_mode_cmd_t d;
     uint8_t w[24];
@@ -156,6 +169,15 @@
     uwrosv2_robotis_dynamixel_sync_goal_cmd_t rec = uwrosv2_robotis_dynamixel_sync_goal_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_robotis_dynamixel_sync_write_client_group_sync_write_goal_positions(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)groupSyncWriteGoalPositions:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_robotis_client_t c = uwrosv2_robotis_client_init(0u, capability);
+    uwrosv2_robotis_dynamixel_sync_write_client_t sub = uwrosv2_robotis_dynamixel_sync_write_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_robotis_dynamixel_sync_goal_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_robotis_dynamixel_sync_write_client_group_sync_write_goal_positions(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_robotis_dynamixel_sync_goal_cmd_t s = uwrosv2_robotis_dynamixel_sync_goal_cmd_sample(); uwrosv2_robotis_dynamixel_sync_goal_cmd_t d;
@@ -176,6 +198,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_robotis_dynamixel_control_table_client_write_control_table_register(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)writeControlTableRegister:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_robotis_client_t c = uwrosv2_robotis_client_init(0u, capability);
+    uwrosv2_robotis_dynamixel_control_table_client_t sub = uwrosv2_robotis_dynamixel_control_table_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_robotis_dynamixel_register_io_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_robotis_dynamixel_control_table_client_write_control_table_register(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_robotis_dynamixel_register_io_cmd_t s = uwrosv2_robotis_dynamixel_register_io_cmd_sample(); uwrosv2_robotis_dynamixel_register_io_cmd_t d;
     uint8_t w[24];
@@ -194,6 +225,15 @@
     uwrosv2_robotis_dynamixel_bus_telemetry_t rec = uwrosv2_robotis_dynamixel_bus_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_robotis_dynamixel_bus_telemetry_client_decode_turtle_bot3_sensor_state(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeTurtleBot3SensorState:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_robotis_client_t c = uwrosv2_robotis_client_init(0u, capability);
+    uwrosv2_robotis_dynamixel_bus_telemetry_client_t sub = uwrosv2_robotis_dynamixel_bus_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_robotis_dynamixel_bus_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_robotis_dynamixel_bus_telemetry_client_decode_turtle_bot3_sensor_state(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_robotis_dynamixel_bus_telemetry_t s = uwrosv2_robotis_dynamixel_bus_telemetry_sample(); uwrosv2_robotis_dynamixel_bus_telemetry_t d;

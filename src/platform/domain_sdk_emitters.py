@@ -9,6 +9,8 @@ Each platform exposes:
 """
 from __future__ import annotations
 
+from hashlib import sha256
+
 from official_parity import c_string_literal, parity_context, sanitize_ident, wrap_code_items
 
 
@@ -393,6 +395,7 @@ def emit_objc_domain(ident: str, upper: str, contract: dict) -> tuple[list[str],
             "",
             f"@interface UWR{sp} : UWRObject",
             f"+ (uint32_t){mc}Default:(uint64_t)capability;",
+            f"+ (uint32_t){mc}:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;",
             f"+ (int)validateSample;",
             "@end",
         ]
@@ -405,6 +408,15 @@ def emit_objc_domain(ident: str, upper: str, contract: dict) -> tuple[list[str],
             f"    uwrosv2_{ident}_{rs}_t rec = uwrosv2_{ident}_{rs}_sample();",
             "    uint8_t rb[32] = {0}; uint64_t rw = 0u;",
             f"    return uwrosv2_{ident}_{sub['snake']}_{ms}(&sub, &rec, rb, sizeof rb, &rw);",
+            "}",
+            f"+ (uint32_t){mc}:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {{",
+            "    if (writtenOut) *writtenOut = 0u;",
+            "    if (!f5) return 22u;",
+            f"    uwrosv2_{ident}_client_t c = uwrosv2_{ident}_client_init(0u, capability);",
+            f"    uwrosv2_{ident}_{sub['snake']}_t sub = uwrosv2_{ident}_{sub['snake']}_init(&c);",
+            "    sub.next_seq = seq;",
+            f"    uwrosv2_{ident}_{rs}_t rec = {{ f5[0], f5[1], f5[2], f5[3], f5[4] }};",
+            f"    return uwrosv2_{ident}_{sub['snake']}_{ms}(&sub, &rec, dst, cap, writtenOut);",
             "}",
             "+ (int)validateSample {",
             f"    uwrosv2_{ident}_{rs}_t s = uwrosv2_{ident}_{rs}_sample(); uwrosv2_{ident}_{rs}_t d;",
@@ -421,6 +433,7 @@ def emit_objc_domain(ident: str, upper: str, contract: dict) -> tuple[list[str],
             "",
             f"@interface UWR{sp}Cpp : UWRObject",
             f"+ (uint32_t){mc}Default:(uint64_t)capability;",
+            f"+ (uint32_t){mc}:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;",
             "+ (int)validateRoundTrip;",
             "@end",
         ]
@@ -433,6 +446,16 @@ def emit_objc_domain(ident: str, upper: str, contract: dict) -> tuple[list[str],
             f"    uwrosv2::{ident}::{rp} cmd = uwrosv2::{ident}::{rp}::sample();",
             "    uint8_t rb[32] = {0}; uint64_t rw = 0u;",
             f"    return sub.{ms}(cmd, rb, sizeof rb, &rw);",
+            "}",
+            f"+ (uint32_t){mc}:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {{",
+            "    if (writtenOut) *writtenOut = 0u;",
+            "    if (!f5) return 22u;",
+            f"    uwrosv2::{ident}::RobotClient c(0u, capability);",
+            f"    uwrosv2::{ident}::{rp} cmd = uwrosv2::{ident}::{rp}::sample();",
+            *[f"    cmd.{f['snake']} = f5[{idx}];" for idx, f in enumerate(_rec_map(dctx)[rp]["fields"])],
+            "    uint8_t wire24[24];",
+            "    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;",
+            f"    return c.submit_{'feedback' if sub['route_kind'] == 'feedback' else 'command'}_seq(seq, wire24, 24u, dst, cap, writtenOut);",
             "}",
             "+ (int)validateRoundTrip {",
             f"    uwrosv2::{ident}::{rp} s = uwrosv2::{ident}::{rp}::sample();",
@@ -613,12 +636,16 @@ def emit_rust_domain(contract: dict) -> list[str]:
             "    pub const fn new(client: RobotClient) -> Self {",
             "        Self { client, next_seq: 1 }",
             "    }",
-            f"    pub fn {ms}(&mut self, cmd: &{rp}, dst: &mut [u8]) -> Result<usize, u32> {{",
+            f"    pub fn {ms}_io(&mut self, cmd: &{rp}, dst: &mut [u8]) -> IoResult {{",
             "        let mut wire = [0u8; 24];",
-            "        let _ = cmd.encode(&mut wire).ok_or(22u32)?;",
+            "        if cmd.encode(&mut wire) != Some(24) { return IoResult { status: 22, written: 0 }; }",
             "        let seq = self.next_seq;",
             "        self.next_seq += 1;",
-            f"        self.client.{send_fn}(seq, &wire, dst)",
+            f"        self.client.{send_fn}_io(seq, &wire, dst)",
+            "    }",
+            f"    pub fn {ms}(&mut self, cmd: &{rp}, dst: &mut [u8]) -> Result<usize, u32> {{",
+            f"        let r = self.{ms}_io(cmd, dst);",
+            "        if r.status == 0 { Ok(r.written) } else { Err(r.status) }",
             "    }",
             "}",
         ]
@@ -773,6 +800,13 @@ def emit_zig_domain(contract: dict) -> list[str]:
             "",
             f"    pub fn init(client: RobotClient) {sp} {{",
             "        return .{ .client = client, .next_seq = 1 };",
+            "    }",
+            f"    pub fn {mc}Io(self: *{sp}, cmd: {rp}, dst: []u8) IoResult {{",
+            "        var wire: [24]u8 = undefined;",
+            "        _ = cmd.encode(&wire) orelse return .{ .status = 22, .written = 0 };",
+            "        const seq = self.next_seq;",
+            "        self.next_seq += 1;",
+            f"        return self.client.{send_fn}Io(seq, &wire, dst);",
             "    }",
             f"    pub fn {mc}(self: *{sp}, cmd: {rp}, dst: []u8) !usize {{",
             "        var wire: [24]u8 = undefined;",
@@ -1547,9 +1581,12 @@ def emit_fortran_domain(contract: dict) -> tuple[list[str], list[str]]:
         ss = sub["snake"]
         ms = sub["method_snake"]
         cfn = f"wros_plat_{ss}_{ms}"
+        # Fortran limits local identifiers to 63 characters. Keep the C
+        # binding label unchanged and retain a stable suffix for collisions.
+        local = cfn if len(cfn) <= 63 else cfn[:52] + "_" + sha256(cfn.encode()).hexdigest()[:10]
         ifaces += [
             f"    ! Subsystem {sub['class_name']}: {sub['upstream_api']}",
-            f"    function {cfn}(cap, seq, f5, dst, dcap, wr) &",
+            f"    function {local}(cap, seq, f5, dst, dcap, wr) &",
             f"      result(st) bind(c, name=\"{cfn}\")",
             "      import c_int32_t, c_int8_t, c_int64_t, c_size_t",
             "      integer(c_int64_t), value :: cap, seq",
@@ -1586,7 +1623,7 @@ def emit_pascal_domain(contract: dict) -> list[str]:
     for rec in dctx["records"]:
         lines.append(f"  {rec['name']} = record")
         for f in rec["fields"]:
-            lines.append(f"    {f['pascal']}: Integer;")
+            lines.append(f"    {f['pascal']}: LongInt;")
         lines.append("  end;")
     lines += [
         "function wros_plat_dom_dof: LongWord; external;",
@@ -1600,6 +1637,9 @@ def emit_pascal_domain(contract: dict) -> list[str]:
         "function wros_plat_verify_mujoco_protocol: Integer; external;",
         *[
             f"{{ Subsystem {s['class_name']}.{s['method_pascal']} -> {s['record_name']} ({s['upstream_api']}) }}"
+            f"\nfunction {s['class_name']}_{s['method_pascal']}(cap, seq: QWord; var fields: {s['record_name']}; "
+            f"dst: Pointer; dcap: SizeUInt; var written: QWord): LongWord; cdecl; "
+            f"external name 'wros_plat_{s['snake']}_{s['method_snake']}';"
             for s in dctx["subsystems"]
         ],
     ]
@@ -1672,27 +1712,27 @@ def emit_swift_domain(contract: dict) -> list[str]:
     mjm = _mjc_meta(dctx)
     lines = [
         "",
-        '@_silgen_name("wros_plat_dom_dof")',
+        '@_extern(c, "wros_plat_dom_dof")',
         "public func wrosDomainDofQuery() -> UInt32",
-        '@_silgen_name("wros_plat_dom_control_hz")',
+        '@_extern(c, "wros_plat_dom_control_hz")',
         "public func wrosDomainControlHzQuery() -> UInt32",
-        '@_silgen_name("wros_plat_verify_domain_workflow")',
+        '@_extern(c, "wros_plat_verify_domain_workflow")',
         "public func wrosVerifyDomainWorkflow() -> Int32",
-        '@_silgen_name("wros_plat_has_first_native_method")',
+        '@_extern(c, "wros_plat_has_first_native_method")',
         "public func wrosHasFirstNativeMethod() -> Int32",
-        '@_silgen_name("wros_plat_has_native_method_n")',
+        '@_extern(c, "wros_plat_has_native_method_n")',
         "private func raw_wros_has_native_method_n(_ name: UnsafePointer<UInt8>, _ n: Int) -> Int32",
-        '@_silgen_name("wros_plat_has_native_group_n")',
+        '@_extern(c, "wros_plat_has_native_group_n")',
         "private func raw_wros_has_native_group_n(_ name: UnsafePointer<UInt8>, _ n: Int) -> Int32",
-        '@_silgen_name("wros_plat_mujoco_admit_target_mrad")',
+        '@_extern(c, "wros_plat_mujoco_admit_target_mrad")',
         "public func wrosMujocoAdmitTargetMrad(_ angleMrad: Int32) -> Int32",
-        '@_silgen_name("wros_plat_mujoco_compute_pd_milli")',
+        '@_extern(c, "wros_plat_mujoco_compute_pd_milli")',
         "public func wrosMujocoComputePdMilli(_ targetMrad: Int32, _ qposMrad: Int32, _ qvelMradS: Int32) -> Int32",
-        '@_silgen_name("wros_plat_mujoco_encode_driver_submit")',
+        '@_extern(c, "wros_plat_mujoco_encode_driver_submit")',
         "public func wrosMujocoEncodeDriverSubmit(_ seq: UInt64, _ deadlineNs: UInt64, _ angleMrad: Int32, _ out: UnsafeMutablePointer<UInt8>, _ cap: Int) -> Int",
-        '@_silgen_name("wros_plat_mujoco_decode_driver_result")',
+        '@_extern(c, "wros_plat_mujoco_decode_driver_result")',
         "public func wrosMujocoDecodeDriverResult(_ frame: UnsafePointer<UInt8>, _ len: Int, _ statusOut: UnsafeMutablePointer<UInt64>, _ bodyLenOut: UnsafeMutablePointer<UInt64>, _ seqOut: UnsafeMutablePointer<UInt64>) -> Int32",
-        '@_silgen_name("wros_plat_verify_mujoco_protocol")',
+        '@_extern(c, "wros_plat_verify_mujoco_protocol")',
         "public func wrosVerifyMujocoProtocol() -> Int32",
         "public func wrosHasNativeMethod(_ name: StaticString) -> Bool { raw_wros_has_native_method_n(name.utf8Start, name.utf8CodeUnitCount) != 0 }",
         "public func wrosHasNativeGroup(_ name: StaticString) -> Bool { raw_wros_has_native_group_n(name.utf8Start, name.utf8CodeUnitCount) != 0 }",
@@ -1734,22 +1774,30 @@ def emit_swift_domain(contract: dict) -> list[str]:
         cfn = f"wros_plat_{sub['snake']}_{sub['method_snake']}"
         lines += [
             "",
-            f'@_silgen_name("{cfn}")',
+            f'@_extern(c, "{cfn}")',
             f"private func raw_{cfn}(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32",
             f"public struct {sp} {{",
             "    public var capability: UInt64",
             "    public var nextSeq: UInt64",
-            "    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }",
-            f"    public mutating func {mc}(_ cmd: {rp}, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {{",
+            "    public var lastWritten: UInt64 = 0",
+            "    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }",
+            f"    public mutating func {mc}(_ cmd: {rp}, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {{",
+            "        written = 0; self.lastWritten = 0",
             "        if !cmd.validate() || dst.baseAddress == nil { return 22 }",
-            "        var seq = nextSeq; nextSeq += 1",
+            "        let seq = nextSeq; nextSeq += 1",
             "        var wr: UInt64 = 0",
             f"        var arr = (" + ", ".join(f"cmd.{f['camel']}" for f in _rec_map(dctx)[rp]["fields"]) + ")",
-            "        return withUnsafePointer(to: &arr) { p in",
+            "        let st = withUnsafePointer(to: &arr) { p in",
             "            p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in",
             f"                raw_{cfn}(capability, seq, ip, dst.baseAddress!, dst.count, &wr)",
             "            }",
             "        }",
+            "        written = wr; self.lastWritten = wr",
+            "        return st",
+            "    }",
+            f"    public mutating func {mc}(_ cmd: {rp}, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {{",
+            "        var wr: UInt64 = 0",
+            f"        return {mc}(cmd, dst: dst, written: &wr)",
             "    }",
             "}",
         ]
@@ -1826,6 +1874,13 @@ def emit_moonbit_domain(contract: dict) -> list[str]:
             "      self.next_seq = seq + 1UL",
             "      Some(driver_encode_command(seq, wire))",
             "    }",
+            "  }",
+            "}",
+            f"pub fn {sp}::{ms}_submit(self : {sp}, cmd : {rp}, capability : UInt64, memory_index : UInt,",
+            "  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {",
+            f"  match self.{ms}(cmd) {{",
+            "    None => (22, [])",
+            f'    Some(req) => transport("{contract["ident"]}.{sub["route_kind"]}.submit", capability, memory_index, req)',
             "  }",
             "}",
         ]
@@ -2147,12 +2202,16 @@ def emit_java_and_kotlin_domain(contract: dict) -> tuple[list[str], list[str]]:
             "        public final RobotClient client;",
             "        public long nextSeq = 1L;",
             f"        public {sp}(RobotClient client) {{ this.client = client; }}",
-            f"        public int {mc}({rp} cmd, byte[] dst) {{",
-            "            if (this.client == null || cmd == null) return -22;",
+            f"        public IoResult {mc}Io({rp} cmd, byte[] dst) {{",
+            "            if (this.client == null || cmd == null) return new IoResult(22, 0);",
             "            byte[] wire = new byte[24];",
-            "            if (cmd.encode(wire) != 24) return -22;",
+            "            if (cmd.encode(wire) != 24) return new IoResult(22, 0);",
             "            long seq = this.nextSeq++;",
-            f"            return this.client.{send_fn}(seq, wire, dst);",
+            f"            return this.client.{send_fn}Io(seq, wire, dst);",
+            "        }",
+            f"        public int {mc}({rp} cmd, byte[] dst) {{",
+            f"            IoResult r = {mc}Io(cmd, dst);",
+            "            return r.status == 0 ? r.written : -r.status;",
             "        }",
             "    }",
         ]
@@ -2260,6 +2319,7 @@ def emit_java_and_kotlin_domain(contract: dict) -> tuple[list[str], list[str]]:
             "    constructor(kclient: KotlinRobotClient) : this(Robot.RobotClient(kclient.memoryIndex, kclient.capability))",
             f"    private val inner = Robot.{sp}(client)",
             "    val nextSeq: Long get() = inner.nextSeq",
+            f"    fun {mc}Io(cmd: Robot.{rp}, dst: ByteArray): Robot.IoResult = inner.{mc}Io(cmd, dst)",
             f"    fun {mc}(cmd: Robot.{rp}, dst: ByteArray): Int = inner.{mc}(cmd, dst)",
             "}",
         ]
@@ -2764,11 +2824,15 @@ def emit_as_domain(contract: dict) -> list[str]:
             "    client: RobotClient;",
             "    nextSeq: u64 = 1;",
             "    constructor(client: RobotClient) { this.client = client; }",
-            f"    {mc}(cmd: {rp}, dst: Uint8Array): i32 {{",
+            f"    {mc}Io(cmd: {rp}, dst: Uint8Array): IoResult {{",
             "        const wire = new Uint8Array(24);",
-            "        if (cmd.encode(wire) != 24) return -22;",
+            "        if (cmd.encode(wire) != 24) return new IoResult(22, 0);",
             "        const seq = this.nextSeq; this.nextSeq += 1;",
-            f"        return this.client.{send_fn}(seq, wire, dst);",
+            f"        return this.client.{send_fn}Io(seq, wire, dst);",
+            "    }",
+            f"    {mc}(cmd: {rp}, dst: Uint8Array): i32 {{",
+            f"        const r = this.{mc}Io(cmd, dst);",
+            "        return r.status == 0 ? r.written : -(<i32>r.status);",
             "    }",
             "}",
         ]
@@ -3100,7 +3164,8 @@ def emit_python_domain(contract: dict) -> list[str]:
             f"class {sp}:",
             "    def __init__(self, client): self.client = client; self.next_seq = 1",
             f"    def {ms}(self, cmd, *, capacity=256):",
-            "        wire = cmd.encode() if cmd is not None else None",
+            f"        if not isinstance(cmd, {rp}) or not 1 <= self.next_seq < (1 << 64): return (22, b'', 0)",
+            "        wire = cmd.encode()",
             "        if wire is None: return (22, b'', 0)",
             "        seq = self.next_seq; self.next_seq += 1",
             f"        return self.client.{send_fn}(seq, wire, capacity=capacity)",
@@ -3182,17 +3247,26 @@ def emit_wat_domain(contract: dict) -> list[str]:
         f'  (func (export "robot_domain_dof") (result i32) (i32.const {dctx["dof"]}))',
         f'  (func (export "robot_domain_control_hz") (result i32) (i32.const {dctx["hz"]}))',
         f'  (func (export "domain_primary_magic") (result i32) (i32.const {r0["magic"]}))',
+        # This self-contained module owns a single memory64. Validate each span
+        # before touching the request scratch space, including at 64-bit wrap.
+        '  (func $domain_span (param $ptr i64) (param $n i64) (result i32)',
+        '    (local $end i64)',
+        '    (local.set $end (i64.shl (memory.size) (i64.const 16)))',
+        '    (i32.and (i64.le_u (local.get $ptr) (local.get $end))',
+        '      (i64.le_u (local.get $n) (i64.sub (local.get $end) (local.get $ptr)))))',
         '  (func (export "domain_validate_frame24") (param $p i64) (param $len i64) (param $magic i32) (result i32)',
         "    (if (i64.ne (local.get $len) (i64.const 24)) (then (return (i32.const 0))))",
+        "    (if (i32.eqz (call $domain_span (local.get $p) (local.get $len))) (then (return (i32.const 0))))",
         "    (if (i32.ne (i32.load (local.get $p)) (local.get $magic)) (then (return (i32.const 0))))",
         "    (i32.const 1))",
     ]
     for rec in dctx["records"]:
         rs = rec["snake"]
         lines += [
-            f'  (func (export "domain_{rs}_validate") (param $p i64) (param $len i64) (result i32)',
+            f'  (func $domain_{rs}_validate (export "domain_{rs}_validate") (param $p i64) (param $len i64) (result i32)',
             "    (local $v i32)",
             "    (if (i64.ne (local.get $len) (i64.const 24)) (then (return (i32.const 0))))",
+            "    (if (i32.eqz (call $domain_span (local.get $p) (local.get $len))) (then (return (i32.const 0))))",
             f"    (if (i32.ne (i32.load (local.get $p)) (i32.const {rec['magic']})) (then (return (i32.const 0))))",
         ]
         for i, f in enumerate(rec["fields"]):
@@ -3202,6 +3276,22 @@ def emit_wat_domain(contract: dict) -> list[str]:
                 f"    (if (i32.gt_s (local.get $v) (i32.const {f['max']})) (then (return (i32.const 0))))",
             ]
         lines.append("    (i32.const 1))")
+    for sub in dctx["subsystems"]:
+        method = f"domain_{sub['snake']}_{sub['method_snake']}"
+        route = "feedback" if sub["route_kind"] == "feedback" else "command"
+        lines += [
+            f'  (func ${method} (export "{method}") (param $c i64) (param $mem i32) (param $seq i64)',
+            '    (param $p i64) (param $len i64) (param $req i64) (param $dst i64) (param $cap i64) (param $wr i64) (result i32)',
+            '    (if (local.get $mem) (then (return (i32.const 22))))',
+            f"    (if (i32.eqz (call $domain_{sub['record_snake']}_validate (local.get $p) (local.get $len))) (then (return (i32.const 22))))",
+            '    (if (i32.eqz (call $domain_span (local.get $req) (i64.const 32))) (then (return (i32.const 22))))',
+            '    (if (i32.eqz (call $domain_span (local.get $dst) (local.get $cap))) (then (return (i32.const 22))))',
+            '    (if (i32.eqz (call $domain_span (local.get $wr) (i64.const 8))) (then (return (i32.const 22))))',
+            '    (memory.copy (i64.add (local.get $req) (i64.const 8)) (local.get $p) (i64.const 24))',
+            '    (i64.store (local.get $req) (local.get $seq))',
+            f'    (call $ext_{route}_submit (local.get $c) (local.get $mem) (local.get $req) (i64.const 32)',
+            '      (local.get $dst) (local.get $cap) (local.get $wr)))',
+        ]
     mjm = _mjc_meta(dctx)
     tmpl_bytes = bytes(mjm["tmpl"])
     words36 = [int.from_bytes(tmpl_bytes[i * 8 : (i + 1) * 8], "little", signed=True) for i in range(36)]

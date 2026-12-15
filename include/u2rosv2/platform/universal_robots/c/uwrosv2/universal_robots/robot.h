@@ -173,35 +173,51 @@ static const uint8_t uwrosv2_universal_robots_observation_template[5] = {
 
 typedef struct {
     int8_t status;
+    /* Own the validated frame, including fields outside the typed projection. */
+    uint8_t wire_bytes[8];
+    size_t wire_size;
+    size_t wire_positions[1];
 } uwrosv2_universal_robots_observation_t;
 
+static inline void uwrosv2_universal_robots_observation_init(uwrosv2_universal_robots_observation_t *rec) {
+    memset(rec, 0, sizeof *rec);
+    rec->status = 3;
+}
 static inline uwrosv2_universal_robots_observation_t uwrosv2_universal_robots_observation_sample(void) {
     uwrosv2_universal_robots_observation_t rec;
-    rec.status = 3;
+    uwrosv2_universal_robots_observation_init(&rec);
     return rec;
 }
 
 static inline int uwrosv2_universal_robots_observation_decode(const uint8_t *data, size_t size, uwrosv2_universal_robots_observation_t *out) {
     if (!data || !out) return 0;
-    uwrosv2_universal_robots_observation_t tmp;
-    memset(&tmp, 0, sizeof(tmp));
+    if (size > sizeof out->wire_bytes) return 0;
+    size_t positions[1];
     static const uwrosv2_obs_reading_req reqs[] = {
         { (size_t)0u, (size_t)0u },
     };
     uint64_t bits[1];
-    if (!uwrosv2_obs_project_batch(data, size, 1u, uwrosv2_universal_robots_observation_layout, sizeof uwrosv2_universal_robots_observation_layout / sizeof uwrosv2_universal_robots_observation_layout[0], reqs, bits, sizeof reqs / sizeof reqs[0])) return 0;
-    { const uint8_t w_ = (uint8_t)bits[0]; memcpy(&tmp.status, &w_, sizeof w_); }
-    *out = tmp;
+    if (!uwrosv2_obs_project_batch_at(data, size, 1u, uwrosv2_universal_robots_observation_layout, sizeof uwrosv2_universal_robots_observation_layout / sizeof uwrosv2_universal_robots_observation_layout[0], reqs, bits, sizeof reqs / sizeof reqs[0], positions)) return 0;
+    /* Publish only after validation. The source may alias the previous record. */
+    memmove(out->wire_bytes, data, size);
+    memset(out->wire_bytes + size, 0, sizeof out->wire_bytes - size);
+    memcpy(out->wire_positions, positions, sizeof positions);
+    out->wire_size = size;
+    { const uint8_t w_ = (uint8_t)bits[0]; memcpy(&out->status, &w_, sizeof w_); }
     return 1;
 }
 
 static inline size_t uwrosv2_universal_robots_observation_encode(const uwrosv2_universal_robots_observation_t *rec, uint8_t *out, size_t capacity) {
-    if (!rec || !out || capacity < sizeof(uwrosv2_universal_robots_observation_template)) return 0u;
-    memcpy(out, uwrosv2_universal_robots_observation_template, sizeof(uwrosv2_universal_robots_observation_template));
+    if (!rec || !out) return 0u;
+    size_t n = rec->wire_size ? rec->wire_size : sizeof(uwrosv2_universal_robots_observation_template);
+    if (n > sizeof rec->wire_bytes || capacity < n) return 0u;
+    size_t at0 = rec->wire_size ? rec->wire_positions[0] : 4u;
+    if (at0 > n || 1u > n - at0) return 0u;
+    memmove(out, rec->wire_size ? rec->wire_bytes : uwrosv2_universal_robots_observation_template, n);
     {
-        out[4] = (uint8_t)(rec->status);
+        out[at0] = (uint8_t)(rec->status);
     }
-    return sizeof(uwrosv2_universal_robots_observation_template);
+    return n;
 }
 
 /* Universal driver wire envelope: [8-byte LE sequence_u64 || payload_bytes] */
@@ -230,7 +246,7 @@ static inline int uwrosv2_universal_robots_driver_decode_feedback(const uint8_t 
     return 1;
 }
 
-/* Safe WasmMTE-preserving RobotClient wrappers */
+/* Pointer/slice overloads require memory zero. Use _at with offsets in the selected memory. */
 typedef struct { uint32_t memory_index; uint64_t capability; } uwrosv2_universal_robots_client_t;
 
 static inline uwrosv2_universal_robots_client_t uwrosv2_universal_robots_client_init(uint32_t memory_index, uint64_t capability) {
@@ -240,6 +256,36 @@ static inline uwrosv2_universal_robots_client_t uwrosv2_universal_robots_client_
 static inline uint32_t uwrosv2_universal_robots_client_version(void) { return u2ros_universal_robots_version(); }
 static inline uint32_t uwrosv2_universal_robots_client_profile(void) { return u2ros_universal_robots_profile(); }
 
+static inline uint32_t uwrosv2_universal_robots_client_encode_wire_at(const uwrosv2_universal_robots_client_t *client, uint64_t selector, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_universal_robots_encode(selector, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_universal_robots_client_decode_wire_at(const uwrosv2_universal_robots_client_t *client, uint64_t selector, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_universal_robots_decode(selector, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_universal_robots_client_feedback_submit_at(const uwrosv2_universal_robots_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_universal_robots_feedback_submit(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_universal_robots_client_feedback_take_at(const uwrosv2_universal_robots_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_universal_robots_feedback_take(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_universal_robots_client_command_submit_at(const uwrosv2_universal_robots_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_universal_robots_command_submit(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
+static inline uint32_t uwrosv2_universal_robots_client_command_result_at(const uwrosv2_universal_robots_client_t *client, uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written) {
+    if (!client) return UINT32_C(22);
+    return u2ros_universal_robots_command_result(client->capability, client->memory_index, src, size, dst, capacity, written);
+}
+
 static inline uint32_t uwrosv2_universal_robots_client_encode_wire(const uwrosv2_universal_robots_client_t *client, uint32_t type_id, int big_endian, const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
     if ((src_len && !src) || (dst_cap && !dst)) return UINT32_C(22);
     uint8_t dummy = 0u;
@@ -248,7 +294,8 @@ static inline uint32_t uwrosv2_universal_robots_client_encode_wire(const uwrosv2
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
     uint64_t sel = (uint64_t)type_id | (big_endian ? UWROSV2_UNIVERSAL_ROBOTS_BIG_ENDIAN_CDR : UINT64_C(0));
-    return u2ros_universal_robots_encode(sel, client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_universal_robots_encode(sel, 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_universal_robots_client_decode_wire(const uwrosv2_universal_robots_client_t *client, uint32_t type_id, int rmw_buffer, const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -259,7 +306,8 @@ static inline uint32_t uwrosv2_universal_robots_client_decode_wire(const uwrosv2
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
     uint64_t sel = (uint64_t)type_id | (rmw_buffer ? UWROSV2_UNIVERSAL_ROBOTS_RMW_BUFFER : UINT64_C(0));
-    return u2ros_universal_robots_decode(sel, client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_universal_robots_decode(sel, 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_universal_robots_client_feedback_submit(const uwrosv2_universal_robots_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -269,7 +317,8 @@ static inline uint32_t uwrosv2_universal_robots_client_feedback_submit(const uwr
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_universal_robots_feedback_submit(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_universal_robots_feedback_submit(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_universal_robots_client_feedback_take(const uwrosv2_universal_robots_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -279,7 +328,8 @@ static inline uint32_t uwrosv2_universal_robots_client_feedback_take(const uwros
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_universal_robots_feedback_take(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_universal_robots_feedback_take(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_universal_robots_client_command_submit(const uwrosv2_universal_robots_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -289,7 +339,8 @@ static inline uint32_t uwrosv2_universal_robots_client_command_submit(const uwro
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_universal_robots_command_submit(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_universal_robots_command_submit(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_universal_robots_client_command_result(const uwrosv2_universal_robots_client_t *client, const uint8_t *req, size_t req_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -299,7 +350,8 @@ static inline uint32_t uwrosv2_universal_robots_client_command_result(const uwro
     uint8_t *dptr = dst_cap ? dst : &dummy;
     uint64_t local_written = 0u;
     uint64_t *wptr = written_out ? written_out : &local_written;
-    return u2ros_universal_robots_command_result(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
+    if (client && client->memory_index != 0u) return UINT32_C(22);
+    return u2ros_universal_robots_command_result(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);
 }
 
 static inline uint32_t uwrosv2_universal_robots_client_submit_command_seq(const uwrosv2_universal_robots_client_t *client, uint64_t seq, const uint8_t *payload, size_t payload_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
@@ -320,7 +372,7 @@ static inline uint32_t uwrosv2_universal_robots_client_submit_feedback_seq(const
 
 static inline uint32_t uwrosv2_universal_robots_client_encode_observation_wire(const uwrosv2_universal_robots_client_t *client, uint32_t type_id, int big_endian, const uwrosv2_universal_robots_observation_t *rec, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {
     if (!rec) return 22u;
-    uint8_t raw[5];
+    uint8_t raw[8];
     size_t rlen = uwrosv2_universal_robots_observation_encode(rec, raw, sizeof raw);
     if (rlen == 0u) return 22u;
     return uwrosv2_universal_robots_client_encode_wire(client, type_id, big_endian, raw, rlen, dst, dst_cap, written_out);

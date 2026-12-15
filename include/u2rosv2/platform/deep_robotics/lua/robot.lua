@@ -214,24 +214,27 @@ end
 
 function M.decode_observation(data)
     if type(data) ~= 'table' then return nil end
-    local rec = {}
+    local rec = { _wire = copy_array(data), _positions = {} }
     for _, f in ipairs(RECORD_FIELDS) do
-        local b = obs.project_bytes(data, #data, 1, f.num, f.idx)
+        local loc = {}
+        local b = obs.project_bytes(data, #data, 1, f.num, f.idx, loc)
         if not b then return nil end
         rec[f.name] = b
+        rec._positions[f.name] = loc
     end
     return rec
 end
 
 function M.encode_observation(rec)
     if type(rec) ~= 'table' then return nil end
-    local out = copy_array(M.SAMPLE_FRAME)
+    local out = copy_array(rec._wire or M.SAMPLE_FRAME)
     for _, f in ipairs(RECORD_FIELDS) do
         local val = rec[f.name]
+        local loc = rec._positions and rec._positions[f.name] or f
         if type(val) ~= 'table' or #val ~= f.w then return nil end
         for k = 1, f.w do
-            local src_idx = f.big and (f.w - k + 1) or k
-            out[f.off + k - 1] = val[src_idx] & 0xff
+            local src_idx = loc.big and (f.w - k + 1) or k
+            out[loc.off + k - 1] = val[src_idx] & 0xff
         end
     end
     return out

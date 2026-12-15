@@ -52,7 +52,7 @@ main :: proc() {
     _, bst := platform.client_decode_wire(client, 1, false, ws_bad[:], gbuf[:])
     if bst == 0 do panic("bad_wire accepted")
     if platform.DOMAIN_DOF != 8 || platform.DOMAIN_CONTROL_HZ != 500 || platform.ROS2_LC_UNCONFIGURED != 1 do panic("dom_meta")
-    if platform.WIRE_TYPE_COUNT != 1 || platform.OFFICIAL_RECORD_COUNT != 16 || platform.ROUTE_COUNT != 6 do panic("parity")
+    if platform.WIRE_TYPE_COUNT != 6 || platform.OFFICIAL_RECORD_COUNT != 21 || platform.ROUTE_COUNT != 17 do panic("parity")
     if platform.has_official_record("__wros_nonexistent__") || platform.has_route("/__wros_nonexistent__") do panic("neg_lookup")
     if !platform.has_official_record("builtin_interfaces/Duration") do panic("rec_lookup")
     if !platform.has_route("/ros2/read") do panic("route_lookup")

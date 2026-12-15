@@ -515,6 +515,9 @@ extern(C) @nogc nothrow {
 }
 
 struct ObservationRecord {
+    private ubyte[87] wire;
+    private size_t[5] positions;
+    private size_t wireSize;
     double position;
     double desired_position;
     double commanded_position;
@@ -531,72 +534,96 @@ struct ObservationRecord {
     }
     @nogc nothrow static bool decode(scope const(ubyte)[] data, out ObservationRecord rec) {
         rec = ObservationRecord.init;
-        if (!read_position(data, 1, rec.position)) return false;
-        if (!read_desired_position(data, 1, rec.desired_position)) return false;
-        if (!read_commanded_position(data, 1, rec.commanded_position)) return false;
-        if (!read_commanded_velocity(data, 1, rec.commanded_velocity)) return false;
-        if (!read_commanded_acceleration(data, 1, rec.commanded_acceleration)) return false;
+        if (data.length > rec.wire.length) return false;
+        rec.wire[0 .. data.length] = data[];
+        rec.wireSize = data.length;
+        if (!read_position(data, 1, rec.position, &rec.positions[0])) return false;
+        if (!read_desired_position(data, 1, rec.desired_position, &rec.positions[1])) return false;
+        if (!read_commanded_position(data, 1, rec.commanded_position, &rec.positions[2])) return false;
+        if (!read_commanded_velocity(data, 1, rec.commanded_velocity, &rec.positions[3])) return false;
+        if (!read_commanded_acceleration(data, 1, rec.commanded_acceleration, &rec.positions[4])) return false;
         return true;
     }
     @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
-        if (outBuf.length < SAMPLE_FRAME.length) return 0;
-        outBuf[0 .. SAMPLE_FRAME.length] = SAMPLE_FRAME[];
+        auto frame = wireSize ? wire[0 .. wireSize] : SAMPLE_FRAME[];
+        if (outBuf.length < frame.length) return 0;
+        outBuf[0 .. frame.length] = frame;
+        size_t at0 = wireSize ? positions[0] : 12;
         {
             union U64D { double d; ulong u; } U64D cv; cv.d = position; ulong rawB = cv.u;
-            outBuf[12] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[13] = cast(ubyte)((rawB >> 8) & 0xffUL);
-            outBuf[14] = cast(ubyte)((rawB >> 16) & 0xffUL);
-            outBuf[15] = cast(ubyte)((rawB >> 24) & 0xffUL);
-            outBuf[16] = cast(ubyte)((rawB >> 32) & 0xffUL);
-            outBuf[17] = cast(ubyte)((rawB >> 40) & 0xffUL);
-            outBuf[18] = cast(ubyte)((rawB >> 48) & 0xffUL);
-            outBuf[19] = cast(ubyte)((rawB >> 56) & 0xffUL);
+            outBuf[at0 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at0 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at0 + 2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[at0 + 3] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[at0 + 4] = cast(ubyte)((rawB >> 32) & 0xffUL);
+            outBuf[at0 + 5] = cast(ubyte)((rawB >> 40) & 0xffUL);
+            outBuf[at0 + 6] = cast(ubyte)((rawB >> 48) & 0xffUL);
+            outBuf[at0 + 7] = cast(ubyte)((rawB >> 56) & 0xffUL);
         }
+        if (frame[1] == 0) foreach (k; 0 .. 4) {
+            auto t = outBuf[at0+k]; outBuf[at0+k] = outBuf[at0+7-k]; outBuf[at0+7-k] = t;
+        }
+        size_t at1 = wireSize ? positions[1] : 28;
         {
             union U64D { double d; ulong u; } U64D cv; cv.d = desired_position; ulong rawB = cv.u;
-            outBuf[28] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[29] = cast(ubyte)((rawB >> 8) & 0xffUL);
-            outBuf[30] = cast(ubyte)((rawB >> 16) & 0xffUL);
-            outBuf[31] = cast(ubyte)((rawB >> 24) & 0xffUL);
-            outBuf[32] = cast(ubyte)((rawB >> 32) & 0xffUL);
-            outBuf[33] = cast(ubyte)((rawB >> 40) & 0xffUL);
-            outBuf[34] = cast(ubyte)((rawB >> 48) & 0xffUL);
-            outBuf[35] = cast(ubyte)((rawB >> 56) & 0xffUL);
+            outBuf[at1 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at1 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at1 + 2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[at1 + 3] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[at1 + 4] = cast(ubyte)((rawB >> 32) & 0xffUL);
+            outBuf[at1 + 5] = cast(ubyte)((rawB >> 40) & 0xffUL);
+            outBuf[at1 + 6] = cast(ubyte)((rawB >> 48) & 0xffUL);
+            outBuf[at1 + 7] = cast(ubyte)((rawB >> 56) & 0xffUL);
         }
+        if (frame[1] == 0) foreach (k; 0 .. 4) {
+            auto t = outBuf[at1+k]; outBuf[at1+k] = outBuf[at1+7-k]; outBuf[at1+7-k] = t;
+        }
+        size_t at2 = wireSize ? positions[2] : 44;
         {
             union U64D { double d; ulong u; } U64D cv; cv.d = commanded_position; ulong rawB = cv.u;
-            outBuf[44] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[45] = cast(ubyte)((rawB >> 8) & 0xffUL);
-            outBuf[46] = cast(ubyte)((rawB >> 16) & 0xffUL);
-            outBuf[47] = cast(ubyte)((rawB >> 24) & 0xffUL);
-            outBuf[48] = cast(ubyte)((rawB >> 32) & 0xffUL);
-            outBuf[49] = cast(ubyte)((rawB >> 40) & 0xffUL);
-            outBuf[50] = cast(ubyte)((rawB >> 48) & 0xffUL);
-            outBuf[51] = cast(ubyte)((rawB >> 56) & 0xffUL);
+            outBuf[at2 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at2 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at2 + 2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[at2 + 3] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[at2 + 4] = cast(ubyte)((rawB >> 32) & 0xffUL);
+            outBuf[at2 + 5] = cast(ubyte)((rawB >> 40) & 0xffUL);
+            outBuf[at2 + 6] = cast(ubyte)((rawB >> 48) & 0xffUL);
+            outBuf[at2 + 7] = cast(ubyte)((rawB >> 56) & 0xffUL);
         }
+        if (frame[1] == 0) foreach (k; 0 .. 4) {
+            auto t = outBuf[at2+k]; outBuf[at2+k] = outBuf[at2+7-k]; outBuf[at2+7-k] = t;
+        }
+        size_t at3 = wireSize ? positions[3] : 60;
         {
             union U64D { double d; ulong u; } U64D cv; cv.d = commanded_velocity; ulong rawB = cv.u;
-            outBuf[60] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[61] = cast(ubyte)((rawB >> 8) & 0xffUL);
-            outBuf[62] = cast(ubyte)((rawB >> 16) & 0xffUL);
-            outBuf[63] = cast(ubyte)((rawB >> 24) & 0xffUL);
-            outBuf[64] = cast(ubyte)((rawB >> 32) & 0xffUL);
-            outBuf[65] = cast(ubyte)((rawB >> 40) & 0xffUL);
-            outBuf[66] = cast(ubyte)((rawB >> 48) & 0xffUL);
-            outBuf[67] = cast(ubyte)((rawB >> 56) & 0xffUL);
+            outBuf[at3 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at3 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at3 + 2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[at3 + 3] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[at3 + 4] = cast(ubyte)((rawB >> 32) & 0xffUL);
+            outBuf[at3 + 5] = cast(ubyte)((rawB >> 40) & 0xffUL);
+            outBuf[at3 + 6] = cast(ubyte)((rawB >> 48) & 0xffUL);
+            outBuf[at3 + 7] = cast(ubyte)((rawB >> 56) & 0xffUL);
         }
+        if (frame[1] == 0) foreach (k; 0 .. 4) {
+            auto t = outBuf[at3+k]; outBuf[at3+k] = outBuf[at3+7-k]; outBuf[at3+7-k] = t;
+        }
+        size_t at4 = wireSize ? positions[4] : 76;
         {
             union U64D { double d; ulong u; } U64D cv; cv.d = commanded_acceleration; ulong rawB = cv.u;
-            outBuf[76] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[77] = cast(ubyte)((rawB >> 8) & 0xffUL);
-            outBuf[78] = cast(ubyte)((rawB >> 16) & 0xffUL);
-            outBuf[79] = cast(ubyte)((rawB >> 24) & 0xffUL);
-            outBuf[80] = cast(ubyte)((rawB >> 32) & 0xffUL);
-            outBuf[81] = cast(ubyte)((rawB >> 40) & 0xffUL);
-            outBuf[82] = cast(ubyte)((rawB >> 48) & 0xffUL);
-            outBuf[83] = cast(ubyte)((rawB >> 56) & 0xffUL);
+            outBuf[at4 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at4 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at4 + 2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[at4 + 3] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[at4 + 4] = cast(ubyte)((rawB >> 32) & 0xffUL);
+            outBuf[at4 + 5] = cast(ubyte)((rawB >> 40) & 0xffUL);
+            outBuf[at4 + 6] = cast(ubyte)((rawB >> 48) & 0xffUL);
+            outBuf[at4 + 7] = cast(ubyte)((rawB >> 56) & 0xffUL);
         }
-        return SAMPLE_FRAME.length;
+        if (frame[1] == 0) foreach (k; 0 .. 4) {
+            auto t = outBuf[at4+k]; outBuf[at4+k] = outBuf[at4+7-k]; outBuf[at4+7-k] = t;
+        }
+        return frame.length;
     }
 }
 
@@ -626,6 +653,7 @@ struct RobotClient {
         const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
         ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
         ulong sel = cast(ulong)typeId | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0UL);
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_franka_encode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint decodeWire(uint typeId, bool rmwBuffer, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {
@@ -633,36 +661,43 @@ struct RobotClient {
         const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
         ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
         ulong sel = cast(ulong)typeId | (rmwBuffer ? RMW_BUFFER_FLAG : 0UL);
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_franka_decode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint rtCompute(ulong sel, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = src.length ? src.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_franka_rt_compute(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint rtValidate(ulong sel, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = src.length ? src.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_franka_rt_validate(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint feedbackSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_franka_feedback_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint feedbackTake(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_franka_feedback_take(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint commandSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_franka_command_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint commandResult(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_franka_command_result(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint submitCommandSeq(ulong seq, scope const(ubyte)[] payload, scope ubyte[] dst, out ulong written) const {
@@ -683,7 +718,7 @@ struct RobotClient {
     }
     @nogc nothrow uint encodeObservationWire(ref const ObservationRecord rec, uint typeId, bool bigEndian, scope ubyte[] dst, out ulong written) const {
         written = 0;
-        ubyte[SAMPLE_FRAME.length] raw;
+        ubyte[87] raw;
         size_t n = rec.encode(raw[]);
         if (n == 0) return 22u;
         return encodeWire(typeId, bigEndian, raw[0 .. n], dst, written);

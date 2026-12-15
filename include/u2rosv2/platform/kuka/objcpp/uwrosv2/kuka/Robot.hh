@@ -83,21 +83,25 @@
 
 @interface UWRKukaFriSessionClientCpp : UWRObject
 + (uint32_t)configureFriSessionModeDefault:(uint64_t)capability;
++ (uint32_t)configureFriSessionMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRKukaFriJointOverlayClientCpp : UWRObject
 + (uint32_t)sendFriJointImpedanceCmdDefault:(uint64_t)capability;
++ (uint32_t)sendFriJointImpedanceCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRKukaRsiCartesianIoClientCpp : UWRObject
 + (uint32_t)sendRsiCartesianCorrDefault:(uint64_t)capability;
++ (uint32_t)sendRsiCartesianCorr:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRKukaFriMonitorClientCpp : UWRObject
 + (uint32_t)readKssAndFriTelemetryDefault:(uint64_t)capability;
++ (uint32_t)readKssAndFriTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -117,6 +121,20 @@
     uwrosv2::kuka::KukaFriSessionModeCmd cmd = uwrosv2::kuka::KukaFriSessionModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.configure_fri_session_mode(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)configureFriSessionMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::kuka::RobotClient c(0u, capability);
+    uwrosv2::kuka::KukaFriSessionModeCmd cmd = uwrosv2::kuka::KukaFriSessionModeCmd::sample();
+    cmd.session_state_req = f5[0];
+    cmd.ctrl_mode_code = f5[1];
+    cmd.drives_enable_bit = f5[2];
+    cmd.safety_ack_bit = f5[3];
+    cmd.sample_rate_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::kuka::KukaFriSessionModeCmd s = uwrosv2::kuka::KukaFriSessionModeCmd::sample();
@@ -138,6 +156,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_fri_joint_impedance_cmd(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendFriJointImpedanceCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::kuka::RobotClient c(0u, capability);
+    uwrosv2::kuka::KukaFriJointTorqueCmd cmd = uwrosv2::kuka::KukaFriJointTorqueCmd::sample();
+    cmd.axis_index = f5[0];
+    cmd.pos_q_mrad = f5[1];
+    cmd.stiffness_nm_rad = f5[2];
+    cmd.damping_permille = f5[3];
+    cmd.torque_overlay_mnm = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::kuka::KukaFriJointTorqueCmd s = uwrosv2::kuka::KukaFriJointTorqueCmd::sample();
     uwrosv2::kuka::KukaFriJointTorqueCmd d;
@@ -158,6 +190,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_rsi_cartesian_corr(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendRsiCartesianCorr:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::kuka::RobotClient c(0u, capability);
+    uwrosv2::kuka::KukaRsiCartesianCmd cmd = uwrosv2::kuka::KukaRsiCartesianCmd::sample();
+    cmd.rsi_frame_id = f5[0];
+    cmd.dx_um = f5[1];
+    cmd.dy_um = f5[2];
+    cmd.dz_um = f5[3];
+    cmd.krc_dout_mask = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::kuka::KukaRsiCartesianCmd s = uwrosv2::kuka::KukaRsiCartesianCmd::sample();
     uwrosv2::kuka::KukaRsiCartesianCmd d;
@@ -177,6 +223,20 @@
     uwrosv2::kuka::KukaFriMonitorTelemetry cmd = uwrosv2::kuka::KukaFriMonitorTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.read_kss_and_fri_telemetry(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)readKssAndFriTelemetry:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::kuka::RobotClient c(0u, capability);
+    uwrosv2::kuka::KukaFriMonitorTelemetry cmd = uwrosv2::kuka::KukaFriMonitorTelemetry::sample();
+    cmd.session_state_code = f5[0];
+    cmd.tracking_perf_pct = f5[1];
+    cmd.meas_q_mrad = f5[2];
+    cmd.ext_tau_mnm = f5[3];
+    cmd.kss_drives_on_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::kuka::KukaFriMonitorTelemetry s = uwrosv2::kuka::KukaFriMonitorTelemetry::sample();

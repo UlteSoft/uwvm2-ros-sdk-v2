@@ -95,21 +95,25 @@
 
 @interface UWRDobotDashboardClient : UWRObject
 + (uint32_t)enableAndClearErrorDefault:(uint64_t)capability;
++ (uint32_t)enableAndClearError:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRDobotMotionMoveClient : UWRObject
 + (uint32_t)sendMovJOrServoJDefault:(uint64_t)capability;
++ (uint32_t)sendMovJOrServoJ:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRDobotToolIoGripperClient : UWRObject
 + (uint32_t)setToolDigitalOutputDefault:(uint64_t)capability;
++ (uint32_t)setToolDigitalOutput:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRDobotRealtimeTelemetryClient : UWRObject
 + (uint32_t)readRobotStatusPacketDefault:(uint64_t)capability;
++ (uint32_t)readRobotStatusPacket:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -133,6 +137,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_dobot_dobot_dashboard_client_enable_and_clear_error(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)enableAndClearError:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_dobot_client_t c = uwrosv2_dobot_client_init(0u, capability);
+    uwrosv2_dobot_dobot_dashboard_client_t sub = uwrosv2_dobot_dobot_dashboard_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_dobot_dobot_dashboard_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_dobot_dobot_dashboard_client_enable_and_clear_error(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_dobot_dobot_dashboard_mode_cmd_t s = uwrosv2_dobot_dobot_dashboard_mode_cmd_sample(); uwrosv2_dobot_dobot_dashboard_mode_cmd_t d;
     uint8_t w[24];
@@ -151,6 +164,15 @@
     uwrosv2_dobot_dobot_mov_j_servo_cmd_t rec = uwrosv2_dobot_dobot_mov_j_servo_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_dobot_dobot_motion_move_client_send_mov_j_or_servo_j(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)sendMovJOrServoJ:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_dobot_client_t c = uwrosv2_dobot_client_init(0u, capability);
+    uwrosv2_dobot_dobot_motion_move_client_t sub = uwrosv2_dobot_dobot_motion_move_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_dobot_dobot_mov_j_servo_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_dobot_dobot_motion_move_client_send_mov_j_or_servo_j(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_dobot_dobot_mov_j_servo_cmd_t s = uwrosv2_dobot_dobot_mov_j_servo_cmd_sample(); uwrosv2_dobot_dobot_mov_j_servo_cmd_t d;
@@ -171,6 +193,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_dobot_dobot_tool_io_gripper_client_set_tool_digital_output(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)setToolDigitalOutput:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_dobot_client_t c = uwrosv2_dobot_client_init(0u, capability);
+    uwrosv2_dobot_dobot_tool_io_gripper_client_t sub = uwrosv2_dobot_dobot_tool_io_gripper_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_dobot_dobot_tool_io_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_dobot_dobot_tool_io_gripper_client_set_tool_digital_output(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_dobot_dobot_tool_io_cmd_t s = uwrosv2_dobot_dobot_tool_io_cmd_sample(); uwrosv2_dobot_dobot_tool_io_cmd_t d;
     uint8_t w[24];
@@ -189,6 +220,15 @@
     uwrosv2_dobot_dobot_realtime_telemetry_t rec = uwrosv2_dobot_dobot_realtime_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_dobot_dobot_realtime_telemetry_client_read_robot_status_packet(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)readRobotStatusPacket:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_dobot_client_t c = uwrosv2_dobot_client_init(0u, capability);
+    uwrosv2_dobot_dobot_realtime_telemetry_client_t sub = uwrosv2_dobot_dobot_realtime_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_dobot_dobot_realtime_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_dobot_dobot_realtime_telemetry_client_read_robot_status_packet(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_dobot_dobot_realtime_telemetry_t s = uwrosv2_dobot_dobot_realtime_telemetry_sample(); uwrosv2_dobot_dobot_realtime_telemetry_t d;

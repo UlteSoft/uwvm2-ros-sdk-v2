@@ -96,21 +96,25 @@
 
 @interface UWRAgilexChassisModeClient : UWRObject
 + (uint32_t)enableCanControlModeDefault:(uint64_t)capability;
++ (uint32_t)enableCanControlMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRAgilexMobilityArmClient : UWRObject
 + (uint32_t)sendMotionTwistOrJointDefault:(uint64_t)capability;
++ (uint32_t)sendMotionTwistOrJoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRAgilexPiperGripperClient : UWRObject
 + (uint32_t)setGripperAndLightsDefault:(uint64_t)capability;
++ (uint32_t)setGripperAndLights:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRAgilexPlatformTelemetryClient : UWRObject
 + (uint32_t)decodeBmsAndMotionDefault:(uint64_t)capability;
++ (uint32_t)decodeBmsAndMotion:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -134,6 +138,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_agilex_agilex_chassis_mode_client_enable_can_control_mode(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)enableCanControlMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_agilex_client_t c = uwrosv2_agilex_client_init(0u, capability);
+    uwrosv2_agilex_agilex_chassis_mode_client_t sub = uwrosv2_agilex_agilex_chassis_mode_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_agilex_agilex_chassis_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_agilex_agilex_chassis_mode_client_enable_can_control_mode(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_agilex_agilex_chassis_mode_cmd_t s = uwrosv2_agilex_agilex_chassis_mode_cmd_sample(); uwrosv2_agilex_agilex_chassis_mode_cmd_t d;
     uint8_t w[24];
@@ -152,6 +165,15 @@
     uwrosv2_agilex_agilex_twist_arm_cmd_t rec = uwrosv2_agilex_agilex_twist_arm_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_agilex_agilex_mobility_arm_client_send_motion_twist_or_joint(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)sendMotionTwistOrJoint:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_agilex_client_t c = uwrosv2_agilex_client_init(0u, capability);
+    uwrosv2_agilex_agilex_mobility_arm_client_t sub = uwrosv2_agilex_agilex_mobility_arm_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_agilex_agilex_twist_arm_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_agilex_agilex_mobility_arm_client_send_motion_twist_or_joint(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_agilex_agilex_twist_arm_cmd_t s = uwrosv2_agilex_agilex_twist_arm_cmd_sample(); uwrosv2_agilex_agilex_twist_arm_cmd_t d;
@@ -172,6 +194,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_agilex_agilex_piper_gripper_client_set_gripper_and_lights(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)setGripperAndLights:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_agilex_client_t c = uwrosv2_agilex_client_init(0u, capability);
+    uwrosv2_agilex_agilex_piper_gripper_client_t sub = uwrosv2_agilex_agilex_piper_gripper_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_agilex_agilex_piper_gripper_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_agilex_agilex_piper_gripper_client_set_gripper_and_lights(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_agilex_agilex_piper_gripper_cmd_t s = uwrosv2_agilex_agilex_piper_gripper_cmd_sample(); uwrosv2_agilex_agilex_piper_gripper_cmd_t d;
     uint8_t w[24];
@@ -190,6 +221,15 @@
     uwrosv2_agilex_agilex_platform_telemetry_t rec = uwrosv2_agilex_agilex_platform_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_agilex_agilex_platform_telemetry_client_decode_bms_and_motion(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeBmsAndMotion:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_agilex_client_t c = uwrosv2_agilex_client_init(0u, capability);
+    uwrosv2_agilex_agilex_platform_telemetry_client_t sub = uwrosv2_agilex_agilex_platform_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_agilex_agilex_platform_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_agilex_agilex_platform_telemetry_client_decode_bms_and_motion(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_agilex_agilex_platform_telemetry_t s = uwrosv2_agilex_agilex_platform_telemetry_sample(); uwrosv2_agilex_agilex_platform_telemetry_t d;

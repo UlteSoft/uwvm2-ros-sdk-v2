@@ -64,7 +64,7 @@ void _start(void) UWROSV2_OBS_NOEXCEPT {
     /* Phase 1: Verify domain kinematics, vendor enums, official API parity counts & routes. */
     if (UWROSV2_BOSTON_DYNAMICS_DOMAIN_DOF != 12u || UWROSV2_BOSTON_DYNAMICS_DOMAIN_CONTROL_HZ != 100u) __builtin_trap();
     if (UWROSV2_BOSTON_DYNAMICS_SPOT_LEASE_BODY != INT32_C(1)) __builtin_trap();
-    if (UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_COUNT != 1319u || UWROSV2_BOSTON_DYNAMICS_OFFICIAL_RECORD_COUNT != 1319u || UWROSV2_BOSTON_DYNAMICS_ROUTE_COUNT != 599u) __builtin_trap();
+    if (UWROSV2_BOSTON_DYNAMICS_WIRE_TYPE_COUNT != 1371u || UWROSV2_BOSTON_DYNAMICS_OFFICIAL_RECORD_COUNT != 1319u || UWROSV2_BOSTON_DYNAMICS_ROUTE_COUNT != 866u) __builtin_trap();
     if (uwrosv2_boston_dynamics_has_official_record("__wros_nonexistent__") || uwrosv2_boston_dynamics_has_route("/__wros_nonexistent__")) __builtin_trap();
     if (!uwrosv2_boston_dynamics_has_official_record("bosdyn.api.AcquireDataRequest")) __builtin_trap();
     if (!uwrosv2_boston_dynamics_has_route("/body_pose/feedback")) __builtin_trap();

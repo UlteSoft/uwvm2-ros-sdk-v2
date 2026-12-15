@@ -12,9 +12,9 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from bundle import CLOSURE, closure
-from lower import ld, lower_rlib
+from lower import ld, lower_rlib, secondary_object
 from profiles import (APPLICATION_ISA, BASELINE_ISA, SDK, Instructions, c_library_dir, link_flags, profile_dir,
-                      rust_flags, rust_target, select, thread_limit)
+                      rust_flags, rust_target, secondary_memory, select, thread_limit)
 from wasi_signatures import PARAMETERS
 from artifacts import read_bounded
 from imports import inspect
@@ -23,7 +23,7 @@ RESERVED = {"std", "core", "alloc", "test", "proc_macro", "compiler_builtins",
             "uwrosv2", "u2rosv2", "abb", "unitree_go2", "wros_observation", "wros_robot", "wros_runtime", "wros_guest"}
 
 
-def audit(sdk, wasm, profile, pages):
+def audit(sdk, wasm, profile, pages, secondary=()):
     contract = json.loads((sdk / "share/abi/ros.json").read_bytes())
     approved = {(contract["module"], entry["name"]):
                 (entry["wasm_signature"]["parameters"], entry["wasm_signature"]["results"])
@@ -33,9 +33,10 @@ def audit(sdk, wasm, profile, pages):
         ext_mod = f"uwvm_ros_v2.platform_extension.{plat}.v1"
         for fn in ("version", "profile"):
             approved[ext_mod, fn] = ([], ["i32"])
-        for fn in ("wire.encode", "wire.decode", "cdr.encode", "cdr.decode",
-                   "feedback.submit", "feedback.take", "command.submit", "command.result",
-                   "rt.compute", "rt.validate"):
+        records = ("wire.encode", "wire.decode", "feedback.submit", "feedback.take")
+        if plat != "robot_state":
+            records += ("cdr.encode", "cdr.decode", "command.submit", "command.result", "rt.compute", "rt.validate")
+        for fn in records:
             approved[ext_mod, fn] = (["i64", "i32", "i64", "i64", "i64", "i64", "i64"], ["i32"])
     pointer = "i" + str(profile.address_bits)
     suffix = "_wasm64" if profile.address_bits == 64 else ""
@@ -46,24 +47,30 @@ def audit(sdk, wasm, profile, pages):
     if profile.threads:
         approved["wasi", "thread-spawn"] = (["i32"], ["i32"])
     geometry = []
-    memories = {}
+    memories = []
+    memory_exports = {}
     exports = {}
     imports = inspect(read_bounded(wasm), memory_layouts=geometry, memory_details=True,
-                      defined_memory_exports=memories, defined_function_exports=exports)
+                      all_memories=memories, memory_export_indices=memory_exports,
+                      defined_function_exports=exports)
     expected_geometry = (profile.address_bits, profile.adm_bits, profile.mte, 16)
-    if geometry != [expected_geometry] or exports.get("_start") != ([], []):
+    if (geometry[:1] != [expected_geometry] or memories[1:] != list(secondary)
+            or exports.get("_start") != ([], [])):
         raise ValueError("Rust Wasm memory or _start differs from the selected ABI")
     has_owner = False
     for entry in imports:
         key = entry["module"], entry["name"]
         if entry["kind"] == 2 and key == ("env", "memory") and pages is not None:
             memory = entry["memory"]
-            if not memory["shared"] or not 0 < memory["minimum"] <= memory["maximum"] == pages:
+            if (entry["index"] != 0 or not memory["shared"]
+                    or not 0 < memory["minimum"] <= memory["maximum"] == pages):
                 raise ValueError("Rust Wasm shared-memory import differs from the selected limit")
             has_owner = True
         elif entry["kind"] != 0 or approved.get(key) != (entry.get("params"), entry.get("results")):
             raise ValueError(f"unauthorized Rust Wasm import or signature {key[0]}.{key[1]}")
-    if not has_owner and memories.get("memory", {}).get("shared") != profile.threads:
+    # No alias of a secondary memory can be exposed as the WASIp1 heap.
+    if (memories[0]["shared"] != profile.threads or any(memory_exports.values())
+            or (not has_owner and memory_exports.get("memory") != 0)):
         raise ValueError("Rust Wasm is missing the selected primary memory")
     if (pages is not None) != has_owner:
         raise ValueError("Rust Wasm is missing the selected shared-memory import")
@@ -87,6 +94,7 @@ def installed_platform(root):
 
 
 def build(args):
+    secondary = [secondary_memory(*row) for row in args.secondary_memory]
     profile = select(args.target, eh=args.eh, threads=args.threads, mte=args.mte, memory64=args.memory64)
     isa = Instructions(simd=args.simd, bulk_memory=args.bulk_memory,
                        gc=args.reference_types if args.gc is None else args.gc,
@@ -148,7 +156,8 @@ def build(args):
         externs.extend(("--extern", f"u2rosv2={universal}"))
         if platform != "generic":
             name = "unitree_go2" if platform == "unitree" else "wros_observation"
-            adapter = library(name, source / "platform" / platform / "rust/lib.rs")
+            root = SDK if platform == "robot_state" else source
+            adapter = library(name, root / "platform" / platform / "rust/lib.rs")
             if platform == "unitree":
                 externs.extend(("--extern", f"wros_observation={adapter}"))
             externs.extend(("--extern", f"wros_robot={adapter}"))
@@ -163,6 +172,11 @@ def build(args):
             seen.add(name)
             library(name, Path(filename), args.edition)
 
+        extra_link = []
+        if secondary:
+            helper = secondary_object(SDK, profile, work, secondary, isa)
+            native.append(helper)
+            extra_link.append("-Clink-arg=" + str(helper))
         guest = work / "guest.wasm"
         compile_app = [*rustc, *flags, *externs, "--edition", args.edition, "--crate-name", "wros_guest", app]
         if args.reactor:
@@ -177,9 +191,9 @@ def build(args):
                 dict(profile=dict(target=profile.target, eh=args.eh, threads=args.threads, mte=profile.mte),
                      optimize=args.O, debug=args.debug, pages=args.shared_memory_pages, runtime_root=str(runtime_root),
                      isa=asdict(isa)))
-            subprocess.run([*compile_app, "-Clink-self-contained=no", "-Clinker=" + str(Path(__file__).with_name("lower.py")),
+            subprocess.run([*compile_app, *extra_link, "-Clink-self-contained=no", "-Clinker=" + str(Path(__file__).with_name("lower.py")),
                             "-o", guest], cwd=work, env=env, check=True)
-        audit(SDK, guest, profile, args.shared_memory_pages)
+        audit(SDK, guest, profile, args.shared_memory_pages, secondary)
         guest.replace(output)
 
 
@@ -195,6 +209,9 @@ def main():
     parser.add_argument("--sysroot", type=Path, help="prefix containing matching WASIp1 and Rust libraries")
     parser.add_argument("--edition", choices=("2018", "2021", "2024"), default="2021")
     parser.add_argument("--shared-memory-pages", type=int)
+    parser.add_argument("--secondary-memory", type=int, nargs=6, action="append", default=[],
+                        metavar=("WIDTH", "ADM", "FLAGS", "SHIFT", "MIN", "MAX"),
+                        help="append a module-local memory (flags 1=MTE, 2=shared, shift 0 or 16, limits in pages)")
     parser.add_argument("--reactor", action="store_true", help="link a no_std crate with its own _start")
     parser.add_argument("--library", nargs=2, metavar=("NAME", "ROOT.rs"), action="append", default=[])
     for name, default in (("memory64", None), ("eh", True), ("threads", False), ("mte", None)):

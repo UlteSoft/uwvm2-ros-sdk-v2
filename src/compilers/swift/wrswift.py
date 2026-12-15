@@ -38,6 +38,7 @@ def build(args):
     sources = [path.resolve(strict=True) for path in args.sources]
     c_sources = [path.resolve(strict=True) for path in args.c_source]
     extra_c_flags = []
+    swift_includes = []
     if not args.freestanding:
         for root_cand in (installed_root, sdk):
             u_sw = root_cand / "include/u2rosv2/universal/swift/UwRosV2.swift"
@@ -50,6 +51,10 @@ def build(args):
         if args.platform and args.platform != "generic":
             for root_cand in (installed_root, sdk):
                 p_dir = root_cand / "include/u2rosv2/platform" / args.platform / "swift"
+                if args.platform == "robot_state" and p_dir.is_dir():
+                    state = root_cand / "platform/robot_state"
+                    swift_includes = ["-I", p_dir]
+                    c_sources.extend([state / "session.c", state / "projection.c"])
                 p_c = p_dir / "wros_platform_c.c"
                 p_inc = root_cand / "include/u2rosv2/platform" / args.platform / "c"
                 p_swifts = sorted(p_dir.glob("*.swift"), key=lambda q: (0 if q.stem == "Observation" else 1 if q.stem == "Robot" else 2, str(q))) if p_dir.is_dir() else []
@@ -98,9 +103,10 @@ def build(args):
         package = ["-package-name", args.package_name] if args.package_name else []
         conditions = ["-D" + name for name in args.defines]
         cmd = [swiftc, "-target", f"wasm{profile.address_bits}-unknown-none-wasm", "-wmo",
-               "-parse-as-library", "-enable-experimental-feature", "Embedded", "-O",
+               "-parse-as-library", "-enable-experimental-feature", "Embedded",
+               "-enable-experimental-feature", "Extern", "-O",
                "-module-cache-path", work / "clang-module-cache", *package, *conditions, *debug,
-               "-emit-ir", *sources, "-o", raw_ir]
+               *swift_includes, "-emit-ir", *sources, "-o", raw_ir]
         swift_env = dict(env)
         host_libraries = sdk / "libexec/xmake/lib"
         if host_libraries.is_dir():

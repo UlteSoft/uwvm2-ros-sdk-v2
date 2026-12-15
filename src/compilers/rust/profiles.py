@@ -12,6 +12,7 @@ if not (policy / "guest_profile.py").is_file():
 sys.path.insert(0, str(policy))
 
 from frontend import memory_maximum_bytes
+from imports import secondary_memory
 from guest_profile import CFAMILY_DEFAULT, Profile
 from optional_isa import flags as optional_codegen_flags
 

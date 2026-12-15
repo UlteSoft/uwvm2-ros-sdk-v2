@@ -13,7 +13,7 @@ const fields = [
     ["f32", 1, 0], // acc_z
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 1, fields, reqs, positions); }
 
 /** Read roll from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_roll(data) {

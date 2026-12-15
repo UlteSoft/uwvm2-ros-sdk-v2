@@ -6,18 +6,20 @@ package Wros_Robot is
    Extension_Module        : constant String := "uwvm_ros_v2.platform_extension.boston_dynamics.v1";
    Default_Version         : constant Interfaces.Unsigned_32 := 327681;
    Default_Profile_Id      : constant Interfaces.Unsigned_32 := 535878328;
-   Profile_Count           : constant Interfaces.Unsigned_32 := 3;
-   Wire_Type_Count         : constant Interfaces.Unsigned_32 := 1319;
+   Profile_Count           : constant Interfaces.Unsigned_32 := 5;
+   Wire_Type_Count         : constant Interfaces.Unsigned_32 := 1371;
    Official_Record_Count   : constant Interfaces.Unsigned_32 := 1319;
    Official_Constant_Count : constant Interfaces.Unsigned_32 := 14;
-   Route_Count             : constant Interfaces.Unsigned_32 := 599;
+   Route_Count             : constant Interfaces.Unsigned_32 := 866;
    Feedback_Route_Count    : constant Interfaces.Unsigned_32 := 170;
-   Command_Route_Count     : constant Interfaces.Unsigned_32 := 429;
+   Command_Route_Count     : constant Interfaces.Unsigned_32 := 696;
    Rt_Op_Count             : constant Interfaces.Unsigned_32 := 0;
    Native_Method_Count     : constant Interfaces.Unsigned_32 := 16;
    PROFILE_SPOT_ROS1_1_1_0 : constant Interfaces.Unsigned_32 := 1201739687;
    PROFILE_SPOT_ROS2_0_0_0 : constant Interfaces.Unsigned_32 := 3673518462;
    PROFILE_SPOT_SDK_5_0_1 : constant Interfaces.Unsigned_32 := 535878328;
+   PROFILE_SPOT_SDK_5_2_0 : constant Interfaces.Unsigned_32 := 3399640577;
+   PROFILE_ORBIT_API_1_0_0 : constant Interfaces.Unsigned_32 := 1837070837;
    WIRE_TYPE_BOSDYN_API_SPOT_CAM_GETVISIBLECAMERASREQUEST : constant Interfaces.Unsigned_32 := 4709267;
    WIRE_TYPE_BOSDYN_API_PAGEINFO : constant Interfaces.Unsigned_32 := 12560181;
    WIRE_TYPE_BOSDYN_API_SE2TRAJECTORYPOINT : constant Interfaces.Unsigned_32 := 14062561;
@@ -1337,6 +1339,58 @@ package Wros_Robot is
    WIRE_TYPE_BOSDYN_API_AUTOWALK_COMPILEAUTOWALKREQUEST : constant Interfaces.Unsigned_32 := 4271426466;
    WIRE_TYPE_BOSDYN_API_AUTOWALK_FAILEDELEMENT : constant Interfaces.Unsigned_32 := 4283712441;
    WIRE_TYPE_BOSDYN_API_SPOT_CHOREOGRAPHYINFO : constant Interfaces.Unsigned_32 := 4289883709;
+   WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSRESPONSE : constant Interfaces.Unsigned_32 := 55049279;
+   WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_HALTROBOT : constant Interfaces.Unsigned_32 := 70589289;
+   WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_DAQPLUGINSIGNAL : constant Interfaces.Unsigned_32 := 97976309;
+   WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSRESPONSE : constant Interfaces.Unsigned_32 := 99897215;
+   WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION : constant Interfaces.Unsigned_32 := 273985958;
+   WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSREQUEST : constant Interfaces.Unsigned_32 := 311281601;
+   WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE_FANINFORMATIONENTRY : constant Interfaces.Unsigned_32 := 411394701;
+   WIRE_TYPE_BOSDYN_API_CAPTUREORDERING : constant Interfaces.Unsigned_32 := 737962612;
+   WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES : constant Interfaces.Unsigned_32 := 860100086;
+   WIRE_TYPE_BOSDYN_API_ADDHAZARDSRESPONSE : constant Interfaces.Unsigned_32 := 867623301;
+   WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSREQUEST : constant Interfaces.Unsigned_32 := 1142021428;
+   WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LOADMISSIONPARAMETERSENTRY : constant Interfaces.Unsigned_32 := 1173359018;
+   WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST_SNAPSHOTS : constant Interfaces.Unsigned_32 := 1185878034;
+   WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSRESPONSE : constant Interfaces.Unsigned_32 := 1421962648;
+   WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEFAILUREPARAMETERSENTRY : constant Interfaces.Unsigned_32 := 1517704288;
+   WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGRESPONSE : constant Interfaces.Unsigned_32 := 1575376577;
+   WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION_CIRCLELIST : constant Interfaces.Unsigned_32 := 1602543734;
+   WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORREQUEST : constant Interfaces.Unsigned_32 := 1607330293;
+   WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES_TYPELIKELIHOODSENTRY : constant Interfaces.Unsigned_32 := 1710053405;
+   WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST : constant Interfaces.Unsigned_32 := 1912680193;
+   WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_EXECUTORSETUPFAILUREPARAMETERSENTRY : constant Interfaces.Unsigned_32 := 2026147812;
+   WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEERRORPARAMETERSENTRY : constant Interfaces.Unsigned_32 := 2068754276;
+   WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGREQUEST : constant Interfaces.Unsigned_32 := 2113673747;
+   WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LEASEUSEERRORPARAMETERSENTRY : constant Interfaces.Unsigned_32 := 2230895431;
+   WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORRESPONSE : constant Interfaces.Unsigned_32 := 2301012811;
+   WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_CONDITIONANDBEHAVIOR : constant Interfaces.Unsigned_32 := 2354034932;
+   WIRE_TYPE_BOSDYN_API_FANINFORMATION : constant Interfaces.Unsigned_32 := 2598938211;
+   WIRE_TYPE_BOSDYN_API_AUTOWALK_ACTION_EXECUTECHOREOGRAPHY_PROMPTPARAMS : constant Interfaces.Unsigned_32 := 2713539186;
+   WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PLAYMISSIONTIMEOUTPARAMETERSENTRY : constant Interfaces.Unsigned_32 := 2969869449;
+   WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA_DATACAPTUREANDBLACKBOARDNAME : constant Interfaces.Unsigned_32 := 3087038294;
+   WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_DEFAULTPARAMETERSENTRY : constant Interfaces.Unsigned_32 := 3115284551;
+   WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEEXCEPTIONPARAMETERSENTRY : constant Interfaces.Unsigned_32 := 3121008533;
+   WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_IMMEDIATEMOTORSOFF : constant Interfaces.Unsigned_32 := 3185911952;
+   WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE : constant Interfaces.Unsigned_32 := 3188664228;
+   WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PAUSEMISSIONPARAMETERSENTRY : constant Interfaces.Unsigned_32 := 3435618180;
+   WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT : constant Interfaces.Unsigned_32 := 3483697770;
+   WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_STOPMISSIONPARAMETERSENTRY : constant Interfaces.Unsigned_32 := 3501635990;
+   WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION : constant Interfaces.Unsigned_32 := 3573746136;
+   WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_RESTARTMISSIONPARAMETERSENTRY : constant Interfaces.Unsigned_32 := 3584246149;
+   WIRE_TYPE_BOSDYN_API_ADDHAZARDRESULT : constant Interfaces.Unsigned_32 := 3624505588;
+   WIRE_TYPE_BOSDYN_API_GRAPH_NAV_EDGE_ANNOTATIONS_AUDIOVISUALSETTINGS : constant Interfaces.Unsigned_32 := 3724761802;
+   WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_SYSTEMSHUTDOWNPARAMETERSENTRY : constant Interfaces.Unsigned_32 := 3811033185;
+   WIRE_TYPE_BOSDYN_API_ADDHAZARDSREQUEST : constant Interfaces.Unsigned_32 := 3903524351;
+   WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONREQUEST : constant Interfaces.Unsigned_32 := 3982677768;
+   WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA : constant Interfaces.Unsigned_32 := 4016126047;
+   WIRE_TYPE_WROS_ORBIT_V1_ROBOTREQUEST : constant Interfaces.Unsigned_32 := 363698854;
+   WIRE_TYPE_WROS_ORBIT_V1_SITEWALK : constant Interfaces.Unsigned_32 := 1441516017;
+   WIRE_TYPE_WROS_ORBIT_V1_ROBOT : constant Interfaces.Unsigned_32 := 1479067729;
+   WIRE_TYPE_WROS_ORBIT_V1_LISTREQUEST : constant Interfaces.Unsigned_32 := 2427319036;
+   WIRE_TYPE_WROS_ORBIT_V1_SITEWALKS : constant Interfaces.Unsigned_32 := 3291363238;
+   WIRE_TYPE_WROS_ORBIT_V1_ROBOTS : constant Interfaces.Unsigned_32 := 3929214342;
+   WIRE_TYPE_WROS_ORBIT_V1_PAGE : constant Interfaces.Unsigned_32 := 3932335088;
    CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_ON : constant Interfaces.Integer_32 := 2;
    CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF : constant Interfaces.Integer_32 := 1;
    CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF_CUT_POWER : constant Interfaces.Integer_32 := 3;
@@ -1356,6 +1410,10 @@ package Wros_Robot is
      with Import, Convention => C, External_Name => "wros_plat_version";
    function Profile return Interfaces.Unsigned_32
      with Import, Convention => C, External_Name => "wros_plat_profile";
+   function Recode_Observation (Src : System.Address; N : Interfaces.C.size_t;
+      Dst : System.Address; Cap : Interfaces.C.size_t; Reading : Interfaces.C.int;
+      Bits : Interfaces.Unsigned_64) return Interfaces.C.size_t
+     with Import, Convention => C, External_Name => "wros_plat_recode_observation";
    function Verify_Robot_Client return Interfaces.C.int
      with Import, Convention => C, External_Name => "wros_plat_verify_robot";
    function Verify_Agp return Interfaces.C.int
@@ -1453,4 +1511,22 @@ package Wros_Robot is
    -- Subsystem SpotStateMetricsClient (Spot_State_Metrics_Client): bosdyn.client.robot_state.RobotStateClient
    function Spot_State_Metrics_Client_Poll_Robot_State_And_Cloud (Cap : Interfaces.Unsigned_64; Seq : Interfaces.Unsigned_64; F5 : System.Address; Dst : System.Address; Dcap : Interfaces.C.size_t; Wr : System.Address) return Interfaces.Unsigned_32
      with Import, Convention => C, External_Name => "wros_plat_spot_state_metrics_client_poll_robot_state_and_cloud";
+   function wros_plat_encode_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_encode_at";
+   function wros_plat_decode_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_decode_at";
+   function wros_plat_feedback_submit_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_feedback_submit_at";
+   function wros_plat_feedback_take_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_feedback_take_at";
+   function wros_plat_command_submit_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_command_submit_at";
+   function wros_plat_command_result_at (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;
+      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32
+     with Import, Convention => C, External_Name => "wros_plat_command_result_at";
 end Wros_Robot;

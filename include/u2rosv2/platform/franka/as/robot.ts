@@ -582,6 +582,7 @@ function obsValidUtf8(data: Uint8Array, start: i32, slen: i32, forbidNul: bool):
     return true;
 }
 
+let lastPosition: i32 = 0;
 export function projectBits(data: Uint8Array, fmt: i32, wanted: i32, index: i32): bool {
     const len = data.length;
     if (index < 0) return false;
@@ -653,6 +654,7 @@ export function projectBits(data: Uint8Array, fmt: i32, wanted: i32, index: i32)
         }
         if (j == wanted && index < count) {
             val = readWord(data, baseOff + index * fw, fw, big);
+            lastPosition = baseOff + index * fw;
             found = true;
         }
     }
@@ -664,6 +666,9 @@ export function projectBits(data: Uint8Array, fmt: i32, wanted: i32, index: i32)
 }
 
 export class ObservationRecord {
+    private wire: Uint8Array | null = null;
+    encodedSize(): i32 { const w = this.wire; return w ? w.length : SAMPLE_STATIC.length; }
+    private positions: StaticArray<i32> = new StaticArray<i32>(5);
     position: f64 = <f64>0.0;
     desired_position: f64 = <f64>0.0;
     commanded_position: f64 = <f64>0.0;
@@ -682,73 +687,113 @@ export class ObservationRecord {
 
     static decode(data: Uint8Array): ObservationRecord | null {
         const rec = new ObservationRecord();
+        data = data.slice();
+        rec.wire = data;
         if (!projectBits(data, 1, 0, 1)) return null;
+        rec.positions[0] = lastPosition;
         rec.position = reinterpret<f64>(lastProjectedBits);
         if (!projectBits(data, 1, 1, 1)) return null;
+        rec.positions[1] = lastPosition;
         rec.desired_position = reinterpret<f64>(lastProjectedBits);
         if (!projectBits(data, 1, 2, 1)) return null;
+        rec.positions[2] = lastPosition;
         rec.commanded_position = reinterpret<f64>(lastProjectedBits);
         if (!projectBits(data, 1, 3, 1)) return null;
+        rec.positions[3] = lastPosition;
         rec.commanded_velocity = reinterpret<f64>(lastProjectedBits);
         if (!projectBits(data, 1, 4, 1)) return null;
+        rec.positions[4] = lastPosition;
         rec.commanded_acceleration = reinterpret<f64>(lastProjectedBits);
         return rec;
     }
 
     encode(out: Uint8Array): i32 {
-        if (out.length < SAMPLE_STATIC.length) return -1;
-        for (let i = 0; i < SAMPLE_STATIC.length; ++i) out[i] = unchecked(SAMPLE_STATIC[i]);
+        const frame = this.wire;
+        const size = this.encodedSize();
+        if (out.length < size) return -1;
+        if (frame) out.set(frame!);
+        else for (let i = 0; i < size; ++i) out[i] = unchecked(SAMPLE_STATIC[i]);
+        const at0 = frame ? this.positions[0] : 12;
         { const bw: u64 = reinterpret<u64>(this.position);
-          out[12] = <u8>((bw >> 0) & 0xff);
-          out[13] = <u8>((bw >> 8) & 0xff);
-          out[14] = <u8>((bw >> 16) & 0xff);
-          out[15] = <u8>((bw >> 24) & 0xff);
-          out[16] = <u8>((bw >> 32) & 0xff);
-          out[17] = <u8>((bw >> 40) & 0xff);
-          out[18] = <u8>((bw >> 48) & 0xff);
-          out[19] = <u8>((bw >> 56) & 0xff);
+          out[at0 + 0] = <u8>((bw >> 0) & 0xff);
+          out[at0 + 1] = <u8>((bw >> 8) & 0xff);
+          out[at0 + 2] = <u8>((bw >> 16) & 0xff);
+          out[at0 + 3] = <u8>((bw >> 24) & 0xff);
+          out[at0 + 4] = <u8>((bw >> 32) & 0xff);
+          out[at0 + 5] = <u8>((bw >> 40) & 0xff);
+          out[at0 + 6] = <u8>((bw >> 48) & 0xff);
+          out[at0 + 7] = <u8>((bw >> 56) & 0xff);
         }
+            if (frame && frame[1] == 0) {
+                for (let a = at0, b = at0 + 7; a < b; ++a, --b) {
+                    const tmp = out[a]; out[a] = out[b]; out[b] = tmp;
+                }
+            }
+        const at1 = frame ? this.positions[1] : 28;
         { const bw: u64 = reinterpret<u64>(this.desired_position);
-          out[28] = <u8>((bw >> 0) & 0xff);
-          out[29] = <u8>((bw >> 8) & 0xff);
-          out[30] = <u8>((bw >> 16) & 0xff);
-          out[31] = <u8>((bw >> 24) & 0xff);
-          out[32] = <u8>((bw >> 32) & 0xff);
-          out[33] = <u8>((bw >> 40) & 0xff);
-          out[34] = <u8>((bw >> 48) & 0xff);
-          out[35] = <u8>((bw >> 56) & 0xff);
+          out[at1 + 0] = <u8>((bw >> 0) & 0xff);
+          out[at1 + 1] = <u8>((bw >> 8) & 0xff);
+          out[at1 + 2] = <u8>((bw >> 16) & 0xff);
+          out[at1 + 3] = <u8>((bw >> 24) & 0xff);
+          out[at1 + 4] = <u8>((bw >> 32) & 0xff);
+          out[at1 + 5] = <u8>((bw >> 40) & 0xff);
+          out[at1 + 6] = <u8>((bw >> 48) & 0xff);
+          out[at1 + 7] = <u8>((bw >> 56) & 0xff);
         }
+            if (frame && frame[1] == 0) {
+                for (let a = at1, b = at1 + 7; a < b; ++a, --b) {
+                    const tmp = out[a]; out[a] = out[b]; out[b] = tmp;
+                }
+            }
+        const at2 = frame ? this.positions[2] : 44;
         { const bw: u64 = reinterpret<u64>(this.commanded_position);
-          out[44] = <u8>((bw >> 0) & 0xff);
-          out[45] = <u8>((bw >> 8) & 0xff);
-          out[46] = <u8>((bw >> 16) & 0xff);
-          out[47] = <u8>((bw >> 24) & 0xff);
-          out[48] = <u8>((bw >> 32) & 0xff);
-          out[49] = <u8>((bw >> 40) & 0xff);
-          out[50] = <u8>((bw >> 48) & 0xff);
-          out[51] = <u8>((bw >> 56) & 0xff);
+          out[at2 + 0] = <u8>((bw >> 0) & 0xff);
+          out[at2 + 1] = <u8>((bw >> 8) & 0xff);
+          out[at2 + 2] = <u8>((bw >> 16) & 0xff);
+          out[at2 + 3] = <u8>((bw >> 24) & 0xff);
+          out[at2 + 4] = <u8>((bw >> 32) & 0xff);
+          out[at2 + 5] = <u8>((bw >> 40) & 0xff);
+          out[at2 + 6] = <u8>((bw >> 48) & 0xff);
+          out[at2 + 7] = <u8>((bw >> 56) & 0xff);
         }
+            if (frame && frame[1] == 0) {
+                for (let a = at2, b = at2 + 7; a < b; ++a, --b) {
+                    const tmp = out[a]; out[a] = out[b]; out[b] = tmp;
+                }
+            }
+        const at3 = frame ? this.positions[3] : 60;
         { const bw: u64 = reinterpret<u64>(this.commanded_velocity);
-          out[60] = <u8>((bw >> 0) & 0xff);
-          out[61] = <u8>((bw >> 8) & 0xff);
-          out[62] = <u8>((bw >> 16) & 0xff);
-          out[63] = <u8>((bw >> 24) & 0xff);
-          out[64] = <u8>((bw >> 32) & 0xff);
-          out[65] = <u8>((bw >> 40) & 0xff);
-          out[66] = <u8>((bw >> 48) & 0xff);
-          out[67] = <u8>((bw >> 56) & 0xff);
+          out[at3 + 0] = <u8>((bw >> 0) & 0xff);
+          out[at3 + 1] = <u8>((bw >> 8) & 0xff);
+          out[at3 + 2] = <u8>((bw >> 16) & 0xff);
+          out[at3 + 3] = <u8>((bw >> 24) & 0xff);
+          out[at3 + 4] = <u8>((bw >> 32) & 0xff);
+          out[at3 + 5] = <u8>((bw >> 40) & 0xff);
+          out[at3 + 6] = <u8>((bw >> 48) & 0xff);
+          out[at3 + 7] = <u8>((bw >> 56) & 0xff);
         }
+            if (frame && frame[1] == 0) {
+                for (let a = at3, b = at3 + 7; a < b; ++a, --b) {
+                    const tmp = out[a]; out[a] = out[b]; out[b] = tmp;
+                }
+            }
+        const at4 = frame ? this.positions[4] : 76;
         { const bw: u64 = reinterpret<u64>(this.commanded_acceleration);
-          out[76] = <u8>((bw >> 0) & 0xff);
-          out[77] = <u8>((bw >> 8) & 0xff);
-          out[78] = <u8>((bw >> 16) & 0xff);
-          out[79] = <u8>((bw >> 24) & 0xff);
-          out[80] = <u8>((bw >> 32) & 0xff);
-          out[81] = <u8>((bw >> 40) & 0xff);
-          out[82] = <u8>((bw >> 48) & 0xff);
-          out[83] = <u8>((bw >> 56) & 0xff);
+          out[at4 + 0] = <u8>((bw >> 0) & 0xff);
+          out[at4 + 1] = <u8>((bw >> 8) & 0xff);
+          out[at4 + 2] = <u8>((bw >> 16) & 0xff);
+          out[at4 + 3] = <u8>((bw >> 24) & 0xff);
+          out[at4 + 4] = <u8>((bw >> 32) & 0xff);
+          out[at4 + 5] = <u8>((bw >> 40) & 0xff);
+          out[at4 + 6] = <u8>((bw >> 48) & 0xff);
+          out[at4 + 7] = <u8>((bw >> 56) & 0xff);
         }
-        return SAMPLE_STATIC.length;
+            if (frame && frame[1] == 0) {
+                for (let a = at4, b = at4 + 7; a < b; ++a, --b) {
+                    const tmp = out[a]; out[a] = out[b]; out[b] = tmp;
+                }
+            }
+        return size;
     }
 }
 
@@ -776,10 +821,17 @@ export class DriverEnvelope {
     }
 }
 
+export class IoResult {
+    status: u32;
+    written: i32;
+    constructor(status: u32, written: i32) { this.status = status; this.written = written; }
+}
+
 export class RobotClient {
     memoryIndex: u32;
     capability: u64;
     lastStatus: u32 = 0;
+    lastWritten: i32 = 0;
 
     constructor(memoryIndex: u32 = 0, capability: u64 = 0) {
         this.memoryIndex = memoryIndex;
@@ -799,84 +851,128 @@ export class RobotClient {
         const s = src.length > 0 ? src : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
         const sel: u64 = (<u64>typeId) | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0);
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }
         const st = rawEncode(sel, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>src.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return st == 0 ? this.lastWritten : -(<i32>st);
     }
 
     decodeWire(typeId: u32, rmwBuffer: bool, src: Uint8Array, dst: Uint8Array): i32 {
         const s = src.length > 0 ? src : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
         const sel: u64 = (<u64>typeId) | (rmwBuffer ? RMW_BUFFER_FLAG : 0);
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }
         const st = rawDecode(sel, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>src.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return st == 0 ? this.lastWritten : -(<i32>st);
     }
 
     rtCompute(sel: u64, src: Uint8Array, dst: Uint8Array): i32 {
         const s = src.length > 0 ? src : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }
         const st = rawRtCompute(sel, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>src.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return st == 0 ? this.lastWritten : -(<i32>st);
     }
 
     rtValidate(sel: u64, src: Uint8Array, dst: Uint8Array): i32 {
         const s = src.length > 0 ? src : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return -22; }
         const st = rawRtValidate(sel, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>src.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return st == 0 ? this.lastWritten : -(<i32>st);
+    }
+
+    feedbackSubmitIo(req: Uint8Array, dst: Uint8Array): IoResult {
+        const s = req.length > 0 ? req : _dummyBuf;
+        const d = dst.length > 0 ? dst : _dummyBuf;
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        const st = rawFeedbackSubmit(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
+        this.lastStatus = st;
+        this.lastWritten = this.readWritten(_wBuf8);
+        return new IoResult(st, this.lastWritten);
     }
 
     feedbackSubmit(req: Uint8Array, dst: Uint8Array): i32 {
+        const r = this.feedbackSubmitIo(req, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
+    }
+
+    feedbackTakeIo(req: Uint8Array, dst: Uint8Array): IoResult {
         const s = req.length > 0 ? req : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
-        const st = rawFeedbackSubmit(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        const st = rawFeedbackTake(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return new IoResult(st, this.lastWritten);
     }
 
     feedbackTake(req: Uint8Array, dst: Uint8Array): i32 {
+        const r = this.feedbackTakeIo(req, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
+    }
+
+    commandSubmitIo(req: Uint8Array, dst: Uint8Array): IoResult {
         const s = req.length > 0 ? req : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
-        const st = rawFeedbackTake(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        const st = rawCommandSubmit(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return new IoResult(st, this.lastWritten);
     }
 
     commandSubmit(req: Uint8Array, dst: Uint8Array): i32 {
+        const r = this.commandSubmitIo(req, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
+    }
+
+    commandResultIo(req: Uint8Array, dst: Uint8Array): IoResult {
         const s = req.length > 0 ? req : _dummyBuf;
         const d = dst.length > 0 ? dst : _dummyBuf;
-        const st = rawCommandSubmit(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
+        if (this.memoryIndex != 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        const st = rawCommandResult(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
         this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        this.lastWritten = this.readWritten(_wBuf8);
+        return new IoResult(st, this.lastWritten);
     }
 
     commandResult(req: Uint8Array, dst: Uint8Array): i32 {
-        const s = req.length > 0 ? req : _dummyBuf;
-        const d = dst.length > 0 ? dst : _dummyBuf;
-        const st = rawCommandResult(this.capability, this.memoryIndex, <u64>changetype<usize>(s.dataStart), <u64>req.length, <u64>changetype<usize>(d.dataStart), <u64>dst.length, <u64>changetype<usize>(_wBuf8.dataStart));
-        this.lastStatus = st;
-        return st == 0 ? this.readWritten(_wBuf8) : -(<i32>st);
+        const r = this.commandResultIo(req, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 
     decodeObservation(data: Uint8Array): ObservationRecord | null { return ObservationRecord.decode(data); }
     encodeObservation(rec: ObservationRecord, out: Uint8Array): i32 { return rec.encode(out); }
-    submitCommandSeq(seq: u64, payload: Uint8Array, dst: Uint8Array): i32 {
+    submitCommandSeqIo(seq: u64, payload: Uint8Array, dst: Uint8Array): IoResult {
         const env = new Uint8Array(8 + payload.length);
         const n = DriverEnvelope.encodeCommand(seq, payload, env);
-        if (n <= 0) { this.lastStatus = 22; return -22; }
-        return this.commandSubmit(env, dst);
+        if (n <= 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        return this.commandSubmitIo(env, dst);
+    }
+    submitFeedbackSeqIo(seq: u64, payload: Uint8Array, dst: Uint8Array): IoResult {
+        const env = new Uint8Array(8 + payload.length);
+        const n = DriverEnvelope.encodeCommand(seq, payload, env);
+        if (n <= 0) { this.lastStatus = 22; this.lastWritten = 0; return new IoResult(22, 0); }
+        return this.feedbackSubmitIo(env, dst);
+    }
+    submitCommandSeq(seq: u64, payload: Uint8Array, dst: Uint8Array): i32 {
+        const r = this.submitCommandSeqIo(seq, payload, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
     submitFeedbackSeq(seq: u64, payload: Uint8Array, dst: Uint8Array): i32 {
-        const env = new Uint8Array(8 + payload.length);
-        const n = DriverEnvelope.encodeCommand(seq, payload, env);
-        if (n <= 0) { this.lastStatus = 22; return -22; }
-        return this.feedbackSubmit(env, dst);
+        const r = this.submitFeedbackSeqIo(seq, payload, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
     encodeObservationWire(rec: ObservationRecord, typeId: u32, bigEndian: bool, dst: Uint8Array): i32 {
-        const raw = sampleFrame();
+        const raw = new Uint8Array(rec.encodedSize());
         const n = rec.encode(raw);
         if (n <= 0) { this.lastStatus = 22; return -22; }
         return this.encodeWire(typeId, bigEndian, raw, dst);
@@ -1060,11 +1156,15 @@ export class FrankaModeRecoveryClient {
     client: RobotClient;
     nextSeq: u64 = 1;
     constructor(client: RobotClient) { this.client = client; }
-    recoverAndSetCollision(cmd: FrankaModeCmd, dst: Uint8Array): i32 {
+    recoverAndSetCollisionIo(cmd: FrankaModeCmd, dst: Uint8Array): IoResult {
         const wire = new Uint8Array(24);
-        if (cmd.encode(wire) != 24) return -22;
+        if (cmd.encode(wire) != 24) return new IoResult(22, 0);
         const seq = this.nextSeq; this.nextSeq += 1;
-        return this.client.submitCommandSeq(seq, wire, dst);
+        return this.client.submitCommandSeqIo(seq, wire, dst);
+    }
+    recoverAndSetCollision(cmd: FrankaModeCmd, dst: Uint8Array): i32 {
+        const r = this.recoverAndSetCollisionIo(cmd, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 }
 
@@ -1072,11 +1172,15 @@ export class FrankaArmMotionClient {
     client: RobotClient;
     nextSeq: u64 = 1;
     constructor(client: RobotClient) { this.client = client; }
-    sendRtJointCommand(cmd: FrankaJointMotionCmd, dst: Uint8Array): i32 {
+    sendRtJointCommandIo(cmd: FrankaJointMotionCmd, dst: Uint8Array): IoResult {
         const wire = new Uint8Array(24);
-        if (cmd.encode(wire) != 24) return -22;
+        if (cmd.encode(wire) != 24) return new IoResult(22, 0);
         const seq = this.nextSeq; this.nextSeq += 1;
-        return this.client.submitCommandSeq(seq, wire, dst);
+        return this.client.submitCommandSeqIo(seq, wire, dst);
+    }
+    sendRtJointCommand(cmd: FrankaJointMotionCmd, dst: Uint8Array): i32 {
+        const r = this.sendRtJointCommandIo(cmd, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 }
 
@@ -1084,11 +1188,15 @@ export class FrankaGripperClient {
     client: RobotClient;
     nextSeq: u64 = 1;
     constructor(client: RobotClient) { this.client = client; }
-    executeGraspAction(cmd: FrankaGripperGraspCmd, dst: Uint8Array): i32 {
+    executeGraspActionIo(cmd: FrankaGripperGraspCmd, dst: Uint8Array): IoResult {
         const wire = new Uint8Array(24);
-        if (cmd.encode(wire) != 24) return -22;
+        if (cmd.encode(wire) != 24) return new IoResult(22, 0);
         const seq = this.nextSeq; this.nextSeq += 1;
-        return this.client.submitCommandSeq(seq, wire, dst);
+        return this.client.submitCommandSeqIo(seq, wire, dst);
+    }
+    executeGraspAction(cmd: FrankaGripperGraspCmd, dst: Uint8Array): i32 {
+        const r = this.executeGraspActionIo(cmd, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 }
 
@@ -1096,11 +1204,15 @@ export class FrankaModelTelemetryClient {
     client: RobotClient;
     nextSeq: u64 = 1;
     constructor(client: RobotClient) { this.client = client; }
-    decodeRobotStateAndElbow(cmd: FrankaModelTelemetry, dst: Uint8Array): i32 {
+    decodeRobotStateAndElbowIo(cmd: FrankaModelTelemetry, dst: Uint8Array): IoResult {
         const wire = new Uint8Array(24);
-        if (cmd.encode(wire) != 24) return -22;
+        if (cmd.encode(wire) != 24) return new IoResult(22, 0);
         const seq = this.nextSeq; this.nextSeq += 1;
-        return this.client.submitFeedbackSeq(seq, wire, dst);
+        return this.client.submitFeedbackSeqIo(seq, wire, dst);
+    }
+    decodeRobotStateAndElbow(cmd: FrankaModelTelemetry, dst: Uint8Array): i32 {
+        const r = this.decodeRobotStateAndElbowIo(cmd, dst);
+        return r.status == 0 ? r.written : -(<i32>r.status);
     }
 }
 

@@ -283,6 +283,13 @@ pub fn RealmanArmStateClient::set_arm_power_and_collision(self : RealmanArmState
     }
   }
 }
+pub fn RealmanArmStateClient::set_arm_power_and_collision_submit(self : RealmanArmStateClient, cmd : RealmanArmEnableCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.set_arm_power_and_collision(cmd) {
+    None => (22, [])
+    Some(req) => transport("realman.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct RealmanCanfdMoveClient {
   mut next_seq : UInt64
@@ -296,6 +303,13 @@ pub fn RealmanCanfdMoveClient::send_movej_canfd(self : RealmanCanfdMoveClient, c
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn RealmanCanfdMoveClient::send_movej_canfd_submit(self : RealmanCanfdMoveClient, cmd : RealmanMoveJServoCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_movej_canfd(cmd) {
+    None => (22, [])
+    Some(req) => transport("realman.command.submit", capability, memory_index, req)
   }
 }
 
@@ -313,6 +327,13 @@ pub fn RealmanForceGripperClient::pick_gripper_and_zero_force(self : RealmanForc
     }
   }
 }
+pub fn RealmanForceGripperClient::pick_gripper_and_zero_force_submit(self : RealmanForceGripperClient, cmd : RealmanForceGripperCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.pick_gripper_and_zero_force(cmd) {
+    None => (22, [])
+    Some(req) => transport("realman.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct RealmanRealtimeTelemetryClient {
   mut next_seq : UInt64
@@ -326,6 +347,13 @@ pub fn RealmanRealtimeTelemetryClient::decode_joint_error_and_state(self : Realm
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn RealmanRealtimeTelemetryClient::decode_joint_error_and_state_submit(self : RealmanRealtimeTelemetryClient, cmd : RealmanArmTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_joint_error_and_state(cmd) {
+    None => (22, [])
+    Some(req) => transport("realman.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -448,3 +476,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

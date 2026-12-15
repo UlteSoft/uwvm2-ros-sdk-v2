@@ -1,0 +1,20 @@
+[Unit]
+Description=Forward committed WROS failures to an authenticated duty endpoint
+After=network-online.target local-fs.target
+Wants=network-online.target
+RequiresMountsFor=/opt/wros /etc/wros/duty /var/lib/wros/inbox
+
+[Service]
+Type=oneshot
+User=24005
+Group=24004
+UMask=0077
+NoNewPrivileges=yes
+LimitCORE=0
+MemorySwapMax=0
+StandardInput=null
+TimeoutStartSec=infinity
+TimeoutStopSec=infinity
+EnvironmentFile=/etc/wros/duty/endpoint.env
+Environment=TMPDIR=/var/lib/wros/inbox/receipts TMP=/var/lib/wros/inbox/receipts TEMP=/var/lib/wros/inbox/receipts
+ExecStart=/usr/bin/python3 -IBS /opt/wros/sdk/platform/robot_state/relay_https.py --queue /var/lib/wros/inbox/queue --state /var/lib/wros/inbox/receipts --url ${WROS_DUTY_URL} --tls-root /etc/wros/duty/transport.pem --identity /etc/wros/duty/client.pem --key /etc/wros/duty/client.key

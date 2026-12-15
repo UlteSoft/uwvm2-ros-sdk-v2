@@ -156,7 +156,9 @@ _ENC_ST_2 = struct.Struct('<d')
 _ENC_ST_3 = struct.Struct('<B')
 
 class ObservationRecord:
+    __slots__ = ('__dict__', '_wire', '_positions')
     def __init__(self, soc=73.5, battery_voltage=48.25, battery_current=-1.5, alarm_status_1=2):
+        self._wire, self._positions = SAMPLE_FRAME, None
         self.soc = soc
         self.battery_voltage = battery_voltage
         self.battery_current = battery_current
@@ -168,12 +170,15 @@ class ObservationRecord:
 
     @classmethod
     def decode(cls, data):
-        if data is None:
+        if not isinstance(data, (bytes, bytearray, memoryview)):
             return None
-        vals = _obs.project_batch_raw(data, 0, _OBS_REQS)
+        data = bytes(data)
+        positions = [None] * len(_OBS_REQS)
+        vals = _obs.project_batch_raw(data, 0, _OBS_REQS, positions)
         if vals is None:
             return None
         rec = cls.__new__(cls)
+        rec._wire, rec._positions = data, tuple(positions)
         rec.soc = vals[0]
         rec.battery_voltage = vals[1]
         rec.battery_current = vals[2]
@@ -181,18 +186,28 @@ class ObservationRecord:
         return rec
 
     def encode(self, out=None):
-        slen = len(SAMPLE_FRAME)
+        slen = len(self._wire)
         if out is not None:
             if len(out) < slen:
                 return -1
-            out[:slen] = SAMPLE_FRAME
+            out[:slen] = self._wire
             buf = out
         else:
-            buf = bytearray(SAMPLE_FRAME)
-        _ENC_ST_0.pack_into(buf, 0, self.soc)
-        _ENC_ST_1.pack_into(buf, 16, self.battery_voltage)
-        _ENC_ST_2.pack_into(buf, 24, self.battery_current)
-        _ENC_ST_3.pack_into(buf, 40, self.alarm_status_1)
+            buf = bytearray(self._wire)
+        pos, big = self._positions[0] if self._positions else (0, False)
+        _ENC_ST_0.pack_into(buf, pos, self.soc)
+        if big != False:
+            buf[pos:pos+8] = buf[pos:pos+8][::-1]
+        pos, big = self._positions[1] if self._positions else (16, False)
+        _ENC_ST_1.pack_into(buf, pos, self.battery_voltage)
+        if big != False:
+            buf[pos:pos+8] = buf[pos:pos+8][::-1]
+        pos, big = self._positions[2] if self._positions else (24, False)
+        _ENC_ST_2.pack_into(buf, pos, self.battery_current)
+        if big != False:
+            buf[pos:pos+8] = buf[pos:pos+8][::-1]
+        pos, big = self._positions[3] if self._positions else (40, False)
+        _ENC_ST_3.pack_into(buf, pos, self.alarm_status_1)
         if out is not None:
             return slen
         return bytes(buf)
@@ -213,21 +228,33 @@ class DriverEnvelope:
         seq = _U64_LE_ST.unpack_from(mv, 0)[0]
         return seq, bytes(mv[8:])
 
+_INDEXED_OPS = ('agilex.wire.encode', 'agilex.wire.decode', 'agilex.feedback.submit', 'agilex.feedback.take', 'agilex.command.submit', 'agilex.command.result')
+
+def call_raw_at(op_name, key, memory, request, size, output, capacity, written):
+    if type(op_name) is not str or op_name not in _INDEXED_OPS: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    for value in (key, request, size, output, capacity, written):
+        if type(value) is not int or not 0 <= value < 1 << 64: return 22
+    return _raw(op_name, key, memory, request, size, output, capacity, written)
+
 class RobotClient:
     def __init__(self, memory_index=0, capability=0):
-        self.memory_index = int(memory_index)
+        if type(memory_index) is not int or not 0 <= memory_index < 1 << 32:
+            raise ValueError('memory index')
+        self.memory_index = memory_index
         self.capability = int(capability)
 
     def version(self): return _raw("agilex.version")
     def profile(self): return _raw("agilex.profile")
 
     def _call_io(self, op_name, arg0, src, capacity):
+        if type(self.memory_index) is not int or self.memory_index != 0: return 22, b'', 0
         s_bytes = bytes(src) if src is not None else b''
         s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
         d_cap = max(0, int(capacity))
         d_buf = Buffer(d_cap if d_cap > 0 else 1)
         w_buf = Buffer(8)
-        st = _raw(op_name, int(arg0), self.memory_index, s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
+        st = _raw(op_name, int(arg0), 0, s_buf.address, len(s_bytes), d_buf.address, d_cap, w_buf.address)
         got = w_buf.word(0)
         out_bytes = bytes(d_buf.view[:min(got, d_cap)]) if st == 0 else b''
         return st, out_bytes, got
@@ -390,7 +417,8 @@ class AgilexPlatformTelemetry:
 class AgilexChassisModeClient:
     def __init__(self, client): self.client = client; self.next_seq = 1
     def enable_can_control_mode(self, cmd, *, capacity=256):
-        wire = cmd.encode() if cmd is not None else None
+        if not isinstance(cmd, AgilexChassisModeCmd) or not 1 <= self.next_seq < (1 << 64): return (22, b'', 0)
+        wire = cmd.encode()
         if wire is None: return (22, b'', 0)
         seq = self.next_seq; self.next_seq += 1
         return self.client.submit_command_seq(seq, wire, capacity=capacity)
@@ -398,7 +426,8 @@ class AgilexChassisModeClient:
 class AgilexMobilityArmClient:
     def __init__(self, client): self.client = client; self.next_seq = 1
     def send_motion_twist_or_joint(self, cmd, *, capacity=256):
-        wire = cmd.encode() if cmd is not None else None
+        if not isinstance(cmd, AgilexTwistArmCmd) or not 1 <= self.next_seq < (1 << 64): return (22, b'', 0)
+        wire = cmd.encode()
         if wire is None: return (22, b'', 0)
         seq = self.next_seq; self.next_seq += 1
         return self.client.submit_command_seq(seq, wire, capacity=capacity)
@@ -406,7 +435,8 @@ class AgilexMobilityArmClient:
 class AgilexPiperGripperClient:
     def __init__(self, client): self.client = client; self.next_seq = 1
     def set_gripper_and_lights(self, cmd, *, capacity=256):
-        wire = cmd.encode() if cmd is not None else None
+        if not isinstance(cmd, AgilexPiperGripperCmd) or not 1 <= self.next_seq < (1 << 64): return (22, b'', 0)
+        wire = cmd.encode()
         if wire is None: return (22, b'', 0)
         seq = self.next_seq; self.next_seq += 1
         return self.client.submit_command_seq(seq, wire, capacity=capacity)
@@ -414,7 +444,8 @@ class AgilexPiperGripperClient:
 class AgilexPlatformTelemetryClient:
     def __init__(self, client): self.client = client; self.next_seq = 1
     def decode_bms_and_motion(self, cmd, *, capacity=256):
-        wire = cmd.encode() if cmd is not None else None
+        if not isinstance(cmd, AgilexPlatformTelemetry) or not 1 <= self.next_seq < (1 << 64): return (22, b'', 0)
+        wire = cmd.encode()
         if wire is None: return (22, b'', 0)
         seq = self.next_seq; self.next_seq += 1
         return self.client.submit_feedback_seq(seq, wire, capacity=capacity)

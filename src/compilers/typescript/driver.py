@@ -113,16 +113,31 @@ def _domain_helper_name(op_name):
 def sdk_modules(operations, platform):
     include = include_root("typescript")
     public = include / "universal/typescript/uwrosv2"
-    selected = {"wr_" + name.replace(".", "_") for name in operations}
-    selected |= {_domain_helper_name(name) for name in operations}
-    modules = {"uwrosv2": public.with_suffix(".d.ts").read_text()}
+    # Filter by (domain, function). Many independent domains export an
+    # openRecord or readRecord helper and may have different grants.
+    selected = {}
+    allowed = set(operations)
+    for row in json.loads(CONTRACT.read_bytes())["operations"]:
+        name = row["name"]
+        if name in allowed:
+            selected.setdefault(row["domain"], set()).update(
+                ("wr_" + name.replace(".", "_"), _domain_helper_name(name)))
+
+    def select_exports(match):
+        domain = match[2]
+        names = [n.strip() for n in match[1].split(",") if n.strip() in selected.get(domain, ())]
+        return f'export {{ {", ".join(names)} }} from "uwrosv2/{domain}";' if names else ""
+
+    index = re.sub(r'^export \{ ([^{}]+) \} from "uwrosv2/(\w+)";$', select_exports,
+                   public.with_suffix(".d.ts").read_text(), flags=re.M)
+    modules = {"uwrosv2": index}
     for path in sorted(public.glob("*.d.ts")):
         domain = path.name.removesuffix(".d.ts")
         text = path.read_text()
         if domain not in ("memory", "status", "universal"):
             declarations = re.findall(r"^export declare function (\w+)([^\n]+);$", text, re.M)
             text = "\n".join("export declare function " + name + signature + ";"
-                             for name, signature in declarations if name in selected) or "export {};"
+                             for name, signature in declarations if name in selected.get(domain, ())) or "export {};"
         modules["uwrosv2/" + domain] = text
     if platform != "generic":
         adapter = include / "platform" / platform / "typescript"

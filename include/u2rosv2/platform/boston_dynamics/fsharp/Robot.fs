@@ -9,19 +9,21 @@ let hasProfile = true
 let hasRt = false
 let bigEndianCdrFlag = 1UL <<< 32
 let rmwBufferFlag = 1UL <<< 33
-let profileCount = 3
-let wireTypeCount = 1319
+let profileCount = 5
+let wireTypeCount = 1371
 let officialRecordCount = 1319
 let officialConstantCount = 14
-let routeCount = 599
+let routeCount = 866
 let routeSampleCount = 16
 let feedbackRouteCount = 170
-let commandRouteCount = 429
+let commandRouteCount = 696
 let rtOpCount = 0
 let nativeMethodCount = 16
 let PROFILE_SPOT_ROS1_1_1_0 = 1201739687u
 let PROFILE_SPOT_ROS2_0_0_0 = 3673518462u
 let PROFILE_SPOT_SDK_5_0_1 = 535878328u
+let PROFILE_SPOT_SDK_5_2_0 = 3399640577u
+let PROFILE_ORBIT_API_1_0_0 = 1837070837u
 let WIRE_TYPE_BOSDYN_API_SPOT_CAM_GETVISIBLECAMERASREQUEST = 4709267u
 let WIRE_TYPE_BOSDYN_API_PAGEINFO = 12560181u
 let WIRE_TYPE_BOSDYN_API_SE2TRAJECTORYPOINT = 14062561u
@@ -1341,6 +1343,58 @@ let WIRE_TYPE_BOSDYN_API_SPOT_CAM_CLEARBITEVENTSREQUEST = 4253779346u
 let WIRE_TYPE_BOSDYN_API_AUTOWALK_COMPILEAUTOWALKREQUEST = 4271426466u
 let WIRE_TYPE_BOSDYN_API_AUTOWALK_FAILEDELEMENT = 4283712441u
 let WIRE_TYPE_BOSDYN_API_SPOT_CHOREOGRAPHYINFO = 4289883709u
+let WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSRESPONSE = 55049279u
+let WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_HALTROBOT = 70589289u
+let WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_DAQPLUGINSIGNAL = 97976309u
+let WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSRESPONSE = 99897215u
+let WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION = 273985958u
+let WIRE_TYPE_BOSDYN_API_DELETEBEHAVIORSREQUEST = 311281601u
+let WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE_FANINFORMATIONENTRY = 411394701u
+let WIRE_TYPE_BOSDYN_API_CAPTUREORDERING = 737962612u
+let WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES = 860100086u
+let WIRE_TYPE_BOSDYN_API_ADDHAZARDSRESPONSE = 867623301u
+let WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSREQUEST = 1142021428u
+let WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LOADMISSIONPARAMETERSENTRY = 1173359018u
+let WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST_SNAPSHOTS = 1185878034u
+let WIRE_TYPE_BOSDYN_API_GETHAZARDSERVICESTATUSRESPONSE = 1421962648u
+let WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEFAILUREPARAMETERSENTRY = 1517704288u
+let WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGRESPONSE = 1575376577u
+let WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION_CIRCLELIST = 1602543734u
+let WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORREQUEST = 1607330293u
+let WIRE_TYPE_BOSDYN_API_TRACKEDENTITYPROPERTIES_TYPELIKELIHOODSENTRY = 1710053405u
+let WIRE_TYPE_BOSDYN_API_GRAPH_NAV_UPLOADSNAPSHOTSREQUEST = 1912680193u
+let WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_EXECUTORSETUPFAILUREPARAMETERSENTRY = 2026147812u
+let WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEERRORPARAMETERSENTRY = 2068754276u
+let WIRE_TYPE_BOSDYN_API_LOG_STATUS_STARTCONCURRENTLOGREQUEST = 2113673747u
+let WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_LEASEUSEERRORPARAMETERSENTRY = 2230895431u
+let WIRE_TYPE_BOSDYN_API_ADDORMODIFYBEHAVIORRESPONSE = 2301012811u
+let WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT_CONDITIONANDBEHAVIOR = 2354034932u
+let WIRE_TYPE_BOSDYN_API_FANINFORMATION = 2598938211u
+let WIRE_TYPE_BOSDYN_API_AUTOWALK_ACTION_EXECUTECHOREOGRAPHY_PROMPTPARAMS = 2713539186u
+let WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PLAYMISSIONTIMEOUTPARAMETERSENTRY = 2969869449u
+let WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA_DATACAPTUREANDBLACKBOARDNAME = 3087038294u
+let WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_DEFAULTPARAMETERSENTRY = 3115284551u
+let WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_CHILDNODEEXCEPTIONPARAMETERSENTRY = 3121008533u
+let WIRE_TYPE_BOSDYN_API_KEEPALIVE_ACTIONAFTER_IMMEDIATEMOTORSOFF = 3185911952u
+let WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONRESPONSE = 3188664228u
+let WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_PAUSEMISSIONPARAMETERSENTRY = 3435618180u
+let WIRE_TYPE_BOSDYN_API_AUTOWALK_WALKINTERRUPT = 3483697770u
+let WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_STOPMISSIONPARAMETERSENTRY = 3501635990u
+let WIRE_TYPE_BOSDYN_API_HAZARDOBSERVATION = 3573746136u
+let WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_RESTARTMISSIONPARAMETERSENTRY = 3584246149u
+let WIRE_TYPE_BOSDYN_API_ADDHAZARDRESULT = 3624505588u
+let WIRE_TYPE_BOSDYN_API_GRAPH_NAV_EDGE_ANNOTATIONS_AUDIOVISUALSETTINGS = 3724761802u
+let WIRE_TYPE_BOSDYN_API_MISSION_BOSDYNRECORDEVENTONINTERRUPTION_SYSTEMSHUTDOWNPARAMETERSENTRY = 3811033185u
+let WIRE_TYPE_BOSDYN_API_ADDHAZARDSREQUEST = 3903524351u
+let WIRE_TYPE_BOSDYN_API_GETFANINFORMATIONREQUEST = 3982677768u
+let WIRE_TYPE_BOSDYN_API_MISSION_DATAACQUISITIONLIVEDATA = 4016126047u
+let WIRE_TYPE_WROS_ORBIT_V1_ROBOTREQUEST = 363698854u
+let WIRE_TYPE_WROS_ORBIT_V1_SITEWALK = 1441516017u
+let WIRE_TYPE_WROS_ORBIT_V1_ROBOT = 1479067729u
+let WIRE_TYPE_WROS_ORBIT_V1_LISTREQUEST = 2427319036u
+let WIRE_TYPE_WROS_ORBIT_V1_SITEWALKS = 3291363238u
+let WIRE_TYPE_WROS_ORBIT_V1_ROBOTS = 3929214342u
+let WIRE_TYPE_WROS_ORBIT_V1_PAGE = 3932335088u
 let CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_ON = 2
 let CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF = 1
 let CONST_BOSDYN_API_POWERCOMMANDREQUEST_REQUEST_OFF_CUT_POWER = 3
@@ -1460,21 +1514,21 @@ let decodeAgpPage (frame: byte array) : AgpPage option =
     Some { Flags = fl; TotalLen = tl; PageOffset = off; PageLen = pl; Payload = pay }
 
 [<DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_version")>]
-extern uint32 private rawVersion()
+extern uint32 rawVersion()
 [<DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_profile")>]
-extern uint32 private rawProfile()
+extern uint32 rawProfile()
 [<DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_wire_decode")>]
-extern uint32 private rawDecode(uint64 typeId, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)
+extern uint32 rawDecode(uint64 typeId, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_wire_encode")>]
-extern uint32 private rawEncode(uint64 sel, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)
+extern uint32 rawEncode(uint64 sel, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 cap, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_feedback_submit")>]
-extern uint32 private rawFeedbackSubmit(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
+extern uint32 rawFeedbackSubmit(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_feedback_take")>]
-extern uint32 private rawFeedbackTake(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
+extern uint32 rawFeedbackTake(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_command_submit")>]
-extern uint32 private rawCommandSubmit(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
+extern uint32 rawCommandSubmit(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
 [<DllImport("wros_platform", EntryPoint = "wros_plat_boston_dynamics_command_result")>]
-extern uint32 private rawCommandResult(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
+extern uint32 rawCommandResult(uint64 cap, uint32 memory, uint64 src, uint64 size, uint64 dst, uint64 capOut, uint64 written)
 
 let domainDof = 12
 let domainControlHz = 100
@@ -1639,12 +1693,16 @@ type SpotMetricsTelemetry = {
         if r.Validate() then Some r else None
 
 type ObservationRecord = {
+    WireFrame: byte array
+    Positions: int array
     X: float32
     Y: float32
     Z: float32
 }
 
 let sampleObservation () : ObservationRecord = {
+    WireFrame = UwRosV2.PlatformObservation.sampleFrame
+    Positions = [| 12; 16; 20 |]
     X = -0.5f
     Y = 1.25f
     Z = 0.75f
@@ -1652,34 +1710,40 @@ let sampleObservation () : ObservationRecord = {
 
 let decodeObservation (data: byte array) : ObservationRecord option =
     if isNull data then None else
-    match UwRosV2.PlatformObservation.project data data.Length 0 0 3 with
+    let data = Array.copy data
+    match UwRosV2.PlatformObservation.projectAt data data.Length 0 0 3 with
     | None -> None
-    | Some b_x ->
-    match UwRosV2.PlatformObservation.project data data.Length 0 0 4 with
+    | Some (b_x, at_x) ->
+    match UwRosV2.PlatformObservation.projectAt data data.Length 0 0 4 with
     | None -> None
-    | Some b_y ->
-    match UwRosV2.PlatformObservation.project data data.Length 0 0 5 with
+    | Some (b_y, at_y) ->
+    match UwRosV2.PlatformObservation.projectAt data data.Length 0 0 5 with
     | None -> None
-    | Some b_z ->
+    | Some (b_z, at_z) ->
     Some {
+        WireFrame = data
+        Positions = [| at_x; at_y; at_z |]
         X = BitConverter.ToSingle(BitConverter.GetBytes(b_x), 0)
         Y = BitConverter.ToSingle(BitConverter.GetBytes(b_y), 0)
         Z = BitConverter.ToSingle(BitConverter.GetBytes(b_z), 0)
     }
 
 let encodeObservation (recVal: ObservationRecord) (dst: byte array) : int =
-    let baseFrame = UwRosV2.PlatformObservation.sampleFrame
+    let baseFrame = recVal.WireFrame
     if isNull dst || dst.Length < baseFrame.Length then -1 else
     Array.Copy(baseFrame, 0, dst, 0, baseFrame.Length)
+    let at0 = recVal.Positions.[0]
     let fb_x = BitConverter.GetBytes(recVal.X)
     if not BitConverter.IsLittleEndian then Array.Reverse(fb_x)
-    Array.Copy(fb_x, 0, dst, 12, 4)
+    Array.Copy(fb_x, 0, dst, at0, 4)
+    let at1 = recVal.Positions.[1]
     let fb_y = BitConverter.GetBytes(recVal.Y)
     if not BitConverter.IsLittleEndian then Array.Reverse(fb_y)
-    Array.Copy(fb_y, 0, dst, 16, 4)
+    Array.Copy(fb_y, 0, dst, at1, 4)
+    let at2 = recVal.Positions.[2]
     let fb_z = BitConverter.GetBytes(recVal.Z)
     if not BitConverter.IsLittleEndian then Array.Reverse(fb_z)
-    Array.Copy(fb_z, 0, dst, 20, 4)
+    Array.Copy(fb_z, 0, dst, at2, 4)
     baseFrame.Length
 
 let encodeCommandEnvelope (seq: uint64) (payload: byte array) (dst: byte array) : int =
@@ -1709,9 +1773,9 @@ let private invokeIo (memIdx: uint32) (arg0: uint64) (src: byte array) (dst: byt
         let sAddr = uint64 (sPtr.ToInt64())
         let dAddr = uint64 (dPtr.ToInt64())
         let wAddr = uint64 (wPtr.ToInt64())
-        let st = fn(arg0, memIdx, sAddr, uint64 sLen, dAddr, uint64 dLen, wAddr)
+        let st = if memIdx <> 0u then 22u else fn(arg0, memIdx, sAddr, uint64 sLen, dAddr, uint64 dLen, wAddr)
         let got = int (Marshal.ReadInt64(wPtr))
-        if st = 0u && got > 0 && not (isNull dst) then Marshal.Copy(dPtr, dst, 0, min got dLen)
+        if got > 0 && not (isNull dst) then Marshal.Copy(dPtr, dst, 0, min got dLen)
         (st, got)
     finally
         Marshal.FreeHGlobal(wPtr)
@@ -1747,7 +1811,7 @@ type RobotClient(memoryIndex: uint32, capability: uint64) =
         let n = encodeCommandEnvelope seq payload env
         if n <= 0 then (22u, 0) else this.FeedbackSubmit(env, dst)
     member this.EncodeObservationWire(recVal: ObservationRecord, typeId: uint32, bigEndian: bool, dst: byte array) =
-        let raw = Array.zeroCreate<byte> UwRosV2.PlatformObservation.sampleFrame.Length
+        let raw = Array.zeroCreate<byte> recVal.WireFrame.Length
         let n = encodeObservation recVal raw
         if n <= 0 then (22u, 0) else this.EncodeWire(typeId, bigEndian, raw, dst)
 

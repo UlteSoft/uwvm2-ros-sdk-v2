@@ -1457,6 +1457,7 @@ def _emit_go_domains(summary: dict) -> str:
                     f"func ({s_name}) {mem}(memory uint32, alias []byte) (uint64, uint32) {{\n"
                     "\tvar d1 [1]byte; var out uint64\n"
                     "\tap, al := domSliceAddr(alias, &d1)\n"
+                    "\tif memory != 0 { return 0, 22 }\n"
                     f"\tst := {gfn}(memory, ap, al, uint64(uintptr(unsafe.Pointer(&out))))\n"
                     "\tdomKeepAlive(alias); domKeepAlive(&d1); domKeepAlive(&out)\n"
                     "\treturn out, st\n}"
@@ -1466,6 +1467,7 @@ def _emit_go_domains(summary: dict) -> str:
                     f"func ({s_name}) {mem}(cap uint64, memory uint32, req, dst []byte) (int, uint32) {{\n"
                     "\tvar d1, d2 [1]byte; var written uint64\n"
                     "\tsp, sl := domSliceAddr(req, &d1); dp, dl := domSliceAddr(dst, &d2)\n"
+                    "\tif memory != 0 { return 0, 22 }\n"
                     f"\tst := {gfn}(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))\n"
                     "\tdomKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)\n"
                     "\treturn int(written), st\n}"
@@ -1507,6 +1509,7 @@ def _emit_go_domains(summary: dict) -> str:
         "\tvar written uint64\n"
         "\tsp, sl := domSliceAddr(req, &d1)\n"
         "\tdp, dl := domSliceAddr(dst, &d2)\n"
+        "\tif memory != 0 { return 0, 22 }\n"
         "\tst := fn(cap, memory, sp, sl, dp, dl, uint64(uintptr(unsafe.Pointer(&written))))\n"
         "\tdomKeepAlive(req); domKeepAlive(dst); domKeepAlive(&d1); domKeepAlive(&d2); domKeepAlive(&written)\n"
         "\treturn int(written), st\n"
@@ -2256,6 +2259,7 @@ def _emit_odin_domains(summary: dict) -> str:
         "    sp := len(req) > 0 ? i64(uintptr(&req[0])) : i64(uintptr(&dummy[0]))",
         "    dp := len(dst) > 0 ? i64(uintptr(&dst[0])) : i64(uintptr(&dummy[0]))",
         "    written: u64 = 0",
+        "    if mem != 0 do return 0, 22",
         "    st := u32(fn(i64(cap), i32(mem), sp, i64(len(req)), dp, i64(len(dst)), i64(uintptr(&written))))",
         "    return int(written), st",
         "}",
@@ -2279,6 +2283,7 @@ def _emit_odin_domains(summary: dict) -> str:
                     f"{fn_name} :: proc(alias: []u8, mem: u32 = 0) -> (u64, u32) {{",
                     "    dummy := [1]u8{0}; out: u64 = 0",
                     "    ap := len(alias) > 0 ? i64(uintptr(&alias[0])) : i64(uintptr(&dummy[0]))",
+                    "    if mem != 0 do return 0, 22",
                     "    st := u32(capability_open(i32(mem), ap, i64(len(alias)), i64(uintptr(&out))))",
                     "    return out, st",
                     "}",
@@ -2318,10 +2323,11 @@ def _emit_nim_domains(summary: dict) -> dict[Path, str]:
                 lines += [
                     f"proc {mem}*(aliasBytes: openArray[uint8], memory: uint32 = 0'u32): tuple[status: uint32, cap: uint64] =",
                     "  var dummy: array[1, uint8] = [0'u8]",
-                    "  var out: uint64 = 0'u64",
+                    "  var openedCap: uint64 = 0'u64",
                     "  let ap = if aliasBytes.len > 0: cast[uint64](unsafeAddr aliasBytes[0]) else: cast[uint64](addr dummy[0])",
-                    f"  let st = wr_{ci}(memory, ap, uint64(aliasBytes.len), cast[uint64](addr out))",
-                    "  (st, out)",
+                    "  if memory != 0: return (22'u32, 0'u64)",
+                    f"  let st = wr_{ci}(memory, ap, uint64(aliasBytes.len), cast[uint64](addr openedCap))",
+                    "  (st, openedCap)",
                 ]
             else:
                 lines += [
@@ -2330,6 +2336,7 @@ def _emit_nim_domains(summary: dict) -> dict[Path, str]:
                     "  var w: uint64 = 0'u64",
                     "  let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])",
                     "  let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])",
+                    "  if memory != 0: return (22'u32, 0)",
                     f"  let st = wr_{ci}(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))",
                     "  (st, int(w))",
                 ]
@@ -2380,6 +2387,7 @@ proc callNimRecord(fn: proc(a0: uint64, a1: uint32, a2, a3, a4, a5, a6: uint64):
   var w: uint64 = 0'u64
   let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])
   let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])
+  if memory != 0: return (22'u32, 0)
   let st = fn(cap, memory, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr w))
   (st, int(w))
 

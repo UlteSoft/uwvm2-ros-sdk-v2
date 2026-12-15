@@ -24,7 +24,7 @@ my $client = UwRosV2::PlatformRobot->new_client(0, 0);
 die "ver" unless $client->version() == $UwRosV2::PlatformRobot::DEFAULT_VERSION;
 die "prof" unless $client->profile() == $UwRosV2::PlatformRobot::DEFAULT_PROFILE_ID;
 die "dom" unless $UwRosV2::PlatformRobot::DOMAIN_DOF == 8 && $UwRosV2::PlatformRobot::DOMAIN_CONTROL_HZ == 500 && $UwRosV2::PlatformRobot::ROS2_LC_UNCONFIGURED == 1;
-die "par" unless $UwRosV2::PlatformRobot::WIRE_TYPE_COUNT == 1 && $UwRosV2::PlatformRobot::OFFICIAL_RECORD_COUNT == 16 && $UwRosV2::PlatformRobot::ROUTE_COUNT == 6;
+die "par" unless $UwRosV2::PlatformRobot::WIRE_TYPE_COUNT == 6 && $UwRosV2::PlatformRobot::OFFICIAL_RECORD_COUNT == 21 && $UwRosV2::PlatformRobot::ROUTE_COUNT == 17;
 die "neg" if UwRosV2::PlatformRobot::has_official_record("__wros_nonexistent__") || UwRosV2::PlatformRobot::has_route("/__wros_nonexistent__");
 die "rec" unless UwRosV2::PlatformRobot::has_official_record("builtin_interfaces/Duration");
 die "rte" unless UwRosV2::PlatformRobot::has_route("/ros2/read");

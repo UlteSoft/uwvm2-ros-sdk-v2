@@ -8,6 +8,7 @@ from __future__ import annotations
 import struct
 from pathlib import Path
 
+from observation_wire import wire_capacity
 from contracts_loader import (
     PACK_FMT,
     compute_reading_offsets,
@@ -329,21 +330,29 @@ def _emit_c_and_cpp(record, contract: dict, root: Path, out: dict[str, str]) -> 
         ct = C_TYPE[r["field_type"]]
         rh.append(f"    {ct} {r['name']};")
     rh += [
+        "    /* Own the validated frame, including fields outside the typed projection. */",
+        f"    uint8_t wire_bytes[{wire_capacity(record)}];",
+        "    size_t wire_size;",
+        f"    size_t wire_positions[{len(offsets)}];",
         f"}} uwrosv2_{ident}_observation_t;",
         "",
-        f"static inline uwrosv2_{ident}_observation_t uwrosv2_{ident}_observation_sample(void) {{",
-        f"    uwrosv2_{ident}_observation_t rec;",
+        f"static inline void uwrosv2_{ident}_observation_init(uwrosv2_{ident}_observation_t *rec) {{",
+        "    memset(rec, 0, sizeof *rec);",
     ]
     for r in offsets:
-        rh.append(f"    rec.{r['name']} = {_c_literal(r['field_type'], r['sample'])};")
+        rh.append(f"    rec->{r['name']} = {_c_literal(r['field_type'], r['sample'])};")
     rh += [
+        "}",
+        f"static inline uwrosv2_{ident}_observation_t uwrosv2_{ident}_observation_sample(void) {{",
+        f"    uwrosv2_{ident}_observation_t rec;",
+        f"    uwrosv2_{ident}_observation_init(&rec);",
         "    return rec;",
         "}",
         "",
         f"static inline int uwrosv2_{ident}_observation_decode(const uint8_t *data, size_t size, uwrosv2_{ident}_observation_t *out) {{",
         "    if (!data || !out) return 0;",
-        f"    uwrosv2_{ident}_observation_t tmp;",
-        "    memset(&tmp, 0, sizeof(tmp));",
+        "    if (size > sizeof out->wire_bytes) return 0;",
+        f"    size_t positions[{len(offsets)}];",
     ]
     if offsets:
         rh.append("    static const uwrosv2_obs_reading_req reqs[] = {")
@@ -353,34 +362,57 @@ def _emit_c_and_cpp(record, contract: dict, root: Path, out: dict[str, str]) -> 
         rh += [
             "    };",
             f"    uint64_t bits[{len(offsets)}];",
-            f"    if (!uwrosv2_obs_project_batch(data, size, {record.mode}u, uwrosv2_{ident}_observation_layout, sizeof uwrosv2_{ident}_observation_layout / sizeof uwrosv2_{ident}_observation_layout[0], reqs, bits, sizeof reqs / sizeof reqs[0])) return 0;",
+            f"    if (!uwrosv2_obs_project_batch_at(data, size, {record.mode}u, uwrosv2_{ident}_observation_layout, sizeof uwrosv2_{ident}_observation_layout / sizeof uwrosv2_{ident}_observation_layout[0], reqs, bits, sizeof reqs / sizeof reqs[0], positions)) return 0;",
+            "    /* Publish only after validation. The source may alias the previous record. */",
+            "    memmove(out->wire_bytes, data, size);",
+            "    memset(out->wire_bytes + size, 0, sizeof out->wire_bytes - size);",
+            "    memcpy(out->wire_positions, positions, sizeof positions);",
+            "    out->wire_size = size;",
         ]
         for i, r in enumerate(offsets):
             ft = r["field_type"]
             ct = C_TYPE[ft]
             if ft.startswith("f") or ft.startswith("i"):
                 w = int(r["width"]) * 8
-                rh.append(f"    {{ const uint{w}_t w_ = (uint{w}_t)bits[{i}]; memcpy(&tmp.{r['name']}, &w_, sizeof w_); }}")
+                rh.append(f"    {{ const uint{w}_t w_ = (uint{w}_t)bits[{i}]; memcpy(&out->{r['name']}, &w_, sizeof w_); }}")
             elif ft == "bool":
-                rh.append(f"    tmp.{r['name']} = (bits[{i}] != 0u) ? 1u : 0u;")
+                rh.append(f"    out->{r['name']} = (bits[{i}] != 0u) ? 1u : 0u;")
             else:
-                rh.append(f"    tmp.{r['name']} = ({ct})bits[{i}];")
+                rh.append(f"    out->{r['name']} = ({ct})bits[{i}];")
     rh += [
-        "    *out = tmp;",
         "    return 1;",
         "}",
         "",
         f"static inline size_t uwrosv2_{ident}_observation_encode(const uwrosv2_{ident}_observation_t *rec, uint8_t *out, size_t capacity) {{",
-        f"    if (!rec || !out || capacity < sizeof(uwrosv2_{ident}_observation_template)) return 0u;",
-        f"    memcpy(out, uwrosv2_{ident}_observation_template, sizeof(uwrosv2_{ident}_observation_template));",
+        "    if (!rec || !out) return 0u;",
+        f"    size_t n = rec->wire_size ? rec->wire_size : sizeof(uwrosv2_{ident}_observation_template);",
+        "    if (n > sizeof rec->wire_bytes || capacity < n) return 0u;",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
+        rh += [
+            f"    size_t at{i} = rec->wire_size ? rec->wire_positions[{i}] : {r['byte_offset']}u;",
+            f"    if (at{i} > n || {r['width']}u > n - at{i}) return 0u;",
+        ]
+    rh.append(f"    memmove(out, rec->wire_size ? rec->wire_bytes : uwrosv2_{ident}_observation_template, n);")
+    cdr = record.mode in (1, 3)
+    if cdr and any(r["width"] > 1 for r in offsets):
+        head = "n != 32u && " if record.mode == 3 else ""
+        rh.append(f"    int flip = {head}n >= 4u && out[1] == 0u;")
+    for i,r in enumerate(offsets):
         rh.append("    {")
-        for line in _c_bytes_encode_expr(r["field_type"], r["width"], r["big_endian"], f"rec->{r['name']}", f"out[{r['byte_offset']}]"):
+        for line in _c_bytes_encode_expr(r["field_type"], r["width"], r["big_endian"], f"rec->{r['name']}", f"out[at{i}]"):
             rh.append("        " + line)
+        if cdr and r["width"] > 1:
+            rh += [
+                f"        if (flip) for (size_t j = 0; j < {r['width']//2}u; ++j) {{",
+                f"            uint8_t t = out[at{i} + j];",
+                f"            out[at{i} + j] = out[at{i} + {r['width']-1}u - j];",
+                f"            out[at{i} + {r['width']-1}u - j] = t;",
+                "        }",
+            ]
         rh.append("    }")
     rh += [
-        f"    return sizeof(uwrosv2_{ident}_observation_template);",
+        "    return n;",
         "}",
         "",
         "/* Universal driver wire envelope: [8-byte LE sequence_u64 || payload_bytes] */",
@@ -409,7 +441,7 @@ def _emit_c_and_cpp(record, contract: dict, root: Path, out: dict[str, str]) -> 
         "    return 1;",
         "}",
         "",
-        "/* Safe WasmMTE-preserving RobotClient wrappers */",
+        "/* Pointer/slice overloads require memory zero. Use _at with offsets in the selected memory. */",
         f"typedef struct {{ uint32_t memory_index; uint64_t capability; }} uwrosv2_{ident}_client_t;",
         "",
         f"static inline uwrosv2_{ident}_client_t uwrosv2_{ident}_client_init(uint32_t memory_index, uint64_t capability) {{",
@@ -423,6 +455,27 @@ def _emit_c_and_cpp(record, contract: dict, root: Path, out: dict[str, str]) -> 
     else:
         rh.append(f"static inline uint32_t uwrosv2_{ident}_client_profile(void) {{ return UINT32_C(0); }}")
 
+    # No address goes through uintptr_t in the explicit-offset API. All
+    # buffers, including the returned length, reside in the selected memory.
+    indexed = [("encode_wire", "encode"), ("decode_wire", "decode")]
+    if has_rt:
+        indexed.extend((name, name) for name in ("rt_compute", "rt_validate"))
+    io_args = "uint64_t src, uint64_t size, uint64_t dst, uint64_t capacity, uint64_t written"
+    indexed_ops = indexed + [(name, name) for name in (
+        "feedback_submit", "feedback_take", "command_submit", "command_result")]
+    for method, raw in indexed_ops:
+        by_selector = (method, raw) in indexed
+        selector = "uint64_t selector, " if by_selector else ""
+        key = "selector" if by_selector else "client->capability"
+        rh += [
+            "",
+            f"static inline uint32_t uwrosv2_{ident}_client_{method}_at("
+            f"const uwrosv2_{ident}_client_t *client, {selector}{io_args}) {{",
+            "    if (!client) return UINT32_C(22);",
+            f"    return u2ros_{ident}_{raw}({key}, client->memory_index, src, size, dst, capacity, written);",
+            "}",
+        ]
+
     rh += [
         "",
         f"static inline uint32_t uwrosv2_{ident}_client_encode_wire("
@@ -435,7 +488,8 @@ def _emit_c_and_cpp(record, contract: dict, root: Path, out: dict[str, str]) -> 
         "    uint64_t local_written = 0u;",
         "    uint64_t *wptr = written_out ? written_out : &local_written;",
         f"    uint64_t sel = (uint64_t)type_id | (big_endian ? UWROSV2_{upper}_BIG_ENDIAN_CDR : UINT64_C(0));",
-        f"    return u2ros_{ident}_encode(sel, client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);",
+        "    if (client && client->memory_index != 0u) return UINT32_C(22);",
+        f"    return u2ros_{ident}_encode(sel, 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);",
         "}",
         "",
         f"static inline uint32_t uwrosv2_{ident}_client_decode_wire("
@@ -448,7 +502,8 @@ def _emit_c_and_cpp(record, contract: dict, root: Path, out: dict[str, str]) -> 
         "    uint64_t local_written = 0u;",
         "    uint64_t *wptr = written_out ? written_out : &local_written;",
         f"    uint64_t sel = (uint64_t)type_id | (rmw_buffer ? UWROSV2_{upper}_RMW_BUFFER : UINT64_C(0));",
-        f"    return u2ros_{ident}_decode(sel, client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);",
+        "    if (client && client->memory_index != 0u) return UINT32_C(22);",
+        f"    return u2ros_{ident}_decode(sel, 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);",
         "}",
     ]
     if has_rt:
@@ -463,7 +518,8 @@ def _emit_c_and_cpp(record, contract: dict, root: Path, out: dict[str, str]) -> 
             "    uint8_t *dptr = dst_cap ? dst : &dummy;",
             "    uint64_t local_written = 0u;",
             "    uint64_t *wptr = written_out ? written_out : &local_written;",
-            f"    return u2ros_{ident}_rt_compute(selector, client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);",
+            "    if (client && client->memory_index != 0u) return UINT32_C(22);",
+            f"    return u2ros_{ident}_rt_compute(selector, 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);",
             "}",
             "",
             f"static inline uint32_t uwrosv2_{ident}_client_rt_validate("
@@ -475,7 +531,8 @@ def _emit_c_and_cpp(record, contract: dict, root: Path, out: dict[str, str]) -> 
             "    uint8_t *dptr = dst_cap ? dst : &dummy;",
             "    uint64_t local_written = 0u;",
             "    uint64_t *wptr = written_out ? written_out : &local_written;",
-            f"    return u2ros_{ident}_rt_validate(selector, client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);",
+            "    if (client && client->memory_index != 0u) return UINT32_C(22);",
+            f"    return u2ros_{ident}_rt_validate(selector, 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)src_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);",
             "}",
         ]
     for method_name, c_fn in (
@@ -495,7 +552,8 @@ def _emit_c_and_cpp(record, contract: dict, root: Path, out: dict[str, str]) -> 
             "    uint8_t *dptr = dst_cap ? dst : &dummy;",
             "    uint64_t local_written = 0u;",
             "    uint64_t *wptr = written_out ? written_out : &local_written;",
-            f"    return {c_fn}(client ? client->capability : UINT64_C(0), client ? client->memory_index : 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);",
+            "    if (client && client->memory_index != 0u) return UINT32_C(22);",
+            f"    return {c_fn}(client ? client->capability : UINT64_C(0), 0u, (uint64_t)(uintptr_t)sptr, (uint64_t)req_len, (uint64_t)(uintptr_t)dptr, (uint64_t)dst_cap, (uint64_t)(uintptr_t)wptr);",
             "}",
         ]
     rec_c_lits = ",\n        ".join(c_string_literal(ch) for ch in pm["record_chunks"])
@@ -525,7 +583,7 @@ def _emit_c_and_cpp(record, contract: dict, root: Path, out: dict[str, str]) -> 
         f"static inline uint32_t uwrosv2_{ident}_client_encode_observation_wire("
         f"const uwrosv2_{ident}_client_t *client, uint32_t type_id, int big_endian, const uwrosv2_{ident}_observation_t *rec, uint8_t *dst, size_t dst_cap, uint64_t *written_out) {{",
         "    if (!rec) return 22u;",
-        f"    uint8_t raw[{max(1, len(sample))}];",
+        f"    uint8_t raw[{wire_capacity(record)}];",
         f"    size_t rlen = uwrosv2_{ident}_observation_encode(rec, raw, sizeof raw);",
         "    if (rlen == 0u) return 22u;",
         f"    return uwrosv2_{ident}_client_encode_wire(client, type_id, big_endian, raw, rlen, dst, dst_cap, written_out);",
@@ -726,7 +784,7 @@ def _emit_c_and_cpp(record, contract: dict, root: Path, out: dict[str, str]) -> 
         "struct ObservationRecord {",
         f"    uwrosv2_{ident}_observation_t raw;",
         "    static inline ObservationRecord sample() {",
-        f"        ObservationRecord r; r.raw = uwrosv2_{ident}_observation_sample(); return r;",
+        f"        ObservationRecord r; uwrosv2_{ident}_observation_init(&r.raw); return r;",
         "    }",
         "    static inline bool decode(const uint8_t *data, size_t size, ObservationRecord &out) {",
         f"        return uwrosv2_{ident}_observation_decode(data, size, &out.raw) != 0;",
@@ -774,6 +832,15 @@ def _emit_c_and_cpp(record, contract: dict, root: Path, out: dict[str, str]) -> 
             f"        return uwrosv2_{ident}_client_{m}(&inner_, req, req_len, dst, dst_cap, written_out);",
             "    }",
         ]
+    for method, raw in indexed_ops:
+        by_selector = (method, raw) in indexed
+        selector = "uint64_t selector, " if by_selector else ""
+        arg = "selector, " if by_selector else ""
+        rpp += [
+            f"    inline uint32_t {method}_at({selector}{io_args}) const {{",
+            f"        return uwrosv2_{ident}_client_{method}_at(&inner_, {arg}src, size, dst, capacity, written);",
+            "    }",
+        ]
     rpp += [
         "    inline uint32_t submit_command_seq(uint64_t seq, const uint8_t *payload, size_t payload_len, uint8_t *dst, size_t dst_cap, uint64_t *written_out) const {",
         f"        return uwrosv2_{ident}_client_submit_command_seq(&inner_, seq, payload, payload_len, dst, dst_cap, written_out);",
@@ -782,7 +849,7 @@ def _emit_c_and_cpp(record, contract: dict, root: Path, out: dict[str, str]) -> 
         f"        return uwrosv2_{ident}_client_submit_feedback_seq(&inner_, seq, payload, payload_len, dst, dst_cap, written_out);",
         "    }",
         "    inline uint32_t encode_observation_wire(const ObservationRecord &rec, uint32_t type_id, bool big_endian, uint8_t *dst, size_t dst_cap, uint64_t *written_out) const {",
-        f"        uint8_t raw[{max(1, len(sample))}];",
+        f"        uint8_t raw[{wire_capacity(record)}];",
         "        size_t rlen = rec.encode(raw, sizeof raw);",
         "        if (rlen == 0u) return 22u;",
         "        return encode_wire(type_id, big_endian, raw, rlen, dst, dst_cap, written_out);",
@@ -1209,6 +1276,9 @@ def _emit_rust(record, contract: dict, out: dict[str, str]) -> None:
         "",
         "#[derive(Debug, Copy, Clone, PartialEq)]",
         "pub struct ObservationRecord {",
+        f"    wire: [u8; {wire_capacity(record)}],",
+        f"    positions: [usize; {len(offsets)}],",
+        '    wire_len: usize,',
     ]
     for r in offsets:
         fname = safe_field_name("rust", r["name"])
@@ -1221,6 +1291,7 @@ def _emit_rust(record, contract: dict, out: dict[str, str]) -> None:
         "",
         "    pub const fn sample() -> Self {",
         "        Self {",
+        f"            wire: [0; {wire_capacity(record)}], wire_len: 0, positions: [0; {len(offsets)}],",
     ]
     for r in offsets:
         fname = safe_field_name("rust", r["name"])
@@ -1249,8 +1320,12 @@ def _emit_rust(record, contract: dict, out: dict[str, str]) -> None:
         lines += [
             "        ];",
             f"        let mut bits = [0u64; {len(offsets)}];",
-            "        if !super::project_batch_obs(data, &REQS, &mut bits) { return None; }",
+        f"        let mut positions = [0usize; {len(offsets)}];",
+        f"        let mut wire = [0u8; {wire_capacity(record)}];",
+            '        wire.get_mut(..data.len())?.copy_from_slice(data);',
+            "        if !super::project_batch_obs(data, &REQS, &mut bits, &mut positions) { return None; }",
             "        Some(Self {",
+            '            wire, positions, wire_len: data.len(),',
         ]
         for i, r in enumerate(offsets):
             fname = safe_field_name("rust", r["name"])
@@ -1268,27 +1343,31 @@ def _emit_rust(record, contract: dict, out: dict[str, str]) -> None:
             lines.append(f"            {fname}: {expr},")
         lines.append("        })")
     else:
-        lines.append("        let _ = data; Some(Self {})")
+        lines.append("        let _ = data; Some(Self::sample())")
     lines += [
         "    }",
         "",
         "    pub fn encode(&self, out: &mut [u8]) -> Option<usize> {",
-        "        if out.len() < SAMPLE_FRAME.len() { return None; }",
-        "        out[..SAMPLE_FRAME.len()].copy_from_slice(&SAMPLE_FRAME);",
+        "        let frame = if self.wire_len == 0 { &SAMPLE_FRAME[..] } else { &self.wire[..self.wire_len] };",
+        "        out.get_mut(..frame.len())?.copy_from_slice(frame);",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = safe_field_name("rust", r["name"])
         ft = r["field_type"]
         fw = r["width"]
-        boff = r["byte_offset"]
+        boff = f"at{i}"
+        lines.append(f"        let at{i} = if self.wire_len == 0 {{ {r['byte_offset']} }} else {{ self.positions[{i}] }};")
         be = r["big_endian"]
         end_fn = "to_be_bytes" if be else "to_le_bytes"
         if ft == "bool":
             lines.append(f"        out[{boff}] = if self.{fname} {{ 1 }} else {{ 0 }};")
         else:
-            lines.append(f"        out[{boff}..{boff + fw}].copy_from_slice(&self.{fname}.{end_fn}());")
+            lines.append(f"        out[{boff}..{boff} + {fw}].copy_from_slice(&self.{fname}.{end_fn}());")
+            if fw > 1 and record.mode in (1, 3):
+                cond = "frame.len() != 32 && " if record.mode == 3 else ""
+                lines.append(f"        if {cond}frame[1] == 0 {{ out[{boff}..{boff} + {fw}].reverse(); }}")
     lines += [
-        "        Some(SAMPLE_FRAME.len())",
+        "        Some(frame.len())",
         "    }",
         "}",
         "",
@@ -1308,6 +1387,12 @@ def _emit_rust(record, contract: dict, out: dict[str, str]) -> None:
         "        let seq = u64::from_le_bytes(frame[..8].try_into().ok()?);",
         "        Some((seq, &frame[8..]))",
         "    }",
+        "}",
+        "",
+        "#[derive(Debug, Copy, Clone, PartialEq, Eq)]",
+        "pub struct IoResult {",
+        "    pub status: u32,",
+        "    pub written: usize,",
         "}",
         "",
         "#[derive(Debug, Copy, Clone)]",
@@ -1331,8 +1416,27 @@ def _emit_rust(record, contract: dict, out: dict[str, str]) -> None:
         lines.append("        unsafe { raw::profile() }")
     else:
         lines.append("        0")
+    lines.append("    }")
+    operations = [("encode_wire", "encode"), ("decode_wire", "decode")]
+    if has_rt:
+        operations.extend((name, name) for name in ("rt_compute", "rt_validate"))
+    for name in ("feedback_submit", "feedback_take", "command_submit", "command_result"):
+        operations.append((name, name))
+    for method, operation in operations:
+        explicit = operation in ("encode", "decode", "rt_compute", "rt_validate")
+        parameter = "selector: u64, " if explicit else ""
+        first = "selector" if explicit else "self.capability"
+        lines += [
+            "",
+            "    /// Use full addresses in this client's selected module memory.",
+            "    ///",
+            "    /// # Safety",
+            "    /// Keep the ranges live, non-overlapping and synchronized for the call.",
+            f"    pub unsafe fn {method}_at(&self, {parameter}src: u64, size: u64, dst: u64, capacity: u64, written: u64) -> u32 {{",
+            f"        unsafe {{ raw::{operation}({first}, self.memory_index, src, size, dst, capacity, written) }}",
+            "    }",
+        ]
     lines += [
-        "    }",
         "",
         "    #[inline(always)]",
         "    fn io_addrs(src: &[u8], dst: &mut [u8], dummy: &mut [u8; 1]) -> (u64, u64, u64, u64) {",
@@ -1346,6 +1450,7 @@ def _emit_rust(record, contract: dict, out: dict[str, str]) -> None:
         "        let mut written: u64 = 0;",
         "        let (sp, sl, dp, dl) = Self::io_addrs(src, dst, &mut dummy);",
         "        let sel = (type_id as u64) | if big_endian { BIG_ENDIAN_CDR_FLAG } else { 0 };",
+        "        if self.memory_index != 0 { return Err(22); }",
         "        let st = unsafe { raw::encode(sel, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };",
         "        if st == 0 { Ok(written as usize) } else { Err(st) }",
         "    }",
@@ -1355,6 +1460,7 @@ def _emit_rust(record, contract: dict, out: dict[str, str]) -> None:
         "        let mut written: u64 = 0;",
         "        let (sp, sl, dp, dl) = Self::io_addrs(src, dst, &mut dummy);",
         "        let sel = (type_id as u64) | if rmw_buffer { RMW_BUFFER_FLAG } else { 0 };",
+        "        if self.memory_index != 0 { return Err(22); }",
         "        let st = unsafe { raw::decode(sel, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };",
         "        if st == 0 { Ok(written as usize) } else { Err(st) }",
         "    }",
@@ -1366,6 +1472,7 @@ def _emit_rust(record, contract: dict, out: dict[str, str]) -> None:
             "        let mut dummy = [0u8; 1];",
             "        let mut written: u64 = 0;",
             "        let (sp, sl, dp, dl) = Self::io_addrs(src, dst, &mut dummy);",
+            "        if self.memory_index != 0 { return Err(22); }",
             "        let st = unsafe { raw::rt_compute(selector, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };",
             "        if st == 0 { Ok(written as usize) } else { Err(st) }",
             "    }",
@@ -1374,6 +1481,7 @@ def _emit_rust(record, contract: dict, out: dict[str, str]) -> None:
             "        let mut dummy = [0u8; 1];",
             "        let mut written: u64 = 0;",
             "        let (sp, sl, dp, dl) = Self::io_addrs(src, dst, &mut dummy);",
+            "        if self.memory_index != 0 { return Err(22); }",
             "        let st = unsafe { raw::rt_validate(selector, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) };",
             "        if st == 0 { Ok(written as usize) } else { Err(st) }",
             "    }",
@@ -1381,30 +1489,46 @@ def _emit_rust(record, contract: dict, out: dict[str, str]) -> None:
     for m in ("feedback_submit", "feedback_take", "command_submit", "command_result"):
         lines += [
             "",
-            f"    pub fn {m}(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {{",
+            f"    pub fn {m}_io(&self, req: &[u8], dst: &mut [u8]) -> IoResult {{",
             "        let mut dummy = [0u8; 1];",
             "        let mut written: u64 = 0;",
             "        let (sp, sl, dp, dl) = Self::io_addrs(req, dst, &mut dummy);",
+            "        if self.memory_index != 0 { return IoResult { status: 22, written: 0 }; }",
             f"        let st = unsafe {{ raw::{m}(self.capability, self.memory_index, sp, sl, dp, dl, (&mut written as *mut u64) as usize as u64) }};",
-            "        if st == 0 { Ok(written as usize) } else { Err(st) }",
+            "        IoResult { status: st, written: written as usize }",
+            "    }",
+            "",
+            f"    pub fn {m}(&self, req: &[u8], dst: &mut [u8]) -> Result<usize, u32> {{",
+            f"        let r = self.{m}_io(req, dst);",
+            "        if r.status == 0 { Ok(r.written) } else { Err(r.status) }",
             "    }",
         ]
     lines += [
         "",
-        "    pub fn submit_command_seq(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> Result<usize, u32> {",
+        "    pub fn submit_command_seq_io(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> IoResult {",
         "        let mut env = [0u8; 520];",
-        "        let n = DriverEnvelope::encode_command(seq, payload, &mut env).ok_or(22u32)?;",
-        "        self.command_submit(&env[..n], dst)",
+        "        let Some(n) = DriverEnvelope::encode_command(seq, payload, &mut env) else { return IoResult { status: 22, written: 0 }; };",
+        "        self.command_submit_io(&env[..n], dst)",
+        "    }",
+        "",
+        "    pub fn submit_feedback_seq_io(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> IoResult {",
+        "        let mut env = [0u8; 520];",
+        "        let Some(n) = DriverEnvelope::encode_command(seq, payload, &mut env) else { return IoResult { status: 22, written: 0 }; };",
+        "        self.feedback_submit_io(&env[..n], dst)",
+        "    }",
+        "",
+        "    pub fn submit_command_seq(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> Result<usize, u32> {",
+        "        let r = self.submit_command_seq_io(seq, payload, dst);",
+        "        if r.status == 0 { Ok(r.written) } else { Err(r.status) }",
         "    }",
         "",
         "    pub fn submit_feedback_seq(&self, seq: u64, payload: &[u8], dst: &mut [u8]) -> Result<usize, u32> {",
-        "        let mut env = [0u8; 520];",
-        "        let n = DriverEnvelope::encode_command(seq, payload, &mut env).ok_or(22u32)?;",
-        "        self.feedback_submit(&env[..n], dst)",
+        "        let r = self.submit_feedback_seq_io(seq, payload, dst);",
+        "        if r.status == 0 { Ok(r.written) } else { Err(r.status) }",
         "    }",
         "",
         "    pub fn encode_observation_wire(&self, rec: &ObservationRecord, type_id: u32, big_endian: bool, dst: &mut [u8]) -> Result<usize, u32> {",
-        "        let mut raw = [0u8; SAMPLE_FRAME.len()];",
+        f"        let mut raw = [0u8; {wire_capacity(record)}];",
         "        let n = rec.encode(&mut raw).ok_or(22u32)?;",
         "        self.encode_wire(type_id, big_endian, &raw[..n], dst)",
         "    }",
@@ -1676,7 +1800,7 @@ def _emit_zig(record, contract: dict, root: Path, out: dict[str, str]) -> None:
         "fn obsValidUtf8(s: []const u8, forbid_nul: bool) bool {",
         "    var i: usize = 0;",
         "    while (i + 8 <= s.len) {",
-        "        const w = @as(*align(1) const u64, @ptrCast(s[i..][0..8])).*;",
+        "        const w = @as(*align(1) const u64, @ptrCast(s[i..][0..8])).*; ",
         "        if ((w & 0x8080808080808080) != 0) break;",
         "        if (forbid_nul and ((~(w +% 0x7f7f7f7f7f7f7f7f) & 0x8080808080808080) != 0)) return false;",
         "        i += 8;",
@@ -1706,7 +1830,7 @@ def _emit_zig(record, contract: dict, root: Path, out: dict[str, str]) -> None:
         "    return true;",
         "}",
         "",
-        "fn projectBatch(data: []const u8, fmt: u8, reqs: []const [2]usize, results: []u64) bool {",
+        "fn projectBatch(data: []const u8, fmt: u8, reqs: []const [2]usize, results: []u64, positions: ?[]usize) bool {",
         "    if (results.len < reqs.len) return false;",
         "    const cdr = (fmt == 1) or (fmt == 3 and data.len != 32);",
         "    var big_e = (fmt == 2);",
@@ -1782,6 +1906,7 @@ def _emit_zig(record, contract: dict, root: Path, out: dict[str, str]) -> None:
         "        for (reqs, 0..) |req, q| {",
         "            if (req[0] == j and req[1] < count) {",
         "                results[q] = word(elems[req[1] * f.w .. req[1] * f.w + f.w], f.w, big_e);",
+        '                if (positions) |pos| pos[q] = prefix + off - elems.len + req[1] * f.w;',
         "                found_total += 1;",
         "            }",
         "        }",
@@ -1795,11 +1920,14 @@ def _emit_zig(record, contract: dict, root: Path, out: dict[str, str]) -> None:
         "fn project(data: []const u8, fmt: u8, wanted: usize, index: usize) ?u64 {",
         "    var res = [_]u64{0};",
         "    const reqs = [_][2]usize{.{ wanted, index }};",
-        "    if (!projectBatch(data, fmt, &reqs, &res)) return null;",
+        "    if (!projectBatch(data, fmt, &reqs, &res, null)) return null;",
         "    return res[0];",
         "}",
         "",
         "pub const ObservationRecord = struct {",
+        f"    wire: [{wire_capacity(record)}]u8 = @splat(0),",
+        f"    positions: [{len(offsets)}]usize = @splat(0),",
+        '    wire_len: usize = 0,',
     ]
     for r in offsets:
         fname = safe_field_name("zig", r["name"])
@@ -1829,8 +1957,13 @@ def _emit_zig(record, contract: dict, root: Path, out: dict[str, str]) -> None:
         z += [
             f"        const reqs = [_][2]usize{{ {req_items} }};",
             f"        var bits: [{len(offsets)}]u64 = undefined;",
-            f"        if (!projectBatch(data, {record.mode}, &reqs, &bits)) return null;",
+        f"        var positions: [{len(offsets)}]usize = undefined;",
+        f"        var wire: [{wire_capacity(record)}]u8 = @splat(0);",
+            '        if (data.len > wire.len) return null;',
+            '        @memcpy(wire[0..data.len], data);',
+            f"        if (!projectBatch(data, {record.mode}, &reqs, &bits, &positions)) return null;",
             "        return .{",
+            '            .wire = wire, .positions = positions, .wire_len = data.len,',
         ]
         for i, r in enumerate(offsets):
             fname = safe_field_name("zig", r["name"])
@@ -1853,29 +1986,36 @@ def _emit_zig(record, contract: dict, root: Path, out: dict[str, str]) -> None:
         "    }",
         "",
         "    pub fn encode(self: ObservationRecord, out: []u8) ?usize {",
-        "        if (out.len < sample_frame.len) return null;",
-        "        @memcpy(out[0..sample_frame.len], &sample_frame);",
+        "        if (self.wire_len > self.wire.len) return null;",
+        "        const frame: []const u8 = if (self.wire_len == 0) &sample_frame else self.wire[0..self.wire_len];",
+        "        if (out.len < frame.len) return null;",
+        "        @memcpy(out[0..frame.len], frame);",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = safe_field_name("zig", r["name"])
         ft = r["field_type"]
         fw = r["width"]
-        boff = r["byte_offset"]
+        boff = f"at{i}"
+        z.append(f"        const at{i}: usize = if (self.wire_len == 0) {r['byte_offset']} else self.positions[{i}];")
+        z.append(f"        if (at{i} > frame.len or {r['width']} > frame.len - at{i}) return null;")
         be = r["big_endian"]
         order = ".big" if be else ".little"
         if ft == "bool":
             z.append(f"        out[{boff}] = if (self.{fname}) 1 else 0;")
         elif ft == "f32":
-            z.append(f"        std.mem.writeInt(u32, out[{boff}..{boff + 4}], @bitCast(self.{fname}), {order});")
+            z.append(f"        std.mem.writeInt(u32, out[{boff}..][0..{fw}], @bitCast(self.{fname}), {order});")
         elif ft == "f64":
-            z.append(f"        std.mem.writeInt(u64, out[{boff}..{boff + 8}], @bitCast(self.{fname}), {order});")
+            z.append(f"        std.mem.writeInt(u64, out[{boff}..][0..{fw}], @bitCast(self.{fname}), {order});")
         elif ft in ("i8", "u8"):
             expr = f"@bitCast(self.{fname})" if ft == "i8" else f"self.{fname}"
             z.append(f"        out[{boff}] = {expr};")
         else:
-            z.append(f"        std.mem.writeInt({ZIG_TYPE[ft]}, out[{boff}..{boff + fw}], self.{fname}, {order});")
+            z.append(f"        std.mem.writeInt({ZIG_TYPE[ft]}, out[{boff}..][0..{fw}], self.{fname}, {order});")
+        if fw > 1 and record.mode in (1, 3):
+            cond = "frame.len != 32 and " if record.mode == 3 else ""
+            z.append(f"        if ({cond}frame[1] == 0) std.mem.reverse(u8, out[{boff}..][0..{fw}]);")
     z += [
-        "        return sample_frame.len;",
+        "        return frame.len;",
         "    }",
         "};",
         "",
@@ -1894,6 +2034,11 @@ def _emit_zig(record, contract: dict, root: Path, out: dict[str, str]) -> None:
         "        const seq = std.mem.readInt(u64, frame[0..8], .little);",
         "        return .{ .seq = seq, .payload = frame[8..] };",
         "    }",
+        "};",
+        "",
+        "pub const IoResult = struct {",
+        "    status: u32,",
+        "    written: usize,",
         "};",
         "",
         "pub const RobotClient = struct {",
@@ -1918,6 +2063,7 @@ def _emit_zig(record, contract: dict, root: Path, out: dict[str, str]) -> None:
         "        const sp: u64 = @intFromPtr(if (src.len == 0) &dummy[0] else &src[0]);",
         "        const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);",
         "        const sel: u64 = @as(u64, type_id) | (if (big_endian) big_endian_cdr_flag else 0);",
+        "        if (self.memory_index != 0) return error.HostError;",
         "        const st = ext.encode(sel, self.memory_index, sp, src.len, dp, dst.len, @intFromPtr(&written));",
         "        if (st != 0) return error.HostError;",
         "        return @intCast(written);",
@@ -1929,6 +2075,7 @@ def _emit_zig(record, contract: dict, root: Path, out: dict[str, str]) -> None:
         "        const sp: u64 = @intFromPtr(if (src.len == 0) &dummy[0] else &src[0]);",
         "        const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);",
         "        const sel: u64 = @as(u64, type_id) | (if (rmw_buffer) rmw_buffer_flag else 0);",
+        "        if (self.memory_index != 0) return error.HostError;",
         "        const st = ext.decode(sel, self.memory_index, sp, src.len, dp, dst.len, @intFromPtr(&written));",
         "        if (st != 0) return error.HostError;",
         "        return @intCast(written);",
@@ -1942,6 +2089,7 @@ def _emit_zig(record, contract: dict, root: Path, out: dict[str, str]) -> None:
             "        var written: u64 = 0;",
             "        const sp: u64 = @intFromPtr(if (src.len == 0) &dummy[0] else &src[0]);",
             "        const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);",
+            "        if (self.memory_index != 0) return error.HostError;",
             "        const st = ext.rtCompute(selector, self.memory_index, sp, src.len, dp, dst.len, @intFromPtr(&written));",
             "        if (st != 0) return error.HostError;",
             "        return @intCast(written);",
@@ -1952,6 +2100,7 @@ def _emit_zig(record, contract: dict, root: Path, out: dict[str, str]) -> None:
             "        var written: u64 = 0;",
             "        const sp: u64 = @intFromPtr(if (src.len == 0) &dummy[0] else &src[0]);",
             "        const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);",
+            "        if (self.memory_index != 0) return error.HostError;",
             "        const st = ext.rtValidate(selector, self.memory_index, sp, src.len, dp, dst.len, @intFromPtr(&written));",
             "        if (st != 0) return error.HostError;",
             "        return @intCast(written);",
@@ -1965,17 +2114,35 @@ def _emit_zig(record, contract: dict, root: Path, out: dict[str, str]) -> None:
     ):
         z += [
             "",
-            f"    pub fn {zname}(self: RobotClient, req: []const u8, dst: []u8) !usize {{",
+            f"    pub fn {zname}Io(self: RobotClient, req: []const u8, dst: []u8) IoResult {{",
             "        var dummy = [_]u8{0};",
             "        var written: u64 = 0;",
             "        const sp: u64 = @intFromPtr(if (req.len == 0) &dummy[0] else &req[0]);",
             "        const dp: u64 = @intFromPtr(if (dst.len == 0) &dummy[0] else &dst[0]);",
+            "        if (self.memory_index != 0) return .{ .status = 22, .written = 0 };",
             f"        const st = ext.{extname}(self.capability, self.memory_index, sp, req.len, dp, dst.len, @intFromPtr(&written));",
-            "        if (st != 0) return error.HostError;",
-            "        return @intCast(written);",
+            "        return .{ .status = st, .written = @intCast(written) };",
+            "    }",
+            "",
+            f"    pub fn {zname}(self: RobotClient, req: []const u8, dst: []u8) !usize {{",
+            f"        const r = self.{zname}Io(req, dst);",
+            "        if (r.status != 0) return error.HostError;",
+            "        return r.written;",
             "    }",
         ]
     z += [
+        "",
+        "    pub fn submitCommandSeqIo(self: RobotClient, seq: u64, payload: []const u8, dst: []u8) IoResult {",
+        "        var env: [520]u8 = undefined;",
+        "        const n = DriverEnvelope.encodeCommand(seq, payload, &env) orelse return .{ .status = 22, .written = 0 };",
+        "        return self.commandSubmitIo(env[0..n], dst);",
+        "    }",
+        "",
+        "    pub fn submitFeedbackSeqIo(self: RobotClient, seq: u64, payload: []const u8, dst: []u8) IoResult {",
+        "        var env: [520]u8 = undefined;",
+        "        const n = DriverEnvelope.encodeCommand(seq, payload, &env) orelse return .{ .status = 22, .written = 0 };",
+        "        return self.feedbackSubmitIo(env[0..n], dst);",
+        "    }",
         "",
         "    pub fn submitCommandSeq(self: RobotClient, seq: u64, payload: []const u8, dst: []u8) !usize {",
         "        var env: [520]u8 = undefined;",
@@ -1990,7 +2157,7 @@ def _emit_zig(record, contract: dict, root: Path, out: dict[str, str]) -> None:
         "    }",
         "",
         "    pub fn encodeObservationWire(self: RobotClient, rec: ObservationRecord, type_id: u32, big_endian: bool, dst: []u8) !usize {",
-        "        var raw: [sample_frame.len]u8 = undefined;",
+        f"        var raw: [{wire_capacity(record)}]u8 = undefined;",
         "        const n = rec.encode(&raw) orelse return error.InvalidInput;",
         "        return self.encodeWire(type_id, big_endian, raw[0..n], dst);",
         "    }",
@@ -2276,6 +2443,9 @@ def _emit_odin(record, contract: dict, out: dict[str, str]) -> None:
         "}",
         "",
         "ObservationRecord :: struct {",
+        f"    wire: [{wire_capacity(record)}]u8,",
+        f"    positions: [{len(offsets)}]int,",
+        '    wire_len: int,',
     ]
     for r in offsets:
         fname = safe_field_name("odin", r["name"])
@@ -2298,12 +2468,14 @@ def _emit_odin(record, contract: dict, out: dict[str, str]) -> None:
         "",
         "observation_decode :: proc(data: []u8) -> (ObservationRecord, bool) {",
         "    rec: ObservationRecord",
+        '    if len(data) > len(rec.wire) do return rec, false',
+        '    rec.wire_len = copy(rec.wire[:], data)',
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = safe_field_name("odin", r["name"])
         idx = ", 1" if r["indexed"] else ""
         lines += [
-            f"    v_{r['name']}, ok_{r['name']} := read_{r['name']}(data{idx})",
+            f"    v_{r['name']}, ok_{r['name']} := read_{r['name']}(data{idx}, &rec.positions[{i}])",
             f"    if !ok_{r['name']} do return rec, false",
             f"    rec.{fname} = v_{r['name']}",
         ]
@@ -2312,14 +2484,17 @@ def _emit_odin(record, contract: dict, out: dict[str, str]) -> None:
         "}",
         "",
         "observation_encode :: proc(rec: ObservationRecord, out: []u8) -> (int, bool) {",
-        "    if len(out) < len(SAMPLE_FRAME) do return 0, false",
-        "    for i := 0; i < len(SAMPLE_FRAME); i += 1 do out[i] = SAMPLE_FRAME[i]",
+        "    size := rec.wire_len if rec.wire_len != 0 else len(SAMPLE_FRAME)",
+        "    if size < 0 || size > len(rec.wire) || len(out) < size do return 0, false",
+        "    for i in 0..<size do out[i] = rec.wire[i] if rec.wire_len != 0 else SAMPLE_FRAME[i]",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = safe_field_name("odin", r["name"])
         ft = r["field_type"]
         fw = r["width"]
-        boff = r["byte_offset"]
+        boff = f"at{i}"
+        lines.append(f"    at{i} := rec.positions[{i}] if rec.wire_len != 0 else {r['byte_offset']}")
+        lines.append(f"    if at{i} < 0 || at{i} > size - {r['width']} do return 0, false")
         be = r["big_endian"]
         if ft == "bool":
             lines.append(f"    out[{boff}] = 1 if rec.{fname} else 0")
@@ -2336,9 +2511,15 @@ def _emit_odin(record, contract: dict, out: dict[str, str]) -> None:
                 src_e = f"u64(rec.{fname})"
             for k in range(fw):
                 sh = (fw - 1 - k) * 8 if be else k * 8
-                lines.append(f"    out[{boff + k}] = u8(({src_e} >> uint({sh})) & 0xff)")
+                lines.append(f"    out[{boff} + {k}] = u8(({src_e} >> uint({sh})) & 0xff)")
+            if record.mode in (1, 3):
+                cond = "size != 32 && " if record.mode == 3 else ""
+                lines.append(f"    if {cond}out[1] == 0 {{")
+                lines.append(f"        for k in 0..<{fw // 2} {{")
+                lines.append(f"            out[{boff}+k], out[{boff}+{fw-1}-k] = out[{boff}+{fw-1}-k], out[{boff}+k]")
+                lines += ["        }", "    }"]
     lines += [
-        "    return len(SAMPLE_FRAME), true",
+        "    return size, true",
         "}",
         "",
         "driver_encode_command :: proc(sequence: u64, payload: []u8, out: []u8) -> (int, bool) {",
@@ -2378,6 +2559,7 @@ def _emit_odin(record, contract: dict, out: dict[str, str]) -> None:
         "    dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))",
         "    written: u64 = 0",
         "    sel := u64(type_id) | (BIG_ENDIAN_CDR_FLAG if big_endian else u64(0))",
+        "    if c.memory_index != 0 do return 0, 22",
         "    st := host_encode(sel, c.memory_index, sp, u64(len(src)), dp, u64(len(dst)), u64(uintptr(&written)))",
         "    return int(written), st",
         "}",
@@ -2388,6 +2570,7 @@ def _emit_odin(record, contract: dict, out: dict[str, str]) -> None:
         "    dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))",
         "    written: u64 = 0",
         "    sel := u64(type_id) | (RMW_BUFFER_FLAG if rmw_buffer else u64(0))",
+        "    if c.memory_index != 0 do return 0, 22",
         "    st := host_decode(sel, c.memory_index, sp, u64(len(src)), dp, u64(len(dst)), u64(uintptr(&written)))",
         "    return int(written), st",
         "}",
@@ -2400,6 +2583,7 @@ def _emit_odin(record, contract: dict, out: dict[str, str]) -> None:
             "    sp := u64(uintptr(&src[0])) if len(src) > 0 else u64(uintptr(&dummy[0]))",
             "    dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))",
             "    written: u64 = 0",
+            "    if c.memory_index != 0 do return 0, 22",
             "    st := host_rt_compute(selector, c.memory_index, sp, u64(len(src)), dp, u64(len(dst)), u64(uintptr(&written)))",
             "    return int(written), st",
             "}",
@@ -2409,6 +2593,7 @@ def _emit_odin(record, contract: dict, out: dict[str, str]) -> None:
             "    sp := u64(uintptr(&src[0])) if len(src) > 0 else u64(uintptr(&dummy[0]))",
             "    dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))",
             "    written: u64 = 0",
+            "    if c.memory_index != 0 do return 0, 22",
             "    st := host_rt_validate(selector, c.memory_index, sp, u64(len(src)), dp, u64(len(dst)), u64(uintptr(&written)))",
             "    return int(written), st",
             "}",
@@ -2421,6 +2606,7 @@ def _emit_odin(record, contract: dict, out: dict[str, str]) -> None:
             "    sp := u64(uintptr(&req[0])) if len(req) > 0 else u64(uintptr(&dummy[0]))",
             "    dp := u64(uintptr(&dst[0])) if len(dst) > 0 else u64(uintptr(&dummy[0]))",
             "    written: u64 = 0",
+            "    if c.memory_index != 0 do return 0, 22",
             f"    st := host_{m}(c.capability, c.memory_index, sp, u64(len(req)), dp, u64(len(dst)), u64(uintptr(&written)))",
             "    return int(written), st",
             "}",
@@ -2442,7 +2628,7 @@ def _emit_odin(record, contract: dict, out: dict[str, str]) -> None:
         "}",
         "",
         "client_encode_observation_wire :: proc(c: RobotClient, rec: ObservationRecord, type_id: u32, big_endian: bool, dst: []u8) -> (int, u32) {",
-        "    raw: [len(SAMPLE_FRAME)]u8",
+        f"    raw: [{wire_capacity(record)}]u8",
         "    n, ok := observation_encode(rec, raw[:])",
         "    if !ok do return 0, 22",
         "    return client_encode_wire(c, type_id, big_endian, raw[:n], dst)",
@@ -2650,6 +2836,9 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
         "}",
         "",
         "struct ObservationRecord {",
+        f"    private ubyte[{wire_capacity(record)}] wire;",
+        f"    private size_t[{len(offsets)}] positions;",
+        '    private size_t wireSize;',
     ]
     for r in offsets:
         fname = safe_field_name("d", r["name"])
@@ -2669,23 +2858,28 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
         "    }",
         "    @nogc nothrow static bool decode(scope const(ubyte)[] data, out ObservationRecord rec) {",
         "        rec = ObservationRecord.init;",
+        '        if (data.length > rec.wire.length) return false;',
+        '        rec.wire[0 .. data.length] = data[];',
+        '        rec.wireSize = data.length;',
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = safe_field_name("d", r["name"])
         idx = ", 1" if r["indexed"] else ""
-        d_mod.append(f"        if (!read_{r['name']}(data{idx}, rec.{fname})) return false;")
+        d_mod.append(f"        if (!read_{r['name']}(data{idx}, rec.{fname}, &rec.positions[{i}])) return false;")
     d_mod += [
         "        return true;",
         "    }",
         "    @nogc nothrow size_t encode(scope ubyte[] outBuf) const {",
-        "        if (outBuf.length < SAMPLE_FRAME.length) return 0;",
-        "        outBuf[0 .. SAMPLE_FRAME.length] = SAMPLE_FRAME[];",
+        "        auto frame = wireSize ? wire[0 .. wireSize] : SAMPLE_FRAME[];",
+        "        if (outBuf.length < frame.length) return 0;",
+        "        outBuf[0 .. frame.length] = frame;",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = safe_field_name("d", r["name"])
         ft = r["field_type"]
         fw = r["width"]
-        boff = r["byte_offset"]
+        boff = f"at{i}"
+        d_mod.append(f"        size_t at{i} = wireSize ? positions[{i}] : {r['byte_offset']};")
         be = r["big_endian"]
         if ft == "bool":
             d_mod.append(f"        outBuf[{boff}] = {fname} ? cast(ubyte)1 : cast(ubyte)0;")
@@ -2701,10 +2895,15 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
                 d_mod.append(f"            ulong rawB = cast(ulong){fname};")
             for k in range(fw):
                 sh = (fw - 1 - k) * 8 if be else k * 8
-                d_mod.append(f"            outBuf[{boff + k}] = cast(ubyte)((rawB >> {sh}) & 0xffUL);")
+                d_mod.append(f"            outBuf[{boff} + {k}] = cast(ubyte)((rawB >> {sh}) & 0xffUL);")
             d_mod.append("        }")
+            if record.mode in (1, 3):
+                cond = "frame.length != 32 && " if record.mode == 3 else ""
+                d_mod.append(f"        if ({cond}frame[1] == 0) foreach (k; 0 .. {fw // 2}) {{")
+                d_mod.append(f"            auto t = outBuf[{boff}+k]; outBuf[{boff}+k] = outBuf[{boff}+{fw-1}-k]; outBuf[{boff}+{fw-1}-k] = t;")
+                d_mod.append("        }")
     d_mod += [
-        "        return SAMPLE_FRAME.length;",
+        "        return frame.length;",
         "    }",
         "}",
         "",
@@ -2734,6 +2933,7 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
         "        const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;",
         "        ubyte* dp = dst.length ? dst.ptr : dummy.ptr;",
         "        ulong sel = cast(ulong)typeId | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0UL);",
+        "        if (memoryIndex != 0) return 22;",
         f"        return uwrosv2_d_plat_{ident}_encode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);",
         "    }",
         "    @nogc nothrow uint decodeWire(uint typeId, bool rmwBuffer, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {",
@@ -2741,6 +2941,7 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
         "        const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;",
         "        ubyte* dp = dst.length ? dst.ptr : dummy.ptr;",
         "        ulong sel = cast(ulong)typeId | (rmwBuffer ? RMW_BUFFER_FLAG : 0UL);",
+        "        if (memoryIndex != 0) return 22;",
         f"        return uwrosv2_d_plat_{ident}_decode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);",
         "    }",
     ]
@@ -2749,11 +2950,13 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
             "    @nogc nothrow uint rtCompute(ulong sel, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {",
             "        ubyte[1] dummy = [0]; written = 0;",
             "        const(ubyte)* sp = src.length ? src.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;",
+            "        if (memoryIndex != 0) return 22;",
             f"        return uwrosv2_d_plat_{ident}_rt_compute(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);",
             "    }",
             "    @nogc nothrow uint rtValidate(ulong sel, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {",
             "        ubyte[1] dummy = [0]; written = 0;",
             "        const(ubyte)* sp = src.length ? src.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;",
+            "        if (memoryIndex != 0) return 22;",
             f"        return uwrosv2_d_plat_{ident}_rt_validate(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);",
             "    }",
         ]
@@ -2767,6 +2970,7 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
             f"    @nogc nothrow uint {dm}(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {{",
             "        ubyte[1] dummy = [0]; written = 0;",
             "        const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;",
+            "        if (memoryIndex != 0) return 22;",
             f"        return uwrosv2_d_plat_{ident}_{cf}(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);",
             "    }",
         ]
@@ -2789,7 +2993,7 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
         "    }",
         "    @nogc nothrow uint encodeObservationWire(ref const ObservationRecord rec, uint typeId, bool bigEndian, scope ubyte[] dst, out ulong written) const {",
         "        written = 0;",
-        "        ubyte[SAMPLE_FRAME.length] raw;",
+        f"        ubyte[{wire_capacity(record)}] raw;",
         "        size_t n = rec.encode(raw[]);",
         "        if (n == 0) return 22u;",
         "        return encodeWire(typeId, bigEndian, raw[0 .. n], dst, written);",
@@ -2978,6 +3182,9 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
         "",
         "type",
         "  ObservationRecord* = object",
+        f"    wire: array[{wire_capacity(record)}, byte]",
+        f"    positions: array[{len(offsets)}, int]",
+        '    wireSize: int',
     ]
     for r in offsets:
         fname = safe_field_name("nim", r["name"])
@@ -3005,27 +3212,32 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
     nim += [
         "",
         "proc decodeObservation*(data: openArray[byte], recOut: var ObservationRecord): bool =",
+        '  if data.len > recOut.wire.len: return false',
+        '  recOut.wireSize = data.len',
+        '  for i in 0 ..< data.len: recOut.wire[i] = data[i]',
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = safe_field_name("nim", r["name"])
         idx = ", 1" if r["indexed"] else ""
         nim += [
             f"  var v_{r['name']}: {NIM_TYPE[r['field_type']]}",
-            f"  if not read_{r['name']}(data{idx}, v_{r['name']}): return false",
+            f"  if not read_{r['name']}(data{idx}, v_{r['name']}, addr recOut.positions[{i}]): return false",
             f"  recOut.{fname} = v_{r['name']}",
         ]
     nim += [
         "  return true",
         "",
         "proc encodeObservation*(rec: ObservationRecord, outBuf: var openArray[byte]): int =",
-        "  if outBuf.len < sampleFrame.len: return 0",
-        "  for i in 0 ..< sampleFrame.len: outBuf[i] = sampleFrame[i]",
+        "  let size = if rec.wireSize == 0: sampleFrame.len else: rec.wireSize",
+        "  if outBuf.len < size: return 0",
+        "  for i in 0 ..< size: outBuf[i] = if rec.wireSize == 0: sampleFrame[i] else: rec.wire[i]",
     ]
-    for r in offsets:
+    for i, r in enumerate(offsets):
         fname = safe_field_name("nim", r["name"])
         ft = r["field_type"]
         fw = r["width"]
-        boff = r["byte_offset"]
+        boff = f"at{i}"
+        nim.append(f"  let at{i} = if rec.wireSize == 0: {r['byte_offset']} else: rec.positions[{i}]")
         be = r["big_endian"]
         if ft == "bool":
             nim.append(f"  outBuf[{boff}] = if rec.{fname}: 1'u8 else: 0'u8")
@@ -3042,9 +3254,13 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
                 nim.append(f"  let u_{fname} = uint64(rec.{fname})")
             for k in range(fw):
                 sh = (fw - 1 - k) * 8 if be else k * 8
-                nim.append(f"  outBuf[{boff + k}] = uint8((u_{fname} shr {sh}) and 0xff'u64)")
+                nim.append(f"  outBuf[{boff} + {k}] = uint8((u_{fname} shr {sh}) and 0xff'u64)")
+            if record.mode in (1, 3):
+                cond = "size != 32 and " if record.mode == 3 else ""
+                nim.append(f"  if {cond}outBuf[1] == 0:")
+                nim.append(f"    for k in 0 ..< {fw//2}: swap(outBuf[{boff}+k], outBuf[{boff}+{fw-1}-k])")
     nim += [
-        "  return sampleFrame.len",
+        "  return size",
         "",
         "proc driverEncodeCommand*(sequence: uint64, payload: openArray[byte], outBuf: var openArray[byte]): int =",
         "  if outBuf.len < 8 or payload.len > outBuf.len - 8: return 0",
@@ -3073,6 +3289,7 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
         "  let sp = if src.len > 0: cast[uint64](unsafeAddr src[0]) else: cast[uint64](addr dummy[0])",
         "  let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])",
         "  let sel = uint64(typeId) or (if bigEndian: BigEndianCdrFlag else: 0'u64)",
+        "  if c.memoryIndex != 0: return 22",
         "  rawEncode(sel, c.memoryIndex, sp, uint64(src.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))",
         "",
         "proc decodeWire*(c: RobotClient, typeId: uint32, rmwBuffer: bool, src: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =",
@@ -3081,6 +3298,7 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
         "  let sp = if src.len > 0: cast[uint64](unsafeAddr src[0]) else: cast[uint64](addr dummy[0])",
         "  let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])",
         "  let sel = uint64(typeId) or (if rmwBuffer: RmwBufferFlag else: 0'u64)",
+        "  if c.memoryIndex != 0: return 22",
         "  rawDecode(sel, c.memoryIndex, sp, uint64(src.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))",
     ]
     if has_rt:
@@ -3091,6 +3309,7 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
             "  writtenOut = 0'u64",
             "  let sp = if src.len > 0: cast[uint64](unsafeAddr src[0]) else: cast[uint64](addr dummy[0])",
             "  let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])",
+            "  if c.memoryIndex != 0: return 22",
             "  rawRtCompute(selector, c.memoryIndex, sp, uint64(src.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))",
             "",
             "proc rtValidate*(c: RobotClient, selector: uint64, src: openArray[byte], dst: var openArray[byte], writtenOut: var uint64): uint32 =",
@@ -3098,6 +3317,7 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
             "  writtenOut = 0'u64",
             "  let sp = if src.len > 0: cast[uint64](unsafeAddr src[0]) else: cast[uint64](addr dummy[0])",
             "  let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])",
+            "  if c.memoryIndex != 0: return 22",
             "  rawRtValidate(selector, c.memoryIndex, sp, uint64(src.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))",
         ]
     for nm, rf in (
@@ -3113,6 +3333,7 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
             "  writtenOut = 0'u64",
             "  let sp = if req.len > 0: cast[uint64](unsafeAddr req[0]) else: cast[uint64](addr dummy[0])",
             "  let dp = if dst.len > 0: cast[uint64](addr dst[0]) else: cast[uint64](addr dummy[0])",
+            "  if c.memoryIndex != 0: return 22",
             f"  {rf}(c.capability, c.memoryIndex, sp, uint64(req.len), dp, uint64(dst.len), cast[uint64](addr writtenOut))",
         ]
     nim += [
@@ -3135,7 +3356,7 @@ def _emit_d_and_nim(record, contract: dict, out: dict[str, str]) -> None:
         "",
         "proc encodeObservationWire*(c: RobotClient, rec: ObservationRecord, typeId: uint32, bigEndian: bool, dst: var openArray[byte], writtenOut: var uint64): uint32 =",
         "  writtenOut = 0'u64",
-        "  var raw: array[sampleFrame.len, byte]",
+        f"  var raw: array[{wire_capacity(record)}, byte]",
         "  let n = encodeObservation(rec, raw)",
         "  if n <= 0: return 22'u32",
         "  c.encodeWire(typeId, bigEndian, raw[0 ..< n], dst, writtenOut)",
@@ -3156,8 +3377,37 @@ def _c_bridge_source(record, contract: dict) -> str:
     big = sample_observation_be_bytes(contract)
     ws = wire_sample_bytes(contract)
 
+    # The signed selector is the zero-based reading ordinal. -1 validates
+    # and re-encodes all readings. The replacement is a raw scalar bit pattern.
+    recode = [
+        "size_t wros_plat_recode_observation(const uint8_t *src, size_t n, uint8_t *dst, size_t cap, int32_t reading, uint64_t bits) {",
+        f"    uwrosv2_{ident}_observation_t rec;",
+        f"    if (!dst || cap < n || !uwrosv2_{ident}_observation_decode(src, n, &rec)) return 0;",
+        "    switch (reading) {",
+        "    case -1: break;",
+    ]
+    for i, r in enumerate(record.readings):
+        width = r.field.width * 8
+        recode.append(f"    case {i}: {{ /* {r.name} */")
+        if width < 64:
+            limit = 1 if r.field.type == "bool" else (1 << width) - 1
+            recode.append(f"        if (bits > {limit}ULL) return 0;")
+        recode += [
+            f"        uint{width}_t value = (uint{width}_t)bits;",
+            f"        memcpy(&rec.{r.name}, &value, sizeof value);",
+            "        break;",
+            "    }",
+        ]
+    recode += [
+        "    default: return 0;",
+        "    }",
+        f"    return uwrosv2_{ident}_observation_encode(&rec, dst, cap);",
+        "}",
+    ]
+
     lines = [
         f"#include <uwrosv2/{ident}/robot.h>",
+        *recode,
         "static const uint8_t wros_plat_sample[] = {",
         hex_c_array(sample),
         "};",
@@ -3356,9 +3606,53 @@ def _c_bridge_source(record, contract: dict) -> str:
     return "\n".join(lines)
 
 
+def _indexed_platform_bridge(contract: dict) -> dict[str, list[str]]:
+    """Expose every buffer import with integer offsets, independent of native pointer size."""
+    lines = {key: [] for key in ("c", "fortran", "ada", "pascal", "swift", "moonbit")}
+    ident = contract["ident"]
+    for op in contract["host_imports"]:
+        if op in ("version", "profile"):
+            continue
+        name = {contract["encode_fn"]: "encode", contract["decode_fn"]: "decode"}.get(op, op.replace(".", "_"))
+        symbol = f"wros_plat_{name}_at"
+        lines["c"] += [
+            f"uint32_t {symbol}(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,",
+            "    uint64_t output, uint64_t capacity, uint64_t written) {",
+            f"    return u2ros_{ident}_{name}(key, memory, req, size, output, capacity, written);",
+            "}",
+        ]
+        lines["fortran"] += [
+            f"    function {symbol}(key, mem, req, n, dst, cap, wr) result(st) bind(c)",
+            "      import c_int32_t, c_int64_t",
+            "      integer(c_int64_t), value :: key, req, n, dst, cap, wr",
+            "      integer(c_int32_t), value :: mem",
+            "      integer(c_int32_t) :: st",
+            "    end function",
+        ]
+        lines["pascal"] += [
+            f"function {symbol}(key: QWord; memory: LongWord; req, n, dst, capacity, written: QWord): LongWord; cdecl; external;",
+        ]
+        lines["ada"] += [
+            f"   function {symbol} (Key : Interfaces.Unsigned_64; Memory : Interfaces.Unsigned_32;",
+            "      Req, N, Dst, Capacity, Written : Interfaces.Unsigned_64) return Interfaces.Unsigned_32",
+            f'     with Import, Convention => C, External_Name => "{symbol}";',
+        ]
+        lines["swift"] += [
+            f'@_extern(c, "{symbol}")',
+            f"public func {symbol}(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,",
+            "    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32",
+        ]
+        lines["moonbit"] += [
+            f'pub extern "C" fn {symbol}(key : UInt64, memory : UInt, req : UInt64, n : UInt64, '
+            f'dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "{symbol}"',
+        ]
+    return lines
+
+
 def _emit_c_bridge_langs(record, contract: dict, out: dict[str, str]) -> None:
     p, ident = record.platform, record.ident
-    c_bridge = _c_bridge_source(record, contract)
+    at = _indexed_platform_bridge(contract)
+    c_bridge = _c_bridge_source(record, contract) + "\n" + "\n".join(at["c"]) + "\n"
     pm = parity_context(contract)
 
     # 1. Fortran
@@ -3512,6 +3806,7 @@ def _emit_c_bridge_langs(record, contract: dict, out: dict[str, str]) -> None:
         "      integer(c_int32_t) :: st",
         "    end function",
         *f_dom_iface,
+        *at["fortran"],
         "  end interface",
         "end module wros_platform_robot",
         "",
@@ -3524,7 +3819,9 @@ def _emit_c_bridge_langs(record, contract: dict, out: dict[str, str]) -> None:
         f"{{ WROS Pascal platform bridge for {p} ({contract['extension_module']}) }}",
         f"{{ Default version: {contract['default_version']}, profile: {contract['default_profile_id']} }}",
         f"{{ WireTypes={pm['wire_type_count']}, Profiles={pm['profile_count']}, Records={pm['official_record_count']}, Constants={pm['official_constant_count']}, Routes={pm['route_count']} (feedback={pm['feedback_route_count']}, command={pm['command_route_count']}), RtOps={pm['rt_op_count']}; C exports: wros_plat_agp_page_count, wros_plat_route_role, wros_plat_submit_command_seq, wros_plat_submit_feedback_seq, wros_plat_encode_observation_wire }}",
+        "function wros_plat_recode_observation(src: Pointer; n: SizeUInt; dst: Pointer; cap: SizeUInt; reading: LongInt; bits: QWord): SizeUInt; cdecl; external;",
         *emit_pascal_domain(contract),
+        *at["pascal"],
     ]
     out[f"include/u2rosv2/platform/{p}/pascal/wros_platform.inc"] = "\n".join(pas_inc) + "\n"
 
@@ -3564,6 +3861,9 @@ def _emit_c_bridge_langs(record, contract: dict, out: dict[str, str]) -> None:
         "with Interfaces;",
         "with Interfaces.C;",
         "package Wros_Robot is",
+        # Make unary minus visible for signed platform constants.
+        *(["   use type Interfaces.Integer_32;"] if any(
+            oc["kind"] != "str" and int(oc["value"]) < 0 for oc in pm["constants"]) else []),
         f'   Extension_Module        : constant String := "{contract["extension_module"]}";',
         f"   Default_Version         : constant Interfaces.Unsigned_32 := {contract['default_version']};",
         f"   Default_Profile_Id      : constant Interfaces.Unsigned_32 := {contract['default_profile_id']};",
@@ -3593,6 +3893,10 @@ def _emit_c_bridge_langs(record, contract: dict, out: dict[str, str]) -> None:
         '     with Import, Convention => C, External_Name => "wros_plat_version";',
         "   function Profile return Interfaces.Unsigned_32",
         '     with Import, Convention => C, External_Name => "wros_plat_profile";',
+        "   function Recode_Observation (Src : System.Address; N : Interfaces.C.size_t;",
+        "      Dst : System.Address; Cap : Interfaces.C.size_t; Reading : Interfaces.C.int;",
+        "      Bits : Interfaces.Unsigned_64) return Interfaces.C.size_t",
+        '     with Import, Convention => C, External_Name => "wros_plat_recode_observation";', 
         "   function Verify_Robot_Client return Interfaces.C.int",
         '     with Import, Convention => C, External_Name => "wros_plat_verify_robot";',
         "   function Verify_Agp return Interfaces.C.int",
@@ -3602,6 +3906,7 @@ def _emit_c_bridge_langs(record, contract: dict, out: dict[str, str]) -> None:
         "   function Agp_Page_Count (Total_Len : Interfaces.Unsigned_64; Page_Cap : Interfaces.Unsigned_32) return Interfaces.Unsigned_64",
         '     with Import, Convention => C, External_Name => "wros_plat_agp_page_count";',
         *emit_ada_domain(contract),
+        *at["ada"],
         "end Wros_Robot;",
         "",
     ]
@@ -3610,7 +3915,7 @@ def _emit_c_bridge_langs(record, contract: dict, out: dict[str, str]) -> None:
     # 4. Swift
     out[f"include/u2rosv2/platform/{p}/swift/wros_platform_c.c"] = c_bridge
     out[f"include/u2rosv2/platform/{p}/swift/Observation.swift"] = "\n".join([
-        '@_silgen_name("wros_pas_verify_sample")',
+        '@_extern(c, "wros_pas_verify_sample")',
         "public func wrosVerifyPlatformSample(_ truncateOne: Int32) -> Int32",
         "",
     ])
@@ -3622,17 +3927,20 @@ def _emit_c_bridge_langs(record, contract: dict, out: dict[str, str]) -> None:
     }
     sw_lines = [
         f"// Complete {p} RobotClient, ObservationRecord, Official Parity, and DriverEnvelope Swift bindings.",
-        '@_silgen_name("wros_plat_version")',
+        '@_extern(c, "wros_plat_version")',
         "public func wrosPlatformVersion() -> UInt32",
-        '@_silgen_name("wros_plat_profile")',
+        '@_extern(c, "wros_plat_profile")',
         "public func wrosPlatformProfile() -> UInt32",
-        '@_silgen_name("wros_plat_agp_page_count")',
+        '@_extern(c, "wros_plat_agp_page_count")',
         "public func wrosAgpPageCount(_ totalLen: UInt64, _ pageCap: UInt32) -> UInt64",
-        '@_silgen_name("wros_plat_verify_robot")',
+        '@_extern(c, "wros_plat_recode_observation")',
+        "public func wrosRecodeObservation(_ src: UnsafeRawPointer, _ size: UInt,",
+        "    _ dst: UnsafeMutableRawPointer, _ capacity: UInt, _ reading: Int32, _ bits: UInt64) -> UInt",
+        '@_extern(c, "wros_plat_verify_robot")',
         "public func wrosVerifyRobotClient() -> Int32",
-        '@_silgen_name("wros_plat_verify_agp")',
+        '@_extern(c, "wros_plat_verify_agp")',
         "public func wrosVerifyAgp() -> Int32",
-        '@_silgen_name("wros_plat_verify_parity")',
+        '@_extern(c, "wros_plat_verify_parity")',
         "public func wrosVerifyParity() -> Int32",
         "",
         f'public let wrosExtensionModule: StaticString = "{contract["extension_module"]}"',
@@ -3658,8 +3966,8 @@ def _emit_c_bridge_langs(record, contract: dict, out: dict[str, str]) -> None:
             sw_lines.append(f"public let {sn}: StaticString = {c_string_literal(oc['value'])}")
         else:
             sw_lines.append(f"public let {sn}: Int32 = {oc['value']}")
-    sw_lines += [*emit_swift_domain(contract), ""]
-    out[f"include/u2rosv2/platform/{p}/swift/Robot.swift"] = "\n".join(sw_lines).rstrip() + "\n"
+    sw_lines += [*emit_swift_domain(contract), *at["swift"], ""]
+    out[f"include/u2rosv2/platform/{p}/swift/Robot.swift"] = "\n".join(sw_lines)
 
     # 5. MoonBit (`wros_platform_imports.c` + `robot.mbt`)
     out[f"include/u2rosv2/platform/{p}/moonbit/wros_platform_imports.c"] = c_bridge
@@ -3765,6 +4073,7 @@ def _emit_c_bridge_langs(record, contract: dict, out: dict[str, str]) -> None:
         "}",
         "",
         *emit_moonbit_domain(contract),
+        *at["moonbit"],
     ]
     out[f"include/u2rosv2/platform/{p}/moonbit/robot.mbt"] = "\n".join(mbt)
 

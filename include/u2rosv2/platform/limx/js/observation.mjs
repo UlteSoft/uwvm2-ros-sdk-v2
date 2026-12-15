@@ -10,7 +10,7 @@ const fields = [
     ["str", 1, 0], // desc
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 0, fields, reqs, positions); }
 
 /** Read estimate_height from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_estimate_height(data) {

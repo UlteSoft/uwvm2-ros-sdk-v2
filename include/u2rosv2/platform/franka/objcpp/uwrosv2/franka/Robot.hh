@@ -88,21 +88,25 @@
 
 @interface UWRFrankaModeRecoveryClientCpp : UWRObject
 + (uint32_t)recoverAndSetCollisionDefault:(uint64_t)capability;
++ (uint32_t)recoverAndSetCollision:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRFrankaArmMotionClientCpp : UWRObject
 + (uint32_t)sendRtJointCommandDefault:(uint64_t)capability;
++ (uint32_t)sendRtJointCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRFrankaGripperClientCpp : UWRObject
 + (uint32_t)executeGraspActionDefault:(uint64_t)capability;
++ (uint32_t)executeGraspAction:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRFrankaModelTelemetryClientCpp : UWRObject
 + (uint32_t)decodeRobotStateAndElbowDefault:(uint64_t)capability;
++ (uint32_t)decodeRobotStateAndElbow:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -122,6 +126,20 @@
     uwrosv2::franka::FrankaModeCmd cmd = uwrosv2::franka::FrankaModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.recover_and_set_collision(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)recoverAndSetCollision:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::franka::RobotClient c(0u, capability);
+    uwrosv2::franka::FrankaModeCmd cmd = uwrosv2::franka::FrankaModeCmd::sample();
+    cmd.robot_mode_req = f5[0];
+    cmd.controller_mode = f5[1];
+    cmd.error_recovery_flag = f5[2];
+    cmd.rt_enforce_flag = f5[3];
+    cmd.collision_torque_mnm = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::franka::FrankaModeCmd s = uwrosv2::franka::FrankaModeCmd::sample();
@@ -143,6 +161,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_rt_joint_command(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendRtJointCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::franka::RobotClient c(0u, capability);
+    uwrosv2::franka::FrankaJointMotionCmd cmd = uwrosv2::franka::FrankaJointMotionCmd::sample();
+    cmd.motion_type_code = f5[0];
+    cmd.joint_index = f5[1];
+    cmd.pos_q_mrad = f5[2];
+    cmd.vel_dq_mrad_s = f5[3];
+    cmd.torque_tau_mnm = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::franka::FrankaJointMotionCmd s = uwrosv2::franka::FrankaJointMotionCmd::sample();
     uwrosv2::franka::FrankaJointMotionCmd d;
@@ -163,6 +195,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.execute_grasp_action(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)executeGraspAction:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::franka::RobotClient c(0u, capability);
+    uwrosv2::franka::FrankaGripperGraspCmd cmd = uwrosv2::franka::FrankaGripperGraspCmd::sample();
+    cmd.gripper_op_code = f5[0];
+    cmd.target_width_um = f5[1];
+    cmd.speed_um_s = f5[2];
+    cmd.grasp_force_mn = f5[3];
+    cmd.eps_outer_um = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::franka::FrankaGripperGraspCmd s = uwrosv2::franka::FrankaGripperGraspCmd::sample();
     uwrosv2::franka::FrankaGripperGraspCmd d;
@@ -182,6 +228,20 @@
     uwrosv2::franka::FrankaModelTelemetry cmd = uwrosv2::franka::FrankaModelTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_robot_state_and_elbow(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeRobotStateAndElbow:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::franka::RobotClient c(0u, capability);
+    uwrosv2::franka::FrankaModelTelemetry cmd = uwrosv2::franka::FrankaModelTelemetry::sample();
+    cmd.robot_mode_state = f5[0];
+    cmd.control_rate_pct = f5[1];
+    cmd.meas_q_mrad = f5[2];
+    cmd.ext_tau_mnm = f5[3];
+    cmd.contact_flag_mask = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::franka::FrankaModelTelemetry s = uwrosv2::franka::FrankaModelTelemetry::sample();

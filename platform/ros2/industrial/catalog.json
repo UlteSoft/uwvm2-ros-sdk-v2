@@ -1,0 +1,245 @@
+{
+  "releases": {
+    "khi-ros2@1.0.0": {
+      "endpoints": [
+        {
+          "name": "/khi_controller0/khi_publisher/actual_current",
+          "role": "read",
+          "type": "khi_msgs/msg/ActualCurrent"
+        },
+        {
+          "name": "/khi_controller0/khi_publisher/error_info",
+          "role": "read",
+          "type": "khi_msgs/msg/ErrorInfo"
+        }
+      ],
+      "records": {
+        "builtin_interfaces/msg/Time": {
+          "fields": [
+            [
+              "sec",
+              "int32",
+              0,
+              null
+            ],
+            [
+              "nanosec",
+              "uint32",
+              0,
+              null
+            ]
+          ]
+        },
+        "khi_msgs/msg/ActualCurrent": {
+          "fields": [
+            [
+              "actual_current",
+              "float32",
+              -1,
+              null
+            ]
+          ],
+          "source": "khi_msgs/msg/ActualCurrent.msg",
+          "source_sha256": "0fe9541f9e8d573e660971658e0f2cebe77d36812c38e58a15c5d640d9362730"
+        },
+        "khi_msgs/msg/ErrorInfo": {
+          "fields": [
+            [
+              "time",
+              "string",
+              0,
+              null
+            ],
+            [
+              "stamp",
+              "builtin_interfaces/msg/Time",
+              0,
+              null
+            ],
+            [
+              "error_codes",
+              "int32",
+              -1,
+              null
+            ],
+            [
+              "error_msgs",
+              "string",
+              -1,
+              null
+            ]
+          ],
+          "source": "khi_msgs/msg/ErrorInfo.msg",
+          "source_sha256": "bc7f3bd748508553b27d948b9eb6465cca17f8b9facc3c641881e69da9af8d64"
+        }
+      },
+      "repo": "Kawasaki-Robotics/khi_ros2",
+      "revision": "32a34658cd80343bfe7b7fb82cabce3bfd2b4381",
+      "ros": 2,
+      "services": {},
+      "source": "khi_hardware/src/khi_publisher.cpp",
+      "source_sha256": "d76bf79b0b5eb322d856b46b6feac81a57c74b3ddea53c6e308871ec7aba33fd",
+      "version": "1.0.0"
+    },
+    "melfa-ros2@1.0.0": {
+      "endpoints": [
+        {
+          "name": "/gpio_controller/io_control_mode",
+          "role": "read",
+          "type": "melfa_msgs/msg/ControlMode"
+        },
+        {
+          "name": "/gpio_controller/controller_type",
+          "role": "read",
+          "type": "melfa_msgs/msg/ControllerType"
+        },
+        {
+          "name": "/gpio_controller/hand_io_state",
+          "role": "read",
+          "type": "melfa_msgs/msg/GpioState"
+        },
+        {
+          "name": "/gpio_controller/io_unit_state",
+          "role": "read",
+          "type": "melfa_msgs/msg/GpioState"
+        },
+        {
+          "name": "/gpio_controller/misc1_io_state",
+          "role": "read",
+          "type": "melfa_msgs/msg/GpioState"
+        },
+        {
+          "name": "/gpio_controller/misc2_io_state",
+          "role": "read",
+          "type": "melfa_msgs/msg/GpioState"
+        },
+        {
+          "name": "/gpio_controller/misc3_io_state",
+          "role": "read",
+          "type": "melfa_msgs/msg/GpioState"
+        },
+        {
+          "name": "/gpio_controller/plc_link_io_state",
+          "role": "read",
+          "type": "melfa_msgs/msg/GpioState"
+        },
+        {
+          "name": "/gpio_controller/safety_io_state",
+          "role": "read",
+          "type": "melfa_msgs/msg/GpioState"
+        }
+      ],
+      "records": {
+        "melfa_msgs/msg/ControlMode": {
+          "fields": [
+            [
+              "hand_io_interface",
+              "bool",
+              0,
+              null
+            ],
+            [
+              "plc_link_io_interface",
+              "bool",
+              0,
+              null
+            ],
+            [
+              "safety_io_interface",
+              "bool",
+              0,
+              null
+            ],
+            [
+              "io_unit_interface",
+              "bool",
+              0,
+              null
+            ],
+            [
+              "misc1_io_interface",
+              "bool",
+              0,
+              null
+            ],
+            [
+              "misc2_io_interface",
+              "bool",
+              0,
+              null
+            ],
+            [
+              "misc3_io_interface",
+              "bool",
+              0,
+              null
+            ]
+          ],
+          "source": "melfa_msgs/msg/ControlMode.msg",
+          "source_sha256": "1c2e9e9a385b4512a22226d547732a1b0294a0fed3264acad172e2167030cdbe"
+        },
+        "melfa_msgs/msg/ControllerType": {
+          "fields": [
+            [
+              "controller_type",
+              "string",
+              0,
+              null
+            ]
+          ],
+          "source": "melfa_msgs/msg/ControllerType.msg",
+          "source_sha256": "cdd0b0d6cce0565bc2bc525ce5fc55422a3eba58bd7219a04465c632e0b17601"
+        },
+        "melfa_msgs/msg/GpioState": {
+          "fields": [
+            [
+              "interface_name",
+              "string",
+              0,
+              null
+            ],
+            [
+              "bitid",
+              "uint16",
+              0,
+              null
+            ],
+            [
+              "bitmask",
+              "uint16",
+              0,
+              null
+            ],
+            [
+              "bit_send_type",
+              "string",
+              0,
+              null
+            ],
+            [
+              "input_data",
+              "uint16",
+              0,
+              null
+            ],
+            [
+              "output_data",
+              "uint16",
+              0,
+              null
+            ]
+          ],
+          "source": "melfa_msgs/msg/GpioState.msg",
+          "source_sha256": "112b120bacbf15879844dc25f72681540b78cc8012f328029f10423eba8b2a47"
+        }
+      },
+      "repo": "MitsubishiElectric/melfa_ros2_driver",
+      "revision": "72a0430e2190f4e7ef243e4bc91ca0afbd01ced6",
+      "ros": 2,
+      "services": {},
+      "source": "melfa_io_controllers/src/melfa_io_controllers.cpp",
+      "source_sha256": "37e0942f3a9e0e388846986167e267514121e3a9d35ebb7d820bad9fe202ff93",
+      "version": "1.0.0"
+    }
+  }
+}

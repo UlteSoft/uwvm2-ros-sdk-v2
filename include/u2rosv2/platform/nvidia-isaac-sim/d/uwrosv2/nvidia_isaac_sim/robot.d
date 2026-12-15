@@ -125,6 +125,9 @@ extern(C) @nogc nothrow {
 }
 
 struct ObservationRecord {
+    private ubyte[15] wire;
+    private size_t[2] positions;
+    private size_t wireSize;
     int clock_sec;
     uint clock_nanosec;
     @nogc nothrow static ObservationRecord sample() {
@@ -135,28 +138,40 @@ struct ObservationRecord {
     }
     @nogc nothrow static bool decode(scope const(ubyte)[] data, out ObservationRecord rec) {
         rec = ObservationRecord.init;
-        if (!read_clock_sec(data, rec.clock_sec)) return false;
-        if (!read_clock_nanosec(data, rec.clock_nanosec)) return false;
+        if (data.length > rec.wire.length) return false;
+        rec.wire[0 .. data.length] = data[];
+        rec.wireSize = data.length;
+        if (!read_clock_sec(data, rec.clock_sec, &rec.positions[0])) return false;
+        if (!read_clock_nanosec(data, rec.clock_nanosec, &rec.positions[1])) return false;
         return true;
     }
     @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
-        if (outBuf.length < SAMPLE_FRAME.length) return 0;
-        outBuf[0 .. SAMPLE_FRAME.length] = SAMPLE_FRAME[];
+        auto frame = wireSize ? wire[0 .. wireSize] : SAMPLE_FRAME[];
+        if (outBuf.length < frame.length) return 0;
+        outBuf[0 .. frame.length] = frame;
+        size_t at0 = wireSize ? positions[0] : 4;
         {
             ulong rawB = cast(ulong)clock_sec;
-            outBuf[4] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[5] = cast(ubyte)((rawB >> 8) & 0xffUL);
-            outBuf[6] = cast(ubyte)((rawB >> 16) & 0xffUL);
-            outBuf[7] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[at0 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at0 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at0 + 2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[at0 + 3] = cast(ubyte)((rawB >> 24) & 0xffUL);
         }
+        if (frame[1] == 0) foreach (k; 0 .. 2) {
+            auto t = outBuf[at0+k]; outBuf[at0+k] = outBuf[at0+3-k]; outBuf[at0+3-k] = t;
+        }
+        size_t at1 = wireSize ? positions[1] : 8;
         {
             ulong rawB = cast(ulong)clock_nanosec;
-            outBuf[8] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[9] = cast(ubyte)((rawB >> 8) & 0xffUL);
-            outBuf[10] = cast(ubyte)((rawB >> 16) & 0xffUL);
-            outBuf[11] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[at1 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at1 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at1 + 2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[at1 + 3] = cast(ubyte)((rawB >> 24) & 0xffUL);
         }
-        return SAMPLE_FRAME.length;
+        if (frame[1] == 0) foreach (k; 0 .. 2) {
+            auto t = outBuf[at1+k]; outBuf[at1+k] = outBuf[at1+3-k]; outBuf[at1+3-k] = t;
+        }
+        return frame.length;
     }
 }
 
@@ -186,6 +201,7 @@ struct RobotClient {
         const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
         ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
         ulong sel = cast(ulong)typeId | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0UL);
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_nvidia_isaac_sim_encode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint decodeWire(uint typeId, bool rmwBuffer, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {
@@ -193,26 +209,31 @@ struct RobotClient {
         const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
         ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
         ulong sel = cast(ulong)typeId | (rmwBuffer ? RMW_BUFFER_FLAG : 0UL);
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_nvidia_isaac_sim_decode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint feedbackSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_nvidia_isaac_sim_feedback_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint feedbackTake(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_nvidia_isaac_sim_feedback_take(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint commandSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_nvidia_isaac_sim_command_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint commandResult(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_nvidia_isaac_sim_command_result(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint submitCommandSeq(ulong seq, scope const(ubyte)[] payload, scope ubyte[] dst, out ulong written) const {
@@ -233,7 +254,7 @@ struct RobotClient {
     }
     @nogc nothrow uint encodeObservationWire(ref const ObservationRecord rec, uint typeId, bool bigEndian, scope ubyte[] dst, out ulong written) const {
         written = 0;
-        ubyte[SAMPLE_FRAME.length] raw;
+        ubyte[15] raw;
         size_t n = rec.encode(raw[]);
         if (n == 0) return 22u;
         return encodeWire(typeId, bigEndian, raw[0 .. n], dst, written);

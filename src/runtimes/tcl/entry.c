@@ -4,6 +4,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#ifdef WROS_ROBOT_STATE
+#include "../../../platform/robot_state/projection.c"
+#include "../../../platform/robot_state/session.c"
+#include "../../../include/u2rosv2/platform/robot_state/tcl/guest.c"
+#endif
 extern int wrtcl_mount(const char **entry);
 #ifdef TCL_THREADS
 extern int Thread_Init(Tcl_Interp *interp);
@@ -16,6 +21,9 @@ static int initialize(Tcl_Interp *interp)
         fprintf(stderr, "Tcl initialization failed: %s\n", Tcl_GetStringResult(interp));
         exit(EXIT_FAILURE);
     }
+#ifdef WROS_ROBOT_STATE
+    if (Wrosguest_Init(interp) != TCL_OK) return TCL_ERROR;
+#endif
     return TCL_OK;
 }
 

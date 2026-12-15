@@ -42,7 +42,7 @@ def verify_sources():
     return digest(index)
 
 
-def build(sdk, profile, work, header, jobs):
+def build(sdk, profile, work, header, jobs, *, robot_state=False):
     tools, receipt = prepare(sdk, language="c", profile=profile)
     native_eh = profile.exceptions == "eh"
     cc, producer = make_command(tools, [receipt], profile, "c", ["-c"], verify=True, sjlj=native_eh)
@@ -56,6 +56,8 @@ def build(sdk, profile, work, header, jobs):
              f"-ffile-prefix-map={ROOT}=/wros/sdk", f"-ffile-prefix-map={work}=/wros/mruby"]
     if not native_eh:
         flags.append("-DMRB_WROS_STATUS_UNWIND")
+    if robot_state:
+        flags.append("-DWROS_ROBOT_STATE")
     sources = sorted((UPSTREAM / "src").glob("*.c"))
     for name in stdlib.GEMS:
         sources.extend(sorted((UPSTREAM / "mrbgems" / name / "src").glob("*.c")))
@@ -119,6 +121,10 @@ def build(sdk, profile, work, header, jobs):
     if layouts != [(profile.address_bits, profile.adm_bits, profile.mte, 16)] or "_start" not in exports:
         raise ValueError(f"mruby guest memory or WASIp1 command ABI differs: {layouts}")
     allowed = {("env", "memory"), ("wasi", "thread-spawn")} if profile.threads else set()
+    if robot_state:
+        import runpy
+        contract = HERE.parents[2] / "platform/robot_state/runtime_imports.py"
+        allowed.update(runpy.run_path(str(contract))["session_imports"](imports))
     if any(row["module"] != "wasi_snapshot_preview1" and (row["module"], row["name"]) not in allowed
            for row in imports):
         raise ValueError("unexpected non-WASIp1 interpreter import")
@@ -175,7 +181,11 @@ def main():
     p.add_argument("--target", choices=CFAMILY_TARGETS)
     for key in ("eh", "threads", "mte"):
         p.add_argument("--" + key, action=argparse.BooleanOptionalAction)
+    p.add_argument("--robot-state", action="store_true",
+                   help="link the read-only Guest session with its seven ROS imports")
     args = p.parse_args()
+    if args.robot_state and not args.single:
+        p.error("--robot-state requires a separate --single output")
     if args.jobs < 1 or (args.output and any(x is not None for x in (args.target, args.eh, args.threads, args.mte))):
         p.error("use a positive --jobs value and use profile switches with --single")
     work = args.work.resolve()
@@ -190,7 +200,7 @@ def main():
             target.mkdir()
             profile = Profile.for_target(args.target or CFAMILY_DEFAULT, threads=bool(args.threads),
                                          exceptions="noeh" if args.eh is False else "eh", mte=args.mte)
-            guest, record = build(sdk, profile, target, header, args.jobs)
+            guest, record = build(sdk, profile, target, header, args.jobs, robot_state=args.robot_state)
             args.single.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryDirectory(dir=args.single.parent, prefix=".wrruby-") as directory:
                 image = Path(directory) / "mruby.wasm"

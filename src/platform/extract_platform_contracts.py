@@ -19,9 +19,9 @@ from all_languages_platform import UNITREE_BMS_SPEC  # noqa: E402
 from official_domain_specs import PLATFORM_DOMAIN_SPECS  # noqa: E402
 
 SDK_ROOT = HERE.parents[1]
-UWVM_ROS_ROOT = Path("/home/macromodel/Documents/src/uwvm2-ros")
+UWVM_ROS_ROOT = SDK_ROOT.parent / "uwvm2-ros"
 SCENE_DIR = UWVM_ROS_ROOT / "src/uwvm2/imported/ros/scene"
-DEPLOYER_REMAINING = Path("/home/macromodel/Documents/src/wros-deployer/src/remaining_routes.rs")
+DEPLOYER_REMAINING = SDK_ROOT.parent / "wros-deployer/src/remaining_routes.rs"
 IN_CGROUP = UWVM_ROS_ROOT / "tools/ros_scene/in_existing_cgroup.py"
 SCRATCH_ROOT = SDK_ROOT / ".tmp/wros_verify/scratch_extract"
 
@@ -240,6 +240,9 @@ static EndpointSummary collect_endpoints(pe::platform_id pid) {
                     ++es.motion;
                     if (mot.size() < 5) mot.push_back(&e);
                 } else {
+                    // Keep the existing example indices stable when Orbit sorts before Spot.
+                    if (pid == pe::platform_id::boston_dynamics &&
+                        e.version == pe::find_boston_dynamics_profile("orbit-api@1.0.0")->id) continue;
                     if (cmd.size() < 5) cmd.push_back(&e);
                 }
             }
@@ -264,7 +267,10 @@ static EndpointSummary collect_endpoints(pe::platform_id pid) {
     else if (pid == pe::platform_id::hello_robot) add(s::agibot::hello_robot_endpoints);
     else if (pid == pe::platform_id::kinova) add(s::agibot::kinova_endpoints);
     else if (pid == pe::platform_id::kuka) add(s::agibot::kuka_endpoints);
-    else add(s::agibot::remaining_endpoints);
+    else {
+        add(s::agibot::remaining_endpoints);
+        if (pid == pe::platform_id::ros2) add(s::agibot::industrial_endpoints);
+    }
     return es;
 }
 
@@ -272,6 +278,9 @@ int main() {
     std::puts("[");
     for (std::size_t idx = 0; idx < pe::all_platforms.size(); ++idx) {
         std::string p(pe::all_platforms[idx]);
+        // The read-only state extension has no command ABI or default model.
+        // Its model-specific SDK is emitted by platform/robot_state/registry.py.
+        if (p == "robot_state") continue;
         std::string child = "uwvm_ros_v2.platform_extension." + p + ".v1";
         bool has_profile = (p != "agibot");
         bool has_rt = (p == "franka");
@@ -306,7 +315,8 @@ int main() {
                 profiles.push_back({std::string(pr.name), pr.id, pr.version, pr.ros});
                 if (pr.id == expected_profile) expected_version = pr.version;
             }
-            for (auto pid_u : s::boston_dynamics::proto_ids) type_ids.push_back(pid_u);
+            for (auto const& table : s::boston_dynamics::proto_tables)
+                for (auto id : table.ids) type_ids.push_back(id);
             type_id = s::boston_dynamics::proto_ids[0];
             auto sc = s::boston_dynamics::proto_schemas[0];
             if (sc.count > 0) {
@@ -739,8 +749,15 @@ def _estimate_catalog_min_bytes(records_map: dict, rec_name: str, ros_mode: int,
     return total
 
 
-def extract_official_api(plat: str, wire_types: list[dict], obs_entry: dict, routes_summary: dict, rt_ops: list[dict]) -> dict:
-    """Extract 100% official record, constant, fingerprint, RT, and native API metadata for `plat`."""
+def extract_official_api(
+    plat: str, wire_types: list[dict], obs_entry: dict, routes_summary: dict, rt_ops: list[dict],
+    *, inventory: list[dict] | None = None,
+) -> dict:
+    """Extract record and API metadata, optionally retaining the unabridged name inventory.
+
+    The 64 embedded lookup names are a compact subset. Aggregated catalog
+    counts can include messages or aliases. Neither is proof of callability.
+    """
     pdir = SDK_ROOT / "platform" / plat
     records: list[dict] = []
     constants: list[dict] = []
@@ -1234,8 +1251,16 @@ def extract_official_api(plat: str, wire_types: list[dict], obs_entry: dict, rou
         if clean_nm not in seen_nm_norm:
             seen_nm_norm.add(clean_nm)
             merged_native_methods.append(clean_nm)
-            if len(merged_native_methods) >= 64:
+            if len(merged_native_methods) >= 64 and inventory is None:
                 break
+    if inventory is not None:
+        extracted = {str(n).strip() for n in extracted_native_methods}
+        declared = {str(n).strip() for n in domain_spec.get("native_methods", [])}
+        inventory.extend(
+            dict(name=n, extracted=n in extracted, domain_spec=n in declared, embedded=i < 64)
+            for i, n in enumerate(merged_native_methods)
+        )
+        merged_native_methods = merged_native_methods[:64]
     assert len(merged_native_methods) >= 16, (plat, len(merged_native_methods), merged_native_methods)
     native_method_count = max(native_method_count, len(merged_native_methods))
     if not native_groups and domain_spec.get("native_groups"):
@@ -1305,6 +1330,9 @@ def main() -> int:
 
     observations = json.loads((HERE / "observations.json").read_bytes())
     observations["unitree"] = UNITREE_BMS_SPEC
+    industrial_dir = SDK_ROOT / "platform/ros2/industrial"
+    industrial = json.loads((industrial_dir / "catalog.json").read_bytes())["releases"]
+    industrial_routes = json.loads((industrial_dir / "routes.json").read_bytes())
     rem_routes = parse_remaining_routes()
     franka_rt_ops = parse_franka_rt_operations()
 
@@ -1313,6 +1341,9 @@ def main() -> int:
         plat = row["platform"]
         ident = plat.replace("-", "_")
         type_names, route_meta = resolve_catalog_names(plat)
+        if plat == "ros2":
+            for item in industrial_routes.values():
+                route_meta[item["sha256"]] = item
 
         wire_types = []
         if plat in REMAINING_TYPE_TABLES:
@@ -1339,6 +1370,11 @@ def main() -> int:
                     "name": tname,
                 })
 
+        if plat == "ros2":
+            for name in sorted({e["type"] for e in industrial_routes.values()}):
+                tid = fnv1a_32(name)
+                wire_types.append({"id": tid, "id_hex": f"0x{tid:08x}", "hash_id": tid,
+                                   "hash_hex": f"0x{tid:08x}", "name": name})
         sample_tid = row["wire_sample"]["type_id"]
         sample_tname = type_names.get(sample_tid)
         if not sample_tname and wire_types:
@@ -1436,6 +1472,15 @@ def main() -> int:
             plat, wire_types, observation_entry, row["routes_summary"],
             franka_rt_ops if plat == "franka" else [],
         )
+        if plat == "ros2":
+            for release in industrial.values():
+                records = release["records"]
+                for item in official_api["records"]:
+                    if item["name"] in records and "source_sha256" in records[item["name"]]:
+                        schema = records[item["name"]]
+                        item["fields"] = len(schema["fields"])
+                        item["min_bytes"] = _estimate_catalog_min_bytes(records, item["name"], 2)
+                        item["hash"] = schema["source_sha256"]
         observation_entry.pop("raw_constants", None)
 
         platforms[plat] = {

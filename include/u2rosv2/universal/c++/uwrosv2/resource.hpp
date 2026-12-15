@@ -45,6 +45,10 @@ uint32_t uwrosv2_raw_resource_close(uint64_t cap, uint32_t memory, uint64_t requ
 
 } // namespace raw
 
+UWROSV2_CPP_NODISCARD inline uint32_t close_record_at(capability_handle cap, memory_record r) UWROSV2_CPP_NOEXCEPT {
+    return raw::uwrosv2_raw_resource_close(cap.id, r.memory, r.request, r.size, r.output, r.capacity, r.length_output);
+}
+
 /** Invoke resource.close with an encoded request and caller-owned result storage in guest memory zero. */
 UWROSV2_CPP_NODISCARD inline transfer close_record(capability_handle cap, input request, output reply) UWROSV2_CPP_NOEXCEPT {
     uint8_t length[8] = {0};

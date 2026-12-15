@@ -11,7 +11,7 @@ def _valid_utf8(raw, forbid_nul):
         return True
     except UnicodeDecodeError:
         return False
-def _project_core(data, fmt, reqs):
+def _project_core(data, fmt, reqs, positions=None):
     if not isinstance(data, (bytes, bytearray, memoryview)) or not reqs: return None
     n_reqs = len(reqs)
     for rq in reqs:
@@ -71,6 +71,7 @@ def _project_core(data, fmt, reqs):
             if rq[0] == j and rq[1] < count:
                 if out[q] is None: matched += 1
                 pos = base + rq[1] * fw
+                if positions is not None: positions[q] = (prefix + pos, big)
                 st = rq[3] if big else rq[2]
                 if st is not None:
                     v = st.unpack_from(body, pos)[0]
@@ -84,8 +85,8 @@ def _project_core(data, fmt, reqs):
 def project_bytes(data, fmt, wanted, index):
     res = _project_core(data, fmt, ((wanted, index, None, None, False),))
     return None if res is None else res[0]
-def project_batch_raw(data, fmt, reqs):
-    return _project_core(data, fmt, reqs)
+def project_batch_raw(data, fmt, reqs, positions=None):
+    return _project_core(data, fmt, reqs, positions)
 SAMPLE_FRAME = bytes([0, 1, 0, 0, 3, 4, 0, 0, 6, 0, 0, 0, 102, 114, 97, 109, 101, 0, 0, 0, 254, 255, 255, 255, 255, 255, 255, 255, 232, 3, 0, 0])
 def encode_sample(): return SAMPLE_FRAME
 _S_number_LE = struct.Struct('<I')

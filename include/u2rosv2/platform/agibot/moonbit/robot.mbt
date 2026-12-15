@@ -582,6 +582,13 @@ pub fn AimdkLifecycleClient::transition_mc_action(self : AimdkLifecycleClient, c
     }
   }
 }
+pub fn AimdkLifecycleClient::transition_mc_action_submit(self : AimdkLifecycleClient, cmd : AimdkLifecycleCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.transition_mc_action(cmd) {
+    None => (22, [])
+    Some(req) => transport("agibot.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct AimdkWholeBodyMotionClient {
   mut next_seq : UInt64
@@ -595,6 +602,13 @@ pub fn AimdkWholeBodyMotionClient::publish_whole_body_joints(self : AimdkWholeBo
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn AimdkWholeBodyMotionClient::publish_whole_body_joints_submit(self : AimdkWholeBodyMotionClient, cmd : AimdkWholeBodyJointCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.publish_whole_body_joints(cmd) {
+    None => (22, [])
+    Some(req) => transport("agibot.command.submit", capability, memory_index, req)
   }
 }
 
@@ -612,6 +626,13 @@ pub fn AimdkDexHandEffectorClient::set_dex_hand_grasp(self : AimdkDexHandEffecto
     }
   }
 }
+pub fn AimdkDexHandEffectorClient::set_dex_hand_grasp_submit(self : AimdkDexHandEffectorClient, cmd : AimdkDexHandCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.set_dex_hand_grasp(cmd) {
+    None => (22, [])
+    Some(req) => transport("agibot.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct AimdkSystemTelemetryClient {
   mut next_seq : UInt64
@@ -625,6 +646,13 @@ pub fn AimdkSystemTelemetryClient::decode_system_telemetry(self : AimdkSystemTel
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn AimdkSystemTelemetryClient::decode_system_telemetry_submit(self : AimdkSystemTelemetryClient, cmd : AimdkSystemTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_system_telemetry(cmd) {
+    None => (22, [])
+    Some(req) => transport("agibot.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -748,3 +776,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

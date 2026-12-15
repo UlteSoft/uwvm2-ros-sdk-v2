@@ -96,21 +96,25 @@
 
 @interface UWRWasiCapabilityGrantClient : UWRObject
 + (uint32_t)verifyPreopenFdStatDefault:(uint64_t)capability;
++ (uint32_t)verifyPreopenFdStat:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRWasiDescriptorIoClient : UWRObject
 + (uint32_t)executeBoundedFdIoDefault:(uint64_t)capability;
++ (uint32_t)executeBoundedFdIo:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRWasiClockPollClient : UWRObject
 + (uint32_t)sampleClockAndPollDefault:(uint64_t)capability;
++ (uint32_t)sampleClockAndPoll:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRWasiFdStatTelemetryClient : UWRObject
 + (uint32_t)decodeFdStatStructDefault:(uint64_t)capability;
++ (uint32_t)decodeFdStatStruct:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -134,6 +138,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_wasi_wasi_capability_grant_client_verify_preopen_fd_stat(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)verifyPreopenFdStat:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_wasi_client_t c = uwrosv2_wasi_client_init(0u, capability);
+    uwrosv2_wasi_wasi_capability_grant_client_t sub = uwrosv2_wasi_wasi_capability_grant_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_wasi_wasi_rights_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_wasi_wasi_capability_grant_client_verify_preopen_fd_stat(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_wasi_wasi_rights_mode_cmd_t s = uwrosv2_wasi_wasi_rights_mode_cmd_sample(); uwrosv2_wasi_wasi_rights_mode_cmd_t d;
     uint8_t w[24];
@@ -152,6 +165,15 @@
     uwrosv2_wasi_wasi_fd_read_write_cmd_t rec = uwrosv2_wasi_wasi_fd_read_write_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_wasi_wasi_descriptor_io_client_execute_bounded_fd_io(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)executeBoundedFdIo:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_wasi_client_t c = uwrosv2_wasi_client_init(0u, capability);
+    uwrosv2_wasi_wasi_descriptor_io_client_t sub = uwrosv2_wasi_wasi_descriptor_io_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_wasi_wasi_fd_read_write_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_wasi_wasi_descriptor_io_client_execute_bounded_fd_io(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_wasi_wasi_fd_read_write_cmd_t s = uwrosv2_wasi_wasi_fd_read_write_cmd_sample(); uwrosv2_wasi_wasi_fd_read_write_cmd_t d;
@@ -172,6 +194,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_wasi_wasi_clock_poll_client_sample_clock_and_poll(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)sampleClockAndPoll:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_wasi_client_t c = uwrosv2_wasi_client_init(0u, capability);
+    uwrosv2_wasi_wasi_clock_poll_client_t sub = uwrosv2_wasi_wasi_clock_poll_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_wasi_wasi_clock_poll_sub_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_wasi_wasi_clock_poll_client_sample_clock_and_poll(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_wasi_wasi_clock_poll_sub_cmd_t s = uwrosv2_wasi_wasi_clock_poll_sub_cmd_sample(); uwrosv2_wasi_wasi_clock_poll_sub_cmd_t d;
     uint8_t w[24];
@@ -190,6 +221,15 @@
     uwrosv2_wasi_wasi_fd_stat_telemetry_t rec = uwrosv2_wasi_wasi_fd_stat_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_wasi_wasi_fd_stat_telemetry_client_decode_fd_stat_struct(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeFdStatStruct:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_wasi_client_t c = uwrosv2_wasi_client_init(0u, capability);
+    uwrosv2_wasi_wasi_fd_stat_telemetry_client_t sub = uwrosv2_wasi_wasi_fd_stat_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_wasi_wasi_fd_stat_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_wasi_wasi_fd_stat_telemetry_client_decode_fd_stat_struct(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_wasi_wasi_fd_stat_telemetry_t s = uwrosv2_wasi_wasi_fd_stat_telemetry_sample(); uwrosv2_wasi_wasi_fd_stat_telemetry_t d;

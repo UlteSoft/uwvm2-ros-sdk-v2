@@ -86,21 +86,25 @@
 
 @interface UWRStretchHomingModeClientCpp : UWRObject
 + (uint32_t)homeAndSetRunstopDefault:(uint64_t)capability;
++ (uint32_t)homeAndSetRunstop:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRStretchBaseLiftArmClientCpp : UWRObject
 + (uint32_t)moveBaseLiftAndArmDefault:(uint64_t)capability;
++ (uint32_t)moveBaseLiftAndArm:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRStretchWristGripperHeadClientCpp : UWRObject
 + (uint32_t)setDexWristAndGripperDefault:(uint64_t)capability;
++ (uint32_t)setDexWristAndGripper:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRStretchTelemetryClientCpp : UWRObject
 + (uint32_t)unpackWaccStatusDefault:(uint64_t)capability;
++ (uint32_t)unpackWaccStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -120,6 +124,20 @@
     uwrosv2::hello_robot::StretchRunstopModeCmd cmd = uwrosv2::hello_robot::StretchRunstopModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.home_and_set_runstop(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)homeAndSetRunstop:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::hello_robot::RobotClient c(0u, capability);
+    uwrosv2::hello_robot::StretchRunstopModeCmd cmd = uwrosv2::hello_robot::StretchRunstopModeCmd::sample();
+    cmd.ctrl_mode_code = f5[0];
+    cmd.runstop_engage_bit = f5[1];
+    cmd.home_lift_arm_bit = f5[2];
+    cmd.wacc_safety_flag = f5[3];
+    cmd.watchdog_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::hello_robot::StretchRunstopModeCmd s = uwrosv2::hello_robot::StretchRunstopModeCmd::sample();
@@ -141,6 +159,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.move_base_lift_and_arm(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)moveBaseLiftAndArm:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::hello_robot::RobotClient c(0u, capability);
+    uwrosv2::hello_robot::StretchMobileArmCmd cmd = uwrosv2::hello_robot::StretchMobileArmCmd::sample();
+    cmd.axis_group_code = f5[0];
+    cmd.base_vx_mm_s = f5[1];
+    cmd.lift_pos_mm = f5[2];
+    cmd.arm_ext_mm = f5[3];
+    cmd.base_wz_mrad_s = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::hello_robot::StretchMobileArmCmd s = uwrosv2::hello_robot::StretchMobileArmCmd::sample();
     uwrosv2::hello_robot::StretchMobileArmCmd d;
@@ -161,6 +193,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.set_dex_wrist_and_gripper(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)setDexWristAndGripper:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::hello_robot::RobotClient c(0u, capability);
+    uwrosv2::hello_robot::StretchDexWristGripperCmd cmd = uwrosv2::hello_robot::StretchDexWristGripperCmd::sample();
+    cmd.wrist_yaw_mrad = f5[0];
+    cmd.wrist_pitch_mrad = f5[1];
+    cmd.gripper_pct = f5[2];
+    cmd.head_pan_mrad = f5[3];
+    cmd.head_tilt_mrad = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::hello_robot::StretchDexWristGripperCmd s = uwrosv2::hello_robot::StretchDexWristGripperCmd::sample();
     uwrosv2::hello_robot::StretchDexWristGripperCmd d;
@@ -180,6 +226,20 @@
     uwrosv2::hello_robot::StretchRobotTelemetry cmd = uwrosv2::hello_robot::StretchRobotTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.unpack_wacc_status(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)unpackWaccStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::hello_robot::RobotClient c(0u, capability);
+    uwrosv2::hello_robot::StretchRobotTelemetry cmd = uwrosv2::hello_robot::StretchRobotTelemetry::sample();
+    cmd.runstop_active_bit = f5[0];
+    cmd.homed_ready_bit = f5[1];
+    cmd.pack_voltage_mv = f5[2];
+    cmd.lift_meas_mm = f5[3];
+    cmd.arm_meas_mm = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::hello_robot::StretchRobotTelemetry s = uwrosv2::hello_robot::StretchRobotTelemetry::sample();

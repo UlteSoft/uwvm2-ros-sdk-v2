@@ -56,8 +56,13 @@ static PyObject *raw(PyObject *self, PyObject *const *args, Py_ssize_t argc)
         PyErr_SetString(PyExc_TypeError, "raw requires a ROS operation name");
         return NULL;
     }
-    const char *name = PyUnicode_AsUTF8(args[0]);
+    Py_ssize_t length;
+    const char *name = PyUnicode_AsUTF8AndSize(args[0], &length);
     if (!name) return NULL;
+    if (memchr(name, 0, (size_t)length)) {
+        PyErr_SetString(PyExc_ValueError, "embedded NUL in ROS operation name");
+        return NULL;
+    }
     for (const RawMethod *method = methods; method->name; ++method) {
         if (strcmp(name, method->name)) continue;
         if (argc - 1 != method->arity) {
@@ -66,6 +71,10 @@ static PyObject *raw(PyObject *self, PyObject *const *args, Py_ssize_t argc)
         }
         uint64_t operands[7] = {0};
         for (unsigned i = 0; i < method->arity; ++i) {
+            if (!PyLong_CheckExact(args[i + 1])) {
+                PyErr_SetString(PyExc_TypeError, "ROS operands must be unsigned integers");
+                return NULL;
+            }
             operands[i] = PyLong_AsUnsignedLongLong(args[i + 1]);
             if (PyErr_Occurred()) return NULL;
             if (!(method->wide & (1u << i)) && operands[i] > UINT32_MAX) {
@@ -97,9 +106,15 @@ static void require_ok(PyStatus status)
     if (PyStatus_Exception(status)) Py_ExitStatusException(status);
 }
 
+#ifdef WROS_ROBOT_STATE
+PyMODINIT_FUNC PyInit_wros_guest(void);
+#endif
 int main(int argc, char **argv)
 {
     if (PyImport_AppendInittab("_uwros_runtime", runtime_init) != 0) return 1;
+#ifdef WROS_ROBOT_STATE
+    if (PyImport_AppendInittab("wros_guest", PyInit_wros_guest) != 0) return 1;
+#endif
     PyImport_FrozenModules = sdk_frozen;
     PyPreConfig pre;
     PyPreConfig_InitIsolatedConfig(&pre);

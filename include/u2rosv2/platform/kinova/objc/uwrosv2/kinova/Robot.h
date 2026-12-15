@@ -94,21 +94,25 @@
 
 @interface UWRKortexBaseConfigClient : UWRObject
 + (uint32_t)configureServoingAndFaultsDefault:(uint64_t)capability;
++ (uint32_t)configureServoingAndFaults:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRKortexBaseCyclicClient : UWRObject
 + (uint32_t)refreshCyclicActuatorCmdDefault:(uint64_t)capability;
++ (uint32_t)refreshCyclicActuatorCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRKortexGripperClient : UWRObject
 + (uint32_t)sendGripperCommandDefault:(uint64_t)capability;
++ (uint32_t)sendGripperCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRKortexFeedbackTelemetryClient : UWRObject
 + (uint32_t)decodeActuatorCyclicFeedbackDefault:(uint64_t)capability;
++ (uint32_t)decodeActuatorCyclicFeedback:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -132,6 +136,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_kinova_kortex_base_config_client_configure_servoing_and_faults(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)configureServoingAndFaults:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_kinova_client_t c = uwrosv2_kinova_client_init(0u, capability);
+    uwrosv2_kinova_kortex_base_config_client_t sub = uwrosv2_kinova_kortex_base_config_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_kinova_kortex_servoing_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_kinova_kortex_base_config_client_configure_servoing_and_faults(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_kinova_kortex_servoing_mode_cmd_t s = uwrosv2_kinova_kortex_servoing_mode_cmd_sample(); uwrosv2_kinova_kortex_servoing_mode_cmd_t d;
     uint8_t w[24];
@@ -150,6 +163,15 @@
     uwrosv2_kinova_kortex_cyclic_actuator_cmd_t rec = uwrosv2_kinova_kortex_cyclic_actuator_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_kinova_kortex_base_cyclic_client_refresh_cyclic_actuator_cmd(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)refreshCyclicActuatorCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_kinova_client_t c = uwrosv2_kinova_client_init(0u, capability);
+    uwrosv2_kinova_kortex_base_cyclic_client_t sub = uwrosv2_kinova_kortex_base_cyclic_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_kinova_kortex_cyclic_actuator_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_kinova_kortex_base_cyclic_client_refresh_cyclic_actuator_cmd(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_kinova_kortex_cyclic_actuator_cmd_t s = uwrosv2_kinova_kortex_cyclic_actuator_cmd_sample(); uwrosv2_kinova_kortex_cyclic_actuator_cmd_t d;
@@ -170,6 +192,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_kinova_kortex_gripper_client_send_gripper_command(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendGripperCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_kinova_client_t c = uwrosv2_kinova_client_init(0u, capability);
+    uwrosv2_kinova_kortex_gripper_client_t sub = uwrosv2_kinova_kortex_gripper_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_kinova_kortex_gripper_finger_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_kinova_kortex_gripper_client_send_gripper_command(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_kinova_kortex_gripper_finger_cmd_t s = uwrosv2_kinova_kortex_gripper_finger_cmd_sample(); uwrosv2_kinova_kortex_gripper_finger_cmd_t d;
     uint8_t w[24];
@@ -188,6 +219,15 @@
     uwrosv2_kinova_kortex_cyclic_telemetry_t rec = uwrosv2_kinova_kortex_cyclic_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_kinova_kortex_feedback_telemetry_client_decode_actuator_cyclic_feedback(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeActuatorCyclicFeedback:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_kinova_client_t c = uwrosv2_kinova_client_init(0u, capability);
+    uwrosv2_kinova_kortex_feedback_telemetry_client_t sub = uwrosv2_kinova_kortex_feedback_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_kinova_kortex_cyclic_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_kinova_kortex_feedback_telemetry_client_decode_actuator_cyclic_feedback(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_kinova_kortex_cyclic_telemetry_t s = uwrosv2_kinova_kortex_cyclic_telemetry_sample(); uwrosv2_kinova_kortex_cyclic_telemetry_t d;

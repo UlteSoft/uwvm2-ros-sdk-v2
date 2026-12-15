@@ -16,7 +16,7 @@ if {[llength [::uwrosv2_robot::decode_feedback_envelope {1 2 3}]] != 0} { error 
 if {[::uwrosv2_robot::version] != $::uwrosv2_robot::default_version} { error "ver" }
 if {[::uwrosv2_robot::profile] != $::uwrosv2_robot::default_profile_id} { error "prof" }
 if {$::uwrosv2_robot::domain_dof != 12 || $::uwrosv2_robot::domain_control_hz != 100 || $::uwrosv2_robot::domain_enums(SPOT_LEASE_BODY) != 1} { error "dom_meta" }
-if {$::uwrosv2_robot::wire_type_count != 1319 || $::uwrosv2_robot::official_record_count != 1319 || $::uwrosv2_robot::route_count != 599} { error "parity" }
+if {$::uwrosv2_robot::wire_type_count != 1371 || $::uwrosv2_robot::official_record_count != 1319 || $::uwrosv2_robot::route_count != 866} { error "parity" }
 if {[::uwrosv2_robot::has_official_record "__wros_nonexistent__"] || [::uwrosv2_robot::has_route "/__wros_nonexistent__"]} { error "neg" }
 if {![::uwrosv2_robot::has_official_record {bosdyn.api.AcquireDataRequest}]} { error "rec" }
 if {![::uwrosv2_robot::has_route {/body_pose/feedback}]} { error "route" }

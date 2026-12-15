@@ -82,6 +82,7 @@ public final class WireSchemas {
                     "        byte[] a = (aliasBytes != null && aliasBytes.length > 0) ? aliasBytes : new byte[1];",
                     "        long len = aliasBytes == null ? 0L : (long)aliasBytes.length;",
                     "        long[] out = new long[1];",
+                    "        if (memory != 0) return new CallResult(22, 0L, 0L);",
                     "        int st = Operations.capabilityOpen(memory, Operations.byteArrayAddr(a), len, Operations.longArrayAddr(out));",
                     "        return new CallResult(st, st == 0 ? 8L : 0L, st == 0 ? out[0] : 0L);",
                     "    }",
@@ -94,6 +95,7 @@ public final class WireSchemas {
                     "        long sLen = req == null ? 0L : (long)req.length;",
                     "        long dLen = dst == null ? 0L : (long)dst.length;",
                     "        long[] w = new long[1];",
+                    "        if (memory != 0) return new CallResult(22, 0L, 0L);",
                     f"        int st = Operations.{op_m}(cap, memory, Operations.byteArrayAddr(s), sLen, Operations.byteArrayAddr(d), dLen, Operations.longArrayAddr(w));",
                     "        return new CallResult(st, w[0], 0L);",
                     "    }",
@@ -543,6 +545,7 @@ def _emit_kotlin(summary: dict, existing_kt: str) -> tuple[str, str]:
                     f"    fun {mem_m}(aliasBytes: ByteArray, memory: Int = 0): KotlinUniversal.CallResult {{\n"
                     "        val a = if (aliasBytes.isNotEmpty()) aliasBytes else ByteArray(1)\n"
                     "        val out = LongArray(1)\n"
+                    "        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)\n"
                     "        val st = Operations.capabilityOpen(memory, Operations.byteArrayAddr(a), aliasBytes.size.toLong(), Operations.longArrayAddr(out))\n"
                     "        return KotlinUniversal.CallResult(st, if (st == 0) 8L else 0L, if (st == 0) out[0] else 0L)\n"
                     "    }"
@@ -553,6 +556,7 @@ def _emit_kotlin(summary: dict, existing_kt: str) -> tuple[str, str]:
                     "        val s = if (req.isNotEmpty()) req else ByteArray(1)\n"
                     "        val d = if (dst.isNotEmpty()) dst else ByteArray(1)\n"
                     "        val w = LongArray(1)\n"
+                    "        if (memory != 0) return KotlinUniversal.CallResult(22, 0L, 0L)\n"
                     f"        val st = Operations.{op_m}(cap, memory, Operations.byteArrayAddr(s), req.size.toLong(), Operations.byteArrayAddr(d), dst.size.toLong(), Operations.longArrayAddr(w))\n"
                     "        return KotlinUniversal.CallResult(st, w[0], 0L)\n"
                     "    }"
@@ -857,6 +861,7 @@ def _emit_csharp(summary: dict, existing_cs: str) -> tuple[str, str]:
         "            try {\n"
         "                if (sLen > 0) System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen);\n"
         "                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L);\n"
+        "                if (mem != 0u) return new DomainResult { Status = 22u };\n"
         "                uint st = fn(cap, mem, (ulong)sPtr.ToInt64(), (ulong)sLen, (ulong)dPtr.ToInt64(), (ulong)dLen, (ulong)wPtr.ToInt64());\n"
         "                ulong wr = (ulong)System.Runtime.InteropServices.Marshal.ReadInt64(wPtr);\n"
         "                if (st == 0u && dLen > 0 && wr > 0u) System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, (int)System.Math.Min((ulong)dLen, wr));\n"
@@ -887,6 +892,7 @@ def _emit_csharp(summary: dict, existing_cs: str) -> tuple[str, str]:
                     "            var hPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8);\n"
                     "            try {\n"
                     "                if (n > 0) System.Runtime.InteropServices.Marshal.Copy(aliasBytes, 0, aPtr, n);\n"
+                    "                if (memory != 0u) return new DomainResult { Status = 22u };\n"
                     "                uint st = Scene.CapabilityOpen(memory, (ulong)aPtr.ToInt64(), (ulong)n, (ulong)hPtr.ToInt64());\n"
                     "                ulong cap = st == 0u ? (ulong)System.Runtime.InteropServices.Marshal.ReadInt64(hPtr) : 0u;\n"
                     "                return new DomainResult { Status = st, Written = st == 0u ? 8u : 0u, Capability = cap };\n"
@@ -1117,7 +1123,7 @@ def _emit_fsharp(summary: dict, existing_fs: str) -> tuple[str, str]:
                     "        let hPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8)\n"
                     "        try\n"
                     "            if n > 0 then System.Runtime.InteropServices.Marshal.Copy(aliasBytes, 0, aPtr, n)\n"
-                    "            let st = Scene.capabilityOpen(memory, uint64 (aPtr.ToInt64()), uint64 n, uint64 (hPtr.ToInt64()))\n"
+                    "            let st = if memory <> 0u then 22u else Scene.capabilityOpen(memory, uint64 (aPtr.ToInt64()), uint64 n, uint64 (hPtr.ToInt64()))\n"
                     "            let cap = if st = 0u then uint64 (System.Runtime.InteropServices.Marshal.ReadInt64(hPtr)) else 0UL\n"
                     "            st, cap\n"
                     "        finally\n"
@@ -1190,7 +1196,7 @@ module Universal =
         try
             if sLen > 0 then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)
             System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)
-            let st = fn(cap, mem, uint64 (sPtr.ToInt64()), uint64 sLen, uint64 (dPtr.ToInt64()), uint64 dLen, uint64 (wPtr.ToInt64()))
+            let st = if mem <> 0u then 22u else fn(cap, mem, uint64 (sPtr.ToInt64()), uint64 sLen, uint64 (dPtr.ToInt64()), uint64 dLen, uint64 (wPtr.ToInt64()))
             let wr = uint64 (System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))
             if st = 0u && dLen > 0 && wr > 0UL then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, int (min (uint64 dLen) wr))
             st, wr
@@ -1342,6 +1348,7 @@ def _emit_vb(summary: dict, existing_vb: str) -> tuple[str, str]:
                     "            Try\n"
                     "                If sLen > 0 Then System.Runtime.InteropServices.Marshal.Copy(req, 0, sPtr, sLen)\n"
                     "                System.Runtime.InteropServices.Marshal.WriteInt64(wPtr, 0L)\n"
+                    "                If mem <> 0UI Then Return 22UI\n"
                     f"                Dim st As UInteger = Scene.{vb_raw}(cap, mem, UwRosV2.Universal.PtrToU64(sPtr), CULng(sLen), UwRosV2.Universal.PtrToU64(dPtr), CULng(dLen), UwRosV2.Universal.PtrToU64(wPtr))\n"
                     "                written = UwRosV2.Universal.BitsToU64(System.Runtime.InteropServices.Marshal.ReadInt64(wPtr))\n"
                     "                If st = 0UI AndAlso dLen > 0 AndAlso written > 0UL Then System.Runtime.InteropServices.Marshal.Copy(dPtr, dst, 0, CInt(System.Math.Min(CULng(dLen), written)))\n"
@@ -1894,6 +1901,7 @@ const _wBuf8 = new ArrayBuffer(8);
 const _wView8 = new DataView(_wBuf8);
 const _wBytes8 = new Uint8Array(_wBuf8);
 function _callIo(opName, cap, mem, req, dst) {{
+  if (mem !== 0) return {{ status: 22, written: 0 }};
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _dummyBuf1;

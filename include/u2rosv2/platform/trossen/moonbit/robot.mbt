@@ -284,6 +284,13 @@ pub fn InterbotixModeConfigClient::set_operating_mode_and_torque(self : Interbot
     }
   }
 }
+pub fn InterbotixModeConfigClient::set_operating_mode_and_torque_submit(self : InterbotixModeConfigClient, cmd : InterbotixOperatingModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.set_operating_mode_and_torque(cmd) {
+    None => (22, [])
+    Some(req) => transport("trossen.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct InterbotixJointGroupClient {
   mut next_seq : UInt64
@@ -297,6 +304,13 @@ pub fn InterbotixJointGroupClient::publish_joint_group_command(self : Interbotix
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn InterbotixJointGroupClient::publish_joint_group_command_submit(self : InterbotixJointGroupClient, cmd : InterbotixJointGroupCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.publish_joint_group_command(cmd) {
+    None => (22, [])
+    Some(req) => transport("trossen.command.submit", capability, memory_index, req)
   }
 }
 
@@ -314,6 +328,13 @@ pub fn InterbotixGripperPwmClient::actuate_gripper_pwm(self : InterbotixGripperP
     }
   }
 }
+pub fn InterbotixGripperPwmClient::actuate_gripper_pwm_submit(self : InterbotixGripperPwmClient, cmd : InterbotixGripperPwmCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.actuate_gripper_pwm(cmd) {
+    None => (22, [])
+    Some(req) => transport("trossen.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct InterbotixArmTelemetryClient {
   mut next_seq : UInt64
@@ -327,6 +348,13 @@ pub fn InterbotixArmTelemetryClient::read_joint_temps_and_loads(self : Interboti
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn InterbotixArmTelemetryClient::read_joint_temps_and_loads_submit(self : InterbotixArmTelemetryClient, cmd : InterbotixArmTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.read_joint_temps_and_loads(cmd) {
+    None => (22, [])
+    Some(req) => transport("trossen.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -449,3 +477,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

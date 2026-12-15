@@ -1,32 +1,42 @@
 // Complete ros2 RobotClient, ObservationRecord, Official Parity, and DriverEnvelope Swift bindings.
-@_silgen_name("wros_plat_version")
+@_extern(c, "wros_plat_version")
 public func wrosPlatformVersion() -> UInt32
-@_silgen_name("wros_plat_profile")
+@_extern(c, "wros_plat_profile")
 public func wrosPlatformProfile() -> UInt32
-@_silgen_name("wros_plat_agp_page_count")
+@_extern(c, "wros_plat_agp_page_count")
 public func wrosAgpPageCount(_ totalLen: UInt64, _ pageCap: UInt32) -> UInt64
-@_silgen_name("wros_plat_verify_robot")
+@_extern(c, "wros_plat_recode_observation")
+public func wrosRecodeObservation(_ src: UnsafeRawPointer, _ size: UInt,
+    _ dst: UnsafeMutableRawPointer, _ capacity: UInt, _ reading: Int32, _ bits: UInt64) -> UInt
+@_extern(c, "wros_plat_verify_robot")
 public func wrosVerifyRobotClient() -> Int32
-@_silgen_name("wros_plat_verify_agp")
+@_extern(c, "wros_plat_verify_agp")
 public func wrosVerifyAgp() -> Int32
-@_silgen_name("wros_plat_verify_parity")
+@_extern(c, "wros_plat_verify_parity")
 public func wrosVerifyParity() -> Int32
 
 public let wrosExtensionModule: StaticString = "uwvm_ros_v2.platform_extension.ros2.v1"
 public let wrosDefaultVersion: UInt32 = 131072
 public let wrosDefaultProfileId: UInt32 = 1436092777
-public let wrosProfileCount: UInt32 = 2
-public let wrosWireTypeCount: UInt32 = 1
-public let wrosOfficialRecordCount: UInt32 = 16
+public let wrosProfileCount: UInt32 = 4
+public let wrosWireTypeCount: UInt32 = 6
+public let wrosOfficialRecordCount: UInt32 = 21
 public let wrosOfficialConstantCount: UInt32 = 13
-public let wrosRouteCount: UInt32 = 6
-public let wrosFeedbackRouteCount: UInt32 = 2
+public let wrosRouteCount: UInt32 = 17
+public let wrosFeedbackRouteCount: UInt32 = 13
 public let wrosCommandRouteCount: UInt32 = 4
 public let wrosRtOpCount: UInt32 = 0
 public let wrosNativeMethodCount: UInt32 = 16
 public let WROS_PROFILE_HUMBLE_2_0_0: UInt32 = 3154917560
 public let WROS_PROFILE_JAZZY_2_0_0: UInt32 = 1436092777
+public let WROS_PROFILE_KHI_ROS2_1_0_0: UInt32 = 2383469745
+public let WROS_PROFILE_MELFA_ROS2_1_0_0: UInt32 = 1090713434
 public let WROS_WIRE_TYPE_BUILTIN_INTERFACES_DURATION: UInt32 = 1
+public let WROS_WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT: UInt32 = 391925530
+public let WROS_WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO: UInt32 = 1673698667
+public let WROS_WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE: UInt32 = 3875915072
+public let WROS_WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE: UInt32 = 3450438218
+public let WROS_WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE: UInt32 = 1865653082
 public let WROS_CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_UNCONFIGURED: Int32 = 1
 public let WROS_CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_INACTIVE: Int32 = 2
 public let WROS_CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_ACTIVE: Int32 = 3
@@ -41,27 +51,27 @@ public let WROS_CONST_LIFECYCLE_MSGS_MSG_TRANSITION_TRANSITION_UNCONFIGURED_SHUT
 public let WROS_CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_UNKNOWN: Int32 = 0
 public let WROS_CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ABORTED: Int32 = 6
 
-@_silgen_name("wros_plat_dom_dof")
+@_extern(c, "wros_plat_dom_dof")
 public func wrosDomainDofQuery() -> UInt32
-@_silgen_name("wros_plat_dom_control_hz")
+@_extern(c, "wros_plat_dom_control_hz")
 public func wrosDomainControlHzQuery() -> UInt32
-@_silgen_name("wros_plat_verify_domain_workflow")
+@_extern(c, "wros_plat_verify_domain_workflow")
 public func wrosVerifyDomainWorkflow() -> Int32
-@_silgen_name("wros_plat_has_first_native_method")
+@_extern(c, "wros_plat_has_first_native_method")
 public func wrosHasFirstNativeMethod() -> Int32
-@_silgen_name("wros_plat_has_native_method_n")
+@_extern(c, "wros_plat_has_native_method_n")
 private func raw_wros_has_native_method_n(_ name: UnsafePointer<UInt8>, _ n: Int) -> Int32
-@_silgen_name("wros_plat_has_native_group_n")
+@_extern(c, "wros_plat_has_native_group_n")
 private func raw_wros_has_native_group_n(_ name: UnsafePointer<UInt8>, _ n: Int) -> Int32
-@_silgen_name("wros_plat_mujoco_admit_target_mrad")
+@_extern(c, "wros_plat_mujoco_admit_target_mrad")
 public func wrosMujocoAdmitTargetMrad(_ angleMrad: Int32) -> Int32
-@_silgen_name("wros_plat_mujoco_compute_pd_milli")
+@_extern(c, "wros_plat_mujoco_compute_pd_milli")
 public func wrosMujocoComputePdMilli(_ targetMrad: Int32, _ qposMrad: Int32, _ qvelMradS: Int32) -> Int32
-@_silgen_name("wros_plat_mujoco_encode_driver_submit")
+@_extern(c, "wros_plat_mujoco_encode_driver_submit")
 public func wrosMujocoEncodeDriverSubmit(_ seq: UInt64, _ deadlineNs: UInt64, _ angleMrad: Int32, _ out: UnsafeMutablePointer<UInt8>, _ cap: Int) -> Int
-@_silgen_name("wros_plat_mujoco_decode_driver_result")
+@_extern(c, "wros_plat_mujoco_decode_driver_result")
 public func wrosMujocoDecodeDriverResult(_ frame: UnsafePointer<UInt8>, _ len: Int, _ statusOut: UnsafeMutablePointer<UInt64>, _ bodyLenOut: UnsafeMutablePointer<UInt64>, _ seqOut: UnsafeMutablePointer<UInt64>) -> Int32
-@_silgen_name("wros_plat_verify_mujoco_protocol")
+@_extern(c, "wros_plat_verify_mujoco_protocol")
 public func wrosVerifyMujocoProtocol() -> Int32
 public func wrosHasNativeMethod(_ name: StaticString) -> Bool { raw_wros_has_native_method_n(name.utf8Start, name.utf8CodeUnitCount) != 0 }
 public func wrosHasNativeGroup(_ name: StaticString) -> Bool { raw_wros_has_native_group_n(name.utf8Start, name.utf8CodeUnitCount) != 0 }
@@ -192,78 +202,129 @@ public let ROS2_ACTION_EXECUTING: Int32 = 2
     }
 }
 
-@_silgen_name("wros_plat_ros2_lifecycle_node_client_trigger_lifecycle_transition")
+@_extern(c, "wros_plat_ros2_lifecycle_node_client_trigger_lifecycle_transition")
 private func raw_wros_plat_ros2_lifecycle_node_client_trigger_lifecycle_transition(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct Ros2LifecycleNodeClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func triggerLifecycleTransition(_ cmd: Ros2LifecycleTransitionCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func triggerLifecycleTransition(_ cmd: Ros2LifecycleTransitionCmd, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.transitionId, cmd.targetStateId, cmd.intraProcessBit, cmd.executorThreads, cmd.livelinessMs)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_ros2_lifecycle_node_client_trigger_lifecycle_transition(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func triggerLifecycleTransition(_ cmd: Ros2LifecycleTransitionCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return triggerLifecycleTransition(cmd, dst: dst, written: &wr)
     }
 }
 
-@_silgen_name("wros_plat_ros2_qos_publisher_client_publish_with_qos_profile")
+@_extern(c, "wros_plat_ros2_qos_publisher_client_publish_with_qos_profile")
 private func raw_wros_plat_ros2_qos_publisher_client_publish_with_qos_profile(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct Ros2QosPublisherClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func publishWithQosProfile(_ cmd: Ros2QosPublishCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func publishWithQosProfile(_ cmd: Ros2QosPublishCmd, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.reliabilityCode, cmd.durabilityCode, cmd.historyDepth, cmd.deadlineMs, cmd.durationSec)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_ros2_qos_publisher_client_publish_with_qos_profile(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func publishWithQosProfile(_ cmd: Ros2QosPublishCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return publishWithQosProfile(cmd, dst: dst, written: &wr)
     }
 }
 
-@_silgen_name("wros_plat_ros2_action_service_client_send_goal_or_cancel_action")
+@_extern(c, "wros_plat_ros2_action_service_client_send_goal_or_cancel_action")
 private func raw_wros_plat_ros2_action_service_client_send_goal_or_cancel_action(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct Ros2ActionServiceClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func sendGoalOrCancelAction(_ cmd: Ros2ActionGoalCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func sendGoalOrCancelAction(_ cmd: Ros2ActionGoalCmd, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.goalOpCode, cmd.uuidTagHi, cmd.feedbackRateHz, cmd.timeoutMs, cmd.cancelAllBit)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_ros2_action_service_client_send_goal_or_cancel_action(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func sendGoalOrCancelAction(_ cmd: Ros2ActionGoalCmd, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return sendGoalOrCancelAction(cmd, dst: dst, written: &wr)
     }
 }
 
-@_silgen_name("wros_plat_ros2_executor_telemetry_client_read_duration_and_qos_metrics")
+@_extern(c, "wros_plat_ros2_executor_telemetry_client_read_duration_and_qos_metrics")
 private func raw_wros_plat_ros2_executor_telemetry_client_read_duration_and_qos_metrics(_ cap: UInt64, _ seq: UInt64, _ f5: UnsafePointer<Int32>, _ dst: UnsafeMutablePointer<UInt8>, _ dcap: Int, _ wr: UnsafeMutablePointer<UInt64>) -> UInt32
 public struct Ros2ExecutorTelemetryClient {
     public var capability: UInt64
     public var nextSeq: UInt64
-    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1 }
-    public mutating func readDurationAndQosMetrics(_ cmd: Ros2ExecutorTelemetry, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+    public var lastWritten: UInt64 = 0
+    public init(capability: UInt64 = 0) { self.capability = capability; self.nextSeq = 1; self.lastWritten = 0 }
+    public mutating func readDurationAndQosMetrics(_ cmd: Ros2ExecutorTelemetry, dst: UnsafeMutableBufferPointer<UInt8>, written: inout UInt64) -> UInt32 {
+        written = 0; self.lastWritten = 0
         if !cmd.validate() || dst.baseAddress == nil { return 22 }
-        var seq = nextSeq; nextSeq += 1
+        let seq = nextSeq; nextSeq += 1
         var wr: UInt64 = 0
         var arr = (cmd.lifecycleStateId, cmd.durSec, cmd.durSubsecUs, cmd.qosDeadlineMissed, cmd.executorJitterUs)
-        return withUnsafePointer(to: &arr) { p in
+        let st = withUnsafePointer(to: &arr) { p in
             p.withMemoryRebound(to: Int32.self, capacity: 5) { ip in
                 raw_wros_plat_ros2_executor_telemetry_client_read_duration_and_qos_metrics(capability, seq, ip, dst.baseAddress!, dst.count, &wr)
             }
         }
+        written = wr; self.lastWritten = wr
+        return st
+    }
+    public mutating func readDurationAndQosMetrics(_ cmd: Ros2ExecutorTelemetry, dst: UnsafeMutableBufferPointer<UInt8>) -> UInt32 {
+        var wr: UInt64 = 0
+        return readDurationAndQosMetrics(cmd, dst: dst, written: &wr)
     }
 }
+
+@_extern(c, "wros_plat_encode_at")
+public func wros_plat_encode_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_decode_at")
+public func wros_plat_decode_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_feedback_submit_at")
+public func wros_plat_feedback_submit_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_feedback_take_at")
+public func wros_plat_feedback_take_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_command_submit_at")
+public func wros_plat_command_submit_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32
+@_extern(c, "wros_plat_command_result_at")
+public func wros_plat_command_result_at(_ key: UInt64, _ memory: UInt32, _ req: UInt64, _ n: UInt64,
+    _ dst: UInt64, _ capacity: UInt64, _ written: UInt64) -> UInt32

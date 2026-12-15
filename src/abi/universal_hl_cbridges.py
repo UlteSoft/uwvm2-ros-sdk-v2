@@ -45,10 +45,7 @@ def _append_c_hl(existing_c: str, summary: dict, extra: str = "") -> str:
     header = "#include <stddef.h>\n#include <string.h>\n"
     decls = render_c_declarations(summary, prefix="u2r_hl_")
     defs = render_c_definitions(summary, prefix="u2r_hl_", inline=False)
-    source = existing_c.rstrip() + "\n\n" + header + "\n" + decls + "\n" + defs
-    if extra:
-        source += "\n" + extra
-    return source.rstrip() + "\n"
+    return existing_c.rstrip() + "\n\n" + header + "\n" + decls + "\n" + defs + ("\n" + extra if extra else "") + "\n"
 
 
 def _emit_d(summary: dict, existing_c: str) -> tuple[str, str, dict[Path, str]]:
@@ -451,6 +448,7 @@ def _emit_pascal(summary: dict, existing_c: str) -> tuple[str, str, str]:
     dom_pas_decls = [
         "{ Categorized 38-domain Pascal wrappers backed by uwrosv2_rec_*. }",
         "type UwRosBuf = array [0..511] of Char;",
+        "function uwrosv2_c_capability_open(memory: LongWord; alias_addr, size, out_cap: QWord): LongWord; cdecl; external;",
         "function u2r_pas_dom_abi: Integer; external;",
         "function u2r_pas_dom_capability_close(cap_id: Integer): Integer; external;",
         "function u2r_pas_dom_capability_open(var al: UwRosBuf; alen: Integer; var out_cap: Integer): Integer; external;",
@@ -460,6 +458,9 @@ def _emit_pascal(summary: dict, existing_c: str) -> tuple[str, str, str]:
         for row in summary["ops_by_domain"][dom]:
             ci = row["c_ident"]
             if row["kind"] == "carrier":
+                dom_pas_decls.append(
+                    f"function uwrosv2_c_{ci}(cap: QWord; memory: LongWord; req, size, out_addr, capacity, written: QWord): LongWord; cdecl; external;"
+                )
                 pas_c_wrappers.append(
                     f"int32_t u2r_pas_{ci}(int32_t cap_id, const unsigned char *req, int32_t rlen, unsigned char *out_b, int32_t ocap, int32_t *written) {{\n"
                     f"    uint64_t w = 0;\n"
@@ -512,6 +513,8 @@ def _emit_ada(summary: dict, existing_ads: str, existing_c: str) -> tuple[str, s
         for row in summary["ops_by_domain"][dom]:
             ci = row["c_ident"]
             aname = "_".join(p.capitalize() for p in row["member"].split("_"))
+            if aname in {"Abort", "Accept", "Begin", "Declare"}:
+                aname += "_Record"
             if row["kind"] == "abi":
                 decls.append(
                     f"      function {aname} return Interfaces.Unsigned_32\n"
@@ -693,8 +696,11 @@ def _emit_moonbit(summary: dict, existing_mbt: str, existing_c: str) -> tuple[st
     )
     fac_methods = []
     for cls, _dom, _doc in summary["facades"]:
-        fac_methods.append(f"pub struct {cls} {{ cap : UInt64; handle : UInt64; generation : UInt64; mut seq : UInt64 }}")
+        fac_methods.append(f"pub struct {cls} {{ cap : UInt64; handle : UInt64; generation : UInt64; seq : UInt64 }}")
         for m_name, op_name in summary["facade_methods"].get(cls, ()):
+            # "declare" is a MoonBit keyword. Keep the host import name unchanged.
+            if m_name == "declare":
+                m_name = "declare_parameter"
             ci = op_c_ident(op_name)
             fac_methods.append(
                 f"pub fn {cls}::{m_name}(self : {cls}, req : Array[Int]) -> (UInt, Array[Int]) {{\n"
@@ -841,13 +847,13 @@ def _emit_swift(summary: dict, existing_sw: str, existing_c: str) -> tuple[str, 
             ci = row["c_ident"]
             mem = _cl(row["member"])
             if row["kind"] == "abi":
-                rec_decls.append(f'@_silgen_name("uwrosv2_rec_{ci}") public func uwrec_{ci}() -> UInt32')
+                rec_decls.append(f'@_extern(c, "uwrosv2_rec_{ci}") public func uwrec_{ci}() -> UInt32')
                 methods.append(f"        public static func {mem}() -> UInt32 {{ return uwrec_{ci}() }}")
             elif row["kind"] == "cap_close":
-                rec_decls.append(f'@_silgen_name("uwrosv2_rec_{ci}") public func uwrec_{ci}(_ id: UInt64) -> UInt32')
+                rec_decls.append(f'@_extern(c, "uwrosv2_rec_{ci}") public func uwrec_{ci}(_ id: UInt64) -> UInt32')
                 methods.append(f"        public static func {mem}(_ id: UInt64) -> UInt32 {{ return uwrec_{ci}(id) }}")
             elif row["kind"] == "cap_open":
-                rec_decls.append(f'@_silgen_name("uwrosv2_rec_{ci}") public func uwrec_{ci}(_ mem: UInt32, _ p: UnsafeRawPointer?, _ n: UInt64, _ outCap: UnsafeMutablePointer<UInt64>) -> UInt32')
+                rec_decls.append(f'@_extern(c, "uwrosv2_rec_{ci}") public func uwrec_{ci}(_ mem: UInt32, _ p: UnsafeRawPointer?, _ n: UInt64, _ outCap: UnsafeMutablePointer<UInt64>) -> UInt32')
                 methods.append(
                     f"        public static func {mem}(_ aliasBytes: [UInt8], memory: UInt32 = 0) -> (UInt32, UInt64) {{\n"
                     "            var outCap: UInt64 = 0\n"
@@ -857,13 +863,13 @@ def _emit_swift(summary: dict, existing_sw: str, existing_c: str) -> tuple[str, 
                 )
             else:
                 rec_decls.append(
-                    f'@_silgen_name("uwrosv2_rec_{ci}") public func uwrec_{ci}(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32'
+                    f'@_extern(c, "uwrosv2_rec_{ci}") public func uwrec_{ci}(_ cap: UInt64, _ mem: UInt32, _ req: UnsafeRawPointer?, _ rlen: UInt64, _ dst: UnsafeMutableRawPointer?, _ dlen: UInt64, _ written: UnsafeMutablePointer<UInt64>) -> UInt32'
                 )
                 methods.append(
                     f"        public static func {mem}(cap: UInt64, memory: UInt32 = 0, req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {{\n"
                     "            var w: UInt64 = 0\n"
                     "            let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in\n"
-                    f"                uwrec_{ci}(cap, memory, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)\n"
+                    f"                uwrec_{ci}(cap, memory, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)\n"
                     "            } }\n"
                     "            return (st, Int(w))\n"
                     "        }"
@@ -879,7 +885,7 @@ def _emit_swift(summary: dict, existing_sw: str, existing_c: str) -> tuple[str, 
                 f"    public func {msw}(req: [UInt8], dst: inout [UInt8]) -> (status: UInt32, written: Int) {{\n"
                 "        var w: UInt64 = 0\n"
                 "        let st = req.withUnsafeBytes { rb in dst.withUnsafeMutableBytes { db in\n"
-                f"            uwrec_{ci}(cap, 0, rb.baseAddress, UInt64(req.count), db.baseAddress, UInt64(dst.count), &w)\n"
+                f"            uwrec_{ci}(cap, 0, rb.baseAddress, UInt64(rb.count), db.baseAddress, UInt64(db.count), &w)\n"
                 "        } }\n"
                 "        return (st, Int(w))\n"
                 "    }"
@@ -898,9 +904,9 @@ public let uwrosOperationCount: UInt32 = {summary['operation_count']}
 public let uwrosStatusCount: UInt32 = {summary['status_count']}
 public let uwrosSchemaCount: UInt32 = {summary['schema_count']}
 
-@_silgen_name("u2r_hl_domain_count") public func u2rDomainCount() -> UInt32
-@_silgen_name("u2r_hl_operation_count") public func u2rOperationCount() -> UInt32
-@_silgen_name("u2r_hl_schema_count") public func u2rSchemaCount() -> UInt32
+@_extern(c, "u2r_hl_domain_count") public func u2rDomainCount() -> UInt32
+@_extern(c, "u2r_hl_operation_count") public func u2rOperationCount() -> UInt32
+@_extern(c, "u2r_hl_schema_count") public func u2rSchemaCount() -> UInt32
 {chr(10).join(rec_decls)}
 
 public func uwrosDomainOpCount(_ name: StaticString) -> UInt32 {{

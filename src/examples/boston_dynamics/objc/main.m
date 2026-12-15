@@ -12,7 +12,7 @@ void _start(void) {
     if ([UWRRobotBostonDynamics verifyObservationRoundTrip] != 1) __builtin_trap();
     if ([UWRRobotBostonDynamics verifyDriverEnvelope] != 1) __builtin_trap();
     if ([UWRRobotBostonDynamics verifyWireRoundTrip] != 1) __builtin_trap();
-    if ([UWRRobotBostonDynamics wireTypeCount] != 1319u || [UWRRobotBostonDynamics officialRecordCount] != 1319u || [UWRRobotBostonDynamics routeCount] != 599u) __builtin_trap();
+    if ([UWRRobotBostonDynamics wireTypeCount] != 1371u || [UWRRobotBostonDynamics officialRecordCount] != 1319u || [UWRRobotBostonDynamics routeCount] != 866u) __builtin_trap();
     if ([UWRRobotBostonDynamics hasOfficialRecord:"bosdyn.api.AcquireDataRequest"] != 1) __builtin_trap();
     if ([UWRRobotBostonDynamics hasOfficialRecord:"__wros_nonexistent__"] != 0) __builtin_trap();
     if ([UWRMujocoBostonDynamics hasNativeMethod:"LeaseClient::AcquireLease"] != 1 || [UWRMujocoBostonDynamics hasNativeMethod:"__wros_nonexistent__"] != 0) __builtin_trap();

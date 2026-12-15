@@ -33,7 +33,7 @@ final class Observation {
         }
         return true;
     }
-    public static function projectBytes(array $data, int $len, int $fmt, int $wanted, int $index): ?array {
+    public static function projectBytes(array $data, int $len, int $fmt, int $wanted, int $index, ?array &$loc = null): ?array {
         if ($index < 0 || $len < 0 || $len > count($data)) return null;
         $cdr = ($fmt === 1) || ($fmt === 3 && $len !== 32);
         $big = ($fmt === 2); $prefix = 0; $tail = 0;
@@ -83,6 +83,7 @@ final class Observation {
             elseif ($fk === 1) { for ($k = 0; $k < $count * $fw; ++$k) if ($data[$base + $k] > 1) return null; }
             if ($j === $wanted && $index < $count) {
                 $found = [];
+                $loc = [$base + $index * $fw, $big];
                 for ($i = 0; $i < $fw; ++$i) $found[] = $data[$big ? ($base + $index * $fw + $fw - 1 - $i) : ($base + $index * $fw + $i)];
             }
         }

@@ -102,7 +102,7 @@ function _scalar(d, at, code, little) {
     }
 }
 
-export function projectBatch(data, format, fields, reqs) {
+export function projectBatch(data, format, fields, reqs, positions) {
     if (!(data instanceof Uint8Array) || !Array.isArray(reqs)) return null;
     const flat = _compileFields(fields);
     if (flat === null) return null;
@@ -191,6 +191,7 @@ export function projectBatch(data, format, fields, reqs) {
                     const index = reqs[qCursor][1];
                     if (index < count) {
                         results[qCursor] = _scalar(data, at + index * width, code, little);
+                        if (positions) positions[qCursor] = [at + index * width, little];
                         ++foundTotal;
                     }
                     ++qCursor;
@@ -200,6 +201,7 @@ export function projectBatch(data, format, fields, reqs) {
                     const rq = reqs[q];
                     if (rq[0] === i && rq[1] < count) {
                         results[q] = _scalar(data, at + rq[1] * width, code, little);
+                        if (positions) positions[q] = [at + rq[1] * width, little];
                         ++foundTotal;
                     }
                 }

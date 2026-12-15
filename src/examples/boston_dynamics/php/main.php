@@ -19,7 +19,7 @@ $client = new Robot();
 if ($client->version() !== Robot::DEFAULT_VERSION) exit(6);
 if ($client->profile() !== Robot::DEFAULT_PROFILE_ID) exit(7);
 if (Robot::DOMAIN_DOF !== 12 || Robot::DOMAIN_CONTROL_HZ !== 100 || Robot::SPOT_LEASE_BODY !== 1) exit(6);
-if (Robot::WIRE_TYPE_COUNT !== 1319 || Robot::OFFICIAL_RECORD_COUNT !== 1319 || Robot::ROUTE_COUNT !== 599) exit(8);
+if (Robot::WIRE_TYPE_COUNT !== 1371 || Robot::OFFICIAL_RECORD_COUNT !== 1319 || Robot::ROUTE_COUNT !== 866) exit(8);
 if (Robot::hasOfficialRecord("__wros_nonexistent__") || Robot::hasRoute("/__wros_nonexistent__")) exit(9);
 if (!Robot::hasOfficialRecord("bosdyn.api.AcquireDataRequest")) exit(10);
 if (!Robot::hasRoute("/body_pose/feedback")) exit(11);

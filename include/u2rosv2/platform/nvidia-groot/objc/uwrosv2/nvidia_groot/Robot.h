@@ -104,21 +104,25 @@
 
 @interface UWRGrootPolicyLifecycleClient : UWRObject
 + (uint32_t)loadAndWarmupPolicyDefault:(uint64_t)capability;
++ (uint32_t)loadAndWarmupPolicy:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRGrootActionChunkClient : UWRObject
 + (uint32_t)validateAndDispatchActionChunkDefault:(uint64_t)capability;
++ (uint32_t)validateAndDispatchActionChunk:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRGrootObservationTokenClient : UWRObject
 + (uint32_t)encodeMultiModalObservationDefault:(uint64_t)capability;
++ (uint32_t)encodeMultiModalObservation:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRGrootInferenceTelemetryClient : UWRObject
 + (uint32_t)monitorPolicyLatencyDefault:(uint64_t)capability;
++ (uint32_t)monitorPolicyLatency:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -142,6 +146,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_groot_groot_policy_lifecycle_client_load_and_warmup_policy(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)loadAndWarmupPolicy:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_groot_client_t c = uwrosv2_nvidia_groot_client_init(0u, capability);
+    uwrosv2_nvidia_groot_groot_policy_lifecycle_client_t sub = uwrosv2_nvidia_groot_groot_policy_lifecycle_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_groot_groot_policy_config_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_groot_groot_policy_lifecycle_client_load_and_warmup_policy(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_nvidia_groot_groot_policy_config_cmd_t s = uwrosv2_nvidia_groot_groot_policy_config_cmd_sample(); uwrosv2_nvidia_groot_groot_policy_config_cmd_t d;
     uint8_t w[24];
@@ -160,6 +173,15 @@
     uwrosv2_nvidia_groot_groot_action_chunk_cmd_t rec = uwrosv2_nvidia_groot_groot_action_chunk_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_groot_groot_action_chunk_client_validate_and_dispatch_action_chunk(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)validateAndDispatchActionChunk:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_groot_client_t c = uwrosv2_nvidia_groot_client_init(0u, capability);
+    uwrosv2_nvidia_groot_groot_action_chunk_client_t sub = uwrosv2_nvidia_groot_groot_action_chunk_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_groot_groot_action_chunk_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_groot_groot_action_chunk_client_validate_and_dispatch_action_chunk(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_nvidia_groot_groot_action_chunk_cmd_t s = uwrosv2_nvidia_groot_groot_action_chunk_cmd_sample(); uwrosv2_nvidia_groot_groot_action_chunk_cmd_t d;
@@ -180,6 +202,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_groot_groot_observation_token_client_encode_multi_modal_observation(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)encodeMultiModalObservation:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_groot_client_t c = uwrosv2_nvidia_groot_client_init(0u, capability);
+    uwrosv2_nvidia_groot_groot_observation_token_client_t sub = uwrosv2_nvidia_groot_groot_observation_token_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_groot_groot_observation_token_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_groot_groot_observation_token_client_encode_multi_modal_observation(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_nvidia_groot_groot_observation_token_cmd_t s = uwrosv2_nvidia_groot_groot_observation_token_cmd_sample(); uwrosv2_nvidia_groot_groot_observation_token_cmd_t d;
     uint8_t w[24];
@@ -198,6 +229,15 @@
     uwrosv2_nvidia_groot_groot_inference_telemetry_t rec = uwrosv2_nvidia_groot_groot_inference_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_nvidia_groot_groot_inference_telemetry_client_monitor_policy_latency(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)monitorPolicyLatency:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_nvidia_groot_client_t c = uwrosv2_nvidia_groot_client_init(0u, capability);
+    uwrosv2_nvidia_groot_groot_inference_telemetry_client_t sub = uwrosv2_nvidia_groot_groot_inference_telemetry_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_nvidia_groot_groot_inference_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_nvidia_groot_groot_inference_telemetry_client_monitor_policy_latency(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_nvidia_groot_groot_inference_telemetry_t s = uwrosv2_nvidia_groot_groot_inference_telemetry_sample(); uwrosv2_nvidia_groot_groot_inference_telemetry_t d;

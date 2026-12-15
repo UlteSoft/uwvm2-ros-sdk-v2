@@ -82,6 +82,7 @@ sub project_bytes {
         if ($j == $wanted && $index < $count) {
             my @slice = map { $data->[$big ? ($base + $index * $fw + $fw - 1 - $_) : ($base + $index * $fw + $_)] } (0 .. $fw - 1);
             $found = \@slice;
+            @{$_[5]} = ($base + $index * $fw, $big) if defined $_[5];
         }
     }
     my $left = $blen - $off; my $exp = (4 - ($off % 4)) % 4;

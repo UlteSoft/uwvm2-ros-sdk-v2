@@ -1,4 +1,25 @@
 #include <uwrosv2/ros2/robot.h>
+size_t wros_plat_recode_observation(const uint8_t *src, size_t n, uint8_t *dst, size_t cap, int32_t reading, uint64_t bits) {
+    uwrosv2_ros2_observation_t rec;
+    if (!dst || cap < n || !uwrosv2_ros2_observation_decode(src, n, &rec)) return 0;
+    switch (reading) {
+    case -1: break;
+    case 0: { /* sec */
+        if (bits > 4294967295ULL) return 0;
+        uint32_t value = (uint32_t)bits;
+        memcpy(&rec.sec, &value, sizeof value);
+        break;
+    }
+    case 1: { /* nanosec */
+        if (bits > 4294967295ULL) return 0;
+        uint32_t value = (uint32_t)bits;
+        memcpy(&rec.nanosec, &value, sizeof value);
+        break;
+    }
+    default: return 0;
+    }
+    return uwrosv2_ros2_observation_encode(&rec, dst, cap);
+}
 static const uint8_t wros_plat_sample[] = {
     0x00, 0x01, 0x00, 0x00, 0xfe, 0xff, 0xff, 0xff, 0x00, 0xa3, 0xe1, 0x11
 };
@@ -81,8 +102,8 @@ int32_t wros_plat_verify_agp(void) {
 }
 int32_t wros_plat_verify_parity(void) {
     if (!wros_plat_verify_agp()) return 0;
-    if (wros_plat_wire_type_count() != 1u) return 0;
-    if (wros_plat_official_record_count() != 16u) return 0;
+    if (wros_plat_wire_type_count() != 6u) return 0;
+    if (wros_plat_official_record_count() != 21u) return 0;
     if (wros_plat_has_official_record("__wros_nonexistent__")) return 0;
     if (wros_plat_has_route("/__wros_nonexistent__")) return 0;
     if (!wros_plat_has_official_record("builtin_interfaces/Duration")) return 0;
@@ -400,4 +421,29 @@ int32_t wros_plat_verify_domain_workflow(void) {
     if (!uwrosv2_ros2_ros2_executor_telemetry_decode(reasm + 24u, 24u, &dec_t)) return 0;
     if (!wros_plat_verify_mujoco_protocol()) return 0;
     return 1;
+}
+
+uint32_t wros_plat_encode_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_ros2_encode(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_decode_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_ros2_decode(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_feedback_submit_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_ros2_feedback_submit(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_feedback_take_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_ros2_feedback_take(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_command_submit_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_ros2_command_submit(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_command_result_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_ros2_command_result(key, memory, req, size, output, capacity, written);
 }

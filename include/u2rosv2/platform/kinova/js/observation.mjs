@@ -18,7 +18,7 @@ const fields = [
     ["u32", 1, 0], // warning_bank_b
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 0, fields, reqs, positions); }
 
 /** Read feedback_id_identifier from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_feedback_id_identifier(data) {

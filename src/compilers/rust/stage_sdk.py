@@ -21,8 +21,9 @@ def stage(sdk, platform):
         raise ValueError("the destination already contains an SDK selection")
     manifest = json.loads((ROOT / "bin/packages/linux-x86_64/manifest.json").read_bytes())
     entry = manifest["selections"]["rust"]
-    mapping = {**entry["support_map"], "src/xmake": "tools/xmake", "src/examples/rust": "examples/rust"}
-    roots = [*entry["support_roots"], *installer.binding_roots(platform, "rust"), "src/xmake", "src/examples/rust"]
+    mapping = {**entry["support_map"], installer.ABI: installer.ABI_INSTALLED,
+               "src/xmake": "tools/xmake", "src/examples/rust": "examples/rust"}
+    roots = [*entry["support_roots"], installer.ABI, *installer.binding_roots(platform, "rust"), "src/xmake", "src/examples/rust"]
     if platform != "generic":
         example = f"src/examples/{platform}/rust"
         roots.append(example)
@@ -35,6 +36,9 @@ def stage(sdk, platform):
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
+    # rustc execs the command-mode linker directly. copyfile does not
+    # preserve executable bits when a manifest root is a single file.
+    (sdk / "src/compilers/rust/lower.py").chmod(0o755)
     with tempfile.TemporaryDirectory(dir=sdk) as temporary:
         work = Path(temporary)
         for package, (metadata, destinations) in installer.native_packages(manifest, entry["host_tools"]).items():

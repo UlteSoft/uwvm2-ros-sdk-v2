@@ -47,10 +47,18 @@ const _hdv = new DataView(_h8);
  *   before a useful size is available.
  */
 export function wr_control_open(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["control.open"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function openRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -99,10 +107,18 @@ export function openRecord(cap, memory, req, dst) {
  *   before a useful size is available. Inspect the delivered receipt for the operation's outcome.
  */
 export function wr_control_result(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["control.result"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function resultRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -150,10 +166,18 @@ export function resultRecord(cap, memory, req, dst) {
  *   before a useful size is available.
  */
 export function wr_control_sample(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["control.sample"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function sampleRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -200,10 +224,18 @@ export function sampleRecord(cap, memory, req, dst) {
  *   before a useful size is available. Inspect the delivered receipt for the operation's outcome.
  */
 export function wr_control_stop(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["control.stop"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function stopRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;
@@ -254,10 +286,18 @@ export function stopRecord(cap, memory, req, dst) {
  *   before a useful size is available. Inspect the delivered receipt for the operation's outcome.
  */
 export function wr_control_submit(cap, memory, request, size, output, capacity, length_output) {
+  if (!Number.isInteger(memory) || memory < 0 || memory > 0xffffffff) return 22;
+  if (typeof cap !== 'bigint' || cap < 0n || cap > 0xffffffffffffffffn) return 22;
+  if (typeof request !== 'bigint' || request < 0n || request > 0xffffffffffffffffn) return 22;
+  if (typeof size !== 'bigint' || size < 0n || size > 0xffffffffffffffffn) return 22;
+  if (typeof output !== 'bigint' || output < 0n || output > 0xffffffffffffffffn) return 22;
+  if (typeof capacity !== 'bigint' || capacity < 0n || capacity > 0xffffffffffffffffn) return 22;
+  if (typeof length_output !== 'bigint' || length_output < 0n || length_output > 0xffffffffffffffffn) return 22;
   return globalThis.wros.raw["control.submit"](cap, memory, request, size, output, capacity, length_output);
 }
 
 export function submitRecord(cap, memory, req, dst) {
+  if (memory !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _d1;

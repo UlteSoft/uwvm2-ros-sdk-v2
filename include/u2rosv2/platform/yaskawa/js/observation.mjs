@@ -9,7 +9,7 @@ const fields = [
     ["u32", 1, 0], // datetime_nanosec
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 1, fields, reqs, positions); }
 
 /** Read number from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_number(data) {

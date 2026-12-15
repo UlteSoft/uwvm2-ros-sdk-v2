@@ -80,21 +80,25 @@
 
 @interface UWRClearpathPlatformModeClientCpp : UWRObject
 + (uint32_t)configureSafetyAndDriveModeDefault:(uint64_t)capability;
++ (uint32_t)configureSafetyAndDriveMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRClearpathDriveMotionClientCpp : UWRObject
 + (uint32_t)publishVelocityTwistDefault:(uint64_t)capability;
++ (uint32_t)publishVelocityTwist:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRClearpathDockLightingClientCpp : UWRObject
 + (uint32_t)triggerDockAndLightsDefault:(uint64_t)capability;
++ (uint32_t)triggerDockAndLights:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRClearpathBmsTelemetryClientCpp : UWRObject
 + (uint32_t)decodeDockAndBatteryDefault:(uint64_t)capability;
++ (uint32_t)decodeDockAndBattery:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -114,6 +118,20 @@
     uwrosv2::clearpath::ClearpathPlatformModeCmd cmd = uwrosv2::clearpath::ClearpathPlatformModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.configure_safety_and_drive_mode(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)configureSafetyAndDriveMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::clearpath::RobotClient c(0u, capability);
+    uwrosv2::clearpath::ClearpathPlatformModeCmd cmd = uwrosv2::clearpath::ClearpathPlatformModeCmd::sample();
+    cmd.platform_mode_code = f5[0];
+    cmd.estop_clear_flag = f5[1];
+    cmd.mcu_enable_mask = f5[2];
+    cmd.safety_stop_flag = f5[3];
+    cmd.watchdog_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::clearpath::ClearpathPlatformModeCmd s = uwrosv2::clearpath::ClearpathPlatformModeCmd::sample();
@@ -135,6 +153,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.publish_velocity_twist(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)publishVelocityTwist:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::clearpath::RobotClient c(0u, capability);
+    uwrosv2::clearpath::ClearpathCmdVelDriveCmd cmd = uwrosv2::clearpath::ClearpathCmdVelDriveCmd::sample();
+    cmd.kinematics_mode = f5[0];
+    cmd.wheel_mask = f5[1];
+    cmd.vx_mm_s = f5[2];
+    cmd.vy_mm_s = f5[3];
+    cmd.wz_mrad_s = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::clearpath::ClearpathCmdVelDriveCmd s = uwrosv2::clearpath::ClearpathCmdVelDriveCmd::sample();
     uwrosv2::clearpath::ClearpathCmdVelDriveCmd d;
@@ -155,6 +187,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.trigger_dock_and_lights(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)triggerDockAndLights:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::clearpath::RobotClient c(0u, capability);
+    uwrosv2::clearpath::ClearpathDockLightCmd cmd = uwrosv2::clearpath::ClearpathDockLightCmd::sample();
+    cmd.dock_action_code = f5[0];
+    cmd.light_pattern_code = f5[1];
+    cmd.red_lvl = f5[2];
+    cmd.green_lvl = f5[3];
+    cmd.blue_lvl = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::clearpath::ClearpathDockLightCmd s = uwrosv2::clearpath::ClearpathDockLightCmd::sample();
     uwrosv2::clearpath::ClearpathDockLightCmd d;
@@ -174,6 +220,20 @@
     uwrosv2::clearpath::ClearpathBmsTelemetry cmd = uwrosv2::clearpath::ClearpathBmsTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_dock_and_battery(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeDockAndBattery:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::clearpath::RobotClient c(0u, capability);
+    uwrosv2::clearpath::ClearpathBmsTelemetry cmd = uwrosv2::clearpath::ClearpathBmsTelemetry::sample();
+    cmd.dock_state_code = f5[0];
+    cmd.bms_soc_pct = f5[1];
+    cmd.pack_voltage_mv = f5[2];
+    cmd.meas_vx_mm_s = f5[3];
+    cmd.stop_engaged_flag = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::clearpath::ClearpathBmsTelemetry s = uwrosv2::clearpath::ClearpathBmsTelemetry::sample();

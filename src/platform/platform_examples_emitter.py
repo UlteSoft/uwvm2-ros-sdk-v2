@@ -233,10 +233,10 @@ def _render_readme(p: str, lang: str, record, contract: dict, proj: WrosProject,
     readings = ", ".join(f"`{r.name}` (`{r.field.type}`)" for r in record.readings)
     notes = (
         "Preserves the vendor-specific guest implementation while providing "
-        "normative Xmake (`set_wros_*()`) and PEP 8 Python (`build.py`) build scripts alongside complete official-grade SDK wrappers."
+        "normative Xmake (`set_wros_*()`) and PEP 8 Python (`build.py`) build scripts for this binding."
         if custom else
-        "Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, "
-        "typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, "
+        "Demonstrates the example workflow using project-specific domain subsystems, "
+        "typed 24-byte LE records with field checks, a projected `ObservationRecord`, "
         "`DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\\1` batching."
     )
     lines = [
@@ -244,14 +244,16 @@ def _render_readme(p: str, lang: str, record, contract: dict, proj: WrosProject,
         "",
         notes,
         "",
-        "## Platform & Official Domain SDK Contract",
+        "The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.",
+        "",
+        "## Platform and SDK contract",
         "",
         f"- **Platform**: `{p}` (`{ident}`)",
         f"- **Vendor Domain SDK / Protocol**: `{pm['domain_vendor_sdk']}` (`{pm['domain_protocol']}`, `{pm['domain_dof']}` DOF @ `{pm['domain_control_hz']}` Hz)",
         f"- **Host Extension Module**: `{ext_mod}` (`v{contract['default_version']}` / profile `{contract['default_profile_id']}`)",
         f"- **Profiles**: {prof_text}",
         f"- **Wire Serialization**: `encode` = `{contract['encode_fn']}`, `decode` = `{contract['decode_fn']}` (`{pm['wire_type_count']}` registered wire types)",
-        f"- **Official API 100% Parity**: `{pm['official_record_count']}` official records, `{pm['official_constant_count']}` official constants, `{pm['route_count']}` routes, `{pm['rt_op_count']}` RT ops, `{pm['native_method_count']}` native methods, plus 24-byte `AGP\\1` attachment paging",
+        f"- **Interface inventory**: `{pm['official_record_count']}` official records, `{pm['official_constant_count']}` official constants, `{pm['route_count']}` routes, `{pm['rt_op_count']}` RT ops, `{pm['native_method_count']}` native methods, plus 24-byte `AGP\\1` attachment paging",
         f"- **MuJoCo 3.9.0 Simulation Model**: `{pm['mujoco_sim'].get('model', p)}` (`{pm['mujoco_sim'].get('actuation', '')}`, `nq={pm['mujoco_sim'].get('nq', 1)} nv={pm['mujoco_sim'].get('nv', 1)} nu={pm['mujoco_sim'].get('nu', 1)}`, `{pm['mujoco_sim'].get('submit_bytes', 288)}B` submit / `{pm['mujoco_sim'].get('result_bytes', 40)}B` result)",
         f"- **Real-Time Ops**: `{'enabled (rt.compute / rt.validate)' if contract['has_rt'] else 'standard wire & driver routing'}`",
         f"- **Observation Message**: `{msg_type}` (fields: {readings})",
@@ -1576,6 +1578,7 @@ def _emit_c_bridge_examples(p: str, record, contract: dict, out: dict[str, str])
         "procedure Main is",
         "   pragma Assert (Wros_Platform.Verify_Sample (0) = 1);",
         "   pragma Assert (Wros_Platform.Verify_Sample (1) = 1);",
+        "   use type Interfaces.Integer_32;",
         "   type Arr5 is array (1 .. 5) of Interfaces.Integer_32;",
         "   pragma Convention (C, Arr5);",
         "   F5 : Arr5;",
@@ -1763,7 +1766,7 @@ def _emit_c_bridge_examples(p: str, record, contract: dict, out: dict[str, str])
         '        (Some(p0), Some(p1)) => match (agp_decode_page(p0), agp_decode_page(p1)) {',
         "          (Some((fl0, tl0, _off0, pay0)), Some((_fl1, _tl1, off1, pay1))) => {",
         f'            if fl0 != 1U || tl0 != 48UL || off1 != 24U {{ abort("agp_hdr") }}',
-        f'            match ({r1["name"]}::decode(pay0), {r3["name"]}::decode(pay1)) {{ (Some(_), Some(_)) => (), _ => abort("agp_pay") }}',
+        f'            match ({r1["name"]}::decode(pay0), {r3["name"]}::decode(pay1)) {{ (Some(_), Some(_)) => (); _ => abort("agp_pay") }}',
         "          }",
         '          _ => abort("agp_dec")',
         "        }",

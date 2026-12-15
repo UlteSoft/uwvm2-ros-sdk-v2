@@ -87,21 +87,25 @@
 
 @interface UWRLimxStandLifecycleClientCpp : UWRObject
 + (uint32_t)switchLocomotionModeDefault:(uint64_t)capability;
++ (uint32_t)switchLocomotionMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRLimxLowLevelMotorClientCpp : UWRObject
 + (uint32_t)publishRobotCmdDefault:(uint64_t)capability;
++ (uint32_t)publishRobotCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRLimxImuCalibrationClientCpp : UWRObject
 + (uint32_t)triggerPerceptionAndCalibDefault:(uint64_t)capability;
++ (uint32_t)triggerPerceptionAndCalib:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRLimxDiagnosticTelemetryClientCpp : UWRObject
 + (uint32_t)decodeHeightAndDiagDefault:(uint64_t)capability;
++ (uint32_t)decodeHeightAndDiag:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -121,6 +125,20 @@
     uwrosv2::limx::LimxLocomotionModeCmd cmd = uwrosv2::limx::LimxLocomotionModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.switch_locomotion_mode(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)switchLocomotionMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::limx::RobotClient c(0u, capability);
+    uwrosv2::limx::LimxLocomotionModeCmd cmd = uwrosv2::limx::LimxLocomotionModeCmd::sample();
+    cmd.loco_mode_code = f5[0];
+    cmd.percept_mode_code = f5[1];
+    cmd.motor_enable_bit = f5[2];
+    cmd.stand_height_mm = f5[3];
+    cmd.watchdog_ms = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::limx::LimxLocomotionModeCmd s = uwrosv2::limx::LimxLocomotionModeCmd::sample();
@@ -142,6 +160,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.publish_robot_cmd(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)publishRobotCmd:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::limx::RobotClient c(0u, capability);
+    uwrosv2::limx::LimxPointFootMotorCmd cmd = uwrosv2::limx::LimxPointFootMotorCmd::sample();
+    cmd.leg_slot_idx = f5[0];
+    cmd.motor_idx = f5[1];
+    cmd.q_des_mrad = f5[2];
+    cmd.dq_des_mrad_s = f5[3];
+    cmd.tau_ff_mnm = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::limx::LimxPointFootMotorCmd s = uwrosv2::limx::LimxPointFootMotorCmd::sample();
     uwrosv2::limx::LimxPointFootMotorCmd d;
@@ -162,6 +194,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.trigger_perception_and_calib(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)triggerPerceptionAndCalib:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::limx::RobotClient c(0u, capability);
+    uwrosv2::limx::LimxSensorCalibCmd cmd = uwrosv2::limx::LimxSensorCalibCmd::sample();
+    cmd.calib_action_code = f5[0];
+    cmd.height_grid_hz = f5[1];
+    cmd.imu_rate_hz = f5[2];
+    cmd.frame_width_cells = f5[3];
+    cmd.diag_verbose_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::limx::LimxSensorCalibCmd s = uwrosv2::limx::LimxSensorCalibCmd::sample();
     uwrosv2::limx::LimxSensorCalibCmd d;
@@ -181,6 +227,20 @@
     uwrosv2::limx::LimxDiagnosticTelemetry cmd = uwrosv2::limx::LimxDiagnosticTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.decode_height_and_diag(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeHeightAndDiag:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::limx::RobotClient c(0u, capability);
+    uwrosv2::limx::LimxDiagnosticTelemetry cmd = uwrosv2::limx::LimxDiagnosticTelemetry::sample();
+    cmd.loco_mode_code = f5[0];
+    cmd.est_height_mm = f5[1];
+    cmd.imu_pitch_mrad = f5[2];
+    cmd.batt_voltage_mv = f5[3];
+    cmd.diag_fault_mask = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::limx::LimxDiagnosticTelemetry s = uwrosv2::limx::LimxDiagnosticTelemetry::sample();

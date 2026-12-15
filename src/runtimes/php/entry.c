@@ -10,6 +10,9 @@
 #include "zend_exceptions.h"
 #include "zend_stream.h"
 
+#ifdef WROS_ROBOT_STATE
+extern zend_module_entry wrosguest_module_entry;
+#endif
 static int (*embed_deactivate)(void);
 
 /* SAPI deactivation follows PHP shutdown functions and object destructors,
@@ -44,6 +47,12 @@ static int run_php(int argc, char **argv)
     }
 
     zend_string *entry;
+#ifdef WROS_ROBOT_STATE
+    if (zend_startup_module(&wrosguest_module_entry) != SUCCESS) {
+        php_embed_shutdown();
+        return 1;
+    }
+#endif
     if (wrphp_project_open(&entry) == FAILURE) {
         fputs("invalid PHP project archive\n", stderr);
         php_embed_shutdown();

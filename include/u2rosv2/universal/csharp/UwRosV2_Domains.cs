@@ -45,6 +45,7 @@ namespace UwRosV2.Domains {
             var hPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(8);
             try {
                 if (n > 0) System.Runtime.InteropServices.Marshal.Copy(aliasBytes, 0, aPtr, n);
+                if (memory != 0u) return new DomainResult { Status = 22u };
                 uint st = Scene.CapabilityOpen(memory, (ulong)aPtr.ToInt64(), (ulong)n, (ulong)hPtr.ToInt64());
                 ulong cap = st == 0u ? (ulong)System.Runtime.InteropServices.Marshal.ReadInt64(hPtr) : 0u;
                 return new DomainResult { Status = st, Written = st == 0u ? 8u : 0u, Capability = cap };

@@ -98,21 +98,25 @@
 
 @interface UWRFlexivModeLifecycleClient : UWRObject
 + (uint32_t)enableAndSetRdkModeDefault:(uint64_t)capability;
++ (uint32_t)enableAndSetRdkMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRFlexivRtTorqueMotionClient : UWRObject
 + (uint32_t)streamJointTorqueCommandDefault:(uint64_t)capability;
++ (uint32_t)streamJointTorqueCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRFlexivCartesianGripperClient : UWRObject
 + (uint32_t)setCartesianStiffnessAndGripperDefault:(uint64_t)capability;
++ (uint32_t)setCartesianStiffnessAndGripper:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
 @interface UWRFlexivRobotStatesClient : UWRObject
 + (uint32_t)decodeRobotStatesAndDigitalIoDefault:(uint64_t)capability;
++ (uint32_t)decodeRobotStatesAndDigitalIo:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateSample;
 @end
 
@@ -136,6 +140,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_flexiv_flexiv_mode_lifecycle_client_enable_and_set_rdk_mode(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)enableAndSetRdkMode:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_flexiv_client_t c = uwrosv2_flexiv_client_init(0u, capability);
+    uwrosv2_flexiv_flexiv_mode_lifecycle_client_t sub = uwrosv2_flexiv_flexiv_mode_lifecycle_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_flexiv_flexiv_operational_mode_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_flexiv_flexiv_mode_lifecycle_client_enable_and_set_rdk_mode(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_flexiv_flexiv_operational_mode_cmd_t s = uwrosv2_flexiv_flexiv_operational_mode_cmd_sample(); uwrosv2_flexiv_flexiv_operational_mode_cmd_t d;
     uint8_t w[24];
@@ -154,6 +167,15 @@
     uwrosv2_flexiv_flexiv_rt_joint_torque_cmd_t rec = uwrosv2_flexiv_flexiv_rt_joint_torque_cmd_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_flexiv_flexiv_rt_torque_motion_client_stream_joint_torque_command(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)streamJointTorqueCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_flexiv_client_t c = uwrosv2_flexiv_client_init(0u, capability);
+    uwrosv2_flexiv_flexiv_rt_torque_motion_client_t sub = uwrosv2_flexiv_flexiv_rt_torque_motion_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_flexiv_flexiv_rt_joint_torque_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_flexiv_flexiv_rt_torque_motion_client_stream_joint_torque_command(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_flexiv_flexiv_rt_joint_torque_cmd_t s = uwrosv2_flexiv_flexiv_rt_joint_torque_cmd_sample(); uwrosv2_flexiv_flexiv_rt_joint_torque_cmd_t d;
@@ -174,6 +196,15 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_flexiv_flexiv_cartesian_gripper_client_set_cartesian_stiffness_and_gripper(&sub, &rec, rb, sizeof rb, &rw);
 }
++ (uint32_t)setCartesianStiffnessAndGripper:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_flexiv_client_t c = uwrosv2_flexiv_client_init(0u, capability);
+    uwrosv2_flexiv_flexiv_cartesian_gripper_client_t sub = uwrosv2_flexiv_flexiv_cartesian_gripper_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_flexiv_flexiv_cartesian_impedance_cmd_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_flexiv_flexiv_cartesian_gripper_client_set_cartesian_stiffness_and_gripper(&sub, &rec, dst, cap, writtenOut);
+}
 + (int)validateSample {
     uwrosv2_flexiv_flexiv_cartesian_impedance_cmd_t s = uwrosv2_flexiv_flexiv_cartesian_impedance_cmd_sample(); uwrosv2_flexiv_flexiv_cartesian_impedance_cmd_t d;
     uint8_t w[24];
@@ -192,6 +223,15 @@
     uwrosv2_flexiv_flexiv_robot_states_telemetry_t rec = uwrosv2_flexiv_flexiv_robot_states_telemetry_sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return uwrosv2_flexiv_flexiv_robot_states_client_decode_robot_states_and_digital_io(&sub, &rec, rb, sizeof rb, &rw);
+}
++ (uint32_t)decodeRobotStatesAndDigitalIo:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2_flexiv_client_t c = uwrosv2_flexiv_client_init(0u, capability);
+    uwrosv2_flexiv_flexiv_robot_states_client_t sub = uwrosv2_flexiv_flexiv_robot_states_client_init(&c);
+    sub.next_seq = seq;
+    uwrosv2_flexiv_flexiv_robot_states_telemetry_t rec = { f5[0], f5[1], f5[2], f5[3], f5[4] };
+    return uwrosv2_flexiv_flexiv_robot_states_client_decode_robot_states_and_digital_io(&sub, &rec, dst, cap, writtenOut);
 }
 + (int)validateSample {
     uwrosv2_flexiv_flexiv_robot_states_telemetry_t s = uwrosv2_flexiv_flexiv_robot_states_telemetry_sample(); uwrosv2_flexiv_flexiv_robot_states_telemetry_t d;

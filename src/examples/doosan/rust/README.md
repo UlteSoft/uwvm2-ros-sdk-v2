@@ -1,15 +1,17 @@
 # `doosan` / `rust` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `doosan` (`doosan`)
 - **Vendor Domain SDK / Protocol**: `Doosan Robotics DRFL C++ / dsr_msgs ROS SDK` (`DRFL Real-Time + ROS1/ROS2`, `6` DOF @ `1000` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.doosan.v1` (`v65792` / profile `3011065143`)
 - **Profiles**: `aws-sim@1.0.0` (`2393308467`), `aws@1.0.0` (`551018681`), `drfl-legacy@1.30.0` (`2592698543`), `drfl-v2@1.33.5` (`15899192`), `drfl-v3@1.33.5` (`2037117761`), `humble@1.1.0` (`640984170`) ...
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`356` registered wire types)
-- **Official API 100% Parity**: `356` official records, `27` official constants, `3854` routes, `0` RT ops, `688` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `356` official records, `27` official constants, `3854` routes, `0` RT ops, `688` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `m0609/scene.xml` (`actuator`, `nq=6 nv=6 nu=6`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `dsr_msgs/LogAlarm` (fields: `level` (`i32`), `group` (`i32`), `index` (`i32`))

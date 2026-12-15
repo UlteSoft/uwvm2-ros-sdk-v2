@@ -283,6 +283,13 @@ pub fn MotoRos2ServoModeClient::start_trajectory_mode(self : MotoRos2ServoModeCl
     }
   }
 }
+pub fn MotoRos2ServoModeClient::start_trajectory_mode_submit(self : MotoRos2ServoModeClient, cmd : MotoRos2TrajModeCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.start_trajectory_mode(cmd) {
+    None => (22, [])
+    Some(req) => transport("yaskawa.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct MotoRos2TrajQueueClient {
   mut next_seq : UInt64
@@ -296,6 +303,13 @@ pub fn MotoRos2TrajQueueClient::send_joint_trajectory_point(self : MotoRos2TrajQ
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn MotoRos2TrajQueueClient::send_joint_trajectory_point_submit(self : MotoRos2TrajQueueClient, cmd : MotoRos2JointTrajPtCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.send_joint_trajectory_point(cmd) {
+    None => (22, [])
+    Some(req) => transport("yaskawa.command.submit", capability, memory_index, req)
   }
 }
 
@@ -313,6 +327,13 @@ pub fn MotoRos2IoRegisterClient::write_single_io_address(self : MotoRos2IoRegist
     }
   }
 }
+pub fn MotoRos2IoRegisterClient::write_single_io_address_submit(self : MotoRos2IoRegisterClient, cmd : MotoRos2SingleIoCmd, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.write_single_io_address(cmd) {
+    None => (22, [])
+    Some(req) => transport("yaskawa.command.submit", capability, memory_index, req)
+  }
+}
 
 pub struct MotoRos2StatusTelemetryClient {
   mut next_seq : UInt64
@@ -326,6 +347,13 @@ pub fn MotoRos2StatusTelemetryClient::decode_error_info_and_status(self : MotoRo
       self.next_seq = seq + 1UL
       Some(driver_encode_command(seq, wire))
     }
+  }
+}
+pub fn MotoRos2StatusTelemetryClient::decode_error_info_and_status_submit(self : MotoRos2StatusTelemetryClient, cmd : MotoRos2ControllerTelemetry, capability : UInt64, memory_index : UInt,
+  transport : (String, UInt64, UInt, Array[Int]) -> (Int, Array[Int])) -> (Int, Array[Int]) {
+  match self.decode_error_info_and_status(cmd) {
+    None => (22, [])
+    Some(req) => transport("yaskawa.feedback.submit", capability, memory_index, req)
   }
 }
 
@@ -448,3 +476,10 @@ pub fn mujoco_decode_driver_result(frame : Array[Int]) -> (UInt64, UInt64, UInt6
   }
   Some((st, bl, sq))
 }
+
+pub extern "C" fn wros_plat_encode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_encode_at"
+pub extern "C" fn wros_plat_decode_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_decode_at"
+pub extern "C" fn wros_plat_feedback_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_submit_at"
+pub extern "C" fn wros_plat_feedback_take_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_feedback_take_at"
+pub extern "C" fn wros_plat_command_submit_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_submit_at"
+pub extern "C" fn wros_plat_command_result_at(key : UInt64, memory : UInt, req : UInt64, n : UInt64, dst : UInt64, capacity : UInt64, written : UInt64) -> UInt = "wros_plat_command_result_at"

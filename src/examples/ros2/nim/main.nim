@@ -45,7 +45,7 @@ if decodeWire(client, 1'u32, false, wsWire, gbuf, gw) != 0'u32 or gw != uint64(w
 if encodeWire(client, 1'u32, false, gbuf.toOpenArray(0, int(gw) - 1), wbuf, ww) != 0'u32 or ww != uint64(wsWire.len) or not bytesEq(wbuf.toOpenArray(0, int(ww) - 1), wsWire): quit(11)
 if decodeWire(client, 1'u32, false, wsBad, gbuf, gw) == 0'u32: quit(12)
 if DomainDof != 8 or DomainControlHz != 500 or ROS2_LC_UNCONFIGURED != int32(1): quit(13)
-if WireTypeCount != 1 or OfficialRecordCount != 16 or RouteCount != 6: quit(14)
+if WireTypeCount != 6 or OfficialRecordCount != 21 or RouteCount != 17: quit(14)
 if hasOfficialRecord("__wros_nonexistent__") or hasRoute("/__wros_nonexistent__"): quit(15)
 if not hasOfficialRecord("builtin_interfaces/Duration"): quit(16)
 if not hasRoute("/ros2/read"): quit(17)

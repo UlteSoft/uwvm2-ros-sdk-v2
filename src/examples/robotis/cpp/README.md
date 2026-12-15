@@ -1,15 +1,17 @@
 # `robotis` / `cpp` WROS SDK Example
 
-Demonstrates the complete 5-phase robotics workflow using vendor-authentic domain subsystems, typed 24-byte LE records with physical safety bounds, bidirectional `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
+Demonstrates the example workflow using project-specific domain subsystems, typed 24-byte LE records with field checks, a projected `ObservationRecord`, `DriverEnvelope` command sequencing, live `RobotClient` host wire/RT transcoding, and 48-byte 2-page `AGP\1` batching.
 
-## Platform & Official Domain SDK Contract
+The inventory counts registered names. Observation records project selected fields and may lose the remaining data on re-encoding. Verify each vendor release independently.
+
+## Platform and SDK contract
 
 - **Platform**: `robotis` (`robotis`)
 - **Vendor Domain SDK / Protocol**: `ROBOTIS Dynamixel SDK 2.0 + TurtleBot3 SDK` (`Dynamixel Protocol 2.0 + ROS1/ROS2`, `6` DOF @ `250` Hz)
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.robotis.v1` (`v66054` / profile `169880558`)
 - **Profiles**: `turtlebot3-ros2@2.2.6` (`2017983292`), `turtlebot3@1.2.6` (`169880558`)
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`1` registered wire types)
-- **Official API 100% Parity**: `18` official records, `16` official constants, `6` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `18` official records, `16` official constants, `6` routes, `0` RT ops, `16` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=27 nv=26 nu=20`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `turtlebot3_msgs/SensorState` (fields: `bumper` (`u8`), `left_encoder` (`i32`), `right_encoder` (`i32`), `battery` (`f32`))

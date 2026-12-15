@@ -182,6 +182,21 @@ def build(args, work, release):
     raw = target / "bin/ecl.wasm"
     if not raw.is_file():
         raise RuntimeError("ECL did not link the WASIp1 command; see the native cross-compiler link output")
+    if args.robot_state:
+        # ecl/config.h and the configured ABI are available only after the
+        # initial cross build. Relink once before fixing the final data index.
+        base = HERE.parents[2]
+        state = base / "platform/robot_state"
+        for unit in (HERE / "project.c", state / "projection.c", state / "session.c",
+                     base / "include/u2rosv2/platform/robot_state/cl/embedded.c"):
+            obj = work / (unit.stem + ".o")
+            subprocess.run([*cc, "-DWROS_ROBOT_STATE", "-D_WASI_EMULATED_SIGNAL", "-O2",
+                            "-I", target, "-I", target / "include", "-ffp-contract=off",
+                            "-c", unit, "-o", obj], cwd=work, env=env, check=True)
+            subprocess.run([ar, "rcs", project_library, obj], cwd=work, env=env, check=True)
+        link = json.loads((work / "release-link.json").read_bytes())
+        raw.unlink()
+        subprocess.run(link["command"], cwd=link["cwd"], env=env, check=True)
     index = project.data_count(raw.read_bytes())
     compile_reader(index)
     # Reuse the generated entry and all libraries with the final data index.
@@ -199,9 +214,14 @@ def build(args, work, release):
     layouts, exports = [], {}
     image = spilled.read_bytes()
     imports = inspect(image, memory_layouts=layouts, defined_function_exports=exports)
+    allowed = set()
+    if args.robot_state:
+        import runpy
+        allowed = runpy.run_path(str(state / "runtime_imports.py"))["session_imports"](imports)
     if (layouts != [(profile.address_bits, profile.adm_bits, profile.mte, 16)]
             or exports.get("_start") != ([], [])
-            or any(row["module"] != "wasi_snapshot_preview1" or row["kind"] != 0 for row in imports)):
+            or any((row["module"] != "wasi_snapshot_preview1" and (row["module"], row["name"]) not in allowed)
+                   or row["kind"] != 0 for row in imports)):
         raise ValueError("the ECL image has an unexpected memory, command entry or host import")
     if project.data_count(image) != index + 1 or project.embed(image, project.EMPTY) != image:
         raise ValueError("the stack spill transform changed the ECL project segment")
@@ -233,6 +253,7 @@ def main():
     parser.add_argument("--target", default="wasm64_adm16")
     parser.add_argument("--mte", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument("-j", "--jobs", type=int, default=2)
+    parser.add_argument("--robot-state", action="store_true", help="register the static WROS-GUEST package")
     args = parser.parse_args()
     if args.jobs < 1 or args.output.exists():
         parser.error("supply a positive job count and an unused output directory")

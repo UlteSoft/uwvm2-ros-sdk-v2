@@ -43,7 +43,7 @@ const encRes = client.encodeWire(4709267, false, gbuf.subarray(0, decRes.written
 if (encRes.status !== 0 || !eqBytes(wbuf, encRes.written, wsWire)) throw Error("encodeWire");
 if (client.decodeWire(4709267, false, wsBad, gbuf).status === 0) throw Error("badWire accepted");
 if (robot.DOMAIN_DOF !== 12 || robot.DOMAIN_CONTROL_HZ !== 100 || robot.DomainEnums.SPOT_LEASE_BODY !== 1) throw Error("dom_meta");
-if (robot.WIRE_TYPE_COUNT !== 1319 || robot.OFFICIAL_RECORD_COUNT !== 1319 || robot.ROUTE_COUNT !== 599) throw Error("parity");
+if (robot.WIRE_TYPE_COUNT !== 1371 || robot.OFFICIAL_RECORD_COUNT !== 1319 || robot.ROUTE_COUNT !== 866) throw Error("parity");
 if (robot.hasOfficialRecord("__wros_nonexistent__") || robot.hasRoute("/__wros_nonexistent__")) throw Error("neg");
 if (!robot.hasOfficialRecord("bosdyn.api.AcquireDataRequest")) throw Error("rec");
 if (!robot.hasRoute("/body_pose/feedback")) throw Error("route");

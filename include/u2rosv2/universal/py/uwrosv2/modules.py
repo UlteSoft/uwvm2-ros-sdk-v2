@@ -50,10 +50,18 @@ def wr_module_describe(cap, memory, request, size, output, capacity, length_outp
     untouched. A scan or page-construction limit can return 90 before either output is written.
     DENIED (13) leaves both outputs untouched. An unsupported observation returns UNSUPPORTED
     (95) before writing either output."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('module.describe', cap, memory, request, size, output, capacity, length_output)
 
 
 def describe_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -111,10 +119,18 @@ def wr_module_exports(cap, memory, request, size, output, capacity, length_outpu
     untouched. A scan or page-construction limit can return 90 before either output is written.
     DENIED (13) leaves both outputs untouched. An unsupported observation returns UNSUPPORTED
     (95) before writing either output."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('module.exports', cap, memory, request, size, output, capacity, length_output)
 
 
 def exports_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -173,10 +189,18 @@ def wr_module_group(cap, memory, request, size, output, capacity, length_output)
     DENIED (13) leaves both outputs untouched. An unsupported observation returns UNSUPPORTED
     (95) before writing either output. A target without a ROSv2 group yields a supported page
     with enabled=false."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('module.group', cap, memory, request, size, output, capacity, length_output)
 
 
 def group_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -237,10 +261,18 @@ def wr_module_importers(cap, memory, request, size, output, capacity, length_out
     DENIED (13) leaves both outputs untouched. An unsupported observation returns UNSUPPORTED
     (95) before writing either output. The scan budget counts all visited modules and import
     declarations, including nonmatches."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('module.importers', cap, memory, request, size, output, capacity, length_output)
 
 
 def importers_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -298,10 +330,18 @@ def wr_module_imports(cap, memory, request, size, output, capacity, length_outpu
     untouched. A scan or page-construction limit can return 90 before either output is written.
     DENIED (13) leaves both outputs untouched. An unsupported observation returns UNSUPPORTED
     (95) before writing either output. Native modules have no registered Wasm import list."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('module.imports', cap, memory, request, size, output, capacity, length_output)
 
 
 def imports_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))
@@ -366,10 +406,18 @@ def wr_module_permission_report(cap, memory, request, size, output, capacity, le
     page when it fits. An unsupported exact-function query returns 95 without writing the page
     or length. A built but disabled family can return zero with enabled=false. An unsupported
     target identity can also return 95 before either output is written."""
+    if type(cap) is not int or not 0 <= cap < 1 << 64: return 22
+    if type(memory) is not int or not 0 <= memory < 1 << 32: return 22
+    if type(request) is not int or not 0 <= request < 1 << 64: return 22
+    if type(size) is not int or not 0 <= size < 1 << 64: return 22
+    if type(output) is not int or not 0 <= output < 1 << 64: return 22
+    if type(capacity) is not int or not 0 <= capacity < 1 << 64: return 22
+    if type(length_output) is not int or not 0 <= length_output < 1 << 64: return 22
     return raw('module.permission.report', cap, memory, request, size, output, capacity, length_output)
 
 
 def permission_report_record(cap, req=b'', *, capacity=512, memory=0):
+    if type(memory) is not int or memory != 0: return 22, b'', 0
     s_bytes = bytes(req) if req is not None else b''
     s_buf = Buffer(s_bytes if len(s_bytes) > 0 else 1)
     d_cap = max(0, int(capacity))

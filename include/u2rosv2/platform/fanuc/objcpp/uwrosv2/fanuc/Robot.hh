@@ -83,21 +83,25 @@
 
 @interface UWRFanucRmiControllerClientCpp : UWRObject
 + (uint32_t)initializeRmiAndStartStreamDefault:(uint64_t)capability;
++ (uint32_t)initializeRmiAndStartStream:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRFanucStreamMotionClientCpp : UWRObject
 + (uint32_t)sendStreamJointCommandDefault:(uint64_t)capability;
++ (uint32_t)sendStreamJointCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRFanucToolIoRegisterClientCpp : UWRObject
 + (uint32_t)writeRegisterOrDoutDefault:(uint64_t)capability;
++ (uint32_t)writeRegisterOrDout:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRFanucStreamStatusClientCpp : UWRObject
 + (uint32_t)readForceAndStreamStatusDefault:(uint64_t)capability;
++ (uint32_t)readForceAndStreamStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -117,6 +121,20 @@
     uwrosv2::fanuc::FanucRmiModeCmd cmd = uwrosv2::fanuc::FanucRmiModeCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.initialize_rmi_and_start_stream(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)initializeRmiAndStartStream:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::fanuc::RobotClient c(0u, capability);
+    uwrosv2::fanuc::FanucRmiModeCmd cmd = uwrosv2::fanuc::FanucRmiModeCmd::sample();
+    cmd.rmi_op_code = f5[0];
+    cmd.stream_mode_bit = f5[1];
+    cmd.motion_group_idx = f5[2];
+    cmd.speed_override_pct = f5[3];
+    cmd.seq_sync_id = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::fanuc::FanucRmiModeCmd s = uwrosv2::fanuc::FanucRmiModeCmd::sample();
@@ -138,6 +156,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.send_stream_joint_command(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)sendStreamJointCommand:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::fanuc::RobotClient c(0u, capability);
+    uwrosv2::fanuc::FanucStreamJointCmd cmd = uwrosv2::fanuc::FanucStreamJointCmd::sample();
+    cmd.coord_select_code = f5[0];
+    cmd.axis_index = f5[1];
+    cmd.joint_cmd_mdeg = f5[2];
+    cmd.io_type_code = f5[3];
+    cmd.last_packet_flag = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::fanuc::FanucStreamJointCmd s = uwrosv2::fanuc::FanucStreamJointCmd::sample();
     uwrosv2::fanuc::FanucStreamJointCmd d;
@@ -158,6 +190,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.write_register_or_dout(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)writeRegisterOrDout:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::fanuc::RobotClient c(0u, capability);
+    uwrosv2::fanuc::FanucToolIoRegCmd cmd = uwrosv2::fanuc::FanucToolIoRegCmd::sample();
+    cmd.reg_kind_code = f5[0];
+    cmd.port_index = f5[1];
+    cmd.reg_int_val = f5[2];
+    cmd.do_bit_val = f5[3];
+    cmd.group_mask = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::fanuc::FanucToolIoRegCmd s = uwrosv2::fanuc::FanucToolIoRegCmd::sample();
     uwrosv2::fanuc::FanucToolIoRegCmd d;
@@ -177,6 +223,20 @@
     uwrosv2::fanuc::FanucStreamStatusTelemetry cmd = uwrosv2::fanuc::FanucStreamStatusTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.read_force_and_stream_status(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)readForceAndStreamStatus:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::fanuc::RobotClient c(0u, capability);
+    uwrosv2::fanuc::FanucStreamStatusTelemetry cmd = uwrosv2::fanuc::FanucStreamStatusTelemetry::sample();
+    cmd.stream_status_code = f5[0];
+    cmd.servo_ready_bit = f5[1];
+    cmd.meas_force_mn = f5[2];
+    cmd.meas_joint_mdeg = f5[3];
+    cmd.fault_code = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::fanuc::FanucStreamStatusTelemetry s = uwrosv2::fanuc::FanucStreamStatusTelemetry::sample();

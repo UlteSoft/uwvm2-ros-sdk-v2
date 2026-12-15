@@ -11,7 +11,7 @@ export const HIGH = 4;
 export const MEDIUM = 3;
 export const LOW = 2;
 export const CRITICAL_LOW = 1;
-export function projectBatchObs(data, reqs) { return projectBatch(data, 0, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 0, fields, reqs, positions); }
 
 /** Read charge_state from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_charge_state(data) {

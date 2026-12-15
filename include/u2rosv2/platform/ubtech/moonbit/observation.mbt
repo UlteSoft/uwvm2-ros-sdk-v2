@@ -46,7 +46,7 @@ fn valid_utf8(b : Array[Int], start : Int, slen : Int, forbid_nul : Bool) -> Boo
   }
   true
 }
-pub fn project(data : Array[Int], len : Int, fmt : Int, wanted : Int, index : Int) -> UInt64? {
+fn project_at(data : Array[Int], len : Int, fmt : Int, wanted : Int, index : Int) -> (UInt64, Int, Bool)? {
   if index < 0 { return None }
   let cdr = fmt == 1 || (fmt == 3 && len != 32)
   let mut big = fmt == 2
@@ -64,6 +64,7 @@ pub fn project(data : Array[Int], len : Int, fmt : Int, wanted : Int, index : In
   let mut saved = 0
   let mut val : UInt64 = 0
   let mut found = false
+  let mut position = 0
   for j = 0; j < layout.length(); j = j + 1 {
     let (fw, fr, fk) = layout[j]
     if fw != 0 && fw != 1 && fw != 2 && fw != 4 && fw != 8 { return None }
@@ -116,12 +117,45 @@ pub fn project(data : Array[Int], len : Int, fmt : Int, wanted : Int, index : In
     }
     if j == wanted && index < count {
       val = word(data, base_off + index * fw, fw, big); found = true
+      position = base_off + index * fw
     }
   }
   let left = body_len - off
   let exp_tail = (4 - (off & 3)) & 3
   if !found || left != tail || (tail != 0 && tail != exp_tail) { return None }
-  Some(val)
+  Some((val, position, big))
+}
+pub fn project(data : Array[Int], len : Int, fmt : Int, wanted : Int, index : Int) -> UInt64? {
+  match project_at(data, len, fmt, wanted, index) {
+    Some((bits, _, _)) => Some(bits)
+    None => None
+  }
+}
+pub fn recode_observation(data : Array[Int], reading : Int, bits : UInt64) -> Array[Int]? {
+  if reading < -1 || reading >= 2 { return None }
+  let n = data.length()
+  for i = 0; i < n; i = i + 1 { if data[i] < 0 || data[i] > 255 { return None } }
+  let dst = data.copy()
+  match project_at(data, n, 1, 14, 0) {
+    None => return None
+    Some((_, pos, big)) => if reading == 0 {
+      if bits > 4294967295UL { return None }
+      for k = 0; k < 4; k = k + 1 {
+        let j = if big { 3 - k } else { k }
+        dst[pos + j] = ((bits >> (k * 8)) & 255UL).to_int()
+      }
+    }
+  }
+  match project_at(data, n, 1, 8, 0) {
+    None => return None
+    Some((_, pos, big)) => if reading == 1 {
+      for k = 0; k < 8; k = k + 1 {
+        let j = if big { 7 - k } else { k }
+        dst[pos + j] = ((bits >> (k * 8)) & 255UL).to_int()
+      }
+    }
+  }
+  Some(dst)
 }
 pub let sample_frame : Array[Int] = [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 102, 114, 97, 109, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 102, 114, 97, 109, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 102, 114, 97, 109, 101, 0, 0, 0, 0, 0, 64, 63, 6, 0, 0, 0, 102, 114, 97, 109, 101, 0]
 pub fn read_bits_confidence(data : Array[Int], len : Int) -> UInt64? {

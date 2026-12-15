@@ -1,4 +1,31 @@
 #include <uwrosv2/booster/robot.h>
+size_t wros_plat_recode_observation(const uint8_t *src, size_t n, uint8_t *dst, size_t cap, int32_t reading, uint64_t bits) {
+    uwrosv2_booster_observation_t rec;
+    if (!dst || cap < n || !uwrosv2_booster_observation_decode(src, n, &rec)) return 0;
+    switch (reading) {
+    case -1: break;
+    case 0: { /* rpy */
+        if (bits > 4294967295ULL) return 0;
+        uint32_t value = (uint32_t)bits;
+        memcpy(&rec.rpy, &value, sizeof value);
+        break;
+    }
+    case 1: { /* gyro */
+        if (bits > 4294967295ULL) return 0;
+        uint32_t value = (uint32_t)bits;
+        memcpy(&rec.gyro, &value, sizeof value);
+        break;
+    }
+    case 2: { /* acc */
+        if (bits > 4294967295ULL) return 0;
+        uint32_t value = (uint32_t)bits;
+        memcpy(&rec.acc, &value, sizeof value);
+        break;
+    }
+    default: return 0;
+    }
+    return uwrosv2_booster_observation_encode(&rec, dst, cap);
+}
 static const uint8_t wros_plat_sample[] = {
     0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3e,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0xbf,
@@ -413,4 +440,29 @@ int32_t wros_plat_verify_domain_workflow(void) {
     if (!uwrosv2_booster_booster_diag_telemetry_decode(reasm + 24u, 24u, &dec_t)) return 0;
     if (!wros_plat_verify_mujoco_protocol()) return 0;
     return 1;
+}
+
+uint32_t wros_plat_encode_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_booster_encode(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_decode_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_booster_decode(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_feedback_submit_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_booster_feedback_submit(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_feedback_take_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_booster_feedback_take(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_command_submit_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_booster_command_submit(key, memory, req, size, output, capacity, written);
+}
+uint32_t wros_plat_command_result_at(uint64_t key, uint32_t memory, uint64_t req, uint64_t size,
+    uint64_t output, uint64_t capacity, uint64_t written) {
+    return u2ros_booster_command_result(key, memory, req, size, output, capacity, written);
 }

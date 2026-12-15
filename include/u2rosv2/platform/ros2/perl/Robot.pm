@@ -6,13 +6,13 @@ our $DEFAULT_VERSION = 131072;
 our $DEFAULT_PROFILE_ID = 1436092777;
 our $HAS_PROFILE = 1;
 our $HAS_RT = 0;
-our $PROFILE_COUNT = 2;
-our $WIRE_TYPE_COUNT = 1;
-our $OFFICIAL_RECORD_COUNT = 16;
+our $PROFILE_COUNT = 4;
+our $WIRE_TYPE_COUNT = 6;
+our $OFFICIAL_RECORD_COUNT = 21;
 our $OFFICIAL_CONSTANT_COUNT = 13;
-our $ROUTE_COUNT = 6;
-our $ROUTE_SAMPLE_COUNT = 6;
-our $FEEDBACK_ROUTE_COUNT = 2;
+our $ROUTE_COUNT = 17;
+our $ROUTE_SAMPLE_COUNT = 12;
+our $FEEDBACK_ROUTE_COUNT = 13;
 our $COMMAND_ROUTE_COUNT = 4;
 our $RT_OP_COUNT = 0;
 our $NATIVE_METHOD_COUNT = 16;
@@ -21,10 +21,11 @@ our @OPERATIONS = (
     "ros2.feedback.submit", "ros2.feedback.take", "ros2.command.submit", "ros2.command.result"
 );
 our %PROFILES = (
-    "PROFILE_HUMBLE_2_0_0" => 3154917560, "PROFILE_JAZZY_2_0_0" => 1436092777
+    "PROFILE_HUMBLE_2_0_0" => 3154917560, "PROFILE_JAZZY_2_0_0" => 1436092777, "PROFILE_KHI_ROS2_1_0_0" => 2383469745, "PROFILE_MELFA_ROS2_1_0_0" => 1090713434
 );
 our %WIRE_TYPES = (
-    "WIRE_TYPE_BUILTIN_INTERFACES_DURATION" => 1
+    "WIRE_TYPE_BUILTIN_INTERFACES_DURATION" => 1, "WIRE_TYPE_KHI_MSGS_MSG_ACTUALCURRENT" => 391925530, "WIRE_TYPE_KHI_MSGS_MSG_ERRORINFO" => 1673698667, "WIRE_TYPE_MELFA_MSGS_MSG_CONTROLMODE" => 3875915072,
+    "WIRE_TYPE_MELFA_MSGS_MSG_CONTROLLERTYPE" => 3450438218, "WIRE_TYPE_MELFA_MSGS_MSG_GPIOSTATE" => 1865653082
 );
 our %OFFICIAL_CONSTANTS = (
     "CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_UNCONFIGURED" => 1, "CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_INACTIVE" => 2, "CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_ACTIVE" => 3, "CONST_LIFECYCLE_MSGS_MSG_STATE_PRIMARY_STATE_FINALIZED" => 4,
@@ -33,14 +34,17 @@ our %OFFICIAL_CONSTANTS = (
     "CONST_ACTION_MSGS_MSG_GOALSTATUS_STATUS_ABORTED" => 6
 );
 our @OFFICIAL_RECORDS = (
-    "builtin_interfaces/Duration", "builtin_interfaces/msg/Duration", "builtin_interfaces/msg/Time", "rcl_interfaces/msg/Parameter",
-    "rcl_interfaces/msg/ParameterValue", "rcl_interfaces/srv/SetParameters_Request", "rcl_interfaces/srv/SetParameters_Response", "lifecycle_msgs/msg/State",
-    "lifecycle_msgs/msg/Transition", "lifecycle_msgs/srv/ChangeState_Request", "lifecycle_msgs/srv/ChangeState_Response", "action_msgs/msg/GoalInfo",
-    "action_msgs/msg/GoalStatus", "action_msgs/srv/CancelGoal_Request", "action_msgs/srv/CancelGoal_Response", "unique_identifier_msgs/msg/UUID"
+    "builtin_interfaces/Duration", "khi_msgs/msg/ActualCurrent", "khi_msgs/msg/ErrorInfo", "melfa_msgs/msg/ControlMode",
+    "melfa_msgs/msg/ControllerType", "melfa_msgs/msg/GpioState", "builtin_interfaces/msg/Duration", "builtin_interfaces/msg/Time",
+    "rcl_interfaces/msg/Parameter", "rcl_interfaces/msg/ParameterValue", "rcl_interfaces/srv/SetParameters_Request", "rcl_interfaces/srv/SetParameters_Response",
+    "lifecycle_msgs/msg/State", "lifecycle_msgs/msg/Transition", "lifecycle_msgs/srv/ChangeState_Request", "lifecycle_msgs/srv/ChangeState_Response",
+    "action_msgs/msg/GoalInfo", "action_msgs/msg/GoalStatus", "action_msgs/srv/CancelGoal_Request", "action_msgs/srv/CancelGoal_Response",
+    "unique_identifier_msgs/msg/UUID"
 );
 our @ROUTES = (
     "/ros2/read", "/ros2/read", "/ros2/publish", "/ros2/publish",
-    "/ros2/call", "/ros2/call"
+    "/ros2/call", "/ros2/call", "/khi_controller0/khi_publisher/actual_current", "/khi_controller0/khi_publisher/error_info",
+    "/gpio_controller/controller_type", "/gpio_controller/hand_io_state", "/gpio_controller/io_control_mode", "/gpio_controller/io_unit_state"
 );
 our %RT_OPERATIONS = (
 );
@@ -48,6 +52,12 @@ my %_REC_SET = map { $_ => 1 } @OFFICIAL_RECORDS;
 my %_RTE_SET = map { $_ => 1 } @ROUTES;
 my %_ROUTE_ROLES = (
     "/ros2/read" => 'feedback',
+    "/khi_controller0/khi_publisher/actual_current" => 'feedback',
+    "/khi_controller0/khi_publisher/error_info" => 'feedback',
+    "/gpio_controller/controller_type" => 'feedback',
+    "/gpio_controller/hand_io_state" => 'feedback',
+    "/gpio_controller/io_control_mode" => 'feedback',
+    "/gpio_controller/io_unit_state" => 'feedback',
     "/ros2/publish" => 'command',
     "/ros2/call" => 'command',
 );
@@ -140,11 +150,13 @@ sub decode_observation {
     my ($data) = @_;
     return undef unless defined($data) && ref($data) eq 'ARRAY';
     my $n = scalar(@$data);
-    my %rec;
+    my %rec = (_wire => [@$data]);
     for my $f (@RECORD_FIELDS) {
-        my $b = UwRosV2::PlatformObs::project_bytes($data, $n, 1, $f->{num}, $f->{idx});
+        my $loc = [];
+        my $b = UwRosV2::PlatformObs::project_bytes($data, $n, 1, $f->{num}, $f->{idx}, $loc);
         return undef unless defined($b);
         $rec{$f->{name}} = $b;
+        $rec{_positions}{$f->{name}} = $loc;
     }
     return \%rec;
 }
@@ -152,13 +164,14 @@ sub decode_observation {
 sub encode_observation {
     my ($rec) = @_;
     return undef unless defined($rec) && ref($rec) eq 'HASH';
-    my @out = @SAMPLE_FRAME;
+    my @out = $rec->{_wire} ? @{$rec->{_wire}} : @SAMPLE_FRAME;
     for my $f (@RECORD_FIELDS) {
         my $v = $rec->{$f->{name}};
         return undef unless defined($v) && ref($v) eq 'ARRAY' && scalar(@$v) == $f->{w};
+        my ($off, $big) = $rec->{_positions} ? @{$rec->{_positions}{$f->{name}}} : ($f->{off}, $f->{big});
         for my $k (0 .. $f->{w} - 1) {
-            my $si = $f->{big} ? ($f->{w} - 1 - $k) : $k;
-            $out[$f->{off} + $k] = $v->[$si] & 0xff;
+            my $si = $big ? ($f->{w} - 1 - $k) : $k;
+            $out[$off + $k] = $v->[$si] & 0xff;
         }
     }
     return \@out;

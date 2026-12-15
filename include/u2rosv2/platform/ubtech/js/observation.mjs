@@ -20,7 +20,7 @@ const fields = [
     ["str", 1, 0], // object_class
 ];
 
-export function projectBatchObs(data, reqs) { return projectBatch(data, 1, fields, reqs); }
+export function projectBatchObs(data, reqs, positions) { return projectBatch(data, 1, fields, reqs, positions); }
 
 /** Read confidence from the complete record. Invalid data or an invalid index returns undefined. */
 export function read_confidence(data) {

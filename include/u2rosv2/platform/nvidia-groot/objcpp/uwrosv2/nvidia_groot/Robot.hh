@@ -95,21 +95,25 @@
 
 @interface UWRGrootPolicyLifecycleClientCpp : UWRObject
 + (uint32_t)loadAndWarmupPolicyDefault:(uint64_t)capability;
++ (uint32_t)loadAndWarmupPolicy:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRGrootActionChunkClientCpp : UWRObject
 + (uint32_t)validateAndDispatchActionChunkDefault:(uint64_t)capability;
++ (uint32_t)validateAndDispatchActionChunk:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRGrootObservationTokenClientCpp : UWRObject
 + (uint32_t)encodeMultiModalObservationDefault:(uint64_t)capability;
++ (uint32_t)encodeMultiModalObservation:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
 @interface UWRGrootInferenceTelemetryClientCpp : UWRObject
 + (uint32_t)monitorPolicyLatencyDefault:(uint64_t)capability;
++ (uint32_t)monitorPolicyLatency:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut;
 + (int)validateRoundTrip;
 @end
 
@@ -129,6 +133,20 @@
     uwrosv2::nvidia_groot::GrootPolicyConfigCmd cmd = uwrosv2::nvidia_groot::GrootPolicyConfigCmd::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.load_and_warmup_policy(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)loadAndWarmupPolicy:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia_groot::RobotClient c(0u, capability);
+    uwrosv2::nvidia_groot::GrootPolicyConfigCmd cmd = uwrosv2::nvidia_groot::GrootPolicyConfigCmd::sample();
+    cmd.policy_mode_code = f5[0];
+    cmd.embodiment_id = f5[1];
+    cmd.denoising_steps = f5[2];
+    cmd.action_horizon = f5[3];
+    cmd.safety_clamp_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::nvidia_groot::GrootPolicyConfigCmd s = uwrosv2::nvidia_groot::GrootPolicyConfigCmd::sample();
@@ -150,6 +168,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.validate_and_dispatch_action_chunk(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)validateAndDispatchActionChunk:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia_groot::RobotClient c(0u, capability);
+    uwrosv2::nvidia_groot::GrootActionChunkCmd cmd = uwrosv2::nvidia_groot::GrootActionChunkCmd::sample();
+    cmd.horizon_step_idx = f5[0];
+    cmd.dof_channel_idx = f5[1];
+    cmd.delta_q_mrad = f5[2];
+    cmd.eef_vel_mm_s = f5[3];
+    cmd.confidence_permille = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::nvidia_groot::GrootActionChunkCmd s = uwrosv2::nvidia_groot::GrootActionChunkCmd::sample();
     uwrosv2::nvidia_groot::GrootActionChunkCmd d;
@@ -170,6 +202,20 @@
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.encode_multi_modal_observation(cmd, rb, sizeof rb, &rw);
 }
++ (uint32_t)encodeMultiModalObservation:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia_groot::RobotClient c(0u, capability);
+    uwrosv2::nvidia_groot::GrootObservationTokenCmd cmd = uwrosv2::nvidia_groot::GrootObservationTokenCmd::sample();
+    cmd.camera_rig_mask = f5[0];
+    cmd.img_width_px = f5[1];
+    cmd.img_height_px = f5[2];
+    cmd.proprio_dim = f5[3];
+    cmd.prompt_hash_id = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_command_seq(seq, wire24, 24u, dst, cap, writtenOut);
+}
 + (int)validateRoundTrip {
     uwrosv2::nvidia_groot::GrootObservationTokenCmd s = uwrosv2::nvidia_groot::GrootObservationTokenCmd::sample();
     uwrosv2::nvidia_groot::GrootObservationTokenCmd d;
@@ -189,6 +235,20 @@
     uwrosv2::nvidia_groot::GrootInferenceTelemetry cmd = uwrosv2::nvidia_groot::GrootInferenceTelemetry::sample();
     uint8_t rb[32] = {0}; uint64_t rw = 0u;
     return sub.monitor_policy_latency(cmd, rb, sizeof rb, &rw);
+}
++ (uint32_t)monitorPolicyLatency:(uint64_t)capability seq:(uint64_t)seq fields:(const int32_t *)f5 dst:(uint8_t *)dst cap:(size_t)cap written:(uint64_t *)writtenOut {
+    if (writtenOut) *writtenOut = 0u;
+    if (!f5) return 22u;
+    uwrosv2::nvidia_groot::RobotClient c(0u, capability);
+    uwrosv2::nvidia_groot::GrootInferenceTelemetry cmd = uwrosv2::nvidia_groot::GrootInferenceTelemetry::sample();
+    cmd.policy_state_code = f5[0];
+    cmd.infer_latency_us = f5[1];
+    cmd.active_horizon_len = f5[2];
+    cmd.proprio_q_mrad = f5[3];
+    cmd.clamp_triggered_bit = f5[4];
+    uint8_t wire24[24];
+    if (cmd.encode(wire24, sizeof wire24) != 24u) return 22u;
+    return c.submit_feedback_seq(seq, wire24, 24u, dst, cap, writtenOut);
 }
 + (int)validateRoundTrip {
     uwrosv2::nvidia_groot::GrootInferenceTelemetry s = uwrosv2::nvidia_groot::GrootInferenceTelemetry::sample();

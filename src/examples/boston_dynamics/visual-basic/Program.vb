@@ -57,7 +57,7 @@ Module Program
         If client.EncodeWire(4709267UI, False, decSlice, wbuf, ww) <> 0UI OrElse Not BytesEq(wbuf, ww, WsWire) Then Return 10
         If client.DecodeWire(4709267UI, False, WsBad, gbuf, gw) = 0UI Then Return 11
         If UwRosV2VbRobot.DomainDof <> 12 OrElse UwRosV2VbRobot.DomainControlHz <> 100 OrElse UwRosV2VbRobot.SPOT_LEASE_BODY <> 1 Then Return 12
-        If UwRosV2VbRobot.WireTypeCount <> 1319 OrElse UwRosV2VbRobot.OfficialRecordCount <> 1319 OrElse UwRosV2VbRobot.RouteCount <> 599 Then Return 13
+        If UwRosV2VbRobot.WireTypeCount <> 1371 OrElse UwRosV2VbRobot.OfficialRecordCount <> 1319 OrElse UwRosV2VbRobot.RouteCount <> 866 Then Return 13
         If UwRosV2VbRobot.HasOfficialRecord("__wros_nonexistent__") OrElse UwRosV2VbRobot.HasRoute("/__wros_nonexistent__") Then Return 14
         If Not UwRosV2VbRobot.HasOfficialRecord("bosdyn.api.AcquireDataRequest") Then Return 15
         If Not UwRosV2VbRobot.HasRoute("/body_pose/feedback") Then Return 16

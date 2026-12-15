@@ -60,6 +60,7 @@ const _wBuf8 = new ArrayBuffer(8);
 const _wView8 = new DataView(_wBuf8);
 const _wBytes8 = new Uint8Array(_wBuf8);
 function _callIo(opName, cap, mem, req, dst) {
+  if (mem !== 0) return { status: 22, written: 0 };
   const sLen = req instanceof Uint8Array ? req.byteLength : 0;
   const dLen = dst instanceof Uint8Array ? dst.byteLength : 0;
   let sBuf = _dummyBuf1;

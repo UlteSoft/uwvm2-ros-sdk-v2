@@ -126,6 +126,9 @@ extern(C) @nogc nothrow {
 }
 
 struct ObservationRecord {
+    private ubyte[51] wire;
+    private size_t[4] positions;
+    private size_t wireSize;
     ubyte soc;
     int current;
     ushort cycle;
@@ -140,34 +143,51 @@ struct ObservationRecord {
     }
     @nogc nothrow static bool decode(scope const(ubyte)[] data, out ObservationRecord rec) {
         rec = ObservationRecord.init;
-        if (!read_soc(data, rec.soc)) return false;
-        if (!read_current(data, rec.current)) return false;
-        if (!read_cycle(data, rec.cycle)) return false;
-        if (!read_cell_vol(data, 1, rec.cell_vol)) return false;
+        if (data.length > rec.wire.length) return false;
+        rec.wire[0 .. data.length] = data[];
+        rec.wireSize = data.length;
+        if (!read_soc(data, rec.soc, &rec.positions[0])) return false;
+        if (!read_current(data, rec.current, &rec.positions[1])) return false;
+        if (!read_cycle(data, rec.cycle, &rec.positions[2])) return false;
+        if (!read_cell_vol(data, 1, rec.cell_vol, &rec.positions[3])) return false;
         return true;
     }
     @nogc nothrow size_t encode(scope ubyte[] outBuf) const {
-        if (outBuf.length < SAMPLE_FRAME.length) return 0;
-        outBuf[0 .. SAMPLE_FRAME.length] = SAMPLE_FRAME[];
-        outBuf[7] = cast(ubyte)soc;
+        auto frame = wireSize ? wire[0 .. wireSize] : SAMPLE_FRAME[];
+        if (outBuf.length < frame.length) return 0;
+        outBuf[0 .. frame.length] = frame;
+        size_t at0 = wireSize ? positions[0] : 7;
+        outBuf[at0] = cast(ubyte)soc;
+        size_t at1 = wireSize ? positions[1] : 8;
         {
             ulong rawB = cast(ulong)current;
-            outBuf[8] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[9] = cast(ubyte)((rawB >> 8) & 0xffUL);
-            outBuf[10] = cast(ubyte)((rawB >> 16) & 0xffUL);
-            outBuf[11] = cast(ubyte)((rawB >> 24) & 0xffUL);
+            outBuf[at1 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at1 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at1 + 2] = cast(ubyte)((rawB >> 16) & 0xffUL);
+            outBuf[at1 + 3] = cast(ubyte)((rawB >> 24) & 0xffUL);
         }
+        if (frame[1] == 0) foreach (k; 0 .. 2) {
+            auto t = outBuf[at1+k]; outBuf[at1+k] = outBuf[at1+3-k]; outBuf[at1+3-k] = t;
+        }
+        size_t at2 = wireSize ? positions[2] : 12;
         {
             ulong rawB = cast(ulong)cycle;
-            outBuf[12] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[13] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at2 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at2 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
         }
+        if (frame[1] == 0) foreach (k; 0 .. 1) {
+            auto t = outBuf[at2+k]; outBuf[at2+k] = outBuf[at2+1-k]; outBuf[at2+1-k] = t;
+        }
+        size_t at3 = wireSize ? positions[3] : 20;
         {
             ulong rawB = cast(ulong)cell_vol;
-            outBuf[20] = cast(ubyte)((rawB >> 0) & 0xffUL);
-            outBuf[21] = cast(ubyte)((rawB >> 8) & 0xffUL);
+            outBuf[at3 + 0] = cast(ubyte)((rawB >> 0) & 0xffUL);
+            outBuf[at3 + 1] = cast(ubyte)((rawB >> 8) & 0xffUL);
         }
-        return SAMPLE_FRAME.length;
+        if (frame[1] == 0) foreach (k; 0 .. 1) {
+            auto t = outBuf[at3+k]; outBuf[at3+k] = outBuf[at3+1-k]; outBuf[at3+1-k] = t;
+        }
+        return frame.length;
     }
 }
 
@@ -197,6 +217,7 @@ struct RobotClient {
         const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
         ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
         ulong sel = cast(ulong)typeId | (bigEndian ? BIG_ENDIAN_CDR_FLAG : 0UL);
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_unitree_encode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint decodeWire(uint typeId, bool rmwBuffer, scope const(ubyte)[] src, scope ubyte[] dst, out ulong written) const {
@@ -204,26 +225,31 @@ struct RobotClient {
         const(ubyte)* sp = src.length ? src.ptr : dummy.ptr;
         ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
         ulong sel = cast(ulong)typeId | (rmwBuffer ? RMW_BUFFER_FLAG : 0UL);
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_unitree_decode(sel, memoryIndex, cast(ulong)sp, src.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint feedbackSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_unitree_feedback_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint feedbackTake(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_unitree_feedback_take(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint commandSubmit(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_unitree_command_submit(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint commandResult(scope const(ubyte)[] req, scope ubyte[] dst, out ulong written) const {
         ubyte[1] dummy = [0]; written = 0;
         const(ubyte)* sp = req.length ? req.ptr : dummy.ptr; ubyte* dp = dst.length ? dst.ptr : dummy.ptr;
+        if (memoryIndex != 0) return 22;
         return uwrosv2_d_plat_unitree_command_result(capability, memoryIndex, cast(ulong)sp, req.length, cast(ulong)dp, dst.length, cast(ulong)&written);
     }
     @nogc nothrow uint submitCommandSeq(ulong seq, scope const(ubyte)[] payload, scope ubyte[] dst, out ulong written) const {
@@ -244,7 +270,7 @@ struct RobotClient {
     }
     @nogc nothrow uint encodeObservationWire(ref const ObservationRecord rec, uint typeId, bool bigEndian, scope ubyte[] dst, out ulong written) const {
         written = 0;
-        ubyte[SAMPLE_FRAME.length] raw;
+        ubyte[51] raw;
         size_t n = rec.encode(raw[]);
         if (n == 0) return 22u;
         return encodeWire(typeId, bigEndian, raw[0 .. n], dst, written);

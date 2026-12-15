@@ -17,7 +17,7 @@ if {[llength [::uwrosv2_robot::decode_feedback_envelope {1 2 3}]] != 0} { error 
 if {[::uwrosv2_robot::version] != $::uwrosv2_robot::default_version} { error "ver" }
 if {[::uwrosv2_robot::profile] != $::uwrosv2_robot::default_profile_id} { error "prof" }
 if {$::uwrosv2_robot::domain_dof != 8 || $::uwrosv2_robot::domain_control_hz != 500 || $::uwrosv2_robot::domain_enums(ROS2_LC_UNCONFIGURED) != 1} { error "dom_meta" }
-if {$::uwrosv2_robot::wire_type_count != 1 || $::uwrosv2_robot::official_record_count != 16 || $::uwrosv2_robot::route_count != 6} { error "parity" }
+if {$::uwrosv2_robot::wire_type_count != 6 || $::uwrosv2_robot::official_record_count != 21 || $::uwrosv2_robot::route_count != 17} { error "parity" }
 if {[::uwrosv2_robot::has_official_record "__wros_nonexistent__"] || [::uwrosv2_robot::has_route "/__wros_nonexistent__"]} { error "neg" }
 if {![::uwrosv2_robot::has_official_record {builtin_interfaces/Duration}]} { error "rec" }
 if {![::uwrosv2_robot::has_route {/ros2/read}]} { error "route" }

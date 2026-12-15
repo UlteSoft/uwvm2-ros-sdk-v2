@@ -18,12 +18,12 @@ class OperatorEndpoint:
         r=self.route
         if not data or data[0] or len(data)>MAX_FRAME:raise ValueError("invalid Spot operation frame")
         if r["transport"]!="grpc":return self.api._unframe(r["request"],data)
-        if not r["stream"]:return protobuf(r["request"]).FromString(bytes(data[1:]))
+        if not r["stream"]:return protobuf(r["request"],r["version"]).FromString(bytes(data[1:]))
         if len(data)<2:raise ValueError("missing stream operation")
         op=data[1];item=stream_request(r,op)
         if (op==1)==self.opened or (op in (2,4) and self.finished):raise ValueError("invalid operator stream state")
         if not item and len(data)!=2:raise ValueError("unexpected stream body")
-        return (op,protobuf(r["request"]).FromString(bytes(data[2:])) if item else None)
+        return (op,protobuf(r["request"],r["version"]).FromString(bytes(data[2:])) if item else None)
     def arm_device_watchdog(self,data,deadline):
         if self.armed is not None or time.monotonic_ns()>=deadline:return False
         value=self.value(data)
