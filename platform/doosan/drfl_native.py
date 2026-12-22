@@ -47,6 +47,9 @@ class Library:
         self.profile=cfg["profile"];self.api=Doosan(self.profile)
         self.meta=catalog(HERE/"drfl_api.json")[self.profile]
         self.domains=enum_domains(self.meta)
+        # Keep typed entry points local to this exact verified library.
+        # Arguments, result storage and device handles stay per call.
+        self._bindings={}
         self.lib=C.CDLL(str(checked_file(cfg["library"],cfg["library_sha256"])))
         self.lib.u2ros_drfl_profile.argtypes=[];self.lib.u2ros_drfl_profile.restype=C.c_char_p
         if self.lib.u2ros_drfl_profile()!=self.profile.encode():raise ValueError("DRFL header/worker profile mismatch")
@@ -113,6 +116,24 @@ class Library:
     def family(self,m):
         if m["class"]:return m["class"]
         return "udp" if m["name"]=="_create_robot_control_udp" or m["name"] in self.meta["udp_methods"] else "tcp"
+    def _binding(self, key, method):
+        binding = self._bindings.get(key)
+        if binding is None:
+            result = method["return"]
+            kind = result["kind"]
+            if kind == "text":
+                capacity = TEXT_CAP
+            elif kind == "create":
+                capacity = C.sizeof(C.c_void_p)
+            else:
+                capacity = self.size(result["wire"]) if "wire" in result else 0
+            fn = getattr(self.lib, "u2ros_call_" + hashlib.sha256(key.encode()).hexdigest()[:16])
+            fn.argtypes = [C.c_void_p, C.POINTER(C.c_void_p), C.c_void_p, C.c_size_t]
+            fn.restype = C.c_int64
+            binding = fn, capacity, C.c_void_p * len(method["params"])
+            self._bindings[key] = binding
+        return binding
+
     def call(self,key,request):
         if key.startswith("event/"):return self.read_event(key[6:])
         m=self.meta["methods"][key];r=m["return"];kind=r["kind"];family=self.family(m)
@@ -143,7 +164,11 @@ class Library:
                 else:
                     if t=="array":
                         if len(val)!=math.prod(p["dims"]):raise ValueError("DRFL array length")
-                        data=b"".join(self.pack(p["base"],x) for x in val)
+                        fmt = wire.FORMATS.get(p["base"])
+                        if fmt is not None:
+                            data = struct.pack("<" + str(len(val)) + fmt, *val)
+                        else:
+                            data = b"".join(self.pack(p["base"], x) for x in val)
                         if name in ("tTargetPos","fTargetPos") and "nPosCount" in request and not 0<=request["nPosCount"]<=p["dims"][0]:
                             raise ValueError("DRFL trajectory count exceeds storage")
                     elif t=="span":
@@ -158,10 +183,8 @@ class Library:
                     buf=C.create_string_buffer(data)
             owned.append(buf);args.append(C.addressof(buf))
         if "nCnt" in request and not 0<=request["nCnt"]<=4:raise ValueError("coordinate count exceeds storage")
-        argv=(C.c_void_p*len(args))(*args)
-        func=getattr(self.lib,"u2ros_call_"+hashlib.sha256(key.encode()).hexdigest()[:16])
-        func.argtypes=[C.c_void_p,C.POINTER(C.c_void_p),C.c_void_p,C.c_size_t];func.restype=C.c_int64
-        cap=TEXT_CAP if kind=="text" else C.sizeof(C.c_void_p) if new else self.size(r["wire"]) if "wire" in r else 0
+        func,cap,argv_type=self._binding(key,m)
+        argv=argv_type(*args)
         buf=C.create_string_buffer(max(1,cap));n=func(handle,argv,buf,cap)
         nullable=kind in ("matrix","record","text")
         if n<(-1 if nullable else 0) or n>cap or (n>=0 and kind!="text" and n!=cap):raise RuntimeError("DRFL adapter failed")

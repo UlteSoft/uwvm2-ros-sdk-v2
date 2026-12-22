@@ -66,11 +66,14 @@ def read_packet(sock, deadline=None):
         raise ValueError("native worker frame size")
     return json.loads(receive(sock, size, deadline).decode("utf-8"))
 
-def write_packet(sock, obj):
+def packet_bytes(obj):
     raw = json.dumps(obj, ensure_ascii=True, allow_nan=False, separators=(",", ":")).encode("ascii")
     if len(raw) > MAX_PACKET:
         raise ValueError("native worker frame capacity")
-    sock.sendall(struct.pack("!I", len(raw)) + raw)
+    return struct.pack("!I", len(raw)) + raw
+
+def write_packet(sock, obj):
+    sock.sendall(packet_bytes(obj))
 
 class Client(object):
     """The commissioned site supplies this connected socket and the expected worker UID."""
@@ -80,15 +83,21 @@ class Client(object):
         self.sequence = 0
 
     def call(self, desc, data, deadline):
-        self.sequence += 1
+        if deadline <= now():
+            raise IOError("native worker deadline expired")
+        seq = self.sequence + 1
+        packet = packet_bytes({"sequence": seq, "key": self.key, "digest": self.digest,
+                               "deadline": deadline, "owner": desc["owner"], "method": desc["method"],
+                               "declared": desc["declared"], "kind": desc["kind"], "data": data})
+        # A timeout or serialization error before send must leave both peers
+        # at the same sequence. A partial send still invalidates the stream.
         left = deadline - now()
         if left <= 0:
             raise IOError("native worker deadline expired")
         self.sock.settimeout(None if deadline == (1 << 63) - 1 else left / 1e9)
         try:
-            write_packet(self.sock, {"sequence": self.sequence, "key": self.key, "digest": self.digest,
-                         "deadline": deadline, "owner": desc["owner"], "method": desc["method"],
-                         "declared": desc["declared"], "kind": desc["kind"], "data": data})
+            self.sock.sendall(packet)
+            self.sequence = seq
             reply = read_packet(self.sock, deadline)
             if (reply.get("sequence"), reply.get("version"), reply.get("source")) != (
                     self.sequence, self.profile["version"], self.profile["archive_sha256"]):
@@ -123,7 +132,12 @@ def decode(value, site, depth=0):
         if k == "$array":
             fmt, values = v
             if fmt not in list("bBhHiIlLqQfd"): raise ValueError("invalid array format")
-            return array.array(str(fmt), values)
+            if type(values) is not list or (depth == 24 and values):
+                raise ValueError("invalid array payload")
+            result = array.array(str(fmt), values)
+            if fmt in ("f", "d") and any(math.isinf(x) or math.isnan(x) for x in result):
+                raise ValueError("non-finite native array")
+            return result
         if k == "$memoryview":
             fmt, shape, readonly, text = v
             raw = binary(text)
@@ -244,6 +258,7 @@ def run_worker(sock, key, peer_uid):
             if not known:raise ValueError("undeclared Body operation")
             data=request["data"]
             if not site.authorize(owner+"."+method,data,deadline):raise ValueError("legacy site declined operation")
+            if now()>=deadline:raise IOError("native deadline expired")
             original=load(module);load(declared)
             obj=site.resolve(owner)
             if owner==module:
@@ -260,6 +275,7 @@ def run_worker(sock, key, peer_uid):
                 if not isinstance(result,cls):raise TypeError("wrong constructed native object")
             else:
                 member=getattr(obj,method)
+                if now()>=deadline:raise IOError("native deadline expired")
                 result=member if kind in ("property","field") else member(*args,**kw)
             if data.get("capture"):
                 result={u"return":result,u"outputs":[args[i] if type(i) in integer_types else kw[i] for i in data["capture"]]}

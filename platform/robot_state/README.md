@@ -45,6 +45,8 @@ Select `--wire-codec` when the workload imports the wire helpers. Select `--stea
 
 Compile [site_probe.c](examples/site_probe.c) for the reviewed site or LLAPI profile with `WROS_SITE_PROFILE` from `profiles.h` and `WROS_SITE_FRAME_BYTES` matching the manifest. The exported `_start` checks one observation and disconnects. It needs no test checksum, clock grant or wire codec. Verify source identity and sensor freshness independently. Use a deployed VM providing the robot state extension. Keep all test guests, approval helpers and test signing roots outside site packages.
 
+By default the probe uses the module’s C pointer memory. For another memory visible to this module, use `-include` with a site header that includes `memory.h` and defines `WROS_GUEST_WORKSPACE()` as in `session.c`. Return a `const wros_state_memory *` checked by the generated `*_bind` function. Reserve the region exclusively through disconnect. Use `WROS_STATE_DEFINE_SHARED_MEMORY` for shared storage. A null or invalid binding stops the probe before capability acquisition. Review the linked memory indices, types and manifest before signing the new module.
+
 Manifest generation requires explicit VM and driver allocations. Pass `--vm-memory-bytes`, `--vm-pids`, `--vm-cpu-micros` and the corresponding `--driver-*` options. The Python keyword names use underscores. The generator no longer inserts lab allocations.
 
 ## Signed site observations

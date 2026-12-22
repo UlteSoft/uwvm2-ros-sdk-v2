@@ -1010,11 +1010,41 @@ static inline uint32_t uwrosv2_dobot_dobot_realtime_telemetry_client_read_robot_
 #define UWROSV2_DOBOT_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_DOBOT_MUJOCO_DIRECT_POS_URAD INT64_C(-3247)
 
-static inline int uwrosv2_dobot_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",DobotDashboard::EnableRobot,DobotDashboard::DisableRobot,DobotDashboard::ClearError,DobotDashboard::ResetRobot,DobotDashboard::SpeedFactor,DobotDashboard::SetPayload,DobotDashboard::EmergencyStop,DobotDashboard::RobotMode,DobotMotion::MovJ,DobotMotion::MovL,DobotMotion::ServoJ,DobotMotion::ServoP,DobotMotion::Sync,DobotIO::ToolDO,DobotIO::DO,DobotFeed::GetFeedBackStatus,"
+static inline int uwrosv2_dobot_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 29u) return 0;
+    static const uint16_t slots[] = {
+        1, 0, 0, 9, 13, 0, 3, 0, 0, 0, 0, 0, 12, 0, 0, 0,
+        0, 0, 4, 8, 16, 6, 10, 0, 7, 0, 11, 2, 14, 5, 15, 0,
     };
-    return uwrosv2_dobot_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "DobotDashboard::EnableRobot", 27u },
+        { "DobotDashboard::DisableRobot", 28u },
+        { "DobotDashboard::ClearError", 26u },
+        { "DobotDashboard::ResetRobot", 26u },
+        { "DobotDashboard::SpeedFactor", 27u },
+        { "DobotDashboard::SetPayload", 26u },
+        { "DobotDashboard::EmergencyStop", 29u },
+        { "DobotDashboard::RobotMode", 25u },
+        { "DobotMotion::MovJ", 17u },
+        { "DobotMotion::MovL", 17u },
+        { "DobotMotion::ServoJ", 19u },
+        { "DobotMotion::ServoP", 19u },
+        { "DobotMotion::Sync", 17u },
+        { "DobotIO::ToolDO", 15u },
+        { "DobotIO::DO", 11u },
+        { "DobotFeed::GetFeedBackStatus", 28u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 3u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_dobot_has_native_method(const char *name) {
+    return name && uwrosv2_dobot_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_dobot_has_native_group(const char *name) {
     static const char *const chunks[1] = {

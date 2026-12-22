@@ -1,5 +1,6 @@
 """Typed Elephant records for a single selected U2ROSv2 deployment."""
 import argparse
+from copy import deepcopy
 from functools import lru_cache
 import importlib.util
 import json
@@ -15,6 +16,14 @@ MAX_FRAME=wire.MAX_FRAME
 def catalog(path):
     return json.loads(path.read_bytes())
 
+def _keyword_route(kwargs):
+    # Legacy callers can still select a route by keyword. With a positional
+    # route, leave "method" untouched for the vendor's own parameter.
+    if "method" not in kwargs:
+        raise TypeError("missing native method")
+    return kwargs.pop("method")
+
+
 class Elephant(wire.AgileX):
     def __init__(self, version=None):
         inventory=catalog(HERE/"catalog.json")
@@ -26,16 +35,42 @@ class Elephant(wire.AgileX):
         self.endpoints=self.release["endpoints"]
         self._routes=catalog(HERE/"routes.json")
         self._routes_path=HERE/"routes.json"
+        self._native = None
 
     def native_method(self, method):
-        return catalog(HERE/"native_api.json")[self.version]["methods"][method]
+        """Return editable metadata without sharing the cached dispatch contract."""
+        return deepcopy(self._native_method(method))
 
-    def cycle_request(self, method, *args, **kwargs):
+    def _native_method(self, method):
+        # Keep the original wire descriptor stable across signed deployments.
+        # A model can inherit a same-named class from a different Python module.
+        if self._native is None:
+            profile = catalog(HERE/"native_api.json")[self.version]
+            methods = profile["methods"]
+            resolved = methods.copy()
+            for model, spec in profile["models"].items():
+                for name, binding in spec.get("implementations", {}).items():
+                    key = model + "/" + name
+                    resolved[key] = dict(methods[key], source=binding["source"], coroutine=binding["coroutine"])
+            self._native = resolved
+        return self._native[method]
+
+    def cycle_request(self, method=None, /, *args, **kwargs):
         from native_backend import request_for
+        if method is None:
+            method = _keyword_route(kwargs)
         return request_for(self, method, args, kwargs, cycle=True)
 
-    def native_request(self, method, *args, **kwargs):
+    def native_request(self, method=None, /, *args, **kwargs):
+        """Build a request without contacting a device.
+
+        Pass the selector positionally to forward a vendor parameter named
+        ``method``, e.g. ``native_request("Mercury/read_thread", method=None)``.
+        A keyword-only selector such as ``method="MyCobot/get_angles"`` still works.
+        """
         from native_backend import request_for
+        if method is None:
+            method = _keyword_route(kwargs)
         return request_for(self, method, args, kwargs)
 
 def main():

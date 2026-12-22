@@ -777,11 +777,41 @@ static inline uint32_t uwrosv2_booster_booster_diag_telemetry_client_decode_imu_
 #define UWROSV2_BOOSTER_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_BOOSTER_MUJOCO_DIRECT_POS_URAD INT64_C(255504)
 
-static inline int uwrosv2_booster_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",B1LocoClient::Init,B1LocoClient::ChangeMode,B1LocoClient::Move,B1LocoClient::RotateHead,B1LocoClient::GetMode,B1LocoClient::ControlDexterousHand,B1LocoClient::WaveHand,B1LocoClient::Handshake,B1LocoClient::SwitchHandEndEffectorControlMode,B1LocoClient::SendApiRequest,B1LowClient::Init,B1LowClient::PublishLowCmd,B1LowClient::SubscribeLowState,B1LowClient::SubscribeImu,B1LowClient::SubscribeOdometer,B1AudioClient::SubscribeSubtitle,"
+static inline int uwrosv2_booster_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 46u) return 0;
+    static const uint16_t slots[] = {
+        7, 4, 14, 15, 0, 0, 0, 0, 0, 0, 12, 5, 6, 8, 0, 16,
+        9, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 10, 11, 13, 1, 2,
     };
-    return uwrosv2_booster_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "B1LocoClient::Init", 18u },
+        { "B1LocoClient::ChangeMode", 24u },
+        { "B1LocoClient::Move", 18u },
+        { "B1LocoClient::RotateHead", 24u },
+        { "B1LocoClient::GetMode", 21u },
+        { "B1LocoClient::ControlDexterousHand", 34u },
+        { "B1LocoClient::WaveHand", 22u },
+        { "B1LocoClient::Handshake", 23u },
+        { "B1LocoClient::SwitchHandEndEffectorControlMode", 46u },
+        { "B1LocoClient::SendApiRequest", 28u },
+        { "B1LowClient::Init", 17u },
+        { "B1LowClient::PublishLowCmd", 26u },
+        { "B1LowClient::SubscribeLowState", 30u },
+        { "B1LowClient::SubscribeImu", 25u },
+        { "B1LowClient::SubscribeOdometer", 30u },
+        { "B1AudioClient::SubscribeSubtitle", 32u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 7u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_booster_has_native_method(const char *name) {
+    return name && uwrosv2_booster_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_booster_has_native_group(const char *name) {
     static const char *const chunks[1] = {

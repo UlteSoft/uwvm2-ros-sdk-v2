@@ -15,7 +15,7 @@ module UwRosV2PlatformRobot
   FEEDBACK_ROUTE_COUNT = 449
   COMMAND_ROUTE_COUNT = 825
   RT_OP_COUNT = 0
-  NATIVE_METHOD_COUNT = 64
+  NATIVE_METHOD_COUNT = 65
   OPERATIONS = [
     "fanuc.version", "fanuc.profile", "fanuc.wire.decode", "fanuc.wire.encode",
     "fanuc.feedback.submit", "fanuc.feedback.take", "fanuc.command.submit", "fanuc.command.result"
@@ -496,6 +496,7 @@ module UwRosV2PlatformRobot
     "fanuc_rmi::ReadJointAngles" => true,
     "fanuc_rmi::SetSpeedOverride" => true,
     "fanuc_rmi::Abort" => true,
+    "fanuc_rmi::Reset" => true,
   }.freeze
   NATIVE_GROUP_SET = {
     "fanuc_stream" => true,

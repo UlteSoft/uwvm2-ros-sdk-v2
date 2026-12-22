@@ -107,6 +107,13 @@ def load_contracts() -> dict:
     doc = json.loads(CONTRACTS_PATH.read_text(encoding="utf-8"))
     if doc.get("non_generic_count") != 36 or set(doc["platforms"]) != set(ALL_NON_GENERIC):
         raise ValueError("platform_contracts.json must cover all 36 non-generic platforms")
+    # Generate SDK discovery tables from the complete extractor inventory.
+    # Do not reassign any route, type, or profile IDs in the wire contract.
+    from native_inventory import inventory
+    for platform, names in inventory(CONTRACTS_PATH)["lookups"].items():
+        api = doc["platforms"][platform]["official_api"]
+        api["native_methods"] = names
+        api["native_method_count"] = len(names)
     return doc["platforms"]
 
 

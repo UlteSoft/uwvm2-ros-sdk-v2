@@ -761,11 +761,41 @@ static inline uint32_t uwrosv2_ros_ros_bridge_telemetry_client_decode_bridge_hea
 #define UWROSV2_ROS_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_ROS_MUJOCO_DIRECT_POS_URAD INT64_C(4445)
 
-static inline int uwrosv2_ros_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",BridgeFactory::create_bridge,BridgeFactory::convert_ros1_to_ros2,BridgeFactory::convert_ros2_to_ros1,TransformBroadcaster::sendTransform,StaticTransformBroadcaster::sendTransform,BufferCore::lookupTransform,Quaternion::normalize,Quaternion::toMatrix,Header::stampNow,Header::setFrameId,Odometry::getPose,BridgeStats::getDroppedCount,BufferCore::canTransform,TransformBroadcaster::sendTransforms,Quaternion::fromRPY,BridgeFactory::destroy_bridge,"
+static inline int uwrosv2_ros_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 41u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 0, 0, 10, 0, 2, 13, 0, 4, 0, 0, 16, 0, 14, 0,
+        0, 0, 1, 5, 7, 8, 9, 0, 0, 0, 6, 11, 12, 15, 3, 0,
     };
-    return uwrosv2_ros_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "BridgeFactory::create_bridge", 28u },
+        { "BridgeFactory::convert_ros1_to_ros2", 35u },
+        { "BridgeFactory::convert_ros2_to_ros1", 35u },
+        { "TransformBroadcaster::sendTransform", 35u },
+        { "StaticTransformBroadcaster::sendTransform", 41u },
+        { "BufferCore::lookupTransform", 27u },
+        { "Quaternion::normalize", 21u },
+        { "Quaternion::toMatrix", 20u },
+        { "Header::stampNow", 16u },
+        { "Header::setFrameId", 18u },
+        { "Odometry::getPose", 17u },
+        { "BridgeStats::getDroppedCount", 28u },
+        { "BufferCore::canTransform", 24u },
+        { "TransformBroadcaster::sendTransforms", 36u },
+        { "Quaternion::fromRPY", 19u },
+        { "BridgeFactory::destroy_bridge", 29u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 4u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_ros_has_native_method(const char *name) {
+    return name && uwrosv2_ros_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_ros_has_native_group(const char *name) {
     static const char *const chunks[1] = {

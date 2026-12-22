@@ -14,6 +14,51 @@ from hashlib import sha256
 from official_parity import c_string_literal, parity_context, sanitize_ident, wrap_code_items
 
 
+def _native_c_index(ident: str, names: list[str]) -> list[str]:
+    """Bounded open addressing. Hashes select candidates, never decide equality."""
+    encoded = [n.encode("ascii") for n in names]
+    if len(set(encoded)) != len(names) or len(names) > 65535 or any(
+        not n or len(n) > 255 or b"," in n or b"\x00" in n for n in encoded
+    ):
+        raise ValueError(f"invalid native lookup in {ident}")
+    size = 1 << (len(names) * 2 - 1).bit_length()
+    slots = [0] * size
+    maximum = 0
+    for index, name in enumerate(encoded, 1):
+        h = 2166136261
+        for byte in name:
+            h = ((h ^ byte) * 16777619) & 0xFFFFFFFF
+        pos = h & (size - 1)
+        probes = 1
+        while slots[pos]:
+            pos = (pos + 1) & (size - 1)
+            probes += 1
+        maximum = max(maximum, probes)
+        slots[pos] = index
+    return [
+        f"static inline int uwrosv2_{ident}_has_native_method_n(const char *name, size_t n) {{",
+        f"    if (!name || n == 0u || n > {max(map(len, encoded))}u) return 0;",
+        "    static const uint16_t slots[] = {",
+        *["        " + ", ".join(map(str, slots[i:i+16])) + "," for i in range(0,size,16)],
+        "    };",
+        "    static const struct { const char *text; uint8_t length; } keys[] = {",
+        *[f"        {{ {c_string_literal(k)}, {len(k)}u }}," for k in names],
+        "    };",
+        "    uint32_t h = UINT32_C(2166136261);",
+        "    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);",
+        f"    for (unsigned i = 0; i < {maximum}u; ++i) {{",
+        f"        const uint16_t slot = slots[(h + i) & {size - 1}u];",
+        "        if (!slot) return 0;",
+        "        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;",
+        "    }",
+        "    return 0;",
+        "}",
+        f"static inline int uwrosv2_{ident}_has_native_method(const char *name) {{",
+        f"    return name && uwrosv2_{ident}_has_native_method_n(name, strlen(name));",
+        "}",
+    ]
+
+
 def _domain_ctx(contract: dict) -> dict:
     pm = parity_context(contract)
     return {
@@ -202,7 +247,6 @@ def emit_c_domain(ident: str, upper: str, contract: dict) -> list[str]:
     mjm = _mjc_meta(dctx)
     nm_chunks = dctx["native_method_chunks"]
     ng_chunks = dctx["native_group_chunks"]
-    nm_c_lits = ",\n        ".join(c_string_literal(ch) for ch in nm_chunks)
     ng_c_lits = ",\n        ".join(c_string_literal(ch) for ch in ng_chunks)
     lines += [
         "",
@@ -221,12 +265,7 @@ def emit_c_domain(ident: str, upper: str, contract: dict) -> list[str]:
         f"#define UWROSV2_{upper}_MUJOCO_DIRECT_STEPS {mjm['direct_steps']}u",
         f"#define UWROSV2_{upper}_MUJOCO_DIRECT_POS_URAD INT64_C({mjm['direct_pos_urad']})",
         "",
-        f"static inline int uwrosv2_{ident}_has_native_method(const char *name) {{",
-        f"    static const char *const chunks[{len(nm_chunks)}] = {{",
-        f"        {nm_c_lits}",
-        "    };",
-        f"    return uwrosv2_{ident}_chunk_contains(chunks, {len(nm_chunks)}u, name);",
-        "}",
+        *_native_c_index(ident, dctx["native_methods"]),
         f"static inline int uwrosv2_{ident}_has_native_group(const char *name) {{",
         f"    static const char *const chunks[{len(ng_chunks)}] = {{",
         f"        {ng_c_lits}",
@@ -1436,13 +1475,11 @@ def emit_c_bridge_domain(ident: str, upper: str, contract: dict) -> list[str]:
     cb_mj = [
         f"int32_t wros_plat_has_native_method(const char *name) {{ return uwrosv2_{ident}_has_native_method(name); }}",
         "int32_t wros_plat_has_native_method_n(const char *name, size_t n) {",
-        "    if (!name || n == 0u || n >= 256u) return 0;",
-        "    char buf[256]; memcpy(buf, name, n); buf[n] = '\\0';",
-        f"    return uwrosv2_{ident}_has_native_method(buf);",
+        f"    return uwrosv2_{ident}_has_native_method_n(name, n);",
         "}",
         f"int32_t wros_plat_has_native_group(const char *name) {{ return uwrosv2_{ident}_has_native_group(name); }}",
         "int32_t wros_plat_has_native_group_n(const char *name, size_t n) {",
-        "    if (!name || n == 0u || n >= 256u) return 0;",
+        "    if (!name || n == 0u || n >= 256u || memchr(name, 0, n)) return 0;",
         "    char buf[256]; memcpy(buf, name, n); buf[n] = '\\0';",
         f"    return uwrosv2_{ident}_has_native_group(buf);",
         "}",
@@ -1534,6 +1571,17 @@ def emit_fortran_domain(contract: dict) -> tuple[list[str], list[str]]:
         "      import c_int32_t",
         "      integer(c_int32_t) :: ok",
         "    end function",
+        *[
+            line for key in ("method", "group") for line in (
+                f'    function wros_plat_has_native_{key}_n(name, n) result(ok) &',
+                f'      bind(c, name="wros_plat_has_native_{key}_n")',
+                '      import c_char, c_size_t, c_int32_t',
+                '      character(kind=c_char), intent(in) :: name(*)',
+                '      integer(c_size_t), value :: n',
+                '      integer(c_int32_t) :: ok',
+                '    end function',
+            )
+        ],
         "    function wros_plat_has_first_native_method() result(ok) &",
         "      bind(c, name=\"wros_plat_has_first_native_method\")",
         "      import c_int32_t",
@@ -1629,6 +1677,8 @@ def emit_pascal_domain(contract: dict) -> list[str]:
         "function wros_plat_dom_dof: LongWord; external;",
         "function wros_plat_dom_control_hz: LongWord; external;",
         "function wros_plat_verify_domain_workflow: Integer; external;",
+        "function wros_plat_has_native_method_n(name: Pointer; n: SizeUInt): LongInt; cdecl; external;",
+        "function wros_plat_has_native_group_n(name: Pointer; n: SizeUInt): LongInt; cdecl; external;",
         "function wros_plat_has_first_native_method: Integer; external;",
         "function wros_plat_mujoco_admit_target_mrad(angle_mrad: Integer): Integer; external;",
         "function wros_plat_mujoco_compute_pd_milli(target_mrad, qpos_mrad, qvel_mrad_s: Integer): Integer; external;",
@@ -3030,12 +3080,9 @@ def emit_js_and_ts_domain(contract: dict) -> tuple[list[str], list[str]]:
         "const NATIVE_GROUP_CHUNKS = [",
         *[f"    {c_string_literal(ch)}," for ch in ng_chunks],
         "];",
-        "export function hasNativeMethod(name) {",
-        '    if (typeof name !== "string" || name.length === 0 || name.indexOf(",") >= 0) return false;',
-        '    const needle = "," + name + ",";',
-        "    for (let i = 0; i < NATIVE_METHOD_CHUNKS.length; i++) if (NATIVE_METHOD_CHUNKS[i].indexOf(needle) >= 0) return true;",
-        "    return false;",
-        "}",
+        "const NATIVE_METHOD_SET = new Set();",
+        "for (const chunk of NATIVE_METHOD_CHUNKS) for (const key of chunk.split(',')) if (key) NATIVE_METHOD_SET.add(key);",
+        "export function hasNativeMethod(name) { return typeof name === 'string' && NATIVE_METHOD_SET.has(name); }",
         "export function hasNativeGroup(name) {",
         '    if (typeof name !== "string" || name.length === 0 || name.indexOf(",") >= 0) return false;',
         '    const needle = "," + name + ",";',
@@ -3188,10 +3235,9 @@ def emit_python_domain(contract: dict) -> list[str]:
         "_NATIVE_GROUP_CHUNKS = [",
         *[f"    {c_string_literal(ch)}," for ch in ng_chunks],
         "]",
+        "_NATIVE_METHOD_SET = frozenset(k for ch in _NATIVE_METHOD_CHUNKS for k in ch.split(',') if k)",
         "def has_native_method(name):",
-        "    if not isinstance(name, str) or not name or ',' in name: return False",
-        "    needle = ',' + name + ','",
-        "    return any(needle in ch for ch in _NATIVE_METHOD_CHUNKS)",
+        "    return isinstance(name, str) and name in _NATIVE_METHOD_SET",
         "def has_native_group(name):",
         "    if not isinstance(name, str) or not name or ',' in name: return False",
         "    needle = ',' + name + ','",
@@ -3235,6 +3281,88 @@ def emit_python_domain(contract: dict) -> list[str]:
     ]
     lines.append("")
     return lines
+
+
+def _wat_keys(kind: str, entries: dict[str, int], *, mask: bool = False) -> list[str]:
+    """Hash into small code buckets, then compare the original bytes.
+
+    No data segment or additional memory is reserved in the calling module.
+    All wide loads are unaligned and dominated by span and length checks.
+    """
+    names = list(entries)
+    result = "i64" if mask else "i32"
+    buckets = min(128, 1 << max(0, (len(names) // 12).bit_length()))
+    parts = [[] for _ in range(buckets)]
+    for name in names:
+        value = _fnv1a64_signed(name)
+        parts[value & (buckets-1)].append((value, name.encode("utf-8"), entries[name]))
+    symbol = "has_native_" + kind
+    export = "" if mask else f' (export "{symbol}")'
+    prefix = "$lookup_" + kind + "_"
+    lines = []
+    for i, part in enumerate(parts):
+        lines += [f'  (func {prefix}{i} (param $p i64) (param $len i64) (param $h i64) (result {result})']
+        for value, key, payload in part:
+            lines += [f"    (if (i32.and (i64.eq (local.get $h) (i64.const {value}))",
+                      f"         (i64.eq (local.get $len) (i64.const {len(key)}))) (then"]
+            tests = []
+            pos = 0
+            while pos < len(key):
+                width = next(n for n in (8, 4, 2, 1) if n <= len(key) - pos)
+                op = "load" if width == 8 else f"load{8*width}_u"
+                word = int.from_bytes(key[pos:pos+width], "little")
+                tests.append(f"(i64.eq (i64.{op} offset={pos} align=1 (local.get $p)) (i64.const {word}))")
+                pos += width
+            expr = tests[0]
+            for test in tests[1:]:
+                expr = f"(i32.and {expr} {test})"
+            lines.append(f"      (if {expr} (then (return ({result}.const {payload}))))))")
+        lines.append(f"    ({result}.const 0))")
+    lines.extend([
+        f'  (func ${symbol}{export} (param $p i64) (param $len i64) (result {result})',
+        "    (local $h i64)",
+        f"    (if (i64.gt_u (local.get $len) (i64.const {max(len(n.encode()) for n in names)})) (then (return ({result}.const 0))))",
+        f"    (if (i32.eqz (call $domain_span (local.get $p) (local.get $len))) (then (return ({result}.const 0))))",
+        "    (local.set $h (call $wros_fnv1a64 (local.get $p) (local.get $len)))",
+    ])
+    lines.extend(f"    (block $b{i}" for i in reversed(range(buckets)))
+    cases = " ".join(f"$b{i}" for i in range(buckets))
+    lines.append(f"    (br_table {cases} (i32.and (i32.wrap_i64 (local.get $h)) (i32.const {buckets-1})))")
+    for i in range(buckets):
+        lines.append(f"    ) (return (call {prefix}{i} (local.get $p) (local.get $len) (local.get $h)))")
+    lines.append("  )")
+    return lines
+
+
+def _wat_registry(kind: str, names: list[str]) -> list[str]:
+    """Share repeated class and member names when the class set fits in an i64."""
+    if kind == "method" and names and all(n.count("/") == 1 for n in names):
+        pairs = [n.split("/") for n in names]
+        classes = sorted({cls for cls, _ in pairs})
+        if len(classes) <= 64:
+            owners = {k: 1 << i for i, k in enumerate(classes)}
+            members: dict[str, int] = {}
+            for cls, member in pairs:
+                members[member] = members.get(member, 0) | owners[cls]
+            if 2 * (len(owners) + len(members)) < len(names):
+                return [
+                    *_wat_keys("owner", owners, mask=True),
+                    *_wat_keys("member", members, mask=True),
+                    '  (func $has_native_method (export "has_native_method") (param $p i64) (param $len i64) (result i32)',
+                    "    (local $n i64) (local $mask i64)",
+                    f"    (if (i64.gt_u (local.get $len) (i64.const {max(map(len,names))})) (then (return (i32.const 0))))",
+                    "    (if (i32.eqz (call $domain_span (local.get $p) (local.get $len))) (then (return (i32.const 0))))",
+                    "    (block $done (loop $scan",
+                    "      (if (i64.ge_u (local.get $n) (local.get $len)) (then (return (i32.const 0))))",
+                    "      (br_if $done (i32.eq (i32.load8_u (i64.add (local.get $p) (local.get $n))) (i32.const 47)))",
+                    "      (local.set $n (i64.add (local.get $n) (i64.const 1))) (br $scan)))",
+                    "    (local.set $mask (call $has_native_owner (local.get $p) (local.get $n)))",
+                    "    (if (i64.eqz (local.get $mask)) (then (return (i32.const 0))))",
+                    "    (local.set $n (i64.add (local.get $n) (i64.const 1)))",
+                    "    (i64.ne (i64.const 0) (i64.and (local.get $mask) (call $has_native_member",
+                    "      (i64.add (local.get $p) (local.get $n)) (i64.sub (local.get $len) (local.get $n))))))",
+                ]
+    return _wat_keys(kind, dict.fromkeys(names, 1))
 
 
 def emit_wat_domain(contract: dict) -> list[str]:
@@ -3295,14 +3423,6 @@ def emit_wat_domain(contract: dict) -> list[str]:
     mjm = _mjc_meta(dctx)
     tmpl_bytes = bytes(mjm["tmpl"])
     words36 = [int.from_bytes(tmpl_bytes[i * 8 : (i + 1) * 8], "little", signed=True) for i in range(36)]
-    nm_checks = [
-        f"    (if (i32.and (i64.eq (local.get $len) (i64.const {len(m.encode('utf-8'))})) (i64.eq (local.get $h) (i64.const {_fnv1a64_signed(m)}))) (then (return (i32.const 1))))"
-        for m in dctx["native_methods"]
-    ]
-    ng_checks = [
-        f"    (if (i32.and (i64.eq (local.get $len) (i64.const {len(g.encode('utf-8'))})) (i64.eq (local.get $h) (i64.const {_fnv1a64_signed(g)}))) (then (return (i32.const 1))))"
-        for g in dctx["native_groups"]
-    ]
     lines += [
         f'  (func $mujoco_submit_bytes (export "mujoco_submit_bytes") (result i32) (i32.const {mjm["submit_bytes"]}))',
         f'  (func $mujoco_result_bytes (export "mujoco_result_bytes") (result i32) (i32.const {mjm["result_bytes"]}))',
@@ -3327,18 +3447,8 @@ def emit_wat_domain(contract: dict) -> list[str]:
         "      )",
         "    )",
         "    (local.get $h))",
-        '  (func $has_native_method (export "has_native_method") (param $p i64) (param $len i64) (result i32)',
-        "    (local $h i64)",
-        "    (if (i64.eqz (local.get $len)) (then (return (i32.const 0))))",
-        "    (local.set $h (call $wros_fnv1a64 (local.get $p) (local.get $len)))",
-        *nm_checks,
-        "    (i32.const 0))",
-        '  (func $has_native_group (export "has_native_group") (param $p i64) (param $len i64) (result i32)',
-        "    (local $h i64)",
-        "    (if (i64.eqz (local.get $len)) (then (return (i32.const 0))))",
-        "    (local.set $h (call $wros_fnv1a64 (local.get $p) (local.get $len)))",
-        *ng_checks,
-        "    (i32.const 0))",
+        *_wat_registry("method", dctx["native_methods"]),
+        *_wat_registry("group", dctx["native_groups"]),
         '  (func $mujoco_admit_target_mrad (export "mujoco_admit_target_mrad") (param $angle_mrad i32) (result i32)',
         "    (if (i32.lt_s (local.get $angle_mrad) (i32.const -1000)) (then (return (i32.const 0))))",
         "    (if (i32.gt_s (local.get $angle_mrad) (i32.const 1000)) (then (return (i32.const 0))))",
@@ -3472,13 +3582,12 @@ def emit_lua_domain(contract: dict) -> list[str]:
         "local _NATIVE_GROUP_CHUNKS = {",
         *[f"    {_sq_literal(ch)}," for ch in ng_chunks],
         "}",
+        "local _NATIVE_METHOD_SET = {}",
+        "for _, chunk in ipairs(_NATIVE_METHOD_CHUNKS) do",
+        "    for k in string.gmatch(chunk, '[^,]+') do _NATIVE_METHOD_SET[k] = true end",
+        "end",
         "function M.has_native_method(name)",
-        "    if type(name) ~= 'string' or #name == 0 or string.find(name, ',', 1, true) ~= nil then return false end",
-        "    local needle = ',' .. name .. ','",
-        "    for i = 1, #_NATIVE_METHOD_CHUNKS do",
-        "        if string.find(_NATIVE_METHOD_CHUNKS[i], needle, 1, true) ~= nil then return true end",
-        "    end",
-        "    return false",
+        "    return type(name) == 'string' and _NATIVE_METHOD_SET[name] == true",
         "end",
         "function M.has_native_group(name)",
         "    if type(name) ~= 'string' or #name == 0 or string.find(name, ',', 1, true) ~= nil then return false end",

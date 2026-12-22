@@ -12,7 +12,7 @@ Supply an encapsulated ROS 2 CDR1 message, with big- or little-endian representa
 
 The inventory counts registered names. High-level observation records project selected fields. Re-encoding may discard other fields. Verify the upstream API, simulator and device separately for each version.
 
-- **Interface inventory**: `151` wire types, `28` profiles, `151` official records, `102` official constants, `1274` routes (`449` feedback / `825` command), `0` RT ops, `64` native methods (e.g. `fanuc_stream/msg/CommandPacket`, `fanuc_stream/msg/ControllerCapabilityPacket`, `fanuc_stream/msg/ControllerCapabilityResultPacket`, `fanuc_stream/msg/ForceSensorConfigPacket`)
+- **Interface inventory**: `151` wire types, `28` profiles, `151` official records, `102` official constants, `1274` routes (`449` feedback / `825` command), `0` RT ops, `65` native methods (e.g. `fanuc_stream/msg/CommandPacket`, `fanuc_stream/msg/ControllerCapabilityPacket`, `fanuc_stream/msg/ControllerCapabilityResultPacket`, `fanuc_stream/msg/ForceSensorConfigPacket`)
 - **Wire Codec Operations**: `wire.encode` / `wire.decode` with 24-byte `AGP\1` attachment paging
 - **C / C++**: `<uwrosv2/fanuc/robot.h>` (`uwrosv2_fanuc_*`) and `<uwrosv2/fanuc/robot.hpp>` (`uwrosv2::fanuc`)
 - **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.

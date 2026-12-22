@@ -14,10 +14,38 @@ from pathlib import Path
 from extract_platform_contracts import extract_official_api
 
 
+def abb_index(labels, root=None):
+    """Preserve the numbered lookup table while excluding initializer and nested-name artifacts."""
+    if root is None:
+        root = Path(__file__).resolve().parent / "abb"
+    proof = json.loads((root / "declarations.json").read_bytes())
+    headers = root / "upstream"
+    actual = {
+        path.relative_to(headers).as_posix(): sha256(path.read_bytes()).hexdigest()
+        for path in headers.rglob("*") if path.suffix in (".h", ".proto")
+    }
+    if actual != proof["headers"] or set(proof["labels"]) != set(labels):
+        raise ValueError("ABB declaration index is stale. Rebuild it against the pinned headers.")
+    extra = proof["additional_declarations"]
+    if proof["labels"].keys() & extra.keys() or any(
+        not rows or any(name != row[2].split("::")[-1] + "::" + row[3] for row in rows)
+        for name, rows in extra.items()
+    ):
+        raise ValueError("ABB supplementary declarations do not match the indexed names")
+    return proof
+
+
+def abb_members(labels, root=None):
+    """Compatibility view for consumers of the fixed wire-name list."""
+    return abb_index(labels, root)["labels"]
+
+
 def inventory(contracts: Path) -> dict:
     raw = contracts.read_bytes()
     platforms = json.loads(raw)["platforms"]
     records = {}
+    lookups = {}
+    additional = {}
     for platform, entry in platforms.items():
         names = []
         official = entry["official_api"]
@@ -37,8 +65,39 @@ def inventory(contracts: Path) -> dict:
             or len(names) != len({x["name"] for x in names})
         ):
             raise ValueError(f"native catalog mismatch for {platform}")
+        if platform == "abb":
+            index = abb_index(x["name"] for x in names)
+            declarations = index["labels"]
+            additional[platform] = index["additional_declarations"]
+            for entry in names:
+                detail = declarations[entry["name"]]
+                entry["declaration"] = detail
+                entry["declared_method"] = detail["kind"] in ("public_member", "header")
+        # The signed contract contains a historical preview, not a callable index.
+        # Preserve its byte representation and keep discovery independent of route IDs.
+        eligible = []
+        for item in names:
+            item["contract_preview"] = item["embedded"]
+            item["embedded"] = item.get("declared_method", True)
+            if item["embedded"]:
+                eligible.append(item["name"])
+        if platform == "abb":
+            # Include only methods of the public RWSClient class. Operators and
+            # unqualified nested declarations remain candidates, not new selectors.
+            eligible.extend(
+                name for name, declarations in sorted(additional[platform].items())
+                if all(d[2] == "abb::rws::RWSClient" for d in declarations)
+            )
+        if len(set(eligible)) != len(eligible):
+            raise ValueError(f"duplicate native lookup in {platform}")
+        lookups[platform] = eligible
         records[platform] = names
-    return {"contracts": sha256(raw).hexdigest(), "platforms": records}
+    return {
+        "contracts": sha256(raw).hexdigest(),
+        "platforms": records,
+        "additional_declarations": additional,
+        "lookups": lookups,
+    }
 
 
 def main() -> None:

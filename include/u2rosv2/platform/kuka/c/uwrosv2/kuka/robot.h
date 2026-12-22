@@ -923,11 +923,51 @@ static inline uint32_t uwrosv2_kuka_kuka_fri_monitor_client_read_kss_and_fri_tel
 #define UWROSV2_KUKA_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_KUKA_MUJOCO_DIRECT_POS_URAD INT64_C(-6819)
 
-static inline int uwrosv2_kuka_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",kuka.fri.CartesianVector,kuka.fri.ConnectionInfo,kuka.fri.FRICommandMessage,kuka.fri.FRIMonitoringMessage,kuka.fri.FriIOValue,kuka.fri.JointValues,kuka.fri.MessageCommandData,kuka.fri.MessageHeader,kuka.fri.MessageIpoData,kuka.fri.MessageMonitorData,kuka.fri.QuaternionTransformation,kuka.fri.RedundancyInformation,kuka.fri.RobotInfo,kuka.fri.TimeStamp,kuka/fri_wire/FRICommandMessage,kuka/fri_wire/FRIMonitoringMessage,kuka::fri::ClientApplication::connect,kuka::fri::ClientApplication::step,kuka::fri::ClientApplication::disconnect,kuka::fri::LBRClient::waitForCommand,kuka::fri::LBRClient::command,kuka::fri::LBRClient::monitor,kuka::fri::LBRState::getMeasuredJointPosition,kuka::fri::LBRCommand::setJointPosition,"
+static inline int uwrosv2_kuka_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 45u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 0, 8, 10, 0, 0,
+        0, 0, 5, 11, 0, 3, 7, 0, 0, 0, 4, 0, 0, 9, 12, 15,
+        0, 0, 0, 0, 6, 0, 2, 13, 22, 0, 14, 0, 16, 0, 24, 0,
+        0, 0, 20, 17, 23, 19, 0, 0, 0, 0, 0, 1, 0, 18, 0, 0,
     };
-    return uwrosv2_kuka_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "kuka.fri.CartesianVector", 24u },
+        { "kuka.fri.ConnectionInfo", 23u },
+        { "kuka.fri.FRICommandMessage", 26u },
+        { "kuka.fri.FRIMonitoringMessage", 29u },
+        { "kuka.fri.FriIOValue", 19u },
+        { "kuka.fri.JointValues", 20u },
+        { "kuka.fri.MessageCommandData", 27u },
+        { "kuka.fri.MessageHeader", 22u },
+        { "kuka.fri.MessageIpoData", 23u },
+        { "kuka.fri.MessageMonitorData", 27u },
+        { "kuka.fri.QuaternionTransformation", 33u },
+        { "kuka.fri.RedundancyInformation", 30u },
+        { "kuka.fri.RobotInfo", 18u },
+        { "kuka.fri.TimeStamp", 18u },
+        { "kuka/fri_wire/FRICommandMessage", 31u },
+        { "kuka/fri_wire/FRIMonitoringMessage", 34u },
+        { "kuka::fri::ClientApplication::connect", 37u },
+        { "kuka::fri::ClientApplication::step", 34u },
+        { "kuka::fri::ClientApplication::disconnect", 40u },
+        { "kuka::fri::LBRClient::waitForCommand", 36u },
+        { "kuka::fri::LBRClient::command", 29u },
+        { "kuka::fri::LBRClient::monitor", 29u },
+        { "kuka::fri::LBRState::getMeasuredJointPosition", 45u },
+        { "kuka::fri::LBRCommand::setJointPosition", 39u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 3u; ++i) {
+        const uint16_t slot = slots[(h + i) & 63u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_kuka_has_native_method(const char *name) {
+    return name && uwrosv2_kuka_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_kuka_has_native_group(const char *name) {
     static const char *const chunks[1] = {

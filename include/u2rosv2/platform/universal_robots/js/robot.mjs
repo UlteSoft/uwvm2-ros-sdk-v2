@@ -619,12 +619,9 @@ const NATIVE_METHOD_CHUNKS = [
 const NATIVE_GROUP_CHUNKS = [
     ",ur_dashboard_msgs,ur_msgs,",
 ];
-export function hasNativeMethod(name) {
-    if (typeof name !== "string" || name.length === 0 || name.indexOf(",") >= 0) return false;
-    const needle = "," + name + ",";
-    for (let i = 0; i < NATIVE_METHOD_CHUNKS.length; i++) if (NATIVE_METHOD_CHUNKS[i].indexOf(needle) >= 0) return true;
-    return false;
-}
+const NATIVE_METHOD_SET = new Set();
+for (const chunk of NATIVE_METHOD_CHUNKS) for (const key of chunk.split(',')) if (key) NATIVE_METHOD_SET.add(key);
+export function hasNativeMethod(name) { return typeof name === 'string' && NATIVE_METHOD_SET.has(name); }
 export function hasNativeGroup(name) {
     if (typeof name !== "string" || name.length === 0 || name.indexOf(",") >= 0) return false;
     const needle = "," + name + ",";

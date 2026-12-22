@@ -150,3 +150,17 @@ Python 选择提供 `wrpy.py`、CPython 3.14.8 的共享 Wasm 命令及目标静
 - [按提交区分的验收结果](document/zh/qualification.md)
 - [普通 wasm32、普通 wasm64 和两种 ADM16 的 C 系执行验收矩阵](src/qualification/cfamily/execution_performance/README.zh.md)
 - [语言选择与移植进度](document/zh/language-coverage.md)
+
+### 机器人具名服务和厂商协议
+
+`include/u2rosv2/platform/shared/service_bindings.py` 从固定版本目录生成具名调用。默认的 `CombinedCatalog()` 保留已有的 1,708 个选择器。Leju 的两个缺失类型仅在 `CombinedCatalog(allow_leju_compat=True)` 中启用对应兼容布局。它们使用额外的选择器，严格模式继续报告缺失依赖。设置与否不会改变已有编号。
+
+应用应为每个调用方建立独立的 `PreparedCalls.for_caller()` 实例，使用该实例准备请求并绑定其调度回调。复用的部分仅为目录和编号索引。请求槽在传输前消费，超时或发送失败后需要重新准备。选择器表示消息类型，调用方授权仍由站点控制。
+
+厂商二进制入口接受已编码的 `payload` 字节。需要具名字段时，向 `CombinedCatalog(codecs=...)` 提供以 `(platform, name)` 为键、以 `(encode_request, decode_response)` 为值的映射。编码函数接收字段字典并返回字节，解码函数接收响应字节。此前依赖隐式 JSON 的调用方需要显式注册与对端协议匹配的编码器。具名入口本身只完成本地调度，不自动生成厂商的传输协议。
+
+36 个扩展的安装清单包含生成器和两个固定版本目录。以 C++ 的 ABB 包为例，在已安装包的根目录执行以下命令。生成文件需要放在提供 `wros_dispatch(selector, slot)` 的客户端编译单元中。`service.inc.json` 给出符号和方法的对应关系。
+
+```sh
+python3 -B include/u2rosv2/platform/shared/service_bindings.py --platform abb --language cpp --out service.inc
+```

@@ -55,6 +55,8 @@ type
 function wros_plat_dom_dof: LongWord; external;
 function wros_plat_dom_control_hz: LongWord; external;
 function wros_plat_verify_domain_workflow: Integer; external;
+function wros_plat_has_native_method_n(name: Pointer; n: SizeUInt): LongInt; cdecl; external;
+function wros_plat_has_native_group_n(name: Pointer; n: SizeUInt): LongInt; cdecl; external;
 function wros_plat_has_first_native_method: Integer; external;
 function wros_plat_mujoco_admit_target_mrad(angle_mrad: Integer): Integer; external;
 function wros_plat_mujoco_compute_pd_milli(target_mrad, qpos_mrad, qvel_mrad_s: Integer): Integer; external;

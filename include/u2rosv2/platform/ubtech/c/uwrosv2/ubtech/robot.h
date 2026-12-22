@@ -712,11 +712,41 @@ static inline uint32_t uwrosv2_ubtech_walker_humanoid_telemetry_client_decode_wa
 #define UWROSV2_UBTECH_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_UBTECH_MUJOCO_DIRECT_POS_URAD INT64_C(21905)
 
-static inline int uwrosv2_ubtech_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",WalkerSdk::Connect,WalkerSdk::EnableServos,WalkerSdk::SwitchGaitMode,WalkerSdk::SendWalkVelocity,WalkerSdk::SendUpperLimbCmd,WalkerSdk::SendLowerLimbCmd,WalkerSdk::ExecuteGraspCandidate,WalkerSdk::OpenHand,WalkerSdk::CloseHand,WalkerSdk::GetJointState,WalkerSdk::GetImuFeedback,WalkerSdk::GetPowerState,WalkerSdk::Disconnect,WalkerSdk::GetGaitState,WalkerSdk::StopWalk,WalkerSdk::ResetEmergency,"
+static inline int uwrosv2_ubtech_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 32u) return 0;
+    static const uint16_t slots[] = {
+        8, 0, 0, 3, 0, 0, 0, 0, 0, 16, 0, 0, 2, 1, 9, 5,
+        13, 12, 0, 11, 7, 4, 15, 14, 0, 0, 0, 0, 6, 0, 10, 0,
     };
-    return uwrosv2_ubtech_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "WalkerSdk::Connect", 18u },
+        { "WalkerSdk::EnableServos", 23u },
+        { "WalkerSdk::SwitchGaitMode", 25u },
+        { "WalkerSdk::SendWalkVelocity", 27u },
+        { "WalkerSdk::SendUpperLimbCmd", 27u },
+        { "WalkerSdk::SendLowerLimbCmd", 27u },
+        { "WalkerSdk::ExecuteGraspCandidate", 32u },
+        { "WalkerSdk::OpenHand", 19u },
+        { "WalkerSdk::CloseHand", 20u },
+        { "WalkerSdk::GetJointState", 24u },
+        { "WalkerSdk::GetImuFeedback", 25u },
+        { "WalkerSdk::GetPowerState", 24u },
+        { "WalkerSdk::Disconnect", 21u },
+        { "WalkerSdk::GetGaitState", 23u },
+        { "WalkerSdk::StopWalk", 19u },
+        { "WalkerSdk::ResetEmergency", 25u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 3u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_ubtech_has_native_method(const char *name) {
+    return name && uwrosv2_ubtech_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_ubtech_has_native_group(const char *name) {
     static const char *const chunks[1] = {

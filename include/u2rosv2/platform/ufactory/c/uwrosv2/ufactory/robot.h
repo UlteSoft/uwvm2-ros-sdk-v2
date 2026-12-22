@@ -723,11 +723,41 @@ static inline uint32_t uwrosv2_ufactory_x_arm_realtime_telemetry_client_decode_i
 #define UWROSV2_UFACTORY_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_UFACTORY_MUJOCO_DIRECT_POS_URAD INT64_C(41989)
 
-static inline int uwrosv2_ufactory_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",XArmAPI::motion_enable,XArmAPI::set_mode,XArmAPI::set_state,XArmAPI::clean_error,XArmAPI::clean_warn,XArmAPI::set_servo_angle,XArmAPI::set_servo_angle_j,XArmAPI::set_position,XArmAPI::set_servo_cartesian,XArmAPI::set_gripper_enable,XArmAPI::set_gripper_position,XArmAPI::set_tgpio_digital,XArmAPI::set_cgpio_digital,XArmAPI::get_state,XArmAPI::get_err_warn_code,XArmAPI::emergency_stop,"
+static inline int uwrosv2_ufactory_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 29u) return 0;
+    static const uint16_t slots[] = {
+        8, 3, 12, 4, 15, 0, 0, 16, 9, 0, 0, 11, 0, 13, 0, 1,
+        0, 0, 0, 0, 0, 6, 14, 10, 0, 0, 0, 5, 7, 0, 0, 2,
     };
-    return uwrosv2_ufactory_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "XArmAPI::motion_enable", 22u },
+        { "XArmAPI::set_mode", 17u },
+        { "XArmAPI::set_state", 18u },
+        { "XArmAPI::clean_error", 20u },
+        { "XArmAPI::clean_warn", 19u },
+        { "XArmAPI::set_servo_angle", 24u },
+        { "XArmAPI::set_servo_angle_j", 26u },
+        { "XArmAPI::set_position", 21u },
+        { "XArmAPI::set_servo_cartesian", 28u },
+        { "XArmAPI::set_gripper_enable", 27u },
+        { "XArmAPI::set_gripper_position", 29u },
+        { "XArmAPI::set_tgpio_digital", 26u },
+        { "XArmAPI::set_cgpio_digital", 26u },
+        { "XArmAPI::get_state", 18u },
+        { "XArmAPI::get_err_warn_code", 26u },
+        { "XArmAPI::emergency_stop", 23u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 5u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_ufactory_has_native_method(const char *name) {
+    return name && uwrosv2_ufactory_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_ufactory_has_native_group(const char *name) {
     static const char *const chunks[1] = {

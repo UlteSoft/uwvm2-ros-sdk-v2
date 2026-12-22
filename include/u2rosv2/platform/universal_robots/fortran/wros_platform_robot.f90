@@ -205,6 +205,20 @@ module wros_platform_robot
       import c_int32_t
       integer(c_int32_t) :: ok
     end function
+    function wros_plat_has_native_method_n(name, n) result(ok) &
+      bind(c, name="wros_plat_has_native_method_n")
+      import c_char, c_size_t, c_int32_t
+      character(kind=c_char), intent(in) :: name(*)
+      integer(c_size_t), value :: n
+      integer(c_int32_t) :: ok
+    end function
+    function wros_plat_has_native_group_n(name, n) result(ok) &
+      bind(c, name="wros_plat_has_native_group_n")
+      import c_char, c_size_t, c_int32_t
+      character(kind=c_char), intent(in) :: name(*)
+      integer(c_size_t), value :: n
+      integer(c_int32_t) :: ok
+    end function
     function wros_plat_has_first_native_method() result(ok) &
       bind(c, name="wros_plat_has_first_native_method")
       import c_int32_t

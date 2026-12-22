@@ -680,11 +680,41 @@ static inline uint32_t uwrosv2_pal_pal_diagnostics_client_read_battery_and_diagn
 #define UWROSV2_PAL_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_PAL_MUJOCO_DIRECT_POS_URAD INT64_C(2)
 
-static inline int uwrosv2_pal_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",PlayMotionClient::sendGoal,PlayMotionClient::cancelMotion,PlayMotionClient::isMotionAvailable,ControllerManager::switchControllers,TorsoController::sendPositionGoal,ArmController::followJointTrajectory,GripperController::setGapWidth,HeadController::pointHeadAt,TtsActionClient::speakText,BatteryMonitor::getBatteryLevel,LedManager::setColourEffect,SafetyMonitor::getEmergencyStop,PlayMotionClient::listMotions,HeadController::getHeadPosition,GripperController::getGapWidth,BatteryMonitor::getPowerSource,"
+static inline int uwrosv2_pal_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 36u) return 0;
+    static const uint16_t slots[] = {
+        8, 6, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 2, 12,
+        0, 0, 11, 3, 14, 15, 0, 0, 7, 4, 9, 13, 0, 10, 0, 1,
     };
-    return uwrosv2_pal_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "PlayMotionClient::sendGoal", 26u },
+        { "PlayMotionClient::cancelMotion", 30u },
+        { "PlayMotionClient::isMotionAvailable", 35u },
+        { "ControllerManager::switchControllers", 36u },
+        { "TorsoController::sendPositionGoal", 33u },
+        { "ArmController::followJointTrajectory", 36u },
+        { "GripperController::setGapWidth", 30u },
+        { "HeadController::pointHeadAt", 27u },
+        { "TtsActionClient::speakText", 26u },
+        { "BatteryMonitor::getBatteryLevel", 31u },
+        { "LedManager::setColourEffect", 27u },
+        { "SafetyMonitor::getEmergencyStop", 31u },
+        { "PlayMotionClient::listMotions", 29u },
+        { "HeadController::getHeadPosition", 31u },
+        { "GripperController::getGapWidth", 30u },
+        { "BatteryMonitor::getPowerSource", 30u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 3u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_pal_has_native_method(const char *name) {
+    return name && uwrosv2_pal_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_pal_has_native_group(const char *name) {
     static const char *const chunks[1] = {

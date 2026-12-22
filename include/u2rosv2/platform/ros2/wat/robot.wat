@@ -250,36 +250,92 @@
       )
     )
     (local.get $h))
+  (func $lookup_method_0 (param $p i64) (param $len i64) (param $h i64) (result i32)
+    (if (i32.and (i64.eq (local.get $h) (i64.const 8525992958244750060))
+         (i64.eq (local.get $len) (i64.const 30))) (then
+      (if (i32.and (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 4195789630855734130)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 8242495765501734734))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 7094700343018414437))) (i64.eq (i64.load32_u offset=24 align=1 (local.get $p)) (i64.const 1752394092))) (i64.eq (i64.load16_u offset=28 align=1 (local.get $p)) (i64.const 29285))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const -1954928251099874342))
+         (i64.eq (local.get $len) (i64.const 31))) (then
+      (if (i32.and (i32.and (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 4195789630855734130)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 8242495765501734734))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 7809654480444875109))) (i64.eq (i64.load32_u offset=24 align=1 (local.get $p)) (i64.const 1769234284))) (i64.eq (i64.load16_u offset=28 align=1 (local.get $p)) (i64.const 25965))) (i64.eq (i64.load8_u offset=30 align=1 (local.get $p)) (i64.const 114))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const -1296425149575461622))
+         (i64.eq (local.get $len) (i64.const 26))) (then
+      (if (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 7810219646600505676)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 8014782694010343013))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 7022916617535315822))) (i64.eq (i64.load16_u offset=24 align=1 (local.get $p)) (i64.const 25972))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const -1920879946183401392))
+         (i64.eq (local.get $len) (i64.const 38))) (then
+      (if (i32.and (i32.and (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 7016450372473217906)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 4844248595180385379))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 7005976442070985068))) (i64.eq (i64.load offset=24 align=1 (local.get $p)) (i64.const 7954891170347121011))) (i64.eq (i64.load32_u offset=32 align=1 (local.get $p)) (i64.const 1869045604))) (i64.eq (i64.load16_u offset=36 align=1 (local.get $p)) (i64.const 27745))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const 7527540891225864788))
+         (i64.eq (local.get $len) (i64.const 40))) (then
+      (if (i32.and (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 7016450372473217906)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 4844248595180385379))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 7005976442070985068))) (i64.eq (i64.load offset=24 align=1 (local.get $p)) (i64.const 7953747678254233971))) (i64.eq (i64.load offset=32 align=1 (local.get $p)) (i64.const 7809645718610404707))) (then (return (i32.const 1))))))
+    (i32.const 0))
+  (func $lookup_method_1 (param $p i64) (param $len i64) (param $h i64) (result i32)
+    (if (i32.and (i64.eq (local.get $h) (i64.const -768455846284723139))
+         (i64.eq (local.get $len) (i64.const 33))) (then
+      (if (i32.and (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 4195789630855734130)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 8242495765501734734))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 7094703641553297765))) (i64.eq (i64.load offset=24 align=1 (local.get $p)) (i64.const 8028075836918883187))) (i64.eq (i64.load8_u offset=32 align=1 (local.get $p)) (i64.const 110))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const -6885247724150536765))
+         (i64.eq (local.get $len) (i64.const 27))) (then
+      (if (i32.and (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 4195789630855734130)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 8242495765501734734))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 7596555932842352997))) (i64.eq (i64.load16_u offset=24 align=1 (local.get $p)) (i64.const 28261))) (i64.eq (i64.load8_u offset=26 align=1 (local.get $p)) (i64.const 116))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const 5521123502587610471))
+         (i64.eq (local.get $len) (i64.const 28))) (then
+      (if (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 4195789630855734130)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 8242495765501734734))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 8243121546532774245))) (i64.eq (i64.load32_u offset=24 align=1 (local.get $p)) (i64.const 1701013878))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const -8218316895518967529))
+         (i64.eq (local.get $len) (i64.const 31))) (then
+      (if (i32.and (i32.and (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 4195789630855734130)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 7306028517985382222))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 7021216708385926243))) (i64.eq (i64.load32_u offset=24 align=1 (local.get $p)) (i64.const 1701667186))) (i64.eq (i64.load16_u offset=28 align=1 (local.get $p)) (i64.const 25972))) (i64.eq (i64.load8_u offset=30 align=1 (local.get $p)) (i64.const 114))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const 7893284603897532001))
+         (i64.eq (local.get $len) (i64.const 27))) (then
+      (if (i32.and (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 7810219646600505676)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 8014782694010343013))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 7451599682962415470))) (i64.eq (i64.load16_u offset=24 align=1 (local.get $p)) (i64.const 29301))) (i64.eq (i64.load8_u offset=26 align=1 (local.get $p)) (i64.const 101))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const 1890950222006858537))
+         (i64.eq (local.get $len) (i64.const 33))) (then
+      (if (i32.and (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 7810219646600505676)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 8375070664199982693))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 8385546811039246706))) (i64.eq (i64.load offset=24 align=1 (local.get $p)) (i64.const 8028075807021621618))) (i64.eq (i64.load8_u offset=32 align=1 (local.get $p)) (i64.const 110))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const 2030183822234312581))
+         (i64.eq (local.get $len) (i64.const 28))) (then
+      (if (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 7517745194254362963)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 8666443444582966642))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 4195791825869824869))) (i64.eq (i64.load32_u offset=24 align=1 (local.get $p)) (i64.const 1852403827))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const 2240616223227961933))
+         (i64.eq (local.get $len) (i64.const 12))) (then
+      (if (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 4195789630855734130)) (i64.eq (i64.load32_u offset=8 align=1 (local.get $p)) (i64.const 1953066601))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const -1871814982402862679))
+         (i64.eq (local.get $len) (i64.const 16))) (then
+      (if (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 4195789630855734130)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 7959953343641905267))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const -777683540754823363))
+         (i64.eq (local.get $len) (i64.const 28))) (then
+      (if (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 7810219646600505676)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 8014782694010343013))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 7598807741244923758))) (i64.eq (i64.load32_u offset=24 align=1 (local.get $p)) (i64.const 1702125942))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const 5118719243760372601))
+         (i64.eq (local.get $len) (i64.const 25))) (then
+      (if (i32.and (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 7810219646600505676)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 8014782694010343013))) (i64.eq (i64.load offset=16 align=1 (local.get $p)) (i64.const 8461807838113783662))) (i64.eq (i64.load8_u offset=24 align=1 (local.get $p)) (i64.const 112))) (then (return (i32.const 1))))))
+    (i32.const 0))
   (func $has_native_method (export "has_native_method") (param $p i64) (param $len i64) (result i32)
     (local $h i64)
-    (if (i64.eqz (local.get $len)) (then (return (i32.const 0))))
+    (if (i64.gt_u (local.get $len) (i64.const 40)) (then (return (i32.const 0))))
+    (if (i32.eqz (call $domain_span (local.get $p) (local.get $len))) (then (return (i32.const 0))))
     (local.set $h (call $wros_fnv1a64 (local.get $p) (local.get $len)))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 30)) (i64.eq (local.get $h) (i64.const 8525992958244750060))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 33)) (i64.eq (local.get $h) (i64.const -768455846284723139))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 27)) (i64.eq (local.get $h) (i64.const -6885247724150536765))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 28)) (i64.eq (local.get $h) (i64.const 5521123502587610471))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 31)) (i64.eq (local.get $h) (i64.const -1954928251099874342))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 31)) (i64.eq (local.get $h) (i64.const -8218316895518967529))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 27)) (i64.eq (local.get $h) (i64.const 7893284603897532001))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 26)) (i64.eq (local.get $h) (i64.const -1296425149575461622))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 33)) (i64.eq (local.get $h) (i64.const 1890950222006858537))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 38)) (i64.eq (local.get $h) (i64.const -1920879946183401392))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 40)) (i64.eq (local.get $h) (i64.const 7527540891225864788))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 28)) (i64.eq (local.get $h) (i64.const 2030183822234312581))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 12)) (i64.eq (local.get $h) (i64.const 2240616223227961933))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 16)) (i64.eq (local.get $h) (i64.const -1871814982402862679))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 28)) (i64.eq (local.get $h) (i64.const -777683540754823363))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 25)) (i64.eq (local.get $h) (i64.const 5118719243760372601))) (then (return (i32.const 1))))
+    (block $b1
+    (block $b0
+    (br_table $b0 $b1 (i32.and (i32.wrap_i64 (local.get $h)) (i32.const 1)))
+    ) (return (call $lookup_method_0 (local.get $p) (local.get $len) (local.get $h)))
+    ) (return (call $lookup_method_1 (local.get $p) (local.get $len) (local.get $h)))
+  )
+  (func $lookup_group_0 (param $p i64) (param $len i64) (param $h i64) (result i32)
+    (if (i32.and (i64.eq (local.get $h) (i64.const -971492047286337021))
+         (i64.eq (local.get $len) (i64.const 6))) (then
+      (if (i32.and (i64.eq (i64.load32_u offset=0 align=1 (local.get $p)) (i64.const 1668047730)) (i64.eq (i64.load16_u offset=4 align=1 (local.get $p)) (i64.const 28784))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const 3577924187324157552))
+         (i64.eq (local.get $len) (i64.const 16))) (then
+      (if (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 7809083906890425202)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 7308325668325254761))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const 6146782262200593142))
+         (i64.eq (local.get $len) (i64.const 13))) (then
+      (if (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 7016450372473217906)) (i64.eq (i64.load32_u offset=8 align=1 (local.get $p)) (i64.const 1869182051))) (i64.eq (i64.load8_u offset=12 align=1 (local.get $p)) (i64.const 110))) (then (return (i32.const 1))))))
+    (if (i32.and (i64.eq (local.get $h) (i64.const 470863382285315937))
+         (i64.eq (local.get $len) (i64.const 18))) (then
+      (if (i32.and (i32.and (i64.eq (i64.load offset=0 align=1 (local.get $p)) (i64.const 6876549629797299554)) (i64.eq (i64.load offset=8 align=1 (local.get $p)) (i64.const 7161117524010233449))) (i64.eq (i64.load16_u offset=16 align=1 (local.get $p)) (i64.const 29541))) (then (return (i32.const 1))))))
     (i32.const 0))
   (func $has_native_group (export "has_native_group") (param $p i64) (param $len i64) (result i32)
     (local $h i64)
-    (if (i64.eqz (local.get $len)) (then (return (i32.const 0))))
+    (if (i64.gt_u (local.get $len) (i64.const 18)) (then (return (i32.const 0))))
+    (if (i32.eqz (call $domain_span (local.get $p) (local.get $len))) (then (return (i32.const 0))))
     (local.set $h (call $wros_fnv1a64 (local.get $p) (local.get $len)))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 6)) (i64.eq (local.get $h) (i64.const -971492047286337021))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 16)) (i64.eq (local.get $h) (i64.const 3577924187324157552))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 13)) (i64.eq (local.get $h) (i64.const 6146782262200593142))) (then (return (i32.const 1))))
-    (if (i32.and (i64.eq (local.get $len) (i64.const 18)) (i64.eq (local.get $h) (i64.const 470863382285315937))) (then (return (i32.const 1))))
-    (i32.const 0))
+    (block $b0
+    (br_table $b0 (i32.and (i32.wrap_i64 (local.get $h)) (i32.const 0)))
+    ) (return (call $lookup_group_0 (local.get $p) (local.get $len) (local.get $h)))
+  )
   (func $mujoco_admit_target_mrad (export "mujoco_admit_target_mrad") (param $angle_mrad i32) (result i32)
     (if (i32.lt_s (local.get $angle_mrad) (i32.const -1000)) (then (return (i32.const 0))))
     (if (i32.gt_s (local.get $angle_mrad) (i32.const 1000)) (then (return (i32.const 0))))

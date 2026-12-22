@@ -1,0 +1,5301 @@
+{
+ "additional_declarations": {
+  "EvaluationConditions::reset": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    737,
+    "abb::rws::RWSClient::EvaluationConditions",
+    "reset",
+    "void ()"
+   ]
+  ],
+  "POCOResult::addHTTPRequestInfo": [
+   [
+    "abb_librws/include/abb_librws/rws_poco_client.h",
+    202,
+    "abb::rws::POCOClient::POCOResult",
+    "addHTTPRequestInfo",
+    "void (const Poco::Net::HTTPRequest &, const std::string &)"
+   ]
+  ],
+  "POCOResult::addHTTPResponseInfo": [
+   [
+    "abb_librws/include/abb_librws/rws_poco_client.h",
+    210,
+    "abb::rws::POCOClient::POCOResult",
+    "addHTTPResponseInfo",
+    "void (const Poco::Net::HTTPResponse &, const std::string &)"
+   ]
+  ],
+  "POCOResult::addWebSocketFrameInfo": [
+   [
+    "abb_librws/include/abb_librws/rws_poco_client.h",
+    218,
+    "abb::rws::POCOClient::POCOResult",
+    "addWebSocketFrameInfo",
+    "void (const int, const std::string &)"
+   ]
+  ],
+  "POCOResult::mapGeneralStatus": [
+   [
+    "abb_librws/include/abb_librws/rws_poco_client.h",
+    225,
+    "abb::rws::POCOClient::POCOResult",
+    "mapGeneralStatus",
+    "std::string () const"
+   ]
+  ],
+  "POCOResult::mapWebSocketOpcode": [
+   [
+    "abb_librws/include/abb_librws/rws_poco_client.h",
+    232,
+    "abb::rws::POCOClient::POCOResult",
+    "mapWebSocketOpcode",
+    "std::string () const"
+   ]
+  ],
+  "POCOResult::toString": [
+   [
+    "abb_librws/include/abb_librws/rws_poco_client.h",
+    242,
+    "abb::rws::POCOClient::POCOResult",
+    "toString",
+    "std::string (const bool, const size_t) const"
+   ]
+  ],
+  "RAPIDAtomic::constructString": [
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    158,
+    "abb::rws::RAPIDAtomic",
+    "constructString",
+    "std::string () const"
+   ],
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    186,
+    "abb::rws::RAPIDAtomic",
+    "constructString",
+    "std::string () const"
+   ],
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    214,
+    "abb::rws::RAPIDAtomic",
+    "constructString",
+    "std::string () const"
+   ],
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    249,
+    "abb::rws::RAPIDAtomic",
+    "constructString",
+    "std::string () const"
+   ]
+  ],
+  "RAPIDAtomic::getType": [
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    144,
+    "abb::rws::RAPIDAtomic",
+    "getType",
+    "std::string () const"
+   ],
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    179,
+    "abb::rws::RAPIDAtomic",
+    "getType",
+    "std::string () const"
+   ],
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    207,
+    "abb::rws::RAPIDAtomic",
+    "getType",
+    "std::string () const"
+   ],
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    235,
+    "abb::rws::RAPIDAtomic",
+    "getType",
+    "std::string () const"
+   ]
+  ],
+  "RAPIDAtomic::parseString": [
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    151,
+    "abb::rws::RAPIDAtomic",
+    "parseString",
+    "void (const std::string &)"
+   ],
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    242,
+    "abb::rws::RAPIDAtomic",
+    "parseString",
+    "void (const std::string &)"
+   ]
+  ],
+  "RAPIDAtomicTemplate::parseString": [
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    101,
+    "abb::rws::RAPIDAtomicTemplate",
+    "parseString",
+    "void (const std::string &)"
+   ]
+  ],
+  "RAPIDRecord::constructString": [
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    290,
+    "abb::rws::RAPIDRecord",
+    "constructString",
+    "std::string () const"
+   ]
+  ],
+  "RAPIDRecord::getType": [
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    304,
+    "abb::rws::RAPIDRecord",
+    "getType",
+    "std::string () const"
+   ]
+  ],
+  "RAPIDRecord::operator=": [
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    313,
+    "abb::rws::RAPIDRecord",
+    "operator=",
+    "RAPIDRecord &(const RAPIDRecord &)"
+   ]
+  ],
+  "RAPIDRecord::parseString": [
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    297,
+    "abb::rws::RAPIDRecord",
+    "parseString",
+    "void (const std::string &)"
+   ]
+  ],
+  "RAPIDSymbolDataAbstract::constructString": [
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    86,
+    "abb::rws::RAPIDSymbolDataAbstract",
+    "constructString",
+    "std::string () const"
+   ]
+  ],
+  "RAPIDSymbolDataAbstract::getType": [
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    72,
+    "abb::rws::RAPIDSymbolDataAbstract",
+    "getType",
+    "std::string () const"
+   ]
+  ],
+  "RAPIDSymbolDataAbstract::parseString": [
+   [
+    "abb_librws/include/abb_librws/rws_rapid.h",
+    79,
+    "abb::rws::RAPIDSymbolDataAbstract",
+    "parseString",
+    "void (const std::string &)"
+   ]
+  ],
+  "RWSClient::deleteFile": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    624,
+    "abb::rws::RWSClient",
+    "deleteFile",
+    "RWSResult (const FileResource &)"
+   ]
+  ],
+  "RWSClient::endSubscription": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    647,
+    "abb::rws::RWSClient",
+    "endSubscription",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::forceCloseSubscription": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    662,
+    "abb::rws::RWSClient",
+    "forceCloseSubscription",
+    "void ()"
+   ]
+  ],
+  "RWSClient::getConfigurationInstances": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    377,
+    "abb::rws::RWSClient",
+    "getConfigurationInstances",
+    "RWSResult (const std::string &, const std::string &)"
+   ]
+  ],
+  "RWSClient::getContollerService": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    367,
+    "abb::rws::RWSClient",
+    "getContollerService",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::getFile": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    605,
+    "abb::rws::RWSClient",
+    "getFile",
+    "RWSResult (const FileResource &, std::string *)"
+   ]
+  ],
+  "RWSClient::getIOSignal": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    393,
+    "abb::rws::RWSClient",
+    "getIOSignal",
+    "RWSResult (const std::string &)"
+   ]
+  ],
+  "RWSClient::getIOSignals": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    384,
+    "abb::rws::RWSClient",
+    "getIOSignals",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::getLogText": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    712,
+    "abb::rws::RWSClient",
+    "getLogText",
+    "std::string (const bool)"
+   ]
+  ],
+  "RWSClient::getLogTextLatestEvent": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    721,
+    "abb::rws::RWSClient",
+    "getLogTextLatestEvent",
+    "std::string (const bool)"
+   ]
+  ],
+  "RWSClient::getMechanicalUnitDynamicInfo": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    411,
+    "abb::rws::RWSClient",
+    "getMechanicalUnitDynamicInfo",
+    "RWSResult (const std::string &)"
+   ]
+  ],
+  "RWSClient::getMechanicalUnitJointTarget": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    420,
+    "abb::rws::RWSClient",
+    "getMechanicalUnitJointTarget",
+    "RWSResult (const std::string &)"
+   ]
+  ],
+  "RWSClient::getMechanicalUnitRobTarget": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    432,
+    "abb::rws::RWSClient",
+    "getMechanicalUnitRobTarget",
+    "RWSResult (const std::string &, const Coordinate &, const std::string &, const std::string &)"
+   ]
+  ],
+  "RWSClient::getMechanicalUnitStaticInfo": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    402,
+    "abb::rws::RWSClient",
+    "getMechanicalUnitStaticInfo",
+    "RWSResult (const std::string &)"
+   ]
+  ],
+  "RWSClient::getPanelControllerState": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    507,
+    "abb::rws::RWSClient",
+    "getPanelControllerState",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::getPanelOperationMode": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    514,
+    "abb::rws::RWSClient",
+    "getPanelOperationMode",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::getRAPIDExecution": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    470,
+    "abb::rws::RWSClient",
+    "getRAPIDExecution",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::getRAPIDModulesInfo": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    479,
+    "abb::rws::RWSClient",
+    "getRAPIDModulesInfo",
+    "RWSResult (const std::string &)"
+   ]
+  ],
+  "RWSClient::getRAPIDSymbolData": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    444,
+    "abb::rws::RWSClient",
+    "getRAPIDSymbolData",
+    "RWSResult (const RAPIDResource &)"
+   ],
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    454,
+    "abb::rws::RWSClient",
+    "getRAPIDSymbolData",
+    "RWSResult (const RAPIDResource &, RAPIDSymbolDataAbstract *)"
+   ]
+  ],
+  "RWSClient::getRAPIDSymbolProperties": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    463,
+    "abb::rws::RWSClient",
+    "getRAPIDSymbolProperties",
+    "RWSResult (const RAPIDResource &)"
+   ]
+  ],
+  "RWSClient::getRAPIDTasks": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    486,
+    "abb::rws::RWSClient",
+    "getRAPIDTasks",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::getRobotWareSystem": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    493,
+    "abb::rws::RWSClient",
+    "getRobotWareSystem",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::getSpeedRatio": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    500,
+    "abb::rws::RWSClient",
+    "getSpeedRatio",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::logout": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    669,
+    "abb::rws::RWSClient",
+    "logout",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::parseMessage": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    703,
+    "abb::rws::RWSClient",
+    "parseMessage",
+    "void (RWSResult *, const POCOResult &)"
+   ]
+  ],
+  "RWSClient::registerLocalUser": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    680,
+    "abb::rws::RWSClient",
+    "registerLocalUser",
+    "RWSResult (const std::string &, const std::string &, const std::string &)"
+   ]
+  ],
+  "RWSClient::registerRemoteUser": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    693,
+    "abb::rws::RWSClient",
+    "registerRemoteUser",
+    "RWSResult (const std::string &, const std::string &, const std::string &)"
+   ]
+  ],
+  "RWSClient::resetRAPIDProgramPointer": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    565,
+    "abb::rws::RWSClient",
+    "resetRAPIDProgramPointer",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::setIOSignal": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    524,
+    "abb::rws::RWSClient",
+    "setIOSignal",
+    "RWSResult (const std::string &, const std::string &)"
+   ]
+  ],
+  "RWSClient::setMotorsOff": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    579,
+    "abb::rws::RWSClient",
+    "setMotorsOff",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::setMotorsOn": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    572,
+    "abb::rws::RWSClient",
+    "setMotorsOn",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::setRAPIDSymbolData": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    534,
+    "abb::rws::RWSClient",
+    "setRAPIDSymbolData",
+    "RWSResult (const RAPIDResource &, const std::string &)"
+   ],
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    544,
+    "abb::rws::RWSClient",
+    "setRAPIDSymbolData",
+    "RWSResult (const RAPIDResource &, const RAPIDSymbolDataAbstract &)"
+   ]
+  ],
+  "RWSClient::setSpeedRatio": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    593,
+    "abb::rws::RWSClient",
+    "setSpeedRatio",
+    "RWSResult (unsigned int)"
+   ]
+  ],
+  "RWSClient::startRAPIDExecution": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    551,
+    "abb::rws::RWSClient",
+    "startRAPIDExecution",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::startSubscription": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    633,
+    "abb::rws::RWSClient",
+    "startSubscription",
+    "RWSResult (const SubscriptionResources &)"
+   ]
+  ],
+  "RWSClient::stopRAPIDExecution": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    558,
+    "abb::rws::RWSClient",
+    "stopRAPIDExecution",
+    "RWSResult ()"
+   ]
+  ],
+  "RWSClient::uploadFile": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    615,
+    "abb::rws::RWSClient",
+    "uploadFile",
+    "RWSResult (const FileResource &, const std::string &)"
+   ]
+  ],
+  "RWSClient::waitForSubscriptionEvent": [
+   [
+    "abb_librws/include/abb_librws/rws_client.h",
+    640,
+    "abb::rws::RWSClient",
+    "waitForSubscriptionEvent",
+    "RWSResult ()"
+   ]
+  ],
+  "SystemStateData::reset": [
+   [
+    "abb_egm_rws_managers/include/abb_egm_rws_managers/data_containers.h",
+    219,
+    "abb::robot::SystemStateData",
+    "reset",
+    "void ()"
+   ]
+  ],
+  "TriBool::operator!=": [
+   [
+    "abb_librws/include/abb_librws/rws_common.h",
+    954,
+    "abb::rws::TriBool",
+    "operator!=",
+    "bool (const TriBool &) const"
+   ],
+   [
+    "abb_librws/include/abb_librws/rws_common.h",
+    966,
+    "abb::rws::TriBool",
+    "operator!=",
+    "bool (const Values &) const"
+   ]
+  ],
+  "TriBool::operator=": [
+   [
+    "abb_librws/include/abb_librws/rws_common.h",
+    902,
+    "abb::rws::TriBool",
+    "operator=",
+    "TriBool &(const Values &)"
+   ],
+   [
+    "abb_librws/include/abb_librws/rws_common.h",
+    916,
+    "abb::rws::TriBool",
+    "operator=",
+    "TriBool &(const bool &)"
+   ]
+  ],
+  "TriBool::operator==": [
+   [
+    "abb_librws/include/abb_librws/rws_common.h",
+    930,
+    "abb::rws::TriBool",
+    "operator==",
+    "bool (const TriBool &) const"
+   ],
+   [
+    "abb_librws/include/abb_librws/rws_common.h",
+    942,
+    "abb::rws::TriBool",
+    "operator==",
+    "bool (const Values &) const"
+   ]
+  ]
+ },
+ "headers": {
+  "abb_egm_rws_managers/include/abb_egm_rws_managers/data_containers.h": "56428065ad51bd0f869d12fb8470af32e2e6a1c2b113e10ccddbef8a915a1cb9",
+  "abb_egm_rws_managers/include/abb_egm_rws_managers/egm_manager.h": "34bad4200b9197dcebcd83faa0dc5ab2fb23c10ff9177065d448f16411209cf9",
+  "abb_egm_rws_managers/include/abb_egm_rws_managers/rws_manager.h": "212c6da651ea803066478b55efa0c70dbe7f48961a90069951d87e5a61e9ba58",
+  "abb_egm_rws_managers/include/abb_egm_rws_managers/system_data_parser.h": "b4b698f153dc0413f8c50453c70f895c242e11f74ea5f788a8e68b023de5be99",
+  "abb_egm_rws_managers/include/abb_egm_rws_managers/utilities.h": "c19c17c9494b90488201c8a3256e8a749dc2e560b1512f62a564d982c571deb4",
+  "abb_egm_rws_managers/proto/robot_controller_description.proto": "f901159c8e5742132a8221faae67d5f9a3a0908687b78f1101348d4e21802ca3",
+  "abb_libegm/include/abb_libegm/egm_base_interface.h": "f47c87e53e0d860ac7bcbf9063b62a1ecf4f578ae7a40272c32b3a9d54e8a116",
+  "abb_libegm/include/abb_libegm/egm_common.h": "c6a1e57f8fa74140564f2ff50e99de0fa2c32cf7b7f5a07fd519a97c6d838e1b",
+  "abb_libegm/include/abb_libegm/egm_common_auxiliary.h": "7cf74a3becb970a601c8f3e25b3b9a30fc62181bc4751ffeffd158fd05734be1",
+  "abb_libegm/include/abb_libegm/egm_controller_interface.h": "2d3d6c6f971a9230b49421a55e8649d469a6f0e17560ae19714520e239378d18",
+  "abb_libegm/include/abb_libegm/egm_interpolator.h": "1bcde934ab167365ea96d300ffbf87ce1ea2b8b1eb1afaff52635c75ef678036",
+  "abb_libegm/include/abb_libegm/egm_logger.h": "78b05deca415856dd91120e3e74cd248a615f774336ea79402b95084605f1207",
+  "abb_libegm/include/abb_libegm/egm_trajectory_interface.h": "c5853a9ab34a2a05f2d602170d51497a2311c1df79359cb39e55293cf47765f5",
+  "abb_libegm/include/abb_libegm/egm_udp_server.h": "2e53e09b456ea2c911ba50df4e8f0508680517fbaec0f5702360edc0dbf1637a",
+  "abb_libegm/proto/egm.proto": "4072831e4538c66169fefa803dc74581dfc725b1228de84791ac858ccec425ef",
+  "abb_libegm/proto/egm_wrapper.proto": "99a1329e3894efec304787cc41d6f7ef463d98f1780fdac4bebe21d8ff9fdcae",
+  "abb_libegm/proto/egm_wrapper_trajectory.proto": "70cae2850dc6a176326e1c67ce611f4b0f245427073bc2fed609219127c38c94",
+  "abb_librws/include/abb_librws/rws_cfg.h": "4c024bdfe196dc1a8d44734a48701ffe41013c9b5cce58f9d647809beaa52e52",
+  "abb_librws/include/abb_librws/rws_client.h": "d345dc4eadf24034ef50bb3cb1ee8c3ae5e77dbaf03fa85570d8122d298d7877",
+  "abb_librws/include/abb_librws/rws_common.h": "a792286dccee79c3f15259bb5c5feb2d17216b534d9ec603326593036d02f3d0",
+  "abb_librws/include/abb_librws/rws_interface.h": "56d8faac31a717ecc467419c9cf92ba4512a964af151b618d92a26ded4262ae8",
+  "abb_librws/include/abb_librws/rws_poco_client.h": "8907bd6ebbb9419e858556c3172bbac3db2f9ebf4d3ee54fa3d2be95b2680bb2",
+  "abb_librws/include/abb_librws/rws_rapid.h": "e64c5cee17d9717006cd9f28f89449c9d5f000886e24f3e43946c4662be94ad3",
+  "abb_librws/include/abb_librws/rws_state_machine_interface.h": "d64e95fd1dbc07753986e06872a12a1b523400c3b5b0fdb4b5f3a4727ef1cd74",
+  "abb_robot_driver/abb_egm_state_controller/include/abb_egm_state_controller/egm_state_controller.h": "3f59e414ebb02bad2fd754db6cc14e012459d404f7e27b13b5da3b91857f2bff",
+  "abb_robot_driver/abb_rws_service_provider/include/abb_rws_service_provider/rws_service_provider.h": "152342868f6304c28805b064bd92d213ab08a8c718c9c3c3ef8c33cb2e769e54",
+  "abb_robot_driver/abb_rws_state_publisher/include/abb_rws_state_publisher/rws_state_publisher.h": "10fa6bbd54eea1b12a98a98a78e6bed68e0197b4d44f92a1862663eb5d117dda"
+ },
+ "labels": {
+  "Channel::getMechanicalUnitGroupName": {
+   "declarations": [
+    [
+     "abb_egm_rws_managers/include/abb_egm_rws_managers/egm_manager.h",
+     164,
+     "abb::robot::EGMManager::Channel",
+     "getMechanicalUnitGroupName",
+     "const std::string &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Channel::read": {
+   "declarations": [
+    [
+     "abb_egm_rws_managers/include/abb_egm_rws_managers/egm_manager.h",
+     150,
+     "abb::robot::EGMManager::Channel",
+     "read",
+     "bool (MotionData::MechanicalUnitGroup &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Channel::write": {
+   "declarations": [
+    [
+     "abb_egm_rws_managers/include/abb_egm_rws_managers/egm_manager.h",
+     157,
+     "abb::robot::EGMManager::Channel",
+     "write",
+     "void (const MotionData::MechanicalUnitGroup &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Controller::calculate": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     1082,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::Controller",
+     "calculate",
+     "void (wrapper::Output *, MotionStep *)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Controller::update": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     1072,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::Controller",
+     "update",
+     "void (const States, const MotionStep &, const TrajectoryConfiguration &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "ControllerMotion::initialize": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_controller_interface.h",
+     114,
+     "abb::egm::EGMControllerInterface::ControllerMotion",
+     "initialize",
+     "void (const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "ControllerMotion::readInputs": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_controller_interface.h",
+     137,
+     "abb::egm::EGMControllerInterface::ControllerMotion",
+     "readInputs",
+     "void (wrapper::Input *)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "ControllerMotion::readOutputs": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_controller_interface.h",
+     151,
+     "abb::egm::EGMControllerInterface::ControllerMotion",
+     "readOutputs",
+     "void (wrapper::Output *)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "ControllerMotion::waitForMessage": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_controller_interface.h",
+     123,
+     "abb::egm::EGMControllerInterface::ControllerMotion",
+     "waitForMessage",
+     "bool (const unsigned int)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "ControllerMotion::writeInputs": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_controller_interface.h",
+     130,
+     "abb::egm::EGMControllerInterface::ControllerMotion",
+     "writeInputs",
+     "void (const wrapper::Input &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "ControllerMotion::writeOutputs": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_controller_interface.h",
+     144,
+     "abb::egm::EGMControllerInterface::ControllerMotion",
+     "writeOutputs",
+     "void (const wrapper::Output &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGM::getCurrentAction": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     890,
+     "abb::rws::RWSStateMachineInterface::Services::EGM",
+     "getCurrentAction",
+     "EGMActions (const std::string &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGM::getSettings": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     900,
+     "abb::rws::RWSStateMachineInterface::Services::EGM",
+     "getSettings",
+     "bool (const std::string &, EGMSettings *) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGM::setSettings": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     910,
+     "abb::rws::RWSStateMachineInterface::Services::EGM",
+     "setSettings",
+     "bool (const std::string &, const EGMSettings &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGM::signalEGMStartJoint": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     917,
+     "abb::rws::RWSStateMachineInterface::Services::EGM",
+     "signalEGMStartJoint",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGM::signalEGMStartPose": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     924,
+     "abb::rws::RWSStateMachineInterface::Services::EGM",
+     "signalEGMStartPose",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGM::signalEGMStartStream": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     931,
+     "abb::rws::RWSStateMachineInterface::Services::EGM",
+     "signalEGMStartStream",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGM::signalEGMStop": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     938,
+     "abb::rws::RWSStateMachineInterface::Services::EGM",
+     "signalEGMStop",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGM::signalEGMStopStream": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     945,
+     "abb::rws::RWSStateMachineInterface::Services::EGM",
+     "signalEGMStopStream",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMBaseInterface::InputContainer": {
+   "kind": "nested_constructor"
+  },
+  "EGMBaseInterface::OutputContainer": {
+   "kind": "nested_constructor"
+  },
+  "EGMBaseInterface::clearReply": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::OutputContainer::clearReply"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMBaseInterface::constructReply": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::OutputContainer::constructReply"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMBaseInterface::current": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::OutputContainer::current"
+   ],
+   "kind": "field"
+  },
+  "EGMBaseInterface::estimatedSampleTime": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::InputContainer::estimatedSampleTime"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMBaseInterface::extractParsedInformation": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::InputContainer::extractParsedInformation"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMBaseInterface::generateDemoOutputs": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::OutputContainer::generateDemoOutputs"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMBaseInterface::getConfiguration": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     111,
+     "abb::egm::EGMBaseInterface",
+     "getConfiguration",
+     "BaseConfiguration ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMBaseInterface::getStatus": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     104,
+     "abb::egm::EGMBaseInterface",
+     "getStatus",
+     "wrapper::Status ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMBaseInterface::initial": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::InputContainer::initial"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMBaseInterface::isConnected": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     89,
+     "abb::egm::EGMBaseInterface",
+     "isConnected",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMBaseInterface::isFirstMessage": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::InputContainer::isFirstMessage"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMBaseInterface::isInitialized": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     82,
+     "abb::egm::EGMBaseInterface",
+     "isInitialized",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMBaseInterface::parseFromArray": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::InputContainer::parseFromArray"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMBaseInterface::prepareOutputs": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::OutputContainer::prepareOutputs"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMBaseInterface::previous": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::InputContainer::previous",
+    "abb::egm::EGMBaseInterface::OutputContainer::previous"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMBaseInterface::reply": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::OutputContainer::reply"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMBaseInterface::sequenceNumber": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::OutputContainer::sequenceNumber"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMBaseInterface::setConfiguration": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     118,
+     "abb::egm::EGMBaseInterface",
+     "setConfiguration",
+     "void (const BaseConfiguration &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMBaseInterface::statesOk": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::InputContainer::statesOk"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMBaseInterface::updatePrevious": {
+   "candidates": [
+    "abb::egm::EGMBaseInterface::InputContainer::updatePrevious",
+    "abb::egm::EGMBaseInterface::OutputContainer::updatePrevious"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMControllerInterface::initialize": {
+   "candidates": [
+    "abb::egm::EGMControllerInterface::ControllerMotion::initialize"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMControllerInterface::read": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_controller_interface.h",
+     88,
+     "abb::egm::EGMControllerInterface",
+     "read",
+     "void (wrapper::Input *)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMControllerInterface::readInputs": {
+   "candidates": [
+    "abb::egm::EGMControllerInterface::ControllerMotion::readInputs"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMControllerInterface::readOutputs": {
+   "candidates": [
+    "abb::egm::EGMControllerInterface::ControllerMotion::readOutputs"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMControllerInterface::waitForMessage": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_controller_interface.h",
+     81,
+     "abb::egm::EGMControllerInterface",
+     "waitForMessage",
+     "bool (const unsigned int)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMControllerInterface::write": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_controller_interface.h",
+     95,
+     "abb::egm::EGMControllerInterface",
+     "write",
+     "void (const wrapper::Output &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMControllerInterface::writeInputs": {
+   "candidates": [
+    "abb::egm::EGMControllerInterface::ControllerMotion::writeInputs"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMControllerInterface::writeOutputs": {
+   "candidates": [
+    "abb::egm::EGMControllerInterface::ControllerMotion::writeOutputs"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMInterpolator::evaluate": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_interpolator.h",
+     139,
+     "abb::egm::EGMInterpolator",
+     "evaluate",
+     "void (wrapper::trajectory::PointGoal *, const double, double)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMInterpolator::getDuration": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_interpolator.h",
+     146,
+     "abb::egm::EGMInterpolator",
+     "getDuration",
+     "double ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMInterpolator::ramp_down_factor": {
+   "candidates": [
+    "abb::egm::EGMInterpolator::Conditions::ramp_down_factor",
+    "abb::egm::EGMInterpolator::SplineConditions::ramp_down_factor"
+   ],
+   "kind": "field"
+  },
+  "EGMInterpolator::setConditions": {
+   "candidates": [
+    "abb::egm::EGMInterpolator::SplineConditions::setConditions"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMInterpolator::spline_method": {
+   "candidates": [
+    "abb::egm::EGMInterpolator::Conditions::spline_method",
+    "abb::egm::EGMInterpolator::SplineConditions::spline_method"
+   ],
+   "kind": "field"
+  },
+  "EGMInterpolator::update": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_interpolator.h",
+     128,
+     "abb::egm::EGMInterpolator",
+     "update",
+     "void (const wrapper::trajectory::PointGoal &, const wrapper::trajectory::PointGoal &, const Conditions &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMInterpolator::use_linear_": {
+   "candidates": [
+    "abb::egm::EGMInterpolator::Slerp::use_linear_"
+   ],
+   "kind": "field"
+  },
+  "EGMLogger::add": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_logger.h",
+     79,
+     "abb::egm::EGMLogger",
+     "add",
+     "void (const wrapper::Header &)"
+    ],
+    [
+     "abb_libegm/include/abb_libegm/egm_logger.h",
+     87,
+     "abb::egm::EGMLogger",
+     "add",
+     "void (const wrapper::Joints &, const wrapper::Joints &)"
+    ],
+    [
+     "abb_libegm/include/abb_libegm/egm_logger.h",
+     94,
+     "abb::egm::EGMLogger",
+     "add",
+     "void (const wrapper::CartesianPose &)"
+    ],
+    [
+     "abb_libegm/include/abb_libegm/egm_logger.h",
+     102,
+     "abb::egm::EGMLogger",
+     "add",
+     "void (const wrapper::CartesianVelocity &, const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMLogger::calculateTimeLogged": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_logger.h",
+     111,
+     "abb::egm::EGMLogger",
+     "calculateTimeLogged",
+     "double (const double)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMLogger::flush": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_logger.h",
+     72,
+     "abb::egm::EGMLogger",
+     "flush",
+     "void ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMManager::Channel": {
+   "kind": "nested_constructor"
+  },
+  "EGMManager::getMechanicalUnitGroupName": {
+   "candidates": [
+    "abb::robot::EGMManager::Channel::getMechanicalUnitGroupName"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMManager::read": {
+   "declarations": [
+    [
+     "abb_egm_rws_managers/include/abb_egm_rws_managers/egm_manager.h",
+     114,
+     "abb::robot::EGMManager",
+     "read",
+     "bool (MotionData &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMManager::waitForMessage": {
+   "declarations": [
+    [
+     "abb_egm_rws_managers/include/abb_egm_rws_managers/egm_manager.h",
+     105,
+     "abb::robot::EGMManager",
+     "waitForMessage",
+     "bool (const unsigned int)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMManager::write": {
+   "declarations": [
+    [
+     "abb_egm_rws_managers/include/abb_egm_rws_managers/egm_manager.h",
+     121,
+     "abb::robot::EGMManager",
+     "write",
+     "void (const MotionData &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMStateController::init": {
+   "declarations": [
+    [
+     "abb_robot_driver/abb_egm_state_controller/include/abb_egm_state_controller/egm_state_controller.h",
+     77,
+     "EGMStateController",
+     "init",
+     "bool init(EGMStateInterface* p_hw, ros::NodeHandle& root_nh, ros::NodeHandle& controller_nh);"
+    ]
+   ],
+   "kind": "header"
+  },
+  "EGMStateController::starting": {
+   "declarations": [
+    [
+     "abb_robot_driver/abb_egm_state_controller/include/abb_egm_state_controller/egm_state_controller.h",
+     84,
+     "EGMStateController",
+     "starting",
+     "void starting(const ros::Time& time);"
+    ]
+   ],
+   "kind": "header"
+  },
+  "EGMStateController::stopping": {
+   "declarations": [
+    [
+     "abb_robot_driver/abb_egm_state_controller/include/abb_egm_state_controller/egm_state_controller.h",
+     99,
+     "EGMStateController",
+     "stopping",
+     "void stopping(const ros::Time& time);"
+    ]
+   ],
+   "kind": "header"
+  },
+  "EGMStateController::update": {
+   "declarations": [
+    [
+     "abb_robot_driver/abb_egm_state_controller/include/abb_egm_state_controller/egm_state_controller.h",
+     92,
+     "EGMStateController",
+     "update",
+     "void update(const ros::Time& time, const ros::Duration& period);"
+    ]
+   ],
+   "kind": "header"
+  },
+  "EGMTrajectoryInterface::Trajectory": {
+   "kind": "nested_constructor"
+  },
+  "EGMTrajectoryInterface::activateStateManager": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::activateStateManager"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::addTrajectory": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     98,
+     "abb::egm::EGMTrajectoryInterface",
+     "addTrajectory",
+     "bool (const wrapper::trajectory::TrajectoryGoal, const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMTrajectoryInterface::addTrajectoryPointBack": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::Trajectory::addTrajectoryPointBack"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::addTrajectoryPointFront": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::Trajectory::addTrajectoryPointFront"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::calculate": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::Controller::calculate"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::conditionMet": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::conditionMet"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::configurations_": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::configurations_",
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::configurations_"
+   ],
+   "kind": "field"
+  },
+  "EGMTrajectoryInterface::copyTo": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::Trajectory::copyTo"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::duration_factor": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::DecisionData::PendingEvents::duration_factor",
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::ProcessData::duration_factor"
+   ],
+   "kind": "field"
+  },
+  "EGMTrajectoryInterface::evaluateInterpolator": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::evaluateInterpolator"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::finishStaticGoal": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     169,
+     "abb::egm::EGMTrajectoryInterface",
+     "finishStaticGoal",
+     "bool (const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMTrajectoryInterface::generateOutputs": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::generateOutputs"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::getConfiguration": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     81,
+     "abb::egm::EGMTrajectoryInterface",
+     "getConfiguration",
+     "TrajectoryConfiguration ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMTrajectoryInterface::getState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::getState"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::getSubState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::getSubState"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::interpolationDurationReached": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::interpolationDurationReached"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::mapState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::mapState"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::mapSubState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::mapSubState"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::motion_step_": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::motion_step_"
+   ],
+   "kind": "field"
+  },
+  "EGMTrajectoryInterface::pending_sub_state_": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::pending_sub_state_"
+   ],
+   "kind": "field"
+  },
+  "EGMTrajectoryInterface::prepareNormalGoal": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::prepareNormalGoal"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::prepareRampDownGoal": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::prepareRampDownGoal"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::prepareStaticGoal": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::prepareStaticGoal"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::resetMotionStep": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::resetMotionStep"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::resetStateManager": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::resetStateManager"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::resumeTrajectory": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     117,
+     "abb::egm::EGMTrajectoryInterface",
+     "resumeTrajectory",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMTrajectoryInterface::retrieveExecutionProgress": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     178,
+     "abb::egm::EGMTrajectoryInterface",
+     "retrieveExecutionProgress",
+     "bool (wrapper::trajectory::ExecutionProgress *)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMTrajectoryInterface::retriveNextTrajectoryPoint": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::Trajectory::retriveNextTrajectoryPoint"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::setConfiguration": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     88,
+     "abb::egm::EGMTrajectoryInterface",
+     "setConfiguration",
+     "void (const TrajectoryConfiguration &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMTrajectoryInterface::setPendingState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::setPendingState"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::setStaticGoal": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     150,
+     "abb::egm::EGMTrajectoryInterface",
+     "setStaticGoal",
+     "bool (const wrapper::trajectory::StaticPositionGoal &, const bool)"
+    ],
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     160,
+     "abb::egm::EGMTrajectoryInterface",
+     "setStaticGoal",
+     "bool (const wrapper::trajectory::StaticVelocityGoal &, const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMTrajectoryInterface::size": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::Trajectory::size"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::startStaticGoal": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     140,
+     "abb::egm::EGMTrajectoryInterface",
+     "startStaticGoal",
+     "bool (const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMTrajectoryInterface::stopTrajectory": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     110,
+     "abb::egm::EGMTrajectoryInterface",
+     "stopTrajectory",
+     "bool (const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMTrajectoryInterface::update": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::ConfigurationContainer::update"
+   ],
+   "kind": "field"
+  },
+  "EGMTrajectoryInterface::updateConfigurations": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::updateConfigurations",
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::updateConfigurations"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::updateDurationFactor": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     129,
+     "abb::egm::EGMTrajectoryInterface",
+     "updateDurationFactor",
+     "bool (double)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "EGMTrajectoryInterface::updateInterpolator": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::updateInterpolator"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::updateState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::updateState"
+   ],
+   "kind": "nested_owner"
+  },
+  "EGMTrajectoryInterface::verifyState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::verifyState"
+   ],
+   "kind": "nested_owner"
+  },
+  "InputContainer::current": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     168,
+     "abb::egm::EGMBaseInterface::InputContainer",
+     "current",
+     "const wrapper::Input &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "InputContainer::estimatedSampleTime": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     182,
+     "abb::egm::EGMBaseInterface::InputContainer",
+     "estimatedSampleTime",
+     "double () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "InputContainer::extractParsedInformation": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     149,
+     "abb::egm::EGMBaseInterface::InputContainer",
+     "extractParsedInformation",
+     "bool (const RobotAxes &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "InputContainer::initial": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     161,
+     "abb::egm::EGMBaseInterface::InputContainer",
+     "initial",
+     "const wrapper::Input &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "InputContainer::isFirstMessage": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     189,
+     "abb::egm::EGMBaseInterface::InputContainer",
+     "isFirstMessage",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "InputContainer::parseFromArray": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     140,
+     "abb::egm::EGMBaseInterface::InputContainer",
+     "parseFromArray",
+     "bool (const char *, const int)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "InputContainer::previous": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     175,
+     "abb::egm::EGMBaseInterface::InputContainer",
+     "previous",
+     "const wrapper::Input &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "InputContainer::statesOk": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     198,
+     "abb::egm::EGMBaseInterface::InputContainer",
+     "statesOk",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "InputContainer::updatePrevious": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     154,
+     "abb::egm::EGMBaseInterface::InputContainer",
+     "updatePrevious",
+     "void ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Main::getCurrentState": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     974,
+     "abb::rws::RWSStateMachineInterface::Services::Main",
+     "getCurrentState",
+     "States (const std::string &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Main::isStateIdle": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     983,
+     "abb::rws::RWSStateMachineInterface::Services::Main",
+     "isStateIdle",
+     "TriBool (const std::string &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Main::isStationary": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     992,
+     "abb::rws::RWSStateMachineInterface::Services::Main",
+     "isStationary",
+     "TriBool (const std::string &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "MotionStep::conditionMet": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     884,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep",
+     "conditionMet",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "MotionStep::configurations_": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::configurations_"
+   ],
+   "kind": "field"
+  },
+  "MotionStep::duration_factor": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::ProcessData::duration_factor"
+   ],
+   "kind": "field"
+  },
+  "MotionStep::evaluateInterpolator": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     912,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep",
+     "evaluateInterpolator",
+     "void ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "MotionStep::interpolationDurationReached": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     891,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep",
+     "interpolationDurationReached",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "MotionStep::prepareNormalGoal": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     854,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep",
+     "prepareNormalGoal",
+     "void (const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "MotionStep::prepareRampDownGoal": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     861,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep",
+     "prepareRampDownGoal",
+     "void (const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "MotionStep::prepareStaticGoal": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     869,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep",
+     "prepareStaticGoal",
+     "void (const wrapper::trajectory::StaticPositionGoal &, const bool)"
+    ],
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     877,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep",
+     "prepareStaticGoal",
+     "void (const wrapper::trajectory::StaticVelocityGoal &, const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "MotionStep::resetMotionStep": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     847,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep",
+     "resetMotionStep",
+     "void ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "MotionStep::updateConfigurations": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     839,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep",
+     "updateConfigurations",
+     "void (const TrajectoryConfiguration &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "MotionStep::updateInterpolator": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     901,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep",
+     "updateInterpolator",
+     "void ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "OutputContainer::clearReply": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     324,
+     "abb::egm::EGMBaseInterface::OutputContainer",
+     "clearReply",
+     "void ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "OutputContainer::constructReply": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     293,
+     "abb::egm::EGMBaseInterface::OutputContainer",
+     "constructReply",
+     "void (const BaseConfiguration &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "OutputContainer::generateDemoOutputs": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     286,
+     "abb::egm::EGMBaseInterface::OutputContainer",
+     "generateDemoOutputs",
+     "void (const InputContainer &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "OutputContainer::prepareOutputs": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     279,
+     "abb::egm::EGMBaseInterface::OutputContainer",
+     "prepareOutputs",
+     "void (const InputContainer &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "OutputContainer::previous": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     305,
+     "abb::egm::EGMBaseInterface::OutputContainer",
+     "previous",
+     "const wrapper::Output &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "OutputContainer::reply": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     319,
+     "abb::egm::EGMBaseInterface::OutputContainer",
+     "reply",
+     "const std::string &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "OutputContainer::sequenceNumber": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     312,
+     "abb::egm::EGMBaseInterface::OutputContainer",
+     "sequenceNumber",
+     "unsigned int () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "OutputContainer::updatePrevious": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_base_interface.h",
+     298,
+     "abb::egm::EGMBaseInterface::OutputContainer",
+     "updatePrevious",
+     "void ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "POCOClient::addHTTPRequestInfo": {
+   "candidates": [
+    "abb::rws::POCOClient::POCOResult::addHTTPRequestInfo"
+   ],
+   "kind": "nested_owner"
+  },
+  "POCOClient::addHTTPResponseInfo": {
+   "candidates": [
+    "abb::rws::POCOClient::POCOResult::addHTTPResponseInfo"
+   ],
+   "kind": "nested_owner"
+  },
+  "POCOClient::addWebSocketFrameInfo": {
+   "candidates": [
+    "abb::rws::POCOClient::POCOResult::addWebSocketFrameInfo"
+   ],
+   "kind": "nested_owner"
+  },
+  "POCOClient::findSubstringContent": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_poco_client.h",
+     370,
+     "abb::rws::POCOClient",
+     "findSubstringContent",
+     "std::string (const std::string &, const std::string &, const std::string &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "POCOClient::httpDelete": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_poco_client.h",
+     306,
+     "abb::rws::POCOClient",
+     "httpDelete",
+     "POCOResult (const std::string &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "POCOClient::httpGet": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_poco_client.h",
+     277,
+     "abb::rws::POCOClient",
+     "httpGet",
+     "POCOResult (const std::string &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "POCOClient::httpPost": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_poco_client.h",
+     287,
+     "abb::rws::POCOClient",
+     "httpPost",
+     "POCOResult (const std::string &, const std::string &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "POCOClient::httpPut": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_poco_client.h",
+     297,
+     "abb::rws::POCOClient",
+     "httpPut",
+     "POCOResult (const std::string &, const std::string &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "POCOClient::http_credentials_": {
+   "candidates": [
+    "abb::rws::POCOClient::http_credentials_"
+   ],
+   "kind": "field"
+  },
+  "POCOClient::mapGeneralStatus": {
+   "candidates": [
+    "abb::rws::POCOClient::POCOResult::mapGeneralStatus"
+   ],
+   "kind": "nested_owner"
+  },
+  "POCOClient::mapWebSocketOpcode": {
+   "candidates": [
+    "abb::rws::POCOClient::POCOResult::mapWebSocketOpcode"
+   ],
+   "kind": "nested_owner"
+  },
+  "POCOClient::setHTTPTimeout": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_poco_client.h",
+     317,
+     "abb::rws::POCOClient",
+     "setHTTPTimeout",
+     "void (const Poco::Int64)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "POCOClient::toString": {
+   "candidates": [
+    "abb::rws::POCOClient::POCOResult::toString"
+   ],
+   "kind": "nested_owner"
+  },
+  "POCOClient::webSocketConnect": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_poco_client.h",
+     339,
+     "abb::rws::POCOClient",
+     "webSocketConnect",
+     "POCOResult (const std::string &, const std::string &, const Poco::Int64)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "POCOClient::webSocketExist": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_poco_client.h",
+     328,
+     "abb::rws::POCOClient",
+     "webSocketExist",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "POCOClient::webSocketReceiveFrame": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_poco_client.h",
+     346,
+     "abb::rws::POCOClient",
+     "webSocketReceiveFrame",
+     "POCOResult ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "POCOClient::webSocketShutdown": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_poco_client.h",
+     359,
+     "abb::rws::POCOClient",
+     "webSocketShutdown",
+     "void ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RAPID::runCallByVar": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1023,
+     "abb::rws::RWSStateMachineInterface::Services::RAPID",
+     "runCallByVar",
+     "bool (const std::string &, const std::string &, const unsigned int) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RAPID::runModuleLoad": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1035,
+     "abb::rws::RWSStateMachineInterface::Services::RAPID",
+     "runModuleLoad",
+     "bool (const std::string &, const std::string &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RAPID::runModuleUnload": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1045,
+     "abb::rws::RWSStateMachineInterface::Services::RAPID",
+     "runModuleUnload",
+     "bool (const std::string &, const std::string &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RAPID::runMoveAbsJ": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1055,
+     "abb::rws::RWSStateMachineInterface::Services::RAPID",
+     "runMoveAbsJ",
+     "bool (const std::string &, const JointTarget &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RAPID::runMoveJ": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1065,
+     "abb::rws::RWSStateMachineInterface::Services::RAPID",
+     "runMoveJ",
+     "bool (const std::string &, const RobTarget &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RAPID::runMoveToCalibrationPosition": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1074,
+     "abb::rws::RWSStateMachineInterface::Services::RAPID",
+     "runMoveToCalibrationPosition",
+     "bool (const std::string &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RAPID::setMoveSpeed": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1084,
+     "abb::rws::RWSStateMachineInterface::Services::RAPID",
+     "setMoveSpeed",
+     "bool (const std::string &, const SpeedData &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RAPID::setRoutineName": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1094,
+     "abb::rws::RWSStateMachineInterface::Services::RAPID",
+     "setRoutineName",
+     "bool (const std::string &, const std::string &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RAPID::signalRunRAPIDRoutine": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1101,
+     "abb::rws::RWSStateMachineInterface::Services::RAPID",
+     "signalRunRAPIDRoutine",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSClient::add": {
+   "candidates": [
+    "abb::rws::RWSClient::SubscriptionResources::add"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSClient::addIOSignal": {
+   "candidates": [
+    "abb::rws::RWSClient::SubscriptionResources::addIOSignal"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSClient::addRAPIDPersistantVariable": {
+   "candidates": [
+    "abb::rws::RWSClient::SubscriptionResources::addRAPIDPersistantVariable"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSClient::directory": {
+   "candidates": [
+    "abb::rws::RWSClient::FileResource::directory"
+   ],
+   "kind": "field"
+  },
+  "RWSClient::getResources": {
+   "candidates": [
+    "abb::rws::RWSClient::SubscriptionResources::getResources"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSClient::name": {
+   "candidates": [
+    "abb::rws::RWSClient::RAPIDResource::name",
+    "abb::rws::RWSClient::RAPIDSymbolResource::name"
+   ],
+   "kind": "field"
+  },
+  "RWSClient::priority": {
+   "candidates": [
+    "abb::rws::RWSClient::SubscriptionResources::SubscriptionResource::priority"
+   ],
+   "kind": "field"
+  },
+  "RWSInterface::collectRuntimeInfo": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     413,
+     "abb::rws::RWSInterface",
+     "collectRuntimeInfo",
+     "RuntimeInfo ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::collectStaticInfo": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     420,
+     "abb::rws::RWSInterface",
+     "collectStaticInfo",
+     "StaticInfo ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::deleteFile": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     794,
+     "abb::rws::RWSInterface",
+     "deleteFile",
+     "bool (const RWSClient::FileResource &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::description": {
+   "candidates": [
+    "abb::rws::RWSInterface::RobotWareOptionInfo::description"
+   ],
+   "kind": "field"
+  },
+  "RWSInterface::endSubscription": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     826,
+     "abb::rws::RWSInterface",
+     "endSubscription",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::execution_state": {
+   "candidates": [
+    "abb::rws::RWSInterface::RAPIDTaskInfo::execution_state"
+   ],
+   "kind": "field"
+  },
+  "RWSInterface::forceCloseSubscription": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     840,
+     "abb::rws::RWSInterface",
+     "forceCloseSubscription",
+     "void ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getCFGArms": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     429,
+     "abb::rws::RWSInterface",
+     "getCFGArms",
+     "std::vector<cfg::moc::Arm> ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getCFGJoints": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     438,
+     "abb::rws::RWSInterface",
+     "getCFGJoints",
+     "std::vector<cfg::moc::Joint> ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getCFGMechanicalUnitGroups": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     456,
+     "abb::rws::RWSInterface",
+     "getCFGMechanicalUnitGroups",
+     "std::vector<cfg::sys::MechanicalUnitGroup> ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getCFGMechanicalUnits": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     447,
+     "abb::rws::RWSInterface",
+     "getCFGMechanicalUnits",
+     "std::vector<cfg::moc::MechanicalUnit> ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getCFGPresentOptions": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     465,
+     "abb::rws::RWSInterface",
+     "getCFGPresentOptions",
+     "std::vector<cfg::sys::PresentOption> ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getCFGRobots": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     474,
+     "abb::rws::RWSInterface",
+     "getCFGRobots",
+     "std::vector<cfg::moc::Robot> ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getCFGSingles": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     483,
+     "abb::rws::RWSInterface",
+     "getCFGSingles",
+     "std::vector<cfg::moc::Single> ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getCFGTransmission": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     492,
+     "abb::rws::RWSInterface",
+     "getCFGTransmission",
+     "std::vector<cfg::moc::Transmission> ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getFile": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     775,
+     "abb::rws::RWSInterface",
+     "getFile",
+     "bool (const RWSClient::FileResource &, std::string *)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getIOSignal": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     510,
+     "abb::rws::RWSInterface",
+     "getIOSignal",
+     "std::string (const std::string &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getLogText": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     875,
+     "abb::rws::RWSInterface",
+     "getLogText",
+     "std::string (const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getLogTextLatestEvent": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     884,
+     "abb::rws::RWSInterface",
+     "getLogTextLatestEvent",
+     "std::string (const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getMechanicalUnitDynamicInfo": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     530,
+     "abb::rws::RWSInterface",
+     "getMechanicalUnitDynamicInfo",
+     "bool (const std::string &, MechanicalUnitDynamicInfo &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getMechanicalUnitJointTarget": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     540,
+     "abb::rws::RWSInterface",
+     "getMechanicalUnitJointTarget",
+     "bool (const std::string &, JointTarget *)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getMechanicalUnitRobTarget": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     553,
+     "abb::rws::RWSInterface",
+     "getMechanicalUnitRobTarget",
+     "bool (const std::string &, RobTarget *, const RWSClient::Coordinate &, const std::string &, const std::string &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getMechanicalUnitStaticInfo": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     520,
+     "abb::rws::RWSInterface",
+     "getMechanicalUnitStaticInfo",
+     "bool (const std::string &, MechanicalUnitStaticInfo &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getPresentRobotWareOptions": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     501,
+     "abb::rws::RWSInterface",
+     "getPresentRobotWareOptions",
+     "std::vector<RobotWareOptionInfo> ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getRAPIDModulesInfo": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     605,
+     "abb::rws::RWSInterface",
+     "getRAPIDModulesInfo",
+     "std::vector<RAPIDModuleInfo> (const std::string &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getRAPIDSymbolData": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     570,
+     "abb::rws::RWSInterface",
+     "getRAPIDSymbolData",
+     "std::string (const std::string &, const std::string &, const std::string &)"
+    ],
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     582,
+     "abb::rws::RWSInterface",
+     "getRAPIDSymbolData",
+     "bool (const std::string &, const std::string &, const std::string &, RAPIDSymbolDataAbstract *)"
+    ],
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     596,
+     "abb::rws::RWSInterface",
+     "getRAPIDSymbolData",
+     "bool (const std::string &, const RWSClient::RAPIDSymbolResource &, RAPIDSymbolDataAbstract *)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getRAPIDTasks": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     612,
+     "abb::rws::RWSInterface",
+     "getRAPIDTasks",
+     "std::vector<RAPIDTaskInfo> ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getSpeedRatio": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     621,
+     "abb::rws::RWSInterface",
+     "getSpeedRatio",
+     "unsigned int ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::getSystemInfo": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     628,
+     "abb::rws::RWSInterface",
+     "getSystemInfo",
+     "SystemInfo ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::isAutoMode": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     635,
+     "abb::rws::RWSInterface",
+     "isAutoMode",
+     "TriBool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::isMotorsOn": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     642,
+     "abb::rws::RWSInterface",
+     "isMotorsOn",
+     "TriBool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::isRAPIDRunning": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     649,
+     "abb::rws::RWSInterface",
+     "isRAPIDRunning",
+     "TriBool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::registerLocalUser": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     851,
+     "abb::rws::RWSInterface",
+     "registerLocalUser",
+     "bool (const std::string &, const std::string &, const std::string &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::registerRemoteUser": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     864,
+     "abb::rws::RWSInterface",
+     "registerRemoteUser",
+     "bool (const std::string &, const std::string &, const std::string &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::resetRAPIDProgramPointer": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     738,
+     "abb::rws::RWSInterface",
+     "resetRAPIDProgramPointer",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::rws_client_": {
+   "candidates": [
+    "abb::rws::RWSInterface::rws_client_"
+   ],
+   "kind": "field"
+  },
+  "RWSInterface::setHTTPTimeout": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     891,
+     "abb::rws::RWSInterface",
+     "setHTTPTimeout",
+     "void (const Poco::Int64)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::setIOSignal": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     659,
+     "abb::rws::RWSInterface",
+     "setIOSignal",
+     "bool (const std::string &, const std::string &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::setMotorsOff": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     752,
+     "abb::rws::RWSInterface",
+     "setMotorsOff",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::setMotorsOn": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     745,
+     "abb::rws::RWSInterface",
+     "setMotorsOn",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::setRAPIDSymbolData": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     686,
+     "abb::rws::RWSInterface",
+     "setRAPIDSymbolData",
+     "bool (const std::string &, const std::string &, const std::string &, const std::string &)"
+    ],
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     701,
+     "abb::rws::RWSInterface",
+     "setRAPIDSymbolData",
+     "bool (const std::string &, const std::string &, const std::string &, const RAPIDSymbolDataAbstract &)"
+    ],
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     715,
+     "abb::rws::RWSInterface",
+     "setRAPIDSymbolData",
+     "bool (const std::string &, const RWSClient::RAPIDSymbolResource &, const RAPIDSymbolDataAbstract &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::setSpeedRatio": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     763,
+     "abb::rws::RWSInterface",
+     "setSpeedRatio",
+     "bool (unsigned int)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::startRAPIDExecution": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     724,
+     "abb::rws::RWSInterface",
+     "startRAPIDExecution",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::startSubscription": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     803,
+     "abb::rws::RWSInterface",
+     "startSubscription",
+     "bool (const RWSClient::SubscriptionResources &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::stopRAPIDExecution": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     731,
+     "abb::rws::RWSInterface",
+     "stopRAPIDExecution",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::type": {
+   "candidates": [
+    "abb::rws::RWSInterface::MechanicalUnitStaticInfo::type",
+    "abb::rws::RWSInterface::RAPIDModuleInfo::type"
+   ],
+   "kind": "field"
+  },
+  "RWSInterface::uploadFile": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     785,
+     "abb::rws::RWSInterface",
+     "uploadFile",
+     "bool (const RWSClient::FileResource &, const std::string &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSInterface::waitForSubscriptionEvent": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     810,
+     "abb::rws::RWSInterface",
+     "waitForSubscriptionEvent",
+     "bool ()"
+    ],
+    [
+     "abb_librws/include/abb_librws/rws_interface.h",
+     819,
+     "abb::rws::RWSInterface",
+     "waitForSubscriptionEvent",
+     "bool (Poco::AutoPtr<Poco::XML::Document> *)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSManager::collectAndParseSystemData": {
+   "declarations": [
+    [
+     "abb_egm_rws_managers/include/abb_egm_rws_managers/rws_manager.h",
+     82,
+     "abb::robot::RWSManager",
+     "collectAndParseSystemData",
+     "RobotControllerDescription (const std::string &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSManager::collectAndUpdateRuntimeData": {
+   "declarations": [
+    [
+     "abb_egm_rws_managers/include/abb_egm_rws_managers/rws_manager.h",
+     95,
+     "abb::robot::RWSManager",
+     "collectAndUpdateRuntimeData",
+     "void (SystemStateData &, MotionData &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSManager::debugText": {
+   "declarations": [
+    [
+     "abb_egm_rws_managers/include/abb_egm_rws_managers/rws_manager.h",
+     136,
+     "abb::robot::RWSManager",
+     "debugText",
+     "std::string () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSManager::isInterfaceReady": {
+   "declarations": [
+    [
+     "abb_egm_rws_managers/include/abb_egm_rws_managers/rws_manager.h",
+     102,
+     "abb::robot::RWSManager",
+     "isInterfaceReady",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSManager::runPriorityService": {
+   "declarations": [
+    [
+     "abb_egm_rws_managers/include/abb_egm_rws_managers/rws_manager.h",
+     126,
+     "abb::robot::RWSManager",
+     "runPriorityService",
+     "void (const ServiceFunctor &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSManager::runService": {
+   "declarations": [
+    [
+     "abb_egm_rws_managers/include/abb_egm_rws_managers/rws_manager.h",
+     115,
+     "abb::robot::RWSManager",
+     "runService",
+     "bool (const ServiceFunctor &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSStateMachineInterface::RAPIDRecord": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::EGMActivateSettings::RAPIDRecord",
+    "abb::rws::RWSStateMachineInterface::EGMRunSettings::RAPIDRecord",
+    "abb::rws::RWSStateMachineInterface::EGMSettings::RAPIDRecord",
+    "abb::rws::RWSStateMachineInterface::EGMSetupUCSettings::RAPIDRecord",
+    "abb::rws::RWSStateMachineInterface::EGMStopSettings::RAPIDRecord",
+    "abb::rws::RWSStateMachineInterface::SGSettings::RAPIDRecord"
+   ],
+   "kind": "base_initializer"
+  },
+  "RWSStateMachineInterface::dualBlow1Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualBlow1Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualBlow1On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualBlow1On"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualBlow2Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualBlow2Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualBlow2On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualBlow2On"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualCalibrate": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualCalibrate"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualGetSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualGetSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualGripIn": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualGripIn"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualGripOut": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualGripOut"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualInitialize": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualInitialize"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualMoveTo": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualMoveTo"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualSetSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualSetSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualVacuum1Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualVacuum1Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualVacuum1On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualVacuum1On"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualVacuum2Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualVacuum2Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::dualVacuum2On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualVacuum2On"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::egm": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::egm"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::getBaseFrame": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Utility::getBaseFrame"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::getCalibrationTarget": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Utility::getCalibrationTarget"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::getCurrentAction": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::getCurrentAction"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::getCurrentState": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Main::getCurrentState"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::getSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::getSettings",
+    "abb::rws::RWSStateMachineInterface::Services::SG::getSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::isActive": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Watchdog::isActive"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::isCheckingExternalStatus": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Watchdog::isCheckingExternalStatus"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::isStateIdle": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Main::isStateIdle"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::isStationary": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Main::isStationary"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftBlow1Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftBlow1Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftBlow1On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftBlow1On"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftBlow2Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftBlow2Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftBlow2On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftBlow2On"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftCalibrate": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftCalibrate"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftGetSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftGetSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftGripIn": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftGripIn"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftGripOut": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftGripOut"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftInitialize": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftInitialize"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftMoveTo": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftMoveTo"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftSetSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftSetSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftVacuum1Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftVacuum1Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftVacuum1On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftVacuum1On"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftVacuum2Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftVacuum2Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::leftVacuum2On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftVacuum2On"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::main": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::main"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rapid": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::rapid"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightBlow1Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightBlow1Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightBlow1On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightBlow1On"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightBlow2Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightBlow2Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightBlow2On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightBlow2On"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightCalibrate": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightCalibrate"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightGetSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightGetSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightGripIn": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightGripIn"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightGripOut": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightGripOut"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightInitialize": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightInitialize"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightMoveTo": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightMoveTo"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightSetSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightSetSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightVacuum1Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightVacuum1Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightVacuum1On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightVacuum1On"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightVacuum2Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightVacuum2Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::rightVacuum2On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightVacuum2On"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::runCallByVar": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::runCallByVar"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::runModuleLoad": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::runModuleLoad"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::runModuleUnload": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::runModuleUnload"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::runMoveAbsJ": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::runMoveAbsJ"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::runMoveJ": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::runMoveJ"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::runMoveToCalibrationPosition": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::runMoveToCalibrationPosition"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::services": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     780,
+     "abb::rws::RWSStateMachineInterface",
+     "services",
+     "const Services &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "RWSStateMachineInterface::services_": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::services_"
+   ],
+   "kind": "field"
+  },
+  "RWSStateMachineInterface::setExternalStatusSignal": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Watchdog::setExternalStatusSignal"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::setMoveSpeed": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::setMoveSpeed"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::setRoutineName": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::setRoutineName"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::setSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::setSettings",
+    "abb::rws::RWSStateMachineInterface::Services::SG::setSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::sg": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::sg"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::signalEGMStartJoint": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::signalEGMStartJoint"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::signalEGMStartPose": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::signalEGMStartPose"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::signalEGMStartStream": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::signalEGMStartStream"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::signalEGMStop": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::signalEGMStop"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::signalEGMStopStream": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::signalEGMStopStream"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::signalRunRAPIDRoutine": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::signalRunRAPIDRoutine"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::signalRunSGRoutine": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::signalRunSGRoutine"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::signalStopRequest": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Watchdog::signalStopRequest"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::utility": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::utility"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::watchdog": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::watchdog"
+   ],
+   "kind": "nested_owner"
+  },
+  "RWSStateMachineInterface::watchdog_": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::watchdog_"
+   ],
+   "kind": "field"
+  },
+  "SG::dualBlow1Off": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1130,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualBlow1Off",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualBlow1On": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1137,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualBlow1On",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualBlow2Off": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1144,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualBlow2Off",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualBlow2On": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1151,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualBlow2On",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualCalibrate": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1158,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualCalibrate",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualGetSettings": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1168,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualGetSettings",
+     "bool (SGSettings *, SGSettings *) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualGripIn": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1175,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualGripIn",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualGripOut": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1182,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualGripOut",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualInitialize": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1189,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualInitialize",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualMoveTo": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1199,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualMoveTo",
+     "bool (const float, const float) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualSetSettings": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1209,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualSetSettings",
+     "bool (const SGSettings &, const SGSettings &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualVacuum1Off": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1216,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualVacuum1Off",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualVacuum1On": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1223,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualVacuum1On",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualVacuum2Off": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1230,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualVacuum2Off",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::dualVacuum2On": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1237,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "dualVacuum2On",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftBlow1Off": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1244,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftBlow1Off",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftBlow1On": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1251,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftBlow1On",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftBlow2Off": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1258,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftBlow2Off",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftBlow2On": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1265,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftBlow2On",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftCalibrate": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1272,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftCalibrate",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftGetSettings": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1281,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftGetSettings",
+     "bool (SGSettings *) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftGripIn": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1288,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftGripIn",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftGripOut": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1295,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftGripOut",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftInitialize": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1302,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftInitialize",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftMoveTo": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1311,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftMoveTo",
+     "bool (const float) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftSetSettings": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1320,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftSetSettings",
+     "bool (const SGSettings &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftVacuum1Off": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1327,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftVacuum1Off",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftVacuum1On": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1334,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftVacuum1On",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftVacuum2Off": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1341,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftVacuum2Off",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::leftVacuum2On": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1348,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "leftVacuum2On",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightBlow1Off": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1355,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightBlow1Off",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightBlow1On": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1362,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightBlow1On",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightBlow2Off": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1369,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightBlow2Off",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightBlow2On": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1376,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightBlow2On",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightCalibrate": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1383,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightCalibrate",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightGetSettings": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1392,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightGetSettings",
+     "bool (SGSettings *) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightGripIn": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1399,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightGripIn",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightGripOut": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1406,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightGripOut",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightInitialize": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1413,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightInitialize",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightMoveTo": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1422,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightMoveTo",
+     "bool (const float) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightSetSettings": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1431,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightSetSettings",
+     "bool (const SGSettings &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightVacuum1Off": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1438,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightVacuum1Off",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightVacuum1On": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1445,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightVacuum1On",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightVacuum2Off": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1452,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightVacuum2Off",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::rightVacuum2On": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1459,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "rightVacuum2On",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SG::signalRunSGRoutine": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1466,
+     "abb::rws::RWSStateMachineInterface::Services::SG",
+     "signalRunSGRoutine",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Services::dualBlow1Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualBlow1Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualBlow1On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualBlow1On"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualBlow2Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualBlow2Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualBlow2On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualBlow2On"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualCalibrate": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualCalibrate"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualGetSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualGetSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualGripIn": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualGripIn"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualGripOut": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualGripOut"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualInitialize": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualInitialize"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualMoveTo": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualMoveTo"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualSetSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualSetSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualVacuum1Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualVacuum1Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualVacuum1On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualVacuum1On"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualVacuum2Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualVacuum2Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::dualVacuum2On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::dualVacuum2On"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::egm": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     840,
+     "abb::rws::RWSStateMachineInterface::Services",
+     "egm",
+     "const EGM &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Services::getBaseFrame": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Utility::getBaseFrame"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::getCalibrationTarget": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Utility::getCalibrationTarget"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::getCurrentAction": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::getCurrentAction"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::getCurrentState": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Main::getCurrentState"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::getSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::getSettings",
+    "abb::rws::RWSStateMachineInterface::Services::SG::getSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::isActive": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Watchdog::isActive"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::isCheckingExternalStatus": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Watchdog::isCheckingExternalStatus"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::isStateIdle": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Main::isStateIdle"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::isStationary": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Main::isStationary"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftBlow1Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftBlow1Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftBlow1On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftBlow1On"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftBlow2Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftBlow2Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftBlow2On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftBlow2On"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftCalibrate": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftCalibrate"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftGetSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftGetSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftGripIn": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftGripIn"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftGripOut": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftGripOut"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftInitialize": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftInitialize"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftMoveTo": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftMoveTo"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftSetSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftSetSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftVacuum1Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftVacuum1Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftVacuum1On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftVacuum1On"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftVacuum2Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftVacuum2Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::leftVacuum2On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::leftVacuum2On"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::main": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     845,
+     "abb::rws::RWSStateMachineInterface::Services",
+     "main",
+     "const Main &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Services::rapid": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     850,
+     "abb::rws::RWSStateMachineInterface::Services",
+     "rapid",
+     "const RAPID &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Services::rightBlow1Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightBlow1Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightBlow1On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightBlow1On"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightBlow2Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightBlow2Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightBlow2On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightBlow2On"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightCalibrate": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightCalibrate"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightGetSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightGetSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightGripIn": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightGripIn"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightGripOut": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightGripOut"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightInitialize": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightInitialize"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightMoveTo": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightMoveTo"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightSetSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightSetSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightVacuum1Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightVacuum1Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightVacuum1On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightVacuum1On"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightVacuum2Off": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightVacuum2Off"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::rightVacuum2On": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::rightVacuum2On"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::runCallByVar": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::runCallByVar"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::runModuleLoad": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::runModuleLoad"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::runModuleUnload": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::runModuleUnload"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::runMoveAbsJ": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::runMoveAbsJ"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::runMoveJ": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::runMoveJ"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::runMoveToCalibrationPosition": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::runMoveToCalibrationPosition"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::setExternalStatusSignal": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Watchdog::setExternalStatusSignal"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::setMoveSpeed": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::setMoveSpeed"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::setRoutineName": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::setRoutineName"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::setSettings": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::setSettings",
+    "abb::rws::RWSStateMachineInterface::Services::SG::setSettings"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::sg": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     855,
+     "abb::rws::RWSStateMachineInterface::Services",
+     "sg",
+     "const SG &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Services::signalEGMStartJoint": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::signalEGMStartJoint"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::signalEGMStartPose": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::signalEGMStartPose"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::signalEGMStartStream": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::signalEGMStartStream"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::signalEGMStop": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::signalEGMStop"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::signalEGMStopStream": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::EGM::signalEGMStopStream"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::signalRunRAPIDRoutine": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::RAPID::signalRunRAPIDRoutine"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::signalRunSGRoutine": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::SG::signalRunSGRoutine"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::signalStopRequest": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::Watchdog::signalStopRequest"
+   ],
+   "kind": "nested_owner"
+  },
+  "Services::utility": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     860,
+     "abb::rws::RWSStateMachineInterface::Services",
+     "utility",
+     "const Utility &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Services::watchdog": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     865,
+     "abb::rws::RWSStateMachineInterface::Services",
+     "watchdog",
+     "const Watchdog &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Services::watchdog_": {
+   "candidates": [
+    "abb::rws::RWSStateMachineInterface::Services::watchdog_"
+   ],
+   "kind": "field"
+  },
+  "Slerp::evaluate": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_interpolator.h",
+     413,
+     "abb::egm::EGMInterpolator::Slerp",
+     "evaluate",
+     "void (wrapper::trajectory::CartesianGoal *, double)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Slerp::update": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_interpolator.h",
+     403,
+     "abb::egm::EGMInterpolator::Slerp",
+     "update",
+     "void (const wrapper::Quaternion &, const wrapper::Quaternion &, const Conditions &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Slerp::use_linear_": {
+   "candidates": [
+    "abb::egm::EGMInterpolator::Slerp::use_linear_"
+   ],
+   "kind": "field"
+  },
+  "SoftRamp::evaluate": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_interpolator.h",
+     485,
+     "abb::egm::EGMInterpolator::SoftRamp",
+     "evaluate",
+     "void (wrapper::trajectory::JointGoal *, const bool, const double, double)"
+    ],
+    [
+     "abb_libegm/include/abb_libegm/egm_interpolator.h",
+     497,
+     "abb::egm::EGMInterpolator::SoftRamp",
+     "evaluate",
+     "void (wrapper::trajectory::CartesianGoal *, const double, double)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SoftRamp::update": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_interpolator.h",
+     473,
+     "abb::egm::EGMInterpolator::SoftRamp",
+     "update",
+     "void (const wrapper::trajectory::PointGoal &, const wrapper::trajectory::PointGoal &, const Conditions &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SplineConditions::ramp_down_factor": {
+   "candidates": [
+    "abb::egm::EGMInterpolator::SplineConditions::ramp_down_factor"
+   ],
+   "kind": "field"
+  },
+  "SplineConditions::setConditions": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_interpolator.h",
+     194,
+     "abb::egm::EGMInterpolator::SplineConditions",
+     "setConditions",
+     "void (int, const wrapper::trajectory::JointGoal &, const wrapper::trajectory::JointGoal &)"
+    ],
+    [
+     "abb_libegm/include/abb_libegm/egm_interpolator.h",
+     205,
+     "abb::egm::EGMInterpolator::SplineConditions",
+     "setConditions",
+     "void (const Axis, const wrapper::trajectory::CartesianGoal &, const wrapper::trajectory::CartesianGoal &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SplinePolynomial::evaluate": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_interpolator.h",
+     289,
+     "abb::egm::EGMInterpolator::SplinePolynomial",
+     "evaluate",
+     "void (wrapper::trajectory::JointGoal *, const int, const double)"
+    ],
+    [
+     "abb_libegm/include/abb_libegm/egm_interpolator.h",
+     298,
+     "abb::egm::EGMInterpolator::SplinePolynomial",
+     "evaluate",
+     "void (wrapper::trajectory::CartesianGoal *, const Axis, const double)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SplinePolynomial::update": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_interpolator.h",
+     280,
+     "abb::egm::EGMInterpolator::SplinePolynomial",
+     "update",
+     "void (const SplineConditions &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "StateManager::activateStateManager": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     651,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager",
+     "activateStateManager",
+     "void ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "StateManager::getState": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     672,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager",
+     "getState",
+     "States ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "StateManager::getSubState": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     680,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager",
+     "getSubState",
+     "SubStates ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "StateManager::mapState": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     730,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager",
+     "mapState",
+     "wrapper::trajectory::ExecutionProgress_State ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "StateManager::mapSubState": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     742,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager",
+     "mapSubState",
+     "wrapper::trajectory::ExecutionProgress_SubState ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "StateManager::pending_sub_state_": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::pending_sub_state_"
+   ],
+   "kind": "field"
+  },
+  "StateManager::resetStateManager": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     660,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager",
+     "resetStateManager",
+     "void ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "StateManager::setPendingState": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     691,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager",
+     "setPendingState",
+     "void (const States &, const SubStates &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "StateManager::updateState": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     696,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager",
+     "updateState",
+     "void ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "StateManager::verifyState": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     714,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager",
+     "verifyState",
+     "bool (const States &, const SubStates &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SubscriptionResources::add": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_client.h",
+     249,
+     "abb::rws::RWSClient::SubscriptionResources",
+     "add",
+     "void (const std::string &, const Priority)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SubscriptionResources::addIOSignal": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_client.h",
+     257,
+     "abb::rws::RWSClient::SubscriptionResources",
+     "addIOSignal",
+     "void (const std::string &, const Priority)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SubscriptionResources::addRAPIDPersistantVariable": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_client.h",
+     265,
+     "abb::rws::RWSClient::SubscriptionResources",
+     "addRAPIDPersistantVariable",
+     "void (const RAPIDResource &, const Priority)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SubscriptionResources::getResources": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_client.h",
+     272,
+     "abb::rws::RWSClient::SubscriptionResources",
+     "getResources",
+     "const std::vector<SubscriptionResource> &() const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "SubscriptionResources::priority": {
+   "candidates": [
+    "abb::rws::RWSClient::SubscriptionResources::SubscriptionResource::priority"
+   ],
+   "kind": "field"
+  },
+  "SystemDataParser::description": {
+   "declarations": [
+    [
+     "abb_egm_rws_managers/include/abb_egm_rws_managers/system_data_parser.h",
+     69,
+     "abb::robot::SystemDataParser",
+     "description",
+     "RobotControllerDescription ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Trajectory::addTrajectoryPointBack": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     258,
+     "abb::egm::EGMTrajectoryInterface::Trajectory",
+     "addTrajectoryPointBack",
+     "void (const wrapper::trajectory::PointGoal &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Trajectory::addTrajectoryPointFront": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     248,
+     "abb::egm::EGMTrajectoryInterface::Trajectory",
+     "addTrajectoryPointFront",
+     "void (const wrapper::trajectory::PointGoal &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Trajectory::copyTo": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     289,
+     "abb::egm::EGMTrajectoryInterface::Trajectory",
+     "copyTo",
+     "void (wrapper::trajectory::TrajectoryGoal *)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Trajectory::retriveNextTrajectoryPoint": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     270,
+     "abb::egm::EGMTrajectoryInterface::Trajectory",
+     "retriveNextTrajectoryPoint",
+     "bool (wrapper::trajectory::PointGoal *)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Trajectory::size": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     307,
+     "abb::egm::EGMTrajectoryInterface::Trajectory",
+     "size",
+     "size_t ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TrajectoryMotion::activateStateManager": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::activateStateManager"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::addTrajectory": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     365,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion",
+     "addTrajectory",
+     "bool (const wrapper::trajectory::TrajectoryGoal &, const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TrajectoryMotion::calculate": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::Controller::calculate"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::conditionMet": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::conditionMet"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::configurations_": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::configurations_",
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::configurations_"
+   ],
+   "kind": "field"
+  },
+  "TrajectoryMotion::duration_factor": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::DecisionData::PendingEvents::duration_factor",
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::ProcessData::duration_factor"
+   ],
+   "kind": "field"
+  },
+  "TrajectoryMotion::evaluateInterpolator": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::evaluateInterpolator"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::finishStaticGoal": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     435,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion",
+     "finishStaticGoal",
+     "bool (const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TrajectoryMotion::generateOutputs": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     355,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion",
+     "generateOutputs",
+     "void (wrapper::Output *, const InputContainer &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TrajectoryMotion::getState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::getState"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::getSubState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::getSubState"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::interpolationDurationReached": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::interpolationDurationReached"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::mapState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::mapState"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::mapSubState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::mapSubState"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::motion_step_": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::motion_step_"
+   ],
+   "kind": "field"
+  },
+  "TrajectoryMotion::pending_sub_state_": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::pending_sub_state_"
+   ],
+   "kind": "field"
+  },
+  "TrajectoryMotion::prepareNormalGoal": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::prepareNormalGoal"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::prepareRampDownGoal": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::prepareRampDownGoal"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::prepareStaticGoal": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::prepareStaticGoal"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::resetMotionStep": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::resetMotionStep"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::resetStateManager": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::resetStateManager"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::resumeTrajectory": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     383,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion",
+     "resumeTrajectory",
+     "bool ()"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TrajectoryMotion::retrieveExecutionProgress": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     444,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion",
+     "retrieveExecutionProgress",
+     "bool (wrapper::trajectory::ExecutionProgress *)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TrajectoryMotion::setPendingState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::setPendingState"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::setStaticGoal": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     416,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion",
+     "setStaticGoal",
+     "bool (const wrapper::trajectory::StaticPositionGoal &, const bool)"
+    ],
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     426,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion",
+     "setStaticGoal",
+     "bool (const wrapper::trajectory::StaticVelocityGoal &, const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TrajectoryMotion::startStaticGoal": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     406,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion",
+     "startStaticGoal",
+     "bool (const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TrajectoryMotion::stopTrajectory": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     376,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion",
+     "stopTrajectory",
+     "bool (const bool)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TrajectoryMotion::update": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::Controller::update"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::updateConfigurations": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     343,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion",
+     "updateConfigurations",
+     "void (const TrajectoryConfiguration &)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TrajectoryMotion::updateDurationFactor": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_trajectory_interface.h",
+     395,
+     "abb::egm::EGMTrajectoryInterface::TrajectoryMotion",
+     "updateDurationFactor",
+     "bool (double)"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TrajectoryMotion::updateInterpolator": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::MotionStep::updateInterpolator"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::updateState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::updateState"
+   ],
+   "kind": "nested_owner"
+  },
+  "TrajectoryMotion::verifyState": {
+   "candidates": [
+    "abb::egm::EGMTrajectoryInterface::TrajectoryMotion::StateManager::verifyState"
+   ],
+   "kind": "nested_owner"
+  },
+  "TriBool::isFalse": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_common.h",
+     1009,
+     "abb::rws::TriBool",
+     "isFalse",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TriBool::isTrue": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_common.h",
+     999,
+     "abb::rws::TriBool",
+     "isTrue",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TriBool::isUnknown": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_common.h",
+     989,
+     "abb::rws::TriBool",
+     "isUnknown",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "TriBool::toString": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_common.h",
+     1019,
+     "abb::rws::TriBool",
+     "toString",
+     "std::string () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "UDPServer::isInitialized": {
+   "declarations": [
+    [
+     "abb_libegm/include/abb_libegm/egm_udp_server.h",
+     126,
+     "abb::egm::UDPServer",
+     "isInitialized",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Utility::getBaseFrame": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1536,
+     "abb::rws::RWSStateMachineInterface::Services::Utility",
+     "getBaseFrame",
+     "bool (const std::string &, Pose *) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Utility::getCalibrationTarget": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1546,
+     "abb::rws::RWSStateMachineInterface::Services::Utility",
+     "getCalibrationTarget",
+     "bool (const std::string &, JointTarget *) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Watchdog::isActive": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1575,
+     "abb::rws::RWSStateMachineInterface::Services::Watchdog",
+     "isActive",
+     "TriBool (const std::string &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Watchdog::isCheckingExternalStatus": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1584,
+     "abb::rws::RWSStateMachineInterface::Services::Watchdog",
+     "isCheckingExternalStatus",
+     "TriBool (const std::string &) const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Watchdog::setExternalStatusSignal": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1591,
+     "abb::rws::RWSStateMachineInterface::Services::Watchdog",
+     "setExternalStatusSignal",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  },
+  "Watchdog::signalStopRequest": {
+   "declarations": [
+    [
+     "abb_librws/include/abb_librws/rws_state_machine_interface.h",
+     1598,
+     "abb::rws::RWSStateMachineInterface::Services::Watchdog",
+     "signalStopRequest",
+     "bool () const"
+    ]
+   ],
+   "kind": "public_member"
+  }
+ }
+}

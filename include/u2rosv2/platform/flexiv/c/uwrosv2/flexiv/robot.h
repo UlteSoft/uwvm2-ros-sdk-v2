@@ -809,11 +809,86 @@ static inline uint32_t uwrosv2_flexiv_flexiv_robot_states_client_decode_robot_st
 #define UWROSV2_FLEXIV_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_FLEXIV_MUJOCO_DIRECT_POS_URAD INT64_C(144024)
 
-static inline int uwrosv2_flexiv_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",Gripper.getGripperStates,Gripper.grasp,Gripper.move,Gripper.stop,Model.getCoriolisForce,Model.getCoriolisMatrix,Model.getGravityForce,Model.getJacobian,Model.getJacobianDot,Model.getMassMatrix,Model.reload,Model.update,Robot.clearFault,Robot.connect,Robot.disconnect,Robot.enable,Robot.executePlan,Robot.executePrimitive,Robot.getGlobalVariables,Robot.getMode,Robot.getPlanInfo,Robot.getPlanNameList,Robot.getPrimitiveStates,Robot.info,Robot.isBusy,Robot.isConnected,Robot.isEnablingButtonPressed,Robot.isEstopReleased,Robot.isFault,Robot.isOperational,Robot.isRecoveryState,Robot.isStopped,Robot.pausePlan,Robot.readDigitalInput,Robot.resetCartesianStiffness,Robot.resetMaxContactWrench,Robot.resetNullSpacePosture,Robot.runAutoRecovery,Robot.sendCartesianMotionForce,Robot.sendJointPosition,Robot.setCartesianStiffness,Robot.setForceControlAxis,Robot.setForceControlFrame,Robot.setGlobalVariables,Robot.setMaxContactWrench,Robot.setMode,Robot.setNullSpacePosture,Robot.setPassiveForceControl,Robot.stop,Robot.switchTcp,Robot.writeDigitalOutput,getRobotStates,streamCartesianMotionForce,streamJointPosition,streamJointTorque,"
+static inline int uwrosv2_flexiv_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 30u) return 0;
+    static const uint16_t slots[] = {
+        0, 31, 21, 3, 45, 54, 0, 1, 38, 0, 0, 27, 0, 22, 0, 0,
+        0, 0, 0, 0, 32, 42, 0, 0, 0, 35, 20, 18, 25, 0, 4, 47,
+        23, 0, 0, 0, 0, 0, 0, 51, 0, 15, 0, 49, 0, 17, 0, 0,
+        0, 36, 48, 19, 0, 0, 0, 52, 0, 0, 26, 0, 0, 0, 0, 0,
+        0, 11, 0, 5, 33, 34, 43, 50, 0, 6, 30, 39, 16, 2, 0, 0,
+        0, 29, 0, 0, 40, 0, 0, 14, 24, 28, 0, 0, 0, 37, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 44, 13, 0, 0, 0, 0, 0, 0, 0,
+        9, 10, 41, 0, 0, 8, 55, 0, 0, 0, 53, 0, 0, 7, 12, 46,
     };
-    return uwrosv2_flexiv_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "Gripper.getGripperStates", 24u },
+        { "Gripper.grasp", 13u },
+        { "Gripper.move", 12u },
+        { "Gripper.stop", 12u },
+        { "Model.getCoriolisForce", 22u },
+        { "Model.getCoriolisMatrix", 23u },
+        { "Model.getGravityForce", 21u },
+        { "Model.getJacobian", 17u },
+        { "Model.getJacobianDot", 20u },
+        { "Model.getMassMatrix", 19u },
+        { "Model.reload", 12u },
+        { "Model.update", 12u },
+        { "Robot.clearFault", 16u },
+        { "Robot.connect", 13u },
+        { "Robot.disconnect", 16u },
+        { "Robot.enable", 12u },
+        { "Robot.executePlan", 17u },
+        { "Robot.executePrimitive", 22u },
+        { "Robot.getGlobalVariables", 24u },
+        { "Robot.getMode", 13u },
+        { "Robot.getPlanInfo", 17u },
+        { "Robot.getPlanNameList", 21u },
+        { "Robot.getPrimitiveStates", 24u },
+        { "Robot.info", 10u },
+        { "Robot.isBusy", 12u },
+        { "Robot.isConnected", 17u },
+        { "Robot.isEnablingButtonPressed", 29u },
+        { "Robot.isEstopReleased", 21u },
+        { "Robot.isFault", 13u },
+        { "Robot.isOperational", 19u },
+        { "Robot.isRecoveryState", 21u },
+        { "Robot.isStopped", 15u },
+        { "Robot.pausePlan", 15u },
+        { "Robot.readDigitalInput", 22u },
+        { "Robot.resetCartesianStiffness", 29u },
+        { "Robot.resetMaxContactWrench", 27u },
+        { "Robot.resetNullSpacePosture", 27u },
+        { "Robot.runAutoRecovery", 21u },
+        { "Robot.sendCartesianMotionForce", 30u },
+        { "Robot.sendJointPosition", 23u },
+        { "Robot.setCartesianStiffness", 27u },
+        { "Robot.setForceControlAxis", 25u },
+        { "Robot.setForceControlFrame", 26u },
+        { "Robot.setGlobalVariables", 24u },
+        { "Robot.setMaxContactWrench", 25u },
+        { "Robot.setMode", 13u },
+        { "Robot.setNullSpacePosture", 25u },
+        { "Robot.setPassiveForceControl", 28u },
+        { "Robot.stop", 10u },
+        { "Robot.switchTcp", 15u },
+        { "Robot.writeDigitalOutput", 24u },
+        { "getRobotStates", 14u },
+        { "streamCartesianMotionForce", 26u },
+        { "streamJointPosition", 19u },
+        { "streamJointTorque", 17u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 3u; ++i) {
+        const uint16_t slot = slots[(h + i) & 127u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_flexiv_has_native_method(const char *name) {
+    return name && uwrosv2_flexiv_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_flexiv_has_native_group(const char *name) {
     static const char *const chunks[1] = {

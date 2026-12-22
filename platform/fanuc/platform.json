@@ -58,7 +58,7 @@
     "feedback_route_count": 449,
     "command_route_count": 825,
     "rt_op_count": 0,
-    "native_method_count": 64,
+    "native_method_count": 65,
     "native_methods": [
       "fanuc_stream/msg/CommandPacket",
       "fanuc_stream/msg/ControllerCapabilityPacket",
@@ -123,7 +123,8 @@
       "fanuc_rmi::Initialize",
       "fanuc_rmi::ReadJointAngles",
       "fanuc_rmi::SetSpeedOverride",
-      "fanuc_rmi::Abort"
+      "fanuc_rmi::Abort",
+      "fanuc_rmi::Reset"
     ],
     "native_groups": [
       "fanuc_stream"
@@ -137,7 +138,7 @@
       "total_routes": 1274,
       "services_count": 41,
       "actions_count": 1,
-      "native_method_count": 64,
+      "native_method_count": 65,
       "rt_op_count": 0,
       "native_groups": [
         "fanuc_stream"

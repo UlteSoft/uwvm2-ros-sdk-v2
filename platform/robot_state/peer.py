@@ -58,9 +58,12 @@ class Simulation:
         now = self.data.time
         if not math.isfinite(now) or now <= before or any(self.data.warning.number):
             raise ValueError("unstable model or simulation clock")
-        return self.api.encode(JointState(round(now * 1e9), self.api.expected,
-                                         self.data.qpos[self._pos].tolist(),
-                                         self.data.qvel[self._vel].tolist()))
+        stamp_ns = round(now * 1e9)
+        position = self.data.qpos[self._pos].tolist()
+        velocity = self.data.qvel[self._vel].tolist()
+        if type(self.api) is RobotState and "encode" not in vars(self.api):
+            return self.api._motion(stamp_ns, position, velocity)
+        return self.api.encode(JointState(stamp_ns, self.api.expected, position, velocity))
 
 
 class Site:

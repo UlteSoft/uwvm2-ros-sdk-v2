@@ -175,10 +175,16 @@ class _Body:
 class Service:
     """One versioned service type. Input keys must match its request exactly."""
 
-    def __init__(self, platform, name, definition, group):
+    def __init__(self, platform, name, definition, group, *, layout=None):
         self.platform, self.name = platform, name
         self.repository, self.revision = group["repo"], group["revision"]
         self.ros, self.source, self.sha256, self._request, self._response = definition
+        self.layout = name if layout is None else layout
+        if self.layout != name:
+            other = group["methods"][self.layout]
+            if self.ros != other[0] or self.sha256 != other[2]:
+                raise ValueError(("incompatible service layout", name, self.layout))
+            self._request, self._response = other[3:]
         self._types = group["types"]
         self.request_fields = tuple(key for key, _ in self._request)
         self.response_fields = tuple(key for key, _ in self._response)
@@ -225,7 +231,8 @@ class Service:
 class Services:
     """Select an exact platform/version and package before looking up a service."""
 
-    def __init__(self, path=None):
+    def __init__(self, path=None, *, allow_leju_compat=False):
+        self._allow_leju_compat = allow_leju_compat
         source = Path(path) if path else Path(__file__).with_name("ros_services.json")
         self._groups = json.loads(source.read_bytes())
 
@@ -238,7 +245,10 @@ class Services:
 
     def service(self, platform, name):
         group = self._groups[platform]
-        return Service(platform, name, group["methods"][name], group)
+        layout = None
+        if self._allow_leju_compat and platform == "leju":
+            layout = group.get("compatibility", {}).get(name)
+        return Service(platform, name, group["methods"][name], group, layout=layout)
 
     def package(self, platform, package, resolve):
         """Build named methods. resolve(service) supplies each binding individually."""

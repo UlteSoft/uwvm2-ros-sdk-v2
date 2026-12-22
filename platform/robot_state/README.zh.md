@@ -84,6 +84,8 @@ ROS 2 场景使用 `--ros-site site.json`，要求主题绝对路径、frame_id�
 
 [site_probe.c](examples/site_probe.c) 接收一帧并校验合约与格式。选择 `profiles.h` 中已审查的现场或 LLAPI 配置，编译时传入 `-DWROS_SITE_PROFILE=<配置常量>` 和 `-DWROS_SITE_FRAME_BYTES=<清单帧预算>`。使用无入口的独立 Wasm 构建方式，由该文件导出 `_start`。程序只申请读取状态所需的接口。现场缺少数据时可由操作员取消。成功只说明本次收到符合合约的数据，来源真实性、时间同步和机械状态必须独立核验。
 
+默认使用模块的 C 指针内存。要使用另一个本模块可见的内存，在构建时通过 `-include` 引入站点的头文件。该文件引入 `memory.h`，并定义与 `session.c` 相同的 `WROS_GUEST_WORKSPACE()`。函数应返回经过 `*_bind` 校验的 `const wros_state_memory *`。工作区需由该会话独占到断开连接，共享内存使用 `WROS_STATE_DEFINE_SHARED_MEMORY`。空指针或无效绑定会在申请权限前终止，禁止回退到默认内存。部署前重新核对链接后的内存索引、类型和清单，并重新签名。
+
 请验证实际部署的 VM 提供 `uwvm_ros_v2.platform_extension.robot_state.v1`。SDK 内固定版本的通用宿主工具和现场 VM 可能不同。切勿把测试用样本、自动批准程序、签名根或 `tests/guest.c` 放入现场包。
 
 ## 准备部署

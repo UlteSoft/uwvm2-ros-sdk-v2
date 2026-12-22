@@ -2179,13 +2179,12 @@ local _NATIVE_METHOD_CHUNKS = {
 local _NATIVE_GROUP_CHUNKS = {
     ',bosdyn.api,bosdyn.api.spot,bosdyn.api.graph_nav,',
 }
+local _NATIVE_METHOD_SET = {}
+for _, chunk in ipairs(_NATIVE_METHOD_CHUNKS) do
+    for k in string.gmatch(chunk, '[^,]+') do _NATIVE_METHOD_SET[k] = true end
+end
 function M.has_native_method(name)
-    if type(name) ~= 'string' or #name == 0 or string.find(name, ',', 1, true) ~= nil then return false end
-    local needle = ',' .. name .. ','
-    for i = 1, #_NATIVE_METHOD_CHUNKS do
-        if string.find(_NATIVE_METHOD_CHUNKS[i], needle, 1, true) ~= nil then return true end
-    end
-    return false
+    return type(name) == 'string' and _NATIVE_METHOD_SET[name] == true
 end
 function M.has_native_group(name)
     if type(name) ~= 'string' or #name == 0 or string.find(name, ',', 1, true) ~= nil then return false end

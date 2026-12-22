@@ -709,11 +709,41 @@ static inline uint32_t uwrosv2_nvidia_groot_groot_inference_telemetry_client_mon
 #define UWROSV2_NVIDIA_GROOT_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_NVIDIA_GROOT_MUJOCO_DIRECT_POS_URAD INT64_C(-7201)
 
-static inline int uwrosv2_nvidia_groot_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",Gr00tPolicy::load_from_pretrained,Gr00tPolicy::get_action,Gr00tPolicy::reset,Gr00tPolicy::get_modality_config,RobotInferenceServer::start,RobotInferenceClient::get_action,ObservationEncoder::encode_video,ObservationEncoder::encode_state,ObservationEncoder::encode_language,ActionHead::denoise_step,ActionHead::unnormalize_action,SafetyFilter::clamp_joint_deltas,Gr00tPolicy::eval_action,RobotInferenceClient::ping,RobotInferenceServer::stop,ActionHead::sample_action,"
+static inline int uwrosv2_nvidia_groot_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 35u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 16, 10, 9, 0, 0, 0, 0, 15, 6, 0, 0, 2, 0, 12,
+        0, 14, 0, 0, 1, 7, 0, 0, 11, 3, 0, 4, 5, 8, 0, 13,
     };
-    return uwrosv2_nvidia_groot_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "Gr00tPolicy::load_from_pretrained", 33u },
+        { "Gr00tPolicy::get_action", 23u },
+        { "Gr00tPolicy::reset", 18u },
+        { "Gr00tPolicy::get_modality_config", 32u },
+        { "RobotInferenceServer::start", 27u },
+        { "RobotInferenceClient::get_action", 32u },
+        { "ObservationEncoder::encode_video", 32u },
+        { "ObservationEncoder::encode_state", 32u },
+        { "ObservationEncoder::encode_language", 35u },
+        { "ActionHead::denoise_step", 24u },
+        { "ActionHead::unnormalize_action", 30u },
+        { "SafetyFilter::clamp_joint_deltas", 32u },
+        { "Gr00tPolicy::eval_action", 24u },
+        { "RobotInferenceClient::ping", 26u },
+        { "RobotInferenceServer::stop", 26u },
+        { "ActionHead::sample_action", 25u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 3u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_nvidia_groot_has_native_method(const char *name) {
+    return name && uwrosv2_nvidia_groot_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_nvidia_groot_has_native_group(const char *name) {
     static const char *const chunks[1] = {

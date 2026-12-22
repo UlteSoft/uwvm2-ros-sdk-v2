@@ -929,11 +929,41 @@ static inline uint32_t uwrosv2_fourier_fourier_aurora_telemetry_client_decode_au
 #define UWROSV2_FOURIER_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_FOURIER_MUJOCO_DIRECT_POS_URAD INT64_C(-82745)
 
-static inline int uwrosv2_fourier_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",AuroraClient::Init,AuroraClient::SetFsmState,AuroraClient::GetFsmState,AuroraClient::SetVelocityCommand,AuroraClient::SetJointPosition,AuroraClient::SetJointPd,AuroraClient::SetUpperBodyMode,AuroraClient::GetJointPosition,AuroraClient::GetJointVelocity,AuroraClient::GetJointEffort,AuroraClient::GetBaseRpy,AuroraClient::GetBaseOmega,AuroraClient::SetDexHand,AuroraClient::GetDexHandState,AuroraClient::Close,AuroraClient::GetBatteryState,"
+static inline int uwrosv2_fourier_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 32u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 4, 0, 1, 10, 6, 0, 0, 0, 13, 14, 15, 3, 5, 12,
+        0, 2, 8, 0, 16, 7, 9, 0, 0, 0, 0, 0, 11, 0, 0, 0,
     };
-    return uwrosv2_fourier_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "AuroraClient::Init", 18u },
+        { "AuroraClient::SetFsmState", 25u },
+        { "AuroraClient::GetFsmState", 25u },
+        { "AuroraClient::SetVelocityCommand", 32u },
+        { "AuroraClient::SetJointPosition", 30u },
+        { "AuroraClient::SetJointPd", 24u },
+        { "AuroraClient::SetUpperBodyMode", 30u },
+        { "AuroraClient::GetJointPosition", 30u },
+        { "AuroraClient::GetJointVelocity", 30u },
+        { "AuroraClient::GetJointEffort", 28u },
+        { "AuroraClient::GetBaseRpy", 24u },
+        { "AuroraClient::GetBaseOmega", 26u },
+        { "AuroraClient::SetDexHand", 24u },
+        { "AuroraClient::GetDexHandState", 29u },
+        { "AuroraClient::Close", 19u },
+        { "AuroraClient::GetBatteryState", 29u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 3u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_fourier_has_native_method(const char *name) {
+    return name && uwrosv2_fourier_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_fourier_has_native_group(const char *name) {
     static const char *const chunks[1] = {

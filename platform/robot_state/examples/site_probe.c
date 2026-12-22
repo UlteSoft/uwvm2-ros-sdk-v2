@@ -35,6 +35,12 @@ static int observe(void) {
 }
 
 __attribute__((export_name("_start"))) void start(void) {
+#ifdef WROS_GUEST_WORKSPACE
+    /* Use the same module-owned region as the scalar session interface.
+       An invalid selection must fail before opening the capability. */
+    const wros_state_memory *workspace = WROS_GUEST_WORKSPACE();
+    if (!workspace || wros_state_bind_memory(&session, workspace)) __builtin_trap();
+#endif
     int status;
     do {
         status = wros_state_connect(&session, WROS_SITE_PROFILE, "joint-state", 11);

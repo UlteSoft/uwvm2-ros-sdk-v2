@@ -11,7 +11,7 @@ The inventory counts registered names. Observation records project selected fiel
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.abb.v1` (`v1280` / profile `66756009`)
 - **Profiles**: `abb_robot_driver@0.5.0` (`66756009`), `abb_ros2@1.0.0` (`1147717684`)
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`3` registered wire types)
-- **Interface inventory**: `139` official records, `127` official constants, `6` routes, `0` RT ops, `508` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `139` official records, `127` official constants, `6` routes, `0` RT ops, `286` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `abb_irb1200_support/urdf/irb1200_5_90.xacro` (`urdf-joint-effort`, `nq=6 nv=6 nu=0`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `abb_rapid_msgs/Pos` (fields: `x` (`f32`), `y` (`f32`), `z` (`f32`))

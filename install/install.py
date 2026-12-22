@@ -2013,6 +2013,13 @@ def package_plan(tree, platform_name, language, mode):
         files.update(tree.files([tool, "src/compilers/cc/policy/imports.py",
                                  "src/compilers/cc/policy/artifacts.py",
                                  "document/en/ros-memory.md", "document/zh/ros-memory.md"]))
+    if platform_name not in ("generic", "robot_state"):
+        # The host-side generator needs both pinned catalogs even when the
+        # selected platform has no .srv definitions. Include all four files
+        # in the normal package manifest and digest checks.
+        shared = f"{INCLUDE}/platform/shared"
+        files.update(tree.files([f"{shared}/{name}" for name in
+                                 ("service_bindings.py", "ros_services.py", "ros_services.json", "vendor_methods.json")]))
     return files, packages, mappings, sources, dependencies
 
 

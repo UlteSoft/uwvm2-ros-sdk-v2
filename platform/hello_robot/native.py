@@ -58,7 +58,8 @@ def operations(version,owner):
         return out
     return members(mod,cls,set())
 
-def signature(version,qualified):
+@lru_cache(maxsize=4096)
+def _resolve_operation(version, qualified):
     owner,sep,name=qualified.rpartition(".")
     if not sep or not name.isidentifier() or name.startswith("_"):raise ValueError("invalid public operation")
     try:declared,definition=operations(version,owner)[name]
@@ -67,11 +68,49 @@ def signature(version,qualified):
     mod=owner if owner in p["modules"] else owner.rpartition(".")[0]
     return dict(owner=owner,method=name,declared=declared,group=_group(p,mod),category="query" if definition["kind"] in ("field","property") else _category(name),**definition)
 
+def signature(version, qualified):
+    # A caller editing its copy must not mutate the cached contract.
+    result = _resolve_operation(version, qualified).copy()
+    if "parameters" in result:
+        result["parameters"] = [list(p) for p in result["parameters"]]
+    return result
+
+
+@lru_cache(maxsize=2048)
+def _argument_signature(parameters):
+    # Cache the immutable shape, never bound values, site data, or a mutable descriptor.
+    kinds = dict(posonly=inspect.Parameter.POSITIONAL_ONLY, pos=inspect.Parameter.POSITIONAL_OR_KEYWORD,
+                 args=inspect.Parameter.VAR_POSITIONAL, kw=inspect.Parameter.KEYWORD_ONLY,
+                 kwargs=inspect.Parameter.VAR_KEYWORD)
+    signature = inspect.Signature(inspect.Parameter(name, kinds[kind],
+        default=inspect.Parameter.empty if default is None else default)
+        for name, kind, default in parameters)
+    # Fast path only for valid calls with no keywords. Keep Signature.bind
+    # for every error so positional-only, duplicate and missing arguments
+    # have the same diagnostics as before.
+    low = high = 0
+    for _, kind, default in parameters:
+        if kind in ("pos", "posonly"):
+            high += 1
+            if default is None:
+                low += 1
+        elif kind == "args":
+            high = sys.maxsize
+        elif kind == "kw" and default is None:
+            high = -1
+            break
+    return signature, low, high
+
+
 def _validate_args(desc,args,kwargs):
-    if type(args) not in (list,tuple) or type(kwargs) is not dict or not all(type(k) is str for k in kwargs):raise ValueError("invalid argument vectors")
-    kinds=dict(posonly=inspect.Parameter.POSITIONAL_ONLY,pos=inspect.Parameter.POSITIONAL_OR_KEYWORD,args=inspect.Parameter.VAR_POSITIONAL,kw=inspect.Parameter.KEYWORD_ONLY,kwargs=inspect.Parameter.VAR_KEYWORD)
-    params=[inspect.Parameter(name,kinds[kind],default=inspect.Parameter.empty if default is None else default) for name,kind,default in desc["parameters"]]
-    inspect.Signature(params).bind(*args,**kwargs)
+    if type(args) not in (list,tuple) or type(kwargs) is not dict or (
+            kwargs and not all(type(k) is str for k in kwargs)):
+        raise ValueError("invalid argument vectors")
+    signature, low, high = _argument_signature(tuple(map(tuple, desc["parameters"])))
+    if not kwargs and low <= len(args) <= high:
+        return
+    signature.bind(*args, **kwargs)
+
 
 def _encode(value,session=None,depth=0):
     if depth>MAX_DEPTH:raise ValueError("native argument nesting limit")
@@ -81,14 +120,22 @@ def _encode(value,session=None,depth=0):
         return value
     if isinstance(value,(bytes,bytearray,memoryview)):
         if isinstance(value,memoryview):
-            if not value.c_contiguous or value.format not in "bBhHiIlLqQfdc?" or len(value.format)!=1:
+            if value.ndim > 8 or not value.c_contiguous or value.format not in "bBhHiIlLqQfdc?" or len(value.format)!=1:
                 raise ValueError("expected a contiguous native numeric memoryview")
             if value.nbytes>MAX_ARGUMENT_BYTES:raise ValueError("native buffer capacity exceeded")
             return {"$memoryview":[value.format,list(value.shape),value.readonly,base64.b64encode(value).decode("ascii")]}
         if len(value)>MAX_ARGUMENT_BYTES:raise ValueError("native buffer capacity exceeded")
         key="$bytearray" if isinstance(value,bytearray) else "$bytes"
         return {key:base64.b64encode(value).decode("ascii")}
-    if isinstance(value,array.array):return {"$array":[value.typecode,[_encode(x,session,depth+1) for x in value]]}
+    if isinstance(value,array.array):
+        if value.typecode not in "bBhHiIlLqQfd":
+            raise ValueError("invalid array element type")
+        if depth == MAX_DEPTH and value:
+            raise ValueError("native argument nesting limit")
+        items = value.tolist()
+        if value.typecode in "fd" and not all(map(math.isfinite,items)):
+            raise ValueError("non-finite native scalar")
+        return {"$array":[value.typecode,items]}
     if type(value) in (list,tuple):
         seq=[_encode(x,session,depth+1) for x in value]
         return {"$tuple":seq} if type(value) is tuple else seq
@@ -115,11 +162,12 @@ def _decode(value,session=None,depth=0):
     if type(value) is not dict:
         if type(value) is float and not math.isfinite(value):raise ValueError("non-finite native scalar")
         return value
-    if set(value) in ({"$bytes"},{"$bytearray"}):
-        key=next(iter(value));raw=base64.b64decode(value[key],validate=True)
+    key = next(iter(value)) if len(value)==1 else None
+    if key in ("$bytes","$bytearray"):
+        raw=base64.b64decode(value[key],validate=True)
         if len(raw)>MAX_ARGUMENT_BYTES:raise ValueError("native buffer capacity exceeded")
         return raw if key=="$bytes" else bytearray(raw)
-    if set(value)=={"$memoryview"}:
+    if key=="$memoryview":
         fmt,shape,readonly,data=value["$memoryview"]
         if type(fmt) is not str or len(fmt)!=1 or fmt not in "bBhHiIlLqQfdc?" or type(readonly) is not bool:
             raise ValueError("invalid native buffer format")
@@ -129,12 +177,19 @@ def _decode(value,session=None,depth=0):
         if len(raw)>MAX_ARGUMENT_BYTES or math.prod(shape)*struct.calcsize(fmt)!=len(raw):raise ValueError("invalid native buffer storage")
         view=memoryview(raw if readonly else bytearray(raw))
         return view.cast(fmt) if len(shape)==1 else view.cast(fmt,shape)
-    if set(value)=={"$tuple"}:return tuple(_decode(v,session,depth+1) for v in value["$tuple"])
-    if set(value)=={"$array"}:
+    if key=="$tuple":return tuple(_decode(v,session,depth+1) for v in value["$tuple"])
+    if key=="$array":
         code,items=value["$array"]
         if code not in ("b","B","h","H","i","I","l","L","q","Q","f","d"):raise ValueError("invalid array element type")
-        return array.array(code,(_decode(v,session,depth+1) for v in items))
-    if set(value)=={"$ndarray"}:
+        if type(items) is not list:
+            raise ValueError("invalid array payload")
+        if depth == MAX_DEPTH and items:
+            raise ValueError("native argument nesting limit")
+        result = array.array(code,items)
+        if code in ("f","d") and not all(map(math.isfinite,result)):
+            raise ValueError("non-finite native scalar")
+        return result
+    if key=="$ndarray":
         import numpy as np
         dtype,shape,data=value["$ndarray"]
         if not isinstance(dtype,str) or len(dtype)>8 or not isinstance(shape,list) or len(shape)>8 or any(type(n) is not int or not 0<=n<=MAX_ARGUMENT_BYTES for n in shape):raise ValueError("invalid array shape")
@@ -144,22 +199,25 @@ def _decode(value,session=None,depth=0):
         raw=base64.b64decode(data,validate=True)
         if size!=len(raw) or size>MAX_ARGUMENT_BYTES:raise ValueError("invalid array storage")
         return np.frombuffer(raw,dtype=dtype).reshape(shape).copy()
-    if set(value)=={"$ref"}:
+    if key=="$ref":
         ref=Reference(value["$ref"])
         return ref if session is None else session.resolve_reference(ref.key)
     if any(k.startswith("$") for k in value):raise ValueError("invalid native argument record")
     return {k:_decode(v,session,depth+1) for k,v in value.items()}
 
 def native_request(api,operation,args=(),kwargs=None,*,capture=()):
-    desc=signature(api.version,operation);kwargs={} if kwargs is None else kwargs
+    desc=_resolve_operation(api.version,operation);kwargs={} if kwargs is None else kwargs
     _validate_args(desc,args,kwargs)
-    data={"args":_encode(list(args)),"kwargs":_encode(kwargs)}
+    key=api.version+":call:/body/"+desc["group"]+"/"+desc["category"]
+    if not args and not kwargs and not capture:
+        return key,{"operation":operation,"arguments":'{"args":[],"kwargs":{}}'}
+    data={"args":_encode(args if type(args) is list else list(args)),"kwargs":_encode(kwargs)}
     if capture:
         _check_capture(capture,args,kwargs)
         data["capture"]=list(capture)
     text=json.dumps(data,separators=(",",":"),allow_nan=False)
-    if len(text.encode())>MAX_ARGUMENT_BYTES:raise ValueError("native argument capacity exceeded")
-    key=api.version+":call:/body/"+desc["group"]+"/"+desc["category"]
+    # json.dumps uses ensure_ascii=True, so character count equals wire length.
+    if len(text)>MAX_ARGUMENT_BYTES:raise ValueError("native argument capacity exceeded")
     return key,{"operation":operation,"arguments":text}
 
 def _check_capture(keys,args,kwargs):
@@ -212,6 +270,8 @@ class Endpoint:
         if Path(inspect.getsourcefile(package)).resolve()!=Path(spec.origin).resolve():raise ValueError("loaded module differs from verified source")
         self.checked.add(mod)
     def _invoke(self,body,deadline):
+        # A call can expire while waiting for the single driver thread.
+        if time.monotonic_ns()>=deadline:raise TimeoutError("native deadline expired")
         value=self.api._unframe(self.route["request"],body)
         operation=value["operation"];desc=signature(self.api.version,operation);native=self.route["native"]
         if desc["group"]!=native["group"] or desc["category"]!=native["category"]:raise PermissionError("operation outside attached route")
@@ -219,17 +279,22 @@ class Endpoint:
         if len(text.encode())>MAX_ARGUMENT_BYTES:raise ValueError("native argument capacity exceeded")
         data=json.loads(text)
         if type(data) is not dict or set(data) not in ({"args","kwargs"},{"args","kwargs","capture"}):raise ValueError("invalid invocation")
+        if time.monotonic_ns()>=deadline:raise TimeoutError("native deadline expired")
         if not self.session.authorize(operation,data,deadline):raise PermissionError("site declined the operation")
+        if time.monotonic_ns()>=deadline:raise TimeoutError("native deadline expired")
         context=None if self.worker is not None else self.session
         args=_decode(data["args"],context);kw=_decode(data["kwargs"],context);_validate_args(desc,args,kw)
         _check_capture(data.get("capture",[]),args,kw)
         if self.worker is not None:
+            if time.monotonic_ns()>=deadline:raise TimeoutError("native deadline expired")
             value=self.worker.call(desc,data,deadline)
+            if time.monotonic_ns()>=deadline:raise TimeoutError("native deadline expired")
             encoded=json.dumps(value,separators=(",",":"),allow_nan=False)
-            if len(encoded.encode())>MAX_ARGUMENT_BYTES:raise ValueError("native response capacity exceeded")
+            if len(encoded)>MAX_ARGUMENT_BYTES:raise ValueError("native response capacity exceeded")
             return b"\0"+self.api.encode(self.route["response"],{"value":encoded})
         mod=desc["owner"] if desc["owner"] in self.profile["modules"] else desc["owner"].rpartition(".")[0]
         self._check_module(mod);self._check_module(desc["declared"])
+        if time.monotonic_ns()>=deadline:raise TimeoutError("native deadline expired")
         obj=self.session.resolve(desc["owner"])
         if desc["owner"] in self.profile["modules"]:
             if obj is not sys.modules[mod]:raise PermissionError("site supplied the wrong native module")
@@ -242,12 +307,18 @@ class Endpoint:
             if not isinstance(result,cls):raise TypeError("site constructor returned the wrong type")
         else:
             member=getattr(obj,desc["method"])
+            if time.monotonic_ns()>=deadline:raise TimeoutError("native deadline expired")
             result=member if desc["kind"] in ("property","field") else member(*args,**kw)
-        if inspect.isawaitable(result):result=asyncio.run(result)
+        if inspect.isawaitable(result):
+            if time.monotonic_ns()>=deadline:
+                if inspect.iscoroutine(result):result.close()
+                raise TimeoutError("native deadline expired")
+            result=asyncio.run(result)
+        if time.monotonic_ns()>=deadline:raise TimeoutError("native deadline expired")
         if data.get("capture"):
             result={"return":result,"outputs":[args[i] if type(i) is int else kw[i] for i in data["capture"]]}
         encoded=json.dumps(_encode(result,self.session),separators=(",",":"),allow_nan=False)
-        if len(encoded.encode())>MAX_ARGUMENT_BYTES:raise ValueError("native response capacity exceeded")
+        if len(encoded)>MAX_ARGUMENT_BYTES:raise ValueError("native response capacity exceeded")
         return b"\0"+self.api.encode(self.route["response"],{"value":encoded})
     def transact(self,body,deadline):
         remaining=(deadline-time.monotonic_ns())/1e9

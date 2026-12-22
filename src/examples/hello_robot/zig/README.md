@@ -11,7 +11,7 @@ The inventory counts registered names. Observation records project selected fiel
 - **Host Extension Module**: `uwvm_ros_v2.platform_extension.hello_robot.v1` (`v512` / profile `2260725097`)
 - **Profiles**: `ai-client@0.3.3` (`2405034601`), `body4@2026.10.21` (`2835648073`), `body4@2026.10.21.2` (`3616106549`), `body4@2026.11.2` (`3286626025`), `body4@2026.5.12` (`3379923799`), `body4@2026.5.14` (`3346368561`) ...
 - **Wire Serialization**: `encode` = `wire.encode`, `decode` = `wire.decode` (`120` registered wire types)
-- **Interface inventory**: `120` official records, `103` official constants, `9280` routes, `0` RT ops, `168` native methods, plus 24-byte `AGP\1` attachment paging
+- **Interface inventory**: `120` official records, `103` official constants, `9280` routes, `0` RT ops, `1083` native methods, plus 24-byte `AGP\1` attachment paging
 - **MuJoCo 3.9.0 Simulation Model**: `scene.xml` (`actuator`, `nq=31 nv=29 nu=8`, `288B` submit / `40B` result)
 - **Real-Time Ops**: `standard wire & driver routing`
 - **Observation Message**: `Wacc_Protocol_P0.unpack_status` (fields: `ax` (`f32`), `az` (`f32`), `a0` (`i16`), `single_tap_count` (`u32`), `timestamp` (`u32`))

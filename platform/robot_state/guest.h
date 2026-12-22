@@ -203,7 +203,13 @@ static inline int wros_state_receive(wros_state_session *s, uint64_t deadline_ns
         size -= 24;
         if (size > s->total - s->offset) return 22;
         uint8_t *dst = s->frame + s->offset;
+        /* Both arrays belong to the session's C memory. A selected workspace
+           has already been read through its qualified copy function. */
+#if defined(__wasm_bulk_memory_opt__) && defined(__wasm_bulk_memory__)
+        __builtin_memcpy(dst, data, size);
+#else
         for (uint32_t i = 0; i < size; ++i) dst[i] = data[i];
+#endif
         s->offset += size;
         if (s->offset < s->total) return 11;
         data = s->frame;

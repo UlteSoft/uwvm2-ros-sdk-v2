@@ -16,7 +16,7 @@ C、C++ 和 Rust 可编解码 25 种 ABB ROS 1 消息、22 对服务请求与响
 
 清单列出已登记的名称。高层观测对象只映射所列字段，重新编码时可能丢失其他字段。完整接口、原厂仿真和设备行为需要逐版本验收。
 
-- 接口清单：`3` 个 WireType、`2` 个 Profile、`139` 个官方记录、`127` 个官方常量、`6` 条路由（反馈 `2` / 命令 `4`）、`0` 个 RT 算子、`508` 个原生方法（示例：`Channel::getMechanicalUnitGroupName`, `Channel::read`, `Channel::write`, `Controller::calculate`）
+- 接口清单：`3` 个 WireType、`2` 个 Profile、`139` 个官方记录、`127` 个官方常量、`6` 条路由（反馈 `2` / 命令 `4`）、`0` 个 RT 算子、`286` 个原生方法（示例：`Channel::getMechanicalUnitGroupName`, `Channel::read`, `Channel::write`, `Controller::calculate`）
 - 线缆编码 / 解码原语：`wire.encode` / `wire.decode`（支持 `AGP\1` 24 字节附件分页）
 - C 头文件：`<uwrosv2/abb/observation.h>` 与 `<uwrosv2/abb/robot.h>`（前缀 `uwrosv2_abb_`）
 - C++98–C++26：`<uwrosv2/abb/observation.hpp>` 与 `<uwrosv2/abb/robot.hpp>`（命名空间 `uwrosv2::abb`）

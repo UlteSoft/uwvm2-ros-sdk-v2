@@ -12,7 +12,7 @@ Supply the field or record described above, in little-endian byte order. Field a
 
 The inventory counts registered names. High-level observation records project selected fields. Re-encoding may discard other fields. Verify the upstream API, simulator and device separately for each version.
 
-- **Interface inventory**: `120` wire types, `175` profiles, `120` official records, `103` official constants, `9280` routes (`416` feedback / `8864` command), `0` RT ops, `168` native methods (e.g. `AbstractRobotClient.at_goal`, `AbstractRobotClient.execute_trajectory`, `AbstractRobotClient.get_base_pose`, `AbstractRobotClient.get_pose_graph`)
+- **Interface inventory**: `120` wire types, `175` profiles, `120` official records, `103` official constants, `9280` routes (`416` feedback / `8864` command), `0` RT ops, `1083` native methods (e.g. `AbstractRobotClient.at_goal`, `AbstractRobotClient.execute_trajectory`, `AbstractRobotClient.get_base_pose`, `AbstractRobotClient.get_pose_graph`)
 - **Wire Codec Operations**: `wire.encode` / `wire.decode` with 24-byte `AGP\1` attachment paging
 - **C / C++**: `<uwrosv2/hello_robot/robot.h>` (`uwrosv2_hello_robot_*`) and `<uwrosv2/hello_robot/robot.hpp>` (`uwrosv2::hello_robot`)
 - **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.

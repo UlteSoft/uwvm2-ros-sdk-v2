@@ -51,6 +51,17 @@ class RobotState:
         self._formats = {k: struct.Struct("<" + "".join(f"{len(label)}s{k}d" for label in self._labels))
                          for k in (1, 2, 3)}
 
+    def _motion(self, stamp_ns, position, velocity):
+        """Encode both channels from a fixed, ordered MuJoCo model."""
+        count = len(self.expected)
+        if (not count or self._names != self.expected or type(stamp_ns) is not int or not 0 <= stamp_ns < 1 << 64
+                or len(position) != count or len(velocity) != count
+                or not all(map(math.isfinite, position)) or not all(map(math.isfinite, velocity))):
+            raise ValueError("invalid model sample")
+        header = HEADER.pack(b"WRS1", self.route["id"], stamp_ns, count, 1)
+        channels = zip(self._labels, position, velocity)
+        return header + self._formats[2].pack(*chain.from_iterable(channels))
+
     def encode(self, sample):
         if self.kind == "ros2-joint-state" and isinstance(sample, RosJointState):
             return self._ros.pack(self.route["id"], sample, MAX_FRAME - 1)
@@ -60,6 +71,8 @@ class RobotState:
             raise ValueError("wrong observation type for this profile")
         n = len(sample.names)
         if self._names and tuple(sample.names) == self._names:
+            if self.expected and len(sample.velocity) and not len(sample.effort):
+                return self._motion(sample.stamp_ns, sample.position, sample.velocity)
             channels = [sample.position]
             flags = 0
             if len(sample.velocity):

@@ -12,6 +12,7 @@ import errno
 import json
 import re
 import threading
+from types import MappingProxyType
 from hashlib import sha256
 from pathlib import Path
 
@@ -24,7 +25,8 @@ else:
 class VendorMethod:
     """One versioned non-.srv vendor RPC, protocol operation, or message contract."""
 
-    def __init__(self, platform, name, definition, group):
+    def __init__(self, platform, name, definition, group, codec=None):
+        self._codec = codec
         self.platform, self.name = platform, name
         self.repository, self.revision = group["repo"], group["revision"]
         self.protocol, self.source, self.sha256 = definition
@@ -32,17 +34,21 @@ class VendorMethod:
     def encode_request(self, values):
         if not isinstance(values, dict):
             raise TypeError("expected request dictionary")
-        if set(values) <= {"payload"}:
+        if self._codec is not None:
+            raw = self._codec[0](values)
+        else:
+            if not values.keys() <= {"payload"}:
+                raise TypeError("supply encoded payload bytes or register a method-specific codec")
             raw = values.get("payload", b"")
-            if not isinstance(raw, (bytes, bytearray, memoryview)):
-                raise TypeError("payload must be bytes")
-            return bytes(raw)
-        return json.dumps(values, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        if not isinstance(raw, (bytes, bytearray, memoryview)):
+            raise TypeError("payload must be bytes")
+        return bytes(raw)
 
     def decode_response(self, body):
         if not isinstance(body, (bytes, bytearray, memoryview)):
             raise TypeError("expected response byte buffer")
-        return bytes(body)
+        raw = bytes(body)
+        return self._codec[1](raw) if self._codec is not None else raw
 
     def bind(self, exchange):
         if not callable(exchange):
@@ -59,9 +65,16 @@ class VendorMethod:
 class VendorMethods:
     """Pinned vendor method/RPC catalog for the 16 non-.srv platforms."""
 
-    def __init__(self, path=None):
+    def __init__(self, path=None, *, codecs=None):
         source = Path(path) if path else Path(__file__).with_name("vendor_methods.json")
         self._groups = json.loads(source.read_bytes())
+        self._codecs = {}
+        for (platform, name), (encode, decode) in (codecs or {}).items():
+            if platform not in self._groups or name not in self._groups[platform]["methods"]:
+                raise KeyError((platform, name))
+            if not callable(encode) or not callable(decode):
+                raise TypeError("codec requires an encoder and a decoder")
+            self._codecs[platform, name] = encode, decode
 
     @property
     def platforms(self):
@@ -72,15 +85,15 @@ class VendorMethods:
 
     def service(self, platform, name):
         group = self._groups[platform]
-        return VendorMethod(platform, name, group["methods"][name], group)
+        return VendorMethod(platform, name, group["methods"][name], group, self._codecs.get((platform, name)))
 
 
 class CombinedCatalog:
     """Unified catalog covering all 36 platforms (.srv + pinned vendor RPCs)."""
 
-    def __init__(self, ros_path=None, vendor_path=None):
-        self.ros = Services(ros_path)
-        self.vendor = VendorMethods(vendor_path)
+    def __init__(self, ros_path=None, vendor_path=None, *, allow_leju_compat=False, codecs=None):
+        self.ros = Services(ros_path, allow_leju_compat=allow_leju_compat)
+        self.vendor = VendorMethods(vendor_path, codecs=codecs)
         overlap = set(self.ros.platforms) & set(self.vendor.platforms)
         if overlap:
             raise ValueError(("overlapping catalog platforms", overlap))
@@ -100,16 +113,27 @@ class CombinedCatalog:
         return self.vendor.service(platform, name)
 
 
-def describe(catalog):
+def describe(catalog, *, platforms=None):
     out = {}
     seen = set()
     for platform in sorted(catalog.platforms):
+        if platforms is not None and platform not in platforms and platform.split(".", 1)[0] not in platforms:
+            continue
         for name in sorted(catalog.names(platform)):
             try:
                 svc = catalog.service(platform, name)
             except MissingType:
                 continue
-            ident = "/".join((platform, svc.revision, name, svc.sha256))
+            layout = getattr(svc, "layout", name)
+            revision = svc.revision
+            # Earlier clients hashed the GeoPose.msg digest as Leju's revision.
+            # Retain their selector ABI only for this exact commit and the
+            # directly supported services. Publish the actual source revision.
+            if platform == "leju" and layout == name and revision == "2634d9fa891bb9b4987cddc7977599922342a316":
+                revision = "e73d777935ab82ff6b76c0e5a15c1fb7dc31d30712dc2a1fd6614ea5f06ccf64"
+            ident = "/".join((platform, revision, name, svc.sha256))
+            if layout != name:
+                ident += "/" + layout
             selector = int.from_bytes(sha256(ident.encode()).digest()[:4], "little") & 0x7FFFFFFF
             if not selector or selector in out:
                 raise ValueError("duplicate service selector")
@@ -127,14 +151,16 @@ def describe(catalog):
                 revision=svc.revision,
                 sha256=svc.sha256,
             )
+            if layout != name:
+                entry["compatibility_layout"] = layout
             if hasattr(svc, "protocol"):
                 entry["protocol"] = svc.protocol
             out[selector] = entry
     return out
 
 
-def describe_all(ros_path=None, vendor_path=None):
-    return describe(CombinedCatalog(ros_path, vendor_path))
+def describe_all(ros_path=None, vendor_path=None, *, allow_leju_compat=False):
+    return describe(CombinedCatalog(ros_path, vendor_path, allow_leju_compat=allow_leju_compat))
 
 
 class PreparedCalls:
@@ -142,7 +168,18 @@ class PreparedCalls:
 
     def __init__(self, catalog):
         self._catalog = catalog
-        self._selectors = {(v["platform"], v["name"]): k for k, v in describe(catalog).items()}
+        self._selectors = MappingProxyType({(v["platform"], v["name"]): k for k, v in describe(catalog).items()})
+        self._initialize_slots()
+
+    def for_caller(self):
+        """Share the compiled selector index only. Each caller starts with no pending calls."""
+        result = PreparedCalls.__new__(PreparedCalls)
+        result._catalog = self._catalog
+        result._selectors = self._selectors
+        result._initialize_slots()
+        return result
+
+    def _initialize_slots(self):
         self._entries = {}
         self._counter = 0
         self._lock = threading.Lock()
@@ -240,7 +277,7 @@ for _language in ("c++", "objc", "objcpp"):
 
 
 def emit(language, entries):
-    tmpl = _TEMPLATES[language]
+    tmpl = _TEMPLATES["c++" if language == "cpp" else language]
     if not entries:
         raise ValueError("no services selected")
     return "".join(
@@ -251,19 +288,15 @@ def emit(language, entries):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--platform", action="append", required=True)
-    parser.add_argument("--language", choices=sorted(_TEMPLATES), required=True)
+    parser.add_argument("--language", choices=sorted((*_TEMPLATES, "cpp")), required=True)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--allow-leju-compat", action="store_true")
     args = parser.parse_args()
-    catalog = CombinedCatalog()
+    catalog = CombinedCatalog(allow_leju_compat=args.allow_leju_compat)
     known = set(catalog.platforms) | {p.split(".", 1)[0] for p in catalog.platforms}
     if not set(args.platform) <= known:
         parser.error("unknown platform")
-    wanted = set(args.platform)
-    selected = {
-        k: v
-        for k, v in describe(catalog).items()
-        if v["platform"] in wanted or v["base_platform"] in wanted
-    }
+    selected = describe(catalog, platforms=set(args.platform))
     args.out.write_text(emit(args.language, selected))
     args.out.with_name(args.out.name + ".json").write_text(json.dumps(selected, indent=1) + "\n")
 

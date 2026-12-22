@@ -220,13 +220,11 @@ int32_t wros_plat_verify_robot(void) {
 
 int32_t wros_plat_has_native_method(const char *name) { return uwrosv2_hello_robot_has_native_method(name); }
 int32_t wros_plat_has_native_method_n(const char *name, size_t n) {
-    if (!name || n == 0u || n >= 256u) return 0;
-    char buf[256]; memcpy(buf, name, n); buf[n] = '\0';
-    return uwrosv2_hello_robot_has_native_method(buf);
+    return uwrosv2_hello_robot_has_native_method_n(name, n);
 }
 int32_t wros_plat_has_native_group(const char *name) { return uwrosv2_hello_robot_has_native_group(name); }
 int32_t wros_plat_has_native_group_n(const char *name, size_t n) {
-    if (!name || n == 0u || n >= 256u) return 0;
+    if (!name || n == 0u || n >= 256u || memchr(name, 0, n)) return 0;
     char buf[256]; memcpy(buf, name, n); buf[n] = '\0';
     return uwrosv2_hello_robot_has_native_group(buf);
 }

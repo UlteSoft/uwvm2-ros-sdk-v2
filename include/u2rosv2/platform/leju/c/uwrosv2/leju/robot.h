@@ -715,11 +715,41 @@ static inline uint32_t uwrosv2_leju_kuavo_humanoid_telemetry_client_read_battery
 #define UWROSV2_LEJU_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_LEJU_MUJOCO_DIRECT_POS_URAD INT64_C(965)
 
-static inline int uwrosv2_leju_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",KuavoRobot::init,KuavoRobot::controlArm,KuavoRobot::controlHand,KuavoRobot::controlHead,KuavoRobot::walk,KuavoRobot::stance,KuavoRobot::trot,KuavoRobot::changeArmCtrlMode,KuavoRobot::changeTorsoCtrlMode,KuavoRobot::getRobotState,KuavoRobot::getBatteryInfo,KuavoRobot::getImuData,KuavoRobot::solveFK,KuavoRobot::solveIK,KuavoRobot::emergencyStop,KuavoRobot::resetFault,"
+static inline int uwrosv2_leju_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 31u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 0, 8, 0, 0, 9, 0, 0, 0, 10, 0, 2, 0, 0, 1,
+        0, 0, 0, 0, 4, 7, 11, 13, 14, 6, 16, 0, 5, 12, 15, 3,
     };
-    return uwrosv2_leju_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "KuavoRobot::init", 16u },
+        { "KuavoRobot::controlArm", 22u },
+        { "KuavoRobot::controlHand", 23u },
+        { "KuavoRobot::controlHead", 23u },
+        { "KuavoRobot::walk", 16u },
+        { "KuavoRobot::stance", 18u },
+        { "KuavoRobot::trot", 16u },
+        { "KuavoRobot::changeArmCtrlMode", 29u },
+        { "KuavoRobot::changeTorsoCtrlMode", 31u },
+        { "KuavoRobot::getRobotState", 25u },
+        { "KuavoRobot::getBatteryInfo", 26u },
+        { "KuavoRobot::getImuData", 22u },
+        { "KuavoRobot::solveFK", 19u },
+        { "KuavoRobot::solveIK", 19u },
+        { "KuavoRobot::emergencyStop", 25u },
+        { "KuavoRobot::resetFault", 22u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 5u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_leju_has_native_method(const char *name) {
+    return name && uwrosv2_leju_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_leju_has_native_group(const char *name) {
     static const char *const chunks[1] = {

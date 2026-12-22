@@ -51,8 +51,13 @@ class HelloRobot(wire.AgileX):
         if len(decoded)<2 or self._crc(decoded[:-2])!=int.from_bytes(decoded[-2:],"big"):raise ValueError("USB CRC mismatch")
         return {"payload":list(decoded[:-2])}
 
-    def native_request(self,operation,*args,**kwargs):
+    def native_request(self, operation=None, /, *args, **kwargs):
+        """When passing a vendor argument named operation, select the route positionally."""
         from native import native_request
+        if operation is None:
+            if "operation" not in kwargs:
+                raise TypeError("missing native operation")
+            operation = kwargs.pop("operation")
         return native_request(self,operation,args,kwargs)
 
     def native_call_record(self,operation,args=(),kwargs=None,*,capture=()):

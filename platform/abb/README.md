@@ -16,7 +16,7 @@ Supply a compact ROS 1 message body, starting at its first field. Field accessor
 
 The inventory counts registered names. High-level observation records project selected fields. Re-encoding may discard other fields. Verify the upstream API, simulator and device separately for each version.
 
-- **Interface inventory**: `3` wire types, `2` profiles, `139` official records, `127` official constants, `6` routes (`2` feedback / `4` command), `0` RT ops, `508` native methods (e.g. `Channel::getMechanicalUnitGroupName`, `Channel::read`, `Channel::write`, `Controller::calculate`)
+- **Interface inventory**: `3` wire types, `2` profiles, `139` official records, `127` official constants, `6` routes (`2` feedback / `4` command), `0` RT ops, `286` native methods (e.g. `Channel::getMechanicalUnitGroupName`, `Channel::read`, `Channel::write`, `Controller::calculate`)
 - **Wire Codec Operations**: `wire.encode` / `wire.decode` with 24-byte `AGP\1` attachment paging
 - **C / C++**: `<uwrosv2/abb/robot.h>` (`uwrosv2_abb_*`) and `<uwrosv2/abb/robot.hpp>` (`uwrosv2::abb`)
 - **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.

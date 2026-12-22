@@ -16,7 +16,7 @@ C、C++、Rust 和 Go（标准 Go 与 TinyGo）可编解码 137 个 ROS 2 XCDRv1
 
 清单列出已登记的名称。高层观测对象只映射所列字段，重新编码时可能丢失其他字段。完整接口、原厂仿真和设备行为需要逐版本验收。
 
-- 接口清单：`172` 个 WireType、`121` 个 Profile、`200` 个官方记录、`89` 个官方常量、`13431` 条路由（反馈 `2039` / 命令 `11392`）、`14` 个 RT 算子、`64` 个原生方法（示例：`franka::Torques::Torques`, `franka::JointPositions::JointPositions`, `franka::JointVelocities::JointVelocities`, `franka::CartesianPose::CartesianPose`）
+- 接口清单：`172` 个 WireType、`121` 个 Profile、`200` 个官方记录、`89` 个官方常量、`13431` 条路由（反馈 `2039` / 命令 `11392`）、`14` 个 RT 算子、`122` 个原生方法（示例：`franka::Torques::Torques`, `franka::JointPositions::JointPositions`, `franka::JointVelocities::JointVelocities`, `franka::CartesianPose::CartesianPose`）
 - 线缆编码 / 解码原语：`wire.encode` / `wire.decode`（支持 `AGP\1` 24 字节附件分页），并支持 `rt.compute` / `rt.validate`
 - C 头文件：`<uwrosv2/franka/observation.h>` 与 `<uwrosv2/franka/robot.h>`（前缀 `uwrosv2_franka_`）
 - C++98–C++26：`<uwrosv2/franka/observation.hpp>` 与 `<uwrosv2/franka/robot.hpp>`（命名空间 `uwrosv2::franka`）

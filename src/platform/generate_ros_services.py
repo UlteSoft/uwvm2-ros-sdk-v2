@@ -66,6 +66,8 @@ def aimdk(path, expected):
 
 
 def fields(raw, key):
+    # The parser consumes text. The catalog still hashes the original vendor bytes.
+    raw = raw.replace("\r\n", "\n")
     if key in (
         "ur_dashboard_msgs/msg/GenerateFlightReport_Request",
         "ur_dashboard_msgs/msg/GenerateSupportFile_Request",
@@ -102,9 +104,9 @@ def collect(group, items):
             doc = ET.fromstring(b)
             packages[key.parent] = (doc.findtext("name").strip(), 2 if b"ament" in b else 1)
         else:
-            files.append((key, b))
+            files.append((key, b, revision))
     out = defaultdict(dict)
-    for key, b in sorted(files):
+    for key, b, revision in sorted(files):
         if group == "agibot":
             pkg, ros = "aimdk_msgs", 2
         else:
@@ -144,6 +146,7 @@ def generate(root, aim, expected, geographic):
     results = {}
     for ns, files in groups.items():
         methods = {}
+        service_revisions = set()
         types = {}
         sources = {}
         unknown = set()
@@ -151,6 +154,8 @@ def generate(root, aim, expected, geographic):
         for name, (ros, rev, key, b) in files.items():
             if "/srv/" not in name:
                 continue
+
+            service_revisions.add(rev)
 
             def add(t):
                 if t in types:
@@ -199,16 +204,32 @@ def generate(root, aim, expected, geographic):
                 or unknown != {"kuavo_sdk/msg/twoArmHandPoseCmdFree", "kuavo_sdk/msg/twoArmHandPoseFree"}
             ):
                 raise ValueError((ns, unknown))
+            # Only .srv files identify the provider. Auxiliary .msg files
+            # (in particular GeoPose) have independent source digests.
+            if len(service_revisions) != 1:
+                raise ValueError(("mixed service revisions", ns, service_revisions))
             print(ns, len(methods), sorted(unknown), flush=True)
             results[ns] = dict(
                 repo=REPOS.get(ns.split(".")[0] if ns.startswith(("leju.", "doosan.")) else ns, "AimDK"),
-                revision=rev,
+                revision=service_revisions.pop(),
                 methods=methods,
                 types=types,
                 sources=sources,
                 unresolved=sorted(unknown),
                 invalid=problems,
             )
+            if unknown:
+                # Both exact .srv copies are present in this commit, but the
+                # kuavo_sdk message package is incomplete. Keep strict lookup
+                # unchanged. Expose only an opt-in, named compatibility route.
+                aliases = {}
+                for stem in ("fkSrvFree", "twoArmHandPoseCmdFreeSrv"):
+                    alias = "kuavo_sdk/srv/" + stem
+                    target = "motion_capture_ik/srv/" + stem
+                    if methods[alias][0] != 1 or methods[target][0] != 1 or files[alias][-1] != files[target][-1]:
+                        raise ValueError(("divergent Leju service", alias, target))
+                    aliases[alias] = target
+                results[ns]["compatibility"] = aliases
     return results
 
 
@@ -219,10 +240,16 @@ def main():
     p.add_argument("--contracts", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--geographic", type=Path, required=True)
+    p.add_argument("--check", action="store_true")
     a = p.parse_args()
     expected = json.loads(a.contracts.read_bytes())["observation"]["sources"][0]["revision"]
     db = generate(a.interfaces, a.aimdk, expected, a.geographic)
-    a.out.write_text(json.dumps(db, sort_keys=True, separators=(",", ":")) + "\n")
+    text = json.dumps(db, sort_keys=True, separators=(",", ":")) + "\n"
+    if a.check:
+        if a.out.read_bytes() != text.encode():
+            raise SystemExit("ROS service catalog is stale")
+    else:
+        a.out.write_text(text)
 
 
 if __name__ == "__main__":

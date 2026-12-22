@@ -1076,11 +1076,41 @@ static inline uint32_t uwrosv2_clearpath_clearpath_bms_telemetry_client_decode_d
 #define UWROSV2_CLEARPATH_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_CLEARPATH_MUJOCO_DIRECT_POS_URAD INT64_C(1246)
 
-static inline int uwrosv2_clearpath_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",PlatformController::SetStopStatus,PlatformController::SendCmdVel,PlatformController::SetLights,PlatformController::SetFanControl,DockClient::UndockGoal,DockClient::DockGoal,DockClient::GetDockState,BmsMonitor::GetBatteryState,PowerMonitor::GetPowerState,MotorDriver::GetMotorFeedback,DriveCalibrator::SetWheelRadius,Diagnostics::GetSystemStatus,DockClient::CancelDock,PowerMonitor::GetChargerStatus,MotorDriver::GetMotorTemp,EstopClient::ClearEstop,"
+static inline int uwrosv2_clearpath_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 33u) return 0;
+    static const uint16_t slots[] = {
+        0, 7, 8, 10, 11, 12, 14, 15, 4, 0, 0, 0, 0, 0, 0, 2,
+        1, 6, 16, 0, 0, 0, 0, 0, 13, 0, 5, 3, 9, 0, 0, 0,
     };
-    return uwrosv2_clearpath_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "PlatformController::SetStopStatus", 33u },
+        { "PlatformController::SendCmdVel", 30u },
+        { "PlatformController::SetLights", 29u },
+        { "PlatformController::SetFanControl", 33u },
+        { "DockClient::UndockGoal", 22u },
+        { "DockClient::DockGoal", 20u },
+        { "DockClient::GetDockState", 24u },
+        { "BmsMonitor::GetBatteryState", 27u },
+        { "PowerMonitor::GetPowerState", 27u },
+        { "MotorDriver::GetMotorFeedback", 29u },
+        { "DriveCalibrator::SetWheelRadius", 31u },
+        { "Diagnostics::GetSystemStatus", 28u },
+        { "DockClient::CancelDock", 22u },
+        { "PowerMonitor::GetChargerStatus", 30u },
+        { "MotorDriver::GetMotorTemp", 25u },
+        { "EstopClient::ClearEstop", 23u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 4u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_clearpath_has_native_method(const char *name) {
+    return name && uwrosv2_clearpath_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_clearpath_has_native_group(const char *name) {
     static const char *const chunks[1] = {

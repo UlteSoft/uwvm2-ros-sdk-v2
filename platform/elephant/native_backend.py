@@ -93,6 +93,11 @@ def pack(value):
     if len(data)>MAX_VALUE:raise ValueError("native value exceeds contract")
     return data
 
+# The wire representation is immutable. Decoded argument containers must
+# always be new because a local driver may mutate them during dispatch.
+_EMPTY_CALL = pack(([], {}))
+
+
 def unpack(data):
     if len(data)>MAX_VALUE:raise ValueError("native value exceeds contract")
     def obj(pairs):
@@ -101,16 +106,38 @@ def unpack(data):
         return d
     return decode_value(json.loads(data,object_pairs_hook=obj))
 
-@lru_cache(maxsize=2048)
+@lru_cache(maxsize=8192)
 def signature(version,method):
     desc=catalog(HERE/"native_api.json")[version]["methods"][method]
     return inspect.Signature([inspect.Parameter(p["name"],getattr(inspect.Parameter,p["kind"]),
         default=p.get("default",DEFAULT if "default_expression" in p else EMPTY)) for p in desc["parameters"]])
 
+@lru_cache(maxsize=8192)
+def _plain_arity(version, method):
+    """Cache only arity for simple signatures. Never cache argument values."""
+    params = signature(version, method).parameters.values()
+    if any(p.kind not in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD) for p in params):
+        return None
+    return sum(p.default is EMPTY for p in params), len(params)
+
+
+def _validate_arguments(version, method, args, kwargs):
+    if type(kwargs) is dict and not kwargs and type(args) in (tuple, list):
+        limits = _plain_arity(version, method)
+        if limits is not None and limits[0] <= len(args) <= limits[1]:
+            return
+    # Preserve inspect's validation and exceptions for all other calls.
+    signature(version, method).bind(*args, **kwargs)
+
+
 def args_record(api,route,args,kwargs):
     n=route["native"];method=n["model"]+"/"+n["method"]
+    if "fields" not in n:
+        _validate_arguments(api.version, method, args, kwargs)
+        if type(args) in (tuple, list) and type(kwargs) is dict and not args and not kwargs:
+            return {"arguments": _EMPTY_CALL}
+        return {"arguments": pack((list(args), kwargs))}
     bound=signature(api.version,method).bind(*args,**kwargs)
-    if "fields" not in n:return {"arguments":pack((list(args),kwargs))}
     bound.apply_defaults();record={}
     for name,key,t,opt in n["fields"]:
         value=bound.arguments[name]
@@ -121,7 +148,7 @@ def args_record(api,route,args,kwargs):
     return record
 
 def request_for(api,method,args,kwargs,cycle=False):
-    item=api.native_method(method)
+    item=api._native_method(method)
     path=item["cycle" if cycle else "route"]
     route=api._routes[api.version+":call:"+path]
     return args_record(api,route,args,kwargs)
@@ -143,12 +170,15 @@ def unpack_call(api,r,body):
         kwargs={field:(None if opt and not record["has_"+key] else record[key]) for field,key,t,opt in n["fields"]}
         bound=signature(api.version,method).bind(**kwargs)
         return bound.args,bound.kwargs
+    if record["arguments"] == _EMPTY_CALL:
+        _validate_arguments(api.version, method, (), {})
+        return [], {}
     pair=unpack(record["arguments"])
     if not isinstance(pair,tuple) or len(pair)!=2 or type(pair[0]) is not list or type(pair[1]) is not dict:
         raise ValueError("expected positional and named arguments")
     args,kwargs=pair
     if any(type(k) is not str for k in kwargs):raise ValueError("expected keyword name")
-    signature(api.version,method).bind(*args,**kwargs)
+    _validate_arguments(api.version, method, args, kwargs)
     return args,kwargs
 
 def external(value):
@@ -164,6 +194,75 @@ def review(api,r,body,grant):
     if sensitive or any(external(v) for v in (*args,*kwargs.values())) or "request_sha256" in grant:
         if digest(body) not in grant.get("request_sha256",[]):raise PermissionError("device arguments require site review")
     return args,kwargs
+
+# The 4.0.8 validator accepts both class names but omits the TCP client
+# from RobotLimit. Only a site can supply the missing per-device envelope.
+_PRO630_SOURCES = {
+    "pymycobot.error": "00a5d28e65241d2b9ce28b07a709859e156dd2358b6ed5ddb0bcbb3dd3318c2b",
+    "pymycobot.robot_info": "4ab362fe35482815557a3659e88606a8d240299601d59e75972de2c25ab071f3",
+    "pymycobot.pro630": "b91499660162534187bcc0d93ad622ef454fb7f2b18b79bd6f2b8464ea2c6c68",
+    "pymycobot.close_loop": "221841dae2f192501ae476dbe7446a6a3b47aa5df593a6af0dd5bb7e2c7465ac",
+    "pymycobot.pro630client": "df496a7f195e7b1e926b9870e1eab9786f12a19d01c79fbf051bf14eabdfb977",
+}
+
+
+def _site_calibration(api, site):
+    """Prepare the optional TCP validator before opening a device."""
+    if "pro630_client_limits" not in site:
+        return None
+    if site["model"] != "Pro630Client" or api.version != "pymycobot@4.0.8":
+        raise ValueError("Pro630Client limits require pymycobot@4.0.8 and the exact model")
+    limits = site["pro630_client_limits"]
+    keys = ("angles_min", "angles_max", "coords_min", "coords_max")
+    if type(limits) is not dict or limits.keys() != set(keys):
+        raise ValueError("expected four Pro630Client limit vectors")
+    for values in limits.values():
+        if (type(values) is not list or len(values) != 6 or
+                any(type(v) is not int and (type(v) is not float or not math.isfinite(v)) for v in values)):
+            raise ValueError("expected six finite numbers per Pro630Client vector")
+
+    modules = {}
+    for name, expected in _PRO630_SOURCES.items():
+        mod = importlib.import_module(name)
+        if digest(Path(mod.__file__).read_bytes().replace(b"\r\n", b"\n")) != expected:
+            raise PermissionError("Pro630Client calibration source mismatch")
+        modules[name] = mod
+
+    original = modules["pymycobot.error"].calibration_parameters
+    tables = modules["pymycobot.robot_info"].RobotLimit.robot_limit
+    if "Pro630Client" in tables:
+        raise ValueError("refusing to replace existing Pro630Client calibration")
+    # The shared six-axis API bounds can only constrain an explicit site table.
+    # They are never chosen as an implicit configuration.
+    maximum = tables["Pro630"]
+    for prefix in ("angles", "coords"):
+        lo, hi = prefix + "_min", prefix + "_max"
+        for i in range(6):
+            if not maximum[lo][i] <= limits[lo][i] < limits[hi][i] <= maximum[hi][i]:
+                raise ValueError("site limits must fit the Pro630 API envelope")
+
+    from types import FunctionType, SimpleNamespace
+
+    local = {name: tuple(values) for name, values in limits.items()}
+    for name in ("joint_id", "servo_id", "coord_id"):
+        local[name] = tuple(maximum[name])
+    # Preserve the actual class name and the pinned vendor function body.
+    # Only this function's name lookup sees the private immutable vectors.
+    scope = dict(original.__globals__)
+    scope["RobotLimit"] = SimpleNamespace(robot_limit={"Pro630Client": local})
+    validator = FunctionType(original.__code__, scope, original.__name__, original.__defaults__, original.__closure__)
+    kind = modules["pymycobot.pro630client"].Pro630Client
+
+    def attach(device):
+        if type(device) is not kind:
+            raise ValueError("unexpected Pro630Client device")
+        current = getattr(device, "calibration_parameters", None)
+        if current is not original and current is not validator:
+            raise ValueError("unexpected Pro630Client validator")
+        device.calibration_parameters = validator
+
+    return attach
+
 
 def load_device(api,site):
     model=site["model"];info=catalog(HERE/"native_api.json")[api.version]["models"][model]
@@ -183,11 +282,70 @@ def load_device(api,site):
         if digest(Path(impl.__file__).read_bytes().replace(b"\r\n",b"\n"))!=info["text_sha256"]:raise PermissionError("device source digest mismatch")
     return getattr(impl,model)(*site.get("args",[]),**site.get("kwargs",{}))
 
+# Numeric enum values have a stable representation on the existing wire.
+# Resolve only the parameter slots of the two verified vendor classes.
+_ENUM_DEVICES = {"Phoenix": "pymycobot.mycobotpro630", "ElephantRobot": "pymycobot.elephantrobot"}
+_PHOENIX_TYPES = {
+    "joint": "Joint", "axis": "Axis", "direction": "JogDirection",
+    "task_mode": "TaskMode", "m": "TaskMode", "jog_mode": "JogMode",
+}
+_PHOENIX_PINS = {
+    "get_digital_in": "DI", "get_digital_out": "DO", "set_digital_out": "DO",
+    "get_analog_in": "AI", "get_analog_out": "AO", "set_analog_out": "AO",
+}
+_ELEPHANT_TYPES = {
+    ("get_joint_loss_pkg", "joint_number"): "Joint",
+    ("release_joint_brake", "joint"): "Joint",
+    ("is_in_position", "jog_mode"): "JogMode",
+}
+
+
+def _vendor_enums(device, model, desc, args, kwargs):
+    cls = type(device)
+    path = _ENUM_DEVICES[model]
+    if cls.__module__ != path:
+        return  # Injected transports receive the original wire values.
+    module = importlib.import_module(path)
+    if cls is not getattr(module, model):
+        raise TypeError("unexpected enum owner")
+    method = desc["attribute"]
+    mode = None
+    for index, info in enumerate(desc["parameters"]):
+        name = info["name"]
+        if model == "Phoenix":
+            if name == "pin_number":
+                kind = _PHOENIX_PINS[method]
+            elif name == "joint_or_axis":
+                kind = "Joint" if mode is module.JogMode.JOG_JOINT else "Axis"
+            else:
+                kind = _PHOENIX_TYPES.get(name)
+        else:
+            kind = _ELEPHANT_TYPES.get((method, name))
+        if not kind or (index >= len(args) and name not in kwargs):
+            continue
+        value = args[index] if index < len(args) else kwargs[name]
+        if method == "set_mode" and name == "m" and value == "STEP_MODE":
+            continue
+        if type(value) is not int:
+            raise TypeError("expected an integer enum value")
+        member = getattr(module, kind)(value)
+        if name == "jog_mode":
+            mode = member
+        if index < len(args):
+            args[index] = member
+        else:
+            kwargs[name] = member
+
+
 def run_worker(pipe,site,factory):
     api=Elephant(site["profile"])
+    loop=None
     try:
         loop=asyncio.new_event_loop();asyncio.set_event_loop(loop)
+        attach = _site_calibration(api, site)
         device=factory(api,site)
+        if attach is not None:
+            attach(device)
         grants=site["routes"];by_id={bytes.fromhex(v["sha256"]):k for k,v in grants.items()}
         pipe.send_bytes(b"\0")
         while True:
@@ -195,14 +353,19 @@ def run_worker(pipe,site,factory):
             args,kwargs=review(api,r,body,grants[key])
             if n["protocol"]=="elephant-cpp":value=device.invoke(n,*args,**kwargs)
             else:
-                desc=api.native_method(n["model"]+"/"+n["method"])
+                desc=api._native_method(n["model"]+"/"+n["method"])
                 if desc["kind"]=="property_set":
                     setattr(device,desc["attribute"],next(iter(args or kwargs.values())));value=None
                 elif desc["kind"]=="property_get":value=getattr(device,desc["attribute"])
                 else:
+                    if n["model"] in _ENUM_DEVICES and api.version == "pymycobot@4.0.8":
+                        _vendor_enums(device, n["model"], desc, args, kwargs)
                     value=getattr(device,desc["attribute"])(*args,**kwargs)
                     if inspect.isawaitable(value):value=loop.run_until_complete(value)
-                    if isinstance(value,type(device)):device=value
+                    if isinstance(value,type(device)):
+                        device=value
+                        if attach is not None:
+                            attach(device)
             if "fields" not in n:result={"value":pack(value if value is not device else {"device":n["model"]})}
             elif n["result"]=="variant":result=variant(value,device)
             else:result={"value":value} if n["result"] else {}
@@ -211,7 +374,13 @@ def run_worker(pipe,site,factory):
     except BaseException as error:
         try:pipe.send_bytes(b"\1"+type(error).__name__.encode("ascii","replace")[:80])
         except (OSError,EOFError):pass
-    finally:pipe.close()
+    finally:
+        try:
+            if loop is not None:
+                asyncio.set_event_loop(None)
+                loop.close()
+        finally:
+            pipe.close()
 
 class Broker:
     def __init__(self,site,factory=load_device):

@@ -12,7 +12,7 @@ Supply a compact ROS 1 message body, starting at its first field. Field accessor
 
 The inventory counts registered names. High-level observation records project selected fields. Re-encoding may discard other fields. Verify the upstream API, simulator and device separately for each version.
 
-- **Interface inventory**: `55` wire types, `55` profiles, `55` official records, `22` official constants, `11489` routes (`1921` feedback / `9568` command), `0` RT ops, `622` native methods (e.g. `ethcomm.Ethernet_Communication_BroadcastSendPacket`, `ethcomm.Ethernet_Communication_CloseCommunication`, `ethcomm.Ethernet_Communication_GetActiveDevice`, `ethcomm.Ethernet_Communication_GetDeviceCount`)
+- **Interface inventory**: `55` wire types, `55` profiles, `55` official records, `22` official constants, `11489` routes (`1921` feedback / `9568` command), `0` RT ops, `601` native methods (e.g. `ethcomm.Ethernet_Communication_BroadcastSendPacket`, `ethcomm.Ethernet_Communication_CloseCommunication`, `ethcomm.Ethernet_Communication_GetActiveDevice`, `ethcomm.Ethernet_Communication_GetDeviceCount`)
 - **Wire Codec Operations**: `wire.encode` / `wire.decode` with 24-byte `AGP\1` attachment paging
 - **C / C++**: `<uwrosv2/kinova/robot.h>` (`uwrosv2_kinova_*`) and `<uwrosv2/kinova/robot.hpp>` (`uwrosv2::kinova`)
 - **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.

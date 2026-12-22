@@ -10,7 +10,7 @@ pub let route_count : Int = 1274
 pub let feedback_route_count : Int = 449
 pub let command_route_count : Int = 825
 pub let rt_op_count : Int = 0
-pub let native_method_count : Int = 64
+pub let native_method_count : Int = 65
 pub let profile_groovy_0_1_0 : UInt = 2064046720U
 pub let profile_humble_1_0_0 : UInt = 2366703953U
 pub let profile_humble_1_0_1 : UInt = 2349926334U
@@ -652,7 +652,7 @@ pub let native_method_list : Array[String] = [
   "rmi_msgs/srv/AddSetUFrame", "rmi_msgs/srv/AddSetUTool", "rmi_msgs/srv/AddWaitDIN",
   "rmi_msgs/srv/AddWaitTime", "rmi_msgs/srv/CallCommand", "fanuc_rmi::Connect",
   "fanuc_rmi::Initialize", "fanuc_rmi::ReadJointAngles", "fanuc_rmi::SetSpeedOverride",
-  "fanuc_rmi::Abort"
+  "fanuc_rmi::Abort", "fanuc_rmi::Reset"
 ]
 pub let native_group_list : Array[String] = [
   "fanuc_stream"

@@ -26,7 +26,7 @@ extern "C" {
 #define UWROSV2_FANUC_FEEDBACK_ROUTE_COUNT 449u
 #define UWROSV2_FANUC_COMMAND_ROUTE_COUNT 825u
 #define UWROSV2_FANUC_RT_OP_COUNT 0u
-#define UWROSV2_FANUC_NATIVE_METHOD_COUNT 64u
+#define UWROSV2_FANUC_NATIVE_METHOD_COUNT 65u
 #define UWROSV2_FANUC_AGP_HEADER_LEN 24u
 #define UWROSV2_FANUC_AGP_MAGIC_U32 UINT32_C(0x01504741)
 
@@ -997,7 +997,7 @@ static inline uint32_t uwrosv2_fanuc_fanuc_stream_status_client_read_force_and_s
     return uwrosv2_fanuc_client_submit_feedback_seq(s->client, seq, wire24, 24u, dst, dst_cap, written_out);
 }
 
-/* Official Upstream Native Methods (64) & MuJoCo 3.9.0 Simulation Protocol */
+/* Official Upstream Native Methods (65) & MuJoCo 3.9.0 Simulation Protocol */
 #define UWROSV2_FANUC_NATIVE_GROUP_COUNT 1u
 #define UWROSV2_FANUC_MUJOCO_SUBMIT_BYTES 288u
 #define UWROSV2_FANUC_MUJOCO_RESULT_BYTES 40u
@@ -1012,12 +1012,104 @@ static inline uint32_t uwrosv2_fanuc_fanuc_stream_status_client_read_force_and_s
 #define UWROSV2_FANUC_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_FANUC_MUJOCO_DIRECT_POS_URAD INT64_C(23283)
 
-static inline int uwrosv2_fanuc_has_native_method(const char *name) {
-    static const char *const chunks[2] = {
-        ",fanuc_stream/msg/CommandPacket,fanuc_stream/msg/ControllerCapabilityPacket,fanuc_stream/msg/ControllerCapabilityResultPacket,fanuc_stream/msg/ForceSensorConfigPacket,fanuc_stream/msg/GPIOConfigPacket,fanuc_stream/msg/GPIOConfigResultPacket,fanuc_stream/msg/RobotStatusPacket,fanuc_stream/msg/RobotThresholdPacket,fanuc_stream/msg/StartPacket,fanuc_stream/msg/StopPacket,fanuc_stream/msg/ThresholdPacket,fanuc_stream/msg/V3RobotStatusPacket,action_msgs/srv/CancelGoal,control_msgs/action/FollowJointTrajectory_GetResult,control_msgs/action/FollowJointTrajectory_SendGoal,control_msgs/srv/QueryTrajectoryState,fanuc_msgs/srv/CfgForceSensor,fanuc_msgs/srv/GetAnalogIO,fanuc_msgs/srv/GetBoolIO,fanuc_msgs/srv/GetCartesianPosition,fanuc_msgs/srv/GetGroupIO,fanuc_msgs/srv/GetNumReg,fanuc_msgs/srv/GetPayloadComp,fanuc_msgs/srv/GetPayloadID,fanuc_msgs/srv/GetPayloadValue,fanuc_msgs/srv/GetPosReg,fanuc_msgs/srv/GetTCPSpeed,fanuc_msgs/srv/GetUFrameData,fanuc_msgs/srv/GetUFrameUTool,fanuc_msgs/srv/GetUToolData,fanuc_msgs/srv/ReadError,fanuc_msgs/srv/Reset,fanuc_msgs/srv/SetAnalogIO,fanuc_msgs/srv/SetBoolIO,fanuc_msgs/srv/SetGenOverride,fanuc_msgs/srv/SetGroupIO,fanuc_msgs/srv/SetNumReg,fanuc_msgs/srv/SetPayloadComp,fanuc_msgs/srv/SetPayloadID,fanuc_msgs/srv/SetPayloadValue,fanuc_msgs/srv/SetPosReg,fanuc_msgs/srv/SetUFrameData,fanuc_msgs/srv/SetUFrameUTool,fanuc_msgs/srv/SetUToolData,fanuc_msgs/srv/SwitchControlState,industrial_msgs/srv/CmdJointTrajectory,industrial_msgs/srv/GetRobotInfo,industrial_msgs/srv/SetDrivePower,industrial_msgs/srv/SetRemoteLoggerLevel,industrial_msgs/srv/StartMotion,industrial_msgs/srv/StopMotion,rmi_msgs/srv/AddCall,rmi_msgs/srv/AddMotionInstruction,rmi_msgs/srv/AddSetPayload,rmi_msgs/srv/AddSetUFrame,rmi_msgs/srv/AddSetUTool,rmi_msgs/srv/AddWaitDIN,",
-        ",rmi_msgs/srv/AddWaitTime,rmi_msgs/srv/CallCommand,fanuc_rmi::Connect,fanuc_rmi::Initialize,fanuc_rmi::ReadJointAngles,fanuc_rmi::SetSpeedOverride,fanuc_rmi::Abort,"
+static inline int uwrosv2_fanuc_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 51u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 35, 0, 0, 0, 50, 0, 0, 0, 0, 17, 34, 0, 0, 40,
+        52, 0, 0, 0, 0, 20, 30, 24, 0, 11, 6, 0, 0, 0, 0, 1,
+        0, 4, 0, 0, 0, 0, 0, 5, 28, 47, 56, 0, 0, 8, 0, 0,
+        0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27, 0,
+        0, 60, 0, 0, 0, 0, 0, 21, 19, 0, 0, 0, 0, 38, 0, 0,
+        0, 0, 0, 36, 33, 3, 0, 0, 58, 65, 59, 0, 0, 0, 54, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 43, 22, 14,
+        0, 0, 0, 25, 0, 0, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0,
+        0, 0, 31, 0, 55, 57, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0,
+        0, 0, 0, 0, 13, 26, 0, 0, 0, 0, 37, 0, 0, 0, 0, 0,
+        0, 0, 16, 61, 0, 0, 0, 0, 0, 44, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 0, 32,
+        0, 0, 10, 39, 0, 0, 63, 0, 2, 0, 51, 0, 0, 46, 53, 0,
+        41, 0, 0, 0, 0, 0, 0, 0, 0, 23, 0, 15, 0, 0, 0, 0,
+        0, 48, 9, 45, 0, 0, 0, 0, 49, 0, 0, 0, 0, 0, 0, 62,
     };
-    return uwrosv2_fanuc_chunk_contains(chunks, 2u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "fanuc_stream/msg/CommandPacket", 30u },
+        { "fanuc_stream/msg/ControllerCapabilityPacket", 43u },
+        { "fanuc_stream/msg/ControllerCapabilityResultPacket", 49u },
+        { "fanuc_stream/msg/ForceSensorConfigPacket", 40u },
+        { "fanuc_stream/msg/GPIOConfigPacket", 33u },
+        { "fanuc_stream/msg/GPIOConfigResultPacket", 39u },
+        { "fanuc_stream/msg/RobotStatusPacket", 34u },
+        { "fanuc_stream/msg/RobotThresholdPacket", 37u },
+        { "fanuc_stream/msg/StartPacket", 28u },
+        { "fanuc_stream/msg/StopPacket", 27u },
+        { "fanuc_stream/msg/ThresholdPacket", 32u },
+        { "fanuc_stream/msg/V3RobotStatusPacket", 36u },
+        { "action_msgs/srv/CancelGoal", 26u },
+        { "control_msgs/action/FollowJointTrajectory_GetResult", 51u },
+        { "control_msgs/action/FollowJointTrajectory_SendGoal", 50u },
+        { "control_msgs/srv/QueryTrajectoryState", 37u },
+        { "fanuc_msgs/srv/CfgForceSensor", 29u },
+        { "fanuc_msgs/srv/GetAnalogIO", 26u },
+        { "fanuc_msgs/srv/GetBoolIO", 24u },
+        { "fanuc_msgs/srv/GetCartesianPosition", 35u },
+        { "fanuc_msgs/srv/GetGroupIO", 25u },
+        { "fanuc_msgs/srv/GetNumReg", 24u },
+        { "fanuc_msgs/srv/GetPayloadComp", 29u },
+        { "fanuc_msgs/srv/GetPayloadID", 27u },
+        { "fanuc_msgs/srv/GetPayloadValue", 30u },
+        { "fanuc_msgs/srv/GetPosReg", 24u },
+        { "fanuc_msgs/srv/GetTCPSpeed", 26u },
+        { "fanuc_msgs/srv/GetUFrameData", 28u },
+        { "fanuc_msgs/srv/GetUFrameUTool", 29u },
+        { "fanuc_msgs/srv/GetUToolData", 27u },
+        { "fanuc_msgs/srv/ReadError", 24u },
+        { "fanuc_msgs/srv/Reset", 20u },
+        { "fanuc_msgs/srv/SetAnalogIO", 26u },
+        { "fanuc_msgs/srv/SetBoolIO", 24u },
+        { "fanuc_msgs/srv/SetGenOverride", 29u },
+        { "fanuc_msgs/srv/SetGroupIO", 25u },
+        { "fanuc_msgs/srv/SetNumReg", 24u },
+        { "fanuc_msgs/srv/SetPayloadComp", 29u },
+        { "fanuc_msgs/srv/SetPayloadID", 27u },
+        { "fanuc_msgs/srv/SetPayloadValue", 30u },
+        { "fanuc_msgs/srv/SetPosReg", 24u },
+        { "fanuc_msgs/srv/SetUFrameData", 28u },
+        { "fanuc_msgs/srv/SetUFrameUTool", 29u },
+        { "fanuc_msgs/srv/SetUToolData", 27u },
+        { "fanuc_msgs/srv/SwitchControlState", 33u },
+        { "industrial_msgs/srv/CmdJointTrajectory", 38u },
+        { "industrial_msgs/srv/GetRobotInfo", 32u },
+        { "industrial_msgs/srv/SetDrivePower", 33u },
+        { "industrial_msgs/srv/SetRemoteLoggerLevel", 40u },
+        { "industrial_msgs/srv/StartMotion", 31u },
+        { "industrial_msgs/srv/StopMotion", 30u },
+        { "rmi_msgs/srv/AddCall", 20u },
+        { "rmi_msgs/srv/AddMotionInstruction", 33u },
+        { "rmi_msgs/srv/AddSetPayload", 26u },
+        { "rmi_msgs/srv/AddSetUFrame", 25u },
+        { "rmi_msgs/srv/AddSetUTool", 24u },
+        { "rmi_msgs/srv/AddWaitDIN", 23u },
+        { "rmi_msgs/srv/AddWaitTime", 24u },
+        { "rmi_msgs/srv/CallCommand", 24u },
+        { "fanuc_rmi::Connect", 18u },
+        { "fanuc_rmi::Initialize", 21u },
+        { "fanuc_rmi::ReadJointAngles", 26u },
+        { "fanuc_rmi::SetSpeedOverride", 27u },
+        { "fanuc_rmi::Abort", 16u },
+        { "fanuc_rmi::Reset", 16u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 2u; ++i) {
+        const uint16_t slot = slots[(h + i) & 255u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_fanuc_has_native_method(const char *name) {
+    return name && uwrosv2_fanuc_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_fanuc_has_native_group(const char *name) {
     static const char *const chunks[1] = {

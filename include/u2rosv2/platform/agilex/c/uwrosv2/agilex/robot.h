@@ -744,11 +744,41 @@ static inline uint32_t uwrosv2_agilex_agilex_platform_telemetry_client_decode_bm
 #define UWROSV2_AGILEX_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_AGILEX_MUJOCO_DIRECT_POS_URAD INT64_C(-1698)
 
-static inline int uwrosv2_agilex_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",ScoutBase::Connect,ScoutBase::EnableCommandedMode,ScoutBase::SetMotionCommand,ScoutBase::SetLightCommand,ScoutBase::GetRobotState,ScoutBase::GetActuatorState,ScoutBase::GetBmsStatus,ScoutBase::ResetErrorStatus,PiperInterface::EnableArm,PiperInterface::DisableArm,PiperInterface::JointCtrl,PiperInterface::EndPoseCtrl,PiperInterface::GripperCtrl,PiperInterface::EmergencyStop,PiperInterface::GetArmStatus,PiperInterface::GetJointFeedback,"
+static inline int uwrosv2_agilex_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 32u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 0, 0, 0, 14, 0, 9, 16, 4, 1, 0, 0, 5, 8, 10,
+        11, 15, 0, 0, 6, 12, 0, 3, 7, 0, 13, 0, 0, 0, 2, 0,
     };
-    return uwrosv2_agilex_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "ScoutBase::Connect", 18u },
+        { "ScoutBase::EnableCommandedMode", 30u },
+        { "ScoutBase::SetMotionCommand", 27u },
+        { "ScoutBase::SetLightCommand", 26u },
+        { "ScoutBase::GetRobotState", 24u },
+        { "ScoutBase::GetActuatorState", 27u },
+        { "ScoutBase::GetBmsStatus", 23u },
+        { "ScoutBase::ResetErrorStatus", 27u },
+        { "PiperInterface::EnableArm", 25u },
+        { "PiperInterface::DisableArm", 26u },
+        { "PiperInterface::JointCtrl", 25u },
+        { "PiperInterface::EndPoseCtrl", 27u },
+        { "PiperInterface::GripperCtrl", 27u },
+        { "PiperInterface::EmergencyStop", 29u },
+        { "PiperInterface::GetArmStatus", 28u },
+        { "PiperInterface::GetJointFeedback", 32u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 4u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_agilex_has_native_method(const char *name) {
+    return name && uwrosv2_agilex_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_agilex_has_native_group(const char *name) {
     static const char *const chunks[1] = {

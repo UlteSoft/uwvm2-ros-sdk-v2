@@ -698,11 +698,41 @@ static inline uint32_t uwrosv2_nvidia_isaac_sim_isaac_sim_physics_telemetry_clie
 #define UWROSV2_NVIDIA_ISAAC_SIM_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_NVIDIA_ISAAC_SIM_MUJOCO_DIRECT_POS_URAD INT64_C(42488)
 
-static inline int uwrosv2_nvidia_isaac_sim_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",SimulationContext::play,SimulationContext::pause,SimulationContext::step,SimulationContext::reset,Articulation::apply_action,Articulation::get_joint_positions,Articulation::get_joint_velocities,Articulation::set_joint_gains,RtxLidar::initialize,RtxLidar::attach_ros2_publisher,Camera::initialize,OmniGraphRos2Clock::publish_sim_time,SimulationContext::stop,Articulation::get_applied_actions,Articulation::set_joint_positions,OmniGraphRos2Clock::reset,"
+static inline int uwrosv2_nvidia_isaac_sim_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 36u) return 0;
+    static const uint16_t slots[] = {
+        0, 13, 0, 0, 0, 0, 0, 7, 10, 11, 15, 3, 4, 0, 14, 9,
+        0, 2, 0, 16, 0, 0, 0, 1, 8, 12, 0, 5, 6, 0, 0, 0,
     };
-    return uwrosv2_nvidia_isaac_sim_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "SimulationContext::play", 23u },
+        { "SimulationContext::pause", 24u },
+        { "SimulationContext::step", 23u },
+        { "SimulationContext::reset", 24u },
+        { "Articulation::apply_action", 26u },
+        { "Articulation::get_joint_positions", 33u },
+        { "Articulation::get_joint_velocities", 34u },
+        { "Articulation::set_joint_gains", 29u },
+        { "RtxLidar::initialize", 20u },
+        { "RtxLidar::attach_ros2_publisher", 31u },
+        { "Camera::initialize", 18u },
+        { "OmniGraphRos2Clock::publish_sim_time", 36u },
+        { "SimulationContext::stop", 23u },
+        { "Articulation::get_applied_actions", 33u },
+        { "Articulation::set_joint_positions", 33u },
+        { "OmniGraphRos2Clock::reset", 25u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 3u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_nvidia_isaac_sim_has_native_method(const char *name) {
+    return name && uwrosv2_nvidia_isaac_sim_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_nvidia_isaac_sim_has_native_group(const char *name) {
     static const char *const chunks[1] = {

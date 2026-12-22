@@ -706,11 +706,41 @@ static inline uint32_t uwrosv2_ros2_ros2_executor_telemetry_client_read_duration
 #define UWROSV2_ROS2_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_ROS2_MUJOCO_DIRECT_POS_URAD INT64_C(4649)
 
-static inline int uwrosv2_ros2_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",rclcpp::Node::create_publisher,rclcpp::Node::create_subscription,rclcpp::Node::create_client,rclcpp::Node::create_service,rclcpp::Node::create_wall_timer,rclcpp::Node::declare_parameter,LifecycleNode::on_configure,LifecycleNode::on_activate,LifecycleNode::trigger_transition,rclcpp_action::Client::async_send_goal,rclcpp_action::Client::async_cancel_goal,SingleThreadedExecutor::spin,rclcpp::init,rclcpp::shutdown,LifecycleNode::on_deactivate,LifecycleNode::on_cleanup,"
+static inline int uwrosv2_ros2_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 40u) return 0;
+    static const uint16_t slots[] = {
+        0, 7, 0, 3, 0, 12, 0, 4, 0, 9, 8, 14, 1, 13, 0, 0,
+        10, 0, 0, 0, 11, 0, 0, 6, 0, 16, 5, 0, 0, 2, 15, 0,
     };
-    return uwrosv2_ros2_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "rclcpp::Node::create_publisher", 30u },
+        { "rclcpp::Node::create_subscription", 33u },
+        { "rclcpp::Node::create_client", 27u },
+        { "rclcpp::Node::create_service", 28u },
+        { "rclcpp::Node::create_wall_timer", 31u },
+        { "rclcpp::Node::declare_parameter", 31u },
+        { "LifecycleNode::on_configure", 27u },
+        { "LifecycleNode::on_activate", 26u },
+        { "LifecycleNode::trigger_transition", 33u },
+        { "rclcpp_action::Client::async_send_goal", 38u },
+        { "rclcpp_action::Client::async_cancel_goal", 40u },
+        { "SingleThreadedExecutor::spin", 28u },
+        { "rclcpp::init", 12u },
+        { "rclcpp::shutdown", 16u },
+        { "LifecycleNode::on_deactivate", 28u },
+        { "LifecycleNode::on_cleanup", 25u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 3u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_ros2_has_native_method(const char *name) {
+    return name && uwrosv2_ros2_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_ros2_has_native_group(const char *name) {
     static const char *const chunks[1] = {

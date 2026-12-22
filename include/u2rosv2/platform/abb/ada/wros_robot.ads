@@ -14,7 +14,7 @@ package Wros_Robot is
    Feedback_Route_Count    : constant Interfaces.Unsigned_32 := 2;
    Command_Route_Count     : constant Interfaces.Unsigned_32 := 4;
    Rt_Op_Count             : constant Interfaces.Unsigned_32 := 0;
-   Native_Method_Count     : constant Interfaces.Unsigned_32 := 508;
+   Native_Method_Count     : constant Interfaces.Unsigned_32 := 286;
    PROFILE_ABB_ROBOT_DRIVER_0_5_0 : constant Interfaces.Unsigned_32 := 66756009;
    PROFILE_ABB_ROS2_1_0_0 : constant Interfaces.Unsigned_32 := 1147717684;
    WIRE_TYPE_ABB_RAPID_MSGS_POS : constant Interfaces.Unsigned_32 := 1;

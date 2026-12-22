@@ -415,10 +415,9 @@ _NATIVE_METHOD_CHUNKS = [
 _NATIVE_GROUP_CHUNKS = [
     ",limxsdk,limxsdk::msg::perception_msgs,",
 ]
+_NATIVE_METHOD_SET = frozenset(k for ch in _NATIVE_METHOD_CHUNKS for k in ch.split(',') if k)
 def has_native_method(name):
-    if not isinstance(name, str) or not name or ',' in name: return False
-    needle = ',' + name + ','
-    return any(needle in ch for ch in _NATIVE_METHOD_CHUNKS)
+    return isinstance(name, str) and name in _NATIVE_METHOD_SET
 def has_native_group(name):
     if not isinstance(name, str) or not name or ',' in name: return False
     needle = ',' + name + ','

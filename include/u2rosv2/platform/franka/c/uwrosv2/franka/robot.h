@@ -26,7 +26,7 @@ extern "C" {
 #define UWROSV2_FRANKA_FEEDBACK_ROUTE_COUNT 2039u
 #define UWROSV2_FRANKA_COMMAND_ROUTE_COUNT 11392u
 #define UWROSV2_FRANKA_RT_OP_COUNT 14u
-#define UWROSV2_FRANKA_NATIVE_METHOD_COUNT 64u
+#define UWROSV2_FRANKA_NATIVE_METHOD_COUNT 122u
 #define UWROSV2_FRANKA_AGP_HEADER_LEN 24u
 #define UWROSV2_FRANKA_AGP_MAGIC_U32 UINT32_C(0x01504741)
 
@@ -1197,7 +1197,7 @@ static inline uint32_t uwrosv2_franka_franka_model_telemetry_client_decode_robot
     return uwrosv2_franka_client_submit_feedback_seq(s->client, seq, wire24, 24u, dst, dst_cap, written_out);
 }
 
-/* Official Upstream Native Methods (64) & MuJoCo 3.9.0 Simulation Protocol */
+/* Official Upstream Native Methods (122) & MuJoCo 3.9.0 Simulation Protocol */
 #define UWROSV2_FRANKA_NATIVE_GROUP_COUNT 9u
 #define UWROSV2_FRANKA_MUJOCO_SUBMIT_BYTES 288u
 #define UWROSV2_FRANKA_MUJOCO_RESULT_BYTES 40u
@@ -1212,12 +1212,161 @@ static inline uint32_t uwrosv2_franka_franka_model_telemetry_client_decode_robot
 #define UWROSV2_FRANKA_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_FRANKA_MUJOCO_DIRECT_POS_URAD INT64_C(59675)
 
-static inline int uwrosv2_franka_has_native_method(const char *name) {
-    static const char *const chunks[2] = {
-        ",franka::Torques::Torques,franka::JointPositions::JointPositions,franka::JointVelocities::JointVelocities,franka::CartesianPose::CartesianPose,franka::CartesianVelocities::CartesianVelocities,franka::MotionFinished,franka::Duration::Duration,franka::Duration::toSec,franka::Duration::toMSec,franka::Errors::Errors,franka::Gripper::Gripper,franka::Gripper::homing,franka::Gripper::grasp,franka::Gripper::move,franka::Gripper::stop,franka::Gripper::readOnce,franka::Gripper::serverVersion,franka::Robot::Robot,franka::Robot::control,franka::Robot::read,franka::Robot::readOnce,franka::Robot::getVirtualWall,franka::Robot::setCollisionBehavior,franka::Robot::setJointImpedance,franka::Robot::setCartesianImpedance,franka::Robot::setGuidingMode,franka::Robot::setK,franka::Robot::setEE,franka::Robot::setLoad,franka::Robot::automaticErrorRecovery,franka::Robot::stop,franka::Robot::loadModel,franka::Robot::serverVersion,franka::Model::Model,franka::Model::pose,franka::Model::bodyJacobian,franka::Model::zeroJacobian,franka::Model::mass,franka::Model::coriolis,franka::Model::gravity,franka::isValidElbow,franka::isHomogeneousTransformation,franka::hasRealtimeKernel,franka::setCurrentThreadToHighestSchedulerPriority,franka::CartesianPose::hasElbow,franka::CartesianVelocities::hasElbow,franka::logToCSV,franka::IncompatibleVersionException::IncompatibleVersionException,franka::ControlException::ControlException,franka::lowpassFilter,franka::cartesianLowpassFilter,franka::limitRate,franka::VacuumGripper::VacuumGripper,franka::VacuumGripper::vacuum,franka::VacuumGripper::dropOff,franka::VacuumGripper::stop,franka::VacuumGripper::readOnce,franka::VacuumGripper::serverVersion,franka::Robot::startTorqueControl,franka::ActiveControl::writeOnce,franka::ActiveControl::readOnce,",
-        ",franka::computeUpperLimitsJointVelocity,franka::computeLowerLimitsJointVelocity,franka::Robot::startJointPositionControl,"
+static inline int uwrosv2_franka_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 90u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 87, 92, 97, 0, 0, 41, 61, 12, 60, 38, 64, 101, 6, 10,
+        8, 28, 67, 0, 0, 0, 0, 9, 4, 0, 0, 27, 0, 57, 93, 0,
+        120, 0, 0, 77, 0, 0, 35, 0, 102, 70, 0, 0, 25, 119, 0, 0,
+        0, 0, 26, 0, 13, 16, 0, 19, 32, 81, 121, 0, 83, 0, 42, 0,
+        0, 0, 24, 0, 0, 0, 48, 33, 5, 56, 29, 100, 111, 0, 0, 0,
+        46, 0, 0, 0, 0, 0, 0, 78, 0, 0, 0, 116, 0, 86, 113, 0,
+        0, 51, 0, 0, 14, 0, 75, 0, 122, 0, 79, 0, 0, 0, 99, 0,
+        0, 0, 36, 72, 107, 0, 94, 82, 0, 0, 0, 0, 0, 0, 65, 90,
+        0, 84, 0, 0, 62, 0, 0, 88, 0, 0, 0, 76, 106, 0, 0, 39,
+        108, 0, 0, 47, 23, 58, 0, 0, 0, 0, 31, 43, 53, 0, 95, 0,
+        0, 0, 55, 0, 34, 0, 105, 103, 0, 98, 0, 44, 1, 22, 0, 40,
+        0, 0, 0, 0, 0, 110, 0, 69, 66, 0, 73, 63, 0, 0, 0, 21,
+        115, 0, 0, 80, 104, 59, 2, 7, 37, 112, 20, 52, 11, 96, 109, 0,
+        114, 0, 45, 0, 0, 85, 0, 0, 3, 0, 0, 0, 0, 0, 0, 74,
+        0, 0, 0, 0, 118, 0, 18, 68, 117, 0, 49, 0, 0, 0, 17, 0,
+        0, 0, 30, 54, 0, 15, 71, 89, 0, 0, 0, 50, 91, 0, 0, 0,
     };
-    return uwrosv2_franka_chunk_contains(chunks, 2u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "franka::Torques::Torques", 24u },
+        { "franka::JointPositions::JointPositions", 38u },
+        { "franka::JointVelocities::JointVelocities", 40u },
+        { "franka::CartesianPose::CartesianPose", 36u },
+        { "franka::CartesianVelocities::CartesianVelocities", 48u },
+        { "franka::MotionFinished", 22u },
+        { "franka::Duration::Duration", 26u },
+        { "franka::Duration::toSec", 23u },
+        { "franka::Duration::toMSec", 24u },
+        { "franka::Errors::Errors", 22u },
+        { "franka::Gripper::Gripper", 24u },
+        { "franka::Gripper::homing", 23u },
+        { "franka::Gripper::grasp", 22u },
+        { "franka::Gripper::move", 21u },
+        { "franka::Gripper::stop", 21u },
+        { "franka::Gripper::readOnce", 25u },
+        { "franka::Gripper::serverVersion", 30u },
+        { "franka::Robot::Robot", 20u },
+        { "franka::Robot::control", 22u },
+        { "franka::Robot::read", 19u },
+        { "franka::Robot::readOnce", 23u },
+        { "franka::Robot::getVirtualWall", 29u },
+        { "franka::Robot::setCollisionBehavior", 35u },
+        { "franka::Robot::setJointImpedance", 32u },
+        { "franka::Robot::setCartesianImpedance", 36u },
+        { "franka::Robot::setGuidingMode", 29u },
+        { "franka::Robot::setK", 19u },
+        { "franka::Robot::setEE", 20u },
+        { "franka::Robot::setLoad", 22u },
+        { "franka::Robot::automaticErrorRecovery", 37u },
+        { "franka::Robot::stop", 19u },
+        { "franka::Robot::loadModel", 24u },
+        { "franka::Robot::serverVersion", 28u },
+        { "franka::Model::Model", 20u },
+        { "franka::Model::pose", 19u },
+        { "franka::Model::bodyJacobian", 27u },
+        { "franka::Model::zeroJacobian", 27u },
+        { "franka::Model::mass", 19u },
+        { "franka::Model::coriolis", 23u },
+        { "franka::Model::gravity", 22u },
+        { "franka::isValidElbow", 20u },
+        { "franka::isHomogeneousTransformation", 35u },
+        { "franka::hasRealtimeKernel", 25u },
+        { "franka::setCurrentThreadToHighestSchedulerPriority", 50u },
+        { "franka::CartesianPose::hasElbow", 31u },
+        { "franka::CartesianVelocities::hasElbow", 37u },
+        { "franka::logToCSV", 16u },
+        { "franka::IncompatibleVersionException::IncompatibleVersionException", 66u },
+        { "franka::ControlException::ControlException", 42u },
+        { "franka::lowpassFilter", 21u },
+        { "franka::cartesianLowpassFilter", 30u },
+        { "franka::limitRate", 17u },
+        { "franka::VacuumGripper::VacuumGripper", 36u },
+        { "franka::VacuumGripper::vacuum", 29u },
+        { "franka::VacuumGripper::dropOff", 30u },
+        { "franka::VacuumGripper::stop", 27u },
+        { "franka::VacuumGripper::readOnce", 31u },
+        { "franka::VacuumGripper::serverVersion", 36u },
+        { "franka::Robot::startTorqueControl", 33u },
+        { "franka::ActiveControl::writeOnce", 32u },
+        { "franka::ActiveControl::readOnce", 31u },
+        { "franka::computeUpperLimitsJointVelocity", 39u },
+        { "franka::computeLowerLimitsJointVelocity", 39u },
+        { "franka::Robot::startJointPositionControl", 40u },
+        { "franka::Robot::startJointVelocityControl", 40u },
+        { "franka::Robot::startCartesianPositionControl", 44u },
+        { "franka::Robot::startCartesianVelocityControl", 44u },
+        { "franka::ActiveTorqueControl::writeOnce", 38u },
+        { "franka::checkMatrix", 19u },
+        { "franka::checkElbow", 18u },
+        { "franka::ActiveControlBase::readOnce", 35u },
+        { "franka::ActiveControlBase::writeOnce", 36u },
+        { "franka::Robot::startCartesianPoseControl", 40u },
+        { "franka::Robot::getRobotModel", 28u },
+        { "franka::RobotModel::RobotModel", 30u },
+        { "franka::RobotModel::coriolis", 28u },
+        { "franka::RobotModel::gravity", 27u },
+        { "franka::RobotModel::mass", 24u },
+        { "franka::LoggingSinkInterface::getName", 37u },
+        { "franka::LoggingSinkInterface::logInfo", 37u },
+        { "franka::LoggingSinkInterface::logWarn", 37u },
+        { "franka::LoggingSinkInterface::logError", 38u },
+        { "franka::CoutLoggingSink::getName", 32u },
+        { "franka::CoutLoggingSink::logInfo", 32u },
+        { "franka::CoutLoggingSink::logWarn", 32u },
+        { "franka::CoutLoggingSink::logError", 33u },
+        { "franka::logging::addLogger", 26u },
+        { "franka::logging::removeLogger", 29u },
+        { "franka::logging::removeAllLoggers", 33u },
+        { "franka::logging::logInfo", 24u },
+        { "franka::logging::logWarn", 24u },
+        { "franka::logging::logError", 25u },
+        { "franka::Robot::getUpperJointVelocityLimits", 42u },
+        { "franka::Robot::getLowerJointVelocityLimits", 42u },
+        { "franka::Robot::startAsyncJointPositionControl", 45u },
+        { "franka::PositionBasedJointVelocityLimitConstants::PositionBasedJointVelocityLimitConstants", 90u },
+        { "franka::JointVelocityLimitsConfig::JointVelocityLimitsConfig", 60u },
+        { "franka::JointVelocityLimitsConfig::getJointParams", 49u },
+        { "franka::JointVelocityLimitsConfig::getUpperJointVelocityLimits", 62u },
+        { "franka::JointVelocityLimitsConfig::getLowerJointVelocityLimits", 62u },
+        { "franka::RobotModel::pose", 24u },
+        { "franka::RobotModel::poseEe", 26u },
+        { "franka::RobotModel::poseFlange", 30u },
+        { "franka::RobotModel::poseStiffness", 33u },
+        { "franka::RobotModel::bodyJacobian", 32u },
+        { "franka::RobotModel::bodyJacobianFlange", 38u },
+        { "franka::RobotModel::bodyJacobianEe", 34u },
+        { "franka::RobotModel::bodyJacobianStiffness", 41u },
+        { "franka::RobotModel::zeroJacobian", 32u },
+        { "franka::RobotModel::zeroJacobianFlange", 38u },
+        { "franka::RobotModel::zeroJacobianEe", 34u },
+        { "franka::RobotModel::zeroJacobianStiffness", 41u },
+        { "franka::AsyncPositionControlHandler::configure", 46u },
+        { "franka::AsyncPositionControlHandler::setJointPositionTarget", 59u },
+        { "franka::AsyncPositionControlHandler::getTargetFeedback", 54u },
+        { "franka::AsyncPositionControlHandler::stopControl", 48u },
+        { "franka::CartesianPose::hasValidElbow", 36u },
+        { "franka::CartesianVelocities::hasValidElbow", 42u },
+        { "franka::Robot::setFilters", 25u },
+        { "franka::Robot::isMobileRobot", 28u },
+        { "franka::MobileModel::MobileModel", 32u },
+        { "franka::MobileModel::pose", 25u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 4u; ++i) {
+        const uint16_t slot = slots[(h + i) & 255u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_franka_has_native_method(const char *name) {
+    return name && uwrosv2_franka_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_franka_has_native_group(const char *name) {
     static const char *const chunks[1] = {

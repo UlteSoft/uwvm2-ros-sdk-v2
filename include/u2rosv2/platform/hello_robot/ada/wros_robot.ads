@@ -15,7 +15,7 @@ package Wros_Robot is
    Feedback_Route_Count    : constant Interfaces.Unsigned_32 := 416;
    Command_Route_Count     : constant Interfaces.Unsigned_32 := 8864;
    Rt_Op_Count             : constant Interfaces.Unsigned_32 := 0;
-   Native_Method_Count     : constant Interfaces.Unsigned_32 := 168;
+   Native_Method_Count     : constant Interfaces.Unsigned_32 := 1083;
    PROFILE_AI_CLIENT_0_3_3 : constant Interfaces.Unsigned_32 := 2405034601;
    PROFILE_BODY4_2026_10_21 : constant Interfaces.Unsigned_32 := 2835648073;
    PROFILE_BODY4_2026_10_21_2 : constant Interfaces.Unsigned_32 := 3616106549;

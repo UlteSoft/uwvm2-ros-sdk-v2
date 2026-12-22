@@ -9,7 +9,7 @@ module wros_platform_robot
   integer(c_int32_t), parameter :: WROS_CONST_CNT = 89_c_int32_t
   integer(c_int32_t), parameter :: WROS_ROUTE_CNT = 13431_c_int32_t
   integer(c_int32_t), parameter :: WROS_RT_OP_CNT = 14_c_int32_t
-  integer(c_int32_t), parameter :: WROS_NATIVE_CNT = 64_c_int32_t
+  integer(c_int32_t), parameter :: WROS_NATIVE_CNT = 122_c_int32_t
   integer(c_int32_t), parameter :: WROS_DOMAIN_DOF = 7_c_int32_t
   integer(c_int32_t), parameter :: WROS_DOMAIN_HZ = 1000_c_int32_t
   integer(c_int32_t), parameter :: WROS_MUJOCO_SUBMIT_BYTES = 288_c_int32_t
@@ -203,6 +203,20 @@ module wros_platform_robot
     function wros_plat_verify_domain_workflow() result(ok) &
       bind(c, name="wros_plat_verify_domain_workflow")
       import c_int32_t
+      integer(c_int32_t) :: ok
+    end function
+    function wros_plat_has_native_method_n(name, n) result(ok) &
+      bind(c, name="wros_plat_has_native_method_n")
+      import c_char, c_size_t, c_int32_t
+      character(kind=c_char), intent(in) :: name(*)
+      integer(c_size_t), value :: n
+      integer(c_int32_t) :: ok
+    end function
+    function wros_plat_has_native_group_n(name, n) result(ok) &
+      bind(c, name="wros_plat_has_native_group_n")
+      import c_char, c_size_t, c_int32_t
+      character(kind=c_char), intent(in) :: name(*)
+      integer(c_size_t), value :: n
       integer(c_int32_t) :: ok
     end function
     function wros_plat_has_first_native_method() result(ok) &

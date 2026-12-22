@@ -720,11 +720,45 @@ static inline uint32_t uwrosv2_wasi_wasi_fd_stat_telemetry_client_decode_fd_stat
 #define UWROSV2_WASI_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_WASI_MUJOCO_DIRECT_POS_URAD INT64_C(-74)
 
-static inline int uwrosv2_wasi_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",wasi::args_get,wasi::args_sizes_get,wasi::environ_get,wasi::clock_time_get,wasi::clock_res_get,wasi::fd_close,wasi::fd_fdstat_get,wasi::fd_fdstat_set_flags,wasi::fd_prestat_get,wasi::fd_prestat_dir_name,wasi::fd_read,wasi::fd_readdir,wasi::fd_seek,wasi::fd_write,wasi::path_open,wasi::poll_oneoff,wasi::random_get,wasi::proc_exit,"
+static inline int uwrosv2_wasi_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 25u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 5, 9, 0, 0, 12,
+        16, 0, 0, 14, 0, 0, 18, 0, 11, 0, 2, 0, 0, 0, 0, 0,
+        0, 0, 0, 8, 15, 0, 0, 0, 0, 0, 0, 10, 13, 0, 0, 0,
+        0, 0, 0, 0, 0, 3, 0, 0, 6, 0, 0, 7, 0, 17, 0, 1,
     };
-    return uwrosv2_wasi_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "wasi::args_get", 14u },
+        { "wasi::args_sizes_get", 20u },
+        { "wasi::environ_get", 17u },
+        { "wasi::clock_time_get", 20u },
+        { "wasi::clock_res_get", 19u },
+        { "wasi::fd_close", 14u },
+        { "wasi::fd_fdstat_get", 19u },
+        { "wasi::fd_fdstat_set_flags", 25u },
+        { "wasi::fd_prestat_get", 20u },
+        { "wasi::fd_prestat_dir_name", 25u },
+        { "wasi::fd_read", 13u },
+        { "wasi::fd_readdir", 16u },
+        { "wasi::fd_seek", 13u },
+        { "wasi::fd_write", 14u },
+        { "wasi::path_open", 15u },
+        { "wasi::poll_oneoff", 17u },
+        { "wasi::random_get", 16u },
+        { "wasi::proc_exit", 15u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 2u; ++i) {
+        const uint16_t slot = slots[(h + i) & 63u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_wasi_has_native_method(const char *name) {
+    return name && uwrosv2_wasi_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_wasi_has_native_group(const char *name) {
     static const char *const chunks[1] = {

@@ -686,11 +686,41 @@ static inline uint32_t uwrosv2_nvidia_isaac_ros_nitros_perf_telemetry_client_dec
 #define UWROSV2_NVIDIA_ISAAC_ROS_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_NVIDIA_ISAAC_ROS_MUJOCO_DIRECT_POS_URAD INT64_C(64023)
 
-static inline int uwrosv2_nvidia_isaac_ros_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",NitrosNode::onConfigure,NitrosNode::onActivate,NitrosNode::registerSupportedType,VisualSlamNode::RegisterImu,VisualSlamNode::SetOdometryPose,VisualSlamNode::CallbackStereoPair,VisualSlamNode::ResetTracker,NvbloxNode::ProcessDepthImage,NvbloxNode::PublishEsdfSlice,NvbloxNode::SavePlyMap,AprilTagNode::DetectTags,TensorRtNode::Infer,NitrosNode::onDeactivate,VisualSlamNode::GetAllPoses,NvbloxNode::ClearMap,AprilTagNode::GetDetections,"
+static inline int uwrosv2_nvidia_isaac_ros_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 34u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 10, 1, 8, 15, 0, 6, 0, 3, 5, 7, 11, 12, 0, 16,
+        0, 9, 0, 0, 0, 0, 4, 0, 2, 0, 0, 13, 0, 0, 0, 14,
     };
-    return uwrosv2_nvidia_isaac_ros_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "NitrosNode::onConfigure", 23u },
+        { "NitrosNode::onActivate", 22u },
+        { "NitrosNode::registerSupportedType", 33u },
+        { "VisualSlamNode::RegisterImu", 27u },
+        { "VisualSlamNode::SetOdometryPose", 31u },
+        { "VisualSlamNode::CallbackStereoPair", 34u },
+        { "VisualSlamNode::ResetTracker", 28u },
+        { "NvbloxNode::ProcessDepthImage", 29u },
+        { "NvbloxNode::PublishEsdfSlice", 28u },
+        { "NvbloxNode::SavePlyMap", 22u },
+        { "AprilTagNode::DetectTags", 24u },
+        { "TensorRtNode::Infer", 19u },
+        { "NitrosNode::onDeactivate", 24u },
+        { "VisualSlamNode::GetAllPoses", 27u },
+        { "NvbloxNode::ClearMap", 20u },
+        { "AprilTagNode::GetDetections", 27u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 4u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_nvidia_isaac_ros_has_native_method(const char *name) {
+    return name && uwrosv2_nvidia_isaac_ros_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_nvidia_isaac_ros_has_native_group(const char *name) {
     static const char *const chunks[1] = {

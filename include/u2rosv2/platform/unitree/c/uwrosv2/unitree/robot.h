@@ -729,11 +729,41 @@ static inline uint32_t uwrosv2_unitree_unitree_bms_telemetry_client_decode_bms_a
 #define UWROSV2_UNITREE_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_UNITREE_MUJOCO_DIRECT_POS_URAD INT64_C(-62561)
 
-static inline int uwrosv2_unitree_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",SportClient::Init,SportClient::Damp,SportClient::BalanceStand,SportClient::StandUp,SportClient::StandDown,SportClient::Move,SportClient::Sit,SportClient::RecoveryStand,SportClient::SpeedLevel,VuiClient::SetBrightness,VuiClient::SetVolume,ObstaclesAvoidClient::SwitchSet,LowClient::PublishLowCmd,LowStateSubscriber::Read,BmsStateSubscriber::Read,ImuStateSubscriber::Read,"
+static inline int uwrosv2_unitree_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 31u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 0, 4, 10, 9, 14, 13, 0, 0, 0, 0, 0, 0, 11, 0,
+        1, 0, 3, 8, 15, 0, 5, 6, 7, 16, 0, 0, 2, 0, 0, 12,
     };
-    return uwrosv2_unitree_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "SportClient::Init", 17u },
+        { "SportClient::Damp", 17u },
+        { "SportClient::BalanceStand", 25u },
+        { "SportClient::StandUp", 20u },
+        { "SportClient::StandDown", 22u },
+        { "SportClient::Move", 17u },
+        { "SportClient::Sit", 16u },
+        { "SportClient::RecoveryStand", 26u },
+        { "SportClient::SpeedLevel", 23u },
+        { "VuiClient::SetBrightness", 24u },
+        { "VuiClient::SetVolume", 20u },
+        { "ObstaclesAvoidClient::SwitchSet", 31u },
+        { "LowClient::PublishLowCmd", 24u },
+        { "LowStateSubscriber::Read", 24u },
+        { "BmsStateSubscriber::Read", 24u },
+        { "ImuStateSubscriber::Read", 24u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 3u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_unitree_has_native_method(const char *name) {
+    return name && uwrosv2_unitree_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_unitree_has_native_group(const char *name) {
     static const char *const chunks[1] = {

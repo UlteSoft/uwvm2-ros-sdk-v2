@@ -16,7 +16,7 @@ Supply an encapsulated ROS 2 CDR1 message, with big- or little-endian representa
 
 The inventory counts registered names. High-level observation records project selected fields. Re-encoding may discard other fields. Verify the upstream API, simulator and device separately for each version.
 
-- **Interface inventory**: `172` wire types, `121` profiles, `200` official records, `89` official constants, `13431` routes (`2039` feedback / `11392` command), `14` RT ops, `64` native methods (e.g. `franka::Torques::Torques`, `franka::JointPositions::JointPositions`, `franka::JointVelocities::JointVelocities`, `franka::CartesianPose::CartesianPose`)
+- **Interface inventory**: `172` wire types, `121` profiles, `200` official records, `89` official constants, `13431` routes (`2039` feedback / `11392` command), `14` RT ops, `122` native methods (e.g. `franka::Torques::Torques`, `franka::JointPositions::JointPositions`, `franka::JointVelocities::JointVelocities`, `franka::CartesianPose::CartesianPose`)
 - **Wire Codec Operations**: `wire.encode` / `wire.decode` with 24-byte `AGP\1` attachment paging plus `rt.compute` / `rt.validate`
 - **C / C++**: `<uwrosv2/franka/robot.h>` (`uwrosv2_franka_*`) and `<uwrosv2/franka/robot.hpp>` (`uwrosv2::franka`)
 - **Rust**: `wros_observation` / `wros_robot` crates export `read_*`, `ObservationRecord`, `DriverEnvelope`, and `RobotClient`.

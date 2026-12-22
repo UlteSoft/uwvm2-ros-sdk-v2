@@ -18,7 +18,7 @@ final class Robot {
     public const FEEDBACK_ROUTE_COUNT = 449;
     public const COMMAND_ROUTE_COUNT = 825;
     public const RT_OP_COUNT = 0;
-    public const NATIVE_METHOD_COUNT = 64;
+    public const NATIVE_METHOD_COUNT = 65;
     public const OPERATIONS = [
         "fanuc.version", "fanuc.profile", "fanuc.wire.decode", "fanuc.wire.encode",
         "fanuc.feedback.submit", "fanuc.feedback.take", "fanuc.command.submit", "fanuc.command.result"
@@ -411,6 +411,7 @@ final class Robot {
         "fanuc_rmi::ReadJointAngles" => true,
         "fanuc_rmi::SetSpeedOverride" => true,
         "fanuc_rmi::Abort" => true,
+        "fanuc_rmi::Reset" => true,
     ];
     private const NATIVE_GROUP_SET = [
         "fanuc_stream" => true,

@@ -744,11 +744,41 @@ static inline uint32_t uwrosv2_yaskawa_moto_ros2_status_telemetry_client_decode_
 #define UWROSV2_YASKAWA_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_YASKAWA_MUJOCO_DIRECT_POS_URAD INT64_C(-1)
 
-static inline int uwrosv2_yaskawa_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",MotoRos2::Init,MotoRos2::StartTrajMode,MotoRos2::StopTrajMode,MotoRos2::ResetError,MotoRos2::StartPointQueueMode,MotoRos2::QueueTrajPoint,MotoRos2::ReadSingleIO,MotoRos2::WriteSingleIO,MotoRos2::ReadGroupIO,MotoRos2::WriteGroupIO,MotoRos2::ReadMRegister,MotoRos2::WriteMRegister,MotoRos2::GetMotionReady,MotoRos2::GetErrorInfo,MotoRos2::SelectTool,MotoRos2::StopPointQueueMode,"
+static inline int uwrosv2_yaskawa_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 29u) return 0;
+    static const uint16_t slots[] = {
+        16, 0, 0, 0, 1, 0, 0, 0, 5, 0, 0, 0, 11, 0, 7, 0,
+        3, 14, 15, 0, 0, 4, 6, 12, 2, 8, 13, 0, 10, 9, 0, 0,
     };
-    return uwrosv2_yaskawa_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "MotoRos2::Init", 14u },
+        { "MotoRos2::StartTrajMode", 23u },
+        { "MotoRos2::StopTrajMode", 22u },
+        { "MotoRos2::ResetError", 20u },
+        { "MotoRos2::StartPointQueueMode", 29u },
+        { "MotoRos2::QueueTrajPoint", 24u },
+        { "MotoRos2::ReadSingleIO", 22u },
+        { "MotoRos2::WriteSingleIO", 23u },
+        { "MotoRos2::ReadGroupIO", 21u },
+        { "MotoRos2::WriteGroupIO", 22u },
+        { "MotoRos2::ReadMRegister", 23u },
+        { "MotoRos2::WriteMRegister", 24u },
+        { "MotoRos2::GetMotionReady", 24u },
+        { "MotoRos2::GetErrorInfo", 22u },
+        { "MotoRos2::SelectTool", 20u },
+        { "MotoRos2::StopPointQueueMode", 28u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 4u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_yaskawa_has_native_method(const char *name) {
+    return name && uwrosv2_yaskawa_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_yaskawa_has_native_group(const char *name) {
     static const char *const chunks[1] = {

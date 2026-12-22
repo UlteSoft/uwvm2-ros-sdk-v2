@@ -673,11 +673,41 @@ static inline uint32_t uwrosv2_trossen_interbotix_arm_telemetry_client_read_join
 #define UWROSV2_TROSSEN_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_TROSSEN_MUJOCO_DIRECT_POS_URAD INT64_C(55154)
 
-static inline int uwrosv2_trossen_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",InterbotixManipulatorXS::start_robot,InterbotixArmXSInterface::set_ee_pose_components,InterbotixArmXSInterface::set_joint_positions,InterbotixArmXSInterface::go_to_home_pose,InterbotixArmXSInterface::go_to_sleep_pose,InterbotixGripperXSInterface::grasp,InterbotixGripperXSInterface::release,InterbotixRobotXSCore::robot_set_operating_modes,InterbotixRobotXSCore::robot_torque_enable,InterbotixRobotXSCore::robot_set_motor_registers,InterbotixRobotXSCore::robot_get_motor_registers,InterbotixRobotXSCore::robot_write_commands,InterbotixManipulatorXS::stop_robot,InterbotixArmXSInterface::set_joint_velocities,InterbotixRobotXSCore::robot_reboot_motors,InterbotixGripperXSInterface::set_pressure,"
+static inline int uwrosv2_trossen_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 48u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 14, 1, 16, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0,
+        12, 8, 10, 7, 0, 11, 0, 2, 4, 5, 6, 3, 0, 0, 15, 13,
     };
-    return uwrosv2_trossen_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "InterbotixManipulatorXS::start_robot", 36u },
+        { "InterbotixArmXSInterface::set_ee_pose_components", 48u },
+        { "InterbotixArmXSInterface::set_joint_positions", 45u },
+        { "InterbotixArmXSInterface::go_to_home_pose", 41u },
+        { "InterbotixArmXSInterface::go_to_sleep_pose", 42u },
+        { "InterbotixGripperXSInterface::grasp", 35u },
+        { "InterbotixGripperXSInterface::release", 37u },
+        { "InterbotixRobotXSCore::robot_set_operating_modes", 48u },
+        { "InterbotixRobotXSCore::robot_torque_enable", 42u },
+        { "InterbotixRobotXSCore::robot_set_motor_registers", 48u },
+        { "InterbotixRobotXSCore::robot_get_motor_registers", 48u },
+        { "InterbotixRobotXSCore::robot_write_commands", 43u },
+        { "InterbotixManipulatorXS::stop_robot", 35u },
+        { "InterbotixArmXSInterface::set_joint_velocities", 46u },
+        { "InterbotixRobotXSCore::robot_reboot_motors", 42u },
+        { "InterbotixGripperXSInterface::set_pressure", 42u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 3u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_trossen_has_native_method(const char *name) {
+    return name && uwrosv2_trossen_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_trossen_has_native_group(const char *name) {
     static const char *const chunks[1] = {

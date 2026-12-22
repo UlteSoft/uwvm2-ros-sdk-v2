@@ -63,6 +63,11 @@ __attribute__((export_name("_start"))) void start(void) {
         wros_ros_joint_state reader;
         CHECK(wros_ros_poll(&session, deadline, BUDGET, &reader));
         REQUIRE(reader.count == COUNT);
+#if defined(__clang__)
+        /* COUNT is constant only in this fixture. Keep the same loop body
+           for different joint counts during cold compilation on ARM. */
+#pragma clang loop unroll(disable)
+#endif
         for (unsigned i = 0; i < reader.count; ++i) {
             REQUIRE(reader.name[i].size);
             for (unsigned bit = 1; bit <= 4; bit *= 2) {
@@ -93,8 +98,13 @@ __attribute__((export_name("_start"))) void start(void) {
         CHECK(wros_state_poll(&session, deadline, BUDGET, &reader));
         REQUIRE(reader.remaining == COUNT);
         unsigned count = 0;
-        while (wros_state_next(&reader, &joint)) ++count;
-        REQUIRE(count == COUNT);
+#if defined(__clang__)
+        /* COUNT is constant only in this fixture. Keep the same loop body
+           for different joint counts during cold compilation on ARM. */
+#pragma clang loop unroll(disable)
+#endif
+        for (; count < COUNT; ++count) REQUIRE(wros_state_next(&reader, &joint));
+        REQUIRE(!reader.remaining && !wros_state_next(&reader, &joint));
 #endif
         size_t n = session.total - 1;
         REQUIRE(wros_state_decode(TYPE, session.body, n - 1, decoded, sizeof decoded, &used) == 22);

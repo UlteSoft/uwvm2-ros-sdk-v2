@@ -684,11 +684,41 @@ static inline uint32_t uwrosv2_realman_realman_realtime_telemetry_client_decode_
 #define UWROSV2_REALMAN_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_REALMAN_MUJOCO_DIRECT_POS_URAD INT64_C(42)
 
-static inline int uwrosv2_realman_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",RM_Arm::rm_create_robot_arm,RM_Arm::rm_get_arm_software_info,RM_Arm::rm_movej,RM_Arm::rm_movel,RM_Arm::rm_movec,RM_Arm::rm_movej_canfd,RM_Arm::rm_movep_canfd,RM_Arm::rm_set_arm_stop,RM_Arm::rm_clear_system_err,RM_Arm::rm_set_gripper_pick,RM_Arm::rm_set_gripper_position,RM_Arm::rm_set_hand_posture,RM_Arm::rm_get_joint_err_flag,RM_Arm::rm_get_force_data,RM_Arm::rm_zero_force_data,RM_Arm::rm_set_collision_stage,"
+static inline int uwrosv2_realman_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 32u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 0, 0, 14, 0, 0, 13, 4, 10, 0, 7, 0, 0, 0, 2,
+        15, 6, 16, 11, 0, 5, 12, 0, 0, 0, 3, 8, 0, 0, 9, 1,
     };
-    return uwrosv2_realman_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "RM_Arm::rm_create_robot_arm", 27u },
+        { "RM_Arm::rm_get_arm_software_info", 32u },
+        { "RM_Arm::rm_movej", 16u },
+        { "RM_Arm::rm_movel", 16u },
+        { "RM_Arm::rm_movec", 16u },
+        { "RM_Arm::rm_movej_canfd", 22u },
+        { "RM_Arm::rm_movep_canfd", 22u },
+        { "RM_Arm::rm_set_arm_stop", 23u },
+        { "RM_Arm::rm_clear_system_err", 27u },
+        { "RM_Arm::rm_set_gripper_pick", 27u },
+        { "RM_Arm::rm_set_gripper_position", 31u },
+        { "RM_Arm::rm_set_hand_posture", 27u },
+        { "RM_Arm::rm_get_joint_err_flag", 29u },
+        { "RM_Arm::rm_get_force_data", 25u },
+        { "RM_Arm::rm_zero_force_data", 26u },
+        { "RM_Arm::rm_set_collision_stage", 30u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 2u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_realman_has_native_method(const char *name) {
+    return name && uwrosv2_realman_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_realman_has_native_group(const char *name) {
     static const char *const chunks[1] = {

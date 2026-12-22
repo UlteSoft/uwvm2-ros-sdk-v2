@@ -12,7 +12,7 @@
 
 清单列出已登记的名称。高层观测对象只映射所列字段，重新编码时可能丢失其他字段。完整接口、原厂仿真和设备行为需要逐版本验收。
 
-- 接口清单：`55` 个 WireType、`55` 个 Profile、`55` 个官方记录、`22` 个官方常量、`11489` 条路由（反馈 `1921` / 命令 `9568`）、`0` 个 RT 算子、`622` 个原生方法（示例：`ethcomm.Ethernet_Communication_BroadcastSendPacket`, `ethcomm.Ethernet_Communication_CloseCommunication`, `ethcomm.Ethernet_Communication_GetActiveDevice`, `ethcomm.Ethernet_Communication_GetDeviceCount`）
+- 接口清单：`55` 个 WireType、`55` 个 Profile、`55` 个官方记录、`22` 个官方常量、`11489` 条路由（反馈 `1921` / 命令 `9568`）、`0` 个 RT 算子、`601` 个原生方法（示例：`ethcomm.Ethernet_Communication_BroadcastSendPacket`, `ethcomm.Ethernet_Communication_CloseCommunication`, `ethcomm.Ethernet_Communication_GetActiveDevice`, `ethcomm.Ethernet_Communication_GetDeviceCount`）
 - 线缆编码 / 解码原语：`wire.encode` / `wire.decode`（支持 `AGP\1` 24 字节附件分页）
 - C 头文件：`<uwrosv2/kinova/observation.h>` 与 `<uwrosv2/kinova/robot.h>`（前缀 `uwrosv2_kinova_`）
 - C++98–C++26：`<uwrosv2/kinova/observation.hpp>` 与 `<uwrosv2/kinova/robot.hpp>`（命名空间 `uwrosv2::kinova`）

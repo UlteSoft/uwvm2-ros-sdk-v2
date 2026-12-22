@@ -12,7 +12,7 @@
 
 清单列出已登记的名称。高层观测对象只映射所列字段，重新编码时可能丢失其他字段。完整接口、原厂仿真和设备行为需要逐版本验收。
 
-- 接口清单：`120` 个 WireType、`175` 个 Profile、`120` 个官方记录、`103` 个官方常量、`9280` 条路由（反馈 `416` / 命令 `8864`）、`0` 个 RT 算子、`168` 个原生方法（示例：`AbstractRobotClient.at_goal`, `AbstractRobotClient.execute_trajectory`, `AbstractRobotClient.get_base_pose`, `AbstractRobotClient.get_pose_graph`）
+- 接口清单：`120` 个 WireType、`175` 个 Profile、`120` 个官方记录、`103` 个官方常量、`9280` 条路由（反馈 `416` / 命令 `8864`）、`0` 个 RT 算子、`1083` 个原生方法（示例：`AbstractRobotClient.at_goal`, `AbstractRobotClient.execute_trajectory`, `AbstractRobotClient.get_base_pose`, `AbstractRobotClient.get_pose_graph`）
 - 线缆编码 / 解码原语：`wire.encode` / `wire.decode`（支持 `AGP\1` 24 字节附件分页）
 - C 头文件：`<uwrosv2/hello_robot/observation.h>` 与 `<uwrosv2/hello_robot/robot.h>`（前缀 `uwrosv2_hello_robot_`）
 - C++98–C++26：`<uwrosv2/hello_robot/observation.hpp>` 与 `<uwrosv2/hello_robot/robot.hpp>`（命名空间 `uwrosv2::hello_robot`）

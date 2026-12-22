@@ -687,11 +687,41 @@ static inline uint32_t uwrosv2_ros1_ros1_graph_telemetry_client_decode_ros1_time
 #define UWROSV2_ROS1_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_ROS1_MUJOCO_DIRECT_POS_URAD INT64_C(3235)
 
-static inline int uwrosv2_ros1_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",ros::init,ros::NodeHandle::advertise,ros::NodeHandle::subscribe,ros::NodeHandle::serviceClient,ros::NodeHandle::advertiseService,ros::NodeHandle::getParam,ros::NodeHandle::setParam,ros::Publisher::publish,ros::ServiceClient::call,ros::Time::now,ros::Rate::sleep,ros::spinOnce,actionlib::SimpleActionClient::sendGoal,actionlib::SimpleActionClient::waitForResult,ros::shutdown,ros::Duration::sleep,"
+static inline int uwrosv2_ros1_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 44u) return 0;
+    static const uint16_t slots[] = {
+        11, 0, 0, 0, 8, 0, 16, 0, 6, 0, 14, 0, 7, 9, 0, 3,
+        0, 1, 2, 0, 0, 0, 0, 4, 0, 5, 10, 0, 13, 15, 12, 0,
     };
-    return uwrosv2_ros1_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "ros::init", 9u },
+        { "ros::NodeHandle::advertise", 26u },
+        { "ros::NodeHandle::subscribe", 26u },
+        { "ros::NodeHandle::serviceClient", 30u },
+        { "ros::NodeHandle::advertiseService", 33u },
+        { "ros::NodeHandle::getParam", 25u },
+        { "ros::NodeHandle::setParam", 25u },
+        { "ros::Publisher::publish", 23u },
+        { "ros::ServiceClient::call", 24u },
+        { "ros::Time::now", 14u },
+        { "ros::Rate::sleep", 16u },
+        { "ros::spinOnce", 13u },
+        { "actionlib::SimpleActionClient::sendGoal", 39u },
+        { "actionlib::SimpleActionClient::waitForResult", 44u },
+        { "ros::shutdown", 13u },
+        { "ros::Duration::sleep", 20u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 1u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_ros1_has_native_method(const char *name) {
+    return name && uwrosv2_ros1_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_ros1_has_native_group(const char *name) {
     static const char *const chunks[1] = {

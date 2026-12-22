@@ -727,11 +727,41 @@ static inline uint32_t uwrosv2_nvidia_nova_health_telemetry_client_decode_encode
 #define UWROSV2_NVIDIA_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_NVIDIA_MUJOCO_DIRECT_POS_URAD INT64_C(264915)
 
-static inline int uwrosv2_nvidia_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",NovaNode::OnConfigure,NovaNode::OnActivate,CorrelatedTimestampDriver::Publish,EncoderTicksNode::PublishTicks,HawkDriverNode::StartStream,LidarDriverNode::StartScan,SegwayRmpNode::SendCmdVel,SegwayRmpNode::GetOdometry,SegwayRmpNode::GetBatteryState,NovaPreflightChecker::RunAll,NovaDiagAggregator::Collect,PtpClockSync::CheckOffset,NovaNode::OnDeactivate,SegwayRmpNode::ResetOdometry,CorrelatedTimestampDriver::Sync,PtpClockSync::GetClockState,"
+static inline int uwrosv2_nvidia_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 34u) return 0;
+    static const uint16_t slots[] = {
+        0, 0, 1, 15, 14, 16, 0, 0, 4, 6, 11, 13, 0, 0, 0, 12,
+        0, 0, 5, 3, 9, 10, 0, 0, 0, 7, 0, 2, 0, 0, 0, 8,
     };
-    return uwrosv2_nvidia_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "NovaNode::OnConfigure", 21u },
+        { "NovaNode::OnActivate", 20u },
+        { "CorrelatedTimestampDriver::Publish", 34u },
+        { "EncoderTicksNode::PublishTicks", 30u },
+        { "HawkDriverNode::StartStream", 27u },
+        { "LidarDriverNode::StartScan", 26u },
+        { "SegwayRmpNode::SendCmdVel", 25u },
+        { "SegwayRmpNode::GetOdometry", 26u },
+        { "SegwayRmpNode::GetBatteryState", 30u },
+        { "NovaPreflightChecker::RunAll", 28u },
+        { "NovaDiagAggregator::Collect", 27u },
+        { "PtpClockSync::CheckOffset", 25u },
+        { "NovaNode::OnDeactivate", 22u },
+        { "SegwayRmpNode::ResetOdometry", 28u },
+        { "CorrelatedTimestampDriver::Sync", 31u },
+        { "PtpClockSync::GetClockState", 27u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 4u; ++i) {
+        const uint16_t slot = slots[(h + i) & 31u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_nvidia_has_native_method(const char *name) {
+    return name && uwrosv2_nvidia_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_nvidia_has_native_group(const char *name) {
     static const char *const chunks[1] = {

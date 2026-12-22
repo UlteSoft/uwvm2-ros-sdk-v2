@@ -1039,11 +1039,45 @@ static inline uint32_t uwrosv2_agibot_aimdk_system_telemetry_client_decode_syste
 #define UWROSV2_AGIBOT_MUJOCO_DIRECT_STEPS 128u
 #define UWROSV2_AGIBOT_MUJOCO_DIRECT_POS_URAD INT64_C(18351)
 
-static inline int uwrosv2_agibot_has_native_method(const char *name) {
-    static const char *const chunks[1] = {
-        ",AimdkClient::GetMcAction,AimdkClient::SetMcAction,AimdkClient::SetMcPreset,AimdkClient::SetMcInputSource,AimdkClient::GetJointState,AimdkClient::SendJointCommand,AimdkClient::SetHandCommand,AimdkClient::GetHandState,AimdkClient::SetWaistMove,AimdkClient::SetLocomotionVel,AimdkClient::GetImuChest,AimdkClient::GetImuTorso,AimdkClient::GetBatteryState,AimdkClient::TriggerEmergencyStop,AimdkClient::SetHeadGaze,AimdkClient::PlayAudioSegment,AimdkClient::GetTouchSensor,AimdkClient::ClearFault,"
+static inline int uwrosv2_agibot_has_native_method_n(const char *name, size_t n) {
+    if (!name || n == 0u || n > 33u) return 0;
+    static const uint16_t slots[] = {
+        0, 9, 0, 0, 12, 0, 0, 0, 0, 17, 2, 7, 15, 18, 0, 0,
+        0, 4, 5, 0, 0, 14, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 8, 0, 0, 0, 0, 0, 10, 16, 0, 0, 0, 0, 1, 13,
+        0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 3,
     };
-    return uwrosv2_agibot_chunk_contains(chunks, 1u, name);
+    static const struct { const char *text; uint8_t length; } keys[] = {
+        { "AimdkClient::GetMcAction", 24u },
+        { "AimdkClient::SetMcAction", 24u },
+        { "AimdkClient::SetMcPreset", 24u },
+        { "AimdkClient::SetMcInputSource", 29u },
+        { "AimdkClient::GetJointState", 26u },
+        { "AimdkClient::SendJointCommand", 29u },
+        { "AimdkClient::SetHandCommand", 27u },
+        { "AimdkClient::GetHandState", 25u },
+        { "AimdkClient::SetWaistMove", 25u },
+        { "AimdkClient::SetLocomotionVel", 29u },
+        { "AimdkClient::GetImuChest", 24u },
+        { "AimdkClient::GetImuTorso", 24u },
+        { "AimdkClient::GetBatteryState", 28u },
+        { "AimdkClient::TriggerEmergencyStop", 33u },
+        { "AimdkClient::SetHeadGaze", 24u },
+        { "AimdkClient::PlayAudioSegment", 29u },
+        { "AimdkClient::GetTouchSensor", 27u },
+        { "AimdkClient::ClearFault", 23u },
+    };
+    uint32_t h = UINT32_C(2166136261);
+    for (size_t i = 0; i < n; ++i) h = (h ^ (uint8_t)name[i]) * UINT32_C(16777619);
+    for (unsigned i = 0; i < 3u; ++i) {
+        const uint16_t slot = slots[(h + i) & 63u];
+        if (!slot) return 0;
+        if (keys[slot - 1u].length == n && memcmp(name, keys[slot - 1u].text, n) == 0) return 1;
+    }
+    return 0;
+}
+static inline int uwrosv2_agibot_has_native_method(const char *name) {
+    return name && uwrosv2_agibot_has_native_method_n(name, strlen(name));
 }
 static inline int uwrosv2_agibot_has_native_group(const char *name) {
     static const char *const chunks[1] = {

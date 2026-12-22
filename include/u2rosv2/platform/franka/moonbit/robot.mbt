@@ -10,7 +10,7 @@ pub let route_count : Int = 13431
 pub let feedback_route_count : Int = 2039
 pub let command_route_count : Int = 11392
 pub let rt_op_count : Int = 14
-pub let native_method_count : Int = 64
+pub let native_method_count : Int = 122
 pub let profile_libfranka_0_1_0 : UInt = 3150428748U
 pub let profile_libfranka_0_10_0 : UInt = 2160523800U
 pub let profile_libfranka_0_11_0 : UInt = 1738811519U
@@ -753,7 +753,26 @@ pub let native_method_list : Array[String] = [
   "franka::VacuumGripper::dropOff", "franka::VacuumGripper::stop", "franka::VacuumGripper::readOnce",
   "franka::VacuumGripper::serverVersion", "franka::Robot::startTorqueControl", "franka::ActiveControl::writeOnce",
   "franka::ActiveControl::readOnce", "franka::computeUpperLimitsJointVelocity", "franka::computeLowerLimitsJointVelocity",
-  "franka::Robot::startJointPositionControl"
+  "franka::Robot::startJointPositionControl", "franka::Robot::startJointVelocityControl", "franka::Robot::startCartesianPositionControl",
+  "franka::Robot::startCartesianVelocityControl", "franka::ActiveTorqueControl::writeOnce", "franka::checkMatrix",
+  "franka::checkElbow", "franka::ActiveControlBase::readOnce", "franka::ActiveControlBase::writeOnce",
+  "franka::Robot::startCartesianPoseControl", "franka::Robot::getRobotModel", "franka::RobotModel::RobotModel",
+  "franka::RobotModel::coriolis", "franka::RobotModel::gravity", "franka::RobotModel::mass",
+  "franka::LoggingSinkInterface::getName", "franka::LoggingSinkInterface::logInfo", "franka::LoggingSinkInterface::logWarn",
+  "franka::LoggingSinkInterface::logError", "franka::CoutLoggingSink::getName", "franka::CoutLoggingSink::logInfo",
+  "franka::CoutLoggingSink::logWarn", "franka::CoutLoggingSink::logError", "franka::logging::addLogger",
+  "franka::logging::removeLogger", "franka::logging::removeAllLoggers", "franka::logging::logInfo",
+  "franka::logging::logWarn", "franka::logging::logError", "franka::Robot::getUpperJointVelocityLimits",
+  "franka::Robot::getLowerJointVelocityLimits", "franka::Robot::startAsyncJointPositionControl", "franka::PositionBasedJointVelocityLimitConstants::PositionBasedJointVelocityLimitConstants",
+  "franka::JointVelocityLimitsConfig::JointVelocityLimitsConfig", "franka::JointVelocityLimitsConfig::getJointParams", "franka::JointVelocityLimitsConfig::getUpperJointVelocityLimits",
+  "franka::JointVelocityLimitsConfig::getLowerJointVelocityLimits", "franka::RobotModel::pose", "franka::RobotModel::poseEe",
+  "franka::RobotModel::poseFlange", "franka::RobotModel::poseStiffness", "franka::RobotModel::bodyJacobian",
+  "franka::RobotModel::bodyJacobianFlange", "franka::RobotModel::bodyJacobianEe", "franka::RobotModel::bodyJacobianStiffness",
+  "franka::RobotModel::zeroJacobian", "franka::RobotModel::zeroJacobianFlange", "franka::RobotModel::zeroJacobianEe",
+  "franka::RobotModel::zeroJacobianStiffness", "franka::AsyncPositionControlHandler::configure", "franka::AsyncPositionControlHandler::setJointPositionTarget",
+  "franka::AsyncPositionControlHandler::getTargetFeedback", "franka::AsyncPositionControlHandler::stopControl", "franka::CartesianPose::hasValidElbow",
+  "franka::CartesianVelocities::hasValidElbow", "franka::Robot::setFilters", "franka::Robot::isMobileRobot",
+  "franka::MobileModel::MobileModel", "franka::MobileModel::pose"
 ]
 pub let native_group_list : Array[String] = [
   "franka::ControllerMode", "franka::Frame", "franka::RealtimeConfig",
