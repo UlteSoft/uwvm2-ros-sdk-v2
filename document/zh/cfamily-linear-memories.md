@@ -43,6 +43,12 @@ wrc --reactor --export read_sample consumer.c -o consumer.wasm \
 
 `__builtin_wasm_memory_size_for(p)` 与 `__builtin_wasm_memory_grow_for(p,pages)` 根据指针类型选择内存，返回无符号 W 位页数，增长失败时返回全一。也可直接使用 `__builtin_wasm_memory_` 前缀的 `size32(I)`、`size64(I)`、`grow32(I,pages)`、`grow64(I,pages)`。普通指针解引用生成携带对应索引的 load 或 store。指针差、比较与真假判断使用低 W−N 个地址位，按元素移动指针时保留忽略位。这些语义独立于 sanitizer。显式转为整数后，整数运算使用完整的位表示。
 
+带次级内存限定符的指针可以传给新版编译器的 `__builtin_wasm_memtag_store(I, p, bytes)` 与 `__builtin_wasm_memtag_storez(I, p, bytes)`。常量索引 `I` 必须与指针的内存编号一致。地址和字节数均采用该内存的位宽。使用前检查动态长度在目标位宽和分配范围内。给其他模块的指针转成主内存的 `uintptr_t` 可能会截断高位。只有管理这段分配的代码才应改变标签。`storez` 还会清零相应数据。旧预编译版本需要先更新，测试用例见[编译器检查](../../src/compilers/cc/llvm-project/clang/test/CodeGen/WebAssembly/memtag-typed-store.c)。
+
+新版 SDK Clang 提供 `__builtin_wasm_memory_copy(dst, src, bytes)`。使用 `-mmultimemory -mbulk-memory`。编译器从两个指针各自的类型取出本模块可见的内存索引。普通指针选择主内存，带限定符的指针选择其声明的内存。保留完整地址，包括 ADM 和分配标签。目的对象必须可写。两端都是 64 位地址时长度为 i64，其余情况为 i32。传入动态长度前应检查符号、两端可用范围和公共位宽。混合宽度时禁止把过宽的动态长度隐式截成 32 位。
+
+同一内存的重叠范围按 `memmove` 语义处理。即使长度为零，两端的偏移也不能超过各自内存末尾。此操作不提供并发发布语义。共享工作区继续使用原子接口。显式关闭 `bulk-memory-opt` 也会关闭依赖它的完整特性，随后显式开启 `bulk-memory` 将恢复两者。旧工具链使用 SDK 的兼容路径。参见[代码生成和诊断检查](../../src/compilers/cc/llvm-project/clang/test/CodeGen/WebAssembly/memory-copy-typed.c)。
+
 两个模块共享有标签的 ADM16 内存时，从 C 结构体读取指针成员会得到存储的全部 64 位。未插桩函数可以将该值连同长度转交给另一模块。解引用时，ADM 取地址操作数的低 48 位进行边界检查和字节访问。启用检查时，MTE 从原始操作数中取出内存所有者指定位置的四位标签，与访问涉及的每个 16 字节粒度的分配标签比较。单独关闭一个模块的检查后，导入内存的类型、地址域和存储的指针表示均保持原样。以 `--no-mte` 编译的读取方可以通过类型匹配的次级内存导入访问该所有者。[C/C++ 共享结构体示例与运行命令](cfamily-profile-requests.md#cc-共享指针与长度)
 
 不同所有者之间的直接指针转换要求显式 C 风格强制转换或 C++ `reinterpret_cast`。源元数据非零或偏移超过目的地址范围时，执行转换会陷阱。确实需要传递字节偏移时，可以通过 `__builtin_wasm_memory_offset(p)` 提取偏移，并显式用可表示的整数构造目的指针。解引用该指针会访问目的内存。带标签的所有者可以用 `__builtin_wasm_memtag_pointer_extract(p)`、`__builtin_wasm_memtag_pointer_insert(p,tag)`、`__builtin_wasm_memtag_pointer_untag(p)` 按自己的内存索引操作标签，插入操作返回原指针类型。两种主 ABI 都可使用两种宽度的指针。`--no-mte` 关闭自动插桩，仍可在开启标签的次级内存上显式使用 MTE 指令。

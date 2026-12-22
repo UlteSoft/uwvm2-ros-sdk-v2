@@ -388,6 +388,21 @@ void WebAssemblyAsmPrinter::emitDecls(const Module &M) {
         if (!Call || !Call->getCalledFunction())
           continue;
         auto ID = Call->getIntrinsicID();
+        if (ID == Intrinsic::wasm_memory_copy_typed) {
+          // Integer lowering may have eliminated the original typed pointers.
+          for (unsigned J = 0; J != 2; ++J) {
+            auto *Idx = dyn_cast<ConstantInt>(Call->getArgOperand(J));
+            if (!Idx || Idx->getValue().ugt(wasm::MaxTypedMemoryIndex)) {
+              M.getContext().emitError("invalid memory.copy memory index");
+              continue;
+            }
+            unsigned W = Call->getArgOperand(J + 2)->getType()->getIntegerBitWidth();
+            if (!Idx->isZero() || W != ABIWidth)
+              Uses.emplace(Idx->getZExtValue(), W,
+                           wasm::MemoryContract::UnknownAdmBits, 0);
+          }
+          continue;
+        }
         bool Tag = Call->getCalledFunction()->getName().starts_with(
             "llvm.wasm.memtag.");
         if (!Tag && ID != Intrinsic::wasm_memory_size &&
@@ -399,11 +414,14 @@ void WebAssemblyAsmPrinter::emitDecls(const Module &M) {
               "linear memory index must be a representable constant");
           continue;
         }
-        // Void-returning stores and pointer-returning legacy MTE intrinsics
-        // use the enclosing pointer ABI. Integer-returning operations carry W.
-        unsigned W = I.getType()->isIntegerTy()
-                         ? I.getType()->getIntegerBitWidth()
-                         : ABIWidth;
+        // Typed stores return void. Their address carries the selected
+        // memory width, which can differ from the primary pointer ABI.
+        Type *WidthTy = I.getType();
+        if (ID == Intrinsic::wasm_memtag_store_typed ||
+            ID == Intrinsic::wasm_memtag_storez_typed)
+          WidthTy = Call->getArgOperand(1)->getType();
+        unsigned W = WidthTy->isIntegerTy() ? WidthTy->getIntegerBitWidth()
+                                            : ABIWidth;
         unsigned Index = Idx->getZExtValue();
         if (Index || W != ABIWidth || Tag)
           Uses.emplace(Index, W, wasm::MemoryContract::UnknownAdmBits, Tag);

@@ -128,6 +128,13 @@ defm MEMTAG_STOREZ_A#B: I<(outs), (ins i32imm:$tableidx, rc:$src, rc:$b16),
                     "memtag.storez\t$tableidx",
                     0xff2c, is64>;
 
+def : Pat<(int_wasm_memtag_store_typed (i32 timm:$idx), rc:$addr, rc:$len),
+          (!cast<NI>("MEMTAG_STORE_A" # B) $idx, $addr, $len)>,
+      Requires<[HasMemtag, HasMultiMemory]>;
+def : Pat<(int_wasm_memtag_storez_typed (i32 timm:$idx), rc:$addr, rc:$len),
+          (!cast<NI>("MEMTAG_STOREZ_A" # B) $idx, $addr, $len)>,
+      Requires<[HasMemtag, HasMultiMemory]>;
+
 let hasSideEffects = 1 in
 defm MEMTAG_RANDOM_A#B: I<(outs rc:$dst), (ins i32imm:$tableidx, rc:$src),
                     (outs), (ins i32imm:$tableidx),

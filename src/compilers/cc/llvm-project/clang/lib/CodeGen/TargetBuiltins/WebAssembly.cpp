@@ -25,6 +25,22 @@ using namespace llvm;
 Value *CodeGenFunction::EmitWebAssemblyBuiltinExpr(unsigned BuiltinID,
                                                    const CallExpr *E) {
   switch (BuiltinID) {
+  case WebAssembly::BI__builtin_wasm_memory_copy: {
+    Value *Ptr[2], *Index[2], *Addr[2];
+    for (unsigned J = 0; J != 2; ++J) {
+      Ptr[J] = EmitScalarExpr(E->getArg(J));
+      unsigned AS = Ptr[J]->getType()->getPointerAddressSpace();
+      Index[J] = Builder.getInt32(AS ? wasm::getTypedMemoryIndex(AS) : 0);
+      // Keep the complete address, including the allocation tag.
+      auto *IT = CGM.getDataLayout().getIntPtrType(getLLVMContext(), AS);
+      Addr[J] = Builder.CreatePtrToInt(Ptr[J], IT);
+    }
+    Value *Len = EmitScalarExpr(E->getArg(2));
+    auto *Fn = CGM.getIntrinsic(Intrinsic::wasm_memory_copy_typed,
+                                {Addr[0]->getType(), Addr[1]->getType(),
+                                 Len->getType()});
+    return Builder.CreateCall(Fn, {Index[0], Index[1], Addr[0], Addr[1], Len});
+  }
   case WebAssembly::BI__builtin_wasm_memory_offset:
   case WebAssembly::BI__builtin_wasm_memory_size_for:
   case WebAssembly::BI__builtin_wasm_memory_grow_for:
@@ -786,21 +802,26 @@ Value *CodeGenFunction::EmitWebAssemblyBuiltinExpr(unsigned BuiltinID,
     Value *Ptr = EmitScalarExpr(E->getArg(1));
     return Builder.CreateCall(Callee, {Index, Ptr});
   }
-  case WebAssembly::BI__builtin_wasm_memtag_store: {
-    Value *Index = EmitScalarExpr(E->getArg(0));
-    Value *Ptr = EmitScalarExpr(E->getArg(1));
-    Value *B16 = EmitScalarExpr(E->getArg(2));
-    Function *Callee =
-        CGM.getIntrinsic(Intrinsic::wasm_memtag_store, B16->getType());
-    return Builder.CreateCall(Callee, {Index, Ptr, B16});
-  }
+  case WebAssembly::BI__builtin_wasm_memtag_store:
   case WebAssembly::BI__builtin_wasm_memtag_storez: {
-    Value *Index = EmitScalarExpr(E->getArg(0));
+    const bool Zero = BuiltinID == WebAssembly::BI__builtin_wasm_memtag_storez;
     Value *Ptr = EmitScalarExpr(E->getArg(1));
-    Value *B16 = EmitScalarExpr(E->getArg(2));
-    Function *Callee =
-        CGM.getIntrinsic(Intrinsic::wasm_memtag_storez, B16->getType());
-    return Builder.CreateCall(Callee, {Index, Ptr, B16});
+    Value *Bytes = EmitScalarExpr(E->getArg(2));
+    const unsigned AS = Ptr->getType()->getPointerAddressSpace();
+    if (AS) {
+      // Keep the logical tag and the ignored address bits intact.
+      Value *Index = Builder.getInt32(wasm::getTypedMemoryIndex(AS));
+      Value *Raw = Builder.CreatePtrToInt(Ptr, Bytes->getType());
+      auto ID = Zero ? Intrinsic::wasm_memtag_storez_typed
+                     : Intrinsic::wasm_memtag_store_typed;
+      return Builder.CreateCall(CGM.getIntrinsic(ID, Bytes->getType()),
+                                {Index, Raw, Bytes});
+    }
+    auto ID = Zero ? Intrinsic::wasm_memtag_storez : Intrinsic::wasm_memtag_store;
+    Value *Index = Builder.CreateIntCast(EmitScalarExpr(E->getArg(0)), Int32Ty,
+                                        /*isSigned=*/false);
+    return Builder.CreateCall(CGM.getIntrinsic(ID, Bytes->getType()),
+                              {Index, Ptr, Bytes});
   }
   case WebAssembly::BI__builtin_wasm_memtag_untag: {
     Function *Callee = CGM.getIntrinsic(Intrinsic::wasm_memtag_untag);

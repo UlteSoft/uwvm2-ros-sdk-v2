@@ -75,6 +75,34 @@ defm FILL_A#B :
 defm MEMORY_ : BulkMemoryOps<I32, "32">;
 defm MEMORY_ : BulkMemoryOps<I64, "64">;
 
+// The binary immediates are destination first, then source. For mixed
+// widths use distinct register forms, with the same stack encoding.
+let mayLoad = 1, mayStore = 1, hasSideEffects = 1, isCodeGenOnly = 1 in {
+  foreach pair = [[I32, I64], [I64, I32]] in {
+    defvar D = pair[0];
+    defvar S = pair[1];
+    defm MEMORY_COPY_#D#_#S :
+      BULK_I<(outs), (ins i32imm_op:$di, i32imm_op:$si,
+                          D:$dst, S:$src, I32:$len),
+             (outs), (ins i32imm_op:$di, i32imm_op:$si),
+             [],
+             "memory.copy\t$di, $si, $dst, $src, $len",
+             "memory.copy\t$di, $si", 0x0a>;
+  }
+}
+
+multiclass TypedCopy<WebAssemblyRegClass D, WebAssemblyRegClass S,
+                     WebAssemblyRegClass L, NI Op> {
+  def : Pat<(int_wasm_memory_copy_typed (i32 timm:$di), (i32 timm:$si),
+                                      D:$dst, S:$src, L:$len),
+            (Op $di, $si, $dst, $src, $len)>,
+        Requires<[HasBulkMemoryOpt, HasMultiMemory]>;
+}
+defm : TypedCopy<I32, I32, I32, MEMORY_COPY_A32>;
+defm : TypedCopy<I64, I64, I64, MEMORY_COPY_A64>;
+defm : TypedCopy<I32, I64, I32, MEMORY_COPY_I32_I64>;
+defm : TypedCopy<I64, I32, I32, MEMORY_COPY_I64_I32>;
+
 // A multiclass for defining `memcpy`/`memset` pseudo instructions. These have
 // the behavior the rest of LLVM CodeGen expects, and we lower them into code
 // sequences that include the Wasm `memory.fill` and `memory.copy` instructions

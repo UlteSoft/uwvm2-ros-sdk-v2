@@ -313,6 +313,123 @@ bool SemaWasm::CheckWebAssemblyBuiltinFunctionCall(const TargetInfo &TI,
              << "memory zero size and grow must use the primary ABI width";
     return false;
   }
+  case WebAssembly::BI__builtin_wasm_memory_copy: {
+    if (SemaRef.checkArgCount(TheCall, 3))
+      return true;
+    for (Expr *Arg : TheCall->arguments())
+      if (Arg->isTypeDependent())
+        return false;
+
+    // Wasm memory.copy takes two independent address types. Its length
+    // is i64 only if *both* addresses are i64.
+    auto &Ctx = getASTContext();
+    unsigned Width = 64;
+    for (unsigned J = 0; J != 2; ++J) {
+      ExprResult P =
+          SemaRef.DefaultFunctionArrayLvalueConversion(TheCall->getArg(J));
+      if (P.isInvalid())
+        return true;
+      QualType PT = P.get()->getType();
+      if (!PT->isPointerType() || PT->isFunctionPointerType())
+        return Diag(P.get()->getExprLoc(), diag::err_wasm_memory_pointer)
+               << "expected a linear memory object pointer";
+      if (!J && PT->getPointeeType().isConstQualified())
+        return Diag(P.get()->getExprLoc(), diag::err_wasm_memory_pointer)
+               << "memory.copy destination must be writable";
+      LangAS Space = PT->getPointeeType().getAddressSpace();
+      unsigned AS = TI.getTargetAddressSpace(Space);
+      if (AS && !llvm::wasm::isTypedMemoryAddressSpace(AS))
+        return Diag(P.get()->getExprLoc(), diag::err_wasm_memory_pointer)
+               << "expected a linear memory address space";
+      if (TI.getPointerWidth(Space) == 32)
+        Width = 32;
+      TheCall->setArg(J, P.get());
+    }
+    ExprResult N =
+        SemaRef.DefaultFunctionArrayLvalueConversion(TheCall->getArg(2));
+    if (N.isInvalid())
+      return true;
+    QualType NT = N.get()->getType();
+    if (!NT->isIntegerType())
+      return Diag(N.get()->getExprLoc(), diag::err_wasm_memory_pointer)
+             << "expected an integer byte count";
+    if (!N.get()->isValueDependent()) {
+      if (auto Count = N.get()->getIntegerConstantExpr(Ctx)) {
+        if (Count->isNegative() || Count->getActiveBits() > Width)
+          return Diag(N.get()->getExprLoc(), diag::err_wasm_memory_pointer)
+                 << "byte count out of range for memory.copy";
+      } else if (Ctx.getIntWidth(NT) > Width) {
+        return Diag(N.get()->getExprLoc(), diag::err_wasm_memory_pointer)
+               << "memory.copy byte count exceeds the common address width";
+      }
+    }
+    N = SemaRef.ImpCastExprToType(
+        N.get(), Ctx.getIntTypeForBitwidth(Width, false), CK_IntegralCast);
+    if (N.isInvalid())
+      return true;
+    TheCall->setArg(2, N.get());
+    TheCall->setType(Ctx.VoidTy);
+    return false;
+  }
+  case WebAssembly::BI__builtin_wasm_memtag_store:
+  case WebAssembly::BI__builtin_wasm_memtag_storez: {
+    // The count is an address-sized operand of the selected memory. Do not
+    // first convert it to the primary ABI's size_t (possibly only 32 bits).
+    if (SemaRef.checkArgCount(TheCall, 3))
+      return true;
+    auto &Ctx = getASTContext();
+    Expr *Index = TheCall->getArg(0);
+    if (Index->isValueDependent() || TheCall->getArg(1)->isTypeDependent() ||
+        TheCall->getArg(2)->isTypeDependent())
+      return false;
+    auto I = Index->getIntegerConstantExpr(Ctx);
+    if (!I || I->isNegative() || I->ugt(llvm::wasm::MaxTypedMemoryIndex))
+      return Diag(Index->getExprLoc(), diag::err_wasm_memory_pointer)
+             << "expected a constant linear memory index in 0..65535";
+    if (!I->isZero() && !TI.hasFeature("multimemory"))
+      return Diag(Index->getExprLoc(), diag::err_wasm_memory_pointer)
+             << "a numbered linear memory requires multimemory";
+    ExprResult P =
+        SemaRef.DefaultFunctionArrayLvalueConversion(TheCall->getArg(1));
+    if (P.isInvalid())
+      return true;
+    if (P.get()->isNullPointerConstant(Ctx, Expr::NPC_ValueDependentIsNotNull))
+      P = SemaRef.ImpCastExprToType(P.get(), Ctx.VoidPtrTy, CK_NullToPointer);
+    if (P.isInvalid())
+      return true;
+    QualType PT = P.get()->getType();
+    if (!PT->isPointerType() || PT->isFunctionPointerType() ||
+        PT->getPointeeType().isConstQualified())
+      return Diag(P.get()->getExprLoc(), diag::err_wasm_memory_pointer)
+             << "expected a writable linear memory object pointer";
+    LangAS Space = PT->getPointeeType().getAddressSpace();
+    unsigned AS = TI.getTargetAddressSpace(Space);
+    if (AS && (!llvm::wasm::isTypedMemoryAddressSpace(AS) ||
+               llvm::wasm::getTypedMemoryIndex(AS) != I->getZExtValue()))
+      return Diag(P.get()->getExprLoc(), diag::err_wasm_memory_pointer)
+             << "memory tag store index does not match the pointer's memory";
+    ExprResult N =
+        SemaRef.DefaultFunctionArrayLvalueConversion(TheCall->getArg(2));
+    if (N.isInvalid())
+      return true;
+    if (!N.get()->getType()->isIntegerType())
+      return Diag(N.get()->getExprLoc(), diag::err_wasm_memory_pointer)
+             << "expected an integer byte count";
+    unsigned Width = TI.getPointerWidth(Space);
+    if (AS && !N.get()->isValueDependent())
+      if (auto Count = N.get()->getIntegerConstantExpr(Ctx);
+          Count && (Count->isNegative() || Count->getActiveBits() > Width))
+        return Diag(N.get()->getExprLoc(), diag::err_wasm_memory_pointer)
+               << "byte count out of range for the selected linear memory";
+    N = SemaRef.ImpCastExprToType(
+        N.get(), Ctx.getIntTypeForBitwidth(Width, false), CK_IntegralCast);
+    if (N.isInvalid())
+      return true;
+    TheCall->setArg(1, P.get());
+    TheCall->setArg(2, N.get());
+    TheCall->setType(Ctx.VoidTy);
+    return false;
+  }
   case WebAssembly::BI__builtin_wasm_memory_offset:
   case WebAssembly::BI__builtin_wasm_memory_size_for:
   case WebAssembly::BI__builtin_wasm_memory_grow_for:

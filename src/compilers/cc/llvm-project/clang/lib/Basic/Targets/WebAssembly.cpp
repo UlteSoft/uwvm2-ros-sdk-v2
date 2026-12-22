@@ -215,6 +215,13 @@ void WebAssemblyTargetInfo::setFeatureEnabled(llvm::StringMap<bool> &Features,
     setSIMDLevel(Features, RelaxedSIMD, Enabled);
   else {
     Features[Name] = Enabled;
+    // Keep the IR target features consistent with the Wasm backend.
+    // Disabling the subset also disables the full proposal. Re-enabling
+    // the full proposal later restores its required subset.
+    if (Name == "bulk-memory-opt" && !Enabled)
+      Features["bulk-memory"] = false;
+    if (Name == "bulk-memory" && Enabled)
+      Features["bulk-memory-opt"] = true;
     if (Name == "adm" && !Enabled)
       Features["memtag"] = false;
   }

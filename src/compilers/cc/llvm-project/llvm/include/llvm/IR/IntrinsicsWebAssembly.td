@@ -19,6 +19,13 @@ let TargetPrefix = "wasm" in {  // All intrinsics start with "llvm.wasm.".
 // Query the current memory size, and increase the current memory size.
 // Note that memory.size is not IntrNoMem because it must be sequenced with
 // respect to memory.grow calls.
+// Memory indices are immediate operands. A raw memory.copy may trap even
+// when its length is zero and has effects in both linear memories.
+def int_wasm_memory_copy_typed :
+  DefaultAttrsIntrinsic<[], [llvm_i32_ty, llvm_i32_ty, llvm_anyint_ty,
+                             llvm_anyint_ty, llvm_anyint_ty],
+                        [IntrHasSideEffects, ImmArg<ArgIndex<0>>,
+                         ImmArg<ArgIndex<1>>]>;
 def int_wasm_memory_size :
   DefaultAttrsIntrinsic<[llvm_anyint_ty], [llvm_i32_ty], [IntrReadMem]>;
 def int_wasm_memory_grow :
@@ -436,6 +443,12 @@ def int_wasm_memtag_insert_typed :
   DefaultAttrsIntrinsic<[llvm_anyint_ty],
                         [llvm_i32_ty, LLVMMatchType<0>, LLVMMatchType<0>],
                         [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+
+// Address and byte count have the width of the selected linear memory.
+foreach op = ["store", "storez"] in
+  def int_wasm_memtag_#op#_typed :
+    DefaultAttrsIntrinsic<[], [llvm_i32_ty, llvm_anyint_ty, LLVMMatchType<0>],
+                          [IntrWriteMem, ImmArg<ArgIndex<0>>]>;
 
 def int_wasm_memtag_load :
   DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_i32_ty, llvm_ptr_ty], [IntrReadMem]>;
